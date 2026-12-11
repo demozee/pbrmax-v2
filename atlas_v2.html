@@ -642,6 +642,276 @@ input, textarea, select { font: inherit; color: inherit; }
   color: #FFFFFF; font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 180ms;
 }
 .toast.show { opacity: 1; }
+
+/* =========================================================
+   MIND PALACE INFINITE NODE-BASED CANVAS WORKSPACE
+   (Matches Workshop bottom workflow — NO 3D viewport above)
+   ========================================================= */
+.mp-mode-seg {
+  display: inline-flex; align-items: center; padding: 3px; border-radius: 999px;
+  border: 1px solid #2A2A2A; background: #121212; gap: 2px; flex-shrink: 0;
+}
+.mp-mode-btn {
+  height: 28px; padding: 0 13px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  color: var(--t2); display: inline-flex; align-items: center; gap: 6px; transition: all 140ms;
+}
+.mp-mode-btn:hover { color: #FFFFFF; }
+.mp-mode-btn.active { background: #FFFFFF; color: #000000; font-weight: 600; }
+
+body.canvas-mode { overflow: hidden; }
+body.canvas-mode .mp-hero { display: none; }
+body.canvas-mode .mp-wb-bar { display: none; }
+body.canvas-mode .mp-feed-wrap { display: none; }
+body.canvas-mode .mp-explore { min-height: 100vh; display: flex; flex-direction: column; }
+body.canvas-mode .mp-sticky { padding: 10px 18px; }
+body.canvas-mode .mp-st-search { display: none; }
+body.canvas-mode #back-to-hero { display: none; }
+
+.mp-canvas-ws {
+  display: none; flex: 1; min-height: 0; height: calc(100vh - 55px);
+  background: #080808; overflow: hidden; position: relative;
+}
+body.canvas-mode .mp-canvas-ws { display: flex; }
+
+/* Left Tool Rail (matching Workshop left bar) */
+.cw-rail {
+  width: 48px; flex-shrink: 0; background: #0C0C0C; border-right: 1px solid #1E1E1E;
+  display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 8px; z-index: 12;
+}
+.cw-rail-btn {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid transparent;
+  color: var(--t2); display: inline-flex; align-items: center; justify-content: center;
+  position: relative; transition: all 130ms; font-size: 13px;
+}
+.cw-rail-btn:hover { background: #1A1A1A; border-color: #2E2E2E; color: #FFFFFF; }
+.cw-rail-btn.active { background: #222222; border-color: #444444; color: #FFFFFF; }
+.cw-rail-sep { width: 22px; height: 1px; background: #222222; margin: 4px 0; }
+
+/* Center Infinite Dot-Grid Viewport */
+.cw-vp {
+  flex: 1; min-width: 0; position: relative; overflow: hidden; cursor: grab;
+  background-color: #070707;
+  background-image: radial-gradient(rgba(255,255,255,0.11) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.cw-vp.panning { cursor: grabbing; }
+.cw-stage {
+  position: absolute; top: 0; left: 0; width: 3200px; height: 2200px;
+  transform-origin: 0 0; will-change: transform;
+}
+.cw-edges {
+  position: absolute; inset: 0; width: 3200px; height: 2200px;
+  pointer-events: none; overflow: visible; z-index: 2;
+}
+.cw-edge-path {
+  fill: none; stroke: rgba(255,255,255,0.34); stroke-width: 1.7;
+  transition: stroke 140ms;
+}
+.cw-edge-path.active { stroke: rgba(255,255,255,0.72); stroke-dasharray: 5 4; animation: cwDash 1.2s linear infinite; }
+@keyframes cwDash { to { stroke-dashoffset: -18; } }
+
+/* Canvas Node Cards */
+.cw-node {
+  position: absolute; z-index: 5; border-radius: 12px;
+  border: 1px solid #2A2A2A; background: #121212;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.72);
+  user-select: none; transition: border-color 140ms, box-shadow 140ms;
+}
+.cw-node:hover { border-color: #424242; }
+.cw-node.selected { border-color: #FFFFFF; box-shadow: 0 0 0 1px rgba(255,255,255,0.22), 0 18px 46px rgba(0,0,0,0.85); }
+.cw-node-hd {
+  padding: 10px 13px; border-bottom: 1px solid #202020; cursor: move;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.cw-node-title { font-size: 12px; font-weight: 600; color: #EFEFEF; display: flex; align-items: center; gap: 6px; }
+.cw-node-sub { font-family: var(--mono); font-size: 10px; color: var(--t3); }
+.cw-node-bd { padding: 12px 13px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Node Ports (left input / right output) */
+.cw-port {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid #9A9A9A; background: #121212; z-index: 8;
+}
+.cw-port.out { right: -6px; top: 22px; border-color: #FFFFFF; }
+.cw-port.in { left: -6px; }
+.cw-port.in.form { top: 49px; border-color: #D4B46A; background: #D4B46A; }
+.cw-port.in.mat  { top: 76px; border-color: #8BA4C0; background: #8BA4C0; }
+.cw-port.in.prm  { top: 103px; border-color: #888888; background: #888888; }
+.cw-port.in.mid  { top: 22px; border-color: #FFFFFF; background: #FFFFFF; }
+
+/* Asset Material Node */
+.cw-asset-row { display: flex; align-items: center; gap: 10px; }
+.cw-asset-thumb {
+  width: 52px; height: 52px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+  border: 1px solid #2A2A2A; background: #0A0A0A;
+}
+.cw-asset-thumb canvas, .cw-asset-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cw-asset-name { font-size: 12.5px; font-weight: 600; color: #FFFFFF; line-height: 1.3; }
+.cw-asset-badge {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
+  font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px;
+  background: #1E1E1E; border: 1px solid #303030; color: #CCCCCC;
+}
+.cw-chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.cw-chip {
+  font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px;
+  border: 1px solid #262626; background: #0C0C0C; color: var(--t3);
+}
+.cw-btn-ghost {
+  width: 100%; height: 30px; border-radius: 7px; border: 1px solid #2E2E2E; background: #181818;
+  color: #DFDFDF; font-size: 11.5px; font-weight: 500; transition: all 120ms;
+}
+.cw-btn-ghost:hover { border-color: #555555; background: #242424; color: #FFFFFF; }
+
+/* Core Generator Node */
+.cw-io-row {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; color: #D8D8D8; padding: 2px 0;
+}
+.cw-io-k { display: inline-flex; align-items: center; gap: 6px; }
+.cw-io-dot { width: 6px; height: 6px; border-radius: 50%; }
+.cw-io-t { font-size: 10.5px; color: var(--t3); }
+.cw-field { display: flex; flex-direction: column; gap: 5px; }
+.cw-field-lbl {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; color: var(--t3);
+}
+.cw-field-lbl strong { font-family: var(--mono); color: #EFEFEF; font-weight: 500; }
+.cw-wb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cw-mini-dd {
+  width: 100%; height: 28px; padding: 0 8px; border-radius: 6px;
+  border: 1px solid #2C2C2C; background: #1A1A1A; color: #EFEFEF;
+  font-size: 11px; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  position: relative;
+}
+.cw-mini-dd:hover { border-color: #4A4A4A; }
+.cw-mini-dd.active { border-color: #FFFFFF; color: #FFFFFF; }
+.cw-mini-pop {
+  position: absolute; top: calc(100% + 4px); left: 0; min-width: 120px; z-index: 40;
+  padding: 4px; border-radius: 8px; border: 1px solid #363636; background: #141414;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.9); display: none; flex-direction: column; gap: 2px;
+}
+.cw-mini-dd.open .cw-mini-pop { display: flex; }
+.cw-mini-opt {
+  height: 26px; padding: 0 8px; border-radius: 5px; font-size: 11px; color: var(--t2);
+  display: flex; align-items: center; justify-content: space-between; text-align: left;
+}
+.cw-mini-opt:hover, .cw-mini-opt.active { background: #262626; color: #FFFFFF; }
+.cw-range {
+  width: 100%; accent-color: #FFFFFF; cursor: pointer; height: 4px;
+}
+.cw-gen-cta {
+  width: 100%; height: 36px; border-radius: 8px; background: #FFFFFF; color: #000000;
+  font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 130ms;
+}
+.cw-gen-cta:hover { background: #EAEAEA; }
+.cw-gen-cta .cost { font-family: var(--mono); color: var(--yellow); background: #161616; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+
+/* Output 4-View Node */
+.cw-out-quad {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  border-radius: 8px; overflow: hidden; border: 1px solid #262626; background: #0A0A0A; padding: 4px;
+}
+.cw-out-quad canvas { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 5px; background: #111111; }
+.cw-out-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cw-out-ws {
+  width: 100%; height: 30px; border-radius: 7px; border: 1px solid #3A3A3A; background: #1B1B1B;
+  color: #FFFFFF; font-size: 11.5px; font-weight: 500;
+}
+.cw-out-ws:hover { background: #FFFFFF; color: #000000; border-color: #FFFFFF; }
+
+/* Floating Bottom Canvas HUD (matching Workshop screenshot) */
+.cw-hud-bl {
+  position: absolute; left: 16px; bottom: 16px; z-index: 15;
+  display: flex; align-items: center; gap: 10px; pointer-events: auto;
+}
+.cw-tpl-pill {
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid #2E2E2E; background: rgba(18,18,18,0.92); color: #EFEFEF;
+  font-size: 11.5px; font-weight: 500; backdrop-filter: blur(8px);
+}
+.cw-tpl-pill:hover { border-color: #FFFFFF; color: #FFFFFF; }
+.cw-hint { font-size: 11px; color: var(--t3); pointer-events: none; }
+
+.cw-hud-br {
+  position: absolute; right: 16px; bottom: 16px; z-index: 15;
+  display: inline-flex; align-items: center; gap: 2px; height: 34px; padding: 0 6px;
+  border-radius: 10px; border: 1px solid #2E2E2E; background: rgba(18,18,18,0.92); backdrop-filter: blur(8px);
+}
+.cw-zoom-btn {
+  height: 26px; min-width: 26px; padding: 0 7px; border-radius: 6px;
+  font-size: 12px; color: var(--t2); font-family: var(--mono);
+}
+.cw-zoom-btn:hover { background: #262626; color: #FFFFFF; }
+.cw-zoom-val { font-family: var(--mono); font-size: 11.5px; color: #EFEFEF; min-width: 42px; text-align: center; }
+
+/* Right AI Chat & @ Reference Panel (matching Workshop right sidebar) */
+.cw-chat {
+  width: 320px; flex-shrink: 0; background: #0C0C0C; border-left: 1px solid #1E1E1E;
+  display: flex; flex-direction: column; min-height: 0; z-index: 12; transition: width 180ms;
+}
+.cw-chat.collapsed { width: 38px; }
+.cw-chat-hd {
+  height: 38px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid #1A1A1A;
+}
+.cw-chat-hd-title { font-size: 12px; font-weight: 600; color: #EFEFEF; white-space: nowrap; overflow: hidden; }
+.cw-chat.collapsed .cw-chat-hd-title,
+.cw-chat.collapsed .cw-chat-list,
+.cw-chat.collapsed .cw-chat-box { display: none; }
+.cw-chat-list {
+  flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px;
+}
+.cw-chat-empty {
+  margin: auto 0; text-align: center; padding: 24px 12px; color: var(--t3); font-size: 12px; line-height: 1.7;
+}
+.cw-chat-empty strong { display: block; color: var(--t2); font-size: 13px; margin-bottom: 6px; font-weight: 500; }
+.cw-msg {
+  padding: 10px 12px; border-radius: 10px; font-size: 12px; line-height: 1.55;
+  border: 1px solid #242424; background: #141414; color: #E5E5E5;
+}
+.cw-msg.user { background: #1D1D1D; border-color: #343434; align-self: flex-end; max-width: 92%; }
+.cw-msg.ai { background: #111111; border-color: #242424; align-self: flex-start; max-width: 96%; }
+.cw-msg-meta { font-family: var(--mono); font-size: 10px; color: var(--t3); margin-bottom: 4px; }
+.cw-chat-box {
+  padding: 12px; border-top: 1px solid #1A1A1A; background: #0A0A0A;
+}
+.cw-chat-form {
+  border-radius: 11px; border: 1px solid #2E2E2E; background: #141414;
+  padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 8px;
+}
+.cw-chat-form:focus-within { border-color: #555555; }
+.cw-chat-ta {
+  width: 100%; min-height: 54px; max-height: 120px; border: none; outline: none; resize: none;
+  background: transparent; color: #FFFFFF; font-size: 12.5px; line-height: 1.5;
+}
+.cw-chat-ta::placeholder { color: var(--t3); }
+.cw-chat-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cw-chat-tools { display: flex; align-items: center; gap: 5px; }
+.cw-chat-pill {
+  height: 26px; padding: 0 9px; border-radius: 7px; border: 1px solid #2C2C2C; background: #1C1C1C;
+  color: var(--t2); font-size: 11px; display: inline-flex; align-items: center; gap: 4px;
+}
+.cw-chat-pill:hover { border-color: #555555; color: #FFFFFF; }
+.cw-chat-send {
+  height: 28px; padding: 0 13px; border-radius: 7px; background: #FFFFFF; color: #000000;
+  font-size: 12px; font-weight: 600;
+}
+.cw-chat-send:hover { background: #E5E5E5; }
+
+/* Asset Picker Modal for Node Slot Replacement */
+.cw-pick-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  max-height: 420px; overflow-y: auto;
+}
+.cw-pick-card {
+  border-radius: 9px; border: 1px solid #262626; background: #141414; padding: 6px;
+  text-align: left; display: flex; flex-direction: column; gap: 6px; transition: border-color 120ms;
+}
+.cw-pick-card:hover { border-color: #FFFFFF; }
+.cw-pick-card canvas, .cw-pick-card img { width: 100%; aspect-ratio: 1 / 1; border-radius: 6px; object-fit: cover; display: block; background: #0A0A0A; }
+.cw-pick-name { font-size: 11.5px; color: #EFEFEF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -696,13 +966,17 @@ input, textarea, select { font: inherit; color: inherit; }
       <div class="mp-sticky-row1">
         <div class="mp-st-left">
           <button type="button" class="mp-back-hero" id="back-to-hero">✦ 星空引导</button>
+          <div class="mp-mode-seg" role="tablist" aria-label="心灵宫殿视图切换">
+            <button type="button" class="mp-mode-btn active" id="mp-tab-feed" data-mp-view="feed">灵感图库</button>
+            <button type="button" class="mp-mode-btn" id="mp-tab-canvas" data-mp-view="canvas">节点画布</button>
+          </div>
           <div class="mp-st-search">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A7A7A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="feed-q" type="text" placeholder="搜文明年代、地貌空间、岁月质感或输入灵感..." autocomplete="off" />
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
-          <button type="button" class="btn-white" id="open-gen-btn">+ 生成四视图</button>
+          <button type="button" class="btn-white" id="open-gen-btn">+ 进入节点画布生图</button>
         </div>
       </div>
 
@@ -751,7 +1025,100 @@ input, textarea, select { font: inherit; color: inherit; }
 
       <div class="mp-masonry" id="mp-masonry"></div>
     </div>
+
+    <!-- =========================================================
+         SECTION 2B: INFINITE NODE-BASED CANVAS WORKSPACE
+         (Matches Workshop bottom workflow — NO 3D viewport)
+         ========================================================= -->
+    <div class="mp-canvas-ws" id="mp-canvas-ws">
+      <!-- Left Tool Rail -->
+      <aside class="cw-rail" aria-label="画布工具栏">
+        <button type="button" class="cw-rail-btn active" id="cw-tool-pick" title="从心灵宫殿替换/添加素材节点">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>
+        </button>
+        <button type="button" class="cw-rail-btn" id="cw-tool-tpl" title="切换工作流模板（双图融合 / 单图延展）">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="18" cy="12" r="2"/></svg>
+        </button>
+        <button type="button" class="cw-rail-btn" id="cw-tool-layout" title="自动整理节点排布">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="15" y="4" width="6" height="6" rx="1"/><rect x="9" y="14" width="6" height="6" rx="1"/><path d="M6 10v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2"/></svg>
+        </button>
+        <button type="button" class="cw-rail-btn" id="cw-tool-fork" title="基于当前输出新增衍生分支">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15.5M6 8.5V14a4 4 0 0 0 4 4h5.5"/></svg>
+        </button>
+        <div class="cw-rail-sep"></div>
+        <button type="button" class="cw-rail-btn" id="cw-tool-prompt" title="聚焦右侧 Prompt 对话框">
+          <span style="font-family:Georgia,serif;font-size:15px;font-weight:600">T<sub style="font-size:9px">P1</sub></span>
+        </button>
+      </aside>
+
+      <!-- Center Infinite Dot-Grid Canvas -->
+      <div class="cw-vp" id="cw-vp">
+        <div class="cw-stage" id="cw-stage">
+          <svg class="cw-edges" id="cw-edges"></svg>
+          <div id="cw-nodes"></div>
+        </div>
+
+        <div class="cw-hud-bl">
+          <button type="button" class="cw-tpl-pill" id="cw-tpl-pill">模板 · 双图造型×质感融合</button>
+          <span class="cw-hint">拖拽空白处平移 · 滚轮缩放 · 拖动节点移动 · 节点可向右衍生分支</span>
+        </div>
+
+        <div class="cw-hud-br">
+          <button type="button" class="cw-zoom-btn" id="cw-zoom-out">−</button>
+          <span class="cw-zoom-val" id="cw-zoom-val">88%</span>
+          <button type="button" class="cw-zoom-btn" id="cw-zoom-in">+</button>
+          <span style="width:1px;height:14px;background:#2C2C2C;margin:0 3px"></span>
+          <button type="button" class="cw-zoom-btn" id="cw-zoom-fit" style="font-family:inherit;font-size:11.5px">⤢ 适应视图</button>
+        </div>
+      </div>
+
+      <!-- Right AI Chat & @ Reference Panel -->
+      <aside class="cw-chat" id="cw-chat">
+        <div class="cw-chat-hd">
+          <span class="cw-chat-hd-title">画布对话与素材引用</span>
+          <button type="button" class="cw-zoom-btn" id="cw-chat-toggle" title="折叠/展开对话栏">›</button>
+        </div>
+        <div class="cw-chat-list" id="cw-chat-list">
+          <div class="cw-chat-empty">
+            <strong>历史 Prompt 与引用素材将显示在这里</strong>
+            在下方输入描述或点击「引用素材」选取心灵宫殿图，将自动同步左侧节点并在画布向右生成四视图分支。
+          </div>
+        </div>
+        <div class="cw-chat-box">
+          <form class="cw-chat-form" id="cw-chat-form">
+            <textarea id="cw-chat-ta" class="cw-chat-ta" placeholder="输入指令微调节点，或 @ 引用心灵宫殿素材…"></textarea>
+            <div class="cw-chat-foot">
+              <div class="cw-chat-tools">
+                <label class="cw-chat-pill" title="上传本地参考图" style="cursor:pointer">
+                  <input id="cw-up-file" type="file" accept="image/*" style="display:none" />
+                  <span>📎</span>
+                </label>
+                <button type="button" class="cw-chat-pill" id="cw-chat-ref">引用素材</button>
+                <span class="cw-chat-pill" style="color:var(--t3);cursor:default">四视图引擎</span>
+              </div>
+              <button type="submit" class="cw-chat-send">发送</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+    </div>
   </section>
+
+  <!-- MODAL: MIND PALACE MATERIAL PICKER FOR NODE SLOTS -->
+  <div class="modal-ov" id="cw-pick-ov" role="dialog" aria-modal="true">
+    <div class="gen-modal" style="max-width:740px">
+      <div class="gm-head">
+        <div class="gm-title">
+          <span id="cw-pick-title">选择心灵宫殿素材</span>
+          <span class="gm-sub-badge">点击即挂载到节点</span>
+        </div>
+        <button type="button" class="gm-close" id="cw-pick-close">✕</button>
+      </div>
+      <div class="gm-body">
+        <div class="cw-pick-grid" id="cw-pick-grid"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- =========================================================
        MODAL 1: 4-VIEW GENERATOR STUDIO
@@ -1724,7 +2091,7 @@ function navTo(page, params) {
           '<div class="pin-top">' +
             '<span class="pin-badge' + (it.isNew4V ? ' new-tag' : '') + '">' + (it.isNew4V ? '刚生成 · 四视图' : '四视图') + '</span>' +
             '<div class="pin-hover-acts">' +
-              '<button type="button" class="pin-act" data-ref="' + it.id + '">引用参考</button>' +
+              '<button type="button" class="pin-act" data-ref="' + it.id + '">放入画布</button>' +
             '</div>' +
           '</div>' +
           '<div class="pin-angles">' +
@@ -1792,9 +2159,7 @@ function navTo(page, params) {
       refBtn.onclick = function (e) {
         e.stopPropagation();
         stopCycle();
-        st.refAssetId = it.id;
-        syncHeroChips();
-        openGenerator(it.title + '，延续主体轮廓与材质特征');
+        openCanvasWithAsset(it.id);
       };
 
       pin.onclick = function () { stopCycle(); openInspector(it.id, false); };
@@ -2008,6 +2373,583 @@ function navTo(page, params) {
   }
 
   /* =========================================================
+     5B. INFINITE NODE-BASED CANVAS ENGINE (FLOWITH + WORKSHOP)
+     ========================================================= */
+  var cw = {
+    view: 'feed',       // 'feed' | 'canvas'
+    scale: 0.86,
+    panX: 38,
+    panY: 36,
+    tpl: 'dual',        // 'dual' | 'single'
+    formStrength: 62,
+    matStrength: 55,
+    pickTarget: null,   // 'matA' | 'matB' | 'chat'
+    nodes: [],
+    edges: [],
+    chatMsgs: [],
+    branchCount: 0,
+    inited: false
+  };
+
+  function ensureCanvasInit() {
+    if (cw.inited) return;
+    var list = window.PBRMAX_STORE.list();
+    var a0 = list[0] || { id: 'seed-a', title: '卡拉拉大理石柱础' };
+    var a1 = list[1] || a0;
+    var aOut = list[2] || a0;
+    cw.nodes = [
+      { id: 'n-mat-a', kind: 'asset', slot: 'matA', label: '素材 A · 造型参考', x: 36, y: 36, w: 230, assetId: a0.id },
+      { id: 'n-mat-b', kind: 'asset', slot: 'matB', label: '素材 B · 质感参考', x: 36, y: 266, w: 230, assetId: a1.id },
+      { id: 'n-gen',   kind: 'gen',   label: '生成四视图', x: 356, y: 36, w: 286 },
+      { id: 'n-out-1', kind: 'output', label: '四视图输出', x: 730, y: 82, w: 238, assetId: aOut.id, isInitial: true }
+    ];
+    cw.edges = [
+      { from: 'n-mat-a', to: 'n-gen', port: 'form' },
+      { from: 'n-mat-b', to: 'n-gen', port: 'mat' },
+      { from: 'n-gen',   to: 'n-out-1', port: 'mid' }
+    ];
+    cw.inited = true;
+  }
+
+  function setMpView(view) {
+    cw.view = view === 'canvas' ? 'canvas' : 'feed';
+    document.body.classList.toggle('canvas-mode', cw.view === 'canvas');
+    var tf = document.getElementById('mp-tab-feed');
+    var tc = document.getElementById('mp-tab-canvas');
+    if (tf) tf.classList.toggle('active', cw.view === 'feed');
+    if (tc) tc.classList.toggle('active', cw.view === 'canvas');
+    if (cw.view === 'canvas') {
+      ensureCanvasInit();
+      renderCanvasAll();
+      fitCanvasView();
+    }
+  }
+
+  function openCanvasWithAsset(assetId, prefillPrompt) {
+    ensureCanvasInit();
+    if (assetId) {
+      var na = cw.nodes.find(function (n) { return n.id === 'n-mat-a'; });
+      if (na) na.assetId = assetId;
+      st.refAssetId = assetId;
+    }
+    setMpView('canvas');
+    if (prefillPrompt) {
+      var ta = document.getElementById('cw-chat-ta');
+      if (ta) { ta.value = prefillPrompt; ta.focus(); }
+    }
+    var it = assetId ? window.PBRMAX_STORE.get(assetId) : null;
+    if (it) toast('已将「' + it.title + '」挂载到画布「素材 A」');
+  }
+
+  function applyCanvasTransform() {
+    var stage = document.getElementById('cw-stage');
+    if (stage) stage.style.transform = 'translate(' + cw.panX + 'px,' + cw.panY + 'px) scale(' + cw.scale + ')';
+    var zv = document.getElementById('cw-zoom-val');
+    if (zv) zv.textContent = Math.round(cw.scale * 100) + '%';
+  }
+
+  function fitCanvasView() {
+    var vp = document.getElementById('cw-vp');
+    if (!vp || !cw.nodes.length) return;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    cw.nodes.forEach(function (n) {
+      if (cw.tpl === 'single' && n.id === 'n-mat-b') return;
+      minX = Math.min(minX, n.x);
+      minY = Math.min(minY, n.y);
+      maxX = Math.max(maxX, n.x + (n.w || 240));
+      maxY = Math.max(maxY, n.y + (n.kind === 'gen' ? 420 : 250));
+    });
+    var vw = vp.clientWidth || 900;
+    var vh = vp.clientHeight || 560;
+    var bw = Math.max(400, maxX - minX + 120);
+    var bh = Math.max(320, maxY - minY + 130);
+    cw.scale = Math.max(0.52, Math.min(1.0, Math.min(vw / bw, vh / bh)));
+    cw.panX = Math.round((vw - (maxX - minX) * cw.scale) / 2 - minX * cw.scale);
+    cw.panY = Math.round(Math.max(24, (vh - (maxY - minY) * cw.scale) / 2 - minY * cw.scale - 14));
+    applyCanvasTransform();
+  }
+
+  function renderCanvasEdges() {
+    var svg = document.getElementById('cw-edges');
+    if (!svg) return;
+    var html = '';
+    cw.edges.forEach(function (e) {
+      if (cw.tpl === 'single' && (e.from === 'n-mat-b' || e.to === 'n-mat-b')) return;
+      var fn = cw.nodes.find(function (n) { return n.id === e.from; });
+      var tn = cw.nodes.find(function (n) { return n.id === e.to; });
+      if (!fn || !tn) return;
+      var x1 = fn.x + (fn.w || 230);
+      var y1 = fn.y + 27;
+      var x2 = tn.x;
+      var y2 = tn.y + (e.port === 'form' ? 54 : (e.port === 'mat' ? 81 : (e.port === 'prm' ? 108 : 27)));
+      var dx = Math.max(46, Math.abs(x2 - x1) * 0.48);
+      var d = 'M ' + x1 + ' ' + y1 + ' C ' + (x1 + dx) + ' ' + y1 + ', ' + (x2 - dx) + ' ' + y2 + ', ' + x2 + ' ' + y2;
+      html += '<path class="cw-edge-path' + (e.active ? ' active' : '') + '" d="' + d + '"/>';
+    });
+    svg.innerHTML = html;
+  }
+
+  function renderCanvasChat() {
+    var list = document.getElementById('cw-chat-list');
+    if (!list) return;
+    if (!cw.chatMsgs.length) {
+      list.innerHTML =
+        '<div class="cw-chat-empty">' +
+          '<strong>历史 Prompt 与引用素材将显示在这里</strong>' +
+          '在下方输入描述或点击「引用素材」选取心灵宫殿图，将自动同步左侧节点并在画布向右生成四视图分支。' +
+        '</div>';
+      return;
+    }
+    list.innerHTML = cw.chatMsgs.map(function (m) {
+      return '<div class="cw-msg ' + m.role + '">' +
+        '<div class="cw-msg-meta">' + (m.role === 'user' ? '你 · Prompt' : '心灵宫殿 · 四视图画布') + '</div>' +
+        '<div>' + m.text + '</div>' +
+      '</div>';
+    }).join('');
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function openCanvasPicker(target) {
+    cw.pickTarget = target;
+    var ttl = document.getElementById('cw-pick-title');
+    if (ttl) ttl.textContent = target === 'matA' ? '替换「素材 A · 造型参考」' : (target === 'matB' ? '替换「素材 B · 质感参考」' : '在对话中引用心灵宫殿素材');
+    var grid = document.getElementById('cw-pick-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    window.PBRMAX_STORE.list().slice(0, 16).forEach(function (it) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cw-pick-card';
+      btn.innerHTML = (it.image ? '<img src="' + it.image + '"/>' : '<canvas width="140" height="140"></canvas>') +
+        '<span class="cw-pick-name">' + it.title + '</span>';
+      if (!it.image) drawSingleView(btn.querySelector('canvas').getContext('2d'), 0, 0, 140, 140, it, 0, true, true);
+      btn.onclick = function () {
+        if (cw.pickTarget === 'matA' || cw.pickTarget === 'matB') {
+          var node = cw.nodes.find(function (n) { return n.slot === cw.pickTarget; });
+          if (node) node.assetId = it.id;
+          renderCanvasAll();
+          toast('已将「' + it.title + '」挂载到' + (cw.pickTarget === 'matA' ? '素材 A' : '素材 B'));
+        } else {
+          var ta = document.getElementById('cw-chat-ta');
+          if (ta) {
+            ta.value = (ta.value ? ta.value + ' ' : '') + '@' + it.title + ' ';
+            ta.focus();
+          }
+          var na = cw.nodes.find(function (n) { return n.slot === 'matA'; });
+          if (na) na.assetId = it.id;
+          renderCanvasAll();
+        }
+        document.getElementById('cw-pick-ov').classList.remove('open');
+      };
+      grid.appendChild(btn);
+    });
+    document.getElementById('cw-pick-ov').classList.add('open');
+  }
+
+  function executeCanvasGenerate(customPrompt, parentNodeId) {
+    ensureCanvasInit();
+    var na = cw.nodes.find(function (n) { return n.slot === 'matA'; });
+    var nb = cw.nodes.find(function (n) { return n.slot === 'matB'; });
+    var itA = na ? window.PBRMAX_STORE.get(na.assetId) : null;
+    var itB = nb ? window.PBRMAX_STORE.get(nb.assetId) : null;
+
+    var wbParts = [];
+    if (st.wbEra) wbParts.push(getWbLabel('era', st.wbEra));
+    if (st.wbBiome) wbParts.push(getWbLabel('biome', st.wbBiome));
+    if (st.wbPatina) wbParts.push(getWbLabel('patina', st.wbPatina));
+    if (st.wbScale) wbParts.push(getWbLabel('scale', st.wbScale));
+
+    var baseName = (customPrompt || '').trim() ||
+      (itA && itB && cw.tpl === 'dual' ? (itA.title.slice(0, 7) + ' × ' + itB.title.slice(0, 7)) : (itA ? itA.title + ' · 延展' : '原创世界资产'));
+
+    if (window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(13, '心灵宫殿画布 · 生成四视图：' + baseName.slice(0, 14))) {
+      return;
+    }
+
+    var created = window.PBRMAX_STORE.upsert({
+      id: 'mp4v-' + Date.now(),
+      title: baseName.slice(0, 18),
+      stage: 'concept',
+      source: 'ai',
+      category: st.wbEra || (itA ? itA.category : 'oriental'),
+      renderStyle: (itA && itA.renderStyle) || 'generic',
+      palette: (itB && itB.palette) || (itA && itA.palette) || ['#C5A072', '#7E6140', '#231C14'],
+      image: (itA && itA.image) || '',
+      scanMatName: wbParts.length ? wbParts.join(' · ') : (itB ? itB.title : '8K 实扫质感'),
+      scanLightName: '无烘焙影棚光',
+      scanRenderName: '四视图节点输出',
+      prompt: (customPrompt || '').trim() || ('造型参考：' + (itA ? itA.title : '无') + (cw.tpl === 'dual' && itB ? '，融合质感：' + itB.title : '')),
+      refTitle: itA ? itA.title : '画布创作',
+      isNew4V: true,
+      owner: 'me',
+      createdAt: Date.now(),
+      tags: { style: ['四视图'].concat(wbParts.slice(0, 2)), material: [itB ? itB.title : '实扫质感'], detail: ['正面/左侧/右侧/背面'] }
+    });
+
+    try {
+      window.parent.postMessage({ type: 'pbrmax-workspace-add', item: { title: created.title + ' · 节点画布', page: 'atlas', assetId: created.id, icon: '◈' } }, '*');
+    } catch (_) {}
+
+    cw.branchCount++;
+    var parent = parentNodeId ? cw.nodes.find(function (n) { return n.id === parentNodeId; }) : null;
+    if (parent && parent.kind === 'output') {
+      // Flowith-style branching: spawn new child node to the right of parent output
+      var childId = 'n-out-' + (cw.branchCount + 1);
+      var siblingCount = cw.edges.filter(function (e) { return e.from === parent.id; }).length;
+      cw.nodes.push({
+        id: childId,
+        kind: 'output',
+        label: '衍生分支 #' + cw.branchCount,
+        x: parent.x + 310,
+        y: parent.y + siblingCount * 240,
+        w: 238,
+        assetId: created.id
+      });
+      cw.edges.push({ from: parent.id, to: childId, port: 'mid', active: true });
+    } else {
+      // Update or add output connected from n-gen
+      var out1 = cw.nodes.find(function (n) { return n.id === 'n-out-1'; });
+      if (out1 && out1.isInitial) {
+        out1.assetId = created.id;
+        out1.isInitial = false;
+        out1.label = '四视图输出 · 已生成';
+      } else {
+        var newId = 'n-out-' + (cw.branchCount + 1);
+        var genOuts = cw.edges.filter(function (e) { return e.from === 'n-gen'; }).length;
+        cw.nodes.push({
+          id: newId,
+          kind: 'output',
+          label: '四视图输出 #' + cw.branchCount,
+          x: 730,
+          y: 62 + genOuts * 245,
+          w: 238,
+          assetId: created.id
+        });
+        cw.edges.push({ from: 'n-gen', to: newId, port: 'mid', active: true });
+      }
+    }
+
+    cw.chatMsgs.push({
+      role: 'ai',
+      text: '已生成四视图节点 <strong>「' + created.title + '」</strong>（正面 / 左侧 / 右侧 / 背面），消耗 <span style="color:var(--yellow);font-family:var(--mono)">13 积分</span>。可继续点击「+ 衍生分支」发散，或直接「送入工坊生成 3D →」。'
+    });
+    renderCanvasChat();
+    renderCanvasAll();
+    renderFeed();
+    toast('已生成四视图节点：' + created.title);
+  }
+
+  function renderCanvasAll() {
+    var host = document.getElementById('cw-nodes');
+    if (!host) return;
+    host.innerHTML = '';
+
+    var tplPill = document.getElementById('cw-tpl-pill');
+    if (tplPill) tplPill.textContent = cw.tpl === 'dual' ? '模板 · 双图造型×质感融合' : '模板 · 单图延展四视图';
+
+    cw.nodes.forEach(function (n) {
+      if (cw.tpl === 'single' && n.id === 'n-mat-b') return;
+      var el = document.createElement('div');
+      el.className = 'cw-node';
+      el.style.left = n.x + 'px';
+      el.style.top = n.y + 'px';
+      el.style.width = (n.w || 236) + 'px';
+      el.setAttribute('data-nid', n.id);
+
+      if (n.kind === 'asset') {
+        var it = window.PBRMAX_STORE.get(n.assetId) || window.PBRMAX_STORE.list()[0];
+        var wt = it ? getWorldTags(it) : { era: 'oriental', patina: 'weathered' };
+        el.innerHTML =
+          '<span class="cw-port out"></span>' +
+          '<div class="cw-node-hd"><span class="cw-node-title">❖ ' + n.label + '</span></div>' +
+          '<div class="cw-node-bd">' +
+            '<div class="cw-asset-row">' +
+              '<div class="cw-asset-thumb">' + (it && it.image ? '<img src="' + it.image + '"/>' : '<canvas width="56" height="56"></canvas>') + '</div>' +
+              '<div style="min-width:0;flex:1">' +
+                '<div class="cw-asset-name">' + (it ? it.title : '未选择素材') + '</div>' +
+                '<span class="cw-asset-badge">● 心灵宫殿素材</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cw-chip-row">' +
+              '<span class="cw-chip">' + getWbLabel('era', wt.era) + '</span>' +
+              '<span class="cw-chip">' + getWbLabel('patina', wt.patina) + '</span>' +
+              '<span class="cw-chip">四视图</span>' +
+            '</div>' +
+            '<button type="button" class="cw-btn-ghost" data-pick="' + n.slot + '">更换素材</button>' +
+          '</div>';
+        if (it && !it.image) {
+          var cv = el.querySelector('canvas');
+          if (cv) drawSingleView(cv.getContext('2d'), 0, 0, 56, 56, it, 0, true, true);
+        }
+        el.querySelector('[data-pick]').onclick = function (e) {
+          e.stopPropagation();
+          openCanvasPicker(n.slot);
+        };
+      } else if (n.kind === 'gen') {
+        var makeMiniDd = function (dim) {
+          var cfg = WB_OPTIONS[dim];
+          var cur = st[cfg.stateKey] || '';
+          var opt = cfg.opts.find(function (o) { return o.v === cur; }) || cfg.opts[0];
+          return '<div class="cw-mini-dd' + (cur ? ' active' : '') + '" data-cw-dd="' + dim + '">' +
+            '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + opt.n + '</span>' +
+            '<span style="font-size:9px;opacity:.7">▾</span>' +
+            '<div class="cw-mini-pop">' +
+              cfg.opts.map(function (o) {
+                return '<button type="button" class="cw-mini-opt' + (o.v === cur ? ' active' : '') + '" data-v="' + o.v + '"><span>' + o.n + '</span><span>' + (o.v === cur ? '✓' : '') + '</span></button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+        };
+        el.innerHTML =
+          '<span class="cw-port in form"></span>' +
+          '<span class="cw-port in mat"></span>' +
+          '<span class="cw-port in prm"></span>' +
+          '<span class="cw-port out"></span>' +
+          '<div class="cw-node-hd"><span class="cw-node-title">✦ 生成四视图</span><span class="cw-node-sub">2D 四视角引擎</span></div>' +
+          '<div class="cw-node-bd">' +
+            '<div style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid #1E1E1E">' +
+              '<div class="cw-io-row"><span class="cw-io-k"><span class="cw-io-dot" style="background:#D4B46A"></span>造型参考</span><span class="cw-io-t">素材 A / 图片</span></div>' +
+              '<div class="cw-io-row"><span class="cw-io-k"><span class="cw-io-dot" style="background:#8BA4C0"></span>质感参考</span><span class="cw-io-t">' + (cw.tpl === 'dual' ? '素材 B / 实扫' : '未连接（单图）') + '</span></div>' +
+              '<div class="cw-io-row"><span class="cw-io-k"><span class="cw-io-dot" style="background:#888888"></span>提示词</span><span class="cw-io-t">右侧对话同步</span></div>' +
+            '</div>' +
+            '<div class="cw-field">' +
+              '<div class="cw-field-lbl"><span>世界观与质感条件</span><strong>自动联动筛选</strong></div>' +
+              '<div class="cw-wb-grid">' + makeMiniDd('era') + makeMiniDd('biome') + makeMiniDd('patina') + makeMiniDd('scale') + '</div>' +
+            '</div>' +
+            '<div class="cw-field">' +
+              '<div class="cw-field-lbl"><span>造型参考强度</span><strong id="cw-fs-v">' + cw.formStrength + '%</strong></div>' +
+              '<input type="range" class="cw-range" id="cw-fs-r" min="10" max="100" value="' + cw.formStrength + '"/>' +
+            '</div>' +
+            '<div class="cw-field">' +
+              '<div class="cw-field-lbl"><span>质感参考强度</span><strong id="cw-ms-v">' + cw.matStrength + '%</strong></div>' +
+              '<input type="range" class="cw-range" id="cw-ms-r" min="10" max="100" value="' + cw.matStrength + '"/>' +
+            '</div>' +
+            '<div class="cw-chip-row" style="justify-content:center;padding:5px;border-radius:7px;border:1px solid #242424;background:#0C0C0C">' +
+              '<span style="font-size:10.5px;color:#CFCFCF">✓ 输出一致转面四视图 · 正 / 左 / 右 / 背</span>' +
+            '</div>' +
+            '<button type="button" class="cw-gen-cta" id="cw-run-btn"><span>生成四视图</span><span class="cost">13 积分</span></button>' +
+          '</div>';
+
+        el.querySelectorAll('[data-cw-dd]').forEach(function (dd) {
+          var dim = dd.getAttribute('data-cw-dd');
+          var cfg = WB_OPTIONS[dim];
+          dd.onclick = function (e) {
+            e.stopPropagation();
+            var was = dd.classList.contains('open');
+            el.querySelectorAll('[data-cw-dd].open').forEach(function (x) { x.classList.remove('open'); });
+            if (!was) dd.classList.add('open');
+          };
+          dd.querySelectorAll('.cw-mini-opt').forEach(function (ob) {
+            ob.onclick = function (e) {
+              e.stopPropagation();
+              st[cfg.stateKey] = ob.getAttribute('data-v');
+              renderWorldDropdowns();
+              renderFeed();
+              renderCanvasAll();
+            };
+          });
+        });
+        el.querySelector('#cw-fs-r').oninput = function (e) {
+          cw.formStrength = Number(e.target.value);
+          el.querySelector('#cw-fs-v').textContent = cw.formStrength + '%';
+        };
+        el.querySelector('#cw-ms-r').oninput = function (e) {
+          cw.matStrength = Number(e.target.value);
+          el.querySelector('#cw-ms-v').textContent = cw.matStrength + '%';
+        };
+        el.querySelector('#cw-run-btn').onclick = function (e) {
+          e.stopPropagation();
+          executeCanvasGenerate('', null);
+        };
+      } else if (n.kind === 'output') {
+        var oit = window.PBRMAX_STORE.get(n.assetId) || window.PBRMAX_STORE.list()[0];
+        el.innerHTML =
+          '<span class="cw-port in mid"></span>' +
+          '<span class="cw-port out"></span>' +
+          '<div class="cw-node-hd"><span class="cw-node-title">◈ ' + n.label + '</span><span class="cw-node-sub">四视图</span></div>' +
+          '<div class="cw-node-bd">' +
+            '<div class="cw-out-quad">' +
+              '<canvas width="110" height="110" data-qv="0"></canvas>' +
+              '<canvas width="110" height="110" data-qv="1"></canvas>' +
+              '<canvas width="110" height="110" data-qv="2"></canvas>' +
+              '<canvas width="110" height="110" data-qv="3"></canvas>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
+              '<span style="font-size:12px;font-weight:600;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (oit ? oit.title : '四视图') + '</span>' +
+              '<span class="cw-chip">4×PNG</span>' +
+            '</div>' +
+            '<div class="cw-out-acts">' +
+              '<button type="button" class="cw-btn-ghost" data-inspect="' + (oit ? oit.id : '') + '">放大四视图</button>' +
+              '<button type="button" class="cw-btn-ghost" data-fork="' + n.id + '">+ 衍生分支</button>' +
+            '</div>' +
+            '<button type="button" class="cw-out-ws" data-tows="' + (oit ? oit.id : '') + '">送入工坊生成 3D →</button>' +
+          '</div>';
+        if (oit) {
+          el.querySelectorAll('canvas[data-qv]').forEach(function (cv) {
+            drawSingleView(cv.getContext('2d'), 0, 0, 110, 110, oit, Number(cv.getAttribute('data-qv')), true, false);
+          });
+        }
+        el.querySelector('[data-inspect]').onclick = function (e) {
+          e.stopPropagation();
+          if (oit) openInspector(oit.id, false);
+        };
+        el.querySelector('[data-fork]').onclick = function (e) {
+          e.stopPropagation();
+          executeCanvasGenerate((oit ? oit.title : '四视图') + ' · 变体', n.id);
+        };
+        el.querySelector('[data-tows]').onclick = function (e) {
+          e.stopPropagation();
+          if (!oit) return;
+          try {
+            localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
+              assetId: oit.id, from: 'mind_palace_canvas', mode: 'four_view',
+              title: oit.title, views: ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK'],
+              scanMatName: oit.scanMatName || 'PBRMAX 8K 实扫', scanLightName: '无烘焙影棚光'
+            }));
+          } catch (_) {}
+          navTo('generate', { assetId: oit.id });
+        };
+      }
+
+      // Drag node by header
+      var hd = el.querySelector('.cw-node-hd');
+      if (hd) {
+        hd.addEventListener('mousedown', function (e) {
+          e.stopPropagation();
+          var sx = e.clientX, sy = e.clientY, ox = n.x, oy = n.y;
+          el.classList.add('selected');
+          function onMove(ev) {
+            n.x = Math.round(ox + (ev.clientX - sx) / cw.scale);
+            n.y = Math.round(oy + (ev.clientY - sy) / cw.scale);
+            el.style.left = n.x + 'px';
+            el.style.top = n.y + 'px';
+            renderCanvasEdges();
+          }
+          function onUp() {
+            el.classList.remove('selected');
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+          }
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        });
+      }
+
+      host.appendChild(el);
+    });
+
+    renderCanvasEdges();
+    applyCanvasTransform();
+  }
+
+  function wireCanvasInteractions() {
+    var vp = document.getElementById('cw-vp');
+    if (!vp) return;
+
+    // Pan empty canvas
+    vp.addEventListener('mousedown', function (e) {
+      if (e.target.closest('.cw-node') || e.target.closest('.cw-hud-bl') || e.target.closest('.cw-hud-br')) return;
+      document.querySelectorAll('[data-cw-dd].open').forEach(function (x) { x.classList.remove('open'); });
+      vp.classList.add('panning');
+      var sx = e.clientX, sy = e.clientY, ox = cw.panX, oy = cw.panY;
+      function onMove(ev) {
+        cw.panX = ox + (ev.clientX - sx);
+        cw.panY = oy + (ev.clientY - sy);
+        applyCanvasTransform();
+      }
+      function onUp() {
+        vp.classList.remove('panning');
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      }
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+
+    // Wheel zoom
+    vp.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var delta = e.deltaY > 0 ? -0.07 : 0.07;
+      cw.scale = Math.max(0.45, Math.min(1.5, Number((cw.scale + delta).toFixed(2))));
+      applyCanvasTransform();
+    }, { passive: false });
+
+    document.getElementById('cw-zoom-in').onclick = function () { cw.scale = Math.min(1.5, Number((cw.scale + 0.1).toFixed(2))); applyCanvasTransform(); };
+    document.getElementById('cw-zoom-out').onclick = function () { cw.scale = Math.max(0.45, Number((cw.scale - 0.1).toFixed(2))); applyCanvasTransform(); };
+    document.getElementById('cw-zoom-fit').onclick = fitCanvasView;
+
+    // Left rail tools
+    document.getElementById('cw-tool-pick').onclick = function () { openCanvasPicker('matA'); };
+    var toggleTpl = function () {
+      cw.tpl = cw.tpl === 'dual' ? 'single' : 'dual';
+      renderCanvasAll();
+      fitCanvasView();
+      toast(cw.tpl === 'dual' ? '已切换：双图造型×质感融合模板' : '已切换：单图延展四视图模板');
+    };
+    document.getElementById('cw-tool-tpl').onclick = toggleTpl;
+    document.getElementById('cw-tpl-pill').onclick = toggleTpl;
+    document.getElementById('cw-tool-layout').onclick = function () {
+      var na = cw.nodes.find(function (n) { return n.id === 'n-mat-a'; });
+      var nb = cw.nodes.find(function (n) { return n.id === 'n-mat-b'; });
+      var ng = cw.nodes.find(function (n) { return n.id === 'n-gen'; });
+      if (na) { na.x = 36; na.y = 36; }
+      if (nb) { nb.x = 36; nb.y = 266; }
+      if (ng) { ng.x = 356; ng.y = 36; }
+      var outs = cw.nodes.filter(function (n) { return n.kind === 'output'; });
+      outs.forEach(function (o, i) { o.x = 730 + Math.floor(i / 2) * 310; o.y = 62 + (i % 2) * 250; });
+      renderCanvasAll();
+      fitCanvasView();
+      toast('已自动整理节点排布');
+    };
+    document.getElementById('cw-tool-fork').onclick = function () {
+      var outs = cw.nodes.filter(function (n) { return n.kind === 'output'; });
+      var last = outs[outs.length - 1];
+      executeCanvasGenerate('', last ? last.id : null);
+    };
+    document.getElementById('cw-tool-prompt').onclick = function () {
+      document.getElementById('cw-chat').classList.remove('collapsed');
+      document.getElementById('cw-chat-ta').focus();
+    };
+
+    // Right chat sidebar
+    document.getElementById('cw-chat-toggle').onclick = function () {
+      var chat = document.getElementById('cw-chat');
+      chat.classList.toggle('collapsed');
+      this.textContent = chat.classList.contains('collapsed') ? '‹' : '›';
+    };
+    document.getElementById('cw-chat-ref').onclick = function () { openCanvasPicker('chat'); };
+    document.getElementById('cw-up-file').addEventListener('change', function (e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      handleFileUpload(f);
+      toast('已上传本地参考图到画布对话');
+    });
+    document.getElementById('cw-chat-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ta = document.getElementById('cw-chat-ta');
+      var txt = (ta.value || '').trim();
+      if (!txt) return;
+      cw.chatMsgs.push({ role: 'user', text: txt });
+      ta.value = '';
+      renderCanvasChat();
+      var outs = cw.nodes.filter(function (n) { return n.kind === 'output'; });
+      var last = outs[outs.length - 1];
+      executeCanvasGenerate(txt, (last && !last.isInitial) ? last.id : null);
+    });
+
+    // Picker modal close
+    document.getElementById('cw-pick-close').onclick = function () { document.getElementById('cw-pick-ov').classList.remove('open'); };
+    document.getElementById('cw-pick-ov').addEventListener('click', function (e) {
+      if (e.target.id === 'cw-pick-ov') document.getElementById('cw-pick-ov').classList.remove('open');
+    });
+
+    // Top View Switcher (灵感图库 | 节点画布)
+    document.querySelectorAll('[data-mp-view]').forEach(function (b) {
+      b.onclick = function () { setMpView(b.getAttribute('data-mp-view')); };
+    });
+  }
+
+  /* =========================================================
      6. EVENT WIRING & BOOT
      ========================================================= */
   function handleFileUpload(file) {
@@ -2103,8 +3045,9 @@ function navTo(page, params) {
       renderFeed();
     };
 
-    document.getElementById('open-gen-btn').onclick = function () { openGenerator(''); };
-    document.getElementById('callout-go').onclick = function () { openGenerator(st.q.trim()); };
+    document.getElementById('open-gen-btn').onclick = function () { openCanvasWithAsset('', st.q.trim()); };
+    document.getElementById('callout-go').onclick = function () { openCanvasWithAsset('', st.q.trim()); };
+    wireCanvasInteractions();
 
     // Generator modal actions
     document.getElementById('gm-close').onclick = closeGenerator;
@@ -2134,7 +3077,11 @@ function navTo(page, params) {
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeAllWbDropdowns(); closeGenerator(); closeInspector(); }
+      if (e.key === 'Escape') {
+        closeAllWbDropdowns(); closeGenerator(); closeInspector();
+        var po = document.getElementById('cw-pick-ov');
+        if (po) po.classList.remove('open');
+      }
     });
 
     // Handle URL query params if jumped from Assets Library with search term
