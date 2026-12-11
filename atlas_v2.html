@@ -230,107 +230,56 @@ input, textarea, select { font: inherit; color: inherit; }
 .mp-wb-bar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
-.wb-grp {
-  display: inline-flex; align-items: center; gap: 5px;
-  height: 30px; padding: 0 9px; border-radius: 7px;
-  border: 1px solid #262626; background: #161616;
+/* Custom PBRMAX monochrome pill dropdowns (no ugly native select) */
+.wb-dd { position: relative; display: inline-flex; }
+.wb-dd-btn {
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid #2A2A2A; background: #161616; color: #C6C6C6;
+  font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  transition: all 130ms;
 }
-.wb-grp.active { border-color: #FFFFFF; background: #1E1E1E; }
-.wb-lbl { font-size: 11px; color: var(--t3); white-space: nowrap; }
-.wb-sel {
-  background: transparent; border: none; outline: none; color: #EFEFEF;
-  font-size: 12px; font-weight: 500; cursor: pointer; padding-right: 4px;
+.wb-dd-btn:hover { border-color: #484848; color: #FFFFFF; background: #1E1E1E; }
+.wb-dd-btn.active { background: #FFFFFF; border-color: #FFFFFF; color: #000000; font-weight: 600; }
+.wb-dd-btn .wb-k { color: #7A7A7A; font-weight: 400; }
+.wb-dd-btn.active .wb-k { color: #484848; }
+.wb-dd-btn .wb-chev { font-size: 10px; opacity: 0.7; transition: transform 130ms; }
+.wb-dd.open .wb-dd-btn .wb-chev { transform: rotate(180deg); }
+.wb-dd-pop {
+  position: absolute; top: 36px; left: 0; z-index: 50; min-width: 172px;
+  padding: 5px; border-radius: 10px; border: 1px solid #363636; background: #141414;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.88);
+  display: none; flex-direction: column; gap: 2px;
 }
-.wb-sel option { background: #161616; color: #FFFFFF; }
+.wb-dd.open .wb-dd-pop { display: flex; }
+.wb-dd-opt {
+  width: 100%; height: 30px; padding: 0 10px; border-radius: 6px; text-align: left;
+  font-size: 12px; color: #C6C6C6; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  white-space: nowrap; transition: background 110ms, color 110ms;
+}
+.wb-dd-opt:hover { background: #262626; color: #FFFFFF; }
+.wb-dd-opt.active { background: #262626; color: #FFFFFF; font-weight: 600; }
+.wb-dd-opt.active::after { content: "✓"; font-size: 11px; color: #FFFFFF; }
+
 .wb-swatches {
   display: inline-flex; align-items: center; gap: 8px;
-  height: 30px; padding: 0 11px; border-radius: 7px;
-  border: 1px solid #262626; background: #161616;
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid #2A2A2A; background: #161616;
 }
-.wb-swatches .wb-lbl { margin-right: 2px; }
+.wb-swatches .wb-lbl { font-size: 11.5px; color: var(--t3); margin-right: 2px; white-space: nowrap; }
 .wb-dot {
-  width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.18);
+  width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.18);
   transition: transform 120ms, border-color 120ms;
 }
 .wb-dot:hover { transform: scale(1.18); border-color: #FFFFFF; }
-.wb-dot.active { border-color: #FFFFFF; box-shadow: 0 0 0 2px #0F0F0F, 0 0 0 3.5px #FFFFFF; transform: scale(1.1); }
+.wb-dot.active { border-color: #FFFFFF; box-shadow: 0 0 0 2px #161616, 0 0 0 3.5px #FFFFFF; transform: scale(1.08); }
 .wb-reset {
-  height: 28px; padding: 0 10px; border-radius: 6px;
-  border: 1px solid #363636; background: #161616; color: var(--t2); font-size: 11.5px;
+  height: 30px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid #363636; background: transparent; color: var(--t2); font-size: 11.5px;
   display: none;
 }
 .wb-reset.show { display: inline-flex; align-items: center; }
 .wb-reset:hover { border-color: #FFFFFF; color: #FFFFFF; }
-
-/* === FLOATING BOTTOM 3-SLOT MOODBOARD RECIPE BAR (Zero Wires, Zero Nodes) === */
-.rcp-dock {
-  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 45;
-  width: min(980px, calc(100vw - 44px));
-  border-radius: 14px; border: 1px solid #363636;
-  background: rgba(16,16,16,0.95); backdrop-filter: blur(16px);
-  box-shadow: 0 24px 64px rgba(0,0,0,0.88);
-  padding: 10px 12px; display: flex; flex-direction: column; gap: 9px;
-  transition: opacity 180ms ease, transform 180ms ease;
-}
-.rcp-dock.hidden, .rcp-dock.on-hero { opacity: 0; pointer-events: none; transform: translate(-50%, 16px); }
-.rcp-top {
-  display: grid; grid-template-columns: 1.1fr 1fr 1fr auto; gap: 8px; align-items: stretch;
-}
-@media (max-width: 860px) { .rcp-top { grid-template-columns: 1fr 1fr; } }
-.rcp-slot {
-  padding: 7px 10px; border-radius: 9px; border: 1px solid #262626; background: #0F0F0F;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  text-align: left; transition: border-color 120ms, background 120ms; min-width: 0;
-}
-.rcp-slot:hover { border-color: #484848; background: #141414; }
-.rcp-slot.filled { border-color: #484848; }
-.rcp-slot-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.rcp-num {
-  width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
-  background: #262626; color: #C6C6C6; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.rcp-slot.filled .rcp-num { background: #FFFFFF; color: #000000; }
-.rcp-meta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.rcp-k { font-size: 10px; color: var(--t3); letter-spacing: 0.02em; }
-.rcp-v { font-size: 12px; font-weight: 500; color: #EFEFEF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rcp-clr { font-size: 12px; color: #7A7A7A; padding: 2px 5px; border-radius: 4px; flex-shrink: 0; }
-.rcp-clr:hover { color: #FFFFFF; background: #262626; }
-.rcp-bot {
-  display: flex; align-items: center; gap: 8px;
-}
-.rcp-in {
-  flex: 1; height: 36px; padding: 0 12px; border-radius: 8px;
-  border: 1px solid #262626; background: #0A0A0A; color: #FFFFFF; font-size: 12.5px; outline: none;
-}
-.rcp-in:focus { border-color: #FFFFFF; }
-.rcp-in::placeholder { color: var(--t3); }
-.rcp-go {
-  height: 36px; padding: 0 16px; border-radius: 8px; flex-shrink: 0;
-  background: #FFFFFF; color: #000000; font-size: 12.5px; font-weight: 600;
-  display: inline-flex; align-items: center; gap: 7px; transition: background 120ms;
-}
-.rcp-go:hover { background: #EFEFEF; }
-.rcp-go .rcp-cr {
-  font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 999px;
-  background: #161616; color: #FAE319; font-weight: 600;
-}
-.rcp-min-btn {
-  width: 28px; height: 28px; border-radius: 6px; border: 1px solid #262626; background: #161616;
-  color: #7A7A7A; font-size: 12px; align-self: center;
-}
-.rcp-min-btn:hover { color: #FFFFFF; border-color: #484848; }
-.rcp-pill {
-  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 44;
-  height: 38px; padding: 0 16px; border-radius: 999px;
-  border: 1px solid #484848; background: rgba(18,18,18,0.94); backdrop-filter: blur(12px);
-  color: #FFFFFF; font-size: 12.5px; font-weight: 500;
-  box-shadow: 0 14px 36px rgba(0,0,0,0.8);
-  display: none; align-items: center; gap: 8px;
-}
-.rcp-pill.show { display: inline-flex; }
-.rcp-pill:hover { border-color: #FFFFFF; background: #262626; }
-.mp-feed-wrap { padding-bottom: 136px !important; }
 .mp-st-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; }
 .mp-back-hero {
   height: 34px; padding: 0 11px; border-radius: 8px;
@@ -754,54 +703,16 @@ input, textarea, select { font: inherit; color: inherit; }
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
-          <button type="button" class="btn-mono" id="toggle-rcp-btn">✦ 情绪板配方条</button>
-          <button type="button" class="btn-white" id="open-gen-btn">+ 高级生成四视图</button>
+          <button type="button" class="btn-white" id="open-gen-btn">+ 生成四视图</button>
         </div>
       </div>
 
-      <!-- Worldbuilding 4-Dimension Orthogonal Taxonomy + Cosmos Color Swatches -->
+      <!-- Custom Monochrome Pill Worldbuilding Filter Bar + Cosmos Color Swatches -->
       <div class="mp-wb-bar" id="mp-wb-bar" aria-label="世界观多维筛选">
-        <label class="wb-grp" id="wb-grp-era">
-          <span class="wb-lbl">文明年代</span>
-          <select class="wb-sel" id="wb-era">
-            <option value="">全部年代</option>
-            <option value="oriental">东方古韵（秦汉/唐宋/明清）</option>
-            <option value="western">欧陆古典（罗马/哥特）</option>
-            <option value="industrial">近现代工业</option>
-            <option value="cyber">赛博 / 废土</option>
-            <option value="nature">自然原始</option>
-          </select>
-        </label>
-        <label class="wb-grp" id="wb-grp-biome">
-          <span class="wb-lbl">空间地貌</span>
-          <select class="wb-sel" id="wb-biome">
-            <option value="">全部空间</option>
-            <option value="desert">荒漠岩谷</option>
-            <option value="town">古镇街巷</option>
-            <option value="temple">神庙殿宇</option>
-            <option value="factory">工业厂房</option>
-            <option value="interior">室内器物</option>
-          </select>
-        </label>
-        <label class="wb-grp" id="wb-grp-patina">
-          <span class="wb-lbl">岁月质感</span>
-          <select class="wb-sel" id="wb-patina">
-            <option value="">全部质感</option>
-            <option value="weathered">风化剥落</option>
-            <option value="moss">青苔潮湿</option>
-            <option value="rust">锈蚀氧化</option>
-            <option value="glaze">包浆釉面</option>
-          </select>
-        </label>
-        <label class="wb-grp" id="wb-grp-scale">
-          <span class="wb-lbl">体量角色</span>
-          <select class="wb-sel" id="wb-scale">
-            <option value="">全部体量</option>
-            <option value="landmark">宏大建筑 / 地标</option>
-            <option value="structure">中景结构件</option>
-            <option value="prop">前景器物 / 道具</option>
-          </select>
-        </label>
+        <div class="wb-dd" data-wb-dd="era"></div>
+        <div class="wb-dd" data-wb-dd="biome"></div>
+        <div class="wb-dd" data-wb-dd="patina"></div>
+        <div class="wb-dd" data-wb-dd="scale"></div>
         <div class="wb-swatches" aria-label="主色调筛选">
           <span class="wb-lbl">色调</span>
           <button type="button" class="wb-dot active" data-wb-col="" title="全部色调" style="background:conic-gradient(#7C7A72,#4F6358,#9A6E51,#6B5846,#4B525A,#D4CBB8)"></button>
@@ -841,53 +752,6 @@ input, textarea, select { font: inherit; color: inherit; }
 
       <div class="mp-masonry" id="mp-masonry"></div>
     </div>
-
-    <!-- FLOATING 3-SLOT MOODBOARD RECIPE BAR (Zero Wires · Direct 4-View Synthesis) -->
-    <div class="rcp-dock" id="rcp-dock" aria-label="情绪板 3 格视觉配方条">
-      <div class="rcp-top">
-        <button type="button" class="rcp-slot" id="rcp-slot-form" title="点击上传草图，或在上方卡片悬停点「+ 造型」放入">
-          <div class="rcp-slot-l">
-            <span class="rcp-num">1</span>
-            <div class="rcp-meta">
-              <span class="rcp-k">主体造型参考</span>
-              <span class="rcp-v" id="rcp-v-form">悬停卡片点「+ 造型」或上传草图</span>
-            </div>
-          </div>
-          <span class="rcp-clr" id="rcp-clr-form" title="清空造型参考" style="display:none">×</span>
-        </button>
-        <button type="button" class="rcp-slot filled" id="rcp-slot-mat" title="点击切换 PBRMAX 扫描质感 DNA">
-          <div class="rcp-slot-l">
-            <span class="rcp-num">2</span>
-            <div class="rcp-meta">
-              <span class="rcp-k">扫描质感 DNA（点击切换）</span>
-              <span class="rcp-v" id="rcp-v-mat">砂岩实扫风化</span>
-            </div>
-          </div>
-          <span style="font-size:11px;color:#7A7A7A">↻</span>
-        </button>
-        <button type="button" class="rcp-slot filled" id="rcp-slot-mood" title="点击切换氛围与光影">
-          <div class="rcp-slot-l">
-            <span class="rcp-num">3</span>
-            <div class="rcp-meta">
-              <span class="rcp-k">氛围与光影（点击切换）</span>
-              <span class="rcp-v" id="rcp-v-mood">无烘焙影棚光</span>
-            </div>
-          </div>
-          <span style="font-size:11px;color:#7A7A7A">↻</span>
-        </button>
-        <button type="button" class="rcp-min-btn" id="rcp-min-btn" title="收起配方条">▾</button>
-      </div>
-      <form class="rcp-bot" id="rcp-form">
-        <input type="text" class="rcp-in" id="rcp-prompt" placeholder="补充世界观与细节描述（如：唐代雨后微湿青石狮，底座残损带干苔）…" autocomplete="off" />
-        <button type="submit" class="rcp-go" id="rcp-go-btn">
-          <span>生成四视图</span>
-          <span class="rcp-cr">13 积分</span>
-        </button>
-      </form>
-    </div>
-    <button type="button" class="rcp-pill" id="rcp-pill">
-      <span>✦ 打开情绪板 3 格配方条 · 零连线出四视图</span>
-    </button>
   </section>
 
   <!-- =========================================================
@@ -929,21 +793,29 @@ input, textarea, select { font: inherit; color: inherit; }
 
         <div>
           <div class="gm-sec-lbl">
-            <span>3. 叠加 PBRMAX 扫描图片质感</span>
-            <span class="gm-sec-hint">注入实扫级渲染、材质与影棚灯光先决表现</span>
+            <span>3. 世界观与质感条件（已自动带入当前筛选）</span>
+            <span class="gm-sec-hint">与图库筛选联动，点击即可微调生成条件</span>
           </div>
           <div class="scan-box">
             <div class="scan-row">
-              <span class="scan-k">扫描材质</span>
-              <div class="scan-opts" id="gm-mats"></div>
+              <span class="scan-k">文明年代</span>
+              <div class="scan-opts" id="gm-wb-era"></div>
             </div>
             <div class="scan-row">
-              <span class="scan-k">影棚灯光</span>
-              <div class="scan-opts" id="gm-lights"></div>
+              <span class="scan-k">空间地貌</span>
+              <div class="scan-opts" id="gm-wb-biome"></div>
             </div>
             <div class="scan-row">
-              <span class="scan-k">渲染质感</span>
-              <div class="scan-opts" id="gm-renders"></div>
+              <span class="scan-k">岁月质感</span>
+              <div class="scan-opts" id="gm-wb-patina"></div>
+            </div>
+            <div class="scan-row">
+              <span class="scan-k">体量角色</span>
+              <div class="scan-opts" id="gm-wb-scale"></div>
+            </div>
+            <div class="scan-row">
+              <span class="scan-k">主色调</span>
+              <div class="scan-opts" id="gm-wb-color"></div>
             </div>
           </div>
         </div>
@@ -1043,6 +915,125 @@ function navTo(page, params) {
     { id: 'clay',  name: '干净白膜结构' }
   ];
 
+  var WB_OPTIONS = {
+    era: {
+      label: '文明年代',
+      stateKey: 'wbEra',
+      opts: [
+        { v: '', n: '全部年代' },
+        { v: 'oriental', n: '华夏古风' },
+        { v: 'western', n: '欧陆古典' },
+        { v: 'industrial', n: '蒸汽工业' },
+        { v: 'cyber', n: '近未来废土' },
+        { v: 'nature', n: '自然奇观' }
+      ]
+    },
+    biome: {
+      label: '空间地貌',
+      stateKey: 'wbBiome',
+      opts: [
+        { v: '', n: '全部地貌' },
+        { v: 'temple', n: '古刹遗迹' },
+        { v: 'desert', n: '荒漠戈壁' },
+        { v: 'town', n: '市井街巷' },
+        { v: 'factory', n: '工业厂房' },
+        { v: 'interior', n: '室内器物' }
+      ]
+    },
+    patina: {
+      label: '岁月质感',
+      stateKey: 'wbPatina',
+      opts: [
+        { v: '', n: '全部质感' },
+        { v: 'weathered', n: '风化沧桑' },
+        { v: 'moss', n: '潮湿青苔' },
+        { v: 'rust', n: '氧化锈蚀' },
+        { v: 'glaze', n: '温润包浆' }
+      ]
+    },
+    scale: {
+      label: '体量角色',
+      stateKey: 'wbScale',
+      opts: [
+        { v: '', n: '全部体量' },
+        { v: 'landmark', n: '巨型地标' },
+        { v: 'structure', n: '建筑构件' },
+        { v: 'prop', n: '手持道具' }
+      ]
+    },
+    color: {
+      label: '主色调',
+      stateKey: 'wbColor',
+      opts: [
+        { v: '', n: '不限色调', hex: '' },
+        { v: 'stone', n: '青石灰', hex: '#7C7A72' },
+        { v: 'bronze', n: '氧化铜绿', hex: '#4F6358' },
+        { v: 'ochre', n: '雅丹赭红', hex: '#9A6E51' },
+        { v: 'wood', n: '古木褐', hex: '#6B5846' },
+        { v: 'steel', n: '冷钢灰', hex: '#4B525A' },
+        { v: 'ivory', n: '汉白玉米', hex: '#D4CBB8' }
+      ]
+    }
+  };
+
+  function getWbLabel(dim, val) {
+    var cfg = WB_OPTIONS[dim];
+    if (!cfg) return '';
+    var found = cfg.opts.find(function (o) { return o.v === val; });
+    return found ? found.n : '';
+  }
+
+  function closeAllWbDropdowns() {
+    document.querySelectorAll('.wb-dd.open').forEach(function (el) { el.classList.remove('open'); });
+  }
+
+  function renderWorldDropdowns() {
+    ['era', 'biome', 'patina', 'scale'].forEach(function (dim) {
+      var wrap = document.querySelector('[data-wb-dd="' + dim + '"]');
+      if (!wrap) return;
+      var cfg = WB_OPTIONS[dim];
+      var cur = st[cfg.stateKey] || '';
+      var curOpt = cfg.opts.find(function (o) { return o.v === cur; }) || cfg.opts[0];
+      var isActive = Boolean(cur);
+
+      wrap.innerHTML =
+        '<button type="button" class="wb-dd-btn' + (isActive ? ' active' : '') + '">' +
+          '<span class="wb-dd-k">' + cfg.label + '</span>' +
+          '<span class="wb-dd-v">' + curOpt.n + '</span>' +
+          '<svg class="wb-dd-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>' +
+        '</button>' +
+        '<div class="wb-dd-pop">' +
+          cfg.opts.map(function (o) {
+            return '<button type="button" class="wb-dd-opt' + (o.v === cur ? ' active' : '') + '" data-v="' + o.v + '">' +
+              '<span>' + o.n + '</span>' +
+              '<span class="wb-dd-chk">' + (o.v === cur ? '✓' : '') + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>';
+
+      wrap.querySelector('.wb-dd-btn').onclick = function (e) {
+        e.stopPropagation();
+        var wasOpen = wrap.classList.contains('open');
+        closeAllWbDropdowns();
+        if (!wasOpen) wrap.classList.add('open');
+      };
+
+      wrap.querySelectorAll('.wb-dd-opt').forEach(function (btn) {
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          st[cfg.stateKey] = btn.getAttribute('data-v');
+          closeAllWbDropdowns();
+          renderWorldDropdowns();
+          renderFeed();
+        };
+      });
+    });
+
+    document.querySelectorAll('[data-wb-col]').forEach(function (x) {
+      x.classList.toggle('active', x.getAttribute('data-wb-col') === (st.wbColor || ''));
+    });
+  }
+
   var st = {
     q: '',
     cat: 'all',
@@ -1051,7 +1042,6 @@ function navTo(page, params) {
     wbPatina: '',
     wbScale: '',
     wbColor: '',
-    rcpOpen: true,
     cardMode: 'quad',   // 'quad' (2x2 four-view) or 'single' (front + angle scrub)
     composerMode: 'search',
     refUploadUrl: '',
@@ -1547,32 +1537,35 @@ function navTo(page, params) {
     }
     document.getElementById('gm-ref-status').textContent = refTxt.length ? refTxt.join(' + ') : '未选择参考图（可选）';
 
-    // PBRMAX Scan Material / Light / Render chips
-    var matsEl = document.getElementById('gm-mats'); matsEl.innerHTML = '';
-    SCAN_MATS.forEach(function (m) {
-      var b = document.createElement('button'); b.type = 'button';
-      b.className = 'scan-opt' + (st.matId === m.id ? ' active' : '');
-      b.innerHTML = '<span class="sw-dot" style="background:' + m.palette[0] + '"></span><span>' + m.name + '</span>';
-      b.onclick = function () { st.matId = m.id; renderGenModalControls(); syncHeroChips(); };
-      matsEl.appendChild(b);
-    });
-
-    var lightsEl = document.getElementById('gm-lights'); lightsEl.innerHTML = '';
-    SCAN_LIGHTS.forEach(function (l) {
-      var b = document.createElement('button'); b.type = 'button';
-      b.className = 'scan-opt' + (st.lightId === l.id ? ' active' : '');
-      b.textContent = l.name;
-      b.onclick = function () { st.lightId = l.id; renderGenModalControls(); syncHeroChips(); };
-      lightsEl.appendChild(b);
-    });
-
-    var rendEl = document.getElementById('gm-renders'); rendEl.innerHTML = '';
-    SCAN_RENDERS.forEach(function (r) {
-      var b = document.createElement('button'); b.type = 'button';
-      b.className = 'scan-opt' + (st.renderId === r.id ? ' active' : '');
-      b.textContent = r.name;
-      b.onclick = function () { st.renderId = r.id; renderGenModalControls(); syncHeroChips(); };
-      rendEl.appendChild(b);
+    // Section 3: Worldbuilding & Patina conditions (bi-directionally synced with Explore filter bar)
+    [
+      { dim: 'era', elId: 'gm-wb-era' },
+      { dim: 'biome', elId: 'gm-wb-biome' },
+      { dim: 'patina', elId: 'gm-wb-patina' },
+      { dim: 'scale', elId: 'gm-wb-scale' },
+      { dim: 'color', elId: 'gm-wb-color' }
+    ].forEach(function (row) {
+      var el = document.getElementById(row.elId);
+      if (!el) return;
+      el.innerHTML = '';
+      var cfg = WB_OPTIONS[row.dim];
+      cfg.opts.forEach(function (o) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'scan-opt' + ((st[cfg.stateKey] || '') === o.v ? ' active' : '');
+        if (o.hex) {
+          b.innerHTML = '<span class="sw-dot" style="background:' + o.hex + '"></span><span>' + o.n + '</span>';
+        } else {
+          b.textContent = o.n;
+        }
+        b.onclick = function () {
+          st[cfg.stateKey] = o.v;
+          renderGenModalControls();
+          renderWorldDropdowns();
+          renderFeed();
+        };
+        el.appendChild(b);
+      });
     });
   }
 
@@ -1587,6 +1580,13 @@ function navTo(page, params) {
     }
 
     var mat = getMat(), light = getLight(), rend = getRender();
+    var wbTags = [];
+    if (st.wbEra) wbTags.push(getWbLabel('era', st.wbEra));
+    if (st.wbBiome) wbTags.push(getWbLabel('biome', st.wbBiome));
+    if (st.wbPatina) wbTags.push(getWbLabel('patina', st.wbPatina));
+    if (st.wbScale) wbTags.push(getWbLabel('scale', st.wbScale));
+    if (st.wbColor) wbTags.push(getWbLabel('color', st.wbColor));
+    var matLabel = st.wbPatina ? getWbLabel('patina', st.wbPatina) : mat.name;
     var style = 'generic';
     if (/狮|兽|雕|像/.test(p)) style = 'stoneLion';
     else if (/瓶|瓷|罐|壶/.test(p)) style = 'celadonVase';
@@ -1603,12 +1603,12 @@ function navTo(page, params) {
       title: p.slice(0, 18),
       stage: 'concept',
       source: 'ai',
-      category: refItem ? refItem.category : 'oriental',
+      category: st.wbEra || (refItem ? refItem.category : 'oriental'),
       renderStyle: style,
       palette: mat.palette,
       image: st.refUploadUrl || (refItem ? refItem.image : ''),
       refUploadUrl: st.refUploadUrl || '',
-      scanMatName: mat.name,
+      scanMatName: wbTags.length ? wbTags.join(' · ') : matLabel,
       scanLight: light.id,
       scanLightName: light.name,
       scanRender: rend.id,
@@ -1618,7 +1618,7 @@ function navTo(page, params) {
       isNew4V: true,
       owner: 'me',
       createdAt: Date.now(),
-      tags: { style: ['四视图', rend.name], material: [mat.name], detail: [light.name, '正面/左侧/右侧/背面'] }
+      tags: { style: ['四视图'].concat(wbTags.slice(0, 2)), material: [matLabel], detail: [light.name, '正面/左侧/右侧/背面'] }
     });
 
     closeGenerator();
@@ -1673,48 +1673,6 @@ function navTo(page, params) {
     return { era: era, biome: biome, patina: patina, scale: scale, color: color };
   }
 
-  function syncRecipeVisibilityOnScroll() {
-    var dock = document.getElementById('rcp-dock');
-    var pill = document.getElementById('rcp-pill');
-    var explore = document.getElementById('mp-explore');
-    if (!dock || !explore) return;
-    var inExplore = window.scrollY >= Math.max(240, explore.offsetTop - 220);
-    dock.classList.toggle('on-hero', !inExplore);
-    if (pill) pill.style.display = (!inExplore || st.rcpOpen) ? 'none' : 'inline-flex';
-  }
-  function syncRecipeBar() {
-    var dock = document.getElementById('rcp-dock');
-    var pill = document.getElementById('rcp-pill');
-    if (dock) dock.classList.toggle('hidden', !st.rcpOpen);
-    if (pill) pill.classList.toggle('show', !st.rcpOpen);
-    syncRecipeVisibilityOnScroll();
-
-    var formSlot = document.getElementById('rcp-slot-form');
-    var formVal = document.getElementById('rcp-v-form');
-    var formClr = document.getElementById('rcp-clr-form');
-    var refItem = st.refAssetId ? window.PBRMAX_STORE.get(st.refAssetId) : null;
-    if (refItem) {
-      formVal.textContent = refItem.title;
-      formSlot.classList.add('filled');
-      formClr.style.display = 'inline-block';
-    } else if (st.refUploadUrl) {
-      formVal.textContent = '已上传本地参考草图';
-      formSlot.classList.add('filled');
-      formClr.style.display = 'inline-block';
-    } else {
-      formVal.textContent = '悬停卡片点「+ 造型」或上传草图';
-      formSlot.classList.remove('filled');
-      formClr.style.display = 'none';
-    }
-
-    var matObj = SCAN_MATS.find(function (x) { return x.id === st.scanMat; }) || SCAN_MATS[0];
-    var lightObj = SCAN_LIGHTS.find(function (x) { return x.id === st.scanLight; }) || SCAN_LIGHTS[0];
-    var matEl = document.getElementById('rcp-v-mat');
-    var moodEl = document.getElementById('rcp-v-mood');
-    if (matEl) matEl.textContent = matObj.name;
-    if (moodEl) moodEl.textContent = lightObj.name;
-  }
-
   function renderFeed() {
     var all = window.PBRMAX_STORE.list();
     document.getElementById('hero-count').textContent = all.length + ' 组世界资产';
@@ -1734,23 +1692,18 @@ function navTo(page, params) {
       return 0;
     });
     document.getElementById('feed-stat').innerHTML =
-      '共 <strong>' + items.length + '</strong> 组创作灵感四视图 · 悬停可一键丢入底部「情绪板配方条」零连线出图';
+      '共 <strong>' + items.length + '</strong> 组世界资产四视图 · 每组均含 正面 / 左侧 / 右侧 / 背面';
 
     var hasWb = Boolean(st.wbEra || st.wbBiome || st.wbPatina || st.wbScale || st.wbColor);
     var resetBtn = document.getElementById('wb-reset-btn');
     if (resetBtn) resetBtn.classList.toggle('show', hasWb);
-    ['era', 'biome', 'patina', 'scale'].forEach(function (k) {
-      var g = document.getElementById('wb-grp-' + k);
-      var v = k === 'era' ? st.wbEra : (k === 'biome' ? st.wbBiome : (k === 'patina' ? st.wbPatina : st.wbScale));
-      if (g) g.classList.toggle('active', Boolean(v));
-    });
 
     var callout = document.getElementById('feed-gen-callout');
     var relRow = document.getElementById('feed-rel-row');
     if (st.q.trim() || !items.length) {
       document.getElementById('callout-title').textContent = st.q.trim()
-        ? ('没找到完全满意的「' + st.q.trim() + '」？直接用底部配方条生成四视图')
-        : '当前多维世界观组合下暂无现成图，直接用底部 3 格配方条生成一组新四视图';
+        ? ('没找到完全满意的「' + st.q.trim() + '」？用当前筛选条件直接生成四视图')
+        : '当前世界观组合下暂无现成图，可直接带入筛选条件生成一组新四视图';
       callout.classList.add('show');
       if (relRow) relRow.classList.toggle('show', Boolean(st.q.trim()));
     } else {
@@ -1772,8 +1725,7 @@ function navTo(page, params) {
           '<div class="pin-top">' +
             '<span class="pin-badge' + (it.isNew4V ? ' new-tag' : '') + '">' + (it.isNew4V ? '刚生成 · 四视图' : '四视图') + '</span>' +
             '<div class="pin-hover-acts">' +
-              '<button type="button" class="pin-act" data-add-form="' + it.id + '">+ 造型</button>' +
-              '<button type="button" class="pin-act" data-add-mat="' + it.id + '">+ 质感</button>' +
+              '<button type="button" class="pin-act" data-ref="' + it.id + '">引用参考</button>' +
             '</div>' +
           '</div>' +
           '<div class="pin-angles">' +
@@ -1837,28 +1789,13 @@ function navTo(page, params) {
         });
       });
 
-      var formBtn = pin.querySelector('[data-add-form]');
-      formBtn.onclick = function (e) {
+      var refBtn = pin.querySelector('[data-ref]');
+      refBtn.onclick = function (e) {
         e.stopPropagation();
         stopCycle();
         st.refAssetId = it.id;
-        st.rcpOpen = true;
         syncHeroChips();
-        syncRecipeBar();
-    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
-        toast('已将「' + it.title + '」放入槽位 ① 主体造型');
-      };
-      var matBtn = pin.querySelector('[data-add-mat]');
-      matBtn.onclick = function (e) {
-        e.stopPropagation();
-        stopCycle();
-        var wt = getWorldTags(it);
-        st.scanMat = wt.patina === 'rust' ? 'iron' : (wt.patina === 'glaze' ? 'marble' : (wt.patina === 'moss' ? 'bronze' : 'sandstone'));
-        st.rcpOpen = true;
-        syncRecipeBar();
-    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
-        var mObj = SCAN_MATS.find(function (x) { return x.id === st.scanMat; }) || SCAN_MATS[0];
-        toast('已将「' + mObj.name + '」放入槽位 ② 扫描质感 DNA');
+        openGenerator(it.title + '，延续主体轮廓与材质特征');
       };
 
       pin.onclick = function () { stopCycle(); openInspector(it.id, false); };
@@ -2148,79 +2085,24 @@ function navTo(page, params) {
       };
     });
 
-    // Waterfall sticky bar controls + 4D Worldbuilding Taxonomy
+    // Waterfall sticky bar controls + 4D Worldbuilding Custom Pill Dropdowns
+    renderWorldDropdowns();
+    document.addEventListener('click', closeAllWbDropdowns);
     document.getElementById('feed-q').addEventListener('input', function (e) {
       st.q = e.target.value; renderFeed();
     });
-    document.getElementById('wb-era').addEventListener('change', function (e) { st.wbEra = e.target.value; renderFeed(); });
-    document.getElementById('wb-biome').addEventListener('change', function (e) { st.wbBiome = e.target.value; renderFeed(); });
-    document.getElementById('wb-patina').addEventListener('change', function (e) { st.wbPatina = e.target.value; renderFeed(); });
-    document.getElementById('wb-scale').addEventListener('change', function (e) { st.wbScale = e.target.value; renderFeed(); });
     document.querySelectorAll('[data-wb-col]').forEach(function (b) {
       b.onclick = function () {
         st.wbColor = b.getAttribute('data-wb-col');
-        document.querySelectorAll('[data-wb-col]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        renderWorldDropdowns();
         renderFeed();
       };
     });
     document.getElementById('wb-reset-btn').onclick = function () {
       st.wbEra = ''; st.wbBiome = ''; st.wbPatina = ''; st.wbScale = ''; st.wbColor = '';
-      document.getElementById('wb-era').value = '';
-      document.getElementById('wb-biome').value = '';
-      document.getElementById('wb-patina').value = '';
-      document.getElementById('wb-scale').value = '';
-      document.querySelectorAll('[data-wb-col]').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-wb-col') === ''); });
+      renderWorldDropdowns();
       renderFeed();
     };
-
-    // Floating 3-Slot Moodboard Recipe Bar Controls
-    document.getElementById('toggle-rcp-btn').onclick = function () {
-      st.rcpOpen = !st.rcpOpen;
-      syncRecipeBar();
-    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
-    };
-    document.getElementById('rcp-min-btn').onclick = function () {
-      st.rcpOpen = false;
-      syncRecipeBar();
-    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
-    };
-    document.getElementById('rcp-pill').onclick = function () {
-      st.rcpOpen = true;
-      syncRecipeBar();
-    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
-    };
-    document.getElementById('rcp-slot-form').onclick = function (e) {
-      if (e.target.id === 'rcp-clr-form') {
-        st.refAssetId = null; st.refUploadUrl = '';
-        syncRecipeBar();
-    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
-        return;
-      }
-      document.getElementById('gm-file').click();
-    };
-    document.getElementById('rcp-slot-mat').onclick = function () {
-      var idx = SCAN_MATS.findIndex(function (x) { return x.id === st.scanMat; });
-      st.scanMat = SCAN_MATS[(idx + 1) % SCAN_MATS.length].id;
-      syncRecipeBar();
-    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
-    };
-    document.getElementById('rcp-slot-mood').onclick = function () {
-      var idx = SCAN_LIGHTS.findIndex(function (x) { return x.id === st.scanLight; });
-      st.scanLight = SCAN_LIGHTS[(idx + 1) % SCAN_LIGHTS.length].id;
-      syncRecipeBar();
-    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
-    };
-    document.getElementById('rcp-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var txt = (document.getElementById('rcp-prompt').value || '').trim();
-      var refItem = st.refAssetId ? window.PBRMAX_STORE.get(st.refAssetId) : null;
-      var matObj = SCAN_MATS.find(function (x) { return x.id === st.scanMat; }) || SCAN_MATS[0];
-      var finalPrompt = txt || (refItem ? (refItem.title + ' · ' + matObj.name) : ('原创世界观资产 · ' + matObj.name));
-      runGenerateFourView(finalPrompt);
-      document.getElementById('rcp-prompt').value = '';
-    });
-    syncRecipeBar();
-    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
 
     document.getElementById('open-gen-btn').onclick = function () { openGenerator(''); };
     document.getElementById('callout-go').onclick = function () { openGenerator(st.q.trim()); };
@@ -2253,7 +2135,7 @@ function navTo(page, params) {
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeGenerator(); closeInspector(); }
+      if (e.key === 'Escape') { closeAllWbDropdowns(); closeGenerator(); closeInspector(); }
     });
 
     // Handle URL query params if jumped from Assets Library with search term
