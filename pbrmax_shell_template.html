@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="zh-CN" data-irise-prototype-html-export>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PBRMAX · 扫描级 8K PBR 3D 资产与 AI 创作工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #000000;
+  --surface: #0F0F0F;
+  --elevated: #161616;
+  --hover: #262626;
+  --b-sub: #262626;
+  --b-def: #363636;
+  --b-str: #484848;
+  --t1: #FFFFFF;
+  --t2: #C6C6C6;
+  --t3: #7A7A7A;
+  --yellow: #FAE319;
+  --sans: "PingFang SC", "Geist", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--t1); font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+.app-shell {
+  display: flex; width: 100vw; height: 100vh; overflow: hidden; background: var(--bg);
+}
+
+/* === FLOWITH-STYLE PERSISTENT GLOBAL LEFT NAVIGATION RAIL === */
+.app-rail {
+  width: 224px; flex-shrink: 0; height: 100%;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  padding: 12px 10px 10px;
+  transition: width 180ms ease;
+  user-select: none;
+  position: relative;
+  z-index: 20;
+}
+.app-rail.collapsed { width: 58px; padding: 12px 8px 10px; }
+.app-rail.collapsed .rail-label,
+.app-rail.collapsed .rail-sec-head,
+.app-rail.collapsed .rail-recent-wrap,
+.app-rail.collapsed .rail-promo,
+.app-rail.collapsed .ws-chev,
+.app-rail.collapsed .user-name,
+.app-rail.collapsed #rail-acct-toggle,
+.app-rail.collapsed .brand-logo { display: none !important; }
+.brand-logo { height: 26px; width: auto; display: block; mix-blend-mode: lighten; }
+.brand-mark { height: 24px; width: 24px; display: none; object-fit: contain; mix-blend-mode: lighten; }
+.app-rail.collapsed .brand-mark { display: block; }
+.app-rail.collapsed .rail-top { justify-content: center; flex-direction: column; gap: 10px; }
+.app-rail.collapsed .rail-item,
+.app-rail.collapsed .rail-new,
+.app-rail.collapsed .ws-btn { justify-content: center; padding: 0; width: 40px; margin-left: auto; margin-right: auto; }
+.app-rail.collapsed .rail-user { flex-direction: column; gap: 8px; padding: 10px 0 4px; }
+.app-rail.collapsed .rail-cr-pill { padding: 4px 6px; font-size: 11px; }
+.app-rail.collapsed .rail-cr-pill .cr-num { display: none; }
+
+.rail-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 2px 6px 10px;
+}
+.rail-brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 14.5px; letter-spacing: 0.05em; color: var(--t1);
+}
+.rail-collapse-btn {
+  width: 28px; height: 28px; border-radius: 6px; color: var(--t3);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms, color 120ms;
+}
+.rail-collapse-btn:hover { background: var(--elevated); color: var(--t1); }
+
+/* Workspace switcher */
+.ws-wrap { position: relative; margin-bottom: 6px; }
+.ws-btn {
+  width: 100%; height: 34px; padding: 0 8px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  color: var(--t1); font-size: 13px; font-weight: 500;
+  transition: background 120ms;
+}
+.ws-btn:hover { background: var(--elevated); }
+.ws-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ws-av {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--hover); border: 1px solid var(--b-def);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--t1);
+}
+.ws-chev { color: var(--t3); font-size: 11px; }
+.ws-pop {
+  position: absolute; left: 0; right: 0; top: 38px; z-index: 40;
+  background: var(--elevated); border: 1px solid var(--b-def); border-radius: 8px;
+  padding: 5px; box-shadow: 0 18px 40px rgba(0,0,0,0.85);
+  display: none; flex-direction: column; gap: 2px;
+}
+.ws-pop.open { display: flex; }
+.ws-pop-item {
+  width: 100%; padding: 7px 9px; border-radius: 6px; text-align: left;
+  font-size: 12.5px; color: var(--t2); display: flex; align-items: center; justify-content: space-between;
+}
+.ws-pop-item:hover { background: var(--hover); color: var(--t1); }
+.ws-pop-badge { font-family: var(--mono); font-size: 10px; color: var(--t3); }
+
+/* Primary "+ 新建" action (Flowith quiet solid-circle style) */
+.rail-new {
+  width: 100%; height: 34px; padding: 0 8px; margin-bottom: 6px; border-radius: 7px;
+  display: flex; align-items: center; gap: 9px;
+  font-size: 13px; font-weight: 500; color: var(--t1);
+  transition: background 120ms;
+}
+.rail-new:hover { background: var(--elevated); }
+.rail-new-dot {
+  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+  background: #FFFFFF; color: #000000;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; line-height: 1;
+}
+
+/* Primary nav items */
+.rail-nav { display: flex; flex-direction: column; gap: 2px; }
+.rail-item {
+  width: 100%; height: 34px; padding: 0 9px; border-radius: 7px;
+  display: flex; align-items: center; gap: 9px;
+  font-size: 13px; font-weight: 500; color: var(--t2);
+  border: 1px solid transparent;
+  transition: background 120ms, color 120ms, border-color 120ms;
+  text-align: left;
+}
+.rail-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.78; }
+.rail-item:hover { background: var(--elevated); color: var(--t1); }
+.rail-item:hover svg { opacity: 1; }
+.rail-item.active {
+  background: var(--elevated); border-color: var(--b-sub);
+  color: var(--t1); font-weight: 600;
+}
+.rail-item.active svg { opacity: 1; }
+
+.rail-div { height: 1px; background: var(--b-sub); margin: 12px 6px; }
+
+/* Projects & Recent list */
+.rail-recent-wrap {
+  flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.rail-recent-wrap::-webkit-scrollbar { width: 4px; }
+.rail-recent-wrap::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+
+.rail-sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 8px 4px; font-size: 11px; font-weight: 500; color: var(--t3);
+  letter-spacing: 0.02em;
+}
+.rail-mini-btn {
+  width: 100%; height: 30px; padding: 0 8px; border-radius: 6px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--t2); text-align: left;
+  transition: background 120ms, color 120ms;
+}
+.rail-mini-btn:hover { background: var(--elevated); color: var(--t1); }
+.rail-mini-btn.active { background: var(--elevated); border: 1px solid var(--b-sub); color: var(--t1); font-weight: 600; }
+.rail-mini-btn .dot-ic {
+  width: 14px; height: 14px; flex-shrink: 0; color: var(--t3);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.rail-mini-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Bottom anchored Creator Card + User & Yellow Credits Footer */
+.rail-foot {
+  margin-top: auto; padding-top: 8px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.rail-promo {
+  padding: 12px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--b-sub);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.rail-promo-k { font-size: 11px; color: var(--t3); }
+.rail-promo-h { font-size: 12.5px; font-weight: 600; color: #EFEFEF; line-height: 1.4; }
+.rail-promo-btn {
+  width: 100%; height: 28px; border-radius: 6px;
+  background: var(--elevated); border: 1px solid var(--b-def);
+  color: #EFEFEF; font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  transition: background 120ms, border-color 120ms;
+}
+.rail-promo-btn:hover { background: var(--hover); border-color: var(--b-str); color: #FFFFFF; }
+
+.rail-user {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 4px 2px; border-top: 1px solid var(--b-sub);
+}
+.rail-user-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 3px 6px 3px 3px; border-radius: 7px; transition: background 120ms;
+}
+.rail-user-btn:hover { background: var(--elevated); }
+.user-av {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: var(--hover); border: 1px solid var(--b-def);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11.5px; font-weight: 600; color: var(--t1);
+}
+.user-name {
+  font-size: 13px; font-weight: 500; color: var(--t1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Yellow strictly reserved for credits display */
+.rail-cr-pill {
+  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+  height: 26px; padding: 0 9px; border-radius: 999px;
+  background: rgba(250,227,25,0.10); border: 1px solid rgba(250,227,25,0.32);
+  color: var(--yellow); font-family: var(--mono); font-size: 12px; font-weight: 600;
+  transition: background 120ms, border-color 120ms;
+}
+.rail-cr-pill:hover { background: rgba(250,227,25,0.18); border-color: rgba(250,227,25,0.55); }
+
+/* === RIGHT WORKSPACE STAGE (Flowith elevated inset panel) === */
+.app-stage {
+  flex: 1; min-width: 0; height: 100%;
+  padding: 8px 8px 8px 0;
+  background: var(--bg);
+  display: flex;
+}
+.app-stage-inner {
+  flex: 1; min-width: 0; height: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--b-sub);
+  background: var(--surface);
+  overflow: hidden;
+  position: relative;
+}
+#irise-prototype-frame {
+  display: block; width: 100%; height: 100%; border: 0; background: var(--surface);
+}
+
+/* === LEFT-EDGE FLOATING UTILITY PILL DOCK (right beside left vertical nav rail) === */
+.float-dock {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 65;
+  width: 46px; padding: 10px 0; border-radius: 999px;
+  background: rgba(18,18,18,0.94); backdrop-filter: blur(12px);
+  border: 1px solid #2A2A2A;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.72);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transition: left 200ms ease;
+}
+.float-dock.filter-shifted { left: 206px; }
+.fd-btn {
+  position: relative; width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #C6C6C6; transition: background 140ms, color 140ms;
+}
+.fd-btn:hover { background: #262626; color: #FFFFFF; }
+.fd-btn.active { background: #262626; color: #FFFFFF; }
+.fd-badge {
+  position: absolute; top: 2px; right: 1px; min-width: 15px; height: 15px; padding: 0 4px;
+  border-radius: 999px; background: #FFFFFF; color: #000000;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  display: none; align-items: center; justify-content: center; line-height: 1;
+}
+.fd-badge.show { display: inline-flex; }
+.fd-pop {
+  position: absolute; inset: 0; z-index: 50;
+  background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
+  display: none; justify-content: flex-end;
+}
+.fd-pop.open { display: flex; }
+.fd-drawer {
+  width: 100%; max-width: 460px; height: 100%;
+  background: #0F0F0F; border-left: 1px solid #262626;
+  box-shadow: -20px 0 60px rgba(0,0,0,0.85);
+  display: flex; flex-direction: column;
+}
+.fd-pop-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 16px 20px; border-bottom: 1px solid #262626;
+}
+.fd-pop-body {
+  flex: 1; overflow-y: auto; padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.fd-pop-item {
+  width: 100%; padding: 12px 14px; border-radius: 8px; text-align: left;
+  border: 1px solid #262626; background: #161616;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 13px; color: #EFEFEF; transition: border-color 120ms, background 120ms;
+}
+.fd-pop-item:hover { background: #1E1E1E; border-color: #484848; color: #FFFFFF; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-rail" id="app-rail" aria-label="全局导航">
+    <div class="rail-top">
+      <button type="button" class="rail-brand" data-nav="home" title="PBRMAX 首页">
+        <img class="brand-logo" src="assets/pbrmax-logo.png" alt="PBRMAX" />
+        <img class="brand-mark" src="assets/pbrmax-mark.png?v=2" alt="PBRMAX" />
+      </button>
+      <button type="button" class="rail-collapse-btn" id="rail-toggle" title="折叠 / 展开侧栏">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <line x1="9" y1="4" x2="9" y2="20"></line>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="rail-nav">
+      <button type="button" class="rail-item" data-nav="discover" title="资产库 · 8K 3D 现成资产">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <span class="rail-label">资产库</span>
+      </button>
+      <button type="button" class="rail-item" data-nav="atlas" title="心灵宫殿 · 概念图与长成 3D">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+        </svg>
+        <span class="rail-label">心灵宫殿</span>
+      </button>
+      <button type="button" class="rail-item" data-nav="generate" title="工坊 · 节点画布与精细生成">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"></circle>
+          <circle cx="18" cy="18" r="3"></circle>
+          <circle cx="18" cy="6" r="3"></circle>
+          <path d="M9 6h6"></path>
+          <path d="M6 9v3a6 6 0 0 0 6 6h3"></path>
+        </svg>
+        <span class="rail-label">工坊</span>
+      </button>
+    </nav>
+
+    <div class="rail-div"></div>
+
+    <div class="rail-recent-wrap">
+      <div class="rail-sec-head">
+        <span>最近</span>
+      </div>
+      <div id="rail-recent-list"></div>
+    </div>
+
+    <div class="rail-foot">
+      <div class="rail-promo">
+        <div class="rail-promo-k">PBRMAX 创作者</div>
+        <div class="rail-promo-h">上传扫描 / 原创资产，享高额分成</div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="rail-promo-btn" data-nav="creator_studio">创作者工作室</button>
+          <button type="button" class="rail-promo-btn" data-nav="creator_program">计划</button>
+        </div>
+      </div>
+      <div class="rail-user">
+        <button type="button" class="rail-user-btn" data-nav="dashboard" title="进入我的资产与授权证书">
+          <span class="user-av" id="rail-user-av">林</span>
+          <span class="user-name" style="display:flex;flex-direction:column;line-height:1.2;text-align:left">
+            <span id="rail-user-name">林蔚</span>
+            <span id="rail-acct-badge" style="font-size:10px;color:#7A7A7A">我的资产 · 个人</span>
+          </span>
+        </button>
+        <div style="display:flex;align-items:center;gap:4px">
+          <button type="button" id="rail-acct-toggle" title="切换个人账号 / 企业账号" style="height:26px;padding:0 6px;border-radius:6px;border:1px solid #262626;background:#161616;color:#C6C6C6;font-size:10.5px">切企</button>
+          <button type="button" class="rail-cr-pill" id="rail-cr-pill" title="查看积分充值与企业年框">
+            <span>⚡</span>
+            <span class="cr-num" id="rail-cr-val">2,000</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="app-stage">
+    <div class="app-stage-inner">
+      <iframe id="irise-prototype-frame" title="PBRMAX Workspace" sandbox="allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
+      <div class="float-dock filter-shifted" id="float-dock" aria-label="快捷工具">
+        <button type="button" class="fd-btn" id="fd-cart-btn" title="购物车">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="fd-badge" id="fd-cart-badge">0</span>
+        </button>
+        <button type="button" class="fd-btn" id="fd-history-btn" title="浏览记录">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+        </button>
+      </div>
+      <div class="fd-pop" id="fd-history-pop" role="dialog" aria-modal="true" aria-label="浏览记录">
+        <div class="fd-drawer">
+          <div class="fd-pop-hd">
+            <div>
+              <div style="font-size:15px;font-weight:600;color:#FFFFFF">浏览记录</div>
+              <div style="font-size:11.5px;color:#7A7A7A;margin-top:2px">最近查看的 3D 资产、画布与项目</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" id="fd-history-clear" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:11.5px">清空</button>
+              <button type="button" id="fd-history-close" style="width:28px;height:28px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:15px">×</button>
+            </div>
+          </div>
+          <div class="fd-pop-body" id="fd-history-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var data = __PBRMAX_DATA_JSON__;
+  var iframe = document.getElementById('irise-prototype-frame');
+  var aliases = Object.create(null);
+  function normalize(value) { return String(value || '').trim().replace(/[?#].*$/, '').replace(/^\/+|\/+$/g, '').replace(/\.html?$/i, '').toLowerCase(); }
+  function basename(value) { return normalize(value).split('/').pop(); }
+  data.frames.forEach(function(frame,index) {
+    [frame.name].concat(frame.aliases || []).forEach(function(name) {
+      [normalize(name), basename(name)].forEach(function(key) { if(key && aliases[key] === undefined) aliases[key] = index; });
+    });
+  });
+
+  function readCreditsState() {
+    try {
+      var raw = localStorage.getItem('pbrmax.credits.v2');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (typeof parsed.balance === 'number') return parsed;
+      }
+    } catch (_) {}
+    return { balance: 2000, accountType: 'personal', personalProfile: { name: '林蔚' }, enterpriseProfile: { company: '深空互动娱乐有限公司' } };
+  }
+  function updateRailCredits(val, acctType) {
+    var st = readCreditsState();
+    var el = document.getElementById('rail-cr-val');
+    if (el) el.textContent = Number(val !== undefined ? val : st.balance).toLocaleString('en-US');
+    var mode = acctType || st.accountType || 'personal';
+    var av = document.getElementById('rail-user-av');
+    var nm = document.getElementById('rail-user-name');
+    var bg = document.getElementById('rail-acct-badge');
+    var sw = document.getElementById('rail-acct-toggle');
+    if (mode === 'enterprise') {
+      if (av) av.textContent = '企';
+      if (nm) nm.textContent = (st.enterpriseProfile && st.enterpriseProfile.company ? st.enterpriseProfile.company.slice(0, 6) : '企业账号');
+      if (bg) bg.textContent = '我的资产 · 企业';
+      if (sw) sw.textContent = '切个';
+    } else {
+      if (av) av.textContent = ((st.personalProfile && st.personalProfile.name) || '林').slice(0, 1);
+      if (nm) nm.textContent = (st.personalProfile && st.personalProfile.name) || '林蔚';
+      if (bg) bg.textContent = '我的资产 · 个人';
+      if (sw) sw.textContent = '切企';
+    }
+  }
+  function updateRailCartCount(cnt) {
+    var c = cnt;
+    if (c === undefined) {
+      try {
+        var arr = JSON.parse(localStorage.getItem('pbrmax.cart.v1') || '[]');
+        c = Array.isArray(arr) ? arr.length : 0;
+      } catch (_) { c = 0; }
+    }
+    var badge = document.getElementById('fd-cart-badge');
+    if (badge) {
+      badge.textContent = String(c);
+      badge.classList.toggle('show', c > 0);
+    }
+  }
+  updateRailCredits();
+  updateRailCartCount();
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'pbrmax.credits.v2') updateRailCredits();
+    if (e.key === 'pbrmax.cart.v1') updateRailCartCount();
+  });
+
+  function setActiveNav(frameName) {
+    document.querySelectorAll('.rail-item[data-nav]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-nav') === frameName);
+    });
+    document.querySelectorAll('[data-active-nav]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-active-nav') === frameName);
+    });
+  }
+
+  function installNavigation(page,params) {
+    window.__IRISE_EXPORT_CURRENT_PAGE__ = page;
+    window.__QUERY_PARAMS__ = params;
+    document.documentElement.setAttribute('data-in-shell', '1');
+    var Original = window.URLSearchParams;
+    var query = new Original(params).toString();
+    window.__QUERY_STRING__ = query ? '?' + query : '';
+    window.URLSearchParams = function(init) {
+      return new Original(init === undefined || init === '' || init === '?' || init === window.location.search ? window.__QUERY_STRING__ : init);
+    };
+    window.URLSearchParams.prototype = Original.prototype;
+    Object.setPrototypeOf(window.URLSearchParams,Original);
+    document.addEventListener('click',function(event) {
+      var anchor = event.target && event.target.closest && event.target.closest('a[href]');
+      if(!anchor || (anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download')) return;
+      var href = anchor.getAttribute('href');
+      if(!href || href.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(href)) return;
+      var url;
+      try { url = new URL(href,'https://irise.local/' + String(page).replace(/^\/+/,'')); } catch (_) { return; }
+      if(url.origin !== 'https://irise.local') return;
+      var params = {};
+      url.searchParams.forEach(function(value,key) { params[key] = value; });
+      event.preventDefault();
+      window.parent.postMessage({name:'irise-prototype-export:navigate',data:{targetPage:decodeURIComponent(url.pathname),params:params}},'*');
+    },true);
+  }
+
+  // Hide redundant horizontal top navbars inside frames since navigation lives in the persistent left rail
+  var SHELL_EMBED_CSS = '<style id="pbrmax-shell-embed">' +
+    'header.px-nav, header.nav, header.w-full { display: none !important; }' +
+    'header button[aria-label="PBRMAX 首页"] { display: none !important; }' +
+    '.hud-telemetry { top: 20px !important; }' +
+    '.wipe-line { top: 0 !important; }' +
+    '</style>';
+
+  var cartDrawerOpen = false;
+  var detailViewOpen = false;
+  var filterDrawerOpen = true;
+  function syncDockPosition() {
+    var dock = document.getElementById('float-dock');
+    var hOpen = document.getElementById('fd-history-pop').classList.contains('open');
+    if (dock) {
+      dock.style.display = (currentFrameName === 'discover' && !detailViewOpen) ? 'flex' : 'none';
+      dock.classList.toggle('filter-shifted', filterDrawerOpen);
+    }
+    document.getElementById('fd-cart-btn').classList.toggle('active', cartDrawerOpen);
+    document.getElementById('fd-history-btn').classList.toggle('active', hOpen);
+  }
+  var currentFrameName = 'discover';
+  function render(index,params) {
+    var frame = data.frames[index];
+    if(!frame) return;
+    currentFrameName = frame.name;
+    cartDrawerOpen = false;
+    detailViewOpen = false;
+    filterDrawerOpen = frame.name === 'discover';
+    // Restore global sidebar when switching pages so auto-collapsed filter state doesn't stick
+    var railEl = document.getElementById('app-rail');
+    if (railEl && frame.name !== 'discover') railEl.classList.remove('collapsed');
+    // Show floating utility capsule ONLY on Tab 1 (资产库 / discover)
+    var dockEl = document.getElementById('float-dock');
+    if (dockEl) dockEl.style.display = frame.name === 'discover' ? 'flex' : 'none';
+    var hPop = document.getElementById('fd-history-pop');
+    if (hPop) hPop.classList.remove('open');
+    syncDockPosition();
+    setActiveNav(frame.name);
+    try { history.replaceState(null, '', '#' + frame.name); } catch (_) {}
+    var args = JSON.stringify([frame.name,params || {}]).replace(/</g,'\\u003c');
+    var script = '<script>(' + installNavigation.toString() + ').apply(null,' + args + ');<\/script>' + SHELL_EMBED_CSS;
+    var html = frame.content || '';
+    if(/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i,function(head) { return head + script; });
+    else html = script + html;
+    iframe.srcdoc = html;
+    document.title = 'PBRMAX · ' + frame.name;
+    setTimeout(updateRailCredits, 150);
+  }
+
+  function navigateTo(page, params) {
+    var index = aliases[normalize(page)];
+    if(index === undefined) index = aliases[basename(page)];
+    if(index !== undefined) render(index, params || {});
+  }
+
+  window.addEventListener('message',function(event) {
+    if(event.source !== iframe.contentWindow) return;
+    var message = event.data || {};
+    if(message.type === 'pbrmax-credits-updated') {
+      updateRailCredits(message.balance, message.accountType);
+      return;
+    }
+    if(message.type === 'pbrmax-cart-updated') {
+      updateRailCartCount(message.count);
+      return;
+    }
+    if(message.type === 'pbrmax-detail-state') {
+      detailViewOpen = Boolean(message.open);
+      syncDockPosition();
+      return;
+    }
+    if(message.type === 'pbrmax-drawer-state') {
+      cartDrawerOpen = Boolean(message.open);
+      if (cartDrawerOpen) {
+        var hPop = document.getElementById('fd-history-pop');
+        if (hPop) hPop.classList.remove('open');
+      }
+      syncDockPosition();
+      return;
+    }
+    if(message.type === 'pbrmax-filter-state') {
+      filterDrawerOpen = Boolean(message.open);
+      syncDockPosition();
+      return;
+    }
+    if(message.type === 'pbrmax-rail-collapse') {
+      var railEl = document.getElementById('app-rail');
+      if (railEl) railEl.classList.toggle('collapsed', Boolean(message.collapsed));
+      return;
+    }
+    if(message.type === 'pbrmax-recent-add' && message.item) {
+      pushRecent(message.item);
+      return;
+    }
+    if(message.name !== 'irise-prototype-export:navigate' && message.name !== 'navigate' && message.type !== 'navigate') return;
+    var payload = message.data || {};
+    var page = payload.targetPage || payload.targetPageId || payload.page;
+    var index = aliases[normalize(page)];
+    if(index === undefined) index = aliases[basename(page)];
+    var params = Object.assign({},payload.params || {});
+    if(index === undefined && data.frames.length === 1) { index = 0; params.page = normalize(page); }
+    if(index !== undefined) render(index,params);
+  });
+
+  // Dynamic Recent Items (persisted in localStorage['pbrmax.recent.v1'])
+  var RECENT_KEY = 'pbrmax.recent.v1';
+  var DEFAULT_RECENT = [
+    { title: '风化砂岩巨石 · 8K 实扫', page: 'discover', assetId: 'ast-004', icon: '◇' },
+    { title: '鲜切水蜜桃 · 8K 实扫', page: 'discover', assetId: 'ast-013', icon: '◇' },
+    { title: '遗迹石柱 · 节点画布', page: 'generate', assetId: '', icon: '○' },
+    { title: '唐代雨后废墟 · 项目', page: 'dashboard', assetId: '', icon: '▢' }
+  ];
+  function loadRecent() {
+    try {
+      var raw = localStorage.getItem(RECENT_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) return arr;
+      }
+    } catch (_) {}
+    return DEFAULT_RECENT.slice();
+  }
+  function pushRecent(item) {
+    if (!item || !item.title) return;
+    var list = loadRecent().filter(function (x) {
+      return !(x.assetId && item.assetId && x.assetId === item.assetId) && x.title !== item.title;
+    });
+    list.unshift({
+      title: item.title,
+      page: item.page || 'discover',
+      assetId: item.assetId || '',
+      icon: item.icon || (item.page === 'atlas' ? '◈' : (item.page === 'generate' ? '○' : '◇'))
+    });
+    list = list.slice(0, 5);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (_) {}
+    renderRecent();
+  }
+  function renderRecent() {
+    var items = loadRecent();
+    var box = document.getElementById('rail-recent-list');
+    if (box) {
+      box.innerHTML = '';
+      items.forEach(function (it) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rail-mini-btn';
+        b.innerHTML = '<span class="dot-ic">' + (it.icon || '◇') + '</span><span class="rail-mini-txt">' + it.title + '</span>';
+        b.onclick = function () {
+          navigateTo(it.page || 'discover', it.assetId ? { assetId: it.assetId } : {});
+        };
+        box.appendChild(b);
+      });
+    }
+    var popList = document.getElementById('fd-history-list');
+    if (popList) {
+      popList.innerHTML = '';
+      if (!items.length) {
+        popList.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#7A7A7A;font-size:13px">暂无浏览记录</div>';
+      } else {
+        items.forEach(function (it) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'fd-pop-item';
+          var tagTxt = it.page === 'generate' ? '工坊' : (it.page === 'dashboard' ? '项目' : (it.page === 'atlas' ? '心灵宫殿' : '3D 资产'));
+          b.innerHTML = '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+            '<span style="color:#7A7A7A;font-size:13px;flex-shrink:0">' + (it.icon || '◇') + '</span>' +
+            '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + it.title + '</span>' +
+            '</div>' +
+            '<span style="font-size:11px;color:#7A7A7A;padding:2px 7px;border-radius:4px;border:1px solid #262626;flex-shrink:0">' + tagTxt + '</span>';
+          b.onclick = function () {
+            document.getElementById('fd-history-pop').classList.remove('open');
+            document.getElementById('fd-history-btn').classList.remove('active');
+            navigateTo(it.page || 'discover', it.assetId ? { assetId: it.assetId } : {});
+          };
+          popList.appendChild(b);
+        });
+      }
+    }
+  }
+  renderRecent();
+
+  // Wire sidebar navigation
+  document.querySelectorAll('[data-nav]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var target = el.getAttribute('data-nav');
+      var assetId = el.getAttribute('data-asset');
+      navigateTo(target, assetId ? { assetId: assetId } : {});
+    });
+  });
+
+  // Wire collapse toggle
+  document.getElementById('rail-toggle').addEventListener('click', function () {
+    document.getElementById('app-rail').classList.toggle('collapsed');
+  });
+
+  // Wire bottom-left yellow credit pill -> open credits modal inside active frame
+  document.getElementById('rail-cr-pill').addEventListener('click', function () {
+    try {
+      iframe.contentWindow.postMessage({ type: 'pbrmax-open-credits-modal', tab: 'topup' }, '*');
+    } catch (_) {}
+  });
+  // Wire left-edge Floating Utility Dock: 购物车 / 浏览记录
+  document.getElementById('fd-cart-btn').addEventListener('click', function () {
+    document.getElementById('fd-history-pop').classList.remove('open');
+    if (cartDrawerOpen) {
+      cartDrawerOpen = false;
+      try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart' }, '*'); } catch (_) {}
+      syncDockPosition();
+    } else {
+      try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-cart' }, '*'); } catch (_) {}
+    }
+  });
+  document.getElementById('fd-history-btn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (cartDrawerOpen) {
+      cartDrawerOpen = false;
+      try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart' }, '*'); } catch (_) {}
+    }
+    var pop = document.getElementById('fd-history-pop');
+    var open = !pop.classList.contains('open');
+    pop.classList.toggle('open', open);
+    syncDockPosition();
+    if (open) renderRecent();
+  });
+  document.getElementById('fd-history-close').addEventListener('click', function () {
+    document.getElementById('fd-history-pop').classList.remove('open');
+    syncDockPosition();
+  });
+  document.getElementById('fd-history-clear').addEventListener('click', function () {
+    try { localStorage.setItem(RECENT_KEY, '[]'); } catch (_) {}
+    var popList = document.getElementById('fd-history-list');
+    if (popList) popList.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#7A7A7A;font-size:13px">已清空浏览记录</div>';
+  });
+  document.getElementById('fd-history-pop').addEventListener('click', function (e) {
+    if (e.target === this) {
+      this.classList.remove('open');
+      syncDockPosition();
+    }
+  });
+  // Wire bottom-left Account Type toggle (个人账号 <-> 企业账号)
+  document.getElementById('rail-acct-toggle').addEventListener('click', function () {
+    var st = readCreditsState();
+    var next = st.accountType === 'enterprise' ? 'personal' : 'enterprise';
+    try {
+      iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: next }, '*');
+    } catch (_) {}
+    setTimeout(function () { updateRailCredits(undefined, next); }, 80);
+  });
+
+  // Initial route: respect URL hash, otherwise land on 资产库 (discover) so Flowith left-right workspace is immediately visible
+  var initHash = (window.location.hash || '').replace(/^#/, '');
+  var initIdx = initHash && aliases[normalize(initHash)] !== undefined ? aliases[normalize(initHash)] : (aliases['discover'] !== undefined ? aliases['discover'] : (Number(data.entryFrameIndex) || 0));
+  render(initIdx, {});
+})();
+</script>
+</body>
+</html>

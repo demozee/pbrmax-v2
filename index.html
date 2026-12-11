@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PBRMAX · 工坊 — 扫描级 AI 3D 创作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Global Navigation -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <a href="#" class="brand" id="btn-brand-home" title="PBRMAX">
+          <span class="brand-mark"></span>
+          <span class="brand-name">PBRMAX</span>
+        </a>
+        <nav class="main-tabs" aria-label="主导航">
+          <button class="main-tab" data-page="discover" id="tab-discover">资产库</button>
+          <button class="main-tab active" data-page="workshop" id="tab-workshop">工坊</button>
+        </nav>
+      </div>
+
+      <!-- Center: Mode switcher (visible once conversation starts in Workshop) -->
+      <div class="nav-center" id="workshop-mode-bar" hidden>
+        <div class="mode-segmented" role="tablist" aria-label="工坊视图切换">
+          <button class="mode-btn active" data-mode="agent" id="btn-mode-agent" role="tab" aria-selected="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><path d="M19 3v4"/><path d="M21 5h-4"/></svg>
+            <span>Agent 对话</span>
+          </button>
+          <button class="mode-btn" data-mode="canvas" id="btn-mode-canvas" role="tab" aria-selected="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M6 9v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9"/><path d="M12 14v1"/></svg>
+            <span>节点画布</span>
+            <span class="mode-badge" id="node-count-badge">5</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <button class="btn-ghost btn-sm" id="btn-new-session" hidden title="开启新创作会话">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span>新建会话</span>
+        </button>
+        <div class="quota-pill" title="本月 AI 生成配额">
+          <span class="quota-dot"></span>
+          <span class="mono" id="quota-text">38 / 50</span>
+        </div>
+        <div class="user-avatar" title="已登录 · Pro 创作者">XJ</div>
+      </div>
+    </header>
+
+    <!-- PAGE 1: WORKSHOP (工坊) -->
+    <main id="page-workshop" class="page-workshop">
+      <!-- STATE A: Clean Initial Agent State -->
+      <section id="welcome-view" class="welcome-view">
+        <div class="welcome-inner">
+          <div class="welcome-kicker">
+            <span class="kicker-dot"></span>
+            <span>PBRMAX Agent · 扫描级 PBR 资产驱动</span>
+          </div>
+          <h1 class="welcome-title">想创作什么扫描级 3D 资产？</h1>
+          <p class="welcome-subtitle">
+            输入描述、拖入参考图，或键入 <kbd>@</kbd> 直接调用扫描库中的真实资产作为基底；<br />
+            后台将自动构建可编辑的节点工作流，随时可切换精调。
+          </p>
+
+          <!-- Centered Prompt Composer -->
+          <div class="composer-card composer-hero" id="hero-composer">
+            <div class="composer-attachments" id="hero-attachments"></div>
+            <textarea
+              id="hero-input"
+              class="composer-textarea"
+              rows="3"
+              placeholder="描述材质、造型或混合方式……输入 @ 检索 PBRMAX 扫描库资产"
+            ></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-tools-left">
+                <button class="tool-chip" id="hero-btn-mention" type="button">
+                  <span class="mono">@</span> 引用扫描资产
+                </button>
+                <button class="tool-chip" id="hero-btn-refimg" type="button">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  参考图
+                </button>
+                <span class="composer-hint">当前支持：石材 · 建筑构件 · 自然表面</span>
+              </div>
+              <button class="btn-primary btn-send" id="hero-btn-send" type="button">
+                <span>开始创作</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Curated Starter Prompts -->
+          <div class="starter-section">
+            <div class="starter-label">试试这些创作指令</div>
+            <div class="starter-grid" id="starter-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATE B: Split-Screen Workspace (Top 3D Viewport + Bottom Agent / Node Canvas) -->
+      <section id="split-workspace" class="split-workspace" hidden>
+        <!-- TOP PANE: Real-time WebGL 3D PBR Viewport -->
+        <div id="viewport-pane" class="viewport-pane">
+          <canvas id="webgl-canvas" class="webgl-canvas"></canvas>
+
+          <!-- Floating Top-Left Toolbar: Environment + Display -->
+          <div class="vp-bar vp-bar-left">
+            <div class="vp-group" role="group" aria-label="环境光照">
+              <button class="vp-btn active" data-hdri="studio">Studio</button>
+              <button class="vp-btn" data-hdri="outdoor">Outdoor</button>
+              <button class="vp-btn" data-hdri="night">Night</button>
+            </div>
+            <div class="vp-divider"></div>
+            <button class="vp-btn active" id="btn-toggle-grid" title="显示/隐藏地面网格">网格</button>
+            <button class="vp-btn" id="btn-toggle-wire" title="线框模式">线框</button>
+          </div>
+
+          <!-- Floating Top-Right Toolbar: PBR Channels + Fullscreen -->
+          <div class="vp-bar vp-bar-right">
+            <div class="vp-group" role="group" aria-label="PBR 通道">
+              <button class="vp-btn active" data-channel="pbr">PBR</button>
+              <button class="vp-btn" data-channel="albedo">Albedo</button>
+              <button class="vp-btn" data-channel="roughness">Roughness</button>
+              <button class="vp-btn" data-channel="normal">Normal</button>
+              <button class="vp-btn" data-channel="ao">AO</button>
+            </div>
+            <div class="vp-divider"></div>
+            <button class="vp-btn vp-btn-icon" id="btn-fullscreen-result" title="全屏对比与导出">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+
+          <!-- Viewport Generating Overlay -->
+          <div class="vp-generating" id="vp-generating" hidden>
+            <div class="vp-gen-box">
+              <div class="vp-gen-spinner"></div>
+              <div class="vp-gen-info">
+                <div class="vp-gen-title" id="vp-gen-title">正在混合扫描级 PBR 特征…</div>
+                <div class="vp-gen-bar"><div class="vp-gen-fill" id="vp-gen-fill"></div></div>
+              </div>
+              <span class="mono vp-gen-pct" id="vp-gen-pct">0%</span>
+            </div>
+          </div>
+
+          <!-- Floating Bottom-Left Model Info -->
+          <div class="vp-meta-pill" id="vp-meta-pill">
+            <span class="tier-dot tier-scan"></span>
+            <span id="vp-model-name">待生成模型</span>
+            <span class="vp-meta-sep">·</span>
+            <span class="mono" id="vp-model-stats">48.2K tris · 4K PBR</span>
+          </div>
+
+          <!-- Floating Bottom-Right Hint -->
+          <div class="vp-hint">拖拽旋转 · 滚轮缩放 · 双击重置视角</div>
+        </div>
+
+        <!-- Draggable Split Handle -->
+        <div id="split-handle" class="split-handle" title="上下拖动调整视口比例">
+          <div class="split-handle-grip"></div>
+        </div>
+
+        <!-- BOTTOM PANE: Switches seamlessly between Agent Chat & Node Graph -->
+        <div id="bottom-pane" class="bottom-pane">
+          <!-- VIEW 1: Agent Conversational Stream -->
+          <div id="agent-pane" class="agent-pane">
+            <div class="agent-layout">
+              <!-- Main Chat Thread -->
+              <div class="agent-thread-col">
+                <div class="chat-messages" id="chat-messages"></div>
+
+                <!-- Compact Bottom Composer -->
+                <div class="chat-composer-wrap">
+                  <div class="composer-card composer-compact" id="chat-composer">
+                    <div class="composer-attachments" id="chat-attachments"></div>
+                    <div class="composer-row">
+                      <button class="icon-btn" id="chat-btn-mention" title="引用扫描库资产 (@)">
+                        <span class="mono">@</span>
+                      </button>
+                      <button class="icon-btn" id="chat-btn-refimg" title="添加参考图">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                      </button>
+                      <input
+                        id="chat-input"
+                        type="text"
+                        class="composer-inline-input"
+                        placeholder="继续微调，例如“把青苔纹理提高到 80%”或“@玄武岩 替换材质”……"
+                      />
+                      <button class="btn-primary btn-sm" id="chat-btn-send" type="button">发送</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Context Rail: Active Ground-Truth Recipe & Quick Actions -->
+              <aside class="agent-rail">
+                <div class="rail-header">
+                  <span class="rail-title">当前工作流配方</span>
+                  <button class="link-btn" id="rail-open-canvas">展开节点画布 →</button>
+                </div>
+                <div class="rail-recipe" id="rail-recipe"></div>
+                <div class="rail-actions">
+                  <button class="btn-secondary btn-block" id="rail-btn-export">
+                    导出模型 (GLB / FBX)
+                  </button>
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- VIEW 2: Node Workflow Canvas -->
+          <div id="canvas-pane" class="canvas-pane" hidden>
+            <!-- Left Vertical Mini Toolbar -->
+            <div class="canvas-left-bar">
+              <button class="cbar-btn" id="cbar-preset-morph" title="预置模板：形变混合">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg>
+                <span>混合</span>
+              </button>
+              <button class="cbar-btn" id="cbar-preset-mat" title="预置模板：材质迁移">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                <span>材质</span>
+              </button>
+              <button class="cbar-btn" id="cbar-preset-weather" title="预置模板：风化做旧">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                <span>做旧</span>
+              </button>
+              <div class="cbar-sep"></div>
+              <button class="cbar-btn" id="cbar-fit-view" title="适应视图">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                <span>居中</span>
+              </button>
+              <button class="cbar-btn" id="cbar-toggle-history" title="生成历史面板">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span>历史</span>
+              </button>
+            </div>
+
+            <!-- Interactive Infinite Dot-Grid Canvas -->
+            <div class="node-stage" id="node-stage">
+              <div class="node-world" id="node-world">
+                <svg class="node-wires" id="node-wires"></svg>
+                <div class="node-layer" id="node-layer"></div>
+              </div>
+              <div class="canvas-hud">
+                <span>拖拽空白平移 · 拖动节点移动 · 参数改动同步回 Agent</span>
+                <span class="mono" id="canvas-zoom-label">100%</span>
+              </div>
+            </div>
+
+            <!-- Collapsible Right History Drawer -->
+            <aside class="canvas-history" id="canvas-history">
+              <div class="rail-header">
+                <span class="rail-title">生成历史</span>
+                <button class="icon-btn-xs" id="btn-close-history" title="折叠面板">×</button>
+              </div>
+              <div class="history-list" id="history-list"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PAGE 2: DISCOVER (资产库 — 用于演示“资产库 -> 发给工坊 Agent”闭环) -->
+    <main id="page-discover" class="page-discover" hidden>
+      <div class="discover-container">
+        <div class="discover-header">
+          <div>
+            <h2 class="discover-title">扫描级 PBR 资产库</h2>
+            <p class="discover-sub">所有资产均可直接下载，或一键发给工坊 Agent 作为地面真值参考。</p>
+          </div>
+          <div class="discover-filters" id="discover-filters">
+            <button class="filter-pill active" data-cat="all">全部</button>
+            <button class="filter-pill" data-cat="石材">石材</button>
+            <button class="filter-pill" data-cat="建筑构件">建筑构件</button>
+            <button class="filter-pill" data-cat="自然表面">自然表面</button>
+          </div>
+        </div>
+        <div class="discover-grid" id="discover-grid"></div>
+      </div>
+    </main>
+
+    <!-- Floating @ Asset Mention Picker Popover -->
+    <div id="asset-picker-modal" class="picker-backdrop" hidden>
+      <div class="picker-dialog" role="dialog" aria-label="选择 PBRMAX 扫描库资产">
+        <div class="picker-header">
+          <div class="picker-title-row">
+            <span class="picker-title" id="picker-title">引用扫描库资产</span>
+            <button class="icon-btn-xs" id="picker-close">×</button>
+          </div>
+          <div class="picker-search-row">
+            <input type="text" id="picker-search" class="picker-input" placeholder="搜索石材、柱础、青苔、玄武岩……" />
+            <div class="picker-cats" id="picker-cats">
+              <button class="filter-pill active" data-cat="all">全部</button>
+              <button class="filter-pill" data-cat="石材">石材</button>
+              <button class="filter-pill" data-cat="建筑构件">建筑构件</button>
+              <button class="filter-pill" data-cat="自然表面">自然表面</button>
+            </div>
+          </div>
+        </div>
+        <div class="picker-list" id="picker-list"></div>
+      </div>
+    </div>
+
+    <!-- Reference Image Quick Picker Modal -->
+    <div id="refimg-modal" class="picker-backdrop" hidden>
+      <div class="picker-dialog picker-dialog-sm" role="dialog" aria-label="添加参考图">
+        <div class="picker-header">
+          <div class="picker-title-row">
+            <span class="picker-title">添加参考图（可拖拽本地图片或选示例）</span>
+            <button class="icon-btn-xs" id="refimg-close">×</button>
+          </div>
+        </div>
+        <div class="refimg-body">
+          <label class="refimg-dropzone" for="refimg-file-input">
+            <input type="file" id="refimg-file-input" accept="image/*" hidden />
+            <span>点击选择本地图片，或直接选用下方示例参考图</span>
+          </label>
+          <div class="refimg-presets" id="refimg-presets"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Result Comparison & Export Modal -->
+    <div id="result-modal" class="result-overlay" hidden>
+      <div class="result-topbar">
+        <div class="result-title-group">
+          <span class="tier-badge tier-generated">生成级 · 继承扫描精度</span>
+          <h3 id="result-model-title">混合生成结果</h3>
+        </div>
+        <div class="result-actions">
+          <div class="format-select" id="format-select">
+            <button class="fmt-btn active" data-fmt="GLB">GLB</button>
+            <button class="fmt-btn" data-fmt="FBX">FBX</button>
+            <button class="fmt-btn" data-fmt="OBJ">OBJ</button>
+          </div>
+          <button class="btn-primary btn-sm" id="btn-download-result">下载资产</button>
+          <button class="btn-secondary btn-sm" id="btn-publish-result">上架到市场</button>
+          <button class="btn-ghost btn-sm" id="btn-close-result">返回工坊</button>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="result-compare-cards" id="result-compare-cards"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" hidden></div>
+  </div>
+
+  <script src="./renderer3d.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

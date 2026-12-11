@@ -1,0 +1,1580 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>图谱 · PBRMAX 世界资产视觉搜索引擎</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #08080A; --surface: #101014; --elevated: #16161B; --hover: #1D1D24;
+  --b-sub: #1C1C22; --b-def: #282832; --b-str: #3A3A46;
+  --t1: #F2F2F4; --t2: #A1A1AA; --t3: #6C6C76;
+  --amber: #E8C27A; --cool: #C7D7F2; --gen: #B9A6E0; --green: #4ADE80;
+  --sans: "Geist", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--t1);
+  font-family: var(--sans); font-size: 14px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+
+/* Global Top Nav (identical rhythm across all pages) */
+.nav {
+  position: sticky; top: 0; z-index: 40; height: 56px; padding: 0 24px;
+  background: rgba(8,8,10,0.84); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--b-sub);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-left { display: flex; align-items: center; gap: 28px; height: 100%; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; letter-spacing: 0.05em; }
+.tabs { display: flex; align-items: center; gap: 22px; height: 100%; }
+.tab {
+  position: relative; height: 100%; display: inline-flex; align-items: center;
+  font-size: 13.5px; font-weight: 500; color: var(--t2); transition: color 140ms;
+}
+.tab:hover, .tab.active { color: var(--t1); }
+.tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--amber); }
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.user-pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 4px;
+  border-radius: 999px; border: 1px solid var(--b-def); background: var(--elevated);
+  font-size: 12.5px; font-weight: 500; color: var(--t1); transition: all 140ms;
+}
+.user-pill:hover { border-color: var(--b-str); background: var(--hover); }
+.user-av {
+  width: 24px; height: 24px; border-radius: 50%; background: #1E1E24; border: 1px solid #3A3A44;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
+}
+
+/* Search Engine Hero Header */
+.atlas-hero {
+  position: relative; overflow: hidden;
+  padding: 36px 24px 20px;
+  background: radial-gradient(ellipse 64% 95% at 50% -15%, rgba(232,194,122,0.085) 0%, rgba(199,215,242,0.04) 38%, rgba(8,8,10,0) 75%);
+  border-bottom: 1px solid var(--b-sub);
+}
+.atlas-hero-inner { max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.atlas-kicker {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px;
+  font-family: var(--mono); font-size: 11px; color: var(--t3); letter-spacing: 0.12em;
+}
+.atlas-kicker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px rgba(232,194,122,0.7); }
+.atlas-kicker strong { color: var(--amber); font-weight: 500; }
+
+/* Intelligent Clean Search Shell */
+.search-shell {
+  width: 100%; max-width: 820px; position: relative;
+  border-radius: 14px; padding: 1px;
+  background: linear-gradient(125deg, rgba(232,194,122,0.34), rgba(199,215,242,0.16) 45%, rgba(255,255,255,0.08));
+  box-shadow: 0 16px 50px -20px rgba(0,0,0,0.9), 0 0 32px -16px rgba(232,194,122,0.22);
+  transition: box-shadow 180ms;
+}
+.search-shell:focus-within {
+  background: linear-gradient(125deg, rgba(232,194,122,0.62), rgba(199,215,242,0.34) 55%, rgba(232,194,122,0.25));
+  box-shadow: 0 18px 60px -18px rgba(0,0,0,0.95), 0 0 42px -12px rgba(232,194,122,0.32);
+}
+.search-box {
+  display: flex; align-items: center; gap: 10px;
+  height: 52px; padding: 0 8px 0 16px; border-radius: 13px;
+  background: #0F0F13;
+}
+.search-icon { color: var(--amber); flex-shrink: 0; display: inline-flex; }
+.search-input {
+  flex: 1; min-width: 0; height: 100%; border: none; background: transparent;
+  font-size: 14.5px; color: var(--t1); outline: none;
+}
+.search-input::placeholder { color: var(--t3); }
+.search-act {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px;
+  border-radius: 8px; border: 1px solid var(--b-def); background: var(--elevated);
+  font-size: 12px; color: var(--t2); transition: all 140ms; white-space: nowrap;
+}
+.search-act:hover, .search-act.active { border-color: rgba(232,194,122,0.45); color: var(--t1); background: #1B1B22; }
+.search-act.ai-go {
+  background: var(--t1); color: #09090B; border-color: var(--t1); font-weight: 500;
+}
+.search-act.ai-go:hover { background: #FFFFFF; }
+
+/* AI Semantic Query Decomposition Strip */
+.ai-parse-bar {
+  width: 100%; max-width: 820px; margin-top: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 8px 13px; border-radius: 10px;
+  border: 1px solid rgba(199,215,242,0.16);
+  background: linear-gradient(90deg, rgba(232,194,122,0.055), rgba(199,215,242,0.04) 60%, rgba(16,16,20,0.75));
+  font-size: 12px;
+}
+.ai-parse-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.ai-spark {
+  font-family: var(--mono); font-size: 10.5px; color: var(--amber);
+  letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 5px;
+}
+.parse-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px;
+  border: 1px solid var(--b-def); background: rgba(22,22,27,0.92); color: var(--t1); font-size: 11.5px;
+  cursor: pointer; transition: all 130ms;
+}
+.parse-chip span.k { color: var(--t3); font-family: var(--mono); font-size: 10.5px; }
+.parse-chip:hover { border-color: rgba(232,194,122,0.5); }
+.parse-chip.assoc {
+  border-style: dashed; border-color: rgba(199,215,242,0.28); color: var(--cool); background: rgba(199,215,242,0.06);
+}
+.parse-chip.assoc:hover { border-color: var(--cool); background: rgba(199,215,242,0.13); }
+.delight-lock {
+  font-family: var(--mono); font-size: 10.5px; color: var(--t3);
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
+.delight-lock i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+/* Collapsible Lookdev Optical Filter Strip */
+.opt-panel {
+  width: 100%; max-width: 820px; margin-top: 10px; padding: 14px 16px;
+  border-radius: 12px; border: 1px solid var(--b-def); background: #111116;
+  display: none; flex-direction: column; gap: 11px;
+}
+.opt-panel.open { display: flex; }
+.opt-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+.opt-lbl { width: 92px; flex-shrink: 0; font-family: var(--mono); font-size: 11px; color: var(--t3); }
+.opt-pill {
+  height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--b-def);
+  background: #17171D; color: var(--t2); font-size: 11.5px; transition: all 130ms;
+}
+.opt-pill:hover { border-color: var(--b-str); color: var(--t1); }
+.opt-pill.active { border-color: rgba(232,194,122,0.55); background: rgba(232,194,122,0.12); color: var(--amber); }
+
+/* Clean Category Tabs Row */
+.cat-bar {
+  width: 100%; max-width: 1360px; margin: 18px auto 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.cat-list { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cat-btn {
+  height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; color: var(--t2);
+  border: 1px solid transparent; transition: all 140ms;
+}
+.cat-btn:hover { color: var(--t1); background: var(--elevated); }
+.cat-btn.active { color: var(--t1); background: var(--elevated); border-color: var(--b-str); font-weight: 500; }
+.cat-btn.wish-tab { color: var(--amber); }
+.cat-right { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--t3); }
+
+/* Main Masonry Waterfall */
+.atlas-main { max-width: 1360px; margin: 0 auto; padding: 20px 24px 64px; }
+
+/* Active Image-Search Context Banner */
+.vis-banner {
+  display: none; align-items: center; justify-content: space-between; gap: 14px;
+  margin-bottom: 18px; padding: 12px 16px; border-radius: 12px;
+  border: 1px solid rgba(199,215,242,0.32); background: rgba(199,215,242,0.06);
+}
+.vis-banner.show { display: flex; }
+
+/* Nano Banana Live Generation Callout */
+.nb-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 15px 20px; border-radius: 12px; margin-bottom: 20px;
+  border: 1px solid rgba(232,194,122,0.28);
+  background: linear-gradient(95deg, rgba(232,194,122,0.085) 0%, rgba(16,16,21,0.92) 48%, rgba(199,215,242,0.05) 100%);
+}
+.nb-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nb-orb {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  border: 1px solid rgba(232,194,122,0.4); background: rgba(232,194,122,0.12);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--amber); font-size: 15px;
+}
+.nb-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mode-toggle {
+  display: inline-flex; border-radius: 8px; border: 1px solid var(--b-def); background: #0E0E12; padding: 2px;
+}
+.mode-toggle button {
+  height: 28px; padding: 0 10px; border-radius: 6px; font-size: 11.5px; color: var(--t2);
+}
+.mode-toggle button.active { background: #22222A; color: var(--t1); font-weight: 500; }
+.btn-amber {
+  height: 34px; padding: 0 15px; border-radius: 8px;
+  background: var(--amber); color: #0A0A0C; font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px; transition: filter 140ms;
+}
+.btn-amber:hover { filter: brightness(1.08); }
+.btn-amber:disabled { opacity: 0.55; cursor: wait; }
+
+/* CSS Columns Pinterest Waterfall */
+.masonry {
+  column-count: 4; column-gap: 14px;
+}
+@media (max-width: 1160px) { .masonry { column-count: 3; } }
+@media (max-width: 820px) { .masonry { column-count: 2; } }
+@media (max-width: 520px) { .masonry { column-count: 1; } }
+
+.acard {
+  break-inside: avoid; margin-bottom: 14px; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--b-sub); background: #0D0D11; position: relative;
+  cursor: pointer; transition: border-color 160ms, transform 180ms;
+}
+.acard:hover { border-color: var(--b-str); transform: translateY(-2px); }
+.acard.fresh { animation: cardPop 420ms cubic-bezier(0.2, 0.8, 0.2, 1); border-color: rgba(232,194,122,0.45); }
+@keyframes cardPop { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+.acard-media {
+  position: relative; width: 100%; overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #1C1C23 0%, #0A0A0D 84%);
+  display: flex; align-items: center; justify-content: center;
+}
+.acard-media img, .acard-media canvas {
+  width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 320ms ease;
+}
+.acard:hover .acard-media img, .acard:hover .acard-media canvas { transform: scale(1.035); }
+
+.acard-top {
+  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.st-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 500; padding: 3px 8px; border-radius: 999px;
+  backdrop-filter: blur(10px); background: rgba(10,10,13,0.74);
+}
+.st-badge.scan { border: 1px solid rgba(232,194,122,0.42); color: var(--amber); }
+.st-badge.gen { border: 1px solid rgba(185,166,224,0.4); color: var(--gen); }
+.st-badge.blueprint { border: 1px solid rgba(199,215,242,0.34); color: var(--cool); }
+.st-badge.wishing { border: 1px solid rgba(74,222,128,0.42); color: var(--green); }
+.sim-badge {
+  font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px;
+  background: rgba(10,10,13,0.78); border: 1px solid rgba(199,215,242,0.35); color: var(--cool);
+}
+
+.acard-overlay {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  padding: 34px 12px 11px;
+  background: linear-gradient(to top, rgba(7,7,9,0.95) 0%, rgba(7,7,9,0.62) 58%, transparent 100%);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+}
+.acard-title { font-size: 13.5px; font-weight: 500; color: var(--t1); line-height: 1.3; }
+.acard-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+.atag {
+  font-family: var(--mono); font-size: 10px; color: var(--t2);
+  padding: 1px 6px; border-radius: 4px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+}
+.quick-cta {
+  flex-shrink: 0; height: 28px; padding: 0 10px; border-radius: 7px;
+  font-size: 11.5px; font-weight: 500; white-space: nowrap;
+  opacity: 0; transform: translateY(4px); transition: all 160ms;
+}
+.acard:hover .quick-cta { opacity: 1; transform: none; }
+.quick-cta.to3d { background: var(--t1); color: #09090B; }
+.quick-cta.to3d:hover { background: #FFFFFF; }
+.quick-cta.view3d { background: rgba(232,194,122,0.18); border: 1px solid rgba(232,194,122,0.5); color: var(--amber); }
+.quick-cta.cowish { background: rgba(74,222,128,0.16); border: 1px solid rgba(74,222,128,0.45); color: var(--green); }
+
+/* Detail Modal (Blueprint Lookdev & Auto-Tagging Inspector) */
+.d-overlay {
+  position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.78); backdrop-filter: blur(10px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.d-overlay.open { display: flex; }
+.d-dialog {
+  width: 100%; max-width: 1120px; height: min(86vh, 760px);
+  border-radius: 16px; border: 1px solid var(--b-def); background: #0C0C10;
+  display: grid; grid-template-columns: 1.25fr 0.95fr; overflow: hidden;
+  box-shadow: 0 36px 100px rgba(0,0,0,0.88);
+}
+@media (max-width: 900px) { .d-dialog { grid-template-columns: 1fr; height: 92vh; overflow: auto; } }
+
+.d-left {
+  position: relative; display: flex; flex-direction: column;
+  background: radial-gradient(circle at 50% 42%, #1B1B22 0%, #08080A 80%);
+  border-right: 1px solid var(--b-sub);
+}
+.d-stage {
+  flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; padding: 22px; overflow: hidden;
+}
+.d-stage-single { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,0.7); }
+.d-4view {
+  width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px;
+}
+.d-4cell {
+  position: relative; border-radius: 10px; border: 1px solid var(--b-def); background: #0B0B0F;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.d-4cell span {
+  position: absolute; top: 8px; left: 9px; font-family: var(--mono); font-size: 10px;
+  padding: 2px 6px; border-radius: 4px; background: rgba(10,10,13,0.78); color: var(--amber); border: 1px solid rgba(232,194,122,0.28);
+}
+.d-left-foot {
+  padding: 12px 16px; border-top: 1px solid var(--b-sub); background: rgba(12,12,16,0.92);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.tweak-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.tweak-chip {
+  height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--b-def); background: var(--elevated);
+  font-size: 11.5px; color: var(--t2); transition: all 140ms;
+}
+.tweak-chip:hover { border-color: rgba(232,194,122,0.5); color: var(--t1); }
+.tweak-chip.active { border-color: var(--amber); background: rgba(232,194,122,0.14); color: var(--amber); }
+
+.d-right { display: flex; flex-direction: column; min-height: 0; background: #0E0E13; }
+.d-rhead {
+  padding: 16px 20px; border-bottom: 1px solid var(--b-sub);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.d-rbody { flex: 1; overflow: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; }
+.d-sec-h {
+  font-family: var(--mono); font-size: 10.5px; color: var(--t3); letter-spacing: 0.08em;
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+}
+.tag-group { display: flex; flex-direction: column; gap: 8px; }
+.tag-row { display: flex; align-items: flex-start; gap: 8px; }
+.tag-cat { width: 66px; flex-shrink: 0; font-size: 11px; color: var(--t3); padding-top: 3px; }
+.tag-pills { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.tpill {
+  font-size: 11.5px; padding: 2px 9px; border-radius: 6px;
+  border: 1px solid var(--b-def); background: #15151B; color: var(--t1); cursor: pointer; transition: all 130ms;
+}
+.tpill:hover { border-color: var(--amber); color: var(--amber); }
+.tpill.opt { border-color: rgba(199,215,242,0.28); color: var(--cool); background: rgba(199,215,242,0.06); }
+.add-tag-row { display: flex; gap: 6px; margin-top: 4px; }
+.add-tag-in {
+  flex: 1; height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--b-def);
+  background: #131318; font-size: 12px; color: var(--t1); outline: none;
+}
+.add-tag-in:focus { border-color: rgba(232,194,122,0.5); }
+
+.lookalike-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.la-item {
+  border-radius: 8px; border: 1px solid var(--b-sub); background: #121218; overflow: hidden;
+  cursor: pointer; transition: border-color 140ms;
+}
+.la-item:hover { border-color: var(--b-str); }
+.la-item .la-nm { font-size: 11px; padding: 6px 7px; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.d-rfoot {
+  padding: 14px 20px; border-top: 1px solid var(--b-sub); background: #101016;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.btn-full-p {
+  height: 40px; border-radius: 9px; background: var(--t1); color: #09090B;
+  font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background 140ms;
+}
+.btn-full-p:hover { background: #FFFFFF; }
+.btn-full-s {
+  height: 36px; border-radius: 9px; border: 1px solid var(--b-def); background: var(--elevated);
+  color: var(--t1); font-size: 12.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-full-s:hover { border-color: var(--b-str); background: var(--hover); }
+
+/* Image Search Modal */
+.img-modal {
+  position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,0.76); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.img-modal.open { display: flex; }
+.img-box {
+  width: 100%; max-width: 560px; border-radius: 14px; border: 1px solid var(--b-def); background: #101015;
+  padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;
+}
+.ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ref-pick {
+  border-radius: 10px; border: 1px solid var(--b-def); background: #15151C; overflow: hidden;
+  cursor: pointer; text-align: left; transition: all 140ms;
+}
+.ref-pick:hover { border-color: var(--amber); transform: translateY(-2px); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 99;
+  padding: 9px 16px; border-radius: 10px; background: #16161C; border: 1px solid rgba(232,194,122,0.42);
+  color: var(--t1); font-size: 12.5px; box-shadow: 0 18px 44px rgba(0,0,0,0.72);
+  opacity: 0; pointer-events: none; transition: opacity 180ms;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-left">
+      <button type="button" class="brand" onclick="navTo('home')">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M9 1.5 15.5 5.25v7.5L9 16.5 2.5 12.75v-7.5L9 1.5Z" fill="none" stroke="#EDEDED" stroke-width="1.3"></path>
+          <path d="M9 9 15.5 5.25M9 9v7.5M9 9 2.5 5.25" stroke="#E8C27A" stroke-width="1.3"></path>
+        </svg>
+        <span>PBRMAX</span>
+      </button>
+      <nav class="tabs" aria-label="主导航">
+        <button type="button" class="tab active" onclick="window.scrollTo({top:0,behavior:'smooth'})">图谱</button>
+        <button type="button" class="tab" onclick="navTo('discover')">资产库</button>
+        <button type="button" class="tab" onclick="navTo('generate')">工坊</button>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <button type="button" class="user-pill" onclick="navTo('dashboard')" title="个人中心">
+        <span class="user-av">林</span>
+        <span>林蔚</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SEARCH ENGINE HERO -->
+  <section class="atlas-hero">
+    <div class="atlas-hero-inner">
+      <div class="atlas-kicker">
+        <span class="dot"></span>
+        <span>WORLD ATLAS · <strong>世界资产图谱</strong> · NANO BANANA × PBRMAX 扫描先验预设</span>
+      </div>
+
+      <div class="search-shell">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <input id="atlas-q" class="search-input" type="text" placeholder="描述你想寻找的世界资产，如「唐代风化青石狮 带苔藓」「鲜切水蜜桃」「锈蚀铸铁阀箱」…" autocomplete="off" />
+          <button type="button" class="search-act" id="btn-img-search" title="上传参考图或选棚拍样本，按材质与光学特征搜图">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>以图搜图</span>
+          </button>
+          <button type="button" class="search-act" id="btn-opt-toggle" title="按粗糙度、世界观与 3D 资产状态精密筛选">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span>光学筛</span>
+          </button>
+          <button type="button" class="search-act ai-go" id="btn-search-go">搜索</button>
+        </div>
+      </div>
+
+      <!-- AI Semantic Query Decomposition Strip -->
+      <div class="ai-parse-bar" id="ai-parse-bar">
+        <div class="ai-parse-left" id="ai-parse-chips"></div>
+        <div class="delight-lock" title="所有图谱资产图均锁定 PBRMAX 去死光棚拍预设">
+          <i></i><span>棚拍去死光预设已锁定</span>
+        </div>
+      </div>
+
+      <!-- Collapsible Lookdev Optical Filter -->
+      <div class="opt-panel" id="opt-panel">
+        <div class="opt-row">
+          <span class="opt-lbl">资产状态</span>
+          <button type="button" class="opt-pill active" data-f-status="all">全部形态</button>
+          <button type="button" class="opt-pill" data-f-status="scan">● 已有 3D · 扫描级</button>
+          <button type="button" class="opt-pill" data-f-status="generated">● 已有 3D · 生成级</button>
+          <button type="button" class="opt-pill" data-f-status="blueprint">✦ 2D 资产原胚</button>
+          <button type="button" class="opt-pill" data-f-status="wishing">● 拼单精修中</button>
+        </div>
+        <div class="opt-row">
+          <span class="opt-lbl">光学粗糙度</span>
+          <button type="button" class="opt-pill active" data-f-rough="all">全部粗糙度</button>
+          <button type="button" class="opt-pill" data-f-rough="glossy">高光 Glossy (0.1–0.35)</button>
+          <button type="button" class="opt-pill" data-f-rough="satin">半光 Satin (0.35–0.65)</button>
+          <button type="button" class="opt-pill" data-f-rough="matte">哑光 Matte (0.65–0.95)</button>
+        </div>
+        <div class="opt-row">
+          <span class="opt-lbl">快捷语义</span>
+          <button type="button" class="opt-pill" data-q-demo="唐代风化青石狮 潮湿青苔">唐代风化青石狮 潮湿青苔</button>
+          <button type="button" class="opt-pill" data-q-demo="鲜切水蜜桃 写实果肉">鲜切水蜜桃 写实果肉</button>
+          <button type="button" class="opt-pill" data-q-demo="锈蚀工业接线箱 金属剥落">锈蚀工业接线箱 金属剥落</button>
+          <button type="button" class="opt-pill" data-q-demo="宋代开片青瓷破损瓶">宋代开片青瓷破损瓶</button>
+        </div>
+      </div>
+
+      <!-- Category Strip -->
+      <div class="cat-bar">
+        <div class="cat-list" id="cat-list">
+          <button type="button" class="cat-btn active" data-cat="all">全部世界资产</button>
+          <button type="button" class="cat-btn" data-cat="nature">写实自然地貌</button>
+          <button type="button" class="cat-btn" data-cat="oriental">东方古建器物</button>
+          <button type="button" class="cat-btn" data-cat="western">欧陆遗迹石雕</button>
+          <button type="button" class="cat-btn" data-cat="industrial">工业与废土</button>
+          <button type="button" class="cat-btn" data-cat="organic">写实蔬果与有机体</button>
+          <button type="button" class="cat-btn wish-tab" data-cat="wishing">✦ 热门拼单许愿</button>
+        </div>
+        <div class="cat-right">
+          <span id="atlas-count">16 件世界资产</span>
+          <span>·</span>
+          <span>AI 实时关联推荐</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WATERFALL -->
+  <main class="atlas-main">
+    <!-- Active Visual Search Banner -->
+    <div class="vis-banner" id="vis-banner">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-family:var(--mono);font-size:11px;color:var(--cool);padding:3px 8px;border-radius:6px;background:rgba(199,215,242,0.12);border:1px solid rgba(199,215,242,0.3)">以图搜图 · 视觉匹配</span>
+        <span id="vis-banner-txt" style="font-size:13px;color:var(--t1)">已提取参考图材质与光学特征，按相似度重排世界资产图谱</span>
+      </div>
+      <button type="button" class="search-act" id="btn-clear-vis">清除图搜</button>
+    </div>
+
+    <!-- Nano Banana Instant Blueprint Generation Bar -->
+    <div class="nb-bar" id="nb-bar">
+      <div class="nb-left">
+        <span class="nb-orb">✦</span>
+        <div>
+          <div style="font-size:13.5px;font-weight:500;color:var(--t1)" id="nb-title">没看到完全吻合的原胚？用 Nano Banana 按 PBRMAX 扫描棚拍预设实时演化 4 张新原胚</div>
+          <div style="font-size:12px;color:var(--t2);margin-top:2px">自动锁定无死光中性棚拍布光与微米级物理材质，生成后自动完成 AI 行业打标，点击即可送入工坊转 3D</div>
+        </div>
+      </div>
+      <div class="nb-right">
+        <div class="mode-toggle" role="group" aria-label="生图共享模式">
+          <button type="button" class="active" data-nb-mode="public">公开入库 · 2 积分</button>
+          <button type="button" data-nb-mode="private">私有隐身 · 5 积分</button>
+        </div>
+        <button type="button" class="btn-amber" id="btn-nb-gen">✦ 实时生成 4 张原胚</button>
+      </div>
+    </div>
+
+    <!-- Masonry Waterfall -->
+    <div class="masonry" id="atlas-grid"></div>
+  </main>
+
+  <!-- BLUEPRINT LOOKDEV & AUTO-TAGGING DRAWER MODAL -->
+  <div class="d-overlay" id="detail-overlay">
+    <div class="d-dialog" role="dialog" aria-modal="true">
+      <div class="d-left">
+        <div class="d-stage" id="d-stage"></div>
+        <div class="d-left-foot">
+          <div class="mode-toggle" id="d-view-toggle">
+            <button type="button" class="active" data-dview="single">单视图原胚</button>
+            <button type="button" data-dview="4view" id="btn-4view">4 视角棚拍一致展开 · 5 积分</button>
+          </div>
+          <div class="tweak-row">
+            <button type="button" class="tweak-chip" data-tweak="moss">+ 苔藓附着 (2积分)</button>
+            <button type="button" class="tweak-chip" data-tweak="damage">+ 风化破损 (2积分)</button>
+            <button type="button" class="tweak-chip" data-tweak="wet">+ 潮湿水膜 (2积分)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-right">
+        <div class="d-rhead">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px" id="d-badges"></div>
+            <h2 style="margin:0;font-size:18px;font-weight:600;color:var(--t1)" id="d-title"></h2>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--t3);margin-top:4px" id="d-sub"></div>
+          </div>
+          <button type="button" class="search-act" id="btn-d-close" style="padding:0 10px;height:30px">✕</button>
+        </div>
+
+        <div class="d-rbody">
+          <!-- AI Auto-Tagging Structured Panel -->
+          <div>
+            <div class="d-sec-h">
+              <span>AI AUTO-TAGGING · 自动行业打标体系</span>
+              <span style="color:var(--amber)">点击标签反向检索</span>
+            </div>
+            <div class="tag-group" id="d-tags"></div>
+            <form class="add-tag-row" id="d-add-tag-form">
+              <input class="add-tag-in" id="d-add-tag-in" type="text" placeholder="校准或补充行业标签（如：UE5 Nanite / 宋式建筑）…" />
+              <button type="submit" class="search-act" style="height:30px">+ 打标</button>
+            </form>
+          </div>
+
+          <!-- Optical & Pipeline Metadata -->
+          <div>
+            <div class="d-sec-h"><span>LOOKDEV & PIPELINE · 光学与扫描先验</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="d-specs"></div>
+          </div>
+
+          <!-- Visual & Semantic Lookalike Recommendations -->
+          <div>
+            <div class="d-sec-h"><span>SIMILAR WORLD ASSETS · 视觉与语义关联推荐</span></div>
+            <div class="lookalike-grid" id="d-lookalike"></div>
+          </div>
+        </div>
+
+        <div class="d-rfoot" id="d-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL IMAGE SEARCH MODAL -->
+  <div class="img-modal" id="img-modal">
+    <div class="img-box">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:15px;font-weight:600">以图搜图 · 材质与光学特征匹配</div>
+          <div style="font-size:12px;color:var(--t2);margin-top:2px">上传参考图或选择以下概念样本，AI 自动提取色调、粗糙度与表面语义匹配世界资产</div>
+        </div>
+        <button type="button" class="search-act" id="btn-img-close">✕</button>
+      </div>
+      <label style="border:1px dashed var(--b-str);border-radius:10px;padding:18px;text-align:center;cursor:pointer;background:#13131A;display:block">
+        <input type="file" accept="image/*" id="img-upload-in" style="display:none" />
+        <div style="font-size:13px;color:var(--t1);font-weight:500">点击或拖入本地参考图（PNG / JPG / WEBP）</div>
+        <div style="font-size:11.5px;color:var(--t3);margin-top:4px">AI 将剥离背景干扰，提取主体材质与结构特征</div>
+      </label>
+      <div style="font-family:var(--mono);font-size:10.5px;color:var(--t3)">或使用 3A 美术常用参考样本快速体验：</div>
+      <div class="ref-grid" id="ref-samples"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="atlas-toast"></div>
+
+<script>
+function navTo(targetPageId, params) {
+  try {
+    window.parent.postMessage({ type: 'navigate', name: 'navigate', data: { targetPageId: targetPageId, params: params || {} } }, '*');
+  } catch (e) {}
+}
+
+(function () {
+  var ASSETS_ROOT = (function () {
+    try {
+      var o = window.parent && window.parent.location && window.parent.location.origin;
+      if (o && o !== 'null' && o.indexOf('http') === 0) return o + '/assets/';
+    } catch (_) {}
+    return 'http://localhost:8765/assets/';
+  })();
+
+  /* Curated World Asset Catalog (Real PBRMAX assets + high-craft procedural 3A studio PBR blueprints) */
+  var ITEMS = [
+    {
+      id: 'wa-rock',
+      title: '风化砂岩巨石 · Rock_LOD3',
+      status: 'scan', assetId: 'ast-004', credits: 150,
+      cat: 'nature', world: '写实自然地貌',
+      rough: 0.84, roughBand: 'matte', metal: '0.00', aspect: 1.08,
+      realImg: ASSETS_ROOT + 'rock/8bit_T_Rock_Albedo_1K.png',
+      renderStyle: 'rockReal',
+      palette: ['#B7946A', '#6D5438', '#231C14'],
+      tagsWorld: ['写实自然', '峡谷岩体', '地貌巨石'],
+      tagsMat: ['沉积砂岩', 'Roughness 0.84', '哑光漫反射'],
+      tagsDetail: ['层状风化', '锋利断茬', 'Delighted 去死光']
+    },
+    {
+      id: 'wa-peach',
+      title: '鲜切水蜜桃 · 写实果肉切面',
+      status: 'scan', assetId: 'ast-013', credits: 120,
+      cat: 'organic', world: '写实蔬果与有机体',
+      rough: 0.28, roughBand: 'glossy', metal: '0.00', aspect: 0.96,
+      realImg: ASSETS_ROOT + 'peach/Peach.jpg',
+      renderStyle: 'photo',
+      palette: ['#E9D8A6', '#A82632', '#C58A63'],
+      tagsWorld: ['写实有机体', '静物近景', '影视特写'],
+      tagsMat: ['半透明果肉', 'Roughness 0.28', '湿润高光'],
+      tagsDetail: ['纤维果核腔', '表皮绒毛', '4K 实扫原片']
+    },
+    {
+      id: 'wa-lion',
+      title: '唐代风化青石狮 · 苔藓附着',
+      status: 'blueprint', credits: 0,
+      cat: 'oriental', world: '东方古建器物',
+      rough: 0.78, roughBand: 'matte', metal: '0.00', aspect: 1.24,
+      renderStyle: 'carvedStone',
+      palette: ['#8C8B84', '#4B5B43', '#232422'],
+      tagsWorld: ['东方古建', '盛唐石雕', '寺庙构件'],
+      tagsMat: ['青灰花岗岩', 'Roughness 0.78', '局部青苔'],
+      tagsDetail: ['风化剥落', '凿刻刀痕', 'Delighted 去死光']
+    },
+    {
+      id: 'wa-celadon',
+      title: '宋代官窑开片青瓷破损瓶',
+      status: 'blueprint', credits: 0,
+      cat: 'oriental', world: '东方古建器物',
+      rough: 0.22, roughBand: 'glossy', metal: '0.00', aspect: 1.18,
+      renderStyle: 'celadonVase',
+      palette: ['#93AEA8', '#526A67', '#1C2322'],
+      tagsWorld: ['东方古建', '宋式器皿', '古董道具'],
+      tagsMat: ['冰裂釉瓷', 'Roughness 0.22', '清漆高光'],
+      tagsDetail: ['冰裂开片纹', '瓶口断茬', '微表面釉光']
+    },
+    {
+      id: 'wa-chishou',
+      title: '汉白玉螭首古建排水构件',
+      status: 'wishing', wishCount: 3, wishTarget: 5, wishPrice: 150,
+      cat: 'oriental', world: '东方古建器物',
+      rough: 0.56, roughBand: 'satin', metal: '0.00', aspect: 0.92,
+      renderStyle: 'marbleArch',
+      palette: ['#DDD9CE', '#9D978A', '#312F2B'],
+      tagsWorld: ['东方古建', '宫殿石雕', '明清建筑'],
+      tagsMat: ['汉白玉大理石', 'Roughness 0.56', '半光包浆'],
+      tagsDetail: ['浮雕云纹', '雨水侵蚀痕', '拼单精修升级扫描级']
+    },
+    {
+      id: 'wa-junction',
+      title: '锈蚀铸铁工业接线箱',
+      status: 'blueprint', credits: 0,
+      cat: 'industrial', world: '工业与废土',
+      rough: 0.62, roughBand: 'satin', metal: '0.78', aspect: 1.14,
+      renderStyle: 'rustBox',
+      palette: ['#6E4A39', '#3F474E', '#181A1E'],
+      tagsWorld: ['工业与废土', '近未来场景', '硬表面道具'],
+      tagsMat: ['涂漆铸铁', 'Roughness 0.62', 'Metallic 0.78'],
+      tagsDetail: ['边缘掉漆', '氧化铁锈', '螺栓铆钉细节']
+    },
+    {
+      id: 'wa-basalt',
+      title: '六棱柱状玄武岩火山崖块',
+      status: 'scan', assetId: 'ast-003', credits: 160,
+      cat: 'nature', world: '写实自然地貌',
+      rough: 0.76, roughBand: 'matte', metal: '0.00', aspect: 1.26,
+      renderStyle: 'basaltCols',
+      palette: ['#41454B', '#272A30', '#121417'],
+      tagsWorld: ['写实自然', '火山地貌', '开放世界地形'],
+      tagsMat: ['致密玄武岩', 'Roughness 0.76', '哑光冷灰'],
+      tagsDetail: ['柱状节理', '锐利棱线', '8K 实扫四通道']
+    },
+    {
+      id: 'wa-corinthian',
+      title: '罗马石灰岩科林斯残损柱头',
+      status: 'scan', assetId: 'ast-008', credits: 180,
+      cat: 'western', world: '欧陆遗迹石雕',
+      rough: 0.72, roughBand: 'matte', metal: '0.00', aspect: 1.05,
+      renderStyle: 'romanColumn',
+      palette: ['#C8C0AF', '#857C6B', '#282520'],
+      tagsWorld: ['欧陆遗迹', '古典石雕', '神庙废墟'],
+      tagsMat: ['多孔石灰岩', 'Roughness 0.72', '哑光暖灰'],
+      tagsDetail: ['卷草叶雕刻', '残缺断面', 'Delighted 去死光']
+    },
+    {
+      id: 'wa-lantern',
+      title: '苔藓石灯笼 · 潮湿山林版',
+      status: 'generated', assetId: 'ast-007', credits: 20,
+      cat: 'oriental', world: '东方古建器物',
+      rough: 0.74, roughBand: 'matte', metal: '0.00', aspect: 1.28,
+      renderStyle: 'lantern',
+      palette: ['#7E8077', '#4D6B44', '#1E211D'],
+      tagsWorld: ['东方古建', '禅意庭院', '场景中景'],
+      tagsMat: ['麻石', 'Roughness 0.74', '湿润青苔'],
+      tagsDetail: ['镂空火袋', '雨水浸润', '生成级可升级精修']
+    },
+    {
+      id: 'wa-bronze',
+      title: '商周铜绿饕餮纹方鼎',
+      status: 'wishing', wishCount: 4, wishTarget: 5, wishPrice: 150,
+      cat: 'oriental', world: '东方古建器物',
+      rough: 0.48, roughBand: 'satin', metal: '0.86', aspect: 1.06,
+      renderStyle: 'bronzeDing',
+      palette: ['#53786B', '#6A5B3E', '#19221F'],
+      tagsWorld: ['东方古建', '青铜礼器', '博物馆级主角'],
+      tagsMat: ['氧化青铜', 'Roughness 0.48', 'Metallic 0.86'],
+      tagsDetail: ['饕餮阳纹', '铜绿锈蚀', '拼单精修即将达标']
+    },
+    {
+      id: 'wa-valve',
+      title: '氧化黄铜高压蒸汽阀门',
+      status: 'blueprint', credits: 0,
+      cat: 'industrial', world: '工业与废土',
+      rough: 0.34, roughBand: 'glossy', metal: '0.92', aspect: 0.94,
+      renderStyle: 'brassValve',
+      palette: ['#B79455', '#5C4A2B', '#1C1710'],
+      tagsWorld: ['工业与废土', '蒸汽朋克', '机械管线'],
+      tagsMat: ['拉丝黄铜', 'Roughness 0.34', 'Metallic 0.92'],
+      tagsDetail: ['手轮磨损', '油污接缝', '高对比高光']
+    },
+    {
+      id: 'wa-stump',
+      title: '湿润冷杉腐木树桩与蕨苔',
+      status: 'blueprint', credits: 0,
+      cat: 'nature', world: '写实自然地貌',
+      rough: 0.68, roughBand: 'matte', metal: '0.00', aspect: 1.12,
+      renderStyle: 'mossStump',
+      palette: ['#6F543D', '#3E5E35', '#1B1510'],
+      tagsWorld: ['写实自然', '温带雨林', '地表植被'],
+      tagsMat: ['裂纹树皮', 'Roughness 0.68', '局部水膜'],
+      tagsDetail: ['年轮断截面', '根须纠缠', '微表面法线丰富']
+    },
+    {
+      id: 'wa-obsidian',
+      title: '裂面黑曜石火山玻璃矿簇',
+      status: 'blueprint', credits: 0,
+      cat: 'nature', world: '写实自然地貌',
+      rough: 0.14, roughBand: 'glossy', metal: '0.05', aspect: 1.16,
+      renderStyle: 'obsidian',
+      palette: ['#2F3542', '#171A21', '#0B0C10'],
+      tagsWorld: ['写实自然', '奇幻矿石', '特效近景'],
+      tagsMat: ['火山玻璃', 'Roughness 0.14', '镜面贝壳状断口'],
+      tagsDetail: ['锋利折面', '冷色菲涅尔边光', '高反差高光']
+    },
+    {
+      id: 'wa-gargoyle',
+      title: '哥特式雨蚀石像鬼滴水兽',
+      status: 'blueprint', credits: 0,
+      cat: 'western', world: '欧陆遗迹石雕',
+      rough: 0.80, roughBand: 'matte', metal: '0.00', aspect: 1.20,
+      renderStyle: 'gargoyle',
+      palette: ['#696A6E', '#3D3E42', '#17171A'],
+      tagsWorld: ['欧陆遗迹', '哥特教堂', '暗黑幻想'],
+      tagsMat: ['烟熏灰岩', 'Roughness 0.80', '哑光重颗粒'],
+      tagsDetail: ['水渍竖痕', '锐利骨翼轮廓', 'Delighted 去死光']
+    },
+    {
+      id: 'wa-pomegranate',
+      title: '裂口红石榴 · 写实晶莹籽粒',
+      status: 'blueprint', credits: 0,
+      cat: 'organic', world: '写实蔬果与有机体',
+      rough: 0.20, roughBand: 'glossy', metal: '0.00', aspect: 0.98,
+      renderStyle: 'pomegranate',
+      palette: ['#B5383E', '#7F1B26', '#261012'],
+      tagsWorld: ['写实有机体', '静物特写', '影视级资产'],
+      tagsMat: ['半透晶莹果籽', 'Roughness 0.20', '强湿润反光'],
+      tagsDetail: ['革质果皮', '密集晶粒折射', '次表面散射参考']
+    },
+    {
+      id: 'wa-concrete',
+      title: '爆裂钢筋混凝土路障残段',
+      status: 'generated', assetId: 'ast-001', credits: 20,
+      cat: 'industrial', world: '工业与废土',
+      rough: 0.86, roughBand: 'matte', metal: '0.18', aspect: 0.90,
+      renderStyle: 'concrete',
+      palette: ['#8B8983', '#524F49', '#1D1D1C'],
+      tagsWorld: ['工业与废土', '现代战损', '掩体构件'],
+      tagsMat: ['粗骨料混凝土', 'Roughness 0.86', '裸露锈钢筋'],
+      tagsDetail: ['爆裂碎茬', '微孔气洞', '生成级可升级精修']
+    }
+  ];
+
+  var REF_SAMPLES = [
+    { id: 'ref-stone', name: '古建石雕棚拍参考', query: '石雕 风化 苔藓', roughBand: 'matte', cat: 'oriental', palette: ['#8C8B84', '#4B5B43', '#1C1D1B'], style: 'carvedStone' },
+    { id: 'ref-metal', name: '锈蚀工业金属参考', query: '金属 锈蚀 工业', roughBand: 'satin', cat: 'industrial', palette: ['#7B503A', '#3D454D', '#16181C'], style: 'rustBox' },
+    { id: 'ref-fruit', name: '湿润有机蔬果特写', query: '写实 果肉 高光', roughBand: 'glossy', cat: 'organic', palette: ['#DFB987', '#9F2430', '#241412'], style: 'pomegranate' }
+  ];
+
+  var state = {
+    query: '',
+    cat: 'all',
+    status: 'all',
+    rough: 'all',
+    nbMode: 'public',
+    visualSearch: null, // { name, cat, roughBand }
+    activeItemId: null,
+    activeView: 'single',
+    activeTweak: null,
+    unlocked4View: {}
+  };
+
+  function toast(msg) {
+    var el = document.getElementById('atlas-toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  /* Procedural High-Craft 3A Lookdev Studio Renderer (for Blueprint Cards & 4-View Turnarounds) */
+  function hash(x, y) {
+    var s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  }
+  function drawStudioAsset(canvas, item, opts) {
+    opts = opts || {};
+    var w = canvas.width, h = canvas.height;
+    var ctx = canvas.getContext('2d');
+    var bg = ctx.createRadialGradient(w * 0.5, h * 0.42, w * 0.04, w * 0.5, h * 0.5, w * 0.72);
+    bg.addColorStop(0, '#1D1D24');
+    bg.addColorStop(0.65, '#0E0E12');
+    bg.addColorStop(1, '#08080A');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle Lookdev Studio Floor Perspective Lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.032)';
+    ctx.lineWidth = 1;
+    for (var gy = Math.floor(h * 0.72); gy < h; gy += 16) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+    // Contact AO Shadow on Studio Floor
+    var sh = ctx.createRadialGradient(w * 0.5, h * 0.79, w * 0.04, w * 0.5, h * 0.79, w * 0.34);
+    sh.addColorStop(0, 'rgba(0,0,0,0.82)');
+    sh.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+    var p0 = item.palette[0], p1 = item.palette[1], p2 = item.palette[2];
+    var tweak = opts.tweak || null;
+    var angle = opts.angle || 0; // 0=front, 1=side, 2=back, 3=top
+    var cx = w * 0.5, cy = h * 0.48;
+    var rad = Math.min(w, h) * 0.31;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (angle === 1) ctx.scale(0.84, 1.0);
+    if (angle === 2) ctx.scale(-0.96, 0.98);
+    if (angle === 3) ctx.scale(1.02, 0.76);
+
+    // Distinct 3D Silhouette per asset style
+    ctx.beginPath();
+    var st = item.renderStyle || 'carvedStone';
+    if (st === 'celadonVase') {
+      ctx.moveTo(-rad * 0.32, -rad * 1.02);
+      ctx.bezierCurveTo(-rad * 0.24, -rad * 0.55, -rad * 0.88, -rad * 0.2, -rad * 0.72, rad * 0.55);
+      ctx.bezierCurveTo(-rad * 0.62, rad * 0.92, -rad * 0.38, rad * 1.02, 0, rad * 1.02);
+      ctx.bezierCurveTo(rad * 0.38, rad * 1.02, rad * 0.62, rad * 0.92, rad * 0.72, rad * 0.55);
+      ctx.bezierCurveTo(rad * 0.88, -rad * 0.2, rad * 0.24, -rad * 0.55, rad * 0.32, -rad * 0.95);
+      ctx.lineTo(rad * 0.14, -rad * 0.84);
+      ctx.lineTo(-rad * 0.05, -rad * 0.99);
+      ctx.closePath();
+    } else if (st === 'rustBox' || st === 'concrete') {
+      var bw = rad * 0.86, bh = st === 'concrete' ? rad * 0.66 : rad * 0.92;
+      ctx.moveTo(-bw, -bh * 0.72);
+      ctx.lineTo(-bw * 0.15, -bh);
+      ctx.lineTo(bw, -bh * 0.65);
+      ctx.lineTo(bw * 0.94, bh * 0.74);
+      ctx.lineTo(bw * 0.08, bh);
+      ctx.lineTo(-bw * 0.92, bh * 0.68);
+      ctx.closePath();
+    } else if (st === 'basaltCols' || st === 'obsidian') {
+      var pts = st === 'obsidian' ? [[-0.65,0.75],[-0.85,0.1],[-0.35,-0.98],[0.15,-0.62],[0.52,-1.04],[0.88,0.15],[0.62,0.82],[-0.1,0.92]]
+        : [[-0.78,0.85],[-0.82,-0.55],[-0.35,-0.92],[-0.05,-0.45],[0.22,-1.05],[0.76,-0.72],[0.84,0.82],[0.12,0.95]];
+      ctx.moveTo(pts[0][0] * rad, pts[0][1] * rad);
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * rad, pts[i][1] * rad);
+      ctx.closePath();
+    } else if (st === 'romanColumn' || st === 'lantern' || st === 'bronzeDing') {
+      ctx.moveTo(-rad * 0.82, -rad * 0.84);
+      ctx.lineTo(rad * 0.82, -rad * 0.84);
+      ctx.lineTo(rad * 0.66, -rad * 0.32);
+      ctx.lineTo(rad * 0.56, rad * 0.78);
+      ctx.lineTo(rad * 0.74, rad * 0.96);
+      ctx.lineTo(-rad * 0.74, rad * 0.96);
+      ctx.lineTo(-rad * 0.56, rad * 0.78);
+      ctx.lineTo(-rad * 0.66, -rad * 0.32);
+      ctx.closePath();
+    } else if (st === 'brassValve') {
+      ctx.arc(0, 0, rad * 0.92, 0, Math.PI * 2);
+    } else {
+      // Sculptural organic/stone silhouette with subtle faceted crags
+      var steps = 28;
+      var seed = item.id.charCodeAt(item.id.length - 1) * 0.7;
+      for (var k = 0; k < steps; k++) {
+        var a = (k / steps) * Math.PI * 2;
+        var n = 0.84 + 0.22 * Math.sin(a * 3 + seed) + 0.10 * Math.cos(a * 5 - seed * 1.4);
+        var rx = Math.cos(a) * rad * n * 1.05;
+        var ry = Math.sin(a) * rad * n * 0.98;
+        if (k === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+      }
+      ctx.closePath();
+    }
+    ctx.clip();
+
+    // Multi-point Studio Lighting Gradient
+    var grad = ctx.createRadialGradient(-rad * 0.36, -rad * 0.38, rad * 0.08, 0, rad * 0.1, rad * 1.25);
+    grad.addColorStop(0, p0);
+    grad.addColorStop(0.54, p1);
+    grad.addColorStop(1, p2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(-rad * 1.2, -rad * 1.2, rad * 2.4, rad * 2.4);
+
+    // Fine Procedural Surface Micro-Relief / Cracks / Patina
+    var seedNum = 0;
+    for (var ci = 0; ci < item.id.length; ci++) seedNum += item.id.charCodeAt(ci) * (ci + 3);
+    for (var m = 0; m < 190; m++) {
+      var rx2 = (hash(m, seedNum) - 0.5) * rad * 2.1;
+      var ry2 = (hash(seedNum, m + 11) - 0.5) * rad * 2.1;
+      var sr = 1.5 + hash(m + 3, seedNum + 7) * (rad * 0.13);
+      ctx.fillStyle = m % 2 === 0 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.16)';
+      ctx.beginPath();
+      ctx.ellipse(rx2, ry2, sr, sr * 0.65, hash(m, m) * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Fine structural cracks or metallic bevel lines
+    ctx.strokeStyle = item.roughBand === 'glossy' ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.34)';
+    ctx.lineWidth = 1.2;
+    for (var l = 0; l < 7; l++) {
+      ctx.beginPath();
+      var sx = (hash(l, seedNum + 2) - 0.5) * rad * 1.3;
+      var sy = (hash(seedNum + 5, l) - 0.5) * rad * 1.3;
+      ctx.moveTo(sx, sy);
+      for (var seg = 0; seg < 4; seg++) {
+        sx += (hash(l * 9 + seg, seedNum) - 0.5) * rad * 0.42;
+        sy += (hash(seedNum, l * 9 + seg) - 0.35) * rad * 0.42;
+        ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+
+    // Optional live Nano Banana Tweak Overlays (Moss / Damage / Wetness)
+    if (tweak === 'moss') {
+      for (var ms = 0; ms < 42; ms++) {
+        var mx = (hash(ms, 71) - 0.5) * rad * 1.5;
+        var my = -rad * 0.65 + hash(71, ms) * rad * 0.9;
+        var mr = 6 + hash(ms, ms) * 18;
+        ctx.fillStyle = 'rgba(72,118,56,0.36)';
+        ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (tweak === 'damage') {
+      ctx.strokeStyle = 'rgba(15,12,10,0.68)'; ctx.lineWidth = 2.6;
+      for (var dm = 0; dm < 5; dm++) {
+        ctx.beginPath();
+        ctx.moveTo(-rad * 0.5 + dm * 26, -rad * 0.6);
+        ctx.lineTo(-rad * 0.3 + dm * 22, 0);
+        ctx.lineTo(-rad * 0.45 + dm * 28, rad * 0.55);
+        ctx.stroke();
+      }
+    }
+
+    // Studio Specular Softbox Highlight (scales physically with Roughness or Wet tweak)
+    var effRough = tweak === 'wet' ? 0.14 : item.rough;
+    var specAlpha = Math.max(0.06, (1 - effRough) * 0.62);
+    var specRad = rad * (0.28 + effRough * 0.45);
+    var sp = ctx.createRadialGradient(-rad * 0.32, -rad * 0.34, 2, -rad * 0.32, -rad * 0.34, specRad);
+    sp.addColorStop(0, 'rgba(255,252,245,' + specAlpha.toFixed(2) + ')');
+    sp.addColorStop(1, 'rgba(255,252,245,0)');
+    ctx.fillStyle = sp;
+    ctx.fillRect(-rad * 1.2, -rad * 1.2, rad * 2.4, rad * 2.4);
+
+    // Subtle Studio Rim Light
+    var rim = ctx.createRadialGradient(rad * 0.55, -rad * 0.15, rad * 0.65, 0, 0, rad * 1.05);
+    rim.addColorStop(0, 'rgba(199,215,242,0)');
+    rim.addColorStop(0.84, 'rgba(199,215,242,0.16)');
+    rim.addColorStop(1, 'rgba(232,194,122,0.30)');
+    ctx.fillStyle = rim;
+    ctx.fillRect(-rad * 1.2, -rad * 1.2, rad * 2.4, rad * 2.4);
+
+    ctx.restore();
+  }
+
+  /* AI Semantic Query Parser */
+  function parseQuerySemantic(q) {
+    var s = (q || '').trim();
+    var chips = [];
+    if (!s) {
+      return {
+        parsed: [
+          { k: '引擎', v: '语义 + 光学向量检索' },
+          { k: '风格先验', v: 'PBRMAX 8K 实扫级' }
+        ],
+        assocs: ['+ 潮湿青苔', '+ 风化破损', '+ 东方古建', '+ 高光金属']
+      };
+    }
+    var worldMap = [['唐|宋|古建|青瓷|石狮|青铜|汉白玉|灯笼', '东方古建'], ['罗马|哥特|欧陆|柱头|神庙', '欧陆遗迹'], ['锈|工业|接线|阀门|混凝土|废土|赛博', '工业与废土'], ['桃|石榴|果|有机|蔬果', '写实有机体'], ['岩|石|树|黑曜石|自然|山', '写实自然']];
+    var matMap = [['大理石|汉白玉|石灰岩|砂岩|玄武岩|石', '石材矿物'], ['瓷|釉|玻璃|黑曜石', '高光釉面/玻璃'], ['铜|铁|金属|黄铜|锈', '金属 PBR'], ['果肉|石榴|桃|木|树', '有机表面']];
+    var surfMap = [['苔藓|青苔', '苔藓附着'], ['风化|破损|残|裂|战损', '风化破损'], ['湿|潮湿|水|晶莹|高光', '湿润高光'], ['锈|氧化|铜绿', '氧化锈蚀']];
+
+    function matchOne(map) {
+      for (var i = 0; i < map.length; i++) {
+        if (new RegExp(map[i][0]).test(s)) return map[i][1];
+      }
+      return null;
+    }
+    var w = matchOne(worldMap), m = matchOne(matMap), sf = matchOne(surfMap);
+    chips.push({ k: '主体', v: s.split(/\s+/)[0].slice(0, 10) });
+    if (w) chips.push({ k: '世界观', v: w });
+    if (m) chips.push({ k: '材质', v: m });
+    if (sf) chips.push({ k: '表面状态', v: sf });
+    return {
+      parsed: chips,
+      assocs: ['+ 潮湿反光', '+ 局部青苔', '+ 边缘风化', '+ 8K 四通道']
+    };
+  }
+
+  function renderParseBar() {
+    var box = document.getElementById('ai-parse-chips');
+    var res = parseQuerySemantic(state.query);
+    var html = '<span class="ai-spark">✦ AI 意图解析</span>';
+    res.parsed.forEach(function (c) {
+      html += '<button type="button" class="parse-chip" data-pick-tag="' + c.v + '"><span class="k">' + c.k + '</span><span>' + c.v + '</span></button>';
+    });
+    res.assocs.forEach(function (a) {
+      html += '<button type="button" class="parse-chip assoc" data-append-q="' + a.replace(/^\+\s*/, '') + '">' + a + '</button>';
+    });
+    box.innerHTML = html;
+
+    box.querySelectorAll('[data-append-q]').forEach(function (b) {
+      b.onclick = function () {
+        var add = b.getAttribute('data-append-q');
+        var inp = document.getElementById('atlas-q');
+        state.query = (state.query ? state.query + ' ' : '') + add;
+        inp.value = state.query;
+        renderAll();
+      };
+    });
+    box.querySelectorAll('[data-pick-tag]').forEach(function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute('data-pick-tag');
+        if (v.indexOf('语义') === 0 || v.indexOf('PBRMAX') === 0) return;
+        document.getElementById('atlas-q').value = v;
+        state.query = v;
+        renderAll();
+      };
+    });
+  }
+
+  function getFilteredItems() {
+    var q = state.query.trim().toLowerCase();
+    var tokens = q ? q.split(/[\s,，/]+/).filter(Boolean) : [];
+    var list = ITEMS.map(function (item) {
+      var hay = [item.title, item.world].concat(item.tagsWorld, item.tagsMat, item.tagsDetail).join(' ').toLowerCase();
+      var score = 0;
+      if (!tokens.length) score = 10;
+      else {
+        tokens.forEach(function (tk) {
+          if (hay.indexOf(tk) !== -1) score += 25;
+          else {
+            // partial character overlap for smart Chinese semantic recall
+            var hit = 0;
+            for (var i = 0; i < tk.length; i++) if (hay.indexOf(tk[i]) !== -1) hit++;
+            if (hit >= Math.max(1, Math.ceil(tk.length * 0.55))) score += 10;
+          }
+        });
+      }
+      var simPct = null;
+      if (state.visualSearch) {
+        var vs = state.visualSearch;
+        var vScore = 62;
+        if (item.cat === vs.cat) vScore += 22;
+        if (item.roughBand === vs.roughBand) vScore += 13;
+        simPct = Math.min(98, vScore + (item.id.charCodeAt(item.id.length - 1) % 6));
+        score += simPct;
+      }
+      return { item: item, score: score, simPct: simPct };
+    }).filter(function (row) {
+      var it = row.item;
+      if (state.cat === 'wishing') { if (it.status !== 'wishing') return false; }
+      else if (state.cat !== 'all' && it.cat !== state.cat) return false;
+      if (state.status !== 'all' && it.status !== state.status) return false;
+      if (state.rough !== 'all' && it.roughBand !== state.rough) return false;
+      if (tokens.length && row.score <= 0) return false;
+      return true;
+    });
+
+    if (state.visualSearch || tokens.length) {
+      list.sort(function (a, b) { return b.score - a.score; });
+    }
+    return list;
+  }
+
+  function statusBadgeHtml(it) {
+    if (it.status === 'scan') return '<span class="st-badge scan">● 已有 3D · 扫描级</span>';
+    if (it.status === 'generated') return '<span class="st-badge gen">● 已有 3D · 生成级</span>';
+    if (it.status === 'wishing') return '<span class="st-badge wishing">● 拼单精修 ' + it.wishCount + '/' + it.wishTarget + '人</span>';
+    return '<span class="st-badge blueprint">✦ 资产原胚</span>';
+  }
+
+  function renderGrid() {
+    var rows = getFilteredItems();
+    var grid = document.getElementById('atlas-grid');
+    document.getElementById('atlas-count').textContent = rows.length + ' 件世界资产';
+    var qLabel = state.query.trim() || '当前灵感方向';
+    document.getElementById('nb-title').textContent = rows.length === 0
+      ? '图谱暂无精确命中，用 Nano Banana 为「' + qLabel + '」实时演化 4 张扫描级资产原胚'
+      : '没看到完全吻合的原胚？用 Nano Banana 为「' + qLabel + '」实时演化 4 张扫描级资产原胚';
+
+    grid.innerHTML = '';
+    if (!rows.length) {
+      grid.innerHTML = '<div style="column-span:all;padding:44px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2)">当前条件暂无存量匹配 — 点击上方「✦ 实时生成 4 张原胚」，Nano Banana 将基于 PBRMAX 棚拍去死光预设为你现场生成并自动入库打标。</div>';
+      return;
+    }
+
+    rows.forEach(function (row) {
+      var it = row.item;
+      var card = document.createElement('article');
+      card.className = 'acard' + (it._fresh ? ' fresh' : '');
+      var mediaH = Math.round(230 * (it.aspect || 1.0));
+      var quickCta = it.status === 'blueprint'
+        ? '<button type="button" class="quick-cta to3d" data-quick-3d="' + it.id + '">⚡ 一键转 3D</button>'
+        : it.status === 'wishing'
+          ? '<button type="button" class="quick-cta cowish" data-quick-wish="' + it.id + '">+ 拼单共建</button>'
+          : '<button type="button" class="quick-cta view3d" data-quick-view="' + it.id + '">检视 3D →</button>';
+
+      card.innerHTML =
+        '<div class="acard-media" style="height:' + mediaH + 'px">' +
+          (it.renderStyle === 'photo'
+            ? '<img src="' + it.realImg + '" alt="' + it.title + '" />'
+            : '<canvas width="420" height="' + Math.round(420 * (it.aspect || 1)) + '"></canvas>') +
+          '<div class="acard-top">' +
+            statusBadgeHtml(it) +
+            (row.simPct ? '<span class="sim-badge">' + row.simPct + '% 相似</span>' : '') +
+          '</div>' +
+          '<div class="acard-overlay">' +
+            '<div style="min-width:0">' +
+              '<div class="acard-title">' + it.title + '</div>' +
+              '<div class="acard-tags">' +
+                '<span class="atag">R ' + it.rough.toFixed(2) + '</span>' +
+                '<span class="atag">' + (it.tagsMat[0] || 'PBR') + '</span>' +
+                (it.tagsDetail[0] ? '<span class="atag">' + it.tagsDetail[0] + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            quickCta +
+          '</div>' +
+        '</div>';
+
+      if (it.renderStyle !== 'photo') {
+        var cv = card.querySelector('canvas');
+        if (it.renderStyle === 'rockReal' && it.realImg) {
+          drawStudioAsset(cv, it);
+          var rimg = new Image();
+          rimg.crossOrigin = 'anonymous';
+          rimg.onload = function () {
+            var cctx = cv.getContext('2d');
+            cctx.save();
+            cctx.globalAlpha = 0.72;
+            cctx.globalCompositeOperation = 'overlay';
+            cctx.drawImage(rimg, 0, 0, cv.width, cv.height);
+            cctx.restore();
+          };
+          rimg.src = it.realImg;
+        } else {
+          drawStudioAsset(cv, it);
+        }
+      }
+
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('[data-quick-3d]')) {
+          e.stopPropagation();
+          sendToWorkshop(it);
+          return;
+        }
+        if (e.target.closest('[data-quick-view]')) {
+          e.stopPropagation();
+          navTo('discover', { assetId: it.assetId || 'ast-001' });
+          return;
+        }
+        if (e.target.closest('[data-quick-wish]')) {
+          e.stopPropagation();
+          joinCoWish(it);
+          return;
+        }
+        openDetail(it.id);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function capturePreviewDataUrl(item, tweak) {
+    if (item.renderStyle === 'photo') return item.realImg;
+    var tmp = document.createElement('canvas');
+    tmp.width = 480; tmp.height = 480;
+    drawStudioAsset(tmp, item, { tweak: tweak });
+    try { return tmp.toDataURL('image/png'); } catch (_) { return ''; }
+  }
+
+  function sendToWorkshop(item) {
+    var has4 = !!state.unlocked4View[item.id];
+    var payload = {
+      id: item.id,
+      title: item.title,
+      imageUrl: capturePreviewDataUrl(item, state.activeTweak),
+      tags: item.tagsWorld.concat(item.tagsMat, item.tagsDetail),
+      rough: item.rough,
+      has4View: has4,
+      tweak: state.activeTweak,
+      ts: Date.now()
+    };
+    try { localStorage.setItem('pbrmax.atlas.handoff.v1', JSON.stringify(payload)); } catch (_) {}
+    toast('已将「' + item.title + '」送入工坊，自动挂载扫描风后处理…');
+    setTimeout(function () { navTo('generate', { fromAtlas: '1' }); }, 240);
+  }
+
+  function joinCoWish(item) {
+    var cost = item.wishPrice || 150;
+    if (window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(cost, '图谱 · 拼单共建许愿「' + item.title + '」')) return;
+    item.wishCount = Math.min(item.wishTarget, (item.wishCount || 1) + 1);
+    toast('已加入拼单共建（-' + cost + ' 积分），精修完成后你将获得 8K 扫描级永久下载权！');
+    renderGrid();
+    if (state.activeItemId === item.id) renderDetail();
+  }
+
+  function openDetail(id) {
+    state.activeItemId = id;
+    state.activeView = 'single';
+    state.activeTweak = null;
+    document.getElementById('detail-overlay').classList.add('open');
+    renderDetail();
+  }
+
+  function renderDetail() {
+    var it = ITEMS.find(function (x) { return x.id === state.activeItemId; });
+    if (!it) return;
+
+    // Badges & Header
+    document.getElementById('d-badges').innerHTML = statusBadgeHtml(it) +
+      '<span class="atag" style="color:var(--t3)">' + it.world + '</span>';
+    document.getElementById('d-title').textContent = it.title;
+    document.getElementById('d-sub').textContent = 'PBRMAX DELIGHTED STUDIO · NANO BANANA + SCAN PRIOR · R=' + it.rough.toFixed(2);
+
+    // Stage (Single or 4-View Turnaround)
+    var stage = document.getElementById('d-stage');
+    var has4 = !!state.unlocked4View[it.id];
+    var btn4 = document.getElementById('btn-4view');
+    btn4.textContent = has4 ? '4 视角棚拍定妆 ✓' : '4 视角棚拍一致展开 · 5 积分';
+    document.querySelectorAll('[data-dview]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-dview') === state.activeView);
+    });
+    document.querySelectorAll('[data-tweak]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tweak') === state.activeTweak);
+    });
+
+    if (state.activeView === '4view') {
+      var labels = ['FRONT · 正视图', 'SIDE · 侧视图', 'BACK · 背视图', 'TOP · 俯视图'];
+      stage.innerHTML = '<div class="d-4view">' + labels.map(function (lb, idx) {
+        return '<div class="d-4cell"><span>' + lb + '</span><canvas width="360" height="300" data-ang="' + idx + '" style="width:100%;height:100%;object-fit:cover"></canvas></div>';
+      }).join('') + '</div>';
+      stage.querySelectorAll('canvas').forEach(function (cv) {
+        drawStudioAsset(cv, it, { angle: Number(cv.getAttribute('data-ang')), tweak: state.activeTweak });
+      });
+    } else {
+      if (it.renderStyle === 'photo' && !state.activeTweak) {
+        stage.innerHTML = '<img class="d-stage-single" src="' + it.realImg + '" alt="' + it.title + '" />';
+      } else {
+        stage.innerHTML = '<canvas class="d-stage-single" width="600" height="540" style="max-width:100%;max-height:100%"></canvas>';
+        drawStudioAsset(stage.querySelector('canvas'), it, { tweak: state.activeTweak });
+      }
+    }
+
+    // AI Structured Auto-Tags
+    var groups = [
+      { label: '世界观', list: it.tagsWorld, cls: '' },
+      { label: '物理光学', list: it.tagsMat, cls: 'opt' },
+      { label: '微结构', list: it.tagsDetail, cls: '' }
+    ];
+    document.getElementById('d-tags').innerHTML = groups.map(function (g) {
+      return '<div class="tag-row"><span class="tag-cat">' + g.label + '</span><div class="tag-pills">' +
+        g.list.map(function (t) { return '<button type="button" class="tpill ' + g.cls + '" data-jump-tag="' + t + '">' + t + '</button>'; }).join('') +
+      '</div></div>';
+    }).join('');
+
+    document.querySelectorAll('[data-jump-tag]').forEach(function (b) {
+      b.onclick = function () {
+        var tg = b.getAttribute('data-jump-tag');
+        document.getElementById('detail-overlay').classList.remove('open');
+        state.query = tg;
+        document.getElementById('atlas-q').value = tg;
+        renderAll();
+      };
+    });
+
+    // Specs
+    document.getElementById('d-specs').innerHTML = [
+      ['粗糙度', it.rough.toFixed(2) + ' (' + it.roughBand.toUpperCase() + ')'],
+      ['金属度', it.metal || '0.00'],
+      ['布光标准', 'Delighted 去死光']
+    ].map(function (s) {
+      return '<div style="padding:8px 10px;border-radius:8px;border:1px solid var(--b-sub);background:#131319">' +
+        '<div style="font-size:10px;color:var(--t3);font-family:var(--mono)">' + s[0] + '</div>' +
+        '<div style="font-size:12px;color:var(--t1);font-family:var(--mono);margin-top:3px">' + s[1] + '</div>' +
+      '</div>';
+    }).join('');
+
+    // Lookalike Recommendations
+    var sims = ITEMS.filter(function (x) { return x.id !== it.id; }).sort(function (a, b) {
+      var sa = (a.cat === it.cat ? 3 : 0) + (a.roughBand === it.roughBand ? 2 : 0);
+      var sb = (b.cat === it.cat ? 3 : 0) + (b.roughBand === it.roughBand ? 2 : 0);
+      return sb - sa;
+    }).slice(0, 3);
+    var laEl = document.getElementById('d-lookalike');
+    laEl.innerHTML = sims.map(function (s) {
+      return '<div class="la-item" data-open-la="' + s.id + '">' +
+        (s.renderStyle === 'photo'
+          ? '<img src="' + s.realImg + '" style="width:100%;height:74px;object-fit:cover;display:block"/>'
+          : '<canvas width="180" height="120" data-la-cv="' + s.id + '" style="width:100%;height:74px;object-fit:cover;display:block"></canvas>') +
+        '<div class="la-nm">' + s.title + '</div>' +
+      '</div>';
+    }).join('');
+    laEl.querySelectorAll('[data-la-cv]').forEach(function (cv) {
+      var sItem = ITEMS.find(function (x) { return x.id === cv.getAttribute('data-la-cv'); });
+      if (sItem) drawStudioAsset(cv, sItem);
+    });
+    laEl.querySelectorAll('[data-open-la]').forEach(function (el) {
+      el.onclick = function () { openDetail(el.getAttribute('data-open-la')); };
+    });
+
+    // Actions Footer
+    var actEl = document.getElementById('d-actions');
+    if (it.status === 'scan' || it.status === 'generated') {
+      actEl.innerHTML =
+        '<button type="button" class="btn-full-p" id="act-open-3d">打开 3D 资产页四通道检视与下载（' + it.credits + ' 积分）→</button>' +
+        '<button type="button" class="btn-full-s" id="act-to-workshop">以此原胚送入工坊做二创变体 →</button>';
+      document.getElementById('act-open-3d').onclick = function () { navTo('discover', { assetId: it.assetId || 'ast-001' }); };
+      document.getElementById('act-to-workshop').onclick = function () { sendToWorkshop(it); };
+    } else if (it.status === 'wishing') {
+      actEl.innerHTML =
+        '<button type="button" class="btn-full-p" style="background:var(--amber)" id="act-cowish">+ 参与拼单共建精修（' + it.wishPrice + ' 积分 · 享扫描级永久下载）</button>' +
+        '<button type="button" class="btn-full-s" id="act-to-workshop">不等精修，先送入工坊生成 AI 版（40–80 积分）→</button>';
+      document.getElementById('act-cowish').onclick = function () { joinCoWish(it); };
+      document.getElementById('act-to-workshop').onclick = function () { sendToWorkshop(it); };
+    } else {
+      actEl.innerHTML =
+        '<button type="button" class="btn-full-p" id="act-to-workshop">⚡ 送入工坊生成 3D（自动挂载扫描风后处理）→</button>' +
+        '<div style="font-size:11px;color:var(--t3);text-align:center">将自动携带此资产原胚' + (has4 ? '（含 4 视角一致图）' : '') + '与 AI 行业标签进入三段式节点画布</div>';
+      document.getElementById('act-to-workshop').onclick = function () { sendToWorkshop(it); };
+    }
+  }
+
+  /* Nano Banana Real-Time 4-Blueprint Generation */
+  function generateNanoBanana() {
+    var q = (state.query || '').trim() || '写实风化古建石材道具';
+    var cost = state.nbMode === 'private' ? 5 : 2;
+    if (window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(cost, '图谱 · Nano Banana 生成 4 张资产原胚「' + q.slice(0, 14) + '」')) return;
+
+    var btn = document.getElementById('btn-nb-gen');
+    btn.disabled = true;
+    btn.textContent = '✦ Nano Banana 棚拍演化中…';
+    setTimeout(function () {
+      var palettes = [
+        ['#AFA698', '#6B6256', '#211E1A'],
+        ['#7D8A82', '#445249', '#191E1B'],
+        ['#9E7858', '#5C412B', '#1F160F'],
+        ['#6C737E', '#3A4049', '#14171B']
+      ];
+      var styles = ['carvedStone', 'basaltCols', 'celadonVase', 'rustBox'];
+      var suffix = ['微风化版', '苔藓附着版', '战损破损版', '潮湿反光版'];
+      for (var i = 0; i < 4; i++) {
+        var rVal = Number((0.28 + i * 0.18).toFixed(2));
+        ITEMS.unshift({
+          id: 'wa-nb-' + Date.now() + '-' + i,
+          title: q.slice(0, 14) + ' · ' + suffix[i],
+          status: 'blueprint', credits: 0,
+          cat: state.cat === 'all' || state.cat === 'wishing' ? 'oriental' : state.cat,
+          world: 'Nano Banana 实时原胚',
+          rough: rVal, roughBand: rVal < 0.35 ? 'glossy' : (rVal < 0.65 ? 'satin' : 'matte'),
+          metal: i === 3 ? '0.65' : '0.00',
+          aspect: [1.14, 0.96, 1.22, 1.04][i],
+          renderStyle: styles[i],
+          palette: palettes[i],
+          tagsWorld: [q.slice(0, 8), state.nbMode === 'private' ? '私有原胚' : '公开入库'],
+          tagsMat: ['扫描先验质感', 'Roughness ' + rVal.toFixed(2)],
+          tagsDetail: [suffix[i], 'Delighted 去死光'],
+          _fresh: true
+        });
+      }
+      btn.disabled = false;
+      btn.textContent = '✦ 实时生成 4 张原胚';
+      renderAll();
+      toast('已生成 4 张 PBRMAX 棚拍原胚并完成 AI 自动打标（-' + cost + ' 积分）');
+    }, 680);
+  }
+
+  function renderAll() {
+    renderParseBar();
+    renderGrid();
+  }
+
+  /* Bind Events */
+  var qIn = document.getElementById('atlas-q');
+  qIn.addEventListener('input', function () { state.query = qIn.value; renderAll(); });
+  qIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { state.query = qIn.value; renderAll(); } });
+  document.getElementById('btn-search-go').onclick = function () { state.query = qIn.value; renderAll(); };
+
+  document.getElementById('btn-opt-toggle').onclick = function (e) {
+    var open = document.getElementById('opt-panel').classList.toggle('open');
+    e.currentTarget.classList.toggle('active', open);
+  };
+
+  document.querySelectorAll('[data-f-status]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('[data-f-status]').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active'); state.status = b.getAttribute('data-f-status'); renderGrid();
+    };
+  });
+  document.querySelectorAll('[data-f-rough]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('[data-f-rough]').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active'); state.rough = b.getAttribute('data-f-rough'); renderGrid();
+    };
+  });
+  document.querySelectorAll('[data-q-demo]').forEach(function (b) {
+    b.onclick = function () {
+      state.query = b.getAttribute('data-q-demo');
+      qIn.value = state.query;
+      renderAll();
+    };
+  });
+  document.querySelectorAll('[data-cat]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('[data-cat]').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active'); state.cat = b.getAttribute('data-cat'); renderGrid();
+    };
+  });
+  document.querySelectorAll('[data-nb-mode]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('[data-nb-mode]').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active'); state.nbMode = b.getAttribute('data-nb-mode');
+    };
+  });
+  document.getElementById('btn-nb-gen').onclick = generateNanoBanana;
+
+  // Detail Modal Controls
+  document.getElementById('btn-d-close').onclick = function () { document.getElementById('detail-overlay').classList.remove('open'); };
+  document.getElementById('detail-overlay').addEventListener('click', function (e) {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+  });
+  document.querySelectorAll('[data-dview]').forEach(function (b) {
+    b.onclick = function () {
+      var v = b.getAttribute('data-dview');
+      if (v === '4view' && !state.unlocked4View[state.activeItemId]) {
+        if (window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(5, '图谱 · 4 视角一致棚拍定妆展开')) return;
+        state.unlocked4View[state.activeItemId] = true;
+        toast('已展开 4 视角无死光棚拍图（-5 积分），可直接用于多视角 3D 生成');
+      }
+      state.activeView = v;
+      renderDetail();
+    };
+  });
+  document.querySelectorAll('[data-tweak]').forEach(function (b) {
+    b.onclick = function () {
+      var tw = b.getAttribute('data-tweak');
+      if (state.activeTweak === tw) { state.activeTweak = null; renderDetail(); return; }
+      if (window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(2, '图谱 · Nano Banana 原胚材质微调')) return;
+      state.activeTweak = tw;
+      toast('已完成 Nano Banana 局部材质微调（-2 积分）');
+      renderDetail();
+    };
+  });
+  document.getElementById('d-add-tag-form').onsubmit = function (e) {
+    e.preventDefault();
+    var inp = document.getElementById('d-add-tag-in');
+    var v = inp.value.trim();
+    if (!v) return;
+    var it = ITEMS.find(function (x) { return x.id === state.activeItemId; });
+    if (it) {
+      it.tagsDetail.push(v);
+      inp.value = '';
+      renderDetail();
+      toast('已写入行业标签「' + v + '」并同步索引');
+    }
+  };
+
+  // Visual Image Search Modal
+  var refEl = document.getElementById('ref-samples');
+  refEl.innerHTML = REF_SAMPLES.map(function (r) {
+    return '<button type="button" class="ref-pick" data-ref-id="' + r.id + '">' +
+      '<canvas width="180" height="120" data-ref-cv="' + r.id + '" style="width:100%;height:88px;object-fit:cover;display:block"></canvas>' +
+      '<div style="padding:8px 10px;font-size:12px;font-weight:500;color:var(--t1)">' + r.name + '</div>' +
+    '</button>';
+  }).join('');
+  refEl.querySelectorAll('[data-ref-cv]').forEach(function (cv) {
+    var rf = REF_SAMPLES.find(function (x) { return x.id === cv.getAttribute('data-ref-cv'); });
+    if (rf) drawStudioAsset(cv, { id: rf.id, palette: rf.palette, rough: rf.roughBand === 'glossy' ? 0.22 : 0.76, roughBand: rf.roughBand, renderStyle: rf.style });
+  });
+  refEl.querySelectorAll('[data-ref-id]').forEach(function (b) {
+    b.onclick = function () {
+      var rf = REF_SAMPLES.find(function (x) { return x.id === b.getAttribute('data-ref-id'); });
+      if (!rf) return;
+      state.visualSearch = { name: rf.name, cat: rf.cat, roughBand: rf.roughBand };
+      document.getElementById('img-modal').classList.remove('open');
+      document.getElementById('vis-banner').classList.add('show');
+      document.getElementById('vis-banner-txt').textContent = '已基于「' + rf.name + '」提取光学粗糙度与表面特征，按视觉相似度重排图谱';
+      renderAll();
+    };
+  });
+  document.getElementById('img-upload-in').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    state.visualSearch = { name: f.name, cat: 'oriental', roughBand: 'matte' };
+    document.getElementById('img-modal').classList.remove('open');
+    document.getElementById('vis-banner').classList.add('show');
+    document.getElementById('vis-banner-txt').textContent = '已解析本地参考图「' + f.name + '」的材质纹理与色域，按视觉相似度重排图谱';
+    renderAll();
+  };
+  document.getElementById('btn-img-search').onclick = function () { document.getElementById('img-modal').classList.add('open'); };
+  document.getElementById('btn-img-close').onclick = function () { document.getElementById('img-modal').classList.remove('open'); };
+  document.getElementById('img-modal').addEventListener('click', function (e) {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+  });
+  document.getElementById('btn-clear-vis').onclick = function () {
+    state.visualSearch = null;
+    document.getElementById('vis-banner').classList.remove('show');
+    renderAll();
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

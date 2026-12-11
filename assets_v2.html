@@ -1,0 +1,2107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>资产库 · PBRMAX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #0F0F0F;
+  --surface: #161616;
+  --elevated: #262626;
+  --hover: #262626;
+  --b-sub: #262626;
+  --b-def: #363636;
+  --b-str: #484848;
+  --t1: #FFFFFF;
+  --t2: #C6C6C6;
+  --t3: #7A7A7A;
+  --yellow: #FAE319;
+  --sans: "PingFang SC", "Geist", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--t1); font-family: var(--sans);
+  font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+input, select { font: inherit; color: inherit; }
+
+/* Standalone fallback nav (auto-hidden inside Flowith shell) */
+.px-nav {
+  position: sticky; top: 0; z-index: 40; height: 52px; padding: 0 24px;
+  background: #000000; border-bottom: 1px solid var(--b-sub);
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+}
+.px-nav-left { display: flex; align-items: center; gap: 28px; height: 100%; }
+.px-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; letter-spacing: 0.05em; }
+.px-tabs { display: flex; align-items: center; gap: 20px; height: 100%; }
+.px-tab { position: relative; height: 100%; display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 500; color: var(--t2); }
+.px-tab.active, .px-tab:hover { color: var(--t1); }
+.px-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #FFFFFF; }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+
+/* === FLOWITH-STYLE 2-COLUMN LIBRARY LAYOUT (Left Filter Rail + Right Promo & Grid) === */
+.lib-layout {
+  display: flex; width: 100%; height: 100%; overflow: hidden; background: var(--bg);
+}
+
+/* COLLAPSIBLE FIGMA-STYLE FILTER DRAWER (Node 2577:3616 — Default Collapsed!) */
+.filter-rail {
+  width: 0; flex-shrink: 0; height: 100%;
+  background: #0F0F0F; border-right: 0 solid var(--b-sub);
+  display: flex; flex-direction: column;
+  overflow: hidden; opacity: 0; pointer-events: none;
+  transition: width 200ms ease, opacity 160ms ease;
+}
+.filter-rail.open {
+  width: 196px; border-right-width: 1px; opacity: 1; pointer-events: auto;
+}
+.fr-inner {
+  width: 196px; height: 100%; display: flex; flex-direction: column; overflow: hidden;
+}
+.fr-head {
+  height: 46px; padding: 0 12px; flex-shrink: 0;
+  border-bottom: 1px solid var(--b-sub);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.fr-title { font-size: 14px; font-weight: 600; color: var(--t1); letter-spacing: 0.02em; }
+.fr-close-btn {
+  width: 26px; height: 26px; border-radius: 6px; color: var(--t2);
+  display: inline-flex; align-items: center; justify-content: center; transition: background 120ms, color 120ms;
+}
+.fr-close-btn:hover { background: var(--elevated); color: #FFFFFF; }
+
+.fr-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 12px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.fr-scroll::-webkit-scrollbar { width: 4px; }
+.fr-scroll::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+
+/* Figma 2577:3616 Accordion Sections */
+.fg-sec { display: flex; flex-direction: column; margin-bottom: 4px; }
+.fg-sec-hd {
+  height: 28px; padding: 0 4px; width: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 600; color: #FFFFFF; text-align: left;
+}
+.fg-sec-hd:hover { color: #EFEFEF; }
+.fg-sec-sub { font-family: var(--mono); font-size: 10px; font-weight: 400; color: var(--t3); margin-left: 4px; }
+.fg-chev { color: var(--t3); font-size: 10px; transition: transform 140ms; }
+.fg-sec.collapsed .fg-chev { transform: rotate(180deg); }
+.fg-sec.collapsed .fg-body { display: none; }
+.fg-body { display: flex; flex-direction: column; gap: 1px; padding-top: 1px; }
+
+/* Compact 28px Checkbox Row with Right-Aligned Square Indicator */
+.fg-row {
+  height: 28px; padding: 0 4px 0 6px; width: 100%; border-radius: 5px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 11.5px; color: var(--t2); text-align: left; transition: background 110ms, color 110ms;
+}
+.fg-row:hover { background: #161616; color: #FFFFFF; }
+.fg-row.active { color: #FFFFFF; }
+.fg-row-l { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fg-ico-sq {
+  width: 14px; height: 14px; border-radius: 3px; background: #262626; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--t2); font-size: 8.5px;
+}
+/* Figma hollow square -> solid-core square (monochrome ramp) */
+.fg-chk {
+  width: 11px; height: 11px; flex-shrink: 0; position: relative;
+  border: 1px solid #484848; background: #0F0F0F; transition: border-color 110ms;
+}
+.fg-row.active .fg-chk { border-color: #FFFFFF; }
+.fg-row.active .fg-chk::after {
+  content: ""; position: absolute; inset: 2px; background: #FFFFFF;
+}
+/* Circular Radio Indicator for single-select Sort */
+.fg-rad {
+  width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; position: relative;
+  border: 1px solid #484848; background: #0F0F0F; transition: border-color 110ms;
+}
+.fg-row.active .fg-rad { border-color: #FFFFFF; }
+.fg-row.active .fg-rad::after {
+  content: ""; position: absolute; inset: 2.5px; border-radius: 50%; background: #FFFFFF;
+}
+
+/* Compact Hierarchical Category Tree */
+.fg-tree-row {
+  height: 27px; padding: 0 4px 0 5px; width: 100%; border-radius: 5px;
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  font-size: 11.5px; color: var(--t2); text-align: left; transition: background 110ms, color 110ms;
+}
+.fg-tree-row:hover { background: #161616; color: #FFFFFF; }
+.fg-tree-row.active { background: #1A1A1A; color: #FFFFFF; font-weight: 500; }
+.fg-tree-l { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+.fg-tree-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fg-tree-arrow { width: 10px; font-size: 10px; color: var(--t3); text-align: center; flex-shrink: 0; transition: transform 130ms; }
+.fg-tree-sub { font-family: var(--mono); font-size: 9.5px; color: var(--t3); flex-shrink: 0; }
+.fg-tree-cnt { font-family: var(--mono); font-size: 10px; color: var(--t3); flex-shrink: 0; }
+.fg-tree-row.active .fg-tree-cnt { color: var(--t2); }
+.fg-sub-list { display: none; flex-direction: column; padding-left: 18px; }
+.fg-sub-list.open { display: flex; }
+
+/* Figma Size Sliders (宽 / 高) */
+.fg-size-wrap { display: flex; flex-direction: column; gap: 10px; padding: 6px 4px 4px; }
+.fg-slider-row { display: flex; flex-direction: column; gap: 4px; }
+.fg-slider-box {
+  height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid #262626; background: #161616;
+  display: flex; align-items: center; gap: 8px;
+}
+.fg-slider-lbl { font-size: 11px; color: var(--t3); flex-shrink: 0; }
+.fg-slider-in {
+  flex: 1; -webkit-appearance: none; appearance: none; height: 2px; background: #484848; outline: none;
+}
+.fg-slider-in::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 11px; height: 11px; border-radius: 50%;
+  background: #0F0F0F; border: 2px solid #FFFFFF; cursor: pointer;
+}
+.fg-ticks {
+  display: flex; justify-content: space-between; padding: 0 10px 0 26px;
+  font-family: var(--mono); font-size: 9.5px; color: var(--t3);
+}
+
+.fr-foot { padding: 10px 10px 12px; border-top: 1px solid var(--b-sub); flex-shrink: 0; }
+.fr-bridge {
+  width: 100%; padding: 8px 10px; border-radius: 7px;
+  background: var(--surface); border: 1px solid var(--b-sub);
+  text-align: left; display: flex; flex-direction: column; gap: 2px;
+  transition: border-color 140ms, background 140ms;
+}
+.fr-bridge:hover { border-color: var(--b-str); background: var(--elevated); }
+.fr-bridge-k { font-size: 10.5px; color: var(--t3); }
+.fr-bridge-v { font-size: 11.5px; font-weight: 500; color: var(--t1); }
+
+/* Filter Toggle Button right beside Search Box */
+.filter-tog-btn {
+  height: 42px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--b-def); background: var(--surface);
+  color: var(--t1); font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  transition: all 130ms;
+}
+.filter-tog-btn:hover { border-color: var(--b-str); background: var(--elevated); }
+.filter-tog-btn.active { background: #FFFFFF; border-color: #FFFFFF; color: #000000; font-weight: 600; }
+.filter-badge {
+  font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 999px;
+  background: #262626; color: #FFFFFF; display: none;
+}
+.filter-badge.show { display: inline-block; }
+.filter-tog-btn.active .filter-badge { background: #000000; color: #FFFFFF; }
+
+/* RIGHT MAIN CONTENT AREA */
+.lib-main {
+  flex: 1; min-width: 0; height: 100%; overflow-y: auto;
+  padding: 20px 28px 64px;
+  background: var(--bg);
+}
+.lib-main::-webkit-scrollbar { width: 6px; }
+.lib-main::-webkit-scrollbar-thumb { background: #262626; border-radius: 6px; }
+
+/* TOP GENEROUS SEARCH BAR + FILTER TOGGLE */
+.main-top {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 18px;
+}
+.crumb {
+  display: flex; align-items: baseline; gap: 8px;
+}
+.crumb-root { font-size: 16px; font-weight: 700; color: var(--t1); letter-spacing: -0.02em; }
+.crumb-sep { color: var(--t3); font-size: 14px; }
+.crumb-cur { font-size: 16px; font-weight: 600; color: var(--t2); letter-spacing: -0.01em; }
+.crumb-cnt { font-family: var(--mono); font-size: 12px; color: var(--t3); margin-left: 4px; }
+
+.main-tools { display: flex; align-items: center; gap: 10px; flex: 1; }
+.search-box {
+  flex: 1; max-width: 680px; height: 42px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--b-def); background: var(--surface);
+  display: flex; align-items: center; gap: 10px; transition: border-color 140ms;
+}
+.search-box:focus-within { border-color: #FFFFFF; }
+.search-box input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  font-size: 13.5px; color: var(--t1);
+}
+.search-box input::placeholder { color: var(--t3); }
+
+/* TOP OPERATIONAL / EDITORIAL SHOWCASE STRIP (疏 -> 密) */
+.op-strip {
+  display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px;
+  margin-bottom: 24px;
+}
+@media (max-width: 1020px) { .op-strip { grid-template-columns: 1fr; } }
+
+.op-main {
+  position: relative; border-radius: 10px; overflow: hidden; min-height: 184px;
+  border: 1px solid var(--b-def); background: var(--surface);
+  display: grid; grid-template-columns: 1.2fr 0.85fr;
+  cursor: pointer; transition: border-color 150ms;
+}
+.op-main:hover { border-color: var(--b-str); }
+.op-main-copy {
+  padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  position: relative; z-index: 2;
+}
+.op-pill {
+  display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+  padding: 3px 9px; border-radius: 999px;
+  border: 1px solid var(--b-str); background: var(--elevated);
+  font-family: var(--mono); font-size: 10.5px; color: #EFEFEF; letter-spacing: 0.03em;
+}
+.op-h { margin: 8px 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--t1); }
+.op-meta { font-family: var(--mono); font-size: 11.5px; color: var(--t2); }
+.op-actions { display: flex; align-items: center; gap: 8px; }
+.btn-white {
+  height: 32px; padding: 0 14px; border-radius: 6px; white-space: nowrap;
+  background: #FFFFFF; color: #000000; font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px; transition: background 140ms;
+}
+.btn-white:hover { background: #EFEFEF; }
+.btn-ghost {
+  height: 32px; padding: 0 12px; border-radius: 6px; white-space: nowrap;
+  background: var(--elevated); border: 1px solid var(--b-def);
+  color: #EFEFEF; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px; transition: all 140ms;
+}
+.btn-ghost:hover { border-color: var(--b-str); color: #FFFFFF; }
+
+.op-main-vis {
+  position: relative; overflow: hidden; background: #000000;
+}
+.op-main-vis img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 320ms ease;
+}
+.op-main:hover .op-main-vis img { transform: scale(1.04); }
+.op-main-vis::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #161616 0%, transparent 28%);
+  pointer-events: none;
+}
+
+.op-side { display: flex; flex-direction: column; gap: 10px; }
+.op-card {
+  flex: 1; padding: 13px 15px; border-radius: 10px;
+  border: 1px solid var(--b-sub); background: var(--surface);
+  display: flex; align-items: center; gap: 13px; text-align: left;
+  transition: border-color 140ms, background 140ms;
+}
+.op-card:hover { border-color: var(--b-str); background: #1A1A1A; }
+.op-thumb {
+  width: 62px; height: 62px; border-radius: 7px; overflow: hidden; flex-shrink: 0;
+  background: #000000; border: 1px solid var(--b-sub);
+  display: flex; align-items: center; justify-content: center;
+}
+.op-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.op-card-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.op-card-k { font-family: var(--mono); font-size: 10.5px; color: var(--t3); letter-spacing: 0.03em; }
+.op-card-t { font-size: 13.5px; font-weight: 600; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; font-size: 11.5px; color: var(--t2); }
+.op-price { font-family: var(--mono); font-weight: 600; color: var(--yellow); }
+
+/* ASSET GRID SECTION */
+.sec-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.sec-title { font-size: 14px; font-weight: 600; color: var(--t1); display: inline-flex; align-items: center; gap: 8px; }
+.sec-hint { font-size: 11.5px; color: var(--t3); }
+
+/* Justified Equal-Height, Mixed-Width 3D Asset Gallery (pbrmax.cn/discover style) */
+.grid {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch;
+}
+.grid::after {
+  content: ""; flex-grow: 10; min-width: 180px;
+}
+
+.card {
+  position: relative; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--b-sub); background: #000000;
+  cursor: pointer; display: flex; flex-direction: column;
+  transition: border-color 150ms, transform 150ms;
+}
+.card:hover { border-color: var(--b-str); transform: translateY(-2px); }
+.c-stage {
+  position: relative; width: 100%; height: 248px; background: #000000; overflow: hidden;
+}
+.c-stage.is-alpha {
+  background: radial-gradient(circle at 50% 48%, #222222 0%, #121212 68%, #0A0A0A 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.c-still { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 220ms, transform 280ms ease; }
+.c-stage.is-alpha .c-still { object-fit: contain; padding: 14px; filter: drop-shadow(0 12px 22px rgba(0,0,0,0.65)); }
+.card:hover .c-still { transform: scale(1.03); }
+.fg-l2-list { display: none; flex-direction: column; gap: 1px; padding-left: 9px; margin: 1px 0; border-left: 1px solid #222222; margin-left: 5px; }
+.fg-l2-list.open { display: flex; }
+.fg-l3-list { display: none; flex-direction: column; gap: 1px; padding-left: 8px; margin: 1px 0; border-left: 1px solid #1E1E1E; margin-left: 5px; }
+.fg-l3-list.open { display: flex; }
+.fg-tree-arrow.open { transform: rotate(90deg); color: #FFFFFF; }
+.load-more-wrap {
+  flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 24px 0 8px;
+}
+.dv-img-stage {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 48px 40px 28px;
+}
+.dv-img-stage img {
+  max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px;
+  filter: drop-shadow(0 28px 60px rgba(0,0,0,0.75));
+}
+.c-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 220ms; }
+.card.rotating .c-3d { opacity: 1; }
+.card.rotating .c-still { opacity: 0; }
+/* Pure clean asset at rest; reveal tags & info overlay smoothly on hover */
+.c-top {
+  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+  opacity: 0; transition: opacity 160ms ease;
+}
+.card:hover .c-top, .card.rotating .c-top { opacity: 1; }
+.tier {
+  font-size: 10.5px; font-weight: 500; padding: 2px 7px; border-radius: 4px;
+  background: rgba(0,0,0,0.78); backdrop-filter: blur(8px);
+}
+.tier.scan { border: 1px solid #484848; color: #FFFFFF; }
+.tier.ai3d { border: 1px solid #363636; color: #C6C6C6; }
+.rot-tag {
+  font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px;
+  background: rgba(0,0,0,0.78); border: 1px solid #363636; color: #C6C6C6;
+}
+.card.rotating .rot-tag { border-color: #FFFFFF; color: #FFFFFF; }
+
+.c-foot {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+  padding: 28px 13px 11px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+  background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.58) 58%, transparent 100%);
+  opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+.card:hover .c-foot, .card.rotating .c-foot { opacity: 1; transform: translateY(0); }
+.c-name { font-size: 13px; font-weight: 500; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-spec { font-family: var(--mono); font-size: 10.5px; color: var(--t3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Yellow strictly for numeric prices; monochrome for owned */
+.c-price { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--yellow); white-space: nowrap; }
+.c-price.owned { color: var(--t2); font-weight: 500; font-family: var(--sans); font-size: 12px; }
+
+.empty-bridge {
+  flex: 1 0 100%; padding: 48px 24px; text-align: center;
+  border-radius: 8px; border: 1px dashed var(--b-def); background: var(--surface);
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+
+/* === FULL-SCREEN 3D PRODUCT DETAIL VIEW === */
+.dv {
+  position: fixed; inset: 0; z-index: 80; background: var(--bg);
+  display: none; grid-template-columns: 1.9fr 1fr; overflow: hidden;
+}
+.dv.open { display: grid; }
+@media (max-width: 920px) { .dv { grid-template-columns: 1fr; overflow: auto; } }
+.dv-left {
+  position: relative; display: flex; flex-direction: column; min-height: 0;
+  background: radial-gradient(circle at 50% 44%, #1A1A1A 0%, #000000 78%);
+  border-right: 1px solid var(--b-sub);
+}
+.dv-top { position: absolute; top: 18px; left: 20px; z-index: 12; display: inline-flex; align-items: center; gap: 8px; }
+.dv-mode-seg {
+  display: none; align-items: center; gap: 2px; padding: 3px; border-radius: 7px;
+  background: rgba(15,15,15,0.88); backdrop-filter: blur(10px);
+  border: 1px solid var(--b-def);
+}
+.dv-mode-seg.show { display: inline-flex; }
+.dv-mode-seg button {
+  height: 26px; padding: 0 10px; border-radius: 5px; font-size: 11.5px; color: var(--t2);
+  transition: all 120ms;
+}
+.dv-mode-seg button.active { background: #FFFFFF; color: #000000; font-weight: 600; }
+.tt-wrap {
+  width: 100%; height: 100%; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  cursor: grab; user-select: none; touch-action: pan-y;
+}
+.tt-wrap:active { cursor: grabbing; }
+.tt-img {
+  max-width: min(82%, 620px); max-height: min(84%, 620px);
+  width: auto; height: auto; object-fit: contain; pointer-events: none;
+  border-radius: 10px;
+}
+.tt-hud {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(15,15,15,0.88); backdrop-filter: blur(10px);
+  border: 1px solid #363636; font-size: 11.5px; color: #C6C6C6; white-space: nowrap;
+}
+.tt-deg { font-family: var(--mono); color: #FFFFFF; font-weight: 600; min-width: 34px; text-align: center; }
+.tt-spin-btn {
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid #484848; background: #262626; color: #FFFFFF; font-size: 11px;
+}
+.tt-spin-btn.active { background: #FFFFFF; color: #000000; border-color: #FFFFFF; font-weight: 600; }
+.dv-hdri-bar {
+  position: absolute; top: 18px; right: 20px; z-index: 12;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 6px; border-radius: 8px;
+  background: rgba(15,15,15,0.88); backdrop-filter: blur(10px);
+  border: 1px solid var(--b-def);
+}
+.dv-hdri-lbl { font-family: var(--mono); font-size: 10.5px; color: var(--t3); padding: 0 6px; letter-spacing: 0.04em; }
+.dv-size-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 9px; border-radius: 5px;
+  background: #1C1C1C; border: 1px solid #363636;
+  color: #EFEFEF; font-family: var(--mono); font-size: 11.5px; white-space: nowrap;
+}
+.dv-back {
+  height: 34px; padding: 0 14px; border-radius: 6px;
+  background: rgba(15,15,15,0.88); backdrop-filter: blur(10px);
+  border: 1px solid var(--b-def); color: var(--t1); font-size: 12.5px; font-weight: 500;
+}
+.dv-back:hover { background: var(--hover); border-color: var(--b-str); }
+.dv-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.dv-gl { width: 100%; height: 100%; display: block; cursor: grab; }
+.dv-gl:active { cursor: grabbing; }
+.dv-bar {
+  padding: 12px 18px; border-top: 1px solid var(--b-sub); background: rgba(0,0,0,0.92);
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: nowrap; overflow-x: auto;
+}
+.ch { height: 26px; padding: 0 10px; border-radius: 5px; font-size: 11.5px; color: var(--t2); border: 1px solid transparent; white-space: nowrap; }
+.ch:hover { color: var(--t1); background: var(--surface); }
+.ch.active { color: var(--t1); background: var(--hover); border-color: var(--b-str); font-weight: 500; }
+.ch-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 5px 6px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; color: var(--t3); transition: all 130ms; flex-shrink: 0;
+}
+.ch-tile:hover { background: #141414; color: var(--t1); border-color: #2A2A2A; }
+.ch-tile.active { background: #1A1A1A; color: #FFFFFF; border-color: #FFFFFF; }
+.ch-thumb {
+  width: 48px; height: 48px; border-radius: 6px; overflow: hidden;
+  border: 1px solid #262626; background: #111111; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.ch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ch-thumb.f-albedo img { filter: brightness(1.12) contrast(0.92) saturate(1.1); }
+.ch-thumb.f-normal img { filter: hue-rotate(210deg) saturate(2.6) contrast(1.15) brightness(0.95); }
+.ch-thumb.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
+.ch-thumb.f-ao img { filter: grayscale(1) contrast(2.1) brightness(1.05); }
+.ch-thumb.f-wire { background: repeating-linear-gradient(0deg, rgba(255,255,255,0.14) 0 1px, transparent 1px 8px), repeating-linear-gradient(90deg, rgba(255,255,255,0.14) 0 1px, transparent 1px 8px), #0D0D0D; }
+.ch-thumb.f-wire img { opacity: 0.35; filter: grayscale(1) contrast(1.8); }
+.ch-lbl { font-family: var(--mono); font-size: 10px; line-height: 1; white-space: nowrap; }
+.dv-img-stage.f-albedo img { filter: brightness(1.1) contrast(0.92) saturate(1.08) drop-shadow(0 28px 60px rgba(0,0,0,0.75)); }
+.dv-img-stage.f-normal img { filter: hue-rotate(210deg) saturate(2.5) contrast(1.15) drop-shadow(0 28px 60px rgba(0,0,0,0.75)); }
+.dv-img-stage.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92) drop-shadow(0 28px 60px rgba(0,0,0,0.75)); }
+.dv-img-stage.f-ao img { filter: grayscale(1) contrast(2.1) brightness(1.05) drop-shadow(0 28px 60px rgba(0,0,0,0.75)); }
+.dv-img-stage.f-wire img { filter: grayscale(1) contrast(2.4) brightness(0.82) drop-shadow(0 28px 60px rgba(0,0,0,0.75)); }
+.dv-cart-ico {
+  width: 42px; height: 42px; border-radius: 6px; flex-shrink: 0;
+  border: 1px solid var(--b-def); background: var(--surface); color: var(--t1);
+  display: inline-flex; align-items: center; justify-content: center; transition: all 120ms;
+}
+.dv-cart-ico:hover { background: var(--hover); border-color: #FFFFFF; color: #FFFFFF; }
+
+.dv-right { display: flex; flex-direction: column; min-height: 0; background: #0F0F0F; }
+.dv-rbody { flex: 1; overflow: auto; padding: 26px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
+.dv-price-box {
+  padding: 18px; border-radius: 8px; background: var(--surface);
+  border: 1px solid var(--b-def); border-left: 3px solid #FFFFFF;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.dv-price-row { display: flex; align-items: baseline; justify-content: space-between; }
+.dv-price-num { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--yellow); line-height: 1; }
+.dv-price-num.owned { color: var(--t2); font-size: 18px; font-weight: 600; font-family: var(--sans); }
+.dv-btn-row { display: flex; gap: 6px; position: relative; }
+.dv-buy {
+  flex: 1; height: 42px; border-radius: 6px; background: #FFFFFF; color: #000000;
+  font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.dv-buy:hover { background: #EFEFEF; }
+.dv-drop {
+  width: 42px; height: 42px; border-radius: 6px; background: #FFFFFF; color: #000000;
+  font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.dv-menu {
+  position: absolute; right: 0; top: 46px; z-index: 25; width: 210px; padding: 6px;
+  border-radius: 8px; border: 1px solid var(--b-def); background: #161616;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.85); display: none; flex-direction: column; gap: 2px;
+}
+.dv-menu.open { display: flex; }
+.dv-menu button { padding: 8px 10px; border-radius: 5px; font-size: 12.5px; text-align: left; display: flex; justify-content: space-between; }
+.dv-menu button:hover { background: var(--hover); }
+
+/* === 3-TIER PROGRESSIVE EXPORT PRESET SYSTEM === */
+.exp-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 11px; border-radius: 6px;
+  background: #0F0F0F; border: 1px solid var(--b-sub);
+  cursor: pointer; transition: border-color 130ms, background 130ms;
+}
+.exp-bar:hover { border-color: var(--b-str); background: #141414; }
+.exp-bar-l { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.exp-bar-top { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--t1); font-weight: 600; }
+.exp-bar-tag {
+  font-family: var(--mono); font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 4px;
+  background: var(--elevated); border: 1px solid var(--b-def); color: #EFEFEF;
+}
+.exp-bar-sub {
+  font-family: var(--mono); font-size: 10.5px; color: var(--t3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.exp-bar-r { font-size: 11.5px; color: var(--t2); white-space: nowrap; flex-shrink: 0; }
+
+.exp-drawer {
+  display: none; flex-direction: column; gap: 10px;
+  padding: 12px; border-radius: 7px; background: #0A0A0A; border: 1px solid var(--b-def);
+}
+.exp-drawer.open { display: flex; }
+.exp-presets { display: flex; flex-direction: column; gap: 6px; }
+.exp-card {
+  width: 100%; padding: 9px 11px; border-radius: 6px; text-align: left;
+  border: 1px solid var(--b-sub); background: var(--surface);
+  display: flex; flex-direction: column; gap: 3px; transition: all 120ms;
+}
+.exp-card:hover { border-color: var(--b-str); background: #1C1C1C; }
+.exp-card.active { border-color: #FFFFFF; background: #1F1F1F; }
+.exp-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.exp-card-name { font-size: 12.5px; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 6px; }
+.exp-card-sz { font-family: var(--mono); font-size: 11px; color: var(--t2); }
+.exp-card-spec { font-family: var(--mono); font-size: 10.5px; color: var(--t3); }
+
+.exp-adv-tog {
+  width: 100%; padding: 8px 4px 2px; border-top: 1px solid var(--b-sub);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--t2); text-align: left;
+}
+.exp-adv-tog:hover { color: #FFFFFF; }
+
+.exp-adv {
+  display: none; flex-direction: column; gap: 11px;
+  padding-top: 8px;
+}
+.exp-adv.open { display: flex; }
+.exp-grp-lbl {
+  font-size: 11px; color: var(--t3); margin-bottom: 5px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.exp-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.exp-pill {
+  height: 25px; padding: 0 8px; border-radius: 5px;
+  border: 1px solid var(--b-def); background: var(--surface);
+  font-family: var(--mono); font-size: 11px; color: var(--t2); transition: all 110ms;
+}
+.exp-pill:hover { border-color: var(--b-str); color: #FFFFFF; }
+.exp-pill.active { background: #FFFFFF; border-color: #FFFFFF; color: #000000; font-weight: 600; }
+.exp-pill.disabled { opacity: 0.34; pointer-events: none; text-decoration: line-through; }
+
+.exp-adv-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 10px; border-top: 1px solid var(--b-sub);
+}
+.exp-est { font-family: var(--mono); font-size: 11.5px; color: var(--t2); }
+.exp-save-btn {
+  height: 28px; padding: 0 11px; border-radius: 5px;
+  background: #FFFFFF; color: #000000; font-size: 11.5px; font-weight: 600;
+}
+.exp-save-btn:hover { background: #EFEFEF; }
+
+.kv { border-radius: 6px; border: 1px solid var(--b-sub); background: var(--surface); overflow: hidden; }
+.kv-row { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--b-sub); font-size: 12.5px; }
+.kv-row:last-child { border-bottom: none; }
+.kv-k { color: var(--t3); }
+.kv-v { font-family: var(--mono); color: var(--t1); }
+
+.dv-sec-btn {
+  height: 38px; border-radius: 6px; border: 1px solid var(--b-def); background: var(--surface);
+  color: var(--t1); font-size: 13px; font-weight: 500;
+}
+.dv-sec-btn:hover { background: var(--hover); border-color: var(--b-str); }
+
+/* Lookdev Lighting Switcher & 1.8m Scale Reference HUD */
+.dv-bar-sep { width: 1px; height: 16px; background: var(--b-def); margin: 0 4px; }
+.dv-left.env-outdoor { background: radial-gradient(circle at 50% 35%, #2D323A 0%, #16181C 62%, #0B0C0E 100%); }
+.dv-left.env-night { background: radial-gradient(circle at 50% 42%, #10131C 0%, #050609 75%, #000000 100%); }
+.scale-hud {
+  position: absolute; right: 22px; bottom: 68px; z-index: 10; pointer-events: none;
+  display: none; align-items: flex-end; gap: 10px;
+  padding: 12px 14px; border-radius: 8px;
+  background: rgba(10,10,10,0.82); border: 1px solid #363636; backdrop-filter: blur(8px);
+}
+.scale-hud.show { display: flex; }
+.scale-ruler {
+  width: 10px; height: 96px; border-left: 1px solid #C6C6C6;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.scale-ruler span { display: block; width: 6px; height: 1px; background: #C6C6C6; }
+.scale-meta { font-family: var(--mono); font-size: 10.5px; color: var(--t2); line-height: 1.5; }
+.scale-meta strong { color: #FFFFFF; display: block; }
+
+/* Enterprise + Project License & Clean-IP Compliance Card */
+.lic-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px;
+  border-radius: 6px; background: #0A0A0A; border: 1px solid var(--b-sub);
+}
+.lic-btn {
+  height: 28px; border-radius: 4px; font-size: 11.5px; color: var(--t2);
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.lic-btn.active { background: #262626; color: #FFFFFF; font-weight: 600; }
+.cip-box {
+  padding: 12px 14px; border-radius: 7px;
+  border: 1px solid var(--b-def); background: #141414;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.cip-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cip-badge {
+  font-size: 11px; font-weight: 600; color: #FFFFFF;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.cip-sub { font-size: 11.5px; color: var(--t3); line-height: 1.45; }
+.cip-btn {
+  height: 30px; padding: 0 11px; border-radius: 5px; width: fit-content;
+  border: 1px solid #484848; background: #1C1C1C; color: #EFEFEF; font-size: 11.5px; font-weight: 500;
+}
+.cip-btn:hover { background: #262626; border-color: #FFFFFF; color: #FFFFFF; }
+
+/* Asset Compliance Certificate Modal */
+.cert-ov {
+  position: fixed; inset: 0; z-index: 110; background: rgba(0,0,0,0.82); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.cert-ov.open { display: flex; }
+.cert-card {
+  width: 100%; max-width: 520px; border-radius: 12px;
+  border: 1px solid #484848; background: #0F0F0F; padding: 24px;
+  box-shadow: 0 32px 90px rgba(0,0,0,0.92);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.cert-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid #262626; padding-bottom: 14px; }
+.cert-seal {
+  font-family: var(--mono); font-size: 10px; padding: 3px 8px; border-radius: 4px;
+  border: 1px solid #FFFFFF; color: #FFFFFF; letter-spacing: 0.08em;
+}
+.cert-kv { border-radius: 8px; border: 1px solid #262626; background: #161616; overflow: hidden; }
+.cert-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 13px; border-bottom: 1px solid #262626; font-size: 12px; }
+.cert-row:last-child { border-bottom: none; }
+.cert-k { color: var(--t3); }
+.cert-v { font-family: var(--mono); color: #EFEFEF; text-align: right; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 99;
+  padding: 9px 16px; border-radius: 8px; background: #161616; border: 1px solid var(--b-str);
+  color: var(--t1); font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 180ms;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header class="px-nav">
+    <div class="px-nav-left">
+      <button type="button" class="px-brand" onclick="navTo('home')"><span>PBRMAX</span></button>
+      <nav class="px-tabs">
+        <button type="button" class="px-tab active">资产库</button>
+        <button type="button" class="px-tab" onclick="navTo('atlas')">图谱</button>
+        <button type="button" class="px-tab" onclick="navTo('generate')">工坊</button>
+        <button type="button" class="px-tab" onclick="navTo('dashboard')">我的资产</button>
+      </nav>
+    </div>
+    <div class="nav-right"></div>
+  </header>
+
+  <div class="lib-layout">
+    <!-- COMPACT 196px FIGMA FILTER RAIL (Open by Default, Does Not Collapse Global Nav) -->
+    <aside class="filter-rail open" id="filter-rail" aria-label="资产筛选">
+      <div class="fr-inner">
+        <div class="fr-head">
+          <span class="fr-title">筛选</span>
+          <button type="button" class="fr-close-btn" id="fr-close-btn" title="收起筛选">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="5" x2="4" y2="19"/><polyline points="14 7 9 12 14 17"/><line x1="9" y1="12" x2="20" y2="12"/></svg>
+          </button>
+        </div>
+
+        <div class="fr-scroll">
+          <!-- 1. 排序 (单选) -->
+          <div class="fg-sec" data-fg-sec>
+            <button type="button" class="fg-sec-hd"><span>排序</span><span class="fg-chev">⌃</span></button>
+            <div class="fg-body" role="radiogroup" aria-label="排序">
+              <button type="button" class="fg-row active" data-sort="default"><span class="fg-row-l"><span class="fg-ico-sq">★</span><span>推荐</span></span><span class="fg-rad"></span></button>
+              <button type="button" class="fg-row" data-sort="popular"><span class="fg-row-l"><span class="fg-ico-sq">↓</span><span>最多下载</span></span><span class="fg-rad"></span></button>
+              <button type="button" class="fg-row" data-sort="newest"><span class="fg-row-l"><span class="fg-ico-sq">✦</span><span>新上架</span></span><span class="fg-rad"></span></button>
+            </div>
+          </div>
+
+          <!-- 2. 状态 -->
+          <div class="fg-sec" data-fg-sec>
+            <button type="button" class="fg-sec-hd"><span>状态</span><span class="fg-chev">⌃</span></button>
+            <div class="fg-body">
+              <button type="button" class="fg-row" id="fr-free-only"><span class="fg-row-l"><span class="fg-ico-sq">免</span><span>今日限免</span></span><span class="fg-chk"></span></button>
+              <button type="button" class="fg-row" id="fr-scan-only"><span class="fg-row-l"><span class="fg-ico-sq">8K</span><span>扫描级</span></span><span class="fg-chk"></span></button>
+              <button type="button" class="fg-row" id="fr-presale-only"><span class="fg-row-l"><span class="fg-ico-sq">预</span><span>预售</span></span><span class="fg-chk"></span></button>
+              <button type="button" class="fg-row" id="fr-owned-only"><span class="fg-row-l"><span class="fg-ico-sq">✓</span><span>已拥有</span></span><span class="fg-chk"></span></button>
+            </div>
+          </div>
+
+          <!-- 3. 资产分类 (3-Level Cascading Tree from categories.json) -->
+          <div class="fg-sec" data-fg-sec>
+            <button type="button" class="fg-sec-hd"><span>资产分类</span><span class="fg-chev">⌃</span></button>
+            <div class="fg-body" id="fr-cats"></div>
+          </div>
+
+          <!-- 4. 类型 (from categories.json types) -->
+          <div class="fg-sec" data-fg-sec>
+            <button type="button" class="fg-sec-hd"><span>类型</span><span class="fg-chev">⌃</span></button>
+            <div class="fg-body" id="fr-specs"></div>
+          </div>
+
+          <!-- 5. 尺寸 (Figma 宽/高 刻度滑块) -->
+          <div class="fg-sec" data-fg-sec>
+            <button type="button" class="fg-sec-hd">
+              <span>尺寸<span class="fg-sec-sub" id="fg-size-readout">宽≤10m · 高≤10m</span></span>
+              <span class="fg-chev">⌃</span>
+            </button>
+            <div class="fg-body">
+              <div class="fg-size-wrap">
+                <div class="fg-slider-row">
+                  <div class="fg-slider-box">
+                    <span class="fg-slider-lbl">宽</span>
+                    <input type="range" class="fg-slider-in" id="fg-max-w" min="0.5" max="10" step="0.5" value="10" />
+                  </div>
+                  <div class="fg-ticks"><span>0</span><span>1m</span><span>5m</span><span>10+</span></div>
+                </div>
+                <div class="fg-slider-row">
+                  <div class="fg-slider-box">
+                    <span class="fg-slider-lbl">高</span>
+                    <input type="range" class="fg-slider-in" id="fg-max-h" min="0.5" max="10" step="0.5" value="10" />
+                  </div>
+                  <div class="fg-ticks"><span>0</span><span>1m</span><span>5m</span><span>10+</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fr-foot">
+          <button type="button" class="fr-bridge" onclick="navTo('atlas')">
+            <span class="fr-bridge-k">找不到 3D 资产？</span>
+            <span class="fr-bridge-v">去心灵宫殿找灵感 →</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN PANE: LARGE SEARCH + FILTER -> PROMO STRIP -> BREADCRUMB + CLEAN 3D GALLERY -->
+    <main class="lib-main">
+      <div class="main-top">
+        <div class="main-tools">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="lib-q" type="text" placeholder="搜索 3D 模型、8K 扫描材质、建筑构件..." autocomplete="off" />
+          </div>
+          <button type="button" class="filter-tog-btn" id="toggle-filter-btn" title="展开 / 收起筛选">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            <span>筛选</span>
+            <span class="filter-badge" id="filter-badge">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TOP OPERATIONAL / EDITORIAL FEATURE STRIP -->
+      <section class="op-strip" aria-label="精选运营区">
+        <div class="op-main" id="op-featured-rock">
+          <div class="op-main-copy">
+            <div>
+              <span class="op-pill">本周实扫主打 · 8K PBR</span>
+              <h1 class="op-h">自然岩体与地貌实景扫描系列</h1>
+              <div class="op-meta">8K Albedo / Normal / Roughness / AO · Quad 拓扑 · 无烘焙光照</div>
+            </div>
+            <div class="op-actions">
+              <button type="button" class="btn-white" id="op-rock-btn">查看实扫详情 →</button>
+              <button type="button" class="btn-ghost" id="op-free-btn">今日限免 · 3 件</button>
+              <button type="button" class="btn-ghost" id="op-scan-btn">仅看扫描级</button>
+            </div>
+          </div>
+          <div class="op-main-vis">
+            <img src="assets/rock/Rock.jpg" alt="苔藓花岗岩 8K 实扫" />
+          </div>
+        </div>
+
+        <div class="op-side">
+          <button type="button" class="op-card" id="op-peach-btn">
+            <div class="op-thumb"><img src="assets/peach/Peach.jpg" alt="鲜切水蜜桃 8K 实扫" /></div>
+            <div class="op-card-body">
+              <span class="op-card-k">今日限免 · 8K 亚表面实扫</span>
+              <span class="op-card-t">鲜切水蜜桃 · L1 实景扫描 PBR</span>
+              <div class="op-card-foot"><span>登录领个人授权 · 0 点更新</span><span class="op-price" id="op-peach-price">限免 0 积分</span></div>
+            </div>
+          </button>
+          <button type="button" class="op-card" onclick="navTo('atlas')">
+            <div class="op-thumb">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EFEFEF" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            </div>
+            <div class="op-card-body">
+              <span class="op-card-k">心灵宫殿 · 概念图转 3D</span>
+              <span class="op-card-t">没有现成资产？去心灵宫殿搜图做 3D</span>
+              <div class="op-card-foot"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">选中概念图，原地长成 3D</span><span style="color:#FFFFFF;white-space:nowrap;flex-shrink:0">前往心灵宫殿 →</span></div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3D ASSET GRID -->
+      <div class="sec-bar">
+        <div class="crumb">
+          <span class="crumb-root">资产库</span>
+          <span class="crumb-sep">›</span>
+          <span class="crumb-cur" id="crumb-cur">全部 3D</span>
+          <span class="crumb-cnt" id="crumb-cnt">10 件</span>
+        </div>
+        <div class="sec-hint">悬停查看信息与实时 3D 旋转预览</div>
+      </div>
+      <div class="grid" id="lib-grid"></div>
+    </main>
+  </div>
+
+  <!-- FULL-SCREEN 3D PRODUCT DETAIL VIEW -->
+  <div class="dv" id="dv" role="dialog" aria-modal="true">
+    <div class="dv-left" id="dv-left">
+      <div class="dv-top">
+        <button type="button" class="dv-back" id="dv-back">← 返回资产库</button>
+        <div class="dv-mode-seg" id="dv-mode-seg" role="group" aria-label="预览模式对比">
+          <button type="button" class="active" data-vmode="turntable">360° 序列帧</button>
+          <button type="button" data-vmode="webgl">WebGL 3D</button>
+        </div>
+      </div>
+      <div class="dv-hdri-bar" role="group" aria-label="HDRI 环境光照与物理尺寸">
+        <span class="dv-hdri-grp" id="dv-hdri-grp" style="display:inline-flex;align-items:center;gap:4px">
+          <span class="dv-hdri-lbl">HDRI</span>
+          <button type="button" class="ch active" data-env="studio">影棚</button>
+          <button type="button" class="ch" data-env="outdoor">户外</button>
+          <button type="button" class="ch" data-env="night">夜景</button>
+          <span class="dv-bar-sep"></span>
+        </span>
+        <span class="dv-size-pill" id="dv-size-pill" title="资产物理尺寸">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 4v11h11"></path>
+            <path d="M3 6l2-2 2 2"></path>
+            <path d="M14 13l2 2-2 2"></path>
+            <path d="M7.5 4h8.5v8.5" stroke-dasharray="2 2" stroke-opacity="0.55"></path>
+          </svg>
+          <span id="dv-size-val">2.4 × 1.6 m</span>
+        </span>
+      </div>
+      <div class="dv-stage" id="dv-stage"></div>
+      <div class="dv-bar" id="dv-ch-bar">
+        <button type="button" class="ch-tile active" data-ch="0"><span class="ch-thumb"><img data-ch-img alt="PBR"/></span><span class="ch-lbl">综合 PBR</span></button>
+        <button type="button" class="ch-tile" data-ch="1"><span class="ch-thumb f-albedo"><img data-ch-img alt="BaseColor"/></span><span class="ch-lbl">BaseColor</span></button>
+        <button type="button" class="ch-tile" data-ch="2"><span class="ch-thumb f-normal"><img data-ch-img alt="Normal"/></span><span class="ch-lbl">Normal</span></button>
+        <button type="button" class="ch-tile" data-ch="3"><span class="ch-thumb f-rough"><img data-ch-img alt="Roughness"/></span><span class="ch-lbl">Roughness</span></button>
+        <button type="button" class="ch-tile" data-ch="4"><span class="ch-thumb f-ao"><img data-ch-img alt="AO"/></span><span class="ch-lbl">AO</span></button>
+        <button type="button" class="ch-tile" id="dv-wire"><span class="ch-thumb f-wire"><img data-ch-img alt="Wireframe"/></span><span class="ch-lbl">线框</span></button>
+      </div>
+    </div>
+    <div class="dv-right">
+      <div class="dv-rbody" id="dv-rbody"></div>
+    </div>
+  </div>
+
+  <!-- ENTERPRISE ASSET COMPLIANCE CERTIFICATE MODAL -->
+  <div class="cert-ov" id="cert-ov" role="dialog" aria-modal="true">
+    <div class="cert-card" id="cert-card"></div>
+  </div>
+
+  <div class="toast" id="lib-toast"></div>
+
+<script>
+function navTo(page, params) {
+  try { window.parent.postMessage({ type: 'navigate', name: 'navigate', data: { targetPageId: page, params: params || {} } }, '*'); } catch (_) {}
+}
+
+(function () {
+  var REAL_MAP = Object.create(null);
+  var REAL_LIST = [];
+  var OWNED_REAL_IDS = Object.create(null);
+  try {
+    var ownedArr = JSON.parse(localStorage.getItem('pbrmax.owned.real.v1') || '[]');
+    if (Array.isArray(ownedArr)) ownedArr.forEach(function (id) { OWNED_REAL_IDS[id] = true; });
+  } catch (_) {}
+  function markRealOwned(id) {
+    OWNED_REAL_IDS[id] = true;
+    try { localStorage.setItem('pbrmax.owned.real.v1', JSON.stringify(Object.keys(OWNED_REAL_IDS))); } catch (_) {}
+  }
+
+  function buildRealCatalog() {
+    var src = Array.isArray(window.PBRMAX_REAL_ASSETS) ? window.PBRMAX_REAL_ASSETS : [];
+    if (!src.length) return [];
+    var buckets = {};
+    var order = [];
+    src.forEach(function (a) {
+      var k = String(a.l1 || 'other');
+      if (!buckets[k]) { buckets[k] = []; order.push(k); }
+      buckets[k].push(a);
+    });
+    var mixed = [];
+    var maxLen = Math.max.apply(null, order.map(function (k) { return buckets[k].length; }));
+    for (var i = 0; i < maxLen; i++) {
+      for (var j = 0; j < order.length; j++) {
+        var item = buckets[order[j]][i];
+        if (item) mixed.push(item);
+      }
+    }
+    REAL_LIST = mixed.map(function (a, idx) {
+      var mapped = {
+        id: a.id,
+        title: a.title,
+        en: a.en,
+        type: a.type,
+        typeZh: a.typeZh,
+        l1: a.l1,
+        l2: a.l2,
+        l3: a.l3,
+        categoryPath: a.path,
+        cats: a.cats || [],
+        stage: 'scan',
+        source: 'scan',
+        owner: OWNED_REAL_IDS[a.id] ? 'me' : 'platform',
+        priceTier: a.priceTier,
+        resolution: a.res,
+        polyCount: (a.levels || ['LOD0']).join(' / '),
+        topology: a.type === '3D Assets' ? ('FBX · ' + (a.levels ? a.levels.length : 1) + ' 档精度') : (a.typeZh + ' · 通道完整'),
+        maps: a.maps,
+        image: a.image,
+        ratio: a.ratio || 1.0,
+        alpha: Boolean(a.alpha),
+        isFreeSample: a.isFree || idx < 3,
+        isPresale: (!a.isFree && idx >= 3 && idx % 9 === 4),
+        tags: a.tags || [],
+        isRealSample: true
+      };
+      REAL_MAP[mapped.id] = mapped;
+      return mapped;
+    });
+    return REAL_LIST;
+  }
+
+  var DAILY_FREE_IDS = ['ast-013'];
+  var ASSET_TIER_MAP = { 'ast-004': 'l2', 'ast-013': 'l1' };
+  function getPriceTier(it) {
+    if (it.priceTier) return it.priceTier;
+    if (ASSET_TIER_MAP[it.id]) return ASSET_TIER_MAP[it.id];
+    return it.stage === 'scan' ? 'l2' : 'l1';
+  }
+  function isDailyFree(it) {
+    if (it.isFreeSample) return true;
+    return DAILY_FREE_IDS.indexOf(it.id) !== -1;
+  }
+  function getAccountType() {
+    return window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getState().accountType : 'personal';
+  }
+  function getDisplayPrice(it) {
+    var mode = getAccountType();
+    var pTier = getPriceTier(it);
+    if (pTier === 'ip') return { amount: null, text: '项目咨询', isIp: true, isFree: false };
+    if (isDailyFree(it) && mode === 'personal') return { amount: 0, text: '限免 0 积分', isIp: false, isFree: true };
+    var amt = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getAssetPrice(pTier, mode) : (pTier === 'texture' ? 5 : (pTier === 'l1' ? 50 : 150));
+    return { amount: amt, text: amt + ' 积分', isIp: false, isFree: false };
+  }
+  var st = {
+    q: '', catId: null, catLevel: 0, catLabel: '全部资产',
+    openL1: {}, openL2: {},
+    assetType: '', freeOnly: false, scanOnly: false, presaleOnly: false, ownedOnly: false, sort: 'default',
+    maxW: 10, maxH: 10, pageSize: 48, filterOpen: true, envMode: 'studio', showScale: false,
+    activeId: null, viewer: null, ch: 0, wire: false
+  };
+
+  function setFilterOpen(open) {
+    st.filterOpen = Boolean(open);
+    document.getElementById('filter-rail').classList.toggle('open', st.filterOpen);
+    document.getElementById('toggle-filter-btn').classList.toggle('active', st.filterOpen);
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'pbrmax-filter-state', open: st.filterOpen }, '*');
+      }
+    } catch (_) {}
+  }
+
+  function toast(msg) {
+    var el = document.getElementById('lib-toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  // Real physical width-to-height proportions for equal-height mixed-width gallery
+  var ASSET_SCALE = {
+    'ast-004': { ratio: 1.48, dims: '2.4×1.6m' },
+    'ast-013': { ratio: 1.04, dims: '9×8cm' },
+    'ast-001': { ratio: 0.72, dims: '0.8×1.2m' },
+    'ast-003': { ratio: 0.84, dims: '1.8×2.2m' },
+    'ast-008': { ratio: 1.12, dims: '1.1×1.0m' },
+    'ast-007': { ratio: 1.72, dims: '3.6×2.1m' },
+    'ast-009': { ratio: 1.54, dims: '1.5×0.9m' },
+    'ast-010': { ratio: 1.04, dims: '0.7×0.7m' },
+    'ast-014': { ratio: 0.70, dims: '0.6×1.5m' },
+    'ast-015': { ratio: 1.64, dims: '2.2×1.1m' }
+  };
+  function getAssetScale(it) {
+    if (ASSET_SCALE[it.id]) return ASSET_SCALE[it.id];
+    var h = 0, s = String(it.id || it.title || '');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    var presets = [
+      { ratio: 1.46, dims: '1.8×1.2m' },
+      { ratio: 0.82, dims: '0.9×1.3m' },
+      { ratio: 1.14, dims: '1.2×1.0m' }
+    ];
+    return presets[Math.abs(h) % presets.length];
+  }
+
+  function paintThumb(canvas, item, ratio) {
+    var w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
+    var bg = ctx.createRadialGradient(w * 0.5, h * 0.44, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
+    bg.addColorStop(0, '#232323'); bg.addColorStop(0.68, '#101010'); bg.addColorStop(1, '#050505');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+    // Subtle studio ground shadow proportional to asset width
+    var floorY = h * 0.80;
+    var shRx = w * 0.34;
+    var sh = ctx.createRadialGradient(w * 0.5, floorY, 2, w * 0.5, floorY, shRx);
+    sh.addColorStop(0, 'rgba(0,0,0,0.75)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sh;
+    ctx.beginPath(); ctx.ellipse(w * 0.5, floorY, shRx, h * 0.065, 0, 0, Math.PI * 2); ctx.fill();
+
+    var pal = item.palette || ['#B5ADA0', '#5E584F', '#1B1A18'];
+    var cx = w * 0.5, cy = h * 0.49;
+    var rx = w * (ratio > 1.3 ? 0.36 : (ratio < 0.88 ? 0.28 : 0.31));
+    var ry = h * (ratio > 1.3 ? 0.26 : (ratio < 0.88 ? 0.36 : 0.31));
+    var g = ctx.createRadialGradient(cx - rx * 0.34, cy - ry * 0.34, Math.min(rx, ry) * 0.08, cx, cy, Math.max(rx, ry) * 1.25);
+    g.addColorStop(0, pal[0]); g.addColorStop(0.56, pal[1]); g.addColorStop(1, pal[2]);
+    ctx.fillStyle = g;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (ratio > 1.32) {
+      // Wide landscape 3D asset silhouette (wall / barricade / wide rock / dragon spout)
+      ctx.beginPath();
+      ctx.moveTo(-rx, ry * 0.82);
+      ctx.lineTo(-rx * 0.92, -ry * 0.58);
+      ctx.lineTo(-rx * 0.28, -ry * 0.92);
+      ctx.lineTo(rx * 0.44, -ry * 0.72);
+      ctx.lineTo(rx, -ry * 0.12);
+      ctx.lineTo(rx * 0.94, ry * 0.82);
+      ctx.closePath(); ctx.fill();
+    } else if (ratio < 0.88) {
+      // Tall portrait 3D asset silhouette (column / stone lantern / basalt spire)
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.92, ry);
+      ctx.lineTo(-rx * 0.62, ry * 0.65);
+      ctx.lineTo(-rx * 0.56, -ry * 0.55);
+      ctx.lineTo(-rx * 0.96, -ry * 0.72);
+      ctx.lineTo(0, -ry);
+      ctx.lineTo(rx * 0.96, -ry * 0.72);
+      ctx.lineTo(rx * 0.56, -ry * 0.55);
+      ctx.lineTo(rx * 0.62, ry * 0.65);
+      ctx.lineTo(rx * 0.92, ry);
+      ctx.closePath(); ctx.fill();
+    } else {
+      // Balanced sculptural form (cauldron / capital / vessel)
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderCategoryTree() {
+    var box = document.getElementById('fr-cats');
+    if (!box) return;
+    var cats = window.PBRMAX_CATEGORIES;
+    if (!cats || !Array.isArray(cats.tree)) return;
+    var totalNum = cats.library_total || REAL_LIST.length;
+    var html = '<button type="button" class="fg-tree-row' + (!st.catId ? ' active' : '') + '" data-cat-all="1">' +
+      '<span class="fg-tree-l"><span class="fg-tree-arrow"></span><span>全部</span></span>' +
+      '<span class="fg-tree-cnt">' + totalNum.toLocaleString('en-US') + '</span>' +
+    '</button>';
+
+    cats.tree.forEach(function (l1) {
+      var l1Open = Boolean(st.openL1[l1.id]);
+      var l1Act = st.catId === l1.id && st.catLevel === 1;
+      html += '<button type="button" class="fg-tree-row' + (l1Act ? ' active' : '') + '" data-l1="' + l1.id + '" data-label="' + l1.name + '">' +
+        '<span class="fg-tree-l"><span class="fg-tree-arrow' + (l1Open ? ' open' : '') + '">›</span><span>' + l1.name + '</span>' + (l1.sub_count ? '<span class="fg-tree-sub">' + l1.sub_count + '</span>' : '') + '</span>' +
+        '<span class="fg-tree-cnt">' + (l1.asset_count || l1.sampled || 0) + '</span>' +
+      '</button>';
+      html += '<div class="fg-l2-list' + (l1Open ? ' open' : '') + '">';
+      (l1.children || []).forEach(function (l2) {
+        var hasL3 = Array.isArray(l2.children) && l2.children.length > 0;
+        var l2Open = Boolean(st.openL2[l2.id]);
+        var l2Act = st.catId === l2.id && st.catLevel === 2;
+        html += '<button type="button" class="fg-tree-row' + (l2Act ? ' active' : '') + '" data-l2="' + l2.id + '" data-label="' + l1.name + ' › ' + l2.name + '">' +
+          '<span class="fg-tree-l"><span class="fg-tree-arrow' + (l2Open ? ' open' : '') + '">' + (hasL3 ? '›' : '') + '</span><span>' + l2.name + '</span></span>' +
+          '<span class="fg-tree-cnt">' + (l2.asset_count || l2.sampled || 0) + '</span>' +
+        '</button>';
+        if (hasL3) {
+          html += '<div class="fg-l3-list' + (l2Open ? ' open' : '') + '">';
+          l2.children.forEach(function (l3) {
+            var l3Act = st.catId === l3.id && st.catLevel === 3;
+            html += '<button type="button" class="fg-tree-row' + (l3Act ? ' active' : '') + '" data-l3="' + l3.id + '" data-label="' + l1.name + ' › ' + l2.name + ' › ' + l3.name + '">' +
+              '<span class="fg-tree-l"><span>' + l3.name + '</span></span>' +
+              '<span class="fg-tree-cnt">' + (l3.asset_count || l3.sampled || 0) + '</span>' +
+            '</button>';
+          });
+          html += '</div>';
+        }
+      });
+      html += '</div>';
+    });
+    box.innerHTML = html;
+
+    var allBtn = box.querySelector('[data-cat-all]');
+    if (allBtn) {
+      allBtn.onclick = function () {
+        st.catId = null; st.catLevel = 0; st.catLabel = '全部资产'; st.pageSize = 48;
+        renderCategoryTree(); syncFilterUI(); renderGrid();
+      };
+    }
+    box.querySelectorAll('[data-l1]').forEach(function (b) {
+      b.onclick = function () {
+        var id = Number(b.getAttribute('data-l1'));
+        st.openL1[id] = !st.openL1[id];
+        st.catId = id; st.catLevel = 1; st.catLabel = b.getAttribute('data-label'); st.pageSize = 48;
+        renderCategoryTree(); syncFilterUI(); renderGrid();
+      };
+    });
+    box.querySelectorAll('[data-l2]').forEach(function (b) {
+      b.onclick = function () {
+        var id = Number(b.getAttribute('data-l2'));
+        st.openL2[id] = !st.openL2[id];
+        st.catId = id; st.catLevel = 2; st.catLabel = b.getAttribute('data-label'); st.pageSize = 48;
+        renderCategoryTree(); syncFilterUI(); renderGrid();
+      };
+    });
+    box.querySelectorAll('[data-l3]').forEach(function (b) {
+      b.onclick = function () {
+        var id = Number(b.getAttribute('data-l3'));
+        st.catId = id; st.catLevel = 3; st.catLabel = b.getAttribute('data-label'); st.pageSize = 48;
+        renderCategoryTree(); syncFilterUI(); renderGrid();
+      };
+    });
+  }
+
+  function renderTypeFilter() {
+    var box = document.getElementById('fr-specs');
+    if (!box) return;
+    var types = (window.PBRMAX_CATEGORIES && window.PBRMAX_CATEGORIES.types) || [
+      { key: '3d assets', name_zh: '3D模型', count: 6678 },
+      { key: 'surface', name_zh: '贴图', count: 785 },
+      { key: 'decals', name_zh: '透贴', count: 763 }
+    ];
+    var html = '<button type="button" class="fg-row' + (!st.assetType ? ' active' : '') + '" data-atype=""><span class="fg-row-l"><span>全部类型</span></span><span class="fg-chk"></span></button>';
+    types.forEach(function (t) {
+      html += '<button type="button" class="fg-row' + (st.assetType === t.key ? ' active' : '') + '" data-atype="' + t.key + '"><span class="fg-row-l"><span>' + t.name_zh + '</span><span style="font-family:var(--mono);font-size:10.5px;color:var(--t3);margin-left:6px">' + (t.count || 0) + '</span></span><span class="fg-chk"></span></button>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('[data-atype]').forEach(function (b) {
+      b.onclick = function () {
+        st.assetType = b.getAttribute('data-atype');
+        st.pageSize = 48;
+        renderTypeFilter(); syncFilterUI(); renderGrid();
+      };
+    });
+  }
+
+  function getPure3DItems() {
+    var all = REAL_LIST.length ? REAL_LIST.slice() : window.PBRMAX_STORE.list({ has3d: '3d' });
+    if (st.catId) {
+      all = all.filter(function (x) {
+        if (st.catLevel === 1) return x.l1 === st.catId;
+        if (st.catLevel === 2) return x.l2 === st.catId;
+        return x.l3 === st.catId || (Array.isArray(x.cats) && x.cats.indexOf(st.catId) !== -1);
+      });
+    }
+    if (st.assetType) {
+      all = all.filter(function (x) { return String(x.type || '').toLowerCase() === st.assetType; });
+    }
+    if (st.q && st.q.trim()) {
+      var kw = st.q.trim().toLowerCase();
+      all = all.filter(function (x) {
+        return (x.title || '').toLowerCase().indexOf(kw) !== -1 ||
+          (x.en || '').toLowerCase().indexOf(kw) !== -1 ||
+          (x.categoryPath || '').toLowerCase().indexOf(kw) !== -1 ||
+          (Array.isArray(x.tags) && x.tags.join(' ').toLowerCase().indexOf(kw) !== -1);
+      });
+    }
+    if (st.freeOnly) all = all.filter(function (x) { return isDailyFree(x); });
+    if (st.scanOnly) all = all.filter(function (x) { return x.stage === 'scan'; });
+    if (st.presaleOnly) all = all.filter(function (x) { return Boolean(x.isPresale); });
+    if (st.ownedOnly) all = all.filter(function (x) { return x.owner === 'me' || OWNED_REAL_IDS[x.id]; });
+    if (st.sort === 'popular') {
+      all = all.slice().sort(function (a, b) {
+        var sa = (a.priceTier === 'l2' ? 30 : a.priceTier === 'l1' ? 20 : 10) + ((String(a.id).charCodeAt(0) || 0) % 19);
+        var sb = (b.priceTier === 'l2' ? 30 : b.priceTier === 'l1' ? 20 : 10) + ((String(b.id).charCodeAt(0) || 0) % 19);
+        return sb - sa;
+      });
+    } else if (st.sort === 'newest') {
+      all = all.slice().reverse();
+    }
+    return all;
+  }
+
+  function syncBreadcrumb(count) {
+    var label = st.catLabel || '全部资产';
+    if (st.assetType) {
+      var tObj = (window.PBRMAX_CATEGORIES && window.PBRMAX_CATEGORIES.types || []).find(function (t) { return t.key === st.assetType; });
+      if (tObj) label += ' · ' + tObj.name_zh;
+    }
+    if (st.freeOnly) label += ' · 今日限免';
+    if (st.scanOnly) label += ' · 扫描级 8K';
+    if (st.presaleOnly) label += ' · 预售';
+    if (st.ownedOnly) label += ' · 已拥有';
+    document.getElementById('crumb-cur').textContent = label;
+    document.getElementById('crumb-cnt').textContent = count + ' 件';
+    var pp = document.getElementById('op-peach-price');
+    if (pp) pp.textContent = getAccountType() === 'enterprise' ? '企业 200 积分' : '限免 0 积分';
+  }
+
+  function renderGrid() {
+    var items = getPure3DItems();
+    syncBreadcrumb(items.length);
+    var grid = document.getElementById('lib-grid');
+    grid.innerHTML = '';
+
+    if (!items.length) {
+      grid.innerHTML = '<div class="empty-bridge">' +
+        '<div style="font-size:15px;font-weight:600">当前筛选下暂无匹配资产</div>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button type="button" class="btn-ghost" id="reset-filter-btn">重置筛选条件</button>' +
+          '<button type="button" class="btn-white" id="go-atlas-empty">去「心灵宫殿」找灵感生成 3D →</button>' +
+        '</div>' +
+      '</div>';
+      document.getElementById('reset-filter-btn').onclick = function () {
+        st.q = ''; st.catId = null; st.catLevel = 0; st.catLabel = '全部资产';
+        st.assetType = ''; st.freeOnly = false; st.scanOnly = false; st.presaleOnly = false; st.ownedOnly = false;
+        st.maxW = 10; st.maxH = 10; st.pageSize = 48;
+        document.getElementById('fg-max-w').value = '10';
+        document.getElementById('fg-max-h').value = '10';
+        document.getElementById('lib-q').value = '';
+        renderCategoryTree(); renderTypeFilter(); syncFilterUI(); renderGrid();
+      };
+      document.getElementById('go-atlas-empty').onclick = function () { navTo('atlas', { q: st.q }); };
+      return;
+    }
+
+    var visible = items.slice(0, st.pageSize);
+    visible.forEach(function (it) {
+      var card = document.createElement('article');
+      card.className = 'card';
+      var ratio = Math.max(0.62, Math.min(2.2, Number(it.ratio) || getAssetScale(it).ratio || 1.0));
+      // Justified equal-height row sizing proportional to asset's real preview_ratio
+      card.style.flexGrow = String(ratio);
+      card.style.flexBasis = Math.round(ratio * 212) + 'px';
+      card.style.minWidth = Math.max(150, Math.round(ratio * 168)) + 'px';
+      card.style.maxWidth = Math.round(ratio * 360) + 'px';
+
+      var isScan = it.stage === 'scan';
+      var dp = getDisplayPrice(it);
+      var owned = it.owner === 'me' || OWNED_REAL_IDS[it.id];
+      var priceStr = owned ? '已拥有' : dp.text;
+      var topBadge = dp.isIp ? 'IP 重器' : (it.isPresale ? '预售' : (dp.isFree ? '今日限免' : 'PBRMAX 扫描级'));
+      var typeBadge = it.typeZh || '3D模型';
+      card.innerHTML =
+        '<div class="c-stage' + (it.alpha ? ' is-alpha' : '') + '">' +
+          '<img class="c-still" loading="lazy" src="' + it.image + '" alt="' + it.title + '"/>' +
+          '<div class="c-top"><span class="tier ' + (isScan ? 'scan' : 'ai3d') + '">' + topBadge + '</span><span class="rot-tag">' + typeBadge + '</span></div>' +
+        '</div>' +
+        '<div class="c-foot">' +
+          '<div style="min-width:0"><div class="c-name">' + it.title + '</div><div class="c-spec">' + (it.categoryPath || it.resolution || '8K PBR') + '</div></div>' +
+          '<div class="c-price' + (owned || dp.isIp ? ' owned' : '') + '">' + priceStr + '</div>' +
+        '</div>';
+
+      card.onclick = function () { openDetail(it.id); };
+      grid.appendChild(card);
+    });
+
+    if (items.length > visible.length) {
+      var moreWrap = document.createElement('div');
+      moreWrap.className = 'load-more-wrap';
+      moreWrap.innerHTML = '<button type="button" class="btn-ghost" id="load-more-btn">加载更多真实资产（已显示 ' + visible.length + ' / ' + items.length + ' 件）</button>';
+      grid.appendChild(moreWrap);
+      document.getElementById('load-more-btn').onclick = function () {
+        st.pageSize += 48;
+        renderGrid();
+      };
+    }
+  }
+
+  function syncFilterUI() {
+    document.querySelectorAll('[data-sort]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-sort') === st.sort);
+    });
+    document.getElementById('fr-free-only').classList.toggle('active', st.freeOnly);
+    document.getElementById('fr-scan-only').classList.toggle('active', st.scanOnly);
+    document.getElementById('fr-presale-only').classList.toggle('active', st.presaleOnly);
+    document.getElementById('fr-owned-only').classList.toggle('active', st.ownedOnly);
+    document.getElementById('fg-size-readout').textContent = '宽≤' + st.maxW + 'm · 高≤' + st.maxH + 'm';
+    var activeCnt = (st.catId ? 1 : 0) + (st.assetType ? 1 : 0) + (st.freeOnly ? 1 : 0) + (st.scanOnly ? 1 : 0) + (st.presaleOnly ? 1 : 0) + (st.ownedOnly ? 1 : 0) + (st.maxW < 10 || st.maxH < 10 ? 1 : 0);
+    var badge = document.getElementById('filter-badge');
+    badge.textContent = activeCnt;
+    badge.classList.toggle('show', activeCnt > 0);
+  }
+
+  /* === 3-TIER GLOBAL EXPORT PRESET STATE (localStorage['pbrmax.export.v1']) === */
+  var EXPORT_KEY = 'pbrmax.export.v1';
+  var BUILTIN_PRESETS = [
+    {
+      id: 'general', name: '通用标准', tag: '默认',
+      desc: '大众 / Blender / C4D 开箱即用',
+      meshes: ['LOD0'], res: '4K', fmt: 'PNG', depth: '8bit',
+      workflow: 'mr', normal: 'OpenGL',
+      maps: ['Albedo', 'Normal', 'Roughness', 'AO']
+    },
+    {
+      id: 'game', name: '游戏实时', tag: 'UE5 / Unity',
+      desc: '多级 LOD + DirectX 法线 + ORM',
+      meshes: ['LOD0', 'LOD2', 'LOD4'], res: '4K', fmt: 'PNG', depth: '8bit',
+      workflow: 'mr', normal: 'DirectX',
+      maps: ['Albedo', 'Normal', 'Roughness', 'Metallic', 'AO']
+    },
+    {
+      id: 'vfx', name: '影视特写', tag: 'PRO',
+      desc: 'Maya / Houdini 16bit 全通道置换',
+      meshes: ['HIGHPOLY', 'LOD0'], res: '8K', fmt: 'EXR', depth: '16bit',
+      workflow: 'mr', normal: 'OpenGL',
+      maps: ['Albedo', 'Normal', 'Roughness', 'Metallic', 'AO', 'Cavity', 'Displacement']
+    },
+    {
+      id: 'web', name: '轻量快速', tag: 'Web / 移动',
+      desc: '低面数单文件，快速预览与展示',
+      meshes: ['LOD3'], res: '2K', fmt: 'JPG', depth: '8bit',
+      workflow: 'mr', normal: 'OpenGL',
+      maps: ['Albedo', 'Normal', 'Roughness']
+    }
+  ];
+
+  function loadExportState() {
+    try {
+      var raw = localStorage.getItem(EXPORT_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && p.activePresetId) return p;
+      }
+    } catch (_) {}
+    return {
+      activePresetId: 'general',
+      savedCustom: null,
+      draft: JSON.parse(JSON.stringify(BUILTIN_PRESETS[0]))
+    };
+  }
+  function saveExportState(es) {
+    try { localStorage.setItem(EXPORT_KEY, JSON.stringify(es)); } catch (_) {}
+  }
+
+  function estimateMB(cfg) {
+    var meshWeights = { ZTOOL: 210, HIGHPOLY: 145, LOD0: 36, LOD1: 18, LOD2: 9, LOD3: 4, LOD4: 2, LOD5: 1 };
+    var mMB = 0;
+    (cfg.meshes || ['LOD0']).forEach(function (m) { mMB += (meshWeights[m] || 10); });
+    var resMap = { '8K': 44, '4K': 16, '2K': 5.5, '1K': 1.8 };
+    var fmtMul = cfg.fmt === 'JPG' ? 0.38 : (cfg.fmt === 'EXR' ? 1.65 : 1.0);
+    var depMul = cfg.depth === '16bit' ? 1.85 : 1.0;
+    var mapCount = (cfg.maps || []).length || 1;
+    var tMB = (resMap[cfg.res] || 16) * fmtMul * depMul * mapCount;
+    return Math.max(8, Math.round(mMB + tMB));
+  }
+
+  function getActiveExportConfig(es) {
+    if (es.activePresetId === 'custom' && es.savedCustom) return es.savedCustom;
+    return BUILTIN_PRESETS.find(function (x) { return x.id === es.activePresetId; }) || BUILTIN_PRESETS[0];
+  }
+
+  function formatPresetSummary(cfg) {
+    var mStr = (cfg.meshes || ['LOD0']).join('+');
+    return mStr + ' · ' + cfg.res + ' ' + cfg.fmt + ' ' + cfg.depth + ' · ' + (cfg.maps ? cfg.maps.length : 4) + ' 通道';
+  }
+
+  var exportSt = loadExportState();
+  var expDrawerOpen = false;
+  var expAdvOpen = false;
+
+  var TURNTABLE_ASSETS = {
+    'ast-013': { prefix: 'assets/peach/turntable/frame_', count: 36, ext: '.jpg', sizeLabel: '1.25 MB · 零 3D 模型' }
+  };
+  var ttCleanup = null;
+  function unmountTurntable() {
+    if (ttCleanup) { ttCleanup(); ttCleanup = null; }
+  }
+  function mountTurntable(stage, cfg) {
+    unmountTurntable();
+    var frames = [];
+    var loaded = 0;
+    for (var i = 0; i < cfg.count; i++) {
+      var im = new Image();
+      im.src = cfg.prefix + String(i).padStart(2, '0') + cfg.ext;
+      im.onload = function () {
+        loaded++;
+        var ld = stage.querySelector('#tt-load-txt');
+        if (ld) ld.textContent = loaded >= cfg.count ? ('36 帧就绪 · ' + cfg.sizeLabel) : ('加载序列帧 ' + loaded + '/' + cfg.count);
+      };
+      frames.push(im);
+    }
+    stage.innerHTML =
+      '<div class="tt-wrap dv-img-stage" id="tt-wrap">' +
+        '<img class="tt-img" id="tt-img" src="' + frames[0].src + '" alt="360° 序列帧预览" draggable="false" />' +
+        '<div class="tt-hud">' +
+          '<span>↔ 左右拖拽旋转</span>' +
+          '<span class="tt-deg" id="tt-deg">0°</span>' +
+          '<button type="button" class="tt-spin-btn" id="tt-spin-btn">自动旋转</button>' +
+          '<span style="color:#7A7A7A;font-family:var(--mono);font-size:10.5px" id="tt-load-txt">加载序列帧 0/' + cfg.count + '</span>' +
+        '</div>' +
+      '</div>';
+
+    var wrap = stage.querySelector('#tt-wrap');
+    var imgEl = stage.querySelector('#tt-img');
+    var degEl = stage.querySelector('#tt-deg');
+    var spinBtn = stage.querySelector('#tt-spin-btn');
+    var idx = 0;
+    var dragging = false;
+    var startX = 0;
+    var accum = 0;
+    var autoSpin = false;
+    var spinTimer = null;
+
+    function showFrame(n) {
+      idx = ((n % cfg.count) + cfg.count) % cfg.count;
+      imgEl.src = frames[idx].src;
+      degEl.textContent = Math.round(idx * (360 / cfg.count)) + '°';
+    }
+    function setAutoSpin(on) {
+      autoSpin = Boolean(on);
+      spinBtn.classList.toggle('active', autoSpin);
+      spinBtn.textContent = autoSpin ? '暂停旋转' : '自动旋转';
+      clearInterval(spinTimer);
+      if (autoSpin) {
+        spinTimer = setInterval(function () { showFrame(idx + 1); }, 85);
+      }
+    }
+    spinBtn.onclick = function (e) { e.stopPropagation(); setAutoSpin(!autoSpin); };
+
+    function onDown(e) {
+      if (e.target.closest('.tt-hud')) return;
+      dragging = true;
+      startX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0].clientX) || 0;
+      accum = 0;
+      if (autoSpin) setAutoSpin(false);
+    }
+    function onMove(e) {
+      if (!dragging) return;
+      var cx = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0].clientX) || 0;
+      var dx = cx - startX;
+      startX = cx;
+      accum += dx;
+      var stepPx = 12;
+      if (Math.abs(accum) >= stepPx) {
+        var steps = Math.trunc(accum / stepPx);
+        accum -= steps * stepPx;
+        showFrame(idx + steps);
+      }
+    }
+    function onUp() { dragging = false; }
+    function onWheel(e) {
+      e.preventDefault();
+      if (autoSpin) setAutoSpin(false);
+      showFrame(idx + (e.deltaY > 0 ? 1 : -1));
+    }
+
+    wrap.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    wrap.addEventListener('touchstart', onDown, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onUp);
+    wrap.addEventListener('wheel', onWheel, { passive: false });
+
+    ttCleanup = function () {
+      clearInterval(spinTimer);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onUp);
+    };
+  }
+
+  function closeDetail() {
+    unmountTurntable();
+    if (st.viewer) { st.viewer.dispose(); st.viewer = null; }
+    st.activeId = null;
+    expDrawerOpen = false;
+    expAdvOpen = false;
+    document.getElementById('dv').classList.remove('open');
+    try { window.parent.postMessage({ type: 'pbrmax-detail-state', open: false }, '*'); } catch (_) {}
+  }
+
+  function renderDetailRight(it) {
+    var isScan = it.stage === 'scan';
+    var cost = it.owner === 'me' ? 0 : (it.priceCredits || (isScan ? 150 : 20));
+    var srcTxt = it.source === 'scan' ? '实景扫描' : (it.source === 'artist' ? '模型师精修' : (it.source === 'creator' ? '创作者手作' : 'AI 生成'));
+    var activeCfg = getActiveExportConfig(exportSt);
+    var estMB = estimateMB(activeCfg);
+
+    var allPresets = BUILTIN_PRESETS.slice();
+    if (exportSt.savedCustom) allPresets.push(exportSt.savedCustom);
+
+    var draft = exportSt.draft || JSON.parse(JSON.stringify(activeCfg));
+    var draftMB = estimateMB(draft);
+    var ALL_MESHES = ['ZTOOL', 'HIGHPOLY', 'LOD0', 'LOD1', 'LOD2', 'LOD3', 'LOD4', 'LOD5'];
+    var ALL_MAPS = ['Albedo', 'Normal', 'Roughness', 'Metallic', 'Gloss', 'Specular', 'AO', 'Cavity', 'Displacement'];
+
+    var presetsHtml = allPresets.map(function (p) {
+      var isAct = exportSt.activePresetId === p.id;
+      return '<button type="button" class="exp-card' + (isAct ? ' active' : '') + '" data-preset-id="' + p.id + '">' +
+        '<div class="exp-card-h">' +
+          '<span class="exp-card-name">' + (isAct ? '✓ ' : '') + p.name + '<span class="exp-bar-tag">' + (p.tag || '自定义') + '</span></span>' +
+          '<span class="exp-card-sz">~' + estimateMB(p) + ' MB</span>' +
+        '</div>' +
+        '<div class="exp-card-spec">' + formatPresetSummary(p) + '</div>' +
+      '</button>';
+    }).join('');
+
+    var advHtml =
+      '<div><div class="exp-grp-lbl"><span>模型层级（多选）</span><span>至少保留 1 项</span></div><div class="exp-pills">' +
+        ALL_MESHES.map(function (m) {
+          var on = draft.meshes.indexOf(m) >= 0;
+          return '<button type="button" class="exp-pill' + (on ? ' active' : '') + '" data-adv-mesh="' + m + '">' + m + '</button>';
+        }).join('') +
+      '</div></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<div><div class="exp-grp-lbl"><span>贴图尺寸</span></div><div class="exp-pills">' +
+          ['8K', '4K', '2K', '1K'].map(function (r) {
+            return '<button type="button" class="exp-pill' + (draft.res === r ? ' active' : '') + '" data-adv-res="' + r + '">' + r + '</button>';
+          }).join('') +
+        '</div></div>' +
+        '<div><div class="exp-grp-lbl"><span>格式与色深</span></div><div class="exp-pills">' +
+          ['PNG', 'JPG', 'EXR'].map(function (f) {
+            return '<button type="button" class="exp-pill' + (draft.fmt === f ? ' active' : '') + '" data-adv-fmt="' + f + '">' + f + '</button>';
+          }).join('') +
+          ['8bit', '16bit'].map(function (d) {
+            var dis = (d === '16bit' && draft.fmt === 'JPG');
+            return '<button type="button" class="exp-pill' + (draft.depth === d ? ' active' : '') + (dis ? ' disabled' : '') + '" data-adv-depth="' + d + '">' + d + '</button>';
+          }).join('') +
+        '</div></div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<div><div class="exp-grp-lbl"><span>PBR 流程（防冲突）</span></div><div class="exp-pills">' +
+          '<button type="button" class="exp-pill' + (draft.workflow === 'mr' ? ' active' : '') + '" data-adv-wf="mr">Metal/Rough</button>' +
+          '<button type="button" class="exp-pill' + (draft.workflow === 'sg' ? ' active' : '') + '" data-adv-wf="sg">Spec/Gloss</button>' +
+        '</div></div>' +
+        '<div><div class="exp-grp-lbl"><span>法线方向</span></div><div class="exp-pills">' +
+          '<button type="button" class="exp-pill' + (draft.normal === 'OpenGL' ? ' active' : '') + '" data-adv-norm="OpenGL">OpenGL</button>' +
+          '<button type="button" class="exp-pill' + (draft.normal === 'DirectX' ? ' active' : '') + '" data-adv-norm="DirectX">DirectX</button>' +
+        '</div></div>' +
+      '</div>' +
+      '<div><div class="exp-grp-lbl"><span>贴图通道</span><span>互斥通道已自动屏蔽</span></div><div class="exp-pills">' +
+        ALL_MAPS.map(function (mp) {
+          var dis = (draft.workflow === 'mr' && (mp === 'Gloss' || mp === 'Specular')) ||
+                    (draft.workflow === 'sg' && (mp === 'Roughness' || mp === 'Metallic'));
+          var on = !dis && draft.maps.indexOf(mp) >= 0;
+          return '<button type="button" class="exp-pill' + (on ? ' active' : '') + (dis ? ' disabled' : '') + '" data-adv-map="' + mp + '">' + mp + '</button>';
+        }).join('') +
+      '</div></div>' +
+      '<div class="exp-adv-foot">' +
+        '<span class="exp-est">预计包体 ~' + draftMB + ' MB</span>' +
+        '<button type="button" class="exp-save-btn" id="exp-save-default">存为我的默认预设</button>' +
+      '</div>';
+
+    var isCleanIp = isScan || it.source === 'scan' || it.source === 'creator' || it.source === 'artist';
+    var acctMode = getAccountType();
+    var isEnt = acctMode === 'enterprise';
+    var dp = getDisplayPrice(it);
+    var pTier = getPriceTier(it);
+    var isOwned = it.owner === 'me' || (dp.isFree && window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.isDailyFreeClaimed(it.id));
+    var licLabel = dp.isIp
+      ? 'IP 重器 · 按项目单独签约'
+      : (isEnt ? '企业商用授权（全员不限席位 · 绑项目）' : (dp.isFree ? '今日限免 · 个人项目授权' : '个人项目授权（1 席位）'));
+    var priceDisplay = dp.isIp
+      ? '单独咨询'
+      : (isOwned ? '已拥有' : (dp.isFree ? '0 积分' : (dp.amount + ' 积分')));
+    var licExplain = isEnt
+      ? '适用任意规模企业，公司全员不限席位共享；购买必选授权项目，随单签发《企业商用合规证书》（资产采购仅扣积分，发票按积分包充值记录开具）。'
+      : '适用个人或 ≤5 人且年营收 ＜100 万团队，1 席位；付款后即刻签发《个人项目正版授权书》，已购资产永久可下载。';
+
+    var primaryActionHtml = '';
+    if (dp.isIp) {
+      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-ip-btn">预约 IP 项目授权报价 →</button>';
+    } else if (isOwned) {
+      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-buy-btn">一键下载 · ~' + estMB + ' MB</button>' +
+        '<button type="button" class="dv-drop" id="dv-drop-btn" title="发送到引擎">▾</button>';
+    } else if (dp.isFree && !isEnt) {
+      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-free-claim-btn">免费领取 · 签发个人授权书</button>';
+    } else {
+      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-buy-btn">立即购买 · ' + dp.text + '</button>' +
+        '<button type="button" class="dv-cart-ico" id="dv-cart-btn" title="加入购物车" aria-label="加入购物车">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+            '<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>' +
+            '<path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>' +
+          '</svg>' +
+        '</button>';
+    }
+
+    var rbody = document.getElementById('dv-rbody');
+    rbody.innerHTML =
+      '<div>' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' +
+          '<span class="tier ' + (isScan ? 'scan' : 'ai3d') + '">' + (dp.isIp ? 'IP 重器' : (isScan ? 'PBRMAX 扫描级' : 'AI 生成')) + '</span>' +
+          '<span style="font-size:12px;color:var(--t3)">' + srcTxt + (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.ASSET_PRICES[pTier] ? (' · ' + window.PBRMAX_CREDITS.ASSET_PRICES[pTier].label) : '') + '</span>' +
+        '</div>' +
+        '<h1 style="margin:0;font-size:21px;font-weight:700">' + it.title + '</h1>' +
+      '</div>' +
+      '<div class="dv-price-box">' +
+        '<div class="lic-seg" role="group" aria-label="授权模式">' +
+          '<button type="button" class="lic-btn' + (!isEnt ? ' active' : '') + '" data-lic="personal">个人项目授权</button>' +
+          '<button type="button" class="lic-btn' + (isEnt ? ' active' : '') + '" data-lic="enterprise">企业商用授权（×4）</button>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:6px;padding:2px 0">' +
+          '<div class="dv-price-num' + (!dp.isIp && !isOwned ? '' : ' owned') + '" style="font-size:' + (!dp.isIp && !isOwned ? '34px' : '22px') + ';line-height:1.1">' + priceDisplay + (dp.isFree && !isEnt && !isOwned ? '<span style="font-size:12px;color:#C6C6C6;font-weight:500;margin-left:8px;font-family:var(--sans)">今日限免</span>' : '') + '</div>' +
+          '<div style="font-size:12px;color:var(--t2);font-weight:500">' + licLabel + '</div>' +
+          '<div style="font-size:11.5px;color:var(--t3);line-height:1.5">' + licExplain + '</div>' +
+        '</div>' +
+        '<button type="button" class="exp-bar" id="exp-bar-tog">' +
+          '<div class="exp-bar-l">' +
+            '<div class="exp-bar-top"><span>导出规范：' + activeCfg.name + '</span><span class="exp-bar-tag">' + (activeCfg.tag || '自定义') + '</span></div>' +
+            '<div class="exp-bar-sub">' + formatPresetSummary(activeCfg) + ' · ~' + estMB + ' MB</div>' +
+          '</div>' +
+          '<span class="exp-bar-r">' + (expDrawerOpen ? '收起 ▴' : '切换 ▾') + '</span>' +
+        '</button>' +
+        '<div class="exp-drawer' + (expDrawerOpen ? ' open' : '') + '" id="exp-drawer">' +
+          '<div class="exp-presets">' + presetsHtml + '</div>' +
+          '<button type="button" class="exp-adv-tog" id="exp-adv-tog">' +
+            '<span>高级自定义（模型 LOD / 贴图格式 / 通道）</span>' +
+            '<span>' + (expAdvOpen ? '▾' : '▸') + '</span>' +
+          '</button>' +
+          '<div class="exp-adv' + (expAdvOpen ? ' open' : '') + '">' + advHtml + '</div>' +
+        '</div>' +
+        '<div class="dv-btn-row">' +
+          primaryActionHtml +
+          '<div class="dv-menu" id="dv-menu">' +
+            '<button type="button" data-eng="dl"><span>下载本地压缩包</span><span style="color:var(--t3)">~' + estMB + ' MB</span></button>' +
+            '<button type="button" data-eng="UE5"><span>发送到 Unreal Engine 5</span><span style="color:var(--t3)">Bridge</span></button>' +
+            '<button type="button" data-eng="Blender"><span>发送到 Blender</span><span style="color:var(--t3)">Addon</span></button>' +
+            '<button type="button" data-eng="Unity"><span>发送到 Unity</span><span style="color:var(--t3)">HDRP</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cip-box">' +
+        '<div class="cip-top">' +
+          '<span class="cip-badge">' + (isCleanIp ? '✓ 零 AI 污染（Clean-IP 可溯源）' : '◈ AI 辅助生成资产（独立合规标注）') + '</span>' +
+          '<span style="font-family:var(--mono);font-size:10px;color:var(--t3)">' + (isCleanIp ? 'SCAN / ORIGINAL' : 'AI-GEN') + '</span>' +
+        '</div>' +
+        '<div class="cip-sub">' + (isCleanIp ? '实景光度扫描 / 原创版权清晰；个人与企业采购均即时签发可核验的《正版商用授权证书》，已购资产永久可下载。' : '已独立标注 AI 辅助生成成分，可按项目需要提交人工精修或单独留档。') + '</div>' +
+        '<button type="button" class="cip-btn" id="open-cert-btn">预览《资产合规证书》样本</button>' +
+      '</div>' +
+      '<div class="kv">' +
+        '<div class="kv-row"><span class="kv-k">物理尺寸</span><span class="kv-v">' + getAssetScale(it).dims + '</span></div>' +
+        '<div class="kv-row"><span class="kv-k">面数</span><span class="kv-v">' + (it.polyCount || '68,000 面') + '</span></div>' +
+        '<div class="kv-row"><span class="kv-k">贴图通道</span><span class="kv-v">' + (it.resolution || '8K 4 通道 PBR') + '</span></div>' +
+        '<div class="kv-row"><span class="kv-k">拓扑规格</span><span class="kv-v">' + (it.topology || 'Quad 四边面') + '</span></div>' +
+        '<div class="kv-row"><span class="kv-k">光照标准</span><span class="kv-v">无烘焙光照 · 跨引擎还原</span></div>' +
+        '<div class="kv-row"><span class="kv-k">来源</span><span class="kv-v">' + srcTxt + '</span></div>' +
+      '</div>' +
+      '<button type="button" class="dv-sec-btn" id="dv-ws-btn">在「工坊」中打开做节点二创 →</button>';
+
+    rbody.querySelectorAll('[data-lic]').forEach(function (b) {
+      b.onclick = function () {
+        if (window.PBRMAX_CREDITS) window.PBRMAX_CREDITS.setAccountType(b.getAttribute('data-lic'));
+        renderGrid();
+        renderDetailRight(it);
+      };
+    });
+    document.getElementById('open-cert-btn').onclick = function () { openCertModal(it); };
+
+    // Wire Layer 1/2/3 Export Preset Controls
+    document.getElementById('exp-bar-tog').onclick = function () {
+      expDrawerOpen = !expDrawerOpen;
+      renderDetailRight(it);
+    };
+    document.getElementById('exp-adv-tog').onclick = function () {
+      expAdvOpen = !expAdvOpen;
+      if (expAdvOpen) exportSt.draft = JSON.parse(JSON.stringify(getActiveExportConfig(exportSt)));
+      renderDetailRight(it);
+    };
+    rbody.querySelectorAll('[data-preset-id]').forEach(function (b) {
+      b.onclick = function () {
+        exportSt.activePresetId = b.getAttribute('data-preset-id');
+        exportSt.draft = JSON.parse(JSON.stringify(getActiveExportConfig(exportSt)));
+        saveExportState(exportSt);
+        expDrawerOpen = false;
+        expAdvOpen = false;
+        renderDetailRight(it);
+        toast('已设为全局默认导出规范：' + getActiveExportConfig(exportSt).name);
+      };
+    });
+
+    // Wire Layer 3 Advanced Customizer Controls
+    rbody.querySelectorAll('[data-adv-mesh]').forEach(function (b) {
+      b.onclick = function () {
+        var m = b.getAttribute('data-adv-mesh');
+        var idx = draft.meshes.indexOf(m);
+        if (idx >= 0) { if (draft.meshes.length > 1) draft.meshes.splice(idx, 1); }
+        else draft.meshes.push(m);
+        exportSt.draft = draft;
+        renderDetailRight(it);
+      };
+    });
+    rbody.querySelectorAll('[data-adv-res]').forEach(function (b) {
+      b.onclick = function () { draft.res = b.getAttribute('data-adv-res'); exportSt.draft = draft; renderDetailRight(it); };
+    });
+    rbody.querySelectorAll('[data-adv-fmt]').forEach(function (b) {
+      b.onclick = function () {
+        draft.fmt = b.getAttribute('data-adv-fmt');
+        if (draft.fmt === 'JPG') draft.depth = '8bit';
+        exportSt.draft = draft; renderDetailRight(it);
+      };
+    });
+    rbody.querySelectorAll('[data-adv-depth]').forEach(function (b) {
+      b.onclick = function () { draft.depth = b.getAttribute('data-adv-depth'); exportSt.draft = draft; renderDetailRight(it); };
+    });
+    rbody.querySelectorAll('[data-adv-wf]').forEach(function (b) {
+      b.onclick = function () {
+        var wf = b.getAttribute('data-adv-wf');
+        draft.workflow = wf;
+        if (wf === 'mr') {
+          draft.maps = draft.maps.filter(function (x) { return x !== 'Gloss' && x !== 'Specular'; });
+          if (draft.maps.indexOf('Roughness') < 0) draft.maps.push('Roughness');
+        } else {
+          draft.maps = draft.maps.filter(function (x) { return x !== 'Roughness' && x !== 'Metallic'; });
+          if (draft.maps.indexOf('Gloss') < 0) draft.maps.push('Gloss');
+          if (draft.maps.indexOf('Specular') < 0) draft.maps.push('Specular');
+        }
+        exportSt.draft = draft; renderDetailRight(it);
+      };
+    });
+    rbody.querySelectorAll('[data-adv-norm]').forEach(function (b) {
+      b.onclick = function () { draft.normal = b.getAttribute('data-adv-norm'); exportSt.draft = draft; renderDetailRight(it); };
+    });
+    rbody.querySelectorAll('[data-adv-map]').forEach(function (b) {
+      b.onclick = function () {
+        var mp = b.getAttribute('data-adv-map');
+        var idx = draft.maps.indexOf(mp);
+        if (idx >= 0) { if (draft.maps.length > 1) draft.maps.splice(idx, 1); }
+        else draft.maps.push(mp);
+        exportSt.draft = draft; renderDetailRight(it);
+      };
+    });
+    var saveBtn = document.getElementById('exp-save-default');
+    if (saveBtn) {
+      saveBtn.onclick = function () {
+        var saved = JSON.parse(JSON.stringify(draft));
+        saved.id = 'custom';
+        saved.name = '我的自定义规范';
+        saved.tag = '自定义';
+        exportSt.savedCustom = saved;
+        exportSt.activePresetId = 'custom';
+        saveExportState(exportSt);
+        expDrawerOpen = false;
+        expAdvOpen = false;
+        renderDetailRight(it);
+        toast('已存为全站默认导出预设（' + formatPresetSummary(saved) + '）');
+      };
+    }
+
+    function buildCheckoutPayload() {
+      return {
+        id: it.id,
+        name: it.title,
+        priceTier: pTier,
+        tier: isScan ? 'scan' : 'gen',
+        tierLabel: isScan ? 'PBRMAX 扫描级' : 'AI 生成',
+        spec: it.resolution || '8K PBR',
+        isDailyFree: isDailyFree(it)
+      };
+    }
+    function doDownload(eng) {
+      var cfg = getActiveExportConfig(exportSt);
+      var specTag = cfg.name + ' · ' + cfg.res + ' ' + cfg.fmt;
+      toast(eng === 'dl' ? ('已按「' + specTag + '」打包下载 ' + it.title) : ('已按「' + specTag + '」发送至 ' + eng));
+    }
+    var ipBtn = document.getElementById('dv-ip-btn');
+    if (ipBtn) ipBtn.onclick = function () { if (window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.openIpInquiry(buildCheckoutPayload()); };
+
+    var freeBtn = document.getElementById('dv-free-claim-btn');
+    if (freeBtn) {
+      freeBtn.onclick = function () {
+        if (window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.claimDailyFreeAsset(buildCheckoutPayload());
+        if (it.isRealSample) {
+          markRealOwned(it.id);
+          it.owner = 'me';
+        } else {
+          window.PBRMAX_STORE.upsert(Object.assign({}, it, { owner: 'me' }));
+        }
+        renderGrid();
+        renderDetailRight(Object.assign({}, it, { owner: 'me' }));
+      };
+    }
+
+    var buyBtn = document.getElementById('dv-buy-btn');
+    if (buyBtn) {
+      buyBtn.onclick = function () {
+        if (isOwned) { doDownload('dl'); return; }
+        if (window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.buyNow(buildCheckoutPayload());
+      };
+    }
+    var cartBtn = document.getElementById('dv-cart-btn');
+    if (cartBtn) {
+      cartBtn.onclick = function () {
+        if (window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.addToCart(buildCheckoutPayload());
+      };
+    }
+    var menu = document.getElementById('dv-menu');
+    var dropBtn = document.getElementById('dv-drop-btn');
+    if (dropBtn && menu) {
+      dropBtn.onclick = function (e) { e.stopPropagation(); menu.classList.toggle('open'); };
+      menu.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () { menu.classList.remove('open'); doDownload(b.getAttribute('data-eng')); };
+      });
+    }
+    document.getElementById('dv-ws-btn').onclick = function () { navTo('generate', { assetId: it.id }); };
+  }
+
+  function openCertModal(it) {
+    var isClean = it.stage === 'scan' || it.source === 'scan' || it.source === 'creator' || it.source === 'artist';
+    var certNo = 'PBRMAX-CIP-2026-' + String(it.id || '004').replace(/[^0-9A-Z]/gi, '').toUpperCase().slice(-4);
+    var hash = 'SHA256:9F4A' + String(it.id || '004').replace(/[^0-9]/g, '') + 'E8C1B7D204A6';
+    var card = document.getElementById('cert-card');
+    card.innerHTML =
+      '<div class="cert-hd">' +
+        '<div>' +
+          '<div style="font-size:16px;font-weight:700;color:#FFFFFF">PBRMAX 资产合规与版权溯源证书</div>' +
+          '<div style="font-size:11.5px;color:var(--t3);margin-top:3px">Enterprise + Project Compliance Certificate</div>' +
+        '</div>' +
+        '<span class="cert-seal">' + (isClean ? 'CLEAN-IP' : 'AI-LABELED') + '</span>' +
+      '</div>' +
+      '<div class="cert-kv">' +
+        '<div class="cert-row"><span class="cert-k">证书编号</span><span class="cert-v">' + certNo + '</span></div>' +
+        '<div class="cert-row"><span class="cert-k">资产名称</span><span class="cert-v">' + it.title + '</span></div>' +
+        '<div class="cert-row"><span class="cert-k">资产定级</span><span class="cert-v">' + (it.stage === 'scan' ? 'PBRMAX 扫描级' : (isClean ? '原创资产' : 'AI 生成')) + '</span></div>' +
+        '<div class="cert-row"><span class="cert-k">AI 成分声明</span><span class="cert-v">' + (isClean ? '0% GenAI · 实景扫描 / 人工原创' : '含 AI 生成成分（已独立标注）') + '</span></div>' +
+        '<div class="cert-row"><span class="cert-k">授权范围</span><span class="cert-v">企业 + 项目级商用授权（全球发行）</span></div>' +
+        '<div class="cert-row"><span class="cert-k">绑定项目</span><span class="cert-v">唐代雨后废墟 · UE5（可随时变更）</span></div>' +
+        '<div class="cert-row"><span class="cert-k">资产数字指纹</span><span class="cert-v">' + hash + '</span></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:flex-end;gap:8px">' +
+        '<button type="button" class="btn-ghost" id="cert-close-btn">关闭</button>' +
+        '<button type="button" class="btn-white" id="cert-dl-btn">导出合规证书 (.PDF / .JSON)</button>' +
+      '</div>';
+    document.getElementById('cert-ov').classList.add('open');
+    document.getElementById('cert-close-btn').onclick = function () { document.getElementById('cert-ov').classList.remove('open'); };
+    document.getElementById('cert-dl-btn').onclick = function () {
+      document.getElementById('cert-ov').classList.remove('open');
+      toast('已导出《资产合规证书》' + certNo + '.pdf');
+    };
+  }
+
+  function openDetail(id) {
+    var it = REAL_MAP[id] || window.PBRMAX_STORE.get(id);
+    if (!it) return;
+    st.activeId = id; st.ch = 0; st.wire = false;
+    expDrawerOpen = false; expAdvOpen = false;
+    document.getElementById('dv').classList.add('open');
+    try { window.parent.postMessage({ type: 'pbrmax-detail-state', open: true }, '*'); } catch (_) {}
+    document.querySelectorAll('[data-ch]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-ch') === '0'); });
+    document.getElementById('dv-wire').classList.remove('active');
+    var thumbSrc = it.image || 'assets/rock/Rock.jpg';
+    document.querySelectorAll('[data-ch-img]').forEach(function (img) { img.src = thumbSrc; });
+    var sizeEl = document.getElementById('dv-size-val');
+    if (sizeEl) sizeEl.textContent = getAssetScale(it).dims.replace('×', ' × ');
+    try {
+      window.parent.postMessage({ type: 'pbrmax-recent-add', item: { title: it.title + ' · ' + (it.typeZh || '8K'), page: 'discover', assetId: it.id, icon: '◇' } }, '*');
+    } catch (_) {}
+
+    unmountTurntable();
+    if (st.viewer) { st.viewer.dispose(); st.viewer = null; }
+    var stage = document.getElementById('dv-stage');
+    var modeSeg = document.getElementById('dv-mode-seg');
+    var ttCfg = TURNTABLE_ASSETS[it.id] || null;
+
+    function mountStageByMode(mode) {
+      unmountTurntable();
+      if (st.viewer) { st.viewer.dispose(); st.viewer = null; }
+      var isTT = mode === 'turntable' && Boolean(ttCfg);
+      var chBar = document.getElementById('dv-ch-bar');
+      var hdriGrp = document.getElementById('dv-hdri-grp');
+      if (chBar) chBar.style.display = isTT ? 'none' : 'flex';
+      if (hdriGrp) hdriGrp.style.display = isTT ? 'none' : 'inline-flex';
+      if (isTT) {
+        var dl = document.getElementById('dv-left');
+        if (dl) dl.classList.remove('env-outdoor', 'env-night');
+        mountTurntable(stage, ttCfg);
+      } else if (it.mesh && window.PBRMAX_VIEWER) {
+        stage.innerHTML = '<canvas class="dv-gl"></canvas>';
+        st.viewer = window.PBRMAX_VIEWER.mount(stage.querySelector('canvas'), { mesh: it.mesh, channel: st.ch, wire: st.wire });
+      } else if (it.image) {
+        stage.innerHTML = '<div class="dv-img-stage"><img src="' + it.image + '" alt="' + it.title + '" /></div>';
+      } else {
+        stage.innerHTML = '<canvas class="dv-gl"></canvas>';
+        st.viewer = window.PBRMAX_VIEWER.mount(stage.querySelector('canvas'), { mesh: window.PBRMAX_STORE.ROCK_MESH, channel: 0, wire: false });
+      }
+    }
+
+    if (modeSeg) {
+      modeSeg.classList.toggle('show', Boolean(ttCfg));
+      modeSeg.querySelectorAll('[data-vmode]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-vmode') === 'turntable');
+        b.onclick = function () {
+          var vm = b.getAttribute('data-vmode');
+          modeSeg.querySelectorAll('[data-vmode]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          mountStageByMode(vm);
+        };
+      });
+    }
+    mountStageByMode(ttCfg ? 'turntable' : 'webgl');
+
+    renderDetailRight(it);
+  }
+
+  function init() {
+    if (!window.PBRMAX_STORE) return;
+    buildRealCatalog();
+    renderCategoryTree();
+    renderTypeFilter();
+
+    // Filter Drawer Toggle (auto-collapses far-left global nav rail!)
+    document.getElementById('toggle-filter-btn').onclick = function () { setFilterOpen(!st.filterOpen); };
+    document.getElementById('fr-close-btn').onclick = function () { setFilterOpen(false); };
+
+    // Accordion section collapse
+    document.querySelectorAll('[data-fg-sec] .fg-sec-hd').forEach(function (hd) {
+      hd.onclick = function () { hd.parentNode.classList.toggle('collapsed'); };
+    });
+
+    // Sort rows inside Figma filter
+    document.querySelectorAll('[data-sort]').forEach(function (b) {
+      b.onclick = function () {
+        st.sort = b.getAttribute('data-sort');
+        syncFilterUI(); renderGrid();
+      };
+    });
+
+    document.getElementById('fr-free-only').onclick = function () {
+      st.freeOnly = !st.freeOnly;
+      syncFilterUI(); renderGrid();
+    };
+    document.getElementById('fr-scan-only').onclick = function () {
+      st.scanOnly = !st.scanOnly;
+      syncFilterUI(); renderGrid();
+    };
+    document.getElementById('fr-presale-only').onclick = function () {
+      st.presaleOnly = !st.presaleOnly;
+      syncFilterUI(); renderGrid();
+    };
+    document.getElementById('fr-owned-only').onclick = function () {
+      st.ownedOnly = !st.ownedOnly;
+      syncFilterUI(); renderGrid();
+    };
+
+    // Figma physical size sliders (宽 / 高)
+    document.getElementById('fg-max-w').addEventListener('input', function (e) {
+      st.maxW = Number(e.target.value); syncFilterUI(); renderGrid();
+    });
+    document.getElementById('fg-max-h').addEventListener('input', function (e) {
+      st.maxH = Number(e.target.value); syncFilterUI(); renderGrid();
+    });
+
+    document.getElementById('lib-q').addEventListener('input', function (e) {
+      st.q = e.target.value; renderGrid();
+    });
+
+    document.getElementById('op-featured-rock').onclick = function () { openDetail('ast-004'); };
+    document.getElementById('op-rock-btn').onclick = function (e) { e.stopPropagation(); openDetail('ast-004'); };
+    document.getElementById('op-free-btn').onclick = function (e) {
+      e.stopPropagation();
+      st.freeOnly = !st.freeOnly; st.catId = null; st.catLevel = 0; st.catLabel = '全部资产';
+      renderCategoryTree(); syncFilterUI(); renderGrid();
+      document.getElementById('lib-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    document.getElementById('op-scan-btn').onclick = function (e) {
+      e.stopPropagation();
+      st.scanOnly = true; st.freeOnly = false; st.catId = null; st.catLevel = 0; st.catLabel = '全部资产';
+      renderCategoryTree(); syncFilterUI(); renderGrid();
+      document.getElementById('lib-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    document.getElementById('op-peach-btn').onclick = function () { openDetail('ast-013'); };
+
+    if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.subscribe) {
+      window.PBRMAX_CREDITS.subscribe(function () {
+        renderGrid();
+        if (st.activeId) {
+          var cur = REAL_MAP[st.activeId] || window.PBRMAX_STORE.get(st.activeId);
+          if (cur) renderDetailRight(cur);
+        }
+      });
+    }
+
+    function syncImgChannelFilter() {
+      var imgStage = document.querySelector('#dv-stage .dv-img-stage');
+      if (!imgStage) return;
+      imgStage.classList.remove('f-albedo', 'f-normal', 'f-rough', 'f-ao', 'f-wire');
+      if (st.wire) { imgStage.classList.add('f-wire'); return; }
+      var mapCls = { 1: 'f-albedo', 2: 'f-normal', 3: 'f-rough', 4: 'f-ao' };
+      if (mapCls[st.ch]) imgStage.classList.add(mapCls[st.ch]);
+    }
+    document.getElementById('dv-back').onclick = closeDetail;
+    document.querySelectorAll('[data-ch]').forEach(function (b) {
+      b.onclick = function () {
+        st.ch = Number(b.getAttribute('data-ch'));
+        st.wire = false;
+        document.getElementById('dv-wire').classList.remove('active');
+        document.querySelectorAll('[data-ch]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        if (st.viewer) { st.viewer.setWire(false); st.viewer.setChannel(st.ch); }
+        syncImgChannelFilter();
+      };
+    });
+    document.getElementById('dv-wire').onclick = function () {
+      st.wire = !st.wire;
+      this.classList.toggle('active', st.wire);
+      if (st.viewer) st.viewer.setWire(st.wire);
+      syncImgChannelFilter();
+    };
+    document.querySelectorAll('[data-env]').forEach(function (b) {
+      b.onclick = function () {
+        st.envMode = b.getAttribute('data-env');
+        document.querySelectorAll('[data-env]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        var dl = document.getElementById('dv-left');
+        dl.classList.remove('env-outdoor', 'env-night');
+        if (st.envMode === 'outdoor') dl.classList.add('env-outdoor');
+        if (st.envMode === 'night') dl.classList.add('env-night');
+      };
+    });
+    document.getElementById('cert-ov').addEventListener('click', function (e) {
+      if (e.target.id === 'cert-ov') document.getElementById('cert-ov').classList.remove('open');
+    });
+    document.addEventListener('click', function () {
+      var m = document.getElementById('dv-menu'); if (m) m.classList.remove('open');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        document.getElementById('cert-ov').classList.remove('open');
+        closeDetail();
+      }
+    });
+
+    renderGrid();
+    setFilterOpen(true);
+    var p = window.__QUERY_PARAMS__ || {};
+    if (p.assetId && (REAL_MAP[p.assetId] || window.PBRMAX_STORE.get(p.assetId))) openDetail(p.assetId);
+
+    window.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.type === 'pbrmax-toggle-filter') setFilterOpen(!st.filterOpen);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
