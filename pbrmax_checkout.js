@@ -120,9 +120,10 @@
     var s = document.createElement('style');
     s.id = 'pbrmax-co-styles';
     s.textContent = [
-      '.pco-ov{position:fixed;inset:0;z-index:99985;background:rgba(0,0,0,0.72);backdrop-filter:blur(6px);display:flex;justify-content:flex-end;font-family:"PingFang SC","Geist","Microsoft YaHei",system-ui,sans-serif;color:#FFFFFF;}',
+      '.pco-ov{position:fixed;inset:0;z-index:99985;background:rgba(0,0,0,0.58);display:flex;justify-content:flex-end;font-family:"PingFang SC","Geist","Microsoft YaHei",system-ui,sans-serif;color:#FFFFFF;}',
       '.pco-ov.center{justify-content:center;align-items:center;padding:20px;}',
-      '.pco-drawer{width:100%;max-width:460px;height:100%;background:#0F0F0F;border-left:1px solid #262626;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,0.85);}',
+      '@keyframes pcoSlideIn{from{transform:translateX(100%);}to{transform:translateX(0);}}',
+      '.pco-drawer{width:100%;max-width:460px;height:100%;background:#0F0F0F;border-left:1px solid #262626;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,0.85);animation:pcoSlideIn 220ms cubic-bezier(0.22,1,0.36,1);}',
       '.pco-head{padding:16px 20px;border-bottom:1px solid #262626;display:flex;align-items:center;justify-content:space-between;gap:10px;}',
       '.pco-body{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px;}',
       '.pco-foot{padding:16px 20px;border-top:1px solid #262626;background:#0F0F0F;display:flex;flex-direction:column;gap:10px;}',
@@ -168,7 +169,8 @@
 
   function openCart() {
     ensureStyles();
-    closeDrawer();
+    var oldOv = document.getElementById('pbrmax-co-drawer-ov');
+    if (oldOv) oldOv.remove();
     var ov = document.createElement('div');
     ov.id = 'pbrmax-co-drawer-ov';
     ov.className = 'pco-ov';
@@ -224,23 +226,19 @@
 
     var headerHtml = '<div class="pco-head">' +
       '<div>' +
-        '<div style="font-size:15px;font-weight:600">采购清单与结算</div>' +
+        '<div style="font-size:15px;font-weight:600">' + (isEnt ? '企业采购清单与结算' : '采购清单与结算') + '</div>' +
         '<div style="font-size:11.5px;color:#7A7A7A;margin-top:2px">' + (isEnt ? '企业商用授权 · 仅扣减积分（按充值包开票）' : '个人项目授权 · 仅扣减积分（按充值包开票）') + '</div>' +
       '</div>' +
-      '<div style="display:flex;align-items:center;gap:8px">' +
-        '<div class="pco-seg">' +
-          '<button type="button" class="' + (!isEnt ? 'active' : '') + '" data-pco-acct="personal">个人</button>' +
-          '<button type="button" class="' + (isEnt ? 'active' : '') + '" data-pco-acct="enterprise">企业</button>' +
-        '</div>' +
-        '<button type="button" class="pco-btn sm" id="pco-close">×</button>' +
-      '</div>' +
+      '<button type="button" class="pco-btn sm" id="pco-close">×</button>' +
     '</div>';
 
     var bodyHtml = '';
     if (!cart.length) {
       bodyHtml = '<div style="padding:48px 16px;text-align:center;color:#7A7A7A;font-size:13px">' +
         '<div style="font-size:15px;color:#C6C6C6;margin-bottom:8px">购物车暂无资产</div>' +
-        '<div>在资产库挑选 3D 模型或贴图材质加入清单，个人满 3 件起自动享阶梯折扣（最高 6 折）。</div>' +
+        '<div>' + (isEnt
+          ? '在资产库挑选 3D 模型或贴图材质加入企业采购清单，结算时绑定授权项目并自动签发《企业项目合规证书》。'
+          : '在资产库挑选 3D 模型或贴图材质加入清单，满 3 件起自动享阶梯折扣（最高 6 折）。') + '</div>' +
       '</div>';
     } else {
       if (!isEnt) {
@@ -328,8 +326,8 @@
           ? '<button type="button" class="pco-btn primary" id="pco-go-topup">积分不足（还差 ' + shortFall + ' 积分），立即充值积分包</button>'
           : '<button type="button" class="pco-btn primary" id="pco-pay-now">确认扣减 ⚡ ' + calc.finalTotal.toLocaleString('en-US') + ' 积分并签发授权证书</button>') +
         '<div style="display:flex;gap:8px">' +
-          '<button type="button" class="pco-btn sm" id="pco-export-quote" style="flex:1">导出企业采购报价单</button>' +
-          '<button type="button" class="pco-btn sm" id="pco-clear">清空清单</button>' +
+          (isEnt ? '<button type="button" class="pco-btn sm" id="pco-export-quote" style="flex:1">导出企业采购报价单</button>' : '') +
+          '<button type="button" class="pco-btn sm" id="pco-clear"' + (!isEnt ? ' style="flex:1"' : '') + '>清空清单</button>' +
         '</div>' +
       '</div>';
     }
@@ -337,12 +335,6 @@
     box.innerHTML = headerHtml + '<div class="pco-body">' + bodyHtml + '</div>' + footHtml;
 
     box.querySelector('#pco-close').onclick = closeDrawer;
-    box.querySelectorAll('[data-pco-acct]').forEach(function (b) {
-      b.onclick = function () {
-        window.PBRMAX_CREDITS.setAccountType(b.getAttribute('data-pco-acct'));
-        renderDrawer();
-      };
-    });
     box.querySelectorAll('[data-pco-reg]').forEach(function (b) {
       b.onclick = function () {
         window.PBRMAX_CREDITS.setRegion(b.getAttribute('data-pco-reg'));
@@ -608,6 +600,7 @@
     var d = e.data || {};
     if (d.type === 'pbrmax-open-cart') openCart();
     else if (d.type === 'pbrmax-close-cart') closeDrawer();
+    else if (d.type === 'pbrmax-set-account-type') setTimeout(renderDrawer, 40);
   });
 
   window.PBRMAX_CHECKOUT = {

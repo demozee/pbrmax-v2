@@ -32,211 +32,187 @@ html, body {
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 
 .app-shell {
-  display: flex; width: 100vw; height: 100vh; overflow: hidden; background: var(--bg);
+  display: flex; flex-direction: column; width: 100vw; height: 100vh; overflow: hidden; background: var(--bg);
 }
 
-/* === FLOWITH-STYLE PERSISTENT GLOBAL LEFT NAVIGATION RAIL === */
-.app-rail {
-  width: 224px; flex-shrink: 0; height: 100%;
+/* === PERSISTENT GLOBAL HORIZONTAL TOP NAVBAR === */
+.app-topbar {
+  height: 54px; width: 100%; flex-shrink: 0;
   background: var(--bg);
-  display: flex; flex-direction: column;
-  padding: 12px 10px 10px;
-  transition: width 180ms ease;
+  border-bottom: 1px solid var(--b-sub);
+  padding: 0 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
   user-select: none;
   position: relative;
-  z-index: 20;
+  z-index: 80;
 }
-.app-rail.collapsed { width: 58px; padding: 12px 8px 10px; }
-.app-rail.collapsed .rail-label,
-.app-rail.collapsed .rail-sec-head,
-.app-rail.collapsed .rail-recent-wrap,
-.app-rail.collapsed .rail-promo,
-.app-rail.collapsed .ws-chev,
-.app-rail.collapsed .user-name,
-.app-rail.collapsed #rail-acct-toggle,
-.app-rail.collapsed .brand-logo { display: none !important; }
-.brand-logo { height: 26px; width: auto; display: block; mix-blend-mode: lighten; }
-.brand-mark { height: 24px; width: 24px; display: none; object-fit: contain; mix-blend-mode: lighten; }
-.app-rail.collapsed .brand-mark { display: block; }
-.app-rail.collapsed .rail-top { justify-content: center; flex-direction: column; gap: 10px; }
-.app-rail.collapsed .rail-item,
-.app-rail.collapsed .rail-new,
-.app-rail.collapsed .ws-btn { justify-content: center; padding: 0; width: 40px; margin-left: auto; margin-right: auto; }
-.app-rail.collapsed .rail-user { flex-direction: column; gap: 8px; padding: 10px 0 4px; }
-.app-rail.collapsed .rail-cr-pill { padding: 4px 6px; font-size: 11px; }
-.app-rail.collapsed .rail-cr-pill .cr-num { display: none; }
 
-.rail-top {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 2px 6px 10px;
+.topbar-left {
+  display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0;
 }
-.rail-brand {
-  display: inline-flex; align-items: center; gap: 8px;
+
+.top-brand {
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  padding: 4px 2px; border-radius: 6px;
   font-weight: 700; font-size: 14.5px; letter-spacing: 0.05em; color: var(--t1);
+  transition: opacity 140ms;
 }
-.rail-collapse-btn {
-  width: 28px; height: 28px; border-radius: 6px; color: var(--t3);
-  display: inline-flex; align-items: center; justify-content: center;
-  transition: background 120ms, color 120ms;
-}
-.rail-collapse-btn:hover { background: var(--elevated); color: var(--t1); }
+.top-brand:hover { opacity: 0.88; }
+.brand-logo { height: 24px; width: auto; display: block; mix-blend-mode: lighten; }
 
-/* Workspace switcher */
-.ws-wrap { position: relative; margin-bottom: 6px; }
-.ws-btn {
-  width: 100%; height: 34px; padding: 0 8px; border-radius: 7px;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  color: var(--t1); font-size: 13px; font-weight: 500;
-  transition: background 120ms;
+.top-nav {
+  display: flex; align-items: center; gap: 6px; height: 100%;
 }
-.ws-btn:hover { background: var(--elevated); }
-.ws-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.ws-av {
-  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
-  background: var(--hover); border: 1px solid var(--b-def);
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 600; color: var(--t1);
+.top-nav-item {
+  position: relative; height: 100%; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13.5px; font-weight: 500; color: var(--t2);
+  transition: color 140ms;
+  white-space: nowrap;
 }
-.ws-chev { color: var(--t3); font-size: 11px; }
-.ws-pop {
-  position: absolute; left: 0; right: 0; top: 38px; z-index: 40;
-  background: var(--elevated); border: 1px solid var(--b-def); border-radius: 8px;
-  padding: 5px; box-shadow: 0 18px 40px rgba(0,0,0,0.85);
-  display: none; flex-direction: column; gap: 2px;
-}
-.ws-pop.open { display: flex; }
-.ws-pop-item {
-  width: 100%; padding: 7px 9px; border-radius: 6px; text-align: left;
-  font-size: 12.5px; color: var(--t2); display: flex; align-items: center; justify-content: space-between;
-}
-.ws-pop-item:hover { background: var(--hover); color: var(--t1); }
-.ws-pop-badge { font-family: var(--mono); font-size: 10px; color: var(--t3); }
-
-/* Primary "+ 新建" action (Flowith quiet solid-circle style) */
-.rail-new {
-  width: 100%; height: 34px; padding: 0 8px; margin-bottom: 6px; border-radius: 7px;
-  display: flex; align-items: center; gap: 9px;
-  font-size: 13px; font-weight: 500; color: var(--t1);
-  transition: background 120ms;
-}
-.rail-new:hover { background: var(--elevated); }
-.rail-new-dot {
-  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
-  background: #FFFFFF; color: #000000;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 14px; font-weight: 700; line-height: 1;
+.top-nav-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.72; transition: opacity 140ms; }
+.top-nav-item:hover { color: var(--t1); }
+.top-nav-item:hover svg { opacity: 1; }
+.top-nav-item.active { color: var(--t1); font-weight: 600; }
+.top-nav-item.active svg { opacity: 1; }
+.top-nav-item.active::after {
+  content: "";
+  position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px;
+  background: #FFFFFF; border-radius: 2px 2px 0 0;
 }
 
-/* Primary nav items */
-.rail-nav { display: flex; flex-direction: column; gap: 2px; }
-.rail-item {
-  width: 100%; height: 34px; padding: 0 9px; border-radius: 7px;
-  display: flex; align-items: center; gap: 9px;
-  font-size: 13px; font-weight: 500; color: var(--t2);
-  border: 1px solid transparent;
-  transition: background 120ms, color 120ms, border-color 120ms;
-  text-align: left;
+/* Right side: Credits pill + User Avatar & Info Dropdown */
+.topbar-right {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
 }
-.rail-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.78; }
-.rail-item:hover { background: var(--elevated); color: var(--t1); }
-.rail-item:hover svg { opacity: 1; }
-.rail-item.active {
-  background: var(--elevated); border-color: var(--b-sub);
-  color: var(--t1); font-weight: 600;
+@media (max-width: 760px) {
+  .app-topbar { padding: 0 12px; gap: 10px; }
+  .topbar-left { gap: 14px; }
+  .top-nav-item { padding: 0 9px; font-size: 12.5px; }
+  .user-meta { display: none; }
+  .user-trigger { padding: 3px 6px 3px 4px; }
 }
-.rail-item.active svg { opacity: 1; }
 
-.rail-div { height: 1px; background: var(--b-sub); margin: 12px 6px; }
-
-/* Projects & Recent list */
-.rail-recent-wrap {
-  flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px;
-  display: flex; flex-direction: column; gap: 2px;
-}
-.rail-recent-wrap::-webkit-scrollbar { width: 4px; }
-.rail-recent-wrap::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
-
-.rail-sec-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 4px 8px 4px; font-size: 11px; font-weight: 500; color: var(--t3);
-  letter-spacing: 0.02em;
-}
-.rail-mini-btn {
-  width: 100%; height: 30px; padding: 0 8px; border-radius: 6px;
-  display: flex; align-items: center; gap: 8px;
-  font-size: 12.5px; color: var(--t2); text-align: left;
-  transition: background 120ms, color 120ms;
-}
-.rail-mini-btn:hover { background: var(--elevated); color: var(--t1); }
-.rail-mini-btn.active { background: var(--elevated); border: 1px solid var(--b-sub); color: var(--t1); font-weight: 600; }
-.rail-mini-btn .dot-ic {
-  width: 14px; height: 14px; flex-shrink: 0; color: var(--t3);
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.rail-mini-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* Bottom anchored Creator Card + User & Yellow Credits Footer */
-.rail-foot {
-  margin-top: auto; padding-top: 8px;
-  display: flex; flex-direction: column; gap: 10px;
-}
-.rail-promo {
-  padding: 12px; border-radius: 10px;
-  background: var(--surface); border: 1px solid var(--b-sub);
-  display: flex; flex-direction: column; gap: 7px;
-}
-.rail-promo-k { font-size: 11px; color: var(--t3); }
-.rail-promo-h { font-size: 12.5px; font-weight: 600; color: #EFEFEF; line-height: 1.4; }
-.rail-promo-btn {
-  width: 100%; height: 28px; border-radius: 6px;
-  background: var(--elevated); border: 1px solid var(--b-def);
-  color: #EFEFEF; font-size: 12px; font-weight: 500;
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+/* Yellow strictly reserved for credits display */
+.top-cr-pill {
+  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  height: 30px; padding: 0 11px; border-radius: 999px;
+  background: rgba(250,227,25,0.10); border: 1px solid rgba(250,227,25,0.32);
+  color: var(--yellow); font-family: var(--mono); font-size: 12px; font-weight: 600;
   transition: background 120ms, border-color 120ms;
 }
-.rail-promo-btn:hover { background: var(--hover); border-color: var(--b-str); color: #FFFFFF; }
+.top-cr-pill:hover { background: rgba(250,227,25,0.18); border-color: rgba(250,227,25,0.55); }
 
-.rail-user {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 4px 2px; border-top: 1px solid var(--b-sub);
+.user-menu-wrap { position: relative; }
+.user-trigger {
+  height: 34px; padding: 3px 10px 3px 4px; border-radius: 999px;
+  border: 1px solid var(--b-sub); background: var(--surface);
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: background 120ms, border-color 120ms;
 }
-.rail-user-btn {
-  display: inline-flex; align-items: center; gap: 8px; min-width: 0;
-  padding: 3px 6px 3px 3px; border-radius: 7px; transition: background 120ms;
+.user-trigger:hover, .user-trigger.open {
+  background: var(--elevated); border-color: var(--b-def);
 }
-.rail-user-btn:hover { background: var(--elevated); }
 .user-av {
   width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
   background: var(--hover); border: 1px solid var(--b-def);
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 11.5px; font-weight: 600; color: var(--t1);
 }
+.user-meta {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+}
 .user-name {
-  font-size: 13px; font-weight: 500; color: var(--t1);
+  font-size: 12.5px; font-weight: 500; color: var(--t1);
+  max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.user-acct-tag {
+  font-size: 10px; color: var(--t2); padding: 1px 6px; border-radius: 999px;
+  background: var(--elevated); border: 1px solid var(--b-sub); line-height: 1.4;
+}
+.user-chev {
+  width: 13px; height: 13px; color: var(--t3); flex-shrink: 0;
+  transition: transform 160ms ease, color 120ms;
+}
+.user-trigger.open .user-chev { transform: rotate(180deg); color: var(--t1); }
+
+/* User Info Dropdown Panel */
+.user-dropdown {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 120;
+  width: 272px;
+  background: #141414; border: 1px solid var(--b-def); border-radius: 12px;
+  box-shadow: 0 20px 52px rgba(0,0,0,0.86);
+  padding: 8px;
+  display: none; flex-direction: column; gap: 4px;
+}
+.user-dropdown.open { display: flex; }
+
+.ud-head {
+  padding: 10px 10px 12px; border-radius: 8px; background: var(--surface);
+  border: 1px solid var(--b-sub);
+  display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 4px;
+}
+.ud-head-row {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.ud-av-lg {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  background: var(--hover); border: 1px solid var(--b-str);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: var(--t1);
+}
+.ud-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ud-name {
+  font-size: 13.5px; font-weight: 600; color: var(--t1);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-
-/* Yellow strictly reserved for credits display */
-.rail-cr-pill {
-  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
-  height: 26px; padding: 0 9px; border-radius: 999px;
-  background: rgba(250,227,25,0.10); border: 1px solid rgba(250,227,25,0.32);
-  color: var(--yellow); font-family: var(--mono); font-size: 12px; font-weight: 600;
-  transition: background 120ms, border-color 120ms;
+.ud-sub { font-size: 11px; color: var(--t3); }
+.ud-credits-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 8px; border-top: 1px solid var(--b-sub);
 }
-.rail-cr-pill:hover { background: rgba(250,227,25,0.18); border-color: rgba(250,227,25,0.55); }
+.ud-cr-left {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--yellow);
+}
+.ud-cr-topup {
+  height: 24px; padding: 0 9px; border-radius: 6px;
+  background: rgba(250,227,25,0.12); border: 1px solid rgba(250,227,25,0.34);
+  color: var(--yellow); font-size: 11px; font-weight: 600;
+  transition: background 120ms;
+}
+.ud-cr-topup:hover { background: rgba(250,227,25,0.22); }
 
-/* === RIGHT WORKSPACE STAGE (Flowith elevated inset panel) === */
+.ud-item {
+  width: 100%; height: 34px; padding: 0 10px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12.5px; font-weight: 500; color: var(--t2); text-align: left;
+  transition: background 120ms, color 120ms;
+}
+.ud-item:hover { background: var(--hover); color: var(--t1); }
+.ud-item.active { background: var(--elevated); color: var(--t1); font-weight: 600; }
+.ud-item-l { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.ud-item-l svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.78; }
+.ud-item:hover .ud-item-l svg { opacity: 1; }
+.ud-pill {
+  font-size: 10.5px; color: var(--t3); padding: 1px 6px; border-radius: 4px;
+  border: 1px solid var(--b-sub); background: var(--surface); flex-shrink: 0;
+}
+.ud-div { height: 1px; background: var(--b-sub); margin: 4px 6px; }
+.ud-sec-label {
+  padding: 4px 10px 2px; font-size: 10.5px; font-weight: 500; color: var(--t3);
+  letter-spacing: 0.02em;
+}
+
+/* === MAIN WORKSPACE STAGE === */
 .app-stage {
-  flex: 1; min-width: 0; height: 100%;
-  padding: 8px 8px 8px 0;
+  flex: 1; min-height: 0; width: 100%;
   background: var(--bg);
   display: flex;
 }
 .app-stage-inner {
   flex: 1; min-width: 0; height: 100%;
-  border-radius: 10px;
-  border: 1px solid var(--b-sub);
   background: var(--surface);
   overflow: hidden;
   position: relative;
@@ -245,17 +221,17 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   display: block; width: 100%; height: 100%; border: 0; background: var(--surface);
 }
 
-/* === LEFT-EDGE FLOATING UTILITY PILL DOCK (right beside left vertical nav rail) === */
+/* === RIGHT-EDGE FLOATING UTILITY PILL DOCK === */
 .float-dock {
-  position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 65;
+  position: absolute; right: 16px; top: 50%; transform: translateY(-50%); z-index: 65;
   width: 46px; padding: 10px 0; border-radius: 999px;
-  background: rgba(18,18,18,0.94); backdrop-filter: blur(12px);
+  background: rgba(18,18,18,0.94);
   border: 1px solid #2A2A2A;
   box-shadow: 0 14px 36px rgba(0,0,0,0.72);
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  transition: left 200ms ease;
+  transition: right 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.float-dock.filter-shifted { left: 206px; }
+.float-dock.drawer-shifted { right: calc(min(100%, 460px) + 16px); }
 .fd-btn {
   position: relative; width: 34px; height: 34px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
@@ -272,15 +248,20 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .fd-badge.show { display: inline-flex; }
 .fd-pop {
   position: absolute; inset: 0; z-index: 50;
-  background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
+  background: rgba(0,0,0,0.58);
   display: none; justify-content: flex-end;
 }
 .fd-pop.open { display: flex; }
+@keyframes fdSlideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
 .fd-drawer {
   width: 100%; max-width: 460px; height: 100%;
   background: #0F0F0F; border-left: 1px solid #262626;
   box-shadow: -20px 0 60px rgba(0,0,0,0.85);
   display: flex; flex-direction: column;
+  animation: fdSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .fd-pop-hd {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -301,91 +282,137 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 </head>
 <body>
 <div class="app-shell">
-  <aside class="app-rail" id="app-rail" aria-label="全局导航">
-    <div class="rail-top">
-      <button type="button" class="rail-brand" data-nav="home" title="PBRMAX 首页">
+  <header class="app-topbar" id="app-topbar" aria-label="全局导航">
+    <div class="topbar-left">
+      <button type="button" class="top-brand" data-nav="home" title="PBRMAX 首页">
         <img class="brand-logo" src="assets/pbrmax-logo.png" alt="PBRMAX" />
-        <img class="brand-mark" src="assets/pbrmax-mark.png?v=2" alt="PBRMAX" />
       </button>
-      <button type="button" class="rail-collapse-btn" id="rail-toggle" title="折叠 / 展开侧栏">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-          <line x1="9" y1="4" x2="9" y2="20"></line>
-        </svg>
-      </button>
-    </div>
 
-    <nav class="rail-nav">
-      <button type="button" class="rail-item" data-nav="discover" title="资产库 · 8K 3D 现成资产">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-          <line x1="12" y1="22.08" x2="12" y2="12"></line>
-        </svg>
-        <span class="rail-label">资产库</span>
-      </button>
-      <button type="button" class="rail-item" data-nav="atlas" title="心灵宫殿 · 概念图与长成 3D">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
-          <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
-          <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
-          <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
-        </svg>
-        <span class="rail-label">心灵宫殿</span>
-      </button>
-      <button type="button" class="rail-item" data-nav="generate" title="工坊 · 节点画布与精细生成">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="6" cy="6" r="3"></circle>
-          <circle cx="18" cy="18" r="3"></circle>
-          <circle cx="18" cy="6" r="3"></circle>
-          <path d="M9 6h6"></path>
-          <path d="M6 9v3a6 6 0 0 0 6 6h3"></path>
-        </svg>
-        <span class="rail-label">工坊</span>
-      </button>
-    </nav>
-
-    <div class="rail-div"></div>
-
-    <div class="rail-recent-wrap">
-      <div class="rail-sec-head">
-        <span>最近</span>
-      </div>
-      <div id="rail-recent-list"></div>
-    </div>
-
-    <div class="rail-foot">
-      <div class="rail-promo">
-        <div class="rail-promo-k">PBRMAX 创作者</div>
-        <div class="rail-promo-h">上传扫描 / 原创资产，享高额分成</div>
-        <div style="display:flex;gap:6px">
-          <button type="button" class="rail-promo-btn" data-nav="creator_studio">创作者工作室</button>
-          <button type="button" class="rail-promo-btn" data-nav="creator_program">计划</button>
-        </div>
-      </div>
-      <div class="rail-user">
-        <button type="button" class="rail-user-btn" data-nav="dashboard" title="进入我的资产与授权证书">
-          <span class="user-av" id="rail-user-av">林</span>
-          <span class="user-name" style="display:flex;flex-direction:column;line-height:1.2;text-align:left">
-            <span id="rail-user-name">林蔚</span>
-            <span id="rail-acct-badge" style="font-size:10px;color:#7A7A7A">我的资产 · 个人</span>
-          </span>
+      <nav class="top-nav" aria-label="主导航">
+        <button type="button" class="top-nav-item" data-nav="discover" title="资产库 · 8K 3D 现成资产">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <span>资产库</span>
         </button>
-        <div style="display:flex;align-items:center;gap:4px">
-          <button type="button" id="rail-acct-toggle" title="切换个人账号 / 企业账号" style="height:26px;padding:0 6px;border-radius:6px;border:1px solid #262626;background:#161616;color:#C6C6C6;font-size:10.5px">切企</button>
-          <button type="button" class="rail-cr-pill" id="rail-cr-pill" title="查看积分充值与企业年框">
-            <span>⚡</span>
-            <span class="cr-num" id="rail-cr-val">2,000</span>
+        <button type="button" class="top-nav-item" data-nav="atlas" title="心灵宫殿 · 概念图与长成 3D">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+          </svg>
+          <span>心灵宫殿</span>
+        </button>
+        <button type="button" class="top-nav-item" data-nav="generate" title="工坊 · 节点画布与精细生成">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="18" cy="18" r="3"></circle>
+            <circle cx="18" cy="6" r="3"></circle>
+            <path d="M9 6h6"></path>
+            <path d="M6 9v3a6 6 0 0 0 6 6h3"></path>
+          </svg>
+          <span>工坊</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="top-cr-pill" id="rail-cr-pill" title="查看积分充值与企业年框">
+        <span>⚡</span>
+        <span class="cr-num" id="rail-cr-val">2,000</span>
+      </button>
+
+      <div class="user-menu-wrap" id="user-menu-wrap">
+        <button type="button" class="user-trigger" id="user-menu-btn" aria-haspopup="true" aria-expanded="false" title="账号与个人信息">
+          <span class="user-av" id="rail-user-av">林</span>
+          <span class="user-meta">
+            <span class="user-name" id="rail-user-name">林蔚</span>
+            <span class="user-acct-tag" id="rail-acct-tag">个人</span>
+          </span>
+          <svg class="user-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="user-dropdown" id="user-dropdown" role="menu" aria-label="用户信息菜单">
+          <div class="ud-head">
+            <div class="ud-head-row">
+              <span class="ud-av-lg" id="ud-av-lg">林</span>
+              <div class="ud-info">
+                <div class="ud-name" id="ud-user-name">林蔚</div>
+                <div class="ud-sub" id="rail-acct-badge">个人账号 · 1 积分 = ¥1</div>
+              </div>
+            </div>
+            <div class="ud-credits-bar">
+              <span class="ud-cr-left"><span>⚡</span><span id="ud-cr-val">2,000</span> 积分</span>
+              <button type="button" class="ud-cr-topup" id="ud-topup-btn">充值积分</button>
+            </div>
+          </div>
+
+          <button type="button" class="ud-item" data-nav="dashboard" role="menuitem">
+            <span class="ud-item-l">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>我的资产与授权证书</span>
+            </span>
+          </button>
+
+          <button type="button" class="ud-item" id="ud-credits-btn" role="menuitem">
+            <span class="ud-item-l">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+              <span>积分充值 · 账单与开票</span>
+            </span>
+          </button>
+
+          <button type="button" class="ud-item" id="rail-acct-toggle" role="menuitem">
+            <span class="ud-item-l">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <polyline points="17 11 19 13 23 9"></polyline>
+              </svg>
+              <span id="ud-acct-toggle-label">切换为企业账号</span>
+            </span>
+            <span class="ud-pill" id="ud-acct-toggle-pill">切企</span>
+          </button>
+
+          <div class="ud-div"></div>
+          <div class="ud-sec-label">创作者</div>
+
+          <button type="button" class="ud-item" data-nav="creator_studio" role="menuitem">
+            <span class="ud-item-l">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span>创作者工作室</span>
+            </span>
+          </button>
+
+          <button type="button" class="ud-item" data-nav="creator_program" role="menuitem">
+            <span class="ud-item-l">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>创作者分成计划</span>
+            </span>
           </button>
         </div>
       </div>
     </div>
-  </aside>
+  </header>
 
   <main class="app-stage">
     <div class="app-stage-inner">
       <iframe id="irise-prototype-frame" title="PBRMAX Workspace" sandbox="allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
-      <div class="float-dock filter-shifted" id="float-dock" aria-label="快捷工具">
+      <div class="float-dock" id="float-dock" aria-label="快捷工具">
         <button type="button" class="fd-btn" id="fd-cart-btn" title="购物车">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="9" cy="21" r="1"></circle>
@@ -445,23 +472,44 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   }
   function updateRailCredits(val, acctType) {
     var st = readCreditsState();
+    var formatted = Number(val !== undefined ? val : st.balance).toLocaleString('en-US');
     var el = document.getElementById('rail-cr-val');
-    if (el) el.textContent = Number(val !== undefined ? val : st.balance).toLocaleString('en-US');
+    if (el) el.textContent = formatted;
+    var udCr = document.getElementById('ud-cr-val');
+    if (udCr) udCr.textContent = formatted;
+
     var mode = acctType || st.accountType || 'personal';
     var av = document.getElementById('rail-user-av');
+    var avLg = document.getElementById('ud-av-lg');
     var nm = document.getElementById('rail-user-name');
+    var udNm = document.getElementById('ud-user-name');
+    var tag = document.getElementById('rail-acct-tag');
     var bg = document.getElementById('rail-acct-badge');
-    var sw = document.getElementById('rail-acct-toggle');
+    var swLbl = document.getElementById('ud-acct-toggle-label');
+    var swPill = document.getElementById('ud-acct-toggle-pill');
+
     if (mode === 'enterprise') {
+      var coFull = (st.enterpriseProfile && st.enterpriseProfile.company) || '企业账号';
+      var coShort = coFull.slice(0, 6);
       if (av) av.textContent = '企';
-      if (nm) nm.textContent = (st.enterpriseProfile && st.enterpriseProfile.company ? st.enterpriseProfile.company.slice(0, 6) : '企业账号');
-      if (bg) bg.textContent = '我的资产 · 企业';
-      if (sw) sw.textContent = '切个';
+      if (avLg) avLg.textContent = '企';
+      if (nm) nm.textContent = coShort;
+      if (udNm) udNm.textContent = coFull;
+      if (tag) tag.textContent = '企业';
+      if (bg) bg.textContent = '企业账号 · 商用项目授权';
+      if (swLbl) swLbl.textContent = '切换为个人账号';
+      if (swPill) swPill.textContent = '切个';
     } else {
-      if (av) av.textContent = ((st.personalProfile && st.personalProfile.name) || '林').slice(0, 1);
-      if (nm) nm.textContent = (st.personalProfile && st.personalProfile.name) || '林蔚';
-      if (bg) bg.textContent = '我的资产 · 个人';
-      if (sw) sw.textContent = '切企';
+      var pName = (st.personalProfile && st.personalProfile.name) || '林蔚';
+      var pInit = pName.slice(0, 1);
+      if (av) av.textContent = pInit;
+      if (avLg) avLg.textContent = pInit;
+      if (nm) nm.textContent = pName;
+      if (udNm) udNm.textContent = pName;
+      if (tag) tag.textContent = '个人';
+      if (bg) bg.textContent = '个人账号 · 1 积分 = ¥1';
+      if (swLbl) swLbl.textContent = '切换为企业账号';
+      if (swPill) swPill.textContent = '切企';
     }
   }
   function updateRailCartCount(cnt) {
@@ -485,8 +533,20 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     if (e.key === 'pbrmax.cart.v1') updateRailCartCount();
   });
 
+  function setUserMenuOpen(open) {
+    var btn = document.getElementById('user-menu-btn');
+    var dd = document.getElementById('user-dropdown');
+    if (!btn || !dd) return;
+    dd.classList.toggle('open', Boolean(open));
+    btn.classList.toggle('open', Boolean(open));
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   function setActiveNav(frameName) {
-    document.querySelectorAll('.rail-item[data-nav]').forEach(function (btn) {
+    document.querySelectorAll('.top-nav-item[data-nav]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-nav') === frameName);
+    });
+    document.querySelectorAll('.ud-item[data-nav]').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-nav') === frameName);
     });
     document.querySelectorAll('[data-active-nav]').forEach(function (btn) {
@@ -521,7 +581,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     },true);
   }
 
-  // Hide redundant horizontal top navbars inside frames since navigation lives in the persistent left rail
+  // Hide redundant horizontal top navbars inside frames since navigation lives in the persistent topbar
   var SHELL_EMBED_CSS = '<style id="pbrmax-shell-embed">' +
     'header.px-nav, header.nav, header.w-full { display: none !important; }' +
     'header button[aria-label="PBRMAX 首页"] { display: none !important; }' +
@@ -537,7 +597,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     var hOpen = document.getElementById('fd-history-pop').classList.contains('open');
     if (dock) {
       dock.style.display = (currentFrameName === 'discover' && !detailViewOpen) ? 'flex' : 'none';
-      dock.classList.toggle('filter-shifted', filterDrawerOpen);
+      dock.classList.toggle('drawer-shifted', cartDrawerOpen || hOpen);
     }
     document.getElementById('fd-cart-btn').classList.toggle('active', cartDrawerOpen);
     document.getElementById('fd-history-btn').classList.toggle('active', hOpen);
@@ -550,9 +610,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     cartDrawerOpen = false;
     detailViewOpen = false;
     filterDrawerOpen = frame.name === 'discover';
-    // Restore global sidebar when switching pages so auto-collapsed filter state doesn't stick
-    var railEl = document.getElementById('app-rail');
-    if (railEl && frame.name !== 'discover') railEl.classList.remove('collapsed');
+    setUserMenuOpen(false);
     // Show floating utility capsule ONLY on Tab 1 (资产库 / discover)
     var dockEl = document.getElementById('float-dock');
     if (dockEl) dockEl.style.display = frame.name === 'discover' ? 'flex' : 'none';
@@ -608,8 +666,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       return;
     }
     if(message.type === 'pbrmax-rail-collapse') {
-      var railEl = document.getElementById('app-rail');
-      if (railEl) railEl.classList.toggle('collapsed', Boolean(message.collapsed));
       return;
     }
     if(message.type === 'pbrmax-recent-add' && message.item) {
@@ -661,20 +717,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   }
   function renderRecent() {
     var items = loadRecent();
-    var box = document.getElementById('rail-recent-list');
-    if (box) {
-      box.innerHTML = '';
-      items.forEach(function (it) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'rail-mini-btn';
-        b.innerHTML = '<span class="dot-ic">' + (it.icon || '◇') + '</span><span class="rail-mini-txt">' + it.title + '</span>';
-        b.onclick = function () {
-          navigateTo(it.page || 'discover', it.assetId ? { assetId: it.assetId } : {});
-        };
-        box.appendChild(b);
-      });
-    }
     var popList = document.getElementById('fd-history-list');
     if (popList) {
       popList.innerHTML = '';
@@ -703,27 +745,63 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   }
   renderRecent();
 
-  // Wire sidebar navigation
+  // Wire topbar & dropdown navigation
   document.querySelectorAll('[data-nav]').forEach(function (el) {
     el.addEventListener('click', function () {
       var target = el.getAttribute('data-nav');
       var assetId = el.getAttribute('data-asset');
+      setUserMenuOpen(false);
       navigateTo(target, assetId ? { assetId: assetId } : {});
     });
   });
 
-  // Wire collapse toggle
-  document.getElementById('rail-toggle').addEventListener('click', function () {
-    document.getElementById('app-rail').classList.toggle('collapsed');
+  // Wire user avatar dropdown toggle & outside/blur/Escape dismissal
+  document.getElementById('user-menu-btn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var dd = document.getElementById('user-dropdown');
+    setUserMenuOpen(!dd.classList.contains('open'));
+  });
+  document.getElementById('user-dropdown').addEventListener('click', function (e) {
+    e.stopPropagation();
+  });
+  document.addEventListener('click', function () {
+    setUserMenuOpen(false);
+  });
+  window.addEventListener('blur', function () {
+    setUserMenuOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setUserMenuOpen(false);
   });
 
-  // Wire bottom-left yellow credit pill -> open credits modal inside active frame
-  document.getElementById('rail-cr-pill').addEventListener('click', function () {
+  // Wire yellow credit pill & dropdown credits buttons -> open credits modal inside active frame
+  function openCreditsModal(tab) {
+    setUserMenuOpen(false);
     try {
-      iframe.contentWindow.postMessage({ type: 'pbrmax-open-credits-modal', tab: 'topup' }, '*');
+      iframe.contentWindow.postMessage({ type: 'pbrmax-open-credits-modal', tab: tab || 'topup' }, '*');
     } catch (_) {}
+  }
+  document.getElementById('rail-cr-pill').addEventListener('click', function () {
+    openCreditsModal('topup');
   });
-  // Wire left-edge Floating Utility Dock: 购物车 / 浏览记录
+  document.getElementById('ud-topup-btn').addEventListener('click', function () {
+    openCreditsModal('topup');
+  });
+  document.getElementById('ud-credits-btn').addEventListener('click', function () {
+    openCreditsModal('topup');
+  });
+
+  // Wire Account Type toggle inside user dropdown (个人账号 <-> 企业账号)
+  document.getElementById('rail-acct-toggle').addEventListener('click', function () {
+    var st = readCreditsState();
+    var next = st.accountType === 'enterprise' ? 'personal' : 'enterprise';
+    try {
+      iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: next }, '*');
+    } catch (_) {}
+    setTimeout(function () { updateRailCredits(undefined, next); }, 80);
+  });
+
+  // Wire right-edge Floating Utility Dock: 购物车 / 浏览记录
   document.getElementById('fd-cart-btn').addEventListener('click', function () {
     document.getElementById('fd-history-pop').classList.remove('open');
     if (cartDrawerOpen) {
@@ -731,6 +809,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart' }, '*'); } catch (_) {}
       syncDockPosition();
     } else {
+      cartDrawerOpen = true;
+      syncDockPosition();
       try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-cart' }, '*'); } catch (_) {}
     }
   });
@@ -761,17 +841,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       syncDockPosition();
     }
   });
-  // Wire bottom-left Account Type toggle (个人账号 <-> 企业账号)
-  document.getElementById('rail-acct-toggle').addEventListener('click', function () {
-    var st = readCreditsState();
-    var next = st.accountType === 'enterprise' ? 'personal' : 'enterprise';
-    try {
-      iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: next }, '*');
-    } catch (_) {}
-    setTimeout(function () { updateRailCredits(undefined, next); }, 80);
-  });
 
-  // Initial route: respect URL hash, otherwise land on 资产库 (discover) so Flowith left-right workspace is immediately visible
+  // Initial route: respect URL hash, otherwise land on 资产库 (discover)
   var initHash = (window.location.hash || '').replace(/^#/, '');
   var initIdx = initHash && aliases[normalize(initHash)] !== undefined ? aliases[normalize(initHash)] : (aliases['discover'] !== undefined ? aliases['discover'] : (Number(data.entryFrameIndex) || 0));
   render(initIdx, {});
