@@ -243,10 +243,11 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .wb-sel option { background: #161616; color: #FFFFFF; }
 .wb-swatches {
-  display: inline-flex; align-items: center; gap: 5px;
-  height: 30px; padding: 0 10px; border-radius: 7px;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 30px; padding: 0 11px; border-radius: 7px;
   border: 1px solid #262626; background: #161616;
 }
+.wb-swatches .wb-lbl { margin-right: 2px; }
 .wb-dot {
   width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.18);
   transition: transform 120ms, border-color 120ms;
@@ -269,8 +270,9 @@ input, textarea, select { font: inherit; color: inherit; }
   background: rgba(16,16,16,0.95); backdrop-filter: blur(16px);
   box-shadow: 0 24px 64px rgba(0,0,0,0.88);
   padding: 10px 12px; display: flex; flex-direction: column; gap: 9px;
+  transition: opacity 180ms ease, transform 180ms ease;
 }
-.rcp-dock.hidden { display: none; }
+.rcp-dock.hidden, .rcp-dock.on-hero { opacity: 0; pointer-events: none; transform: translate(-50%, 16px); }
 .rcp-top {
   display: grid; grid-template-columns: 1.1fr 1fr 1fr auto; gap: 8px; align-items: stretch;
 }
@@ -1671,11 +1673,21 @@ function navTo(page, params) {
     return { era: era, biome: biome, patina: patina, scale: scale, color: color };
   }
 
+  function syncRecipeVisibilityOnScroll() {
+    var dock = document.getElementById('rcp-dock');
+    var pill = document.getElementById('rcp-pill');
+    var explore = document.getElementById('mp-explore');
+    if (!dock || !explore) return;
+    var inExplore = window.scrollY >= Math.max(240, explore.offsetTop - 220);
+    dock.classList.toggle('on-hero', !inExplore);
+    if (pill) pill.style.display = (!inExplore || st.rcpOpen) ? 'none' : 'inline-flex';
+  }
   function syncRecipeBar() {
     var dock = document.getElementById('rcp-dock');
     var pill = document.getElementById('rcp-pill');
     if (dock) dock.classList.toggle('hidden', !st.rcpOpen);
     if (pill) pill.classList.toggle('show', !st.rcpOpen);
+    syncRecipeVisibilityOnScroll();
 
     var formSlot = document.getElementById('rcp-slot-form');
     var formVal = document.getElementById('rcp-v-form');
@@ -1833,6 +1845,7 @@ function navTo(page, params) {
         st.rcpOpen = true;
         syncHeroChips();
         syncRecipeBar();
+    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
         toast('已将「' + it.title + '」放入槽位 ① 主体造型');
       };
       var matBtn = pin.querySelector('[data-add-mat]');
@@ -1843,6 +1856,7 @@ function navTo(page, params) {
         st.scanMat = wt.patina === 'rust' ? 'iron' : (wt.patina === 'glaze' ? 'marble' : (wt.patina === 'moss' ? 'bronze' : 'sandstone'));
         st.rcpOpen = true;
         syncRecipeBar();
+    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
         var mObj = SCAN_MATS.find(function (x) { return x.id === st.scanMat; }) || SCAN_MATS[0];
         toast('已将「' + mObj.name + '」放入槽位 ② 扫描质感 DNA');
       };
@@ -2163,19 +2177,23 @@ function navTo(page, params) {
     document.getElementById('toggle-rcp-btn').onclick = function () {
       st.rcpOpen = !st.rcpOpen;
       syncRecipeBar();
+    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
     };
     document.getElementById('rcp-min-btn').onclick = function () {
       st.rcpOpen = false;
       syncRecipeBar();
+    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
     };
     document.getElementById('rcp-pill').onclick = function () {
       st.rcpOpen = true;
       syncRecipeBar();
+    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
     };
     document.getElementById('rcp-slot-form').onclick = function (e) {
       if (e.target.id === 'rcp-clr-form') {
         st.refAssetId = null; st.refUploadUrl = '';
         syncRecipeBar();
+    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
         return;
       }
       document.getElementById('gm-file').click();
@@ -2184,11 +2202,13 @@ function navTo(page, params) {
       var idx = SCAN_MATS.findIndex(function (x) { return x.id === st.scanMat; });
       st.scanMat = SCAN_MATS[(idx + 1) % SCAN_MATS.length].id;
       syncRecipeBar();
+    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
     };
     document.getElementById('rcp-slot-mood').onclick = function () {
       var idx = SCAN_LIGHTS.findIndex(function (x) { return x.id === st.scanLight; });
       st.scanLight = SCAN_LIGHTS[(idx + 1) % SCAN_LIGHTS.length].id;
       syncRecipeBar();
+    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
     };
     document.getElementById('rcp-form').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -2200,6 +2220,7 @@ function navTo(page, params) {
       document.getElementById('rcp-prompt').value = '';
     });
     syncRecipeBar();
+    window.addEventListener('scroll', syncRecipeVisibilityOnScroll, { passive: true });
 
     document.getElementById('open-gen-btn').onclick = function () { openGenerator(''); };
     document.getElementById('callout-go').onclick = function () { openGenerator(st.q.trim()); };
