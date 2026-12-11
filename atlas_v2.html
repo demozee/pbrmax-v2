@@ -287,7 +287,7 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .mp-back-hero:hover { border-color: var(--b-str); color: #FFFFFF; }
 .mp-st-search {
-  flex: 1; max-width: 420px; height: 34px; padding: 0 12px; border-radius: 999px;
+  flex: 1; max-width: none; height: 34px; padding: 0 14px; border-radius: 999px;
   border: 1px solid var(--b-def); background: var(--elevated);
   display: flex; align-items: center; gap: 8px;
 }
@@ -936,7 +936,6 @@ body.canvas-mode .mp-canvas-ws { display: flex; }
     <div class="mp-sticky">
       <div class="mp-sticky-row1">
         <div class="mp-st-left">
-          <button type="button" class="mp-back-hero" id="back-to-hero">✦ 星空引导</button>
           <div class="mp-mode-seg" role="tablist" aria-label="心灵宫殿视图切换">
             <button type="button" class="mp-mode-btn active" id="mp-tab-feed" data-mp-view="feed">灵感图库</button>
             <button type="button" class="mp-mode-btn" id="mp-tab-canvas" data-mp-view="canvas">节点画布</button>
@@ -946,27 +945,17 @@ body.canvas-mode .mp-canvas-ws { display: flex; }
             <input id="feed-q" type="text" placeholder="搜文明年代、地貌空间、岁月质感或输入灵感..." autocomplete="off" />
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
           <button type="button" class="btn-white" id="open-gen-btn">+ 进入节点画布生图</button>
         </div>
       </div>
 
-      <!-- Custom Monochrome Pill Worldbuilding Filter Bar + Cosmos Color Swatches -->
+      <!-- Custom Monochrome Pill Worldbuilding Filter Bar -->
       <div class="mp-wb-bar" id="mp-wb-bar" aria-label="世界观多维筛选">
         <div class="wb-dd" data-wb-dd="era"></div>
         <div class="wb-dd" data-wb-dd="biome"></div>
         <div class="wb-dd" data-wb-dd="patina"></div>
         <div class="wb-dd" data-wb-dd="scale"></div>
-        <div class="wb-swatches" aria-label="主色调筛选">
-          <span class="wb-lbl">色调</span>
-          <button type="button" class="wb-dot active" data-wb-col="" title="全部色调" style="background:conic-gradient(#7C7A72,#4F6358,#9A6E51,#6B5846,#4B525A,#D4CBB8)"></button>
-          <button type="button" class="wb-dot" data-wb-col="stone" title="青石灰" style="background:#7C7A72"></button>
-          <button type="button" class="wb-dot" data-wb-col="bronze" title="氧化铜绿" style="background:#4F6358"></button>
-          <button type="button" class="wb-dot" data-wb-col="ochre" title="雅丹赭红" style="background:#9A6E51"></button>
-          <button type="button" class="wb-dot" data-wb-col="wood" title="古木褐" style="background:#6B5846"></button>
-          <button type="button" class="wb-dot" data-wb-col="steel" title="冷钢灰" style="background:#4B525A"></button>
-          <button type="button" class="wb-dot" data-wb-col="ivory" title="汉白玉米" style="background:#D4CBB8"></button>
-        </div>
         <button type="button" class="wb-reset" id="wb-reset-btn">重置筛选</button>
       </div>
     </div>
@@ -2800,9 +2789,10 @@ function navTo(page, params) {
     syncHeroChips();
     renderFeed();
 
-    // Scroll cue & back to starry hero
+    // Scroll cue
     document.getElementById('scroll-to-feed').onclick = scrollToFeed;
-    document.getElementById('back-to-hero').onclick = function () {
+    var bth = document.getElementById('back-to-hero');
+    if (bth) bth.onclick = function () {
       document.getElementById('mp-hero').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
