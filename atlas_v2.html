@@ -214,13 +214,42 @@ input, textarea, select { font: inherit; color: inherit; }
 .mp-scroll-cue:hover { border-color: #484848; color: #FFFFFF; }
 
 /* =========================================================
+   FIXED WORKSHOP-STYLE TOP BAR (心灵宫殿 + Centered 灵感图库 | 节点画布)
+   ========================================================= */
+.mp-topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 60;
+  background: rgba(11,11,11,0.95); backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1E1E1E; padding: 0 22px;
+  display: flex; align-items: center; justify-content: space-between;
+  opacity: 0; transform: translateY(-100%); pointer-events: none;
+  transition: opacity 180ms ease, transform 200ms ease;
+}
+.mp-topbar.show, body.canvas-mode .mp-topbar {
+  opacity: 1; transform: translateY(0); pointer-events: auto;
+}
+.mp-topbar-brand { font-size: 14px; font-weight: 500; color: #EFEFEF; letter-spacing: 0.01em; }
+.mp-topbar-center {
+  position: absolute; left: 50%; transform: translateX(-50%);
+}
+.mp-mode-seg {
+  display: inline-flex; align-items: center; padding: 3px; border-radius: 999px;
+  border: 1px solid #2A2A2A; background: #141414; gap: 2px; flex-shrink: 0;
+}
+.mp-mode-btn {
+  height: 28px; padding: 0 16px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+  color: var(--t3); display: inline-flex; align-items: center; gap: 6px; transition: all 140ms;
+}
+.mp-mode-btn:hover { color: #EFEFEF; }
+.mp-mode-btn.active { background: #2A2A2A; color: #FFFFFF; font-weight: 600; }
+
+/* =========================================================
    SECTION 2: PINTEREST WATERFALL EXPLORATION WORKSPACE
    ========================================================= */
 .mp-explore {
-  background: var(--surface); min-height: 100vh;
+  background: var(--surface); min-height: 100vh; padding-top: 52px;
 }
 .mp-sticky {
-  position: sticky; top: 0; z-index: 30;
+  position: sticky; top: 52px; z-index: 30;
   background: rgba(15,15,15,0.95); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--b-sub);
   padding: 12px 26px 10px;
@@ -618,28 +647,14 @@ input, textarea, select { font: inherit; color: inherit; }
    MIND PALACE INFINITE NODE-BASED CANVAS WORKSPACE
    (Matches Workshop bottom workflow — NO 3D viewport above)
    ========================================================= */
-.mp-mode-seg {
-  display: inline-flex; align-items: center; padding: 3px; border-radius: 999px;
-  border: 1px solid #2A2A2A; background: #121212; gap: 2px; flex-shrink: 0;
-}
-.mp-mode-btn {
-  height: 28px; padding: 0 13px; border-radius: 999px; font-size: 12px; font-weight: 500;
-  color: var(--t2); display: inline-flex; align-items: center; gap: 6px; transition: all 140ms;
-}
-.mp-mode-btn:hover { color: #FFFFFF; }
-.mp-mode-btn.active { background: #FFFFFF; color: #000000; font-weight: 600; }
-
 body.canvas-mode { overflow: hidden; }
 body.canvas-mode .mp-hero { display: none; }
-body.canvas-mode .mp-wb-bar { display: none; }
+body.canvas-mode .mp-sticky { display: none; }
 body.canvas-mode .mp-feed-wrap { display: none; }
-body.canvas-mode .mp-explore { min-height: 100vh; display: flex; flex-direction: column; }
-body.canvas-mode .mp-sticky { padding: 10px 18px; }
-body.canvas-mode .mp-st-search { display: none; }
-body.canvas-mode #back-to-hero { display: none; }
+body.canvas-mode .mp-explore { min-height: 100vh; padding-top: 52px; display: flex; flex-direction: column; }
 
 .mp-canvas-ws {
-  display: none; flex: 1; min-height: 0; height: calc(100vh - 55px);
+  display: none; flex: 1; min-height: 0; height: calc(100vh - 52px);
   background: #080808; overflow: hidden; position: relative;
 }
 body.canvas-mode .mp-canvas-ws { display: flex; }
@@ -890,6 +905,18 @@ body.canvas-mode .mp-canvas-ws { display: flex; }
     <strong>PBRMAX · 心灵宫殿</strong>
   </header>
 
+  <!-- FIXED WORKSHOP-STYLE TOP BAR -->
+  <header class="mp-topbar" id="mp-topbar">
+    <span class="mp-topbar-brand">心灵宫殿</span>
+    <div class="mp-topbar-center">
+      <div class="mp-mode-seg" role="tablist" aria-label="心灵宫殿视图切换">
+        <button type="button" class="mp-mode-btn active" id="mp-tab-feed" data-mp-view="feed">灵感图库</button>
+        <button type="button" class="mp-mode-btn" id="mp-tab-canvas" data-mp-view="canvas">节点画布</button>
+      </div>
+    </div>
+    <div style="width:64px"></div>
+  </header>
+
   <!-- =========================================================
        SECTION 1: INTERACTIVE STARFIELD WELCOME HERO
        ========================================================= -->
@@ -935,18 +962,11 @@ body.canvas-mode .mp-canvas-ws { display: flex; }
   <section class="mp-explore" id="mp-explore">
     <div class="mp-sticky">
       <div class="mp-sticky-row1">
-        <div class="mp-st-left">
-          <div class="mp-mode-seg" role="tablist" aria-label="心灵宫殿视图切换">
-            <button type="button" class="mp-mode-btn active" id="mp-tab-feed" data-mp-view="feed">灵感图库</button>
-            <button type="button" class="mp-mode-btn" id="mp-tab-canvas" data-mp-view="canvas">节点画布</button>
-          </div>
+        <div class="mp-st-left" style="width:100%">
           <div class="mp-st-search">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A7A7A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="feed-q" type="text" placeholder="搜文明年代、地貌空间、岁月质感或输入灵感..." autocomplete="off" />
           </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-          <button type="button" class="btn-white" id="open-gen-btn">+ 进入节点画布生图</button>
         </div>
       </div>
 
@@ -2233,10 +2253,14 @@ function navTo(page, params) {
     if (tf) tf.classList.toggle('active', cw.view === 'feed');
     if (tc) tc.classList.toggle('active', cw.view === 'canvas');
     if (cw.view === 'canvas') {
+      try { sessionStorage.setItem('pbrmax.atlas.inExplore', '1'); } catch (_) {}
       ensureCanvasInit();
       renderCanvasAll();
       fitCanvasView();
+    } else {
+      scrollToFeed(true);
     }
+    syncTopbarOnScroll();
   }
 
   function openCanvasWithAsset(assetId, prefillPrompt) {
@@ -2779,8 +2803,86 @@ function navTo(page, params) {
     reader.readAsDataURL(file);
   }
 
-  function scrollToFeed() {
-    document.getElementById('mp-explore').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function getExploreTop() {
+    var ex = document.getElementById('mp-explore');
+    return ex ? Math.max(0, ex.offsetTop) : 0;
+  }
+
+  function syncTopbarOnScroll() {
+    var bar = document.getElementById('mp-topbar');
+    if (!bar) return;
+    if (cw.view === 'canvas') { bar.classList.add('show'); return; }
+    var exTop = getExploreTop();
+    var inExplore = window.scrollY >= Math.max(120, exTop - 120);
+    bar.classList.toggle('show', inExplore);
+    if (inExplore) {
+      try { sessionStorage.setItem('pbrmax.atlas.inExplore', '1'); } catch (_) {}
+    }
+  }
+
+  function scrollToFeed(instant) {
+    var exTop = getExploreTop();
+    try { sessionStorage.setItem('pbrmax.atlas.inExplore', '1'); } catch (_) {}
+    window.scrollTo({ top: exTop, behavior: instant ? 'instant' : 'smooth' });
+    setTimeout(syncTopbarOnScroll, instant ? 0 : 220);
+  }
+
+  function wireExploreTopBehavior() {
+    var atTopBoundarySince = 0;
+    var lastY = window.scrollY;
+    window.addEventListener('scroll', function () {
+      var exTop = getExploreTop();
+      if (cw.view === 'feed' && lastY > exTop + 4 && window.scrollY <= exTop + 4 && window.scrollY >= exTop - 90) {
+        // Momentum scroll hit top of Explore — stop cleanly at Explore top first
+        window.scrollTo({ top: exTop, behavior: 'instant' });
+        atTopBoundarySince = Date.now();
+      }
+      lastY = window.scrollY;
+      syncTopbarOnScroll();
+    }, { passive: true });
+
+    // Require one intentional extra upward scroll at Explore top to pull up to the Starfield page
+    window.addEventListener('wheel', function (e) {
+      if (cw.view !== 'feed') return;
+      var exTop = getExploreTop();
+      if (exTop <= 0) return;
+      if (e.deltaY < 0 && window.scrollY <= exTop + 6 && window.scrollY >= exTop - 12) {
+        if (!atTopBoundarySince) {
+          atTopBoundarySince = Date.now();
+          e.preventDefault();
+          window.scrollTo({ top: exTop, behavior: 'instant' });
+          return;
+        }
+        if (Date.now() - atTopBoundarySince < 320) {
+          e.preventDefault();
+          window.scrollTo({ top: exTop, behavior: 'instant' });
+        } else {
+          // User scrolled up once more intentionally -> glide back to Starfield Hero
+          atTopBoundarySince = 0;
+          try { sessionStorage.setItem('pbrmax.atlas.inExplore', '0'); } catch (_) {}
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else if (window.scrollY > exTop + 10) {
+        atTopBoundarySince = 0;
+      }
+    }, { passive: false });
+
+    // Returning from another page always lands directly at Explore top (unless user explicitly pulls up to Starfield)
+    function restoreExploreTopIfEntered() {
+      if (cw.view === 'canvas') return;
+      try {
+        if (sessionStorage.getItem('pbrmax.atlas.inExplore') === '1') {
+          scrollToFeed(true);
+        }
+      } catch (_) {}
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) restoreExploreTopIfEntered();
+    });
+    window.addEventListener('focus', restoreExploreTopIfEntered);
+    window.addEventListener('pageshow', restoreExploreTopIfEntered);
+    restoreExploreTopIfEntered();
+    syncTopbarOnScroll();
   }
 
   function init() {
@@ -2860,9 +2962,11 @@ function navTo(page, params) {
       renderFeed();
     };
 
-    document.getElementById('open-gen-btn').onclick = function () { openCanvasWithAsset('', st.q.trim()); };
+    var ogb = document.getElementById('open-gen-btn');
+    if (ogb) ogb.onclick = function () { openCanvasWithAsset('', st.q.trim()); };
     document.getElementById('callout-go').onclick = function () { openCanvasWithAsset('', st.q.trim()); };
     wireCanvasInteractions();
+    wireExploreTopBehavior();
 
     // Generator modal actions
     document.getElementById('gm-close').onclick = closeGenerator;
