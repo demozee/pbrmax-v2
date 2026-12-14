@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>PBRMAX · 扫描级 8K PBR 3D 资产与 AI 创作工作台</title>
+<template id="original-head">
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -58,7 +59,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   transition: opacity 140ms;
 }
 .top-brand:hover { opacity: 0.88; }
-.brand-logo { height: 24px; width: auto; display: block; mix-blend-mode: lighten; }
+.brand-logo { height: 26px; width: auto; display: block; mix-blend-mode: lighten; }
 
 .top-nav {
   display: flex; align-items: center; gap: 6px; height: 100%;
@@ -278,9 +279,23 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   font-size: 13px; color: #EFEFEF; transition: border-color 120ms, background 120ms;
 }
 .fd-pop-item:hover { background: #1E1E1E; border-color: #484848; color: #FFFFFF; }
+
+@media(max-width:760px){
+ body .user-meta,body .user-chev,body .top-nav-item svg{display:none}
+ body .user-trigger{padding:3px}
+ body .brand-logo{height:18px}
+ body .topbar-left,body .topbar-right{gap:6px}
+ body .top-nav{gap:0}
+ body .top-nav-item{padding:0 5px;white-space:nowrap}
+ body .top-cr-pill{font-size:10px;padding:0 5px;gap:2px}
+ body .app-topbar{padding:0 8px;gap:5px}
+}
+@media(max-width:360px){body .top-cr-pill{display:none}}
 </style>
+</template>
 </head>
 <body>
+<template id="original-body">
 <div class="app-shell">
   <header class="app-topbar" id="app-topbar" aria-label="全局导航">
     <div class="topbar-left">
@@ -320,8 +335,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     </div>
 
     <div class="topbar-right">
+      <button type="button" data-language translate="no" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><span>EN</span></button>
       <button type="button" class="top-cr-pill" id="rail-cr-pill" title="查看积分充值与企业年框">
-        <span>⚡</span>
         <span class="cr-num" id="rail-cr-val">2,000</span>
       </button>
 
@@ -347,7 +362,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
               </div>
             </div>
             <div class="ud-credits-bar">
-              <span class="ud-cr-left"><span>⚡</span><span id="ud-cr-val">2,000</span> 积分</span>
+              <span class="ud-cr-left"><span id="ud-cr-val">2,000</span> 积分</span>
               <button type="button" class="ud-cr-topup" id="ud-topup-btn">充值积分</button>
             </div>
           </div>
@@ -411,7 +426,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
   <main class="app-stage">
     <div class="app-stage-inner">
-      <iframe id="irise-prototype-frame" title="PBRMAX Workspace" sandbox="allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
+      <iframe id="irise-prototype-frame" title="PBRMAX Workspace" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
       <div class="float-dock" id="float-dock" aria-label="快捷工具">
         <button type="button" class="fd-btn" id="fd-cart-btn" title="购物车">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -447,8 +462,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   </main>
 </div>
 
+</template>
 <script>
 (function(){
+  __LANGUAGE_JS__
+  document.head.append(document.querySelector('#original-head').content);
+  document.body.append(document.querySelector('#original-body').content);
   var data = __PBRMAX_DATA_JSON__;
   var iframe = document.getElementById('irise-prototype-frame');
   var aliases = Object.create(null);
@@ -497,7 +516,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       if (udNm) udNm.textContent = coFull;
       if (tag) tag.textContent = '企业';
       if (bg) bg.textContent = '企业账号 · 商用项目授权';
-      if (swLbl) swLbl.textContent = '切换为个人账号';
+      if (swLbl) swLbl.textContent = '切换工作空间：个人账号';
       if (swPill) swPill.textContent = '切个';
     } else {
       var pName = (st.personalProfile && st.personalProfile.name) || '林蔚';
@@ -508,15 +527,17 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       if (udNm) udNm.textContent = pName;
       if (tag) tag.textContent = '个人';
       if (bg) bg.textContent = '个人账号 · 1 积分 = ¥1';
-      if (swLbl) swLbl.textContent = '切换为企业账号';
+      if (swLbl) swLbl.textContent = '切换工作空间：企业账号';
       if (swPill) swPill.textContent = '切企';
     }
+    updateRailCartCount(undefined, mode);
   }
-  function updateRailCartCount(cnt) {
+  function updateRailCartCount(cnt, acctType) {
     var c = cnt;
     if (c === undefined) {
       try {
-        var arr = JSON.parse(localStorage.getItem('pbrmax.cart.v1') || '[]');
+        var mode = acctType || (readCreditsState().accountType === 'enterprise' ? 'enterprise' : 'personal');
+        var arr = JSON.parse(localStorage.getItem('pbrmax.cart.' + mode + '.v1') || '[]');
         c = Array.isArray(arr) ? arr.length : 0;
       } catch (_) { c = 0; }
     }
@@ -529,8 +550,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   updateRailCredits();
   updateRailCartCount();
   window.addEventListener('storage', function (e) {
-    if (e.key === 'pbrmax.credits.v2') updateRailCredits();
-    if (e.key === 'pbrmax.cart.v1') updateRailCartCount();
+    if (e.key === 'pbrmax.credits.v2') { updateRailCredits(); updateRailCartCount(); }
+    if (e.key === 'pbrmax.cart.personal.v1' || e.key === 'pbrmax.cart.enterprise.v1') updateRailCartCount();
   });
 
   function setUserMenuOpen(open) {
@@ -555,6 +576,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   }
 
   function installNavigation(page,params) {
+    document.addEventListener('DOMContentLoaded', () => window.parent.pbrLanguage?.apply(document));
     window.__IRISE_EXPORT_CURRENT_PAGE__ = page;
     window.__QUERY_PARAMS__ = params;
     document.documentElement.setAttribute('data-in-shell', '1');
@@ -620,12 +642,16 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     setActiveNav(frame.name);
     try { history.replaceState(null, '', '#' + frame.name); } catch (_) {}
     var args = JSON.stringify([frame.name,params || {}]).replace(/</g,'\\u003c');
-    var script = '<script>(' + installNavigation.toString() + ').apply(null,' + args + ');<\/script>' + SHELL_EMBED_CSS;
+    var baseHref = '';
+    try { baseHref = new URL('./', window.location.href).href; } catch (_) {}
+    var baseTag = baseHref ? ('<base href="' + baseHref.replace(/"/g, '&quot;') + '">') : '';
+    var script = baseTag + '<script>(' + installNavigation.toString() + ').apply(null,' + args + ');<\/script>' + SHELL_EMBED_CSS;
     var html = frame.content || '';
     if(/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i,function(head) { return head + script; });
     else html = script + html;
     iframe.srcdoc = html;
-    document.title = 'PBRMAX · ' + frame.name;
+    var FRAME_TITLES = { home: '首页', discover: '资产库', atlas: '心灵宫殿', generate: '工坊', dashboard: '我的资产', creator_studio: '创作者工作室', creator_program: '创作者计划' };
+    document.title = 'PBRMAX · ' + (FRAME_TITLES[frame.name] || frame.name);
     setTimeout(updateRailCredits, 150);
   }
 
@@ -798,7 +824,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     try {
       iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: next }, '*');
     } catch (_) {}
-    setTimeout(function () { updateRailCredits(undefined, next); }, 80);
+    setTimeout(function () { updateRailCredits(undefined, next); updateRailCartCount(undefined, next); }, 100);
   });
 
   // Wire right-edge Floating Utility Dock: 购物车 / 浏览记录
@@ -845,7 +871,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   // Initial route: respect URL hash, otherwise land on 资产库 (discover)
   var initHash = (window.location.hash || '').replace(/^#/, '');
   var initIdx = initHash && aliases[normalize(initHash)] !== undefined ? aliases[normalize(initHash)] : (aliases['discover'] !== undefined ? aliases['discover'] : (Number(data.entryFrameIndex) || 0));
-  render(initIdx, {});
+  var section = new URLSearchParams(location.search).get('section');
+  var firstParams = ['everyday','gallery'].includes(section) ? { section: section } : {};
+  var studio = new URLSearchParams(location.search).get('studio');
+  if (['a','b','c'].includes(studio)) {
+    firstParams.studio = studio;
+    document.body.classList.add('studio-preview');
+  }
+  render(initIdx, firstParams);
 })();
 </script>
 </body>

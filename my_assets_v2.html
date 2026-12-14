@@ -104,7 +104,7 @@ button { background: none; border: none; cursor: pointer; }
 .proj-card.active { border-color: #FFFFFF; background: #141414; }
 .proj-c-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .proj-c-name { font-size: 14px; font-weight: 600; color: #FFFFFF; }
-.proj-c-tag { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--elevated); border: 1px solid var(--b-def); color: #EFEFEF; }
+.proj-c-tag { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--elevated); border: 1px solid var(--b-def); color: #EFEFEF; white-space: nowrap; flex-shrink: 0; }
 .proj-dna { font-family: var(--mono); font-size: 11px; color: var(--t3); line-height: 1.5; }
 .proj-acts { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
 .proj-add {
@@ -316,11 +316,23 @@ function navTo(pageId, params) {
   } catch (_) {}
 }
 
-function openWorkshopWith(assetId) {
-  if (assetId) {
-    try { localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({ assetId: assetId, ts: Date.now() })); } catch (_) {}
+function openWorkshopWith(assetOrId) {
+  var id = typeof assetOrId === 'string' ? assetOrId : (assetOrId && assetOrId.id);
+  var title = typeof assetOrId === 'object' && assetOrId ? (assetOrId.title || assetOrId.name || '') : '';
+  var image = typeof assetOrId === 'object' && assetOrId ? (assetOrId.image || '') : '';
+  if (id) {
+    try {
+      localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
+        assetId: id,
+        title: title,
+        image: image,
+        from: 'my_assets',
+        mode: 'single_reference',
+        ts: Date.now()
+      }));
+    } catch (_) {}
   }
-  navTo('generate', assetId ? { assetId: assetId } : {});
+  navTo('generate', id ? { assetId: id } : {});
 }
 
 (function () {
@@ -338,13 +350,30 @@ function openWorkshopWith(assetId) {
     { id: 'proj-cyber', name: '赛博工业区 · Blender', tag: '团队标准', dna: 'World DNA：锈蚀工业铸铁 · 高反差侧逆光 · 4K PBR', engine: 'Blender' }
   ];
   function loadProjects() {
+    var base = DEFAULT_PROJECTS.slice();
     try {
       var raw = localStorage.getItem(PROJ_KEY);
-      if (raw) { var a = JSON.parse(raw); if (Array.isArray(a) && a.length) return a; }
+      if (raw) { var a = JSON.parse(raw); if (Array.isArray(a) && a.length) base = a; }
     } catch (_) {}
-    return DEFAULT_PROJECTS.slice();
+    // Merge any projects added in Enterprise Checkout so both stay 100% synced
+    if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) {
+      var ep = window.PBRMAX_CREDITS.getState().enterpriseProfile || {};
+      (ep.projects || []).forEach(function (name) {
+        if (name && !base.some(function (x) { return x.name === name; })) {
+          base.unshift({ id: 'proj-' + Math.abs(name.length * 31 + name.charCodeAt(0)), name: name, tag: '企业商用授权', dna: 'World DNA：PBRMAX 8K 实扫基底 · 无烘焙影棚光', engine: 'UE5' });
+        }
+      });
+    }
+    return base;
   }
-  function saveProjects(arr) { try { localStorage.setItem(PROJ_KEY, JSON.stringify(arr)); } catch (_) {} }
+  function saveProjects(arr) {
+    try { localStorage.setItem(PROJ_KEY, JSON.stringify(arr)); } catch (_) {}
+    if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.updateEnterpriseProfile) {
+      var names = arr.map(function (x) { return x.name; }).filter(Boolean);
+      window.PBRMAX_CREDITS.updateEnterpriseProfile({ projects: names });
+    }
+  }
+  var addingProj = false;
 
   function stageLabel(s) {
     if (s === 'scan') return 'PBRMAX 扫描级';
@@ -373,12 +402,26 @@ function openWorkshopWith(assetId) {
         '</div>' +
       '</div>';
     }).join('') +
-    '<button type="button" class="proj-card proj-add" id="ma-add-proj"><span style="font-size:18px;font-weight:600">+</span><span style="font-size:12.5px">新建项目 / 绑定 World DNA</span></button>';
+    (addingProj
+      ? '<div class="proj-card" style="gap:8px;justify-content:center">' +
+          '<div style="font-size:12px;font-weight:600;color:#FFFFFF">新建项目（同步至企业结算列表）</div>' +
+          '<input id="ma-proj-name-in" class="tb-search" style="width:100%" placeholder="如：明清古刹雪景 · UE5" />' +
+          '<div style="display:flex;gap:6px"><button type="button" class="act-btn ws" id="ma-proj-save" style="flex:1">确认创建</button><button type="button" class="act-btn" id="ma-proj-cancel">取消</button></div>' +
+        '</div>'
+      : '<button type="button" class="proj-card proj-add" id="ma-add-proj"><span style="font-size:18px;font-weight:600">+</span><span style="font-size:12.5px">新建项目 / 绑定 World DNA</span></button>');
 
     box.querySelectorAll('[data-proj-exp]').forEach(function (b) {
       b.onclick = function () {
         var pr = projs.find(function (x) { return x.id === b.getAttribute('data-proj-exp'); });
-        toast('已按全局规范「' + expCfg.name + '」整包导出项目：' + (pr ? pr.name : ''));
+        var manifest = 'PBRMAX 项目导出清单\n项目名称：' + (pr ? pr.name : '未命名项目') + '\n导出预设：' + expCfg.name + '（' + expSum + '）\n目标引擎：' + (pr ? pr.engine : 'UE5') + '\n导出时间：' + new Date().toLocaleString() + '\n';
+        try {
+          var blob = new Blob([manifest], { type: 'text/plain;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'PBRMAX-Export-' + (pr ? pr.id : 'project') + '.txt';
+          a.click();
+        } catch (_) {}
+        toast('已按「' + expCfg.name + '」下载项目导出清单：' + (pr ? pr.name : ''));
       };
     });
     box.querySelectorAll('[data-proj-cert]').forEach(function (b) {
@@ -391,29 +434,99 @@ function openWorkshopWith(assetId) {
     var addBtn = document.getElementById('ma-add-proj');
     if (addBtn) {
       addBtn.onclick = function () {
-        var name = prompt('输入新项目名称（如：明清古刹雪景 · UE5）');
-        if (!name || !name.trim()) return;
-        var next = loadProjects();
-        next.unshift({ id: 'proj-' + Date.now(), name: name.trim(), tag: '企业商用授权', dna: 'World DNA：PBRMAX 8K 实扫基底 · 无烘焙影棚光', engine: 'UE5' });
-        saveProjects(next);
+        addingProj = true;
         renderProjects();
-        toast('已创建项目：' + name.trim());
+        var inp = document.getElementById('ma-proj-name-in');
+        if (inp) inp.focus();
+      };
+    }
+    var cancelProjBtn = document.getElementById('ma-proj-cancel');
+    if (cancelProjBtn) cancelProjBtn.onclick = function () { addingProj = false; renderProjects(); };
+    var saveProjBtn = document.getElementById('ma-proj-save');
+    if (saveProjBtn) {
+      saveProjBtn.onclick = function () {
+        var inp = document.getElementById('ma-proj-name-in');
+        var name = (inp && inp.value || '').trim();
+        if (!name) { toast('请输入项目名称'); return; }
+        var next = loadProjects();
+        next.unshift({ id: 'proj-' + Date.now(), name: name, tag: '企业商用授权', dna: 'World DNA：PBRMAX 8K 实扫基底 · 无烘焙影棚光', engine: 'UE5' });
+        saveProjects(next);
+        addingProj = false;
+        renderProjects();
+        toast('已创建并同步项目：' + name);
       };
     }
   }
 
-  function getAssets() {
-    if (!window.PBRMAX_STORE) return [];
-    var mine = window.PBRMAX_STORE.list({ owner: 'me' });
-    // Also include 3 flagship scanned assets under "已收藏 / 常用" or when user has none yet
-    var saved = ['ast-004', 'ast-013', 'ast-001'].map(function (id) { return window.PBRMAX_STORE.get(id); }).filter(Boolean);
-    var pool = st.tab === 'saved' ? saved : (mine.length ? mine : saved);
+  function collectUnifiedAssets() {
+    var map = Object.create(null);
+    var out = [];
+    var realById = Object.create(null);
+    if (Array.isArray(window.PBRMAX_REAL_ASSETS)) {
+      window.PBRMAX_REAL_ASSETS.forEach(function (r) { realById[r.id] = r; });
+    }
+    // 1. Owned assets purchased / claimed under active workspace
+    var owned = (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.getOwnedItems) ? window.PBRMAX_CHECKOUT.getOwnedItems() : [];
+    owned.forEach(function (o) {
+      if (!o || !o.id || map[o.id]) return;
+      var real = realById[o.id];
+      var storeIt = window.PBRMAX_STORE ? window.PBRMAX_STORE.get(o.id) : null;
+      var merged = {
+        id: o.id,
+        title: o.name || (real && real.title) || (storeIt && storeIt.title) || o.id,
+        stage: (o.tierLabel && o.tierLabel.indexOf('AI') >= 0) ? 'ai3d' : 'scan',
+        image: o.image || (real && real.image) || (storeIt && storeIt.image) || '',
+        polyCount: (storeIt && storeIt.polyCount) || (o.typeZh || (real && real.typeZh) || '3D 模型'),
+        resolution: o.spec || (real && real.res) || (storeIt && storeIt.resolution) || '8K PBR',
+        tags: { material: [o.certId ? ('已授权 · ' + o.certId) : '已购资产'] },
+        owner: 'me'
+      };
+      map[o.id] = merged;
+      out.push(merged);
+    });
+    // 2. Workshop / Mind Palace user-created items in PBRMAX_STORE
+    if (window.PBRMAX_STORE) {
+      window.PBRMAX_STORE.list({ owner: 'me' }).forEach(function (it) {
+        if (!it || !it.id || map[it.id]) return;
+        map[it.id] = it;
+        out.push(it);
+      });
+    }
+    // 3. Saved Mind Palace studio draft if present
+    try {
+      var stRaw = localStorage.getItem('pbrmax.atlas.studio.test.v1');
+      if (stRaw) {
+        var sd = JSON.parse(stRaw);
+        if (sd && (sd.prompt || (Array.isArray(sd.versions) && sd.versions.length))) {
+          var draftId = 'atlas-draft-1';
+          if (!map[draftId]) {
+            var lastV = Array.isArray(sd.versions) && sd.versions.length ? sd.versions[sd.versions.length - 1] : null;
+            var draftItem = {
+              id: draftId,
+              title: (sd.prompt && sd.prompt.trim()) ? sd.prompt.trim().slice(0, 20) : ((lastV && lastV.name) || '心灵宫殿四视图草稿'),
+              stage: 'concept',
+              image: (lastV && lastV.image) || '',
+              polyCount: '四视图草稿',
+              resolution: '4-View PNG',
+              tags: { material: ['心灵宫殿 · 已保存草稿'] },
+              owner: 'me'
+            };
+            map[draftId] = draftItem;
+            out.push(draftItem);
+          }
+        }
+      }
+    } catch (_) {}
+    return out;
+  }
 
+  function getAssets() {
+    var pool = collectUnifiedAssets();
     return pool.filter(function (it) {
       if (st.tab === 'refining' && it.stage !== 'refining') return false;
       if (st.tab === '3d' && !(it.stage === 'ai3d' || it.stage === 'scan')) return false;
       if (st.tab === 'concept' && it.stage !== 'concept') return false;
-      if (st.q && it.title.toLowerCase().indexOf(st.q.toLowerCase()) === -1) return false;
+      if (st.q && (it.title + ' ' + it.id).toLowerCase().indexOf(st.q.toLowerCase()) === -1) return false;
       return true;
     });
   }
@@ -429,7 +542,7 @@ function openWorkshopWith(assetId) {
 
   function render() {
     renderProjects();
-    var allMine = window.PBRMAX_STORE ? window.PBRMAX_STORE.list({ owner: 'me' }) : [];
+    var allMine = collectUnifiedAssets();
     var cnt3d = allMine.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; }).length;
     var cnt2d = allMine.filter(function (x) { return x.stage === 'concept'; }).length;
     var certs = window.PBRMAX_CHECKOUT ? window.PBRMAX_CHECKOUT.getCertificates() : [];
@@ -526,15 +639,15 @@ function openWorkshopWith(assetId) {
     box.querySelectorAll('[data-open]').forEach(function (el) {
       el.onclick = function (e) {
         var aid = el.getAttribute('data-open');
-        if (e.target.closest('[data-ws]')) { e.stopPropagation(); openWorkshopWith(e.target.closest('[data-ws]').getAttribute('data-ws')); return; }
+        var found = items.find(function (x) { return x.id === aid; });
+        if (e.target.closest('[data-ws]')) { e.stopPropagation(); openWorkshopWith(found || aid); return; }
         if (e.target.closest('[data-dl]')) {
           e.stopPropagation();
           var cfg = window.PBRMAX_EXPORT ? window.PBRMAX_EXPORT.getActive() : { name: '通用标准', res: '4K', fmt: 'PNG' };
-          toast('已按全局规范「' + cfg.name + ' · ' + cfg.res + ' ' + cfg.fmt + '」开始下载');
+          toast('已按全局规范「' + cfg.name + ' · ' + cfg.res + ' ' + cfg.fmt + '」开始下载 ' + (found ? found.title : ''));
           return;
         }
-        var clicked = window.PBRMAX_STORE ? window.PBRMAX_STORE.get(aid) : null;
-        var targetPage = (clicked && clicked.stage === 'concept') ? 'atlas' : 'discover';
+        var targetPage = (found && found.stage === 'concept') ? 'atlas' : 'discover';
         navTo(targetPage, { assetId: aid });
       };
     });
@@ -585,6 +698,7 @@ function openWorkshopWith(assetId) {
     }
     render();
     window.PBRMAX_STORE.subscribe(render);
+    window.addEventListener('pbrmax:owned-changed', render);
     if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.subscribe) window.PBRMAX_CREDITS.subscribe(render);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

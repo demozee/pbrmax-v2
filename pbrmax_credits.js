@@ -63,13 +63,57 @@
     return '今天 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
 
-  function defaultState() {
+  function defaultWallets() {
     return {
+      personal: {
+        purchasedCredits: 1850,
+        bonusCredits: 150,
+        ledger: [
+          { id: 'lg-p3', time: '今天 09:30', title: '每日登录赠送积分（当日优先使用）', delta: 150, bucket: 'bonus', expiry: '当日 24:00 清零', balance: 2000 },
+          { id: 'lg-p2', time: '昨天 18:05', title: '个人资产采购：风化砂岩巨石 等 2 件', delta: -350, bucket: 'purchased', expiry: '扣除充值/永久积分', balance: 1850 },
+          { id: 'lg-p1', time: '昨天 16:20', title: '购买积分充值包（¥2,000 档，多送 10%）', delta: 2200, cny: 2000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥2,000 · 永久有效 · 支持开票', balance: 2200 }
+        ]
+      },
+      enterprise: {
+        purchasedCredits: 11400,
+        bonusCredits: 0,
+        ledger: [
+          { id: 'lg-e2', time: '昨天 14:22', title: '企业项目采购：唐代雨后废墟 · UE5（风化砂岩巨石）', delta: -600, bucket: 'purchased', expiry: '扣除企业积分池', balance: 11400 },
+          { id: 'lg-e1', time: '前天 11:10', title: '企业积分充值包（¥10,000 档，多送 20%）', delta: 12000, cny: 10000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥10,000 · 永久有效 · 支持开票', balance: 12000 }
+        ]
+      }
+    };
+  }
+
+  function syncActiveWallet(st) {
+    var mode = st.accountType === 'enterprise' ? 'enterprise' : 'personal';
+    if (!st.wallets || !st.wallets.personal || !st.wallets.enterprise) {
+      var dw = defaultWallets();
+      st.wallets = st.wallets || {};
+      if (!st.wallets.personal) st.wallets.personal = dw.personal;
+      if (!st.wallets.enterprise) st.wallets.enterprise = dw.enterprise;
+    }
+    var w = st.wallets[mode];
+    w.purchasedCredits = Number(w.purchasedCredits) || 0;
+    w.bonusCredits = Number(w.bonusCredits) || 0;
+    if (!Array.isArray(w.ledger)) w.ledger = [];
+    st.purchasedCredits = w.purchasedCredits;
+    st.bonusCredits = w.bonusCredits;
+    st.balance = w.purchasedCredits + w.bonusCredits;
+    st.ledger = w.ledger;
+    return w;
+  }
+
+  function defaultState() {
+    var w = defaultWallets();
+    return {
+      schemaVersion: 3,
       accountType: 'personal', // 'personal' | 'enterprise'
       region: 'cn',            // 'cn' (姓名+手机) | 'intl' (姓名+邮箱)
-      purchasedCredits: 1850,
-      bonusCredits: 150,
-      balance: 2000,
+      wallets: w,
+      purchasedCredits: w.personal.purchasedCredits,
+      bonusCredits: w.personal.bonusCredits,
+      balance: w.personal.purchasedCredits + w.personal.bonusCredits,
       personalProfile: {
         name: '林蔚',
         phone: '13800138821',
@@ -88,10 +132,7 @@
       dailyFreeDate: todayStr(),
       dailyFreeClaimed: [],
       freeRegenUsed: {},
-      ledger: [
-        { id: 'lg-2', time: '今天 09:30', title: '每日登录赠送积分（当日优先使用）', delta: 150, bucket: 'bonus', expiry: '当日 24:00 清零', balance: 2000 },
-        { id: 'lg-1', time: '昨天 16:20', title: '购买积分充值包（¥2,000 档，含多送 10%）', delta: 1850, cny: 2000, invoiced: false, bucket: 'purchased', expiry: '永久有效 · 支持开票', balance: 1850 }
-      ]
+      ledger: w.personal.ledger
     };
   }
 
@@ -105,13 +146,16 @@
       }
       var p = JSON.parse(raw);
       if (typeof p.purchasedCredits !== 'number') return defaultState();
-      if (typeof p.bonusCredits !== 'number') p.bonusCredits = 0;
-      p.balance = p.purchasedCredits + p.bonusCredits;
       if (!p.accountType) p.accountType = 'personal';
       if (!p.region) p.region = 'cn';
       if (!p.personalProfile) p.personalProfile = defaultState().personalProfile;
       if (!p.enterpriseProfile) p.enterpriseProfile = defaultState().enterpriseProfile;
-      if (!Array.isArray(p.ledger)) p.ledger = [];
+      if (!p.wallets || p.schemaVersion !== 3) {
+        var dw = defaultWallets();
+        p.wallets = dw;
+        p.schemaVersion = 3;
+      }
+      syncActiveWallet(p);
       if (p.dailyFreeDate !== todayStr()) {
         p.dailyFreeDate = todayStr();
         p.dailyFreeClaimed = [];
@@ -125,7 +169,14 @@
   }
 
   function saveState(st) {
-    st.balance = (Number(st.purchasedCredits) || 0) + (Number(st.bonusCredits) || 0);
+    var mode = st.accountType === 'enterprise' ? 'enterprise' : 'personal';
+    if (!st.wallets) st.wallets = defaultWallets();
+    st.wallets[mode] = {
+      purchasedCredits: Number(st.purchasedCredits) || 0,
+      bonusCredits: Number(st.bonusCredits) || 0,
+      ledger: Array.isArray(st.ledger) ? st.ledger : []
+    };
+    st.balance = st.wallets[mode].purchasedCredits + st.wallets[mode].bonusCredits;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
     notifyAll();
   }
@@ -261,10 +312,11 @@
   function setAccountType(type) {
     var st = loadState();
     st.accountType = type === 'enterprise' ? 'enterprise' : 'personal';
+    syncActiveWallet(st);
     saveState(st);
     showMiniToast(st.accountType === 'enterprise'
-      ? ('已切换至企业账号 · ' + st.enterpriseProfile.company)
-      : '已切换至个人账号 · 个人授权价');
+      ? ('已切换至企业工作空间 · ' + st.enterpriseProfile.company)
+      : '已切换至个人工作空间 · 个人授权价');
   }
 
   function updatePersonalProfile(patch) {
@@ -435,7 +487,7 @@
             '<span style="font-size:11.5px;color:#C6C6C6">' + (pk.bonusPct ? ('多送 ' + pk.bonusPct + '%') : '标准档') + '</span>' +
             (pk.hot ? '<span style="font-size:10px;padding:1px 7px;border-radius:4px;background:#FFFFFF;color:#000000;font-weight:600">推荐</span>' : '') +
           '</div>' +
-          '<div class="pcr-price">⚡ ' + pk.credits.toLocaleString('en-US') + '<span>积分</span></div>' +
+          '<div class="pcr-price">' + pk.credits.toLocaleString('en-US') + '<span>积分</span></div>' +
           '<div style="font-size:12px;color:#7A7A7A;flex:1">' + pk.tag + '</div>' +
           '<button type="button" class="pcr-btn ' + (pk.hot ? 'primary' : '') + '" data-pcr-buy="' + pk.id + '">立即充值 <span style="font-family:Geist Mono,monospace">¥' + pk.cny.toLocaleString('en-US') + '</span></button>' +
         '</div>';
@@ -502,7 +554,7 @@
           '</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:10px">' +
-          '<span style="font-family:Geist Mono,monospace;font-size:12.5px;color:#FAE319;font-weight:600">⚡ ' + st.balance.toLocaleString('en-US') + '</span>' +
+          '<span style="font-family:Geist Mono,monospace;font-size:12.5px;color:#FAE319;font-weight:600">' + st.balance.toLocaleString('en-US') + '</span>' +
           '<button type="button" class="pcr-close" data-pcr-close="1" aria-label="关闭">×</button>' +
         '</div>' +
       '</div>' +

@@ -74,14 +74,14 @@
     if (st.submitted && st.lastOrder) {
       ov.innerHTML = '<div class="pw-dlg" style="max-width:560px">' +
         '<div class="pw-hd">' +
-          '<span style="font-size:15px;font-weight:600">✦ 许愿精修工单已派发给 PBRMAX 模型师</span>' +
+          '<span style="font-size:15px;font-weight:600">✦ 模型师精修工单已派发</span>' +
           '<button type="button" class="pw-btn-s" style="height:28px;padding:0 10px" data-pw-close="1">✕</button>' +
         '</div>' +
         '<div style="padding:22px 24px;display:flex;flex-direction:column;gap:16px">' +
-          '<div style="padding:14px 16px;border-radius:11px;border:1px solid rgba(232,194,122,0.38);background:rgba(232,194,122,0.07)">' +
-            '<div style="font-size:14px;font-weight:600;color:#EDEDED">「' + st.lastOrder.name + '」已进入人工二次精修队列</div>' +
-            '<div style="font-size:12px;color:#A1A1AA;margin-top:4px">模式：' + st.lastOrder.modeLabel + ' · 复杂度：' + st.size + ' 级 · 已扣二次精修积分：<strong style="color:#E8C27A">⚡ ' + st.lastOrder.cost + '</strong></div>' +
-            '<div style="font-size:12px;color:#A1A1AA;margin-top:3px">目标评级：<strong style="color:#E8C27A">● 扫描级 (8K Delighted PBR + Quad 拓扑)</strong> · 预计交付：' + COMPLEXITY[st.size].sla + '</div>' +
+          '<div style="padding:14px 16px;border-radius:11px;border:1px solid #363636;background:#161616">' +
+            '<div style="font-size:14px;font-weight:600;color:#FFFFFF">「' + st.lastOrder.name + '」已进入人工精修队列</div>' +
+            '<div style="font-size:12px;color:#A1A1AA;margin-top:4px">模式：' + st.lastOrder.modeLabel + ' · 复杂度：' + st.size + ' 级 · 已扣精修积分：<strong style="color:#FAE319">' + st.lastOrder.cost + ' 积分</strong></div>' +
+            '<div style="font-size:12px;color:#A1A1AA;margin-top:3px">目标评级：<strong style="color:#FFFFFF">● 扫描级 (8K 无烘焙光照 PBR + Quad 拓扑)</strong> · 预计交付：' + COMPLEXITY[st.size].sla + '</div>' +
           '</div>' +
           '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11.5px">' +
             '<div style="padding:9px 10px;border-radius:8px;border:1px solid #2A2A32;background:#16161C;color:#EDEDED">1. 批注与原模已归档 ✓</div>' +
@@ -106,7 +106,7 @@
     ov.innerHTML = '<div class="pw-dlg" role="dialog" aria-modal="true">' +
       '<div class="pw-hd">' +
         '<div>' +
-          '<div style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px"><span style="color:#E8C27A">✦</span><span>许愿定制 · PBRMAX 模型师人工二次精修</span></div>' +
+          '<div style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px"><span style="color:#FFFFFF">✦</span><span>请模型师精修 · 升级扫描级品质</span></div>' +
           '<div style="font-size:12px;color:#8A8A94;margin-top:2px">基于当前 AI 初模（' + st.name + '）进行手工重拓扑、微表面雕刻与 8K 扫描级贴图精修</div>' +
         '</div>' +
         '<button type="button" class="pw-btn-s" style="height:28px;padding:0 10px" data-pw-close="1">✕</button>' +
@@ -149,25 +149,25 @@
             '</div>' +
           '</div>' +
           '<div style="display:flex;flex-direction:column;gap:9px">' +
-            '<div style="font-size:11.5px;color:#8A8A94;font-family:Geist Mono,monospace">2. 选择许愿精修双轨模式（' + discTxt + '）</div>' +
+            '<div style="font-size:11.5px;color:#8A8A94;font-family:Geist Mono,monospace">2. 选择精修公开方式（' + discTxt + '）</div>' +
             '<button type="button" class="pw-track' + (st.track === 'co' ? ' active' : '') + '" data-pw-track="co">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;width:100%">' +
-                '<span style="font-size:13.5px;font-weight:600;color:#EDEDED">' + (st.track === 'co' ? '◉' : '○') + ' 共建许愿 · 升级全站扫描级 <span style="font-size:10.5px;color:#E8C27A;margin-left:4px">省 80% 推荐</span></span>' +
-                '<span style="font-family:Geist Mono,monospace;font-size:14px;font-weight:600;color:#E8C27A">⚡ ' + coPrice.final + ' 积分</span>' +
+                '<span style="font-size:13.5px;font-weight:600;color:#EDEDED">' + (st.track === 'co' ? '◉' : '○') + ' 公开上架 · 升级全站扫描级 <span style="font-size:10.5px;color:#FAE319;margin-left:4px">省 80% 推荐</span></span>' +
+                '<span style="font-family:Geist Mono,monospace;font-size:14px;font-weight:600;color:#FAE319">' + coPrice.final + ' 积分</span>' +
               '</div>' +
-              '<div style="font-size:12px;color:#A1A1AA;line-height:1.55">精修验收后你享 8K 扫描级永久下载，同时该资产同步上架商城定级为 <strong style="color:#E8C27A">扫描级</strong>（120–180 积分/次），你作为许愿发起人享后续全网销售 <strong style="color:#4ADE80">15% 永久分红</strong>。</div>' +
+              '<div style="font-size:12px;color:#A1A1AA;line-height:1.55">精修验收后你享 8K 扫描级永久下载，同时该资产同步上架资产库定级为 <strong style="color:#FFFFFF">扫描级</strong>，你作为发起人享后续全网销售 <strong style="color:#FFFFFF">15% 分成</strong>。</div>' +
             '</button>' +
             '<button type="button" class="pw-track priv' + (st.track === 'private' ? ' active' : '') + '" data-pw-track="private">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;width:100%">' +
-                '<span style="font-size:13.5px;font-weight:600;color:#EDEDED">' + (st.track === 'private' ? '◉' : '○') + ' 私有独享定制 · B 端商业保密</span>' +
-                '<span style="font-family:Geist Mono,monospace;font-size:14px;font-weight:600;color:#C7D7F2">⚡ ' + privPrice.final + ' 积分</span>' +
+                '<span style="font-size:13.5px;font-weight:600;color:#EDEDED">' + (st.track === 'private' ? '◉' : '○') + ' 不公开 · 商业保密定制</span>' +
+                '<span style="font-family:Geist Mono,monospace;font-size:14px;font-weight:600;color:#FAE319">' + privPrice.final + ' 积分</span>' +
               '</div>' +
-              '<div style="font-size:12px;color:#A1A1AA;line-height:1.55">版权 100% 归属你或所在工作室，永不公开上架图谱与资产库；含模型师 1v1 在线批注与 2 次免费返修。</div>' +
+              '<div style="font-size:12px;color:#A1A1AA;line-height:1.55">版权 100% 归属你或所在工作室，永不公开上架资产库；含模型师 1v1 在线批注与 2 次免费返修。</div>' +
             '</button>' +
           '</div>' +
           '<div style="margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:8px">' +
-            '<button type="button" class="pw-btn-p" id="pw-submit">确认支付 ⚡ ' + curPrice.final + ' 二次精修积分并派单 →</button>' +
-            '<div style="font-size:11px;color:#73737D;text-align:center">交付规格：8K Albedo(Delighted) · Normal · Roughness · AO · Quad 规范拓扑 · FBX/GLB</div>' +
+            '<button type="button" class="pw-btn-p" id="pw-submit">确认支付 ' + curPrice.final + ' 精修积分并派单 →</button>' +
+            '<div style="font-size:11px;color:#73737D;text-align:center">交付规格：8K Albedo(无烘焙光照) · Normal · Roughness · AO · Quad 规范拓扑 · FBX/GLB</div>' +
           '</div>' +
         '</div>' +
       '</div>' +

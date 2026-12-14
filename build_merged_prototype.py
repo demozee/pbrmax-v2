@@ -19,8 +19,9 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-SRC = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/source_original.html")
-OUT = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/pbrmax-workshop-merged.html")
+ROOT = Path(__file__).resolve().parent
+SRC = (ROOT / "source_original.html")
+OUT = (ROOT / "pbrmax-workshop-merged.html")
 
 CREATOR_PROGRAM_HTML = r"""<!doctype html>
 <html lang="zh-CN">
@@ -301,12 +302,12 @@ a { color: inherit; text-decoration: none; }
         <div class="card">
           <div class="card-num">02 / DATA FLYWHEEL</div>
           <h3 class="card-h">AI 时代的持续贡献激励</h3>
-          <p class="card-p">通过扫描级与社区级认证的资产，在获得单次授权销售分成之外，还可选择授权加入训练数据飞轮，按调用权重获取额外激励与 Pro 算力返还。</p>
+          <p class="card-p">通过扫描级与原创资产认证的作品，在获得单次授权积分净分成（按月等值现金结算）之外，还可选择授权加入训练数据飞轮，按调用权重获取额外永久积分激励。</p>
         </div>
         <div class="card">
           <div class="card-num">03 / CURATION</div>
           <h3 class="card-h">首页专题策展与精准流量</h3>
-          <p class="card-p">资产库首页常设「古建遗迹」「写实自然」「现代建筑」等精选专题，优质创作者作品直接获得首屏曝光，精准触达独立游戏与文旅数字孪生采购方。</p>
+          <p class="card-p">资产库首页常设「斑驳巷陌」「古寺彩塑」「今日限免」等精选专题，优质创作者作品直接获得首屏曝光，精准触达游戏、影视与数字孪生采购方。</p>
         </div>
       </div>
     </div>
@@ -331,9 +332,9 @@ a { color: inherit; text-decoration: none; }
           <div class="tier-rate">60–70%<span>单次授权净分成</span></div>
           <ul class="tier-list">
             <li>高权重进入 PBRMAX 训练集，享额外数据激励</li>
-            <li>赠送 Pro 会员与工坊「去环境光」无限算力</li>
+            <li>赠送 1,000 永久创作积分与工坊优先算力通道</li>
             <li>资产库首页专题优先置顶与认证创作者徽章</li>
-            <li>直通 toB 文旅 / 数字孪生大客户批量采购池</li>
+            <li>直通企业级项目采购池与重器 IP 定制合作</li>
           </ul>
           <button type="button" class="btn-p" onclick="navTo('creator_studio')">申请扫描级认证 →</button>
         </div>
@@ -348,9 +349,9 @@ a { color: inherit; text-decoration: none; }
             <li>4 通道 PBR 完整且拓扑规范即可通过人工质检</li>
             <li>中权重参与社区精选合集与搜索加权推荐</li>
             <li>每月新星创作者冷启动流量补贴与算力券</li>
-            <li>支持标准商用 / 扩展商用灵活定价</li>
+            <li>支持个人项目授权 / 企业商用授权双轨净分成</li>
           </ul>
-          <button type="button" class="btn-s" onclick="navTo('creator_studio')">上传社区级资产</button>
+          <button type="button" class="btn-s" onclick="navTo('creator_studio')">上传原创作品</button>
         </div>
 
         <div class="tier-card">
@@ -370,7 +371,7 @@ a { color: inherit; text-decoration: none; }
       </div>
 
       <div class="perk-strip">
-        <div><strong style="color:var(--t1)">额外激励：</strong>首月入驻上传满 3 件通过审核的 PBRMAX 扫描级 / 原创资产，即赠 <strong style="color:var(--amber)">3 个月 PBRMAX Pro 会员（含 8K 贴图与去环境光）</strong> 及首页专题推荐位。</div>
+        <div><strong style="color:var(--t1)">额外激励：</strong>首月入驻上传满 3 件通过审核的 PBRMAX 扫描级 / 原创资产，即赠 <strong style="color:var(--amber)">500 永久创作积分（永久有效不清零）</strong> 及首页专题推荐位。</div>
         <button type="button" class="btn-s btn-sm" onclick="navTo('creator_studio')">立即参与 →</button>
       </div>
     </div>
@@ -2267,7 +2268,7 @@ def main():
         fr["content"] = c
 
     # 1b. Inject AAA Game-Pipeline Home Page as Frame 0 (default entry) + keep Fab-style Discover as Frame 1
-    HOME_AAA_PATH = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/home_aaa.html")
+    HOME_AAA_PATH = (ROOT / "home_aaa.html")
     data["entryFrameIndex"] = 0
     data["frames"][0]["aliases"] = ["home", "page-1"]
     data["frames"][0]["content"] = HOME_AAA_PATH.read_text(encoding="utf-8")
@@ -3365,7 +3366,7 @@ function inPort(n) {
                         children: node.imageUrl ? /*#__PURE__*/ jsxDEV("img", {
                             src: node.imageUrl,
                             alt: node.fileName || '参考图',
-                            style: { width: '100%', height: '100%', objectFit: 'cover' }
+                            style: { width: '100%', height: '100%', objectFit: node.studioPreview ? 'contain' : 'cover' }
                         }, void 0, false) : /*#__PURE__*/ jsxDEV("span", {
                             style: { fontSize: 11.5, color: '#737373', textAlign: 'center', padding: '0 8px' },
                             children: "点击选择或直接拖入参考图"
@@ -4155,6 +4156,15 @@ function inPort(n) {
             var h = JSON.parse(rawHand);
             var aid = h && h.assetId;
             var item = aid && window.PBRMAX_STORE ? window.PBRMAX_STORE.get(aid) : null;
+            if (!item && h && (h.title || h.image || aid)) {
+                item = {
+                    id: aid || ('ref-' + Date.now()),
+                    title: h.title || '参考资产',
+                    image: h.image || '',
+                    worldTags: h.worldTags || null,
+                    tags: {}
+                };
+            }
             if (!item) return;
             window.__PBRMAX_ACTIVE_ASSET_ID = item.id;
             var isFourView = h && h.mode === 'four_view';
@@ -4164,20 +4174,26 @@ function inPort(n) {
                 title: isFourView ? ('四视图输入 · ' + item.title.slice(0, 9)) : ('参考图 · ' + item.title.slice(0, 10)),
                 x: 0,
                 y: 0,
-                imageUrl: item.image || '',
+                studioPreview: h.from === 'atlas_studio',
+                imageUrl: (h.from === 'atlas_studio' && String(h.studioSheet).startsWith('data:image/jpeg;base64,') ? h.studioSheet : (h.image || item.image)) || '',
                 fileName: isFourView ? '正面 / 左侧 / 右侧 / 背面 (4-View)' : item.title
             };
             var tg = item.tags || {};
             var allTags = (tg.style || []).concat(tg.material || [], tg.detail || []);
+            var worldLabels = window.PBRMAX_STORE.worldLabels(h.worldTags || item.worldTags);
+            if (h.from === 'mind_palace' || h.from === 'atlas_studio') {
+                allTags = (tg.material || []).concat(tg.detail || []);
+            }
+            var conditions = worldLabels.join(' · ');
             var txtNode = {
                 id: 'adv-tag-' + Date.now(),
                 type: 'text',
-                title: isFourView ? 'PBRMAX 扫描材质与灯光' : '描述标签',
+                title: conditions ? '创作条件' : (isFourView ? 'PBRMAX 扫描材质与灯光' : '描述标签'),
                 x: 0,
                 y: 196,
-                promptText: isFourView
+                promptText: [conditions, isFourView
                     ? ('四视图一致重建（正/左/右/背） · ' + (h.scanMatName || '8K 实扫') + ' · ' + (h.scanLightName || '无烘焙影棚光'))
-                    : allTags.join(' · ')
+                    : allTags.join(' · ')].filter(Boolean).join(' · ')
             };
             var genNode = {
                 id: 'gen',
@@ -4196,7 +4212,7 @@ function inPort(n) {
             };
             var outNode = { id: 'output', type: 'output', title: '输出', x: 636, y: 20 };
             setNodes([imgNode, txtNode, genNode, outNode]);
-            setSyncedEdges([[imgNode.id, 'gen', 0], [txtNode.id, 'gen', 2], ['gen', 'output', 0]]);
+            setSyncedEdges({ edges: [[imgNode.id, 'gen', 0], [txtNode.id, 'gen', 2], ['gen', 'output', 0]], ts: Date.now() });
             setAgentStarted(true);
             setMode('canvas');
             showToast(isFourView ? ('已载入四视图（正/左/右/背）+ 扫描材质节点：' + item.title) : ('已载入资产：' + item.title));
@@ -4207,6 +4223,10 @@ function inPort(n) {
         var atts = customAtts !== undefined ? customAtts : agentAttachments;
         if (!text && atts.length === 0) {
             showToast('请输入创作描述，或键入 @ 引用扫描库资产');
+            return;
+        }
+        var _chatGenCost = (activeGenModel && activeGenModel.cost) || 20;
+        if (window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(_chatGenCost, '工坊 · ' + (text ? text.slice(0, 14) : '对话生成 3D'))) {
             return;
         }
         var attachedAssets = atts.filter(function(x) { return x.type === 'asset'; }).map(function(x) { return assetCatalog_getAssetById(x.id); }).filter(Boolean);
@@ -4225,15 +4245,31 @@ function inPort(n) {
             recipe.geo = presetWeights.geo;
             recipe.tex = presetWeights.tex;
         }
+        if (window.PBRMAX_STORE) {
+            var _newGenId = 'ws-' + Date.now();
+            window.__PBRMAX_ACTIVE_ASSET_ID = _newGenId;
+            window.PBRMAX_STORE.upsert({
+                id: _newGenId,
+                title: text ? text.slice(0, 20) : (attachedAssets[0] ? (attachedAssets[0].name + ' 变体') : '工坊生成 3D 资产'),
+                stage: 'ai3d',
+                source: 'ai',
+                owner: 'me',
+                resolution: '4K PBR',
+                polyCount: '48.2K TRIS',
+                topology: 'Quad',
+                prompt: text || '工坊 AI 混合生成',
+                createdAt: Date.now()
+            });
+        }
         setAgentStarted(true);
         setMode('canvas');
         setAgentInput('');
         setAgentAttachments([]);
         if (!isFollowUp) {
-            // Fresh prompt from welcome page: ONLY include reference nodes the user explicitly attached!
+            // Fresh prompt from welcome page: include user's prompt text node + explicitly attached reference nodes!
             var freshNodes = [];
             var freshEdges = [];
-            var hasRefs = attachedAssets.length > 0 || attachedImgs.length > 0;
+            var hasRefs = attachedAssets.length > 0 || attachedImgs.length > 0 || Boolean(text);
             var genX = hasRefs ? 296 : 140;
             var outX = hasRefs ? 626 : 470;
             if (attachedAssets.length >= 1) {
@@ -4250,16 +4286,22 @@ function inPort(n) {
                 freshNodes.push({ id: 'img-ref-1', type: 'image', title: attachedImgs[0].name || '图片', x: 0, y: imgY, imageUrl: null, fileName: attachedImgs[0].name });
                 freshEdges.push(['img-ref-1', 'gen', imgSlot]);
             }
-            freshNodes.push({ id: 'gen', type: 'generate', title: NODE_TITLES.gen, x: genX, y: 18, geo: recipe.geo, tex: recipe.tex, category: recipe.category });
-            freshNodes.push({ id: 'out', type: 'output', title: NODE_TITLES.out, x: outX, y: 62 });
+            if (text) {
+                var txtY = (attachedAssets.length + attachedImgs.length) > 0 ? 196 : 16;
+                freshNodes.push({ id: 'prompt-txt-1', type: 'text', title: '创作描述', x: 0, y: txtY, promptText: text });
+                freshEdges.push(['prompt-txt-1', 'gen', 2]);
+            }
+            freshNodes.push({ id: 'gen', type: 'generate', title: text ? ('生成 · ' + text.slice(0, 10)) : NODE_TITLES.gen, x: genX, y: 18, geo: recipe.geo, tex: recipe.tex, category: recipe.category });
+            freshNodes.push({ id: 'out', type: 'output', title: text ? text.slice(0, 12) : NODE_TITLES.out, x: outX, y: 62 });
             freshEdges.push(['gen', 'out', 0]);
             setNodes(freshNodes);
             setSyncedEdges({ edges: freshEdges, ts: Date.now() });
         } else {
-            // Follow-up inside canvas: update existing gen params & attach any newly referenced assets
+            // Follow-up inside canvas: update existing gen params, prompt text & attach any newly referenced assets
             setNodes(function(prev) {
                 var next = prev.map(function(n) {
                     if (n.id === 'gen' || n.id === 'param') return Object.assign({}, n, { geo: recipe.geo, tex: recipe.tex, category: recipe.category });
+                    if (n.type === 'text' && text) return Object.assign({}, n, { promptText: text });
                     if (n.id === 'assetA' && attachedAssets[0]) return Object.assign({}, n, { assetId: attachedAssets[0].id });
                     if (n.id === 'assetB' && attachedAssets[1]) return Object.assign({}, n, { assetId: attachedAssets[1].id });
                     return n;
@@ -4277,6 +4319,7 @@ function inPort(n) {
         };
         setProgress(0);
         setGenStatus('running');
+        showToast('已扣减 ' + _chatGenCost + ' 积分，正在按「' + (text ? text.slice(0, 14) : '参考资产') + '」生成并同步至我的资产');
         setAgentMessages(function(prev) {
             return prev.concat([
                 {
@@ -4287,10 +4330,8 @@ function inPort(n) {
                 {
                     role: 'agent',
                     text: isFollowUp
-                        ? '已更新生成参数并重新生成（几何 ' + recipe.geo + '% / 纹理 ' + recipe.tex + '%）。'
-                        : (attachedAssets.length || attachedImgs.length)
-                            ? '已按引用资产构建节点工作流并开始生成。'
-                            : '已直接构建生成节点与输出节点，后续可随时双击或拖入参考资产/图片。',
+                        ? '已按指令「' + (text || '参数更新') + '」重新生成（已扣 ' + _chatGenCost + ' 积分 · 几何 ' + recipe.geo + '% / 纹理 ' + recipe.tex + '%），产物同步归档至「我的资产」。'
+                        : '已按「' + (text || '引用资产') + '」构建节点工作流并开始生成（已扣 ' + _chatGenCost + ' 积分），完成后可在「我的资产」中随时取回。',
                     assetAId: attachedAssets[0] ? attachedAssets[0].id : null,
                     assetBId: attachedAssets[1] ? attachedAssets[1].id : null,
                     geo: recipe.geo,
@@ -4661,20 +4702,23 @@ function inPort(n) {
         return SEED_REVIEWS;
     }), 2), reviews = _useState9[0], setReviews = _useState9[1];"""
     cs = cs.replace(old_cs_reviews, new_cs_reviews, 1)
-    # Update TIER_INFO in creator_studio to PBRMAX 扫描级 / 原创资产 / AI 生成
+    # Update TIER_INFO & align creator_studio with PBRMAX 2.0 login + licensing terms
+    cs = cs.replace("isLoggedIn: false,", "isLoggedIn: true,", 1)
+    cs = cs.replace("标准商用", "个人项目授权")
+    cs = cs.replace("扩展商用", "企业商用授权")
     cs = cs.replace("name: '扫描级',\n        en: 'Scan-grade',", "name: 'PBRMAX 扫描级',\n        en: 'Scan-grade',", 1)
     cs = cs.replace("name: '社区级',\n        en: 'Community-grade',", "name: '原创资产',\n        en: 'Original',", 1)
     cs = cs.replace("name: '生成级',\n        en: 'Generated',", "name: 'AI 生成',\n        en: 'AI Generated',", 1)
     data["frames"][4]["content"] = cs
 
     # Replace Frame 1 (discover -> 「资产库」 pure 3D library) with assets_v2.html
-    assets_v2_html = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/assets_v2.html").read_text(encoding="utf-8")
+    assets_v2_html = (ROOT / "assets_v2.html").read_text(encoding="utf-8")
     data["frames"][1]["name"] = "discover"
     data["frames"][1]["aliases"] = ["discover", "assets", "library", "page-2"]
     data["frames"][1]["content"] = assets_v2_html
 
     # Replace Frame 3 (dashboard -> 「我的资产」 management & data hub) with my_assets_v2.html
-    my_assets_v2_html = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/my_assets_v2.html").read_text(encoding="utf-8")
+    my_assets_v2_html = (ROOT / "my_assets_v2.html").read_text(encoding="utf-8")
     data["frames"][3]["name"] = "dashboard"
     data["frames"][3]["aliases"] = ["dashboard", "my_assets", "page-4"]
     data["frames"][3]["content"] = my_assets_v2_html
@@ -4687,7 +4731,7 @@ function inPort(n) {
     })
 
     # Append Frame 6: Pure 2D Concept Search & Grow-into-3D Atlas (「图谱」)
-    atlas_v2_html = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/atlas_v2.html").read_text(encoding="utf-8")
+    atlas_v2_html = (ROOT / "atlas_v2.html").read_text(encoding="utf-8")
     data["frames"].append({
         "name": "atlas",
         "aliases": ["atlas", "world_atlas", "tupu", "page-7"],
@@ -4746,26 +4790,23 @@ function inPort(n) {
             fc = fc.replace('/*#__PURE__*/ jsxDEV(NavItem, { active: currentPageId === "dashboard"', '/*#__PURE__*/ _jsxDEV(NavItem, { active: currentPageId === "dashboard"')
         data["frames"][fi]["content"] = fc
 
-    # Inject shared scripts cleanly across frames: store -> export -> viewer (home/discover/atlas) -> credits -> checkout -> ws_intro (generate)
-    store_js = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/pbrmax_store.js").read_text(encoding="utf-8")
-    export_js = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/pbrmax_export.js").read_text(encoding="utf-8")
-    viewer_js = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/pbrmax_viewer.js").read_text(encoding="utf-8")
-    credits_js = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/pbrmax_credits.js").read_text(encoding="utf-8")
-    checkout_js = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/pbrmax_checkout.js").read_text(encoding="utf-8")
-    ws_intro_js = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/pbrmax_workshop_intro.js").read_text(encoding="utf-8")
+    # Inject shared scripts cleanly across frames: store -> export -> viewer (home/discover/atlas) -> credits -> checkout
+    store_js = (ROOT / "pbrmax_store.js").read_text(encoding="utf-8")
+    export_js = (ROOT / "pbrmax_export.js").read_text(encoding="utf-8")
+    viewer_js = (ROOT / "pbrmax_viewer.js").read_text(encoding="utf-8")
+    credits_js = (ROOT / "pbrmax_credits.js").read_text(encoding="utf-8")
+    checkout_js = (ROOT / "pbrmax_checkout.js").read_text(encoding="utf-8")
 
     for idx_f, f in enumerate(data["frames"]):
         if "</head>" in f["content"]:
             head_tags = f"\n<script>\n{store_js}\n</script>\n<script>\n{export_js}\n</script>"
             if idx_f in (1, 3, 6):
-                head_tags += '\n<script src="pbrmax_real_catalog.js"></script>'
+                head_tags += '\n<script src="pbrmax_real_catalog.js?v=2"></script>'
             if idx_f in (0, 1, 6):
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
             f["content"] = f["content"].replace("</head>", head_tags + "\n</head>", 1)
         if "</body>" in f["content"]:
             tags = f"\n<script>\n{credits_js}\n</script>\n<script>\n{checkout_js}\n</script>"
-            if idx_f == 2:
-                tags += f"\n<script>\n{ws_intro_js}\n</script>"
             f["content"] = f["content"].replace("</body>", tags + "\n</body>", 1)
 
     # WP-10: Global Glossary Replacement + Automated Banned-Term Gate
@@ -4802,10 +4843,12 @@ function inPort(n) {
     print("WP-10 Banned-Term Gate: PASSED (0 hits across all frames)")
 
     # Re-serialize into Flowith-style persistent Left-Right Global Shell
-    shell_tpl = Path("/Users/xijie/.gemini/antigravity/scratch/pbrmax-workshop-v2/pbrmax_shell_template.html").read_text(encoding="utf-8")
+    shell_tpl = (ROOT / "pbrmax_shell_template.html").read_text(encoding="utf-8")
     assert "__PBRMAX_DATA_JSON__" in shell_tpl, "Shell template missing __PBRMAX_DATA_JSON__ placeholder"
     new_json = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     out_html = shell_tpl.replace("__PBRMAX_DATA_JSON__", new_json, 1)
+    language = (ROOT/'pbrmax_language.js').read_text(encoding='utf-8')
+    out_html = out_html.replace('__LANGUAGE_JS__', language, 1)
     OUT.write_text(out_html, encoding="utf-8")
     print(f"Wrote merged Flowith-shell prototype: {OUT} ({OUT.stat().st_size:,} bytes)")
 
