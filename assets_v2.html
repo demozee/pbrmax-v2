@@ -866,7 +866,6 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
             <span>筛选</span>
             <span class="filter-badge" id="filter-badge">0</span>
           </button>
-          <button class="feature-link" type="button" id="feature-toggle" aria-controls="features">收起精选</button>
           <button class="feature-link" type="button" id="clear-lib" hidden>重置筛选</button>
         </div>
       </div>
@@ -1250,8 +1249,6 @@ function navTo(page, params) {
   }
 
   var collection = '';
-  var folded = false;
-  try { folded = localStorage.getItem('pbrmax.feature.hidden') === '1'; } catch (_) {}
   // https://www.pbrmax.cn/?activeIndex=1&subActiveIndex=0 · SC70m841
   // https://pbrmax-sys-pub-cdn.pbrmax.cn/uploadImage/cb82c153-1b08-4751-a7be-ae1efdb7edce.png
   const alleyIds=new Set(["9cxy8lxzgxj3", "ga3vtyx43qg8", "604rpvc4vjag", "wgis26bflsrd", "h771ar0h8f18", "clufy5l46h5q", "bms7e80s8mqx", "jktjca3pmr07", "5nbvw6a2c24x", "61qmdudsqlqd1", "i984zy17i4su", "41po4fb4dnxh1", "43japaa3aqph", "j8nvlk2t84kb", "hzhybyp6uveh", "bsrgpzb79f9l", "2528dbfx9gwl", "zed22024erx1", "m07fb2n5mw3e", "gk7z32riibnz", "hny990z4jsy0", "aa1m41fakxw5", "p4mfh3u7jijp", "zox5wk77atay", "cp8hstp2cfzv", "fv63i3e53c9w", "9srsplyi8boe", "1le668kbvfg1", "1onqmbmy3qjt", "6rin4nebns3k", "u36nv5wenz06", "9orc3rv3wtux", "fn48enkkk7yb", "njc9abc3qmf6", "btmv8v6dv9o3", "d0yruljpxgm7", "p4j5pzcf9nlv", "jrejeidn4xjx", "r3cblt9i0a5j", "tefuo6xwjxld", "pfokqvkam72i", "tspr92cqnlai", "5exxosj8sbmn", "zd2jd30v0mfu", "2fufdii8fxhv", "tfg3898iszxw", "inc1vfytjxub", "snnz4i6ofxua", "3x1aif550h8f", "7szs4f6ixcnu", "way5dtkcv5l1", "uinuq7wpfhgm", "x91hb260rf57", "18cjg2rcx6og"]);
@@ -1334,7 +1331,7 @@ function navTo(page, params) {
     st.pageSize=48;
     renderGrid();
     document.querySelector('.lib-main').scrollTop=0;
-    document.getElementById(key?'leave-feature':'feature-toggle').focus({preventScroll:true});
+    document.getElementById(key?'leave-feature':'lib-q').focus({preventScroll:true});
   }
   var heritageLicOpen=false;
   function renderCollectionHero(){
@@ -1526,11 +1523,6 @@ function navTo(page, params) {
     setInterval(tickDailyCountdowns, 1000);
     document.getElementById('scene-lb-close').onclick=closeSceneLightbox;
     document.getElementById('scene-lb').addEventListener('click',function(e){ if(e.target.id==='scene-lb') closeSceneLightbox(); });
-    document.getElementById('feature-toggle').onclick=()=>{
-      folded=!folded;
-      try{localStorage.setItem('pbrmax.feature.hidden',folded?'1':'0')}catch(_){}
-      syncFeatures();
-    };
     function returnToLibrary(){
       const previous=collection;
       collection='';
@@ -1551,13 +1543,9 @@ function navTo(page, params) {
   }
   function syncFeatures(){
     const hide=hasCriteria()||!!collection;
-    const toggle=document.getElementById('feature-toggle');
     document.getElementById('demo-links').hidden=hide;
-    toggle.hidden=hide;
-    toggle.textContent=folded?'展开精选 ⌄':'收起精选 ⌃';
-    toggle.setAttribute('aria-expanded',String(!folded));
     document.getElementById('clear-lib').hidden=!hasCriteria();
-    document.getElementById('features').hidden=hide||folded;
+    document.getElementById('features').hidden=hide;
     document.getElementById('leave-feature').hidden=!hide;
     document.getElementById('lib-root').disabled=!hide;
     renderCollectionHero();
