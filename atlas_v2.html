@@ -126,15 +126,39 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .mp-sub-line strong { color: #FFFFFF; font-weight: 600; }
 
-/* Pinterest-style Ultra-Clean Single-Row Search Pill */
+/* Pinterest-style Ultra-Clean Single-Row Search Pill + Hero Create CTA */
+.mp-hero-bar-row {
+  margin-top: 32px; width: 100%; max-width: 752px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
 .mp-search-bar {
-  margin-top: 32px; width: 100%; max-width: 620px; height: 56px;
+  margin-top: 0; flex: 1; min-width: 0; max-width: none; height: 54px;
   padding: 0 8px 0 20px; border-radius: 999px;
   border: 1px solid #363636; background: rgba(22,22,22,0.92);
   backdrop-filter: blur(14px);
   box-shadow: 0 24px 70px rgba(0,0,0,0.82);
   display: flex; align-items: center; gap: 12px;
   transition: border-color 150ms, box-shadow 150ms;
+}
+.mp-hero-create {
+  height: 54px; padding: 0 22px; border-radius: 999px; flex-shrink: 0;
+  background: #FFFFFF; color: #000000;
+  font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  white-space: nowrap;
+  box-shadow: 0 20px 54px rgba(0,0,0,0.78), 0 0 0 1px rgba(255,255,255,0.12);
+  transition: background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+.mp-hero-create:hover {
+  background: #EFEFEF; transform: translateY(-1px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.88), 0 0 0 1px rgba(255,255,255,0.28);
+}
+.mp-hero-create:active { transform: translateY(0); }
+.mp-hero-create svg { width: 15px; height: 15px; flex-shrink: 0; }
+@media (max-width: 640px) {
+  .mp-hero-bar-row { flex-direction: column; gap: 10px; }
+  .mp-search-bar { width: 100%; height: 50px; }
+  .mp-hero-create { width: 100%; height: 46px; }
 }
 .mp-search-bar:focus-within {
   border-color: #FFFFFF;
@@ -367,7 +391,7 @@ input, textarea, select { font: inherit; color: inherit; }
 
 /* Waterfall Container */
 .mp-feed-wrap {
-  max-width: 1520px; margin: 0 auto; padding: 20px 26px 80px;
+  max-width: 1520px; margin: 0 auto; padding: 20px 26px 116px;
 }
 .mp-feed-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -923,6 +947,188 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 }
 .pin-profile:has(.pin-cutout){background:#1b1b1b;justify-content:center}
 
+/* =========================================================
+   FLOATING BOTTOM DOCKS — LIVE PLAN A vs PLAN B COMPARISON
+   ========================================================= */
+/* Plan A: Top sticky search+filters only; bottom centered Create Dock */
+body[data-dock-mode="a"] #open-gen-btn { display: none; }
+
+/* Plan B: Edge-to-edge full gallery (top sticky hidden unless active filters/query) */
+body[data-dock-mode="b"] .mp-sticky-row1 { display: none; }
+body[data-dock-mode="b"] .mp-sticky { display: none; padding: 10px 26px; }
+body[data-dock-mode="b"] .mp-sticky.has-active-b { display: flex; }
+
+/* Shared Floating Bottom Dock Layer */
+.mp-dock-wrap {
+  position: fixed; bottom: 22px; left: 50%; z-index: 42;
+  transform: translate(-50%, 24px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(.22,1,.36,1), left 220ms ease;
+}
+body.in-explore .mp-dock-wrap.is-active-mode {
+  opacity: 1; pointer-events: auto; transform: translate(-50%, 0);
+}
+body.studio-open .mp-dock-wrap,
+body.studio-open .mp-ab-switch { opacity: 0 !important; pointer-events: none !important; }
+@media (min-width: 851px) {
+  body.iv-open .mp-dock-wrap { left: calc(50% - clamp(175px, 18.5vw, 292px)); }
+}
+
+/* Plan A Floating Create Capsule */
+.mp-dock-a {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 50px; padding: 6px 7px 6px 8px; border-radius: 999px;
+  background: rgba(18,18,20,0.92); backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.15);
+  box-shadow: 0 22px 60px rgba(0,0,0,0.85), 0 0 0 1px rgba(0,0,0,0.55);
+}
+.mp-dock-top-btn {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #9A9AA2; background: transparent;
+  transition: background 130ms, color 130ms;
+}
+.mp-dock-top-btn:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+.mp-dock-a-hint {
+  font-size: 12.5px; color: #B0B0B8; white-space: nowrap;
+  max-width: 210px; overflow: hidden; text-overflow: ellipsis;
+  padding-right: 4px;
+}
+.mp-dock-create-btn {
+  height: 38px; padding: 0 18px; border-radius: 999px; flex-shrink: 0;
+  background: #FFFFFF; color: #000000;
+  font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  transition: background 130ms, transform 130ms;
+}
+.mp-dock-create-btn:hover { background: #EFEFEF; }
+.mp-dock-create-btn:active { transform: scale(0.98); }
+.mp-dock-create-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* Plan B Floating Command Island + Drop-Up 4D Filter Popover */
+.mp-dock-b-shell { position: relative; display: flex; flex-direction: column; align-items: center; }
+.mp-dock-b {
+  width: min(680px, calc(100vw - 36px)); height: 54px;
+  padding: 6px 7px 6px 10px; border-radius: 999px;
+  background: rgba(18,18,20,0.94); backdrop-filter: blur(22px);
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 0 24px 68px rgba(0,0,0,0.88), 0 0 0 1px rgba(0,0,0,0.55);
+  display: flex; align-items: center; gap: 6px;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.mp-dock-b:focus-within {
+  border-color: rgba(255,255,255,0.34);
+  box-shadow: 0 26px 72px rgba(0,0,0,0.92), 0 0 0 1px rgba(255,255,255,0.12);
+}
+.mp-dock-b-search {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding-left: 4px;
+}
+.mp-dock-b-search input {
+  flex: 1; min-width: 0; height: 38px; border: none; outline: none; background: transparent;
+  font-size: 13.5px; color: #FFFFFF;
+}
+.mp-dock-b-search input::placeholder { color: #7C7C84; }
+.mp-dock-b-thumb {
+  width: 24px; height: 24px; border-radius: 6px; object-fit: cover;
+  border: 1px solid #3C3C44; flex-shrink: 0;
+}
+.mp-dock-icon-btn {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  color: #9A9AA2; display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms, color 120ms;
+}
+.mp-dock-icon-btn[hidden],
+.mp-dock-b-thumb[hidden],
+.mp-dock-pop-clr[hidden] { display: none !important; }
+.mp-dock-icon-btn:hover { background: rgba(255,255,255,0.09); color: #FFFFFF; }
+.mp-dock-div { width: 1px; height: 20px; background: rgba(255,255,255,0.12); flex-shrink: 0; margin: 0 2px; }
+.mp-dock-filter-btn {
+  height: 38px; padding: 0 13px; border-radius: 999px; flex-shrink: 0;
+  border: 1px solid transparent; background: rgba(255,255,255,0.05); color: #D4D4DC;
+  font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  transition: all 130ms;
+}
+.mp-dock-filter-btn:hover,
+.mp-dock-filter-btn.open { background: rgba(255,255,255,0.11); color: #FFFFFF; border-color: rgba(255,255,255,0.16); }
+.mp-dock-filter-btn.has-filters {
+  background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.34); color: #FFFFFF; font-weight: 600;
+}
+.mp-dock-f-badge {
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+  background: #FFFFFF; color: #000000;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+  display: none; align-items: center; justify-content: center;
+}
+.mp-dock-filter-btn.has-filters .mp-dock-f-badge { display: inline-flex; }
+
+/* Drop-Up 4D Filter Popover (Plan B) */
+.mp-dock-pop {
+  position: absolute; bottom: calc(100% + 12px); left: 50%;
+  transform: translate(-50%, 8px);
+  width: min(600px, calc(100vw - 36px));
+  padding: 14px 16px 15px; border-radius: 16px;
+  background: rgba(18,18,20,0.98); backdrop-filter: blur(22px);
+  border: 1px solid #32323A;
+  box-shadow: 0 28px 80px rgba(0,0,0,0.92);
+  opacity: 0; pointer-events: none;
+  transition: opacity 150ms ease, transform 170ms cubic-bezier(.22,1,.36,1);
+}
+.mp-dock-pop.open { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.mp-dock-pop-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #26262C;
+}
+.mp-dock-pop-title { font-size: 12.5px; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px; }
+.mp-dock-pop-cnt { font-family: var(--mono); font-size: 11px; font-weight: 400; color: #8A8A94; }
+.mp-dock-pop-acts { display: inline-flex; align-items: center; gap: 6px; }
+.mp-dock-pop-clr {
+  height: 25px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; color: #A6A6B0;
+  border: 1px solid #303038; transition: all 120ms;
+}
+.mp-dock-pop-clr:hover { border-color: #FFFFFF; color: #FFFFFF; }
+.mp-dock-pop-x {
+  width: 26px; height: 26px; border-radius: 50%; color: #8E8E98;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.mp-dock-pop-x:hover { background: #26262C; color: #FFFFFF; }
+.mp-dock-pop-rows { display: flex; flex-direction: column; gap: 9px; }
+.mp-dock-pop-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 8px; }
+.mp-dock-pop-k { font-size: 11.5px; color: #868690; font-weight: 500; }
+.mp-dock-pop-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mp-pop-pill {
+  height: 27px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid #2B2B32; background: #161619; color: #C8C8D0;
+  font-size: 12px; display: inline-flex; align-items: center; gap: 5px;
+  transition: all 120ms;
+}
+.mp-pop-pill:hover:not(.is-zero) { border-color: #545460; color: #FFFFFF; background: #202026; }
+.mp-pop-pill.active { background: #FFFFFF; border-color: #FFFFFF; color: #000000; font-weight: 600; }
+.mp-pop-pill.is-zero { opacity: 0.3; cursor: not-allowed; }
+.mp-pop-pill .pc { font-family: var(--mono); font-size: 10px; color: #767680; }
+.mp-pop-pill.active .pc { color: #52525A; }
+
+/* Subtle Bottom-Left A/B Comparison Switcher Pill */
+.mp-ab-switch {
+  position: fixed; left: 18px; bottom: 25px; z-index: 44;
+  display: inline-flex; align-items: center; padding: 3px; border-radius: 999px;
+  background: rgba(15,15,17,0.88); backdrop-filter: blur(14px);
+  border: 1px solid #2A2A32; box-shadow: 0 10px 28px rgba(0,0,0,0.68);
+  opacity: 0; pointer-events: none; transform: translateY(12px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+body.in-explore .mp-ab-switch { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.mp-ab-btn {
+  height: 28px; padding: 0 11px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 500; color: #8A8A94; white-space: nowrap;
+  transition: all 130ms;
+}
+.mp-ab-btn:hover { color: #E2E2E8; }
+.mp-ab-btn.active { background: #26262C; color: #FFFFFF; font-weight: 600; }
+@media (max-width: 1120px) {
+  .mp-ab-switch { left: auto; right: 16px; bottom: 84px; }
+}
+
 </style>
 </head>
 <body>
@@ -950,11 +1156,17 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
         创作<span class="mp-inline-thumb" aria-hidden="true">🪨</span>真实的 3D 世界
       </h1>
 
-      <!-- Clean Pinterest-style Input -> Search -> Results Bar -->
-      <form class="mp-search-bar" id="hero-search-form">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="hero-in" aria-label="搜索灵感" class="mp-search-in" type="text" placeholder="搜索物体、风格、材质或一句描述，如：锈蚀复古金属、中式木门、青绿陶瓷杯…" autocomplete="off" />
-      </form>
+      <!-- Clean Pinterest-style Input + Hero Create Asset CTA -->
+      <div class="mp-hero-bar-row">
+        <form class="mp-search-bar" id="hero-search-form">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="hero-in" aria-label="搜索灵感" class="mp-search-in" type="text" placeholder="搜索物体、风格、材质或一句描述，如：锈蚀复古金属、中式木门…" autocomplete="off" />
+        </form>
+        <button type="button" class="mp-hero-create" id="hero-create-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+          <span>创作资产</span>
+        </button>
+      </div>
 
       <div id="hero-tags"></div>
       <div class="mp-quick-row">
@@ -992,7 +1204,7 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
           <div class="wb-dd" data-wb-dd="condition"></div>
           <button type="button" class="wb-reset" id="wb-reset-btn">重置</button>
         </div>
-        <button type="button" class="btn-white" id="open-gen-btn">＋ 新增资产</button>
+        <button type="button" class="btn-white" id="open-gen-btn">✦ 创作资产</button>
       </div>
 
       <!-- Conditional Smart Intent Chips & Dynamic Guided Refinement Pills -->
@@ -1000,7 +1212,7 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
     </div>
 
     <div class="mp-feed-wrap">
-      <div class="mp-gen-callout" id="feed-gen-callout" role="status"><strong id="empty-title"></strong><p id="empty-tip"></p><div class="empty-relax" id="empty-relax"></div><div><button type="button" class="btn-white" id="empty-create">＋ 按当前条件新增资产</button><button type="button" class="s-clear" id="empty-clear">清空搜索和筛选</button></div></div>
+      <div class="mp-gen-callout" id="feed-gen-callout" role="status"><strong id="empty-title"></strong><p id="empty-tip"></p><div class="empty-relax" id="empty-relax"></div><div><button type="button" class="btn-white" id="empty-create">✦ 按当前条件创作资产</button><button type="button" class="s-clear" id="empty-clear">清空搜索和筛选</button></div></div>
 
       <div class="mp-gallery-layout" id="mp-gallery-layout">
         <div class="mp-masonry" id="mp-masonry"></div>
@@ -1018,6 +1230,72 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
     </div>
   </section>
 
+  <!-- FLOATING BOTTOM DOCK: PLAN A (Top Search + Bottom Create Capsule) -->
+  <div class="mp-dock-wrap" id="mp-dock-a" role="region" aria-label="快捷创作栏">
+    <div class="mp-dock-a">
+      <button type="button" class="mp-dock-top-btn" data-back-hero title="回到星空首屏" aria-label="回到星空首屏">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+      </button>
+      <span class="mp-dock-a-hint" id="dock-a-hint">没找到理想参考？</span>
+      <button type="button" class="mp-dock-create-btn" id="dock-a-create">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+        <span>创作资产</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- FLOATING BOTTOM DOCK: PLAN B (Full Gallery + Unified Command Island + Drop-Up 4D Filter Popover) -->
+  <div class="mp-dock-wrap" id="mp-dock-b" role="region" aria-label="底部悬浮控制台">
+    <div class="mp-dock-b-shell">
+      <div class="mp-dock-pop" id="dock-b-pop" role="dialog" aria-label="四维筛选面板">
+        <div class="mp-dock-pop-hd">
+          <div class="mp-dock-pop-title">
+            <span>筛选世界资产</span>
+            <span class="mp-dock-pop-cnt" id="dock-b-pop-cnt">匹配 31 组</span>
+          </div>
+          <div class="mp-dock-pop-acts">
+            <button type="button" class="mp-dock-pop-clr" id="dock-b-pop-clr" hidden>重置全部</button>
+            <button type="button" class="mp-dock-pop-x" id="dock-b-pop-close" aria-label="关闭筛选">✕</button>
+          </div>
+        </div>
+        <div class="mp-dock-pop-rows" id="dock-b-pop-rows"></div>
+      </div>
+
+      <div class="mp-dock-b">
+        <button type="button" class="mp-dock-top-btn" data-back-hero title="回到星空首屏" aria-label="回到星空首屏">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+        </button>
+        <div class="mp-dock-b-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#808088" stroke-width="2" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <img class="mp-dock-b-thumb" id="dock-b-thumb" alt="搜图参考" hidden />
+          <input id="dock-b-q" type="text" placeholder="搜物体、风格、材质或一句描述…" aria-label="搜索图库" autocomplete="off" />
+          <button type="button" class="mp-dock-icon-btn" id="dock-b-clear" aria-label="清空搜索" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg>
+          </button>
+          <button type="button" class="mp-dock-icon-btn" id="dock-b-lens" title="以图搜图" aria-label="以图搜图">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 9V7a4 4 0 0 1 4-4h2m6 0h2a4 4 0 0 1 4 4v2M3 15v2a4 4 0 0 0 4 4h2m6 0h2a4 4 0 0 0 4-4v-2"/><circle cx="12" cy="12" r="4"/></svg>
+          </button>
+        </div>
+        <span class="mp-dock-div" aria-hidden="true"></span>
+        <button type="button" class="mp-dock-filter-btn" id="dock-b-filter-btn" aria-expanded="false" aria-controls="dock-b-pop">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          <span>筛选</span>
+          <span class="mp-dock-f-badge" id="dock-b-f-badge">0</span>
+        </button>
+        <button type="button" class="mp-dock-create-btn" id="dock-b-create">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+          <span>创作资产</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE A/B COMPARISON SWITCHER (Bottom-Left) -->
+  <div class="mp-ab-switch" id="mp-ab-switch" role="group" aria-label="切换方案 A 与方案 B 预览">
+    <button type="button" class="mp-ab-btn" data-dock-choice="a">方案 A · 顶搜底创</button>
+    <button type="button" class="mp-ab-btn" data-dock-choice="b">方案 B · 底部浮岛</button>
+  </div>
+
   <!-- =========================================================
        MODAL 1: 4-VIEW GENERATOR STUDIO
        ========================================================= -->
@@ -1025,7 +1303,7 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
     <div class="gen-modal">
       <div class="gm-head">
         <div class="gm-title">
-          <span>新增资产 · 生成四视图</span>
+          <span>创作资产 · 生成四视图</span>
           <span class="gm-sub-badge">PBRMAX 四视图引擎</span>
         </div>
         <button type="button" class="gm-close" id="gm-close">✕</button>
@@ -2067,7 +2345,12 @@ function navTo(page, params) {
       guideTerms = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 5);
     }
 
-    if (!activeChips.length && !guideTerms.length) {
+    var isPlanB = document.body.dataset.dockMode === 'b';
+    var hasActiveB = Boolean(activeChips.length || st.q || visualQuery);
+    var stickyEl = document.querySelector('.mp-sticky');
+    if (stickyEl) stickyEl.classList.toggle('has-active-b', hasActiveB);
+
+    if (!activeChips.length && !guideTerms.length && !(isPlanB && hasActiveB)) {
       strip.classList.remove('show');
       strip.innerHTML = '';
       return;
@@ -2075,6 +2358,14 @@ function navTo(page, params) {
 
     var hasAi = activeChips.some(function (c) { return c.ai; });
     var html = '';
+    if (isPlanB && st.q) {
+      html += '<div class="mp-smart-grp"><span class="mp-smart-lbl">搜索</span>' +
+        '<button type="button" class="mp-intent-chip" data-rm-dim="q" data-rm-val=""><span>' + escapeAtlasText(st.q) + '</span><span class="ic-x">×</span></button></div>';
+    }
+    if (isPlanB && visualQuery) {
+      html += '<div class="mp-smart-grp"><span class="mp-smart-lbl">以图搜图</span>' +
+        '<button type="button" class="mp-intent-chip" data-rm-visual="1"><span>相似资产排序</span><span class="ic-x">×</span></button></div>';
+    }
     if (activeChips.length) {
       html += '<div class="mp-smart-grp"><span class="mp-smart-lbl">' + (hasAi ? '✦ 识别' : '已选') + '</span>' +
         activeChips.map(function (c) {
@@ -2089,12 +2380,21 @@ function navTo(page, params) {
           return '<button type="button" class="mp-guide-pill" data-guide-q="' + escapeAtlasText(t) + '">＋ ' + escapeAtlasText(t) + '</button>';
         }).join('') + '</div>';
     }
+    if (isPlanB && hasActiveB) {
+      html += '<span class="mp-smart-div"></span>' +
+        '<span class="mp-smart-lbl" style="font-family:var(--mono)">共 ' + items.length + ' 组</span>' +
+        '<button type="button" class="mp-guide-pill" data-clear-all="1">清空</button>';
+    }
     strip.innerHTML = html;
     strip.classList.add('show');
 
     strip.querySelectorAll('[data-rm-dim]').forEach(function (btn) {
       btn.onclick = function () { removeFilterToken(btn.getAttribute('data-rm-dim'), btn.getAttribute('data-rm-val')); };
     });
+    var rmVis = strip.querySelector('[data-rm-visual]');
+    if (rmVis) rmVis.onclick = function () { searchControls?.resetVisual(); renderFeed(); };
+    var clrAll = strip.querySelector('[data-clear-all]');
+    if (clrAll) clrAll.onclick = function () { document.getElementById('wb-reset-btn').click(); };
     strip.querySelectorAll('[data-guide-q]').forEach(function (btn) {
       btn.onclick = function () {
         var term = btn.getAttribute('data-guide-q');
@@ -2245,6 +2545,7 @@ function navTo(page, params) {
     if (resetBtn) resetBtn.classList.toggle('show', Boolean(filtering));
     renderWorldDropdowns();
     renderSmartStrip(items);
+    syncDockUI(items);
 
     document.getElementById('feed-gen-callout').classList.toggle('show', !items.length);
 
@@ -2380,6 +2681,7 @@ function navTo(page, params) {
     st.activeId = null;
     document.getElementById('iv').classList.remove('open');
     document.getElementById('mp-gallery-layout').classList.remove('preview-open');
+    document.body.classList.remove('iv-open');
     layoutFeed();
     syncInspectorSelection();
   }
@@ -2391,6 +2693,7 @@ function navTo(page, params) {
     st.ivAngle = 0;
     document.getElementById('iv').classList.add('open');
     document.getElementById('mp-gallery-layout').classList.add('preview-open');
+    document.body.classList.add('iv-open');
     layoutFeed();
     renderInspectorStage();
     renderInspectorRight();
@@ -2670,6 +2973,100 @@ function navTo(page, params) {
     window.scrollTo({ top: exTop, behavior: instant ? 'instant' : 'smooth' });
   }
 
+  function syncInExploreClass() {
+    var exTop = getExploreTop();
+    var inExp = exTop > 0 && window.scrollY >= Math.max(160, exTop - 220);
+    document.body.classList.toggle('in-explore', inExp);
+    if (!inExp) closeDockPop();
+  }
+
+  function closeDockPop() {
+    var pop = document.getElementById('dock-b-pop');
+    var btn = document.getElementById('dock-b-filter-btn');
+    if (pop) pop.classList.remove('open');
+    if (btn) { btn.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  }
+
+  function setDockMode(mode) {
+    var m = mode === 'a' ? 'a' : 'b';
+    document.body.dataset.dockMode = m;
+    try { localStorage.setItem('pbrmax.atlas.dockMode', m); } catch (_) {}
+    var dockA = document.getElementById('mp-dock-a');
+    var dockB = document.getElementById('mp-dock-b');
+    if (dockA) dockA.classList.toggle('is-active-mode', m === 'a');
+    if (dockB) dockB.classList.toggle('is-active-mode', m === 'b');
+    document.querySelectorAll('[data-dock-choice]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-dock-choice') === m);
+    });
+    closeDockPop();
+    closeAllWbDropdowns();
+    renderFeed();
+    var exTop = getExploreTop();
+    if (exTop > 0 && window.scrollY >= exTop - 24 && window.scrollY <= exTop + 90) {
+      window.scrollTo({ top: exTop, behavior: 'instant' });
+    }
+  }
+
+  function syncDockUI(items) {
+    var qVal = st.rawQuery || st.q || '';
+    var aHint = document.getElementById('dock-a-hint');
+    if (aHint) aHint.textContent = qVal ? ('按「' + qVal + '」直接创作？') : '没找到理想参考？';
+
+    var bInput = document.getElementById('dock-b-q');
+    if (bInput && document.activeElement !== bInput) bInput.value = qVal;
+    var bClear = document.getElementById('dock-b-clear');
+    if (bClear) bClear.hidden = !qVal && !visualQuery;
+    var bThumb = document.getElementById('dock-b-thumb');
+    if (bThumb) {
+      bThumb.hidden = !visualQuery;
+      if (visualQuery) bThumb.src = visualQuery.src;
+      else bThumb.removeAttribute('src');
+    }
+
+    var totalFacets = st.wbCat.length + st.wbStyle.length + st.wbMat.length + st.wbCond.length;
+    var fBtn = document.getElementById('dock-b-filter-btn');
+    var fBadge = document.getElementById('dock-b-f-badge');
+    if (fBtn) fBtn.classList.toggle('has-filters', totalFacets > 0);
+    if (fBadge) fBadge.textContent = String(totalFacets);
+
+    var popCnt = document.getElementById('dock-b-pop-cnt');
+    if (popCnt && items) popCnt.textContent = '匹配 ' + items.length + ' 组资产';
+    var popClr = document.getElementById('dock-b-pop-clr');
+    if (popClr) popClr.hidden = totalFacets === 0;
+
+    var rowsEl = document.getElementById('dock-b-pop-rows');
+    if (!rowsEl) return;
+    rowsEl.innerHTML = MULTI_DIMS.map(function (dim) {
+      var cfg = WB_OPTIONS[dim];
+      var selectedArr = getFacetList(dim);
+      var pool = getFacetPool(dim);
+      var pills = cfg.opts.filter(function (o) { return o.v; }).map(function (o) {
+        var cnt = pool.filter(function (it) { return itemMatchesDimVal(it, dim, o.v); }).length;
+        var isSel = selectedArr.indexOf(o.v) !== -1;
+        var isZero = cnt === 0 && !isSel;
+        return '<button type="button" class="mp-pop-pill' + (isSel ? ' active' : '') + (isZero ? ' is-zero' : '') + '" data-pop-dim="' + dim + '" data-pop-val="' + o.v + '"' + (isZero ? ' disabled' : '') + '>' +
+          '<span>' + o.n + '</span><span class="pc">' + cnt + '</span></button>';
+      }).join('');
+      return '<div class="mp-dock-pop-row"><span class="mp-dock-pop-k">' + cfg.label + '</span><div class="mp-dock-pop-pills">' + pills + '</div></div>';
+    }).join('');
+
+    rowsEl.querySelectorAll('[data-pop-dim]').forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        var dim = btn.getAttribute('data-pop-dim');
+        var v = btn.getAttribute('data-pop-val');
+        var cfg = WB_OPTIONS[dim];
+        var arr = getFacetList(dim).slice();
+        var idx = arr.indexOf(v);
+        if (idx >= 0) arr.splice(idx, 1);
+        else arr.push(v);
+        st[cfg.stateKey] = arr;
+        st.smartChips = st.smartChips.filter(function (c) { return !(c.dim === dim && c.val === v); });
+        renderFeed();
+      };
+    });
+  }
+
   function wireExploreTopBehavior() {
     var atTopBoundarySince = 0;
     var lastY = window.scrollY;
@@ -2681,6 +3078,7 @@ function navTo(page, params) {
         atTopBoundarySince = Date.now();
       }
       lastY = window.scrollY;
+      syncInExploreClass();
     }, { passive: true });
 
     // Require one intentional extra upward scroll at Explore top to pull up to the Starfield page
@@ -2930,7 +3328,7 @@ function navTo(page, params) {
     document.getElementById('hero-search-form').onsubmit=e=>{e.preventDefault();submit(inputs[0].value)};
     document.querySelectorAll('[data-quick-q]').forEach(b=>b.onclick=()=>{resetVisual();submit(b.dataset.quickQ)});
     document.getElementById('mp-masonry').addEventListener('click',()=>remember(st.q));
-    return {resetVisual,refresh(){
+    return {resetVisual,submit,openLens,refresh(){
       inputs.forEach(input=>{
         const bar=input.parentNode;
         bar.querySelector('.search-clear').hidden=!input.value && !visualQuery;
@@ -2948,7 +3346,7 @@ function navTo(page, params) {
   function startStudio(autoOpen) {
     const panel = document.createElement('section');
     panel.id='studio';
-    panel.setAttribute('aria-label','新增资产');
+    panel.setAttribute('aria-label','创作资产');
     panel.setAttribute('aria-hidden','true');
     panel.innerHTML=
       '<div class="s-modal" role="dialog" aria-modal="true" aria-labelledby="studio-modal-title">'+
@@ -3035,7 +3433,7 @@ function navTo(page, params) {
       if(lastHeadKey===hk) return;
       lastHeadKey=hk;
       headEl.innerHTML=
-        '<div class="s-head-left"><strong class="s-page-title" id="studio-modal-title">新增资产</strong>'+
+        '<div class="s-head-left"><strong class="s-page-title" id="studio-modal-title">创作资产</strong>'+
         (starting?'<span class="s-badge">本地模拟 · 不扣积分</span>':'<span class="s-stage-pill">预览与四视图</span>'+btn('new','＋ 新建','s-quiet'))+'</div>'+
         '<div class="s-right">'+
         (starting?(previous?btn('resume','继续上次创作','s-save-btn'):''):btn('save',icon('save')+'发布到心灵宫殿','s-save-btn'))+
@@ -3411,13 +3809,16 @@ function navTo(page, params) {
       closeSub();
       panel.classList.remove('open');
       panel.setAttribute('aria-hidden','true');
+      document.body.classList.remove('studio-open');
       document.body.style.overflow='';
       returnTo?.focus({preventScroll:true});
     }
     function open(query='',id){
       returnTo=document.activeElement;
+      closeDockPop();
       begin(query,id,false);
       panel.setAttribute('aria-hidden','false');
+      document.body.classList.add('studio-open');
       document.body.style.overflow='hidden';
       requestAnimationFrame(()=>{
         panel.classList.add('open');
@@ -3481,6 +3882,12 @@ function navTo(page, params) {
     },true);
     const createFromGallery=()=>open((st.rawQuery||st.q).trim());
     document.getElementById('open-gen-btn').onclick=createFromGallery;
+    const heroCreate=document.getElementById('hero-create-btn');
+    if(heroCreate) heroCreate.onclick=()=>open((document.getElementById('hero-in')?.value || st.rawQuery || st.q).trim());
+    const dockACreate=document.getElementById('dock-a-create');
+    if(dockACreate) dockACreate.onclick=createFromGallery;
+    const dockBCreate=document.getElementById('dock-b-create');
+    if(dockBCreate) dockBCreate.onclick=createFromGallery;
     document.getElementById('iv-rbody').addEventListener('click',e=>{if(e.target.closest('#studio-ref'))open('',st.activeId)});
     document.getElementById('empty-create').onclick=createFromGallery;
     document.getElementById('empty-clear').onclick=()=>{
@@ -3523,17 +3930,86 @@ function navTo(page, params) {
 
     // Waterfall sticky bar controls + 4D Worldbuilding Custom Pill Dropdowns
     renderWorldDropdowns();
-    document.addEventListener('click', closeAllWbDropdowns);
+    document.addEventListener('click', function (e) {
+      closeAllWbDropdowns();
+      if (!e.target.closest('#dock-b-pop, #dock-b-filter-btn')) closeDockPop();
+    });
     document.getElementById('wb-reset-btn').onclick = function () {
       st.wbCat = []; st.wbStyle = []; st.wbMat = []; st.wbCond = []; st.wbColor = '';
       st.q = ''; st.rawQuery = ''; st.smartChips = [];
       document.getElementById('feed-q').value = '';
       document.getElementById('hero-in').value = '';
+      var bIn = document.getElementById('dock-b-q');
+      if (bIn) bIn.value = '';
       searchControls.resetVisual();
       renderFeed();
     };
 
+    // Wire Floating Bottom Docks (Plan A & Plan B) + Live A/B Switcher
+    document.querySelectorAll('[data-back-hero]').forEach(function (btn) {
+      btn.onclick = function () {
+        closeDockPop();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    });
+    var dockBFilterBtn = document.getElementById('dock-b-filter-btn');
+    var dockBPop = document.getElementById('dock-b-pop');
+    if (dockBFilterBtn && dockBPop) {
+      dockBFilterBtn.onclick = function (e) {
+        e.stopPropagation();
+        var willOpen = !dockBPop.classList.contains('open');
+        dockBPop.classList.toggle('open', willOpen);
+        dockBFilterBtn.classList.toggle('open', willOpen);
+        dockBFilterBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      };
+    }
+    var dockBPopClose = document.getElementById('dock-b-pop-close');
+    if (dockBPopClose) dockBPopClose.onclick = closeDockPop;
+    var dockBPopClr = document.getElementById('dock-b-pop-clr');
+    if (dockBPopClr) dockBPopClr.onclick = function (e) {
+      e.stopPropagation();
+      st.wbCat = []; st.wbStyle = []; st.wbMat = []; st.wbCond = []; st.wbColor = '';
+      st.smartChips = [];
+      renderFeed();
+    };
+    var dockBQ = document.getElementById('dock-b-q');
+    if (dockBQ) {
+      dockBQ.oninput = function () {
+        clearSmartExtractedFacets();
+        var v = dockBQ.value;
+        document.getElementById('hero-in').value = v;
+        document.getElementById('feed-q').value = v;
+        st.q = v; st.rawQuery = v;
+        renderFeed();
+      };
+      dockBQ.onkeydown = function (e) {
+        if (e.isComposing) return;
+        if (e.key === 'Enter') { e.preventDefault(); searchControls.submit(dockBQ.value); }
+      };
+    }
+    var dockBClear = document.getElementById('dock-b-clear');
+    if (dockBClear) dockBClear.onclick = function () {
+      searchControls.resetVisual();
+      clearSmartExtractedFacets();
+      st.q = ''; st.rawQuery = '';
+      document.getElementById('hero-in').value = '';
+      document.getElementById('feed-q').value = '';
+      if (dockBQ) { dockBQ.value = ''; dockBQ.focus(); }
+      renderFeed();
+    };
+    var dockBLens = document.getElementById('dock-b-lens');
+    if (dockBLens) dockBLens.onclick = function () { closeDockPop(); searchControls.openLens(); };
+
+    document.querySelectorAll('[data-dock-choice]').forEach(function (btn) {
+      btn.onclick = function () { setDockMode(btn.getAttribute('data-dock-choice')); };
+    });
+    var savedDock = '';
+    try { savedDock = localStorage.getItem('pbrmax.atlas.dockMode') || ''; } catch (_) {}
+    var urlDock = new URLSearchParams(window.location.search).get('dock') || (window.__QUERY_PARAMS__ && window.__QUERY_PARAMS__.dock) || '';
+    setDockMode((urlDock === 'a' || urlDock === 'b') ? urlDock : (savedDock === 'a' || savedDock === 'b' ? savedDock : 'b'));
+
     wireExploreTopBehavior();
+    syncInExploreClass();
 
     // Generator modal actions
     document.getElementById('gm-close').onclick = closeGenerator;
@@ -3547,7 +4023,7 @@ function navTo(page, params) {
     document.getElementById('iv-back').onclick = function () { closeInspector(); };
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        closeAllWbDropdowns(); closeGenerator(); closeInspector();
+        closeAllWbDropdowns(); closeDockPop(); closeGenerator(); closeInspector();
       }
     });
 
