@@ -549,7 +549,7 @@ input { font: inherit; color: inherit; }
         <div class="split-copy">
           <h3 class="split-h3">心灵宫殿：从灵感锁定四视图</h3>
           <p class="split-desc">
-            支持关键词与本地以图搜图，用「文明年代、空间地貌、岁月质感、体量角色」四个世界标签贯穿创作，先确认正/左/右/背四个方向的一致结构，再送入工坊。
+            支持关键词与本地以图搜图，用「品类、风格、材质、成色」四个正交标签贯穿创作，先确认正/左/右/背四个方向的一致结构，再送入工坊。
           </p>
           <div class="split-meta">
             <span class="meta-chip">30 组四视图灵感</span>
@@ -1205,10 +1205,10 @@ function openCreditsModal(tab) {
 /* === MIND PALACE 4-VIEW LIVE STAGE === */
 (function(){
   var CASES = [
-    { id: 'landmark-gate', name: '朱漆院门', dir: 'assets/landmarks/gate/', era: '传统古建', biome: '庭院街巷', patina: '岁月包浆', scale: '建筑构件' },
-    { id: 'landmark-clocktower', name: '铜顶钟楼', dir: 'assets/landmarks/clocktower/', era: '近代工业', biome: '城市广场', patina: '可见纹理', scale: '地标建筑' },
-    { id: 'landmark-outpost', name: '荒漠科考站', dir: 'assets/landmarks/outpost/', era: '近未来科幻', biome: '戈壁荒漠', patina: '风沙侵蚀', scale: '大型设施' },
-    { id: 'object-camera', name: '复古相机', dir: 'assets/everyday-cutouts/camera/', era: '现代日常', biome: '室内静物', patina: '细微磨损', scale: '桌面道具' }
+    { id: 'landmark-gate', name: '朱漆院门', dir: 'assets/landmarks/gate/', category: 'architecture', style: 'oriental', material: 'wood', condition: 'used', labels: ['建筑', '古风', '木材', '做旧'] },
+    { id: 'landmark-clocktower', name: '铜顶钟楼', dir: 'assets/landmarks/clocktower/', category: 'architecture', style: 'western', material: 'stone', condition: 'glaze', labels: ['建筑', '欧式', '石砖', '釉面'] },
+    { id: 'landmark-outpost', name: '荒漠科考站', dir: 'assets/landmarks/outpost/', category: 'architecture', style: 'scifi', material: 'metal', condition: 'weathered', labels: ['建筑', '废土', '金属', '风化'] },
+    { id: 'object-camera', name: '复古相机', dir: 'assets/everyday-cutouts/camera/', category: 'daily', style: 'modern', material: 'metal', condition: 'used', labels: ['日用', '现代', '金属', '做旧'] }
   ];
   var VIEWS = [
     { key: 'front', lbl: 'FRONT' },
@@ -1232,14 +1232,14 @@ function openCreditsModal(tab) {
     gridEl.innerHTML = VIEWS.map(function(v){
       return '<div class="mp-tile"><span class="mp-tile-lbl">'+v.lbl+'</span><img src="'+c.dir+v.key+'.png" alt="'+c.name+' '+v.lbl+'" loading="lazy" /></div>';
     }).join('');
-    tagsEl.innerHTML = '<span>'+c.era+' · '+c.biome+' · '+c.patina+' · '+c.scale+'</span><span class="mono" style="color:var(--t3)">4-VIEW LOCKED</span>';
+    tagsEl.innerHTML = '<span>'+c.labels.join(' · ')+'</span><span class="mono" style="color:var(--t3)">4-VIEW LOCKED</span>';
   }
   document.getElementById('mp-send-ws').onclick = function(){
     var c = CASES[curCase];
     try {
       localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
         assetId: c.id, from: 'home_showcase', mode: 'four_view', title: c.name, image: c.dir + 'front.png',
-        worldTags: { era: c.era, biome: c.biome, patina: c.patina, scale: c.scale },
+        worldTags: { category: c.category, style: c.style, material: c.material, condition: c.condition },
         views: ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK'],
         scanMatName: 'PBRMAX 8K 实扫', scanLightName: '无烘焙影棚光'
       }));

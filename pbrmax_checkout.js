@@ -701,11 +701,80 @@
     }
   });
 
+  function addBatchToCart(items) {
+    if (!Array.isArray(items) || !items.length) return 0;
+    var cart = loadCart();
+    var added = 0;
+    items.forEach(function (item) {
+      if (!item || !item.id || item.priceTier === 'ip') return;
+      if (isOwned(item.id)) return;
+      if (cart.some(function (x) { return x.id === item.id; })) return;
+      cart.push({
+        id: item.id,
+        name: item.name,
+        image: item.image || '',
+        typeZh: item.typeZh || '3D 模型',
+        priceTier: item.priceTier || 'l2',
+        tier: item.tier || 'scan',
+        tierLabel: item.tierLabel || 'PBRMAX 扫描级',
+        spec: item.spec || '8K PBR',
+        isDailyFree: Boolean(item.isDailyFree),
+        addedAt: Date.now()
+      });
+      added++;
+    });
+    if (added > 0) {
+      saveCart(cart);
+      notifyCart(cart.length);
+      toast('已整包加入 ' + added + ' 件资产至购物车');
+    } else {
+      toast('该专题未拥有资产已全部在购物车中');
+    }
+    openCart();
+    return added;
+  }
+
+  function claimDailyFreeBatch(assets) {
+    if (!Array.isArray(assets) || !assets.length) return 0;
+    var st = window.PBRMAX_CREDITS.getState();
+    if (st.accountType === 'enterprise') {
+      toast('今日限免仅面向个人账户，企业空间请按常规积分采购');
+      return 0;
+    }
+    var toClaim = assets.filter(function (a) { return a && a.id && !isOwned(a.id); });
+    if (!toClaim.length) {
+      toast('本期今日限免资产已全部领取');
+      return 0;
+    }
+    toClaim.forEach(function (a) { window.PBRMAX_CREDITS.claimDailyFree(a.id); });
+    var cert = {
+      id: 'PBRMAX-FREE-2026-' + String(Math.floor(1000 + Math.random() * 9000)),
+      issuedAt: nowStr(),
+      licenseType: 'personal',
+      provenance: 'clean_ip',
+      holderName: (st.personalProfile && st.personalProfile.name) || '林蔚',
+      contact: (st.personalProfile && st.personalProfile.phone) || '138****8821',
+      projectName: '今日限免合集 · 个人项目授权（共 ' + toClaim.length + ' 件）',
+      items: toClaim.map(function (a) {
+        return { id: a.id, name: a.name, image: a.image || '', priceTier: a.priceTier || 'l1', paid: 0, tierLabel: a.tierLabel || 'PBRMAX 扫描级' };
+      }),
+      totalPaid: 0,
+      hash: fakeHash('batch-free-' + Date.now())
+    };
+    var certs = loadCerts(true);
+    certs.unshift(cert);
+    saveCerts(certs);
+    recordOwnedItems(toClaim, cert);
+    openCertificateModal(cert, true);
+    return toClaim.length;
+  }
+
   window.PBRMAX_CHECKOUT = {
     getCart: loadCart,
     getOwnedItems: loadOwned,
     isOwned: isOwned,
     addToCart: addToCart,
+    addBatchToCart: addBatchToCart,
     removeFromCart: removeFromCart,
     openCart: openCart,
     buyNow: buyNow,
@@ -713,7 +782,8 @@
     getCertificates: loadCerts,
     openCertificateModal: openCertificateModal,
     upgradeCertificate: upgradeCertificate,
-    claimDailyFreeAsset: claimDailyFreeAsset
+    claimDailyFreeAsset: claimDailyFreeAsset,
+    claimDailyFreeBatch: claimDailyFreeBatch
   };
 
   setTimeout(function () { notifyCart(loadCart().length); }, 150);

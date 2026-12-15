@@ -692,6 +692,40 @@
       "color": "forest"
     }
   };
+  function inferMaterials(text) {
+    var s = String(text || '');
+    var out = [];
+    if (/金属|铁|钢|铜|铝|镀|铆|合金|铃罩|喷头|拉杆|钉槽/.test(s)) out.push('metal');
+    if (/石|砖|瓦|混凝土|岩|玄武|砂岩|陶瓦|粉墙/.test(s)) out.push('stone');
+    if (/木|竹|藤|编织座面/.test(s)) out.push('wood');
+    if (/瓷|陶|釉|玻璃|琉璃|透明|镜/.test(s)) out.push('ceramic');
+    if (/织物|帆布|布|皮|麂皮|绒|网面|耳垫|织带/.test(s)) out.push('fabric');
+    if (/塑料|橡胶|硬壳|硬质|包胶|涂装外壳|奶白色外壳|奶油黄外壳|红色涂装|红色外壳/.test(s)) out.push('plastic');
+    return out.length ? out : ['metal'];
+  }
+  function mapColorGroup(rawColor, text) {
+    var c = String(rawColor || '').toLowerCase();
+    if (c === 'wood' || c === 'yellow' || c === 'orange') return 'warm';
+    if (c === 'red' || c === 'terracotta') return 'red';
+    if (c === 'sage' || c === 'teal' || c === 'forest' || c === 'green') return 'green';
+    if (c === 'blue' || c === 'purple') return 'blue';
+    if (c === 'ivory' || c === 'charcoal' || c === 'gray' || c === 'stone') return 'neutral';
+    var t = String(text || '');
+    if (/朱漆|红砖|红砂岩|砖红|红/.test(t)) return 'red';
+    if (/琉璃|青苔|松石|绿|铜绿/.test(t)) return 'green';
+    if (/蓝|紫/.test(t)) return 'blue';
+    if (/木|黄|橙|铜|金/.test(t)) return 'warm';
+    return 'neutral';
+  }
+  function mapCondition(patina, slug) {
+    if (patina === 'handcrafted' || patina === 'glaze') return 'glaze';
+    if (patina === 'used') return 'used';
+    if (patina === 'weathered') return 'weathered';
+    if (patina === 'rust') return 'rust';
+    if (slug === 'sneaker' || slug === 'camera' || slug === 'chair') return 'used';
+    if (slug === 'basalt') return 'weathered';
+    return 'clean';
+  }
   everydayObjects.forEach(function (entry) {
     var slug = entry[0];
     var title = entry[1];
@@ -701,6 +735,8 @@
     var views = ['front', 'left', 'right', 'back'].map(function (angle) {
       return folder + angle + '.png';
     });
+    var objCat = kind === 'furniture' ? 'furniture' : (slug === 'watering-can' || slug === 'stapler' || slug === 'tape-measure' || slug === 'safety-helmet' ? 'industrial' : 'daily');
+    var mats = inferMaterials((profile && profile.materials) + ' ' + title);
     BUILTIN.push({
       id: entry[3],
       title: title,
@@ -717,11 +753,12 @@
       encyclopedia: profile,
       tags: { style: ['现代日常', '透明背景'] },
       worldTags: {
-        era: 'everyday',
-        biome: kind === 'tool' ? 'tools' : 'interior',
-        scale: kind === 'furniture' ? 'furniture' : 'prop',
-        patina: profile.patina,
-        color: profile.color
+        category: objCat,
+        style: 'modern',
+        material: mats[0],
+        materials: mats,
+        condition: mapCondition(profile.patina, slug),
+        color: mapColorGroup(profile.color, title)
       }
     });
   });
@@ -743,12 +780,17 @@
     const [slug,title,nameEn,era,biome,patina,scale,type,materials,structure,use,summary]=row;
     const root='assets/landmarks/'+slug+'/';
     const views=['front','left','right','back'].map(angle=>root+angle+'.png');
-    const eraName={oriental:'华夏古风',western:'欧陆古典',industrial:'蒸汽工业',cyber:'近未来废土',nature:'自然奇观'}[era];
+    const styleMap={oriental:'oriental',western:'western',industrial:'industrial',cyber:'scifi',nature:''};
+    const styleName={oriental:'古风',western:'欧式',industrial:'工业',cyber:'废土',nature:'自然'}[era];
+    const lmCat = era==='nature' ? 'nature' : ((slug==='watertower'||slug==='relay') ? 'industrial' : 'architecture');
+    const mats = inferMaterials(materials + ' ' + title);
+    const colMap = {gate:'red',pavilion:'green',chapel:'neutral',clocktower:'red',pump:'red',watertower:'warm',outpost:'neutral',relay:'neutral',rockarch:'red',basalt:'neutral'};
     BUILTIN.push({
       id:'landmark-'+slug,title,stage:'concept',source:'ai',owner:'pbrmax',isPublic:true,createdAt:0,
       category:era,image:views[0],referenceViews:views,referenceArchive:root+'four-views.zip',
-      prompt:'透明背景 PNG · AI 生成',worldTags:{era,biome,patina,scale},
-      tags:{style:[eraName,era==='nature'?'地貌':'建筑','地标'],material:[materials],detail:[type,structure]},
+      prompt:'透明背景 PNG · AI 生成',
+      worldTags:{category:lmCat,style:styleMap[era]||'',material:mats[0],materials:mats,condition:mapCondition(patina,slug),color:colMap[slug]||mapColorGroup('',title)},
+      tags:{style:[styleName,era==='nature'?'自然':'建筑'],material:[materials],detail:[type,structure]},
       encyclopedia:{nameEn,type,summary,materials,structure,use,patina}
     });
   });
@@ -886,64 +928,70 @@
   }
 
   var WB_OPTIONS = {
-    era: {
-      label: '文明年代',
-      stateKey: 'wbEra',
+    category: {
+      label: '品类',
+      stateKey: 'wbCat',
       opts: [
-        { v: '', n: '全部年代' },
-        { v: 'everyday', n: '现代日常' },
-        { v: 'oriental', n: '华夏古风' },
-        { v: 'western', n: '欧陆古典' },
-        { v: 'industrial', n: '蒸汽工业' },
-        { v: 'cyber', n: '近未来废土' },
-        { v: 'nature', n: '自然奇观' }
+        { v: '', n: '全部' },
+        { v: 'architecture', n: '建筑' },
+        { v: 'furniture', n: '家具' },
+        { v: 'daily', n: '日用' },
+        { v: 'industrial', n: '工业' },
+        { v: 'nature', n: '自然' }
       ]
     },
-    biome: {
-      label: '空间地貌',
-      stateKey: 'wbBiome',
+    style: {
+      label: '风格',
+      stateKey: 'wbStyle',
       opts: [
-        { v: '', n: '全部地貌' },
-        { v: 'temple', n: '古刹遗迹' },
-        { v: 'desert', n: '荒漠戈壁' },
-        { v: 'rock', n: '山地岩坡' },
-        { v: 'town', n: '市井街巷' },
-        { v: 'factory', n: '工业厂房' },
-        { v: 'interior', n: '室内器物' },
-        { v: 'tools', n: '工具与配件' }
+        { v: '', n: '全部' },
+        { v: 'modern', n: '现代' },
+        { v: 'oriental', n: '古风' },
+        { v: 'western', n: '欧式' },
+        { v: 'industrial', n: '工业' },
+        { v: 'scifi', n: '废土' }
       ]
     },
-    patina: {
-      label: '岁月质感',
-      stateKey: 'wbPatina',
+    material: {
+      label: '材质',
+      stateKey: 'wbMat',
       opts: [
-        { v: '', n: '全部质感' },
-        { v: 'clean', n: '干净表面' },
-        { v: 'matte', n: '哑光表面' },
-        { v: 'textured', n: '可见纹理' },
-        { v: 'handcrafted', n: '手作釉面' },
-        { v: 'used', n: '轻微使用痕迹' },
-        { v: 'weathered', n: '风化沧桑' },
-        { v: 'moss', n: '潮湿青苔' },
-        { v: 'rust', n: '氧化锈蚀' },
-        { v: 'glaze', n: '温润包浆' }
+        { v: '', n: '全部' },
+        { v: 'metal', n: '金属' },
+        { v: 'stone', n: '石砖' },
+        { v: 'wood', n: '木材' },
+        { v: 'ceramic', n: '陶瓷' },
+        { v: 'fabric', n: '织物' },
+        { v: 'plastic', n: '塑料' }
       ]
     },
-    scale: {
-      label: '体量角色',
-      stateKey: 'wbScale',
+    condition: {
+      label: '成色',
+      stateKey: 'wbCond',
       opts: [
-        { v: '', n: '全部体量' },
-        { v: 'landmark', n: '巨型地标' },
-        { v: 'structure', n: '建筑构件' },
-        { v: 'prop', n: '小型道具' },
-        { v: 'furniture', n: '家具摆件' }
+        { v: '', n: '全部' },
+        { v: 'clean', n: '全新' },
+        { v: 'used', n: '做旧' },
+        { v: 'weathered', n: '风化' },
+        { v: 'rust', n: '锈蚀' },
+        { v: 'glaze', n: '釉面' }
       ]
-
     }
   };
 
+  var WB_COLORS = [
+    { v: 'warm', n: '暖棕', hex: '#B5844C' },
+    { v: 'red', n: '砖红', hex: '#B34C3E' },
+    { v: 'green', n: '青绿', hex: '#4D8369' },
+    { v: 'blue', n: '冷蓝', hex: '#55769B' },
+    { v: 'neutral', n: '灰白', hex: '#88888F' }
+  ];
+
   function getWbLabel(dim, val) {
+    if (dim === 'color') {
+      var cf = WB_COLORS.find(function (c) { return c.v === val; });
+      return cf ? cf.n : '';
+    }
     var cfg = WB_OPTIONS[dim];
     if (!cfg) return '';
     var found = cfg.opts.find(function (o) { return o.v === val; });
@@ -951,7 +999,23 @@
   }
 
   function worldLabels(tags){
-    return Object.keys(WB_OPTIONS).map(k=>getWbLabel(k,tags?.[k])).filter(Boolean);
+    var out = [];
+    Object.keys(WB_OPTIONS).forEach(function (k) {
+      var val = tags && tags[k];
+      if (Array.isArray(val)) val.forEach(function (v) { var l = getWbLabel(k, v); if (l) out.push(l); });
+      else { var l = getWbLabel(k, val); if (l) out.push(l); }
+    });
+    if (tags && Array.isArray(tags.materials)) {
+      tags.materials.forEach(function (m) {
+        var l = getWbLabel('material', m);
+        if (l && out.indexOf(l) === -1) out.push(l);
+      });
+    }
+    if (tags && tags.color) {
+      var cl = getWbLabel('color', tags.color);
+      if (cl) out.push(cl);
+    }
+    return out;
   }
 
   function search(query, filter) {
@@ -996,7 +1060,7 @@
 
   window.PBRMAX_STORE = {
     referenceCatalog: function(){return BUILTIN.filter(it=>it.referenceViews?.length===4);},
-    worldOptions: WB_OPTIONS, worldLabel: getWbLabel, worldLabels: worldLabels,
+    worldOptions: WB_OPTIONS, worldColors: WB_COLORS, worldLabel: getWbLabel, worldLabels: worldLabels,
     ASSETS_ROOT: ASSETS_ROOT,
     ROCK_MESH: ROCK_MESH,
     PEACH_MESH: PEACH_MESH,

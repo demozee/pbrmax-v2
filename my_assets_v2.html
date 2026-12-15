@@ -533,7 +533,8 @@ function openWorkshopWith(assetOrId) {
 
   function thumbHtml(it, big) {
     if (it.image) {
-      return '<img src="' + it.image + '" alt="' + it.title + '" style="width:100%;height:100%;object-fit:cover;display:block"/>';
+      var flt = (it.finishFilter && it.finishFilter !== 'none') ? ';filter:' + it.finishFilter : '';
+      return '<img src="' + it.image + '" alt="' + it.title + '" style="width:100%;height:100%;object-fit:contain;display:block' + flt + '"/>';
     }
     var pal = it.palette || ['#A6A096', '#565048', '#1C1B18'];
     var sz = big ? '60px' : '24px';
