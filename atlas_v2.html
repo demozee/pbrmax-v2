@@ -2665,19 +2665,9 @@ function navTo(page, params) {
     return ex ? Math.max(0, ex.offsetTop) : 0;
   }
 
-  function rememberGalleryPosition() {
-    var exTop = getExploreTop();
-    var inExplore = window.scrollY >= Math.max(120, exTop - 120);
-    if (inExplore) {
-      try { sessionStorage.setItem('pbrmax.atlas.inExplore', '1'); } catch (_) {}
-    }
-  }
-
   function scrollToFeed(instant) {
     var exTop = getExploreTop();
-    try { sessionStorage.setItem('pbrmax.atlas.inExplore', '1'); } catch (_) {}
     window.scrollTo({ top: exTop, behavior: instant ? 'instant' : 'smooth' });
-    setTimeout(rememberGalleryPosition, instant ? 0 : 220);
   }
 
   function wireExploreTopBehavior() {
@@ -2691,7 +2681,6 @@ function navTo(page, params) {
         atTopBoundarySince = Date.now();
       }
       lastY = window.scrollY;
-      rememberGalleryPosition();
     }, { passive: true });
 
     // Require one intentional extra upward scroll at Explore top to pull up to the Starfield page
@@ -2711,7 +2700,6 @@ function navTo(page, params) {
         } else {
           // User scrolled up once more intentionally -> glide back to Starfield Hero
           atTopBoundarySince = 0;
-          try { sessionStorage.setItem('pbrmax.atlas.inExplore', '0'); } catch (_) {}
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       } else if (window.scrollY > exTop + 10) {
@@ -2719,21 +2707,10 @@ function navTo(page, params) {
       }
     }, { passive: false });
 
-    // Returning from another page always lands directly at Explore top (unless user explicitly pulls up to Starfield)
-    function restoreExploreTopIfEntered() {
-      try {
-        if (sessionStorage.getItem('pbrmax.atlas.inExplore') === '1') {
-          scrollToFeed(true);
-        }
-      } catch (_) {}
-    }
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) restoreExploreTopIfEntered();
-    });
-    window.addEventListener('focus', restoreExploreTopIfEntered);
-    window.addEventListener('pageshow', restoreExploreTopIfEntered);
-    restoreExploreTopIfEntered();
-    rememberGalleryPosition();
+    // Always start cleanly at the Starfield Hero on default entry (unless explicit query params override)
+    try { sessionStorage.removeItem('pbrmax.atlas.inExplore'); } catch (_) {}
+    if ('scrollRestoration' in history) { try { history.scrollRestoration = 'manual'; } catch (_) {} }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   // Compare normalized silhouettes and RGB on a small grid. No image leaves the browser.
