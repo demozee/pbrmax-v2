@@ -476,10 +476,6 @@ a { color: inherit; text-decoration: none; }
           <strong style="color:#FFFFFF">限时活动加赠：</strong>
           充值即按金额区间享额外积分赠送（实付金额不打折、方便财务对公报销开票），最高可享 +20% 积分加赠。
         </div>
-        <div class="pms-banner-bal">
-          <span>本金积分<strong id="bal-purchased">1,850</strong></span>
-          <span>赠送积分<strong id="bal-bonus">100</strong></span>
-        </div>
       </div>
 
       <div class="pms-cards-grid" id="packs-grid"></div>
@@ -639,9 +635,8 @@ a { color: inherit; text-decoration: none; }
 
   function renderBalances() {
     var total = state.purchased + state.bonus;
-    document.getElementById('hd-bal').textContent = total.toLocaleString('en-US');
-    document.getElementById('bal-purchased').textContent = state.purchased.toLocaleString('en-US');
-    document.getElementById('bal-bonus').textContent = state.bonus.toLocaleString('en-US');
+    var hb = document.getElementById('hd-bal');
+    if (hb) hb.textContent = total.toLocaleString('en-US');
   }
 
   function renderPacks() {
