@@ -275,7 +275,7 @@ a { color: inherit; text-decoration: none; }
 .pms-custom-info p { font-size: 12.5px; color: var(--text-3); }
 
 .pms-custom-inwrap {
-  flex: 1; min-width: 260px; max-width: 420px; height: 44px; padding: 0 16px;
+  flex: 1; min-width: 280px; max-width: 480px; height: 44px; padding: 0 16px;
   border-radius: 10px; border: 1px solid var(--border-sub); background: #0E0F10;
   display: flex; align-items: center; gap: 10px; transition: border-color 140ms;
 }
@@ -474,7 +474,7 @@ a { color: inherit; text-decoration: none; }
       <div class="pms-banner">
         <div>
           <strong style="color:#FFFFFF">限时活动加赠：</strong>
-          固定充值包享额外积分赠送（实付金额不打折、方便财务对公报销开票）；按需精准补差可使用下方自定义金额。
+          充值即按金额区间享额外积分赠送（实付金额不打折、方便财务对公报销开票），最高可享 +20% 积分加赠。
         </div>
         <div class="pms-banner-bal">
           <span>本金积分<strong id="bal-purchased">1,850</strong></span>
@@ -489,7 +489,7 @@ a { color: inherit; text-decoration: none; }
         <div class="pms-custom-main">
           <div class="pms-custom-info">
             <h3>自定义金额</h3>
-            <p>1 积分 = ¥1 · 按需精准补差或按报销单金额充值（不参与活动赠送）</p>
+            <p>1 积分 = ¥1 · 按输入金额自动匹配上方同档位赠送比例（最高 +20%，赠送积分向下取整）</p>
           </div>
           <div class="pms-custom-inwrap">
             <span class="pms-custom-yen">¥</span>
@@ -592,11 +592,21 @@ a { color: inherit; text-decoration: none; }
 <script>
 (function () {
   var PACKS = [
-    { id: 'p100',   name: '体验包',   desc: '随用随充，轻量体验采购',   cny: 100,   base: 100,   bonus: 5,    total: 105,   unit: '¥0.95', anchor: '1 张材质贴图' },
-    { id: 'p1000',  name: '常用包',   desc: '高频个人创作者首选档位',   cny: 1000,  base: 1000,  bonus: 100,  total: 1100,  unit: '¥0.91', anchor: '5 件 3D 标准件', featured: true },
-    { id: 'p5000',  name: '工作室包', desc: '小团队多项目日常储备',     cny: 5000,  base: 5000,  bonus: 750,  total: 5750,  unit: '¥0.87', anchor: '25 件 3D 大件' },
-    { id: 'p10000', name: '项目包',   desc: '企业大额采购与对公报销',   cny: 10000, base: 10000, bonus: 2000, total: 12000, unit: '¥0.83', anchor: '10 件企业标准件' }
+    { id: 'p100',   name: '体验包',   desc: '随用随充，轻量体验采购',   cny: 100,   base: 100,   bonus: 5,    total: 105,   pct: 5,  discount: '约 9.5 折' },
+    { id: 'p1000',  name: '常用包',   desc: '高频个人创作者首选档位',   cny: 1000,  base: 1000,  bonus: 100,  total: 1100,  pct: 10, discount: '约 9.1 折', featured: true },
+    { id: 'p5000',  name: '工作室包', desc: '小团队多项目日常储备',     cny: 5000,  base: 5000,  bonus: 750,  total: 5750,  pct: 15, discount: '约 8.7 折' },
+    { id: 'p10000', name: '项目包',   desc: '企业大额采购与对公报销',   cny: 10000, base: 10000, bonus: 2000, total: 12000, pct: 20, discount: '约 8.3 折' }
   ];
+
+  function calcCustomTier(v) {
+    var pct = 0;
+    if (v >= 10000) pct = 20;
+    else if (v >= 5000) pct = 15;
+    else if (v >= 1000) pct = 10;
+    else if (v >= 100) pct = 5;
+    var bonus = Math.floor(v * pct / 100);
+    return { pct: pct, bonus: bonus, total: v + bonus };
+  }
 
   var state = {
     purchased: 1850,
@@ -660,8 +670,7 @@ a { color: inherit; text-decoration: none; }
         '<div class="pms-buy-hint">永久有效 · 支持按实付金额开票</div>' +
         '<div class="pms-card-div"></div>' +
         '<ul class="pms-specs">' +
-          '<li><span>折合单价</span><strong>' + pk.unit + ' / 积分</strong></li>' +
-          '<li><span>赠送约抵</span><strong style="font-family:var(--font)">' + pk.anchor + '</strong></li>' +
+          '<li><span>折合折扣</span><strong style="font-family:var(--font)">' + pk.discount + '</strong></li>' +
         '</ul>' +
       '</div>';
     }).join('');
@@ -745,7 +754,14 @@ a { color: inherit; text-decoration: none; }
     var digits = cin.value.replace(/\D+/g, '');
     if (cin.value !== digits) cin.value = digits;
     var v = parseInt(digits, 10) || 0;
-    ceq.textContent = v > 0 ? ('= ' + v.toLocaleString('en-US') + ' 积分') : '= 0 积分';
+    var calc = calcCustomTier(v);
+    if (v <= 0) {
+      ceq.textContent = '= 0 积分';
+    } else if (calc.bonus > 0) {
+      ceq.textContent = '= ' + calc.total.toLocaleString('en-US') + ' 积分（赠 +' + calc.bonus.toLocaleString('en-US') + '）';
+    } else {
+      ceq.textContent = '= ' + v.toLocaleString('en-US') + ' 积分';
+    }
     var hit = null;
     if (v >= 80 && v < 100) hit = PACKS[0];
     else if (v >= 800 && v < 1000) hit = PACKS[1];
@@ -754,7 +770,8 @@ a { color: inherit; text-decoration: none; }
     state.upsellPack = hit;
     if (hit) {
       var diff = hit.cny - v;
-      upsellTxt.innerHTML = '多充 <strong style="color:#FFFFFF">¥' + diff.toLocaleString('en-US') + '</strong> 选 <strong style="color:#FFFFFF">¥' + hit.cny.toLocaleString('en-US') + ' ' + hit.name + '</strong>，可额外获赠 <strong style="color:#FBB231">' + hit.bonus.toLocaleString('en-US') + ' 积分</strong>';
+      var curDesc = calc.bonus > 0 ? ('当前享 +' + calc.pct + '%（赠 ' + calc.bonus.toLocaleString('en-US') + ' 积分），') : '';
+      upsellTxt.innerHTML = curDesc + '多充 <strong style="color:#FFFFFF">¥' + diff.toLocaleString('en-US') + '</strong> 升至 <strong style="color:#FFFFFF">¥' + hit.cny.toLocaleString('en-US') + ' ' + hit.name + '（+' + hit.pct + '%）</strong>，赠送直接升至 <strong style="color:#FBB231">' + hit.bonus.toLocaleString('en-US') + ' 积分</strong>';
       upsell.classList.add('show');
     } else {
       upsell.classList.remove('show');
@@ -766,13 +783,20 @@ a { color: inherit; text-decoration: none; }
     openPayModal({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
   };
   document.getElementById('custom-buy-btn').onclick = function () {
-    var v = Math.floor(Number(cin.value) || 0);
+    var v = parseInt(cin.value.replace(/\D+/g, ''), 10) || 0;
     if (v < 10 || v > 50000) {
       toast('请输入 ¥10 – ¥50,000 之间的整数金额');
       cin.focus();
       return;
     }
-    openPayModal({ name: '自定义金额充值', cny: v, base: v, bonus: 0, total: v });
+    var calc = calcCustomTier(v);
+    openPayModal({
+      name: '自定义金额充值' + (calc.pct > 0 ? ('（享 +' + calc.pct + '%）') : ''),
+      cny: v,
+      base: v,
+      bonus: calc.bonus,
+      total: calc.total
+    });
   };
 
   // Wire payment modal
