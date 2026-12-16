@@ -169,12 +169,12 @@ a { color: inherit; text-decoration: none; }
   position: relative; border-radius: 14px;
   background: var(--card-grad);
   border: 1px solid var(--border-def);
-  padding: 28px 24px 24px;
-  display: flex; flex-direction: column;
+  padding: 24px 22px 22px;
+  display: flex; flex-direction: column; text-align: left;
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 .pms-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: #494E56;
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
 }
@@ -183,63 +183,57 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 0 0 1px rgba(0, 206, 137, 0.2), 0 22px 48px rgba(0, 0, 0, 0.55);
 }
 
+/* Row 1: Left-aligned Tier Name + Subtitle */
 .pms-card-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin-bottom: 22px;
+  display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
 }
 .pms-card-tier {
-  font-size: 15px; font-weight: 600; color: #F5F5F5;
-  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 20px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em;
 }
 .pms-rec-tag {
   font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
   background: var(--accent-grad); color: #070808;
 }
+.pms-card-desc {
+  font-size: 12.5px; color: var(--text-3); margin-bottom: 20px; line-height: 1.45;
+}
+
+/* Row 2: Dominant Big Spend Amount (Left-aligned, 38px) */
+.pms-price-block {
+  display: flex; align-items: baseline; gap: 6px; margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.pms-cny {
+  font-family: var(--mono); font-size: 38px; font-weight: 700; color: #FFFFFF;
+  line-height: 1.05; letter-spacing: -0.03em;
+}
+.pms-cny-unit { font-size: 12.5px; color: var(--text-muted); }
+
+/* Row 3: Smaller Credits Pill Bar (Left-aligned credits + Right bonus badge) */
+.pms-cr-bar {
+  height: 40px; padding: 0 12px; border-radius: 9px;
+  border: 1px solid #343B46; background: rgba(14, 15, 16, 0.62);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 18px; font-variant-numeric: tabular-nums;
+}
+.pms-cr-left { display: inline-flex; align-items: baseline; gap: 5px; }
+.pms-cr-num {
+  font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--gold);
+}
+.pms-cr-unit { font-size: 12px; color: var(--text-3); }
+.pms-cr-strike {
+  font-family: var(--mono); font-size: 12px; color: var(--text-muted);
+  text-decoration: line-through;
+}
 .pms-bonus-pill {
-  font-family: var(--mono); font-size: 11.5px; font-weight: 600;
-  padding: 3px 9px; border-radius: 999px;
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  padding: 2px 7px; border-radius: 999px;
   background: rgba(251, 178, 49, 0.12);
-  border: 1px solid rgba(251, 178, 49, 0.36);
+  border: 1px solid rgba(251, 178, 49, 0.34);
   color: var(--gold); white-space: nowrap;
 }
 
-.pms-card-icon {
-  height: 62px; display: flex; align-items: center; justify-content: center;
-  margin-bottom: 18px;
-}
-
-.pms-card-credits {
-  text-align: center; font-variant-numeric: tabular-nums;
-  display: flex; align-items: baseline; justify-content: center; gap: 6px; flex-wrap: wrap;
-}
-.pms-cr-num {
-  font-family: var(--mono); font-size: 34px; font-weight: 700; color: var(--gold);
-  line-height: 1.05; letter-spacing: -0.02em;
-}
-.pms-cr-unit { font-size: 13px; color: var(--text-3); }
-.pms-cr-strike {
-  font-family: var(--mono); font-size: 14px; color: var(--text-muted);
-  text-decoration: line-through; margin-left: 2px;
-}
-
-.pms-card-sub {
-  text-align: center; font-size: 12px; color: var(--text-3);
-  margin-top: 8px; min-height: 18px;
-}
-
-.pms-card-div {
-  height: 0.5px; background: var(--divider); margin: 22px 0 18px; opacity: 0.7;
-}
-
-.pms-card-price-row {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-  margin-bottom: 18px; font-variant-numeric: tabular-nums;
-}
-.pms-cny {
-  font-family: var(--mono); font-size: 24px; font-weight: 700; color: #FFFFFF;
-}
-.pms-cny-note { font-size: 11.5px; color: var(--text-3); }
-
+/* Row 4: Full-width CTA + Fine Print */
 .pms-buy-btn {
   width: 100%; height: 40px; border-radius: 49px; border: none;
   background: #F5F5F5; color: #070808;
@@ -250,6 +244,22 @@ a { color: inherit; text-decoration: none; }
 .pms-card.featured .pms-buy-btn:hover {
   background: var(--accent-btn); color: #070808;
 }
+.pms-buy-hint {
+  font-size: 11.5px; color: var(--text-muted); margin-top: 9px;
+}
+
+/* Row 5: Hairline Divider + Left-aligned Value Specs */
+.pms-card-div {
+  height: 1px; background: rgba(73, 78, 86, 0.55); margin: 18px 0 14px;
+}
+.pms-specs {
+  list-style: none; display: flex; flex-direction: column; gap: 9px;
+  font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums;
+}
+.pms-specs li {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.pms-specs strong { color: #E5E7EB; font-weight: 500; font-family: var(--mono); font-size: 12px; }
 
 /* =========================================================
    FULL-WIDTH CUSTOM AMOUNT CARD
@@ -585,10 +595,10 @@ a { color: inherit; text-decoration: none; }
 <script>
 (function () {
   var PACKS = [
-    { id: 'p100',   name: '体验包',   cny: 100,   base: 100,   bonus: 5,    total: 105,   pct: 5,  anchor: '约多赠 1 张材质贴图' },
-    { id: 'p1000',  name: '常用包',   cny: 1000,  base: 1000,  bonus: 100,  total: 1100,  pct: 10, anchor: '约多赠 2 件 L1 3D 资产', featured: true },
-    { id: 'p5000',  name: '工作室包', cny: 5000,  base: 5000,  bonus: 750,  total: 5750,  pct: 15, anchor: '约多赠 5 件 L2 3D 资产' },
-    { id: 'p10000', name: '项目包',   cny: 10000, base: 10000, bonus: 2000, total: 12000, pct: 20, anchor: '约多赠 10 件企业 L1 资产' }
+    { id: 'p100',   name: '体验包',   desc: '随用随充，轻量体验采购',   cny: 100,   base: 100,   bonus: 5,    total: 105,   unit: '¥0.95', anchor: '1 张材质贴图' },
+    { id: 'p1000',  name: '常用包',   desc: '高频个人创作者首选档位',   cny: 1000,  base: 1000,  bonus: 100,  total: 1100,  unit: '¥0.91', anchor: '2 件 L1 3D 资产', featured: true },
+    { id: 'p5000',  name: '工作室包', desc: '小团队多项目日常储备',     cny: 5000,  base: 5000,  bonus: 750,  total: 5750,  unit: '¥0.87', anchor: '5 件 L2 3D 资产' },
+    { id: 'p10000', name: '项目包',   desc: '企业大额采购与对公报销',   cny: 10000, base: 10000, bonus: 2000, total: 12000, unit: '¥0.83', anchor: '10 件企业 L1 资产' }
   ];
 
   var state = {
@@ -630,25 +640,32 @@ a { color: inherit; text-decoration: none; }
 
   function renderPacks() {
     var grid = document.getElementById('packs-grid');
-    grid.innerHTML = PACKS.map(function (pk, idx) {
+    grid.innerHTML = PACKS.map(function (pk) {
       return '<div class="pms-card' + (pk.featured ? ' featured' : '') + '">' +
         '<div class="pms-card-head">' +
-          '<span class="pms-card-tier">' + pk.name + (pk.featured ? '<span class="pms-rec-tag">推荐</span>' : '') + '</span>' +
+          '<span class="pms-card-tier">' + pk.name + '</span>' +
+          (pk.featured ? '<span class="pms-rec-tag">推荐</span>' : '') +
+        '</div>' +
+        '<div class="pms-card-desc">' + pk.desc + '</div>' +
+        '<div class="pms-price-block">' +
+          '<span class="pms-cny">¥' + pk.cny.toLocaleString('en-US') + '</span>' +
+          '<span class="pms-cny-unit">实付</span>' +
+        '</div>' +
+        '<div class="pms-cr-bar">' +
+          '<span class="pms-cr-left">' +
+            '<span class="pms-cr-num">' + pk.total.toLocaleString('en-US') + '</span>' +
+            '<span class="pms-cr-unit">积分</span>' +
+            '<span class="pms-cr-strike">' + pk.base.toLocaleString('en-US') + '</span>' +
+          '</span>' +
           '<span class="pms-bonus-pill">赠 +' + pk.bonus.toLocaleString('en-US') + '</span>' +
         '</div>' +
-        '<div class="pms-card-icon">' + coinSvg(idx) + '</div>' +
-        '<div class="pms-card-credits">' +
-          '<span class="pms-cr-num">' + pk.total.toLocaleString('en-US') + '</span>' +
-          '<span class="pms-cr-unit">积分</span>' +
-          '<span class="pms-cr-strike">' + pk.base.toLocaleString('en-US') + '</span>' +
-        '</div>' +
-        '<div class="pms-card-sub">' + pk.anchor + '</div>' +
-        '<div class="pms-card-div"></div>' +
-        '<div class="pms-card-price-row">' +
-          '<span class="pms-cny">¥' + pk.cny.toLocaleString('en-US') + '</span>' +
-          '<span class="pms-cny-note">永久有效 · 可开票</span>' +
-        '</div>' +
         '<button type="button" class="pms-buy-btn" data-buy="' + pk.id + '">立即购买</button>' +
+        '<div class="pms-buy-hint">永久有效 · 支持按实付金额开票</div>' +
+        '<div class="pms-card-div"></div>' +
+        '<ul class="pms-specs">' +
+          '<li><span>折合单价</span><strong>' + pk.unit + ' / 积分</strong></li>' +
+          '<li><span>赠送约抵</span><strong style="font-family:var(--font)">' + pk.anchor + '</strong></li>' +
+        '</ul>' +
       '</div>';
     }).join('');
 
