@@ -566,24 +566,6 @@ a { color: inherit; text-decoration: none; }
     </section>
   </main>
 
-  <!-- PAYMENT CONFIRMATION MODAL -->
-  <div class="pms-modal-ov" id="pay-modal" role="dialog" aria-modal="true">
-    <div class="pms-modal">
-      <div class="pms-m-head">
-        <h3 id="pm-title">确认充值</h3>
-        <button type="button" class="pms-m-close" id="pm-close">×</button>
-      </div>
-      <div class="pms-m-sum" id="pm-sum"></div>
-      <div style="font-size:12.5px;color:#ABAEB4;margin-bottom:8px">选择支付方式</div>
-      <div class="pms-pay-methods" id="pm-methods">
-        <button type="button" class="pms-pm active" data-pm="微信支付">微信支付</button>
-        <button type="button" class="pms-pm" data-pm="支付宝">支付宝</button>
-        <button type="button" class="pms-pm" data-pm="对公转账">对公转账</button>
-      </div>
-      <button type="button" class="pms-buy-btn" id="pm-confirm">确认支付</button>
-    </div>
-  </div>
-
   <div class="pms-toast" id="toast"></div>
 
 <script>
@@ -674,7 +656,7 @@ a { color: inherit; text-decoration: none; }
     grid.querySelectorAll('[data-buy]').forEach(function (btn) {
       btn.onclick = function () {
         var pk = PACKS.find(function (x) { return x.id === btn.getAttribute('data-buy'); });
-        if (pk) openPayModal({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
+        if (pk) goPbrMaxCheckout({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
       };
     });
   }
@@ -709,21 +691,12 @@ a { color: inherit; text-decoration: none; }
     });
   }
 
-  function openPayModal(order) {
-    state.pendingOrder = order;
-    if (order.cny >= 5000) state.payMethod = '对公转账';
-    document.getElementById('pm-title').textContent = '确认购买 · ' + order.name;
-    document.getElementById('pm-sum').innerHTML =
-      '<div class="pms-m-row"><span>基础积分</span><strong>' + order.base.toLocaleString('en-US') + ' 积分</strong></div>' +
-      '<div class="pms-m-row"><span>活动额外赠送</span><strong style="color:#FBB231">' + (order.bonus > 0 ? ('+' + order.bonus.toLocaleString('en-US') + ' 积分') : '无') + '</strong></div>' +
-      '<div class="pms-m-row"><span>实际到账</span><strong style="color:#FBB231;font-size:16px">' + order.total.toLocaleString('en-US') + ' 积分</strong></div>' +
-      '<div style="height:0.5px;background:#494E56;margin:2px 0"></div>' +
-      '<div class="pms-m-row"><span>实付金额（可开票）</span><strong style="font-size:18px">¥' + order.cny.toLocaleString('en-US') + '</strong></div>';
-    document.getElementById('pm-confirm').textContent = '立即支付 ¥' + order.cny.toLocaleString('en-US');
-    document.querySelectorAll('#pm-methods .pms-pm').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-pm') === state.payMethod);
-    });
-    document.getElementById('pay-modal').classList.add('open');
+  function goPbrMaxCheckout(order) {
+    var url = 'https://www.pbrmax.cn/points-quota?tab=artist&amount=' + encodeURIComponent(order.cny) +
+      '&credits=' + encodeURIComponent(order.total) +
+      '&bonus=' + encodeURIComponent(order.bonus);
+    toast('正在跳转至 PBRMAX 付款页：¥' + order.cny.toLocaleString('en-US') + ' → ' + order.total.toLocaleString('en-US') + ' 积分');
+    window.open(url, '_blank', 'noopener');
   }
 
   function switchTab(tab) {
@@ -776,7 +749,7 @@ a { color: inherit; text-decoration: none; }
   document.getElementById('upsell-go').onclick = function () {
     if (!state.upsellPack) return;
     var pk = state.upsellPack;
-    openPayModal({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
+    goPbrMaxCheckout({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
   };
   document.getElementById('custom-buy-btn').onclick = function () {
     var v = parseInt(cin.value.replace(/\D+/g, ''), 10) || 0;
@@ -786,49 +759,13 @@ a { color: inherit; text-decoration: none; }
       return;
     }
     var calc = calcCustomTier(v);
-    openPayModal({
+    goPbrMaxCheckout({
       name: '自定义金额充值' + (calc.pct > 0 ? ('（享 +' + calc.pct + '%）') : ''),
       cny: v,
       base: v,
       bonus: calc.bonus,
       total: calc.total
     });
-  };
-
-  // Wire payment modal
-  document.getElementById('pm-close').onclick = function () { document.getElementById('pay-modal').classList.remove('open'); };
-  document.getElementById('pay-modal').addEventListener('click', function (e) {
-    if (e.target.id === 'pay-modal') document.getElementById('pay-modal').classList.remove('open');
-  });
-  document.querySelectorAll('#pm-methods .pms-pm').forEach(function (b) {
-    b.onclick = function () {
-      state.payMethod = b.getAttribute('data-pm');
-      document.querySelectorAll('#pm-methods .pms-pm').forEach(function (x) { x.classList.toggle('active', x === b); });
-    };
-  });
-  document.getElementById('pm-confirm').onclick = function () {
-    var o = state.pendingOrder;
-    if (!o) return;
-    state.purchased += o.base;
-    state.bonus += o.bonus;
-    var now = new Date();
-    var ts = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' +
-      String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-    state.ledger.unshift({
-      id: 'l-' + Date.now(),
-      time: ts,
-      title: '购买' + o.name + (o.bonus > 0 ? ('（活动赠 +' + o.bonus + ' 积分 · ' + state.payMethod + '）') : ('（' + state.payMethod + '）')),
-      cny: o.cny,
-      delta: o.total,
-      balance: state.purchased + state.bonus,
-      invoiced: false
-    });
-    renderBalances();
-    renderLedger();
-    document.getElementById('pay-modal').classList.remove('open');
-    cin.value = ''; ceq.textContent = '= 0 积分'; upsell.classList.remove('show');
-    switchTab('ledger');
-    toast('支付成功，已到账 +' + o.total.toLocaleString('en-US') + ' 积分');
   };
 
   // Wire enterprise inquiry buttons
