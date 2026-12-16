@@ -3079,14 +3079,16 @@ function navTo(page, params) {
     }
     let lastHeadKey='';
     function renderHead(){
-      const hk=starting?('start:'+Boolean(previous)):'work';
+      const isEnt=getAccountType()==='enterprise';
+      const hk=starting?('start:'+Boolean(previous)):('work:'+(isEnt?'ent':'per'));
       if(lastHeadKey===hk) return;
       lastHeadKey=hk;
+      const saveLabel=isEnt?'保存到企业资产':'发布到心灵宫殿';
       headEl.innerHTML=
         '<div class="s-head-left"><strong class="s-page-title" id="studio-modal-title">创作资产</strong>'+
         (starting?'<span class="s-badge">本地模拟 · 不扣积分</span>':'<span class="s-stage-pill">预览与四视图</span>'+btn('new','＋ 新建','s-quiet'))+'</div>'+
         '<div class="s-right">'+
-        (starting?(previous?btn('resume','继续上次创作','s-save-btn'):''):btn('save',icon('save')+'发布到心灵宫殿','s-save-btn'))+
+        (starting?(previous?btn('resume','继续上次创作','s-save-btn'):''):btn('save',icon('save')+saveLabel,'s-save-btn'))+
         btn('back',icon('close'),'s-close-btn','aria-label="关闭弹窗" title="关闭弹窗"')+'</div>';
     }
     function syncStartInPlace(){
@@ -3246,14 +3248,16 @@ function navTo(page, params) {
       if(inp && inp.value!==text) inp.value=text;
       bodyEl.querySelector('.s-chip-shape').innerHTML=picture(a.id)+'图库 · '+esc(a.title)+(locked[0]?icon('lock'):'');
       bodyEl.querySelector('.s-chip-mat').innerHTML='<span class="s-dot" style="--tone:'+tone+'"></span>'+name+(locked[1]?icon('lock'):'');
+      const isEnt=getAccountType()==='enterprise';
       const pubChk=bodyEl.querySelector('.s-pub-in');
       const pubWrap=bodyEl.querySelector('.s-pub-chk');
-      if(pubChk) pubChk.checked=publishPublic;
+      const entNote=bodyEl.querySelector('.s-ent-private');
+      if(pubChk) pubChk.checked=isEnt?false:publishPublic;
       if(pubWrap){
-        pubWrap.title=getAccountType()==='enterprise'
-          ?'企业账户默认仅项目内私密可见，勾选后将同步公开至心灵宫殿'
-          :'个人账户默认同步公开成品至心灵宫殿，取消勾选则仅保存在「我的资产」';
+        pubWrap.style.display=isEnt?'none':'';
+        pubWrap.title='个人账户默认同步公开成品至心灵宫殿，取消勾选则仅保存在「我的资产」';
       }
+      if(entNote) entNote.style.display=isEnt?'inline-flex':'none';
     }
     function draw(){
       renderHead();
@@ -3276,6 +3280,7 @@ function navTo(page, params) {
                 btn('four','','s-toggle s-four-btn')+
                 '<div class="s-send-group">'+
                   '<label class="s-pub-chk"><input type="checkbox" class="s-pub-in"><span class="s-pub-box" aria-hidden="true"></span><span>同步公开到心灵宫殿</span></label>'+
+                  '<span class="s-ent-private" style="display:none;align-items:center;font-size:12px;color:#8A8A92">企业空间私有 · 仅内部可见</span>'+
                   btn('send','去工坊创建 3D '+icon('arrow'),'s-primary')+
                 '</div>'+
               '</div>'+
@@ -3406,7 +3411,13 @@ function navTo(page, params) {
     function publishToMindPalace(){
       persist();
       const v=current(), base=byId(v.id), finish=finishes[v.finish];
-      if(!base) return notice('发布失败，请重试',true);
+      if(!base) return notice('保存失败，请重试',true);
+      if(getAccountType()==='enterprise'){
+        upsertStudioAsset(v, base, finish, false);
+        close();
+        toast('已保存至企业「我的资产」（仅内部私密可见）');
+        return;
+      }
       const review=runSilentReview(v, base);
       if(!review.ok){
         upsertStudioAsset(v, base, finish, false);
@@ -3428,7 +3439,8 @@ function navTo(page, params) {
       saving=true;
       const v=current(),asset=byId(v.id),finish=finishes[v.finish];
       try {
-        if(publishPublic){
+        const allowPublic = getAccountType()!=='enterprise' && publishPublic;
+        if(allowPublic){
           const review=runSilentReview(v, asset);
           upsertStudioAsset(v, asset, finish, review.ok);
           if(review.ok){ renderFeed(); }
@@ -3543,6 +3555,9 @@ function navTo(page, params) {
       window.PBRMAX_CREDITS.subscribe(()=>{
         if(!publishTouched){
           publishPublic=getAccountType()!=='enterprise';
+        }
+        if(isOpen()){
+          renderHead();
           if(!starting && bodyEl.querySelector('.s-main')) syncWorkInPlace();
         }
       });

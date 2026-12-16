@@ -241,7 +241,7 @@ button { background: none; border: none; cursor: pointer; }
         <h1 class="px-h1">我的资产</h1>
       </div>
       <div class="px-top-acts">
-        <button type="button" class="btn-s" onclick="navTo('creator_studio')">创作者工作室 →</button>
+        <button type="button" class="btn-s" id="ma-creator-btn" onclick="navTo('creator_studio')">创作者工作室 →</button>
         <button type="button" class="btn-p" style="background:#FFFFFF;color:#000000" onclick="navTo('generate')">打开工坊 →</button>
       </div>
     </div>
@@ -652,6 +652,14 @@ function openWorkshopWith(assetOrId) {
         navTo(targetPage, { assetId: aid });
       };
     });
+
+    // Hide creator-only entry & creator listing orders when in Enterprise space (enterprise accounts buy/manage assets only)
+    var crState = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
+    var isEnt = Boolean(crState && crState.accountType === 'enterprise');
+    var creatorBtn = document.getElementById('ma-creator-btn');
+    if (creatorBtn) creatorBtn.style.display = isEnt ? 'none' : '';
+    var ordersSec = document.getElementById('ma-orders-sec');
+    if (ordersSec) ordersSec.style.display = isEnt ? 'none' : '';
 
     // Render studio / artist refinement orders
     var ordBox = document.getElementById('ma-orders');

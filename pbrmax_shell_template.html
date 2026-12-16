@@ -398,27 +398,29 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
             <span class="ud-pill" id="ud-acct-toggle-pill">企业</span>
           </button>
 
-          <div class="ud-div"></div>
-          <div class="ud-sec-label">创作者</div>
+          <div id="ud-creator-section">
+            <div class="ud-div"></div>
+            <div class="ud-sec-label">创作者</div>
 
-          <button type="button" class="ud-item" data-nav="creator_studio" role="menuitem">
-            <span class="ud-item-l">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 20h9"></path>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-              </svg>
-              <span>创作者工作室</span>
-            </span>
-          </button>
+            <button type="button" class="ud-item" data-nav="creator_studio" role="menuitem">
+              <span class="ud-item-l">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>创作者工作室</span>
+              </span>
+            </button>
 
-          <button type="button" class="ud-item" data-nav="creator_program" role="menuitem">
-            <span class="ud-item-l">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-              </svg>
-              <span>创作者分成计划</span>
-            </span>
-          </button>
+            <button type="button" class="ud-item" data-nav="creator_program" role="menuitem">
+              <span class="ud-item-l">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span>创作者分成计划</span>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -530,7 +532,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       if (swLbl) swLbl.textContent = '切换至企业空间';
       if (swPill) swPill.textContent = '企业';
     }
+    var creatorSec = document.getElementById('ud-creator-section');
+    if (creatorSec) creatorSec.style.display = (mode === 'enterprise') ? 'none' : '';
     updateRailCartCount(undefined, mode);
+    if (mode === 'enterprise' && (currentFrameName === 'creator_studio' || currentFrameName === 'creator_program')) {
+      navigateTo('discover');
+    }
   }
   function updateRailCartCount(cnt, acctType) {
     var c = cnt;
@@ -628,6 +635,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   function render(index,params) {
     var frame = data.frames[index];
     if(!frame) return;
+    if ((frame.name === 'creator_studio' || frame.name === 'creator_program') && readCreditsState().accountType === 'enterprise') {
+      if (aliases['discover'] !== undefined) frame = data.frames[aliases['discover']];
+    }
     currentFrameName = frame.name;
     cartDrawerOpen = false;
     detailViewOpen = false;

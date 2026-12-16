@@ -809,6 +809,8 @@
     "保存草稿": "Save draft",
     "保存到图库": "Save to gallery",
     "发布到心灵宫殿": "Publish to Mind Palace",
+    "保存到企业资产": "Save to workspace assets",
+    "企业空间私有 · 仅内部可见": "Enterprise private · Internal only",
     "同步公开到心灵宫殿": "Publish to Mind Palace",
     "已公开 · 心灵宫殿": "Public · Mind Palace",
     "仅自己可见 · 私密草稿": "Private draft",
