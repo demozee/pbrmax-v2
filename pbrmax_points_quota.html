@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PBRMAX · 积分方案</title>
+<style>
+:root {
+  --bg-page: #0E0F10;
+  --bg-panel: #151719;
+  --card-grad: linear-gradient(205.75deg, #2B313B, #1D2025);
+  --card-grad-ent: linear-gradient(213.69deg, #2B313B, #1D2025);
+  --border-def: #2A3039;
+  --border-sub: #39414C;
+  --divider: #494E56;
+  --text-1: #F5F5F5;
+  --text-2: #C4C5D9;
+  --text-3: #ABAEB4;
+  --text-muted: #777C84;
+  --accent-grad: linear-gradient(90deg, #00ABFF, #00CE89);
+  --accent-btn: linear-gradient(86.94deg, #00A8F9, #00F0A0);
+  --accent-blue: #2FB1FF;
+  --accent-mint: #33CD96;
+  --gold: #FBB231;
+  --yellow: #FAE319;
+  --font: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  min-height: 100%;
+  background: var(--bg-page);
+  color: var(--text-1);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* =========================================================
+   LIVE PBRMAX TOP HEADER BAR (.pms-new-header-box, 80px)
+   ========================================================= */
+.pms-header {
+  position: sticky; top: 0; z-index: 50;
+  height: 80px; padding: 0 28px;
+  background: rgba(14, 15, 16, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1E2228;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.pms-hd-left { display: flex; align-items: center; gap: 32px; }
+.pms-logo {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 19px; font-weight: 800; letter-spacing: 0.08em; color: #FFFFFF;
+}
+.pms-logo-mark {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: linear-gradient(135deg, #00ABFF 0%, #00CE89 100%);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #070808; font-weight: 900; font-size: 14px; letter-spacing: 0;
+}
+.pms-nav { display: flex; align-items: center; gap: 26px; }
+.pms-nav-item {
+  position: relative; height: 80px; display: inline-flex; align-items: center;
+  font-size: 14px; color: #8A929E; transition: color 140ms; cursor: pointer;
+}
+.pms-nav-item:hover { color: #F5F5F5; }
+.pms-nav-item.active { color: #F5F5F5; font-weight: 600; }
+.pms-nav-item.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--accent-blue);
+}
+
+.pms-search {
+  flex: 1; max-width: 420px; height: 40px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid #2A3039; background: #151719;
+  display: flex; align-items: center; gap: 10px;
+}
+.pms-search input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  color: #F5F5F5; font-size: 13px;
+}
+.pms-search input::placeholder { color: #777C84; }
+
+.pms-hd-right { display: flex; align-items: center; gap: 14px; }
+.pms-dl-btn {
+  height: 34px; padding: 0 14px; border-radius: 999px;
+  border: 0.5px solid #687382; background: transparent; color: #F5F5F5;
+  font-size: 12.5px; cursor: pointer; transition: all 150ms;
+}
+.pms-dl-btn:hover { border-color: transparent; background: var(--accent-btn); color: #070808; font-weight: 600; }
+.pms-quota-pill {
+  height: 34px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid #2A3039; background: #151719;
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+  font-size: 13px; color: var(--gold); font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pms-quota-pill:hover { border-color: #494E56; }
+.pms-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(270deg, #33CD96, #2FB1FF);
+  padding: 1.5px; display: inline-flex; align-items: center; justify-content: center;
+}
+.pms-avatar span {
+  width: 100%; height: 100%; border-radius: 50%; background: #151719;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #F5F5F5;
+}
+
+/* =========================================================
+   MAIN POINTS-QUOTA CONTAINER (.pms-points-quota)
+   ========================================================= */
+.pms-main {
+  max-width: 1280px; margin: 0 auto;
+  padding: 44px 40px 80px;
+}
+.pms-page-title {
+  text-align: center; font-size: 40px; font-weight: 700; color: #F5F5F5;
+  letter-spacing: 0.02em; margin-bottom: 12px;
+}
+.pms-page-sub {
+  text-align: center; font-size: 14px; color: var(--text-3); margin-bottom: 36px;
+}
+
+/* Centered Live PBRMAX Tabbar (.pm-subscription-tabbar) */
+.pm-tabbar {
+  display: flex; align-items: center; justify-content: center; gap: 40px;
+  border-bottom: 1px solid var(--border-def);
+  margin-bottom: 32px;
+}
+.pm-tab {
+  position: relative; padding: 0 4px 14px;
+  background: none; border: none; cursor: pointer;
+  font-size: 18px; font-weight: 500; color: #8A929E; transition: color 140ms;
+}
+.pm-tab:hover { color: #F5F5F5; }
+.pm-tab.active { color: #FFFFFF; font-weight: 600; }
+.pm-tab.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--accent-grad); border-radius: 2px;
+}
+
+/* Status Banner above Cards */
+.pms-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 14px 20px; border-radius: 10px;
+  border: 1px solid var(--border-def); background: var(--bg-panel);
+  margin-bottom: 24px; font-size: 13px; color: var(--text-2);
+}
+.pms-banner-bal {
+  display: inline-flex; align-items: center; gap: 16px;
+  font-family: var(--mono); font-size: 13px; color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.pms-banner-bal strong { color: var(--gold); font-weight: 600; margin-left: 4px; }
+
+/* =========================================================
+   4 FIXED PACK CARDS (Live PBRMAX Diagonal Gradient Cards)
+   ========================================================= */
+.pms-cards-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px;
+}
+@media (max-width: 1080px) { .pms-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .pms-cards-grid { grid-template-columns: 1fr; } }
+
+.pms-card {
+  position: relative; border-radius: 14px;
+  background: var(--card-grad);
+  border: 1px solid var(--border-def);
+  padding: 28px 24px 24px;
+  display: flex; flex-direction: column;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.pms-card:hover {
+  transform: translateY(-3px);
+  border-color: #494E56;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
+}
+.pms-card.featured {
+  border-color: rgba(0, 171, 255, 0.58);
+  box-shadow: 0 0 0 1px rgba(0, 206, 137, 0.2), 0 22px 48px rgba(0, 0, 0, 0.55);
+}
+
+.pms-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 22px;
+}
+.pms-card-tier {
+  font-size: 15px; font-weight: 600; color: #F5F5F5;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.pms-rec-tag {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+  background: var(--accent-grad); color: #070808;
+}
+.pms-bonus-pill {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(251, 178, 49, 0.12);
+  border: 1px solid rgba(251, 178, 49, 0.36);
+  color: var(--gold); white-space: nowrap;
+}
+
+.pms-card-icon {
+  height: 62px; display: flex; align-items: center; justify-content: center;
+  margin-bottom: 18px;
+}
+
+.pms-card-credits {
+  text-align: center; font-variant-numeric: tabular-nums;
+  display: flex; align-items: baseline; justify-content: center; gap: 6px; flex-wrap: wrap;
+}
+.pms-cr-num {
+  font-family: var(--mono); font-size: 34px; font-weight: 700; color: var(--gold);
+  line-height: 1.05; letter-spacing: -0.02em;
+}
+.pms-cr-unit { font-size: 13px; color: var(--text-3); }
+.pms-cr-strike {
+  font-family: var(--mono); font-size: 14px; color: var(--text-muted);
+  text-decoration: line-through; margin-left: 2px;
+}
+
+.pms-card-sub {
+  text-align: center; font-size: 12px; color: var(--text-3);
+  margin-top: 8px; min-height: 18px;
+}
+
+.pms-card-div {
+  height: 0.5px; background: var(--divider); margin: 22px 0 18px; opacity: 0.7;
+}
+
+.pms-card-price-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin-bottom: 18px; font-variant-numeric: tabular-nums;
+}
+.pms-cny {
+  font-family: var(--mono); font-size: 24px; font-weight: 700; color: #FFFFFF;
+}
+.pms-cny-note { font-size: 11.5px; color: var(--text-3); }
+
+.pms-buy-btn {
+  width: 100%; height: 40px; border-radius: 49px; border: none;
+  background: #F5F5F5; color: #070808;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: all 150ms;
+}
+.pms-buy-btn:hover { background: #FFFFFF; transform: translateY(-1px); }
+.pms-card.featured .pms-buy-btn:hover {
+  background: var(--accent-btn); color: #070808;
+}
+
+/* =========================================================
+   FULL-WIDTH CUSTOM AMOUNT CARD
+   ========================================================= */
+.pms-custom-card {
+  margin-top: 20px; border-radius: 14px;
+  background: var(--card-grad);
+  border: 1px solid var(--border-def);
+  padding: 22px 28px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.pms-custom-main {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+}
+.pms-custom-info h3 { font-size: 16px; font-weight: 600; color: #F5F5F5; margin-bottom: 4px; }
+.pms-custom-info p { font-size: 12.5px; color: var(--text-3); }
+
+.pms-custom-inwrap {
+  flex: 1; min-width: 260px; max-width: 420px; height: 44px; padding: 0 16px;
+  border-radius: 10px; border: 1px solid var(--border-sub); background: #0E0F10;
+  display: flex; align-items: center; gap: 10px; transition: border-color 140ms;
+}
+.pms-custom-inwrap:focus-within { border-color: var(--accent-blue); }
+.pms-custom-yen { font-family: var(--mono); font-size: 16px; color: var(--text-3); }
+.pms-custom-in {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  color: #FFFFFF; font-family: var(--mono); font-size: 16px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pms-custom-in::placeholder { color: #676C74; font-weight: 400; font-size: 13px; }
+.pms-custom-eq {
+  font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--gold);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.pms-custom-cta {
+  height: 42px; min-width: 148px; padding: 0 24px; border-radius: 49px; border: none;
+  background: #F5F5F5; color: #070808; font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: all 140ms;
+}
+.pms-custom-cta:hover { background: #FFFFFF; }
+
+.pms-upsell {
+  display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 16px; border-radius: 9px;
+  border: 1px solid rgba(251, 178, 49, 0.32);
+  background: rgba(14, 15, 16, 0.72);
+  font-size: 13px; color: var(--text-2);
+}
+.pms-upsell.show { display: flex; }
+.pms-upsell-btn {
+  border: none; background: none; color: var(--gold);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.pms-upsell-btn:hover { text-decoration: underline; }
+
+/* Bottom Notes Block (.pms-points-quota-content__notes) */
+.pms-notes {
+  margin-top: 28px; padding: 20px 24px; border-radius: 12px;
+  border: 1px solid var(--border-def); background: var(--bg-panel);
+  color: var(--text-2); font-size: 13px; line-height: 1.9;
+}
+.pms-notes-title { font-size: 14px; font-weight: 600; color: #F5F5F5; margin-bottom: 8px; }
+.pms-notes ul { padding-left: 18px; }
+.pms-notes li { color: var(--text-3); }
+.pms-notes strong { color: #F5F5F5; font-weight: 500; }
+
+/* =========================================================
+   TAB 2: ENTERPRISE CARDS (.pms-points-quota-card--enterprise)
+   ========================================================= */
+.pms-ent-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+  max-width: 960px; margin: 0 auto;
+}
+@media (max-width: 780px) { .pms-ent-grid { grid-template-columns: 1fr; } }
+.pms-ent-card {
+  border-radius: 14px; background: var(--card-grad-ent);
+  border: 1px solid var(--border-def); padding: 36px 32px 30px;
+  display: flex; flex-direction: column;
+}
+.pms-ent-card.featured { border-color: rgba(0, 171, 255, 0.55); }
+.pms-ent-card h3 { font-size: 24px; font-weight: 700; color: #F5F5F5; margin-bottom: 8px; }
+.pms-ent-sub { font-size: 13.5px; color: var(--text-3); margin-bottom: 22px; }
+.pms-ent-price { font-size: 20px; font-weight: 600; color: #FFFFFF; }
+.pms-ent-div { height: 0.5px; background: var(--divider); margin: 22px 0; }
+.pms-ent-list { list-style: none; display: flex; flex-direction: column; gap: 12px; flex: 1; margin-bottom: 28px; }
+.pms-ent-list li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13.5px; color: var(--text-2); line-height: 1.55;
+}
+.pms-ent-dot {
+  width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; flex-shrink: 0;
+  background: var(--accent-mint); box-shadow: 0 0 0 2px rgba(51, 205, 150, 0.25);
+}
+
+/* =========================================================
+   TAB 3: POINTS LEDGER TABLE (.pms-account-points-record)
+   ========================================================= */
+.pms-table-wrap {
+  border-radius: 12px; border: 1px solid var(--border-def);
+  background: var(--bg-panel); overflow: hidden;
+}
+.pms-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pms-table th {
+  text-align: left; padding: 14px 18px; color: var(--text-3); font-weight: 500;
+  border-bottom: 1px solid var(--border-def); background: rgba(255, 255, 255, 0.02);
+}
+.pms-table td {
+  padding: 15px 18px; border-bottom: 1px solid #1E2228; color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.pms-table tr:last-child td { border-bottom: none; }
+.pms-inv-btn {
+  height: 28px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--divider); background: #23272F; color: #F5F5F5;
+  font-size: 12px; cursor: pointer;
+}
+.pms-inv-btn:hover { border-color: #FFFFFF; background: #2F3540; }
+.pms-inv-done { font-size: 12px; color: var(--text-muted); }
+
+/* =========================================================
+   PAYMENT CONFIRMATION MODAL
+   ========================================================= */
+.pms-modal-ov {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.pms-modal-ov.open { display: flex; }
+.pms-modal {
+  width: 100%; max-width: 460px; border-radius: 14px;
+  border: 1px solid var(--border-def); background: #151719;
+  padding: 24px 26px; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+}
+.pms-m-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.pms-m-head h3 { font-size: 17px; font-weight: 600; color: #FFFFFF; }
+.pms-m-close {
+  width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border-def);
+  background: #0E0F10; color: var(--text-3); font-size: 16px; cursor: pointer;
+}
+.pms-m-close:hover { color: #FFFFFF; border-color: var(--divider); }
+.pms-m-sum {
+  padding: 16px; border-radius: 10px; background: var(--card-grad);
+  border: 1px solid var(--border-def); margin-bottom: 18px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pms-m-row {
+  display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; color: var(--text-3);
+}
+.pms-m-row strong { color: #FFFFFF; font-family: var(--mono); font-weight: 600; }
+.pms-pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+.pms-pm {
+  height: 38px; border-radius: 8px; border: 1px solid var(--border-def);
+  background: #0E0F10; color: var(--text-2); font-size: 12.5px; cursor: pointer;
+}
+.pms-pm.active { border-color: var(--accent-blue); background: #1C232B; color: #FFFFFF; font-weight: 600; }
+
+.pms-toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 120;
+  padding: 10px 18px; border-radius: 999px; border: 1px solid #494E56; background: #1D2025;
+  color: #F5F5F5; font-size: 13px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+  opacity: 0; pointer-events: none; transition: opacity 180ms;
+}
+.pms-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <!-- LIVE PBRMAX TOP HEADER BAR -->
+  <header class="pms-header">
+    <div class="pms-hd-left">
+      <a class="pms-logo" href="javascript:void(0)">
+        <span class="pms-logo-mark">P</span>
+        <span>PBRMAX</span>
+      </a>
+      <nav class="pms-nav" aria-label="主导航">
+        <span class="pms-nav-item">发现</span>
+        <span class="pms-nav-item">结构件</span>
+        <span class="pms-nav-item">场景包</span>
+        <span class="pms-nav-item active">积分方案</span>
+        <span class="pms-nav-item">关于我们</span>
+      </nav>
+    </div>
+
+    <div class="pms-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ADB1B8" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" placeholder="激发你的创造力" readonly />
+    </div>
+
+    <div class="pms-hd-right">
+      <button type="button" class="pms-dl-btn">下载桌面端</button>
+      <button type="button" class="pms-quota-pill" id="hd-bal-pill" title="查看积分明细">
+        <span>⚡</span>
+        <span id="hd-bal">1,950</span>
+        <span style="color:#ABAEB4;font-weight:400;font-size:12px">积分</span>
+      </button>
+      <div class="pms-avatar" title="林蔚"><span>林</span></div>
+    </div>
+  </header>
+
+  <!-- MAIN POINTS-QUOTA PAGE -->
+  <main class="pms-main">
+    <h1 class="pms-page-title">积分方案</h1>
+    <p class="pms-page-sub">1 积分 = ¥1 · 充值积分永久有效 · 已购资产永久可下载</p>
+
+    <div class="pm-tabbar" role="tablist">
+      <button type="button" class="pm-tab active" data-tab="topup">积分充值包</button>
+      <button type="button" class="pm-tab" data-tab="enterprise">企业年框咨询</button>
+      <button type="button" class="pm-tab" data-tab="ledger">积分明细与开票</button>
+    </div>
+
+    <!-- TAB 1: RECHARGE PACKS + CUSTOM AMOUNT -->
+    <section id="panel-topup">
+      <div class="pms-banner">
+        <div>
+          <strong style="color:#FFFFFF">限时活动加赠：</strong>
+          固定充值包享额外积分赠送（实付金额不打折、方便财务对公报销开票）；按需精准补差可使用下方自定义金额。
+        </div>
+        <div class="pms-banner-bal">
+          <span>本金积分<strong id="bal-purchased">1,850</strong></span>
+          <span>赠送积分<strong id="bal-bonus">100</strong></span>
+        </div>
+      </div>
+
+      <div class="pms-cards-grid" id="packs-grid"></div>
+
+      <!-- Full-Width Custom Amount Card -->
+      <div class="pms-custom-card">
+        <div class="pms-custom-main">
+          <div class="pms-custom-info">
+            <h3>自定义金额</h3>
+            <p>1 积分 = ¥1 · 按需精准补差或按报销单金额充值（不参与活动赠送）</p>
+          </div>
+          <div class="pms-custom-inwrap">
+            <span class="pms-custom-yen">¥</span>
+            <input id="custom-in" class="pms-custom-in" type="number" min="10" max="50000" step="1" placeholder="输入 10 – 50,000 整数" />
+            <span class="pms-custom-eq" id="custom-eq">= 0 积分</span>
+          </div>
+          <button type="button" class="pms-custom-cta" id="custom-buy-btn">立即购买</button>
+        </div>
+        <div class="pms-upsell" id="custom-upsell">
+          <span id="upsell-text"></span>
+          <button type="button" class="pms-upsell-btn" id="upsell-go">改选该档位 →</button>
+        </div>
+      </div>
+
+      <div class="pms-notes">
+        <div class="pms-notes-title">充值与使用说明</div>
+        <ul>
+          <li><strong>兑换与有效期</strong>：基准比例 1 积分 = ¥1，充值本金与活动赠送积分均<strong>永久有效不清零</strong>；已购资产永久可下载。</li>
+          <li><strong>消费顺序</strong>：资产结算扣分时优先消耗活动赠送积分，再消耗本金积分；如遇整包退款，仅退还未使用本金，赠送积分同步收回。</li>
+          <li><strong>发票与报销</strong>：财务发票统一在「积分明细与开票」中按<strong>充值记录实付金额</strong>申请开具增值税电子发票（单次资产扣分不单独开票）。</li>
+          <li><strong>购物车阶梯折</strong>：个人账号购物车满件自动享阶梯折扣（3 件 95 折起，最高 100 件 6 折），可与充值包积分叠加使用。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 2: ENTERPRISE ANNUAL PLANS (2 TIERS, NO PUBLIC PRICES) -->
+    <section id="panel-enterprise" style="display:none">
+      <div class="pms-ent-grid">
+        <div class="pms-ent-card">
+          <h3>成长型工作室 / 中小企业</h3>
+          <p class="pms-ent-sub">按项目授权 · 公司全员不限席位共享</p>
+          <div class="pms-ent-price">联系商务定制方案</div>
+          <div class="pms-ent-div"></div>
+          <ul class="pms-ent-list">
+            <li><span class="pms-ent-dot"></span><span>公司全员不限席位共享企业积分池与已购资产库</span></li>
+            <li><span class="pms-ent-dot"></span><span>每件资产即时签发《企业项目级正版商用授权证书》</span></li>
+            <li><span class="pms-ent-dot"></span><span>支持对公转账、正规合同与增值税专用发票</span></li>
+          </ul>
+          <button type="button" class="pms-buy-btn" data-ent-ask="成长型工作室 / 中小企业">预约商务咨询</button>
+        </div>
+
+        <div class="pms-ent-card featured">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <h3 style="margin:0">大型游戏 / 影视企业年框</h3>
+            <span class="pms-rec-tag">专属对接</span>
+          </div>
+          <p class="pms-ent-sub">支持多项目扩展 · 年度阶梯商务协议</p>
+          <div class="pms-ent-price">一对一商务洽谈</div>
+          <div class="pms-ent-div"></div>
+          <ul class="pms-ent-list">
+            <li><span class="pms-ent-dot"></span><span>专属商务按年度采购体量定制积分池与协议折扣</span></li>
+            <li><span class="pms-ent-dot"></span><span>覆盖 8K 实扫资产库与 IP 重器优先项目议价</span></li>
+            <li><span class="pms-ent-dot"></span><span>专属客户经理支持季度对账、项目增补与合规定制</span></li>
+          </ul>
+          <button type="button" class="pms-buy-btn" data-ent-ask="大型游戏 / 影视企业年框">预约商务咨询</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LEDGER & INVOICING -->
+    <section id="panel-ledger" style="display:none">
+      <div class="pms-table-wrap">
+        <table class="pms-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>记录说明</th>
+              <th>实付金额</th>
+              <th>变动积分</th>
+              <th>账户余额</th>
+              <th style="text-align:right">报销发票</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- PAYMENT CONFIRMATION MODAL -->
+  <div class="pms-modal-ov" id="pay-modal" role="dialog" aria-modal="true">
+    <div class="pms-modal">
+      <div class="pms-m-head">
+        <h3 id="pm-title">确认充值</h3>
+        <button type="button" class="pms-m-close" id="pm-close">×</button>
+      </div>
+      <div class="pms-m-sum" id="pm-sum"></div>
+      <div style="font-size:12.5px;color:#ABAEB4;margin-bottom:8px">选择支付方式</div>
+      <div class="pms-pay-methods" id="pm-methods">
+        <button type="button" class="pms-pm active" data-pm="微信支付">微信支付</button>
+        <button type="button" class="pms-pm" data-pm="支付宝">支付宝</button>
+        <button type="button" class="pms-pm" data-pm="对公转账">对公转账</button>
+      </div>
+      <button type="button" class="pms-buy-btn" id="pm-confirm">确认支付</button>
+    </div>
+  </div>
+
+  <div class="pms-toast" id="toast"></div>
+
+<script>
+(function () {
+  var PACKS = [
+    { id: 'p100',   name: '体验包',   cny: 100,   base: 100,   bonus: 5,    total: 105,   pct: 5,  anchor: '约多赠 1 张材质贴图' },
+    { id: 'p1000',  name: '常用包',   cny: 1000,  base: 1000,  bonus: 100,  total: 1100,  pct: 10, anchor: '约多赠 2 件 L1 3D 资产', featured: true },
+    { id: 'p5000',  name: '工作室包', cny: 5000,  base: 5000,  bonus: 750,  total: 5750,  pct: 15, anchor: '约多赠 5 件 L2 3D 资产' },
+    { id: 'p10000', name: '项目包',   cny: 10000, base: 10000, bonus: 2000, total: 12000, pct: 20, anchor: '约多赠 10 件企业 L1 资产' }
+  ];
+
+  var state = {
+    purchased: 1850,
+    bonus: 100,
+    payMethod: '微信支付',
+    pendingOrder: null,
+    upsellPack: null,
+    ledger: [
+      { id: 'l1', time: '2026-12-16 14:20', title: '购买常用包（活动赠 +100 积分）', cny: 1000, delta: 1100, balance: 1950, invoiced: false },
+      { id: 'l2', time: '2026-12-14 19:05', title: '资产采购：风化砂岩巨石 等 2 件', cny: 0, delta: -200, balance: 850, invoiced: false },
+      { id: 'l3', time: '2026-12-10 11:30', title: '购买体验包（活动赠 +5 积分）', cny: 100, delta: 105, balance: 1050, invoiced: true }
+    ]
+  };
+
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  function coinSvg(tierIdx) {
+    var ring = tierIdx === 1 ? '#00ABFF' : (tierIdx >= 2 ? '#FBB231' : '#8A929E');
+    return '<svg width="56" height="56" viewBox="0 0 56 56" fill="none">' +
+      '<circle cx="28" cy="28" r="24" fill="rgba(255,255,255,0.03)" stroke="' + ring + '" stroke-opacity="0.45" stroke-width="1.2"/>' +
+      '<circle cx="28" cy="28" r="17" fill="rgba(251,178,49,0.08)" stroke="#FBB231" stroke-opacity="0.65" stroke-width="1.2"/>' +
+      '<path d="M29.5 18L22 29.2h6.2L26.5 38 34 26.8h-6.2L29.5 18Z" fill="#FBB231"/>' +
+    '</svg>';
+  }
+
+  function renderBalances() {
+    var total = state.purchased + state.bonus;
+    document.getElementById('hd-bal').textContent = total.toLocaleString('en-US');
+    document.getElementById('bal-purchased').textContent = state.purchased.toLocaleString('en-US');
+    document.getElementById('bal-bonus').textContent = state.bonus.toLocaleString('en-US');
+  }
+
+  function renderPacks() {
+    var grid = document.getElementById('packs-grid');
+    grid.innerHTML = PACKS.map(function (pk, idx) {
+      return '<div class="pms-card' + (pk.featured ? ' featured' : '') + '">' +
+        '<div class="pms-card-head">' +
+          '<span class="pms-card-tier">' + pk.name + (pk.featured ? '<span class="pms-rec-tag">推荐</span>' : '') + '</span>' +
+          '<span class="pms-bonus-pill">赠 +' + pk.bonus.toLocaleString('en-US') + '</span>' +
+        '</div>' +
+        '<div class="pms-card-icon">' + coinSvg(idx) + '</div>' +
+        '<div class="pms-card-credits">' +
+          '<span class="pms-cr-num">' + pk.total.toLocaleString('en-US') + '</span>' +
+          '<span class="pms-cr-unit">积分</span>' +
+          '<span class="pms-cr-strike">' + pk.base.toLocaleString('en-US') + '</span>' +
+        '</div>' +
+        '<div class="pms-card-sub">' + pk.anchor + '</div>' +
+        '<div class="pms-card-div"></div>' +
+        '<div class="pms-card-price-row">' +
+          '<span class="pms-cny">¥' + pk.cny.toLocaleString('en-US') + '</span>' +
+          '<span class="pms-cny-note">永久有效 · 可开票</span>' +
+        '</div>' +
+        '<button type="button" class="pms-buy-btn" data-buy="' + pk.id + '">立即购买</button>' +
+      '</div>';
+    }).join('');
+
+    grid.querySelectorAll('[data-buy]').forEach(function (btn) {
+      btn.onclick = function () {
+        var pk = PACKS.find(function (x) { return x.id === btn.getAttribute('data-buy'); });
+        if (pk) openPayModal({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
+      };
+    });
+  }
+
+  function renderLedger() {
+    var tb = document.getElementById('ledger-tbody');
+    tb.innerHTML = state.ledger.map(function (r) {
+      var pos = r.delta >= 0;
+      var invHtml = r.cny > 0
+        ? (r.invoiced
+          ? '<span class="pms-inv-done">已申请开票</span>'
+          : '<button type="button" class="pms-inv-btn" data-inv="' + r.id + '">申请开票</button>')
+        : '<span class="pms-inv-done">—</span>';
+      return '<tr>' +
+        '<td style="color:#8A929E;font-family:var(--mono);font-size:12px">' + r.time + '</td>' +
+        '<td style="color:#F5F5F5">' + r.title + '</td>' +
+        '<td style="font-family:var(--mono)">' + (r.cny > 0 ? ('¥' + r.cny.toLocaleString('en-US')) : '—') + '</td>' +
+        '<td style="font-family:var(--mono);font-weight:600;color:' + (pos ? '#FBB231' : '#C4C5D9') + '">' + (pos ? '+' : '') + r.delta.toLocaleString('en-US') + ' 积分</td>' +
+        '<td style="font-family:var(--mono)">' + r.balance.toLocaleString('en-US') + '</td>' +
+        '<td style="text-align:right">' + invHtml + '</td>' +
+      '</tr>';
+    }).join('');
+
+    tb.querySelectorAll('[data-inv]').forEach(function (btn) {
+      btn.onclick = function () {
+        var row = state.ledger.find(function (x) { return x.id === btn.getAttribute('data-inv'); });
+        if (!row) return;
+        row.invoiced = true;
+        renderLedger();
+        toast('已提交 ¥' + row.cny.toLocaleString('en-US') + ' 电子发票申请');
+      };
+    });
+  }
+
+  function openPayModal(order) {
+    state.pendingOrder = order;
+    if (order.cny >= 5000) state.payMethod = '对公转账';
+    document.getElementById('pm-title').textContent = '确认购买 · ' + order.name;
+    document.getElementById('pm-sum').innerHTML =
+      '<div class="pms-m-row"><span>基础积分</span><strong>' + order.base.toLocaleString('en-US') + ' 积分</strong></div>' +
+      '<div class="pms-m-row"><span>活动额外赠送</span><strong style="color:#FBB231">' + (order.bonus > 0 ? ('+' + order.bonus.toLocaleString('en-US') + ' 积分') : '无') + '</strong></div>' +
+      '<div class="pms-m-row"><span>实际到账</span><strong style="color:#FBB231;font-size:16px">' + order.total.toLocaleString('en-US') + ' 积分</strong></div>' +
+      '<div style="height:0.5px;background:#494E56;margin:2px 0"></div>' +
+      '<div class="pms-m-row"><span>实付金额（可开票）</span><strong style="font-size:18px">¥' + order.cny.toLocaleString('en-US') + '</strong></div>';
+    document.getElementById('pm-confirm').textContent = '立即支付 ¥' + order.cny.toLocaleString('en-US');
+    document.querySelectorAll('#pm-methods .pms-pm').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-pm') === state.payMethod);
+    });
+    document.getElementById('pay-modal').classList.add('open');
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.pm-tab').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+    document.getElementById('panel-topup').style.display = tab === 'topup' ? '' : 'none';
+    document.getElementById('panel-enterprise').style.display = tab === 'enterprise' ? '' : 'none';
+    document.getElementById('panel-ledger').style.display = tab === 'ledger' ? '' : 'none';
+  }
+
+  // Wire tabs
+  document.querySelectorAll('.pm-tab').forEach(function (b) {
+    b.onclick = function () { switchTab(b.getAttribute('data-tab')); };
+  });
+  document.getElementById('hd-bal-pill').onclick = function () { switchTab('ledger'); };
+
+  // Wire custom amount input + smart upsell
+  var cin = document.getElementById('custom-in');
+  var ceq = document.getElementById('custom-eq');
+  var upsell = document.getElementById('custom-upsell');
+  var upsellTxt = document.getElementById('upsell-text');
+  cin.addEventListener('input', function () {
+    var v = Math.floor(Number(cin.value) || 0);
+    ceq.textContent = v > 0 ? ('= ' + v.toLocaleString('en-US') + ' 积分') : '= 0 积分';
+    var hit = null;
+    if (v >= 80 && v < 100) hit = PACKS[0];
+    else if (v >= 800 && v < 1000) hit = PACKS[1];
+    else if (v >= 4200 && v < 5000) hit = PACKS[2];
+    else if (v >= 8500 && v < 10000) hit = PACKS[3];
+    state.upsellPack = hit;
+    if (hit) {
+      var diff = hit.cny - v;
+      upsellTxt.innerHTML = '多充 <strong style="color:#FFFFFF">¥' + diff.toLocaleString('en-US') + '</strong> 选 <strong style="color:#FFFFFF">¥' + hit.cny.toLocaleString('en-US') + ' ' + hit.name + '</strong>，可额外获赠 <strong style="color:#FBB231">' + hit.bonus.toLocaleString('en-US') + ' 积分</strong>';
+      upsell.classList.add('show');
+    } else {
+      upsell.classList.remove('show');
+    }
+  });
+  document.getElementById('upsell-go').onclick = function () {
+    if (!state.upsellPack) return;
+    var pk = state.upsellPack;
+    openPayModal({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
+  };
+  document.getElementById('custom-buy-btn').onclick = function () {
+    var v = Math.floor(Number(cin.value) || 0);
+    if (v < 10 || v > 50000) {
+      toast('请输入 ¥10 – ¥50,000 之间的整数金额');
+      cin.focus();
+      return;
+    }
+    openPayModal({ name: '自定义金额充值', cny: v, base: v, bonus: 0, total: v });
+  };
+
+  // Wire payment modal
+  document.getElementById('pm-close').onclick = function () { document.getElementById('pay-modal').classList.remove('open'); };
+  document.getElementById('pay-modal').addEventListener('click', function (e) {
+    if (e.target.id === 'pay-modal') document.getElementById('pay-modal').classList.remove('open');
+  });
+  document.querySelectorAll('#pm-methods .pms-pm').forEach(function (b) {
+    b.onclick = function () {
+      state.payMethod = b.getAttribute('data-pm');
+      document.querySelectorAll('#pm-methods .pms-pm').forEach(function (x) { x.classList.toggle('active', x === b); });
+    };
+  });
+  document.getElementById('pm-confirm').onclick = function () {
+    var o = state.pendingOrder;
+    if (!o) return;
+    state.purchased += o.base;
+    state.bonus += o.bonus;
+    var now = new Date();
+    var ts = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' +
+      String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    state.ledger.unshift({
+      id: 'l-' + Date.now(),
+      time: ts,
+      title: '购买' + o.name + (o.bonus > 0 ? ('（活动赠 +' + o.bonus + ' 积分 · ' + state.payMethod + '）') : ('（' + state.payMethod + '）')),
+      cny: o.cny,
+      delta: o.total,
+      balance: state.purchased + state.bonus,
+      invoiced: false
+    });
+    renderBalances();
+    renderLedger();
+    document.getElementById('pay-modal').classList.remove('open');
+    cin.value = ''; ceq.textContent = '= 0 积分'; upsell.classList.remove('show');
+    switchTab('ledger');
+    toast('支付成功，已到账 +' + o.total.toLocaleString('en-US') + ' 积分');
+  };
+
+  // Wire enterprise inquiry buttons
+  document.querySelectorAll('[data-ent-ask]').forEach(function (b) {
+    b.onclick = function () { toast('已收到「' + b.getAttribute('data-ent-ask') + '」咨询意向，专属商务将尽快联系您'); };
+  });
+
+  renderBalances();
+  renderPacks();
+  renderLedger();
+})();
+</script>
+</body>
+</html>
