@@ -17,10 +17,10 @@
   };
 
   var TOPUPS = [
-    { id: 'pack-100', cny: 100, credits: 100, bonusPct: 0, tag: '随用随充 · ¥1.00 / 积分' },
-    { id: 'pack-500', cny: 500, credits: 525, bonusPct: 5, tag: '多送 5% · 约 ¥0.95 / 积分' },
-    { id: 'pack-2000', cny: 2000, credits: 2200, bonusPct: 10, tag: '热门 · 多送 10% · ¥0.91 / 积分', hot: true },
-    { id: 'pack-10000', cny: 10000, credits: 12000, bonusPct: 20, tag: '团队/对公 · 多送 20% · ¥0.83 / 积分' }
+    { id: 'pack-100',   name: '体验包',   cny: 100,   baseCredits: 100,   bonusCredits: 5,    credits: 105,   bonusPct: 5 },
+    { id: 'pack-1000',  name: '常用包',   cny: 1000,  baseCredits: 1000,  bonusCredits: 100,  credits: 1100,  bonusPct: 10, hot: true },
+    { id: 'pack-5000',  name: '工作室包', cny: 5000,  baseCredits: 5000,  bonusCredits: 750,  credits: 5750,  bonusPct: 15 },
+    { id: 'pack-10000', name: '项目包',   cny: 10000, baseCredits: 10000, bonusCredits: 2000, credits: 12000, bonusPct: 20 }
   ];
 
   var ENTERPRISE_PLANS = [
@@ -278,11 +278,17 @@
     return true;
   }
 
-  function topup(amount, title, cnyPaid) {
+  function topup(amount, title, cnyPaid, bonusAmt) {
     var amt = Math.max(0, Math.round(Number(amount) || 0));
+    var bonus = Math.max(0, Math.round(Number(bonusAmt) || 0));
+    var principal = Math.max(0, amt - bonus);
     var st = loadState();
-    st.purchasedCredits += amt;
+    st.purchasedCredits += principal;
+    st.bonusCredits += bonus;
     st.balance = st.purchasedCredits + st.bonusCredits;
+    var note = cnyPaid
+      ? ('实付 ¥' + Number(cnyPaid).toLocaleString('en-US') + (bonus > 0 ? (' · 含赠 ' + bonus.toLocaleString('en-US') + ' 积分') : '') + ' · 永久有效 · 可开票')
+      : '永久有效';
     st.ledger.unshift({
       id: 'lg-' + Date.now(),
       time: nowLabel(),
@@ -291,7 +297,7 @@
       cny: Number(cnyPaid) || 0,
       invoiced: false,
       bucket: 'purchased',
-      expiry: cnyPaid ? ('实付 ¥' + Number(cnyPaid).toLocaleString('en-US') + ' · 永久有效 · 可开票') : '永久有效',
+      expiry: note,
       balance: st.balance
     });
     st.ledger = st.ledger.slice(0, 40);
@@ -358,50 +364,78 @@
   var entLicenseName = '';
   var entCodeSentAt = 0;
 
+  var customCnyVal = '';
+
   function ensureStyles() {
     if (document.getElementById('pbrmax-cr-styles')) return;
     var s = document.createElement('style');
     s.id = 'pbrmax-cr-styles';
     s.textContent = [
       '.pcr-overlay{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:"PingFang SC","Geist","Microsoft YaHei",system-ui,sans-serif;}',
-      '.pcr-dialog{width:100%;max-width:960px;height:min(640px,86vh);display:flex;flex-direction:column;overflow:hidden;border-radius:12px;border:1px solid #363636;background:#0F0F0F;color:#FFFFFF;box-shadow:0 30px 90px rgba(0,0,0,0.88);}',
-      '.pcr-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #262626;background:#0F0F0F;z-index:2;gap:12px;flex-wrap:wrap;}',
-      '.pcr-tabs{display:inline-flex;gap:3px;padding:3px;border-radius:8px;border:1px solid #262626;background:#161616;}',
-      '.pcr-tab{height:28px;padding:0 12px;border-radius:6px;font-size:12.5px;color:#C6C6C6;background:none;border:none;cursor:pointer;transition:all 140ms;}',
-      '.pcr-tab.active{background:#FFFFFF;color:#000000;font-weight:600;}',
-      '.pcr-close{width:30px;height:30px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;cursor:pointer;font-size:16px;}',
-      '.pcr-close:hover{color:#FFFFFF;border-color:#484848;}',
-      '.pcr-body{flex:1;min-height:0;overflow-y:auto;padding:20px 22px 24px;}',
+      '.pcr-dialog{width:100%;max-width:980px;height:min(660px,88vh);display:flex;flex-direction:column;overflow:hidden;border-radius:12px;border:1px solid #2A3039;background:#0E0F10;color:#F5F5F5;box-shadow:0 30px 90px rgba(0,0,0,0.88);}',
+      '.pcr-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:15px 22px;border-bottom:1px solid #2A3039;background:#0E0F10;z-index:2;gap:12px;flex-wrap:wrap;}',
+      '.pcr-tabs{display:inline-flex;gap:4px;padding:3px;border-radius:8px;border:1px solid #2A3039;background:#151719;}',
+      '.pcr-tab{height:28px;padding:0 12px;border-radius:6px;font-size:12.5px;color:#ABAEB4;background:none;border:none;cursor:pointer;transition:all 140ms;position:relative;}',
+      '.pcr-tab:hover{color:#F5F5F5;}',
+      '.pcr-tab.active{background:#23272F;color:#FFFFFF;font-weight:600;}',
+      '.pcr-tab.active::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#00ABFF,#00CE89);}',
+      '.pcr-close{width:30px;height:30px;border-radius:6px;border:1px solid #2A3039;background:#151719;color:#ABAEB4;cursor:pointer;font-size:16px;}',
+      '.pcr-close:hover{color:#FFFFFF;border-color:#494E56;}',
+      '.pcr-body{flex:1;min-height:0;overflow-y:auto;padding:18px 22px 24px;}',
       '.pcr-fgrid{display:grid;grid-template-columns:126px 1fr;gap:12px 16px;align-items:center;}',
-      '.pcr-flbl{font-size:12.5px;color:#C6C6C6;}',
-      '.pcr-flbl span{color:#7A7A7A;margin-left:3px;}',
-      '.pcr-upload{width:76px;height:76px;border-radius:6px;border:1px dashed #363636;background:#080808;color:#C6C6C6;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:11px;transition:border-color 120ms;}',
+      '.pcr-flbl{font-size:12.5px;color:#C4C5D9;}',
+      '.pcr-flbl span{color:#777C84;margin-left:3px;}',
+      '.pcr-upload{width:76px;height:76px;border-radius:6px;border:1px dashed #494E56;background:#0E0F10;color:#C4C5D9;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:11px;transition:border-color 120ms;}',
       '.pcr-upload:hover{border-color:#FFFFFF;color:#FFFFFF;}',
-      '.pcr-radio-row{display:inline-flex;align-items:center;gap:18px;font-size:12.5px;color:#C6C6C6;}',
+      '.pcr-radio-row{display:inline-flex;align-items:center;gap:18px;font-size:12.5px;color:#C4C5D9;}',
       '.pcr-radio{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:none;border:none;color:inherit;padding:0;font-size:12.5px;}',
-      '.pcr-rdot{width:14px;height:14px;border-radius:50%;border:1px solid #484848;display:inline-flex;align-items:center;justify-content:center;}',
+      '.pcr-rdot{width:14px;height:14px;border-radius:50%;border:1px solid #494E56;display:inline-flex;align-items:center;justify-content:center;}',
       '.pcr-radio.active .pcr-rdot{border-color:#FFFFFF;background:#FFFFFF;}',
-      '.pcr-radio.active .pcr-rdot::after{content:"";width:5px;height:5px;border-radius:50%;background:#000000;}',
+      '.pcr-radio.active .pcr-rdot::after{content:"";width:5px;height:5px;border-radius:50%;background:#070808;}',
       '.pcr-radio.active{color:#FFFFFF;font-weight:500;}',
-      '.pcr-note{padding:11px 14px;border-radius:8px;border:1px solid #262626;background:#161616;font-size:12px;color:#C6C6C6;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}',
-      '.pcr-packs4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}',
-      '.pcr-pack{border-radius:10px;border:1px solid #262626;background:#161616;padding:18px 16px;display:flex;flex-direction:column;gap:10px;}',
-      '.pcr-pack.hot{border-color:#484848;background:#1B1B1B;}',
+      '.pcr-note{padding:11px 14px;border-radius:8px;border:1px solid #2A3039;background:#151719;font-size:12px;color:#C4C5D9;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}',
+      '.pcr-packs4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}',
+      '.pcr-pack{border-radius:12px;border:1px solid #2A3039;background:linear-gradient(205.75deg,#2B313B,#1D2025);padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px;transition:border-color 150ms,transform 150ms;}',
+      '.pcr-pack:hover{border-color:#494E56;transform:translateY(-1px);}',
+      '.pcr-pack.hot{border-color:rgba(0,171,255,0.58);box-shadow:0 0 0 1px rgba(0,206,137,0.18),0 14px 32px rgba(0,0,0,0.45);}',
+      '.pcr-pk-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}',
+      '.pcr-pk-name{font-size:13px;font-weight:600;color:#F5F5F5;display:inline-flex;align-items:center;gap:6px;}',
+      '.pcr-pk-rec{font-size:10px;padding:1px 6px;border-radius:4px;background:linear-gradient(90deg,#00ABFF,#00CE89);color:#070808;font-weight:700;}',
+      '.pcr-pk-bonus{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(250,227,25,0.12);border:1px solid rgba(250,227,25,0.35);color:#FAE319;white-space:nowrap;}',
+      '.pcr-pk-cr{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums;}',
+      '.pcr-price{font-family:"Geist Mono",ui-monospace,monospace;font-size:26px;font-weight:700;color:#FAE319;line-height:1.1;letter-spacing:-0.02em;}',
+      '.pcr-price-unit{font-size:12px;color:#ABAEB4;font-weight:400;}',
+      '.pcr-strike{font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px;color:#777C84;text-decoration:line-through;}',
+      '.pcr-pk-div{height:1px;background:#39414C;opacity:0.75;}',
+      '.pcr-pk-cny-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums;}',
+      '.pcr-pk-cny{font-family:"Geist Mono",ui-monospace,monospace;font-size:18px;font-weight:600;color:#FFFFFF;}',
+      '.pcr-pk-sub{font-size:11px;color:#ABAEB4;}',
+      '.pcr-pk-cta{width:100%;height:36px;border-radius:49px;border:none;background:#F5F5F5;color:#070808;font-size:12.5px;font-weight:600;cursor:pointer;transition:background 130ms,transform 130ms;}',
+      '.pcr-pk-cta:hover{background:#FFFFFF;}',
+      '.pcr-custom{margin-top:14px;border-radius:12px;border:1px solid #2A3039;background:linear-gradient(205.75deg,#2B313B,#1D2025);padding:16px 18px;display:flex;flex-direction:column;gap:10px;}',
+      '.pcr-custom-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}',
+      '.pcr-custom-inwrap{flex:1;min-width:220px;max-width:340px;height:38px;padding:0 12px;border-radius:8px;border:1px solid #39414C;background:#0E0F10;display:flex;align-items:center;gap:8px;transition:border-color 140ms;}',
+      '.pcr-custom-inwrap:focus-within{border-color:#00ABFF;}',
+      '.pcr-custom-in{flex:1;min-width:0;border:none;outline:none;background:transparent;color:#FFFFFF;font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;}',
+      '.pcr-custom-in::placeholder{color:#777C84;font-weight:400;font-size:12.5px;}',
+      '.pcr-upsell{display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:8px;border:1px solid rgba(250,227,25,0.28);background:rgba(14,15,16,0.72);font-size:12px;color:#C4C5D9;}',
+      '.pcr-upsell.show{display:flex;}',
+      '.pcr-upsell-btn{border:none;background:none;color:#FAE319;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;padding:0;}',
+      '.pcr-upsell-btn:hover{text-decoration:underline;}',
+      '.pcr-notes-foot{margin-top:14px;padding:12px 14px;border-radius:8px;border:1px solid #2A3039;background:#151719;font-size:11.5px;color:#ABAEB4;line-height:1.75;}',
       '.pcr-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}',
-      '.pcr-plan{border-radius:10px;border:1px solid #262626;background:#161616;padding:18px;display:flex;flex-direction:column;gap:12px;}',
-      '.pcr-plan.featured{border-color:#484848;background:#1B1B1B;}',
-      '.pcr-price{font-family:"Geist Mono",ui-monospace,monospace;font-size:26px;font-weight:600;color:#FAE319;line-height:1.15;}',
-      '.pcr-price span{font-size:12px;color:#7A7A7A;font-weight:400;margin-left:4px;font-family:inherit;}',
-      '.pcr-perks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1;font-size:12px;color:#C6C6C6;line-height:1.5;}',
-      '.pcr-btn{height:34px;border-radius:6px;border:1px solid #363636;background:#262626;color:#FFFFFF;font-size:12.5px;font-weight:500;cursor:pointer;transition:all 140ms;padding:0 12px;}',
-      '.pcr-btn:hover{background:#363636;border-color:#484848;}',
-      '.pcr-btn.primary{background:#FFFFFF;color:#000000;border-color:#FFFFFF;font-weight:600;}',
-      '.pcr-btn.primary:hover{background:#EFEFEF;}',
-      '.pcr-ledger{border:1px solid #262626;border-radius:8px;overflow:hidden;background:#161616;}',
-      '.pcr-lrow{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid #262626;font-size:12.5px;gap:12px;}',
+      '.pcr-plan{border-radius:12px;border:1px solid #2A3039;background:linear-gradient(213.69deg,#2B313B,#1D2025);padding:18px;display:flex;flex-direction:column;gap:12px;}',
+      '.pcr-plan.featured{border-color:rgba(0,171,255,0.55);}',
+      '.pcr-perks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1;font-size:12px;color:#C4C5D9;line-height:1.5;}',
+      '.pcr-btn{height:34px;border-radius:49px;border:1px solid #494E56;background:#23272F;color:#F5F5F5;font-size:12.5px;font-weight:500;cursor:pointer;transition:all 140ms;padding:0 14px;}',
+      '.pcr-btn:hover{background:#2F3540;border-color:#687382;}',
+      '.pcr-btn.primary{background:#F5F5F5;color:#070808;border-color:#F5F5F5;font-weight:600;}',
+      '.pcr-btn.primary:hover{background:#FFFFFF;}',
+      '.pcr-ledger{border:1px solid #2A3039;border-radius:10px;overflow:hidden;background:#151719;}',
+      '.pcr-lrow{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid #2A3039;font-size:12.5px;gap:12px;}',
       '.pcr-lrow:last-child{border-bottom:none;}',
-      '.pcr-in{width:100%;height:34px;padding:0 10px;border-radius:6px;border:1px solid #363636;background:#0F0F0F;color:#FFFFFF;font-size:12.5px;outline:none;}',
-      '.pcr-in:focus{border-color:#FFFFFF;}',
+      '.pcr-in{width:100%;height:34px;padding:0 10px;border-radius:6px;border:1px solid #39414C;background:#0E0F10;color:#FFFFFF;font-size:12.5px;outline:none;}',
+      '.pcr-in:focus{border-color:#00ABFF;}',
       '@media (max-width:860px){.pcr-packs4{grid-template-columns:1fr 1fr;}.pcr-grid2{grid-template-columns:1fr;}}'
     ].join('');
     document.head.appendChild(s);
@@ -477,25 +511,56 @@
       '</div>';
     } else if (modalTab === 'topup') {
       bodyHtml += '<div class="pcr-note">' +
-        '<div><strong style="color:#FFFFFF">积分充值与报销开票：</strong> 充值积分<strong style="color:#FFFFFF">永久有效不清零</strong> · 财务报销发票统一按<strong style="color:#FFFFFF">积分包充值记录</strong>开具（单次资产扣分不单独开票）</div>' +
-        '<div style="font-family:Geist Mono,monospace;font-size:12px;color:#C6C6C6">永久积分 <span style="color:#FAE319;font-weight:600">' + st.purchasedCredits.toLocaleString('en-US') + '</span> · 赠送积分 <span style="color:#FAE319;font-weight:600">' + st.bonusCredits.toLocaleString('en-US') + '</span></div>' +
+        '<div><strong style="color:#FFFFFF">1 积分 = ¥1 · 永久有效：</strong> 活动档位加赠积分，实付金额与开票金额一致（财务发票统一按充值记录开具）</div>' +
+        '<div style="font-family:Geist Mono,monospace;font-size:12px;color:#ABAEB4">永久 <span style="color:#FAE319;font-weight:600">' + st.purchasedCredits.toLocaleString('en-US') + '</span> · 赠送 <span style="color:#FAE319;font-weight:600">' + st.bonusCredits.toLocaleString('en-US') + '</span></div>' +
       '</div>';
       bodyHtml += '<div class="pcr-packs4">';
       TOPUPS.forEach(function (pk) {
         bodyHtml += '<div class="pcr-pack' + (pk.hot ? ' hot' : '') + '">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
-            '<span style="font-size:11.5px;color:#C6C6C6">' + (pk.bonusPct ? ('多送 ' + pk.bonusPct + '%') : '标准档') + '</span>' +
-            (pk.hot ? '<span style="font-size:10px;padding:1px 7px;border-radius:4px;background:#FFFFFF;color:#000000;font-weight:600">推荐</span>' : '') +
+          '<div class="pcr-pk-top">' +
+            '<span class="pcr-pk-name">' + pk.name + (pk.hot ? '<span class="pcr-pk-rec">推荐</span>' : '') + '</span>' +
+            '<span class="pcr-pk-bonus">赠 +' + pk.bonusCredits.toLocaleString('en-US') + '</span>' +
           '</div>' +
-          '<div class="pcr-price">' + pk.credits.toLocaleString('en-US') + '<span>积分</span></div>' +
-          '<div style="font-size:12px;color:#7A7A7A;flex:1">' + pk.tag + '</div>' +
-          '<button type="button" class="pcr-btn ' + (pk.hot ? 'primary' : '') + '" data-pcr-buy="' + pk.id + '">立即充值 <span style="font-family:Geist Mono,monospace">¥' + pk.cny.toLocaleString('en-US') + '</span></button>' +
+          '<div class="pcr-pk-cr">' +
+            '<span class="pcr-price">' + pk.credits.toLocaleString('en-US') + '</span>' +
+            '<span class="pcr-price-unit">积分</span>' +
+            '<span class="pcr-strike">' + pk.baseCredits.toLocaleString('en-US') + '</span>' +
+          '</div>' +
+          '<div class="pcr-pk-div"></div>' +
+          '<div class="pcr-pk-cny-row">' +
+            '<span class="pcr-pk-cny">¥' + pk.cny.toLocaleString('en-US') + '</span>' +
+            '<span class="pcr-pk-sub">永久有效 · 可开票</span>' +
+          '</div>' +
+          '<button type="button" class="pcr-pk-cta" data-pcr-buy="' + pk.id + '">立即充值 ¥' + pk.cny.toLocaleString('en-US') + '</button>' +
         '</div>';
       });
       bodyHtml += '</div>';
-      bodyHtml += '<div style="margin-top:16px;padding:12px 14px;border-radius:8px;border:1px solid #262626;background:#161616;font-size:12px;color:#C6C6C6;line-height:1.7">' +
-        '<strong style="color:#FFFFFF">资产与 AI 积分标准：</strong> 贴图材质 个人 <span style="color:#FAE319;font-family:Geist Mono,monospace">5</span> / 企业 <span style="color:#FAE319;font-family:Geist Mono,monospace">20</span> 积分 · L1 小件 <span style="color:#FAE319;font-family:Geist Mono,monospace">50</span> / <span style="color:#FAE319;font-family:Geist Mono,monospace">200</span> 积分 · L2 标准件 <span style="color:#FAE319;font-family:Geist Mono,monospace">150</span> / <span style="color:#FAE319;font-family:Geist Mono,monospace">600</span> 积分 · AI 四视图 <span style="color:#FAE319;font-family:Geist Mono,monospace">13</span> 积分（重生成首次免费） · 标准生模 <span style="color:#FAE319;font-family:Geist Mono,monospace">5</span> 积分 · 精修生模 <span style="color:#FAE319;font-family:Geist Mono,monospace">20</span> 积分。<br/>' +
-        '个人单笔订单满件自动享阶梯折扣：3–4 件 95 折 · 5–9 件 9 折 · 10–29 件 8 折 · 30–99 件 7 折 · 100 件以上 6 折。' +
+
+      // Full-width Custom Amount Card (1:1 no bonus + smart upsell nudge)
+      var parsedCustom = Math.max(0, Math.floor(Number(customCnyVal) || 0));
+      bodyHtml += '<div class="pcr-custom">' +
+        '<div class="pcr-custom-row">' +
+          '<div style="min-width:190px">' +
+            '<div style="font-size:13.5px;font-weight:600;color:#F5F5F5">自定义金额</div>' +
+            '<div style="font-size:11.5px;color:#ABAEB4;margin-top:3px">1 积分 = ¥1 · 按需精准补差（不参与活动赠送）</div>' +
+          '</div>' +
+          '<div class="pcr-custom-inwrap">' +
+            '<span style="font-family:Geist Mono,monospace;color:#ABAEB4;font-size:14px">¥</span>' +
+            '<input id="pcr-custom-in" class="pcr-custom-in" type="number" min="10" max="50000" step="1" placeholder="输入 10–50,000 整数" value="' + (customCnyVal || '') + '" />' +
+            '<span id="pcr-custom-eq" style="font-family:Geist Mono,monospace;font-size:12px;color:#FAE319;white-space:nowrap">' + (parsedCustom > 0 ? ('= ' + parsedCustom.toLocaleString('en-US') + ' 积分') : '= 0 积分') + '</span>' +
+          '</div>' +
+          '<button type="button" class="pcr-pk-cta" id="pcr-custom-buy" style="width:auto;min-width:128px;padding:0 18px">立即充值</button>' +
+        '</div>' +
+        '<div class="pcr-upsell" id="pcr-upsell">' +
+          '<span id="pcr-upsell-txt"></span>' +
+          '<button type="button" class="pcr-upsell-btn" id="pcr-upsell-go">切换至该档位 →</button>' +
+        '</div>' +
+      '</div>';
+
+      bodyHtml += '<div class="pcr-notes-foot">' +
+        '<div>· 充值积分永久有效不清零；已购资产永久可下载。</div>' +
+        '<div>· 消费时优先消耗活动赠送积分，再消耗本金积分；财务报销发票统一按充值记录开具增值税电子发票。</div>' +
+        '<div>· 个人购物车满件自动享阶梯折（3 件 95 折起，最高 100 件 6 折）；企业大额采购可切至「企业年框咨询」预约专属方案。</div>' +
       '</div>';
     } else if (modalTab === 'enterprise') {
       bodyHtml += '<div class="pcr-note">' +
@@ -569,11 +634,65 @@
       b.onclick = function () {
         var pk = TOPUPS.find(function (x) { return x.id === b.getAttribute('data-pcr-buy'); });
         if (!pk) return;
-        topup(pk.credits, '购买积分充值包（¥' + pk.cny.toLocaleString('en-US') + ' 档' + (pk.bonusPct ? ('，多送 ' + pk.bonusPct + '%') : '') + '）', pk.cny);
+        topup(pk.credits, '购买积分充值包（' + pk.name + ' ¥' + pk.cny.toLocaleString('en-US') + ' · 赠 +' + pk.bonusCredits.toLocaleString('en-US') + ' 积分）', pk.cny, pk.bonusCredits);
         modalTab = 'ledger';
         renderModal();
       };
     });
+    var cin = ov.querySelector('#pcr-custom-in');
+    var ceq = ov.querySelector('#pcr-custom-eq');
+    var cbuy = ov.querySelector('#pcr-custom-buy');
+    var upsell = ov.querySelector('#pcr-upsell');
+    var upsellTxt = ov.querySelector('#pcr-upsell-txt');
+    var upsellGo = ov.querySelector('#pcr-upsell-go');
+    var upsellPack = null;
+    function syncCustomUi() {
+      if (!cin) return;
+      customCnyVal = cin.value;
+      var v = Math.floor(Number(cin.value) || 0);
+      if (ceq) ceq.textContent = v > 0 ? ('= ' + v.toLocaleString('en-US') + ' 积分') : '= 0 积分';
+      upsellPack = null;
+      if (v >= 80 && v < 100) upsellPack = TOPUPS[0];
+      else if (v >= 800 && v < 1000) upsellPack = TOPUPS[1];
+      else if (v >= 4200 && v < 5000) upsellPack = TOPUPS[2];
+      else if (v >= 8500 && v < 10000) upsellPack = TOPUPS[3];
+      if (upsell && upsellTxt) {
+        if (upsellPack) {
+          var diff = upsellPack.cny - v;
+          upsellTxt.innerHTML = '多充 <strong style="color:#FFFFFF">¥' + diff.toLocaleString('en-US') + '</strong> 选 <strong style="color:#FFFFFF">¥' + upsellPack.cny.toLocaleString('en-US') + ' ' + upsellPack.name + '</strong>，可额外获赠 <strong style="color:#FAE319">' + upsellPack.bonusCredits.toLocaleString('en-US') + ' 积分</strong>';
+          upsell.classList.add('show');
+        } else {
+          upsell.classList.remove('show');
+        }
+      }
+    }
+    if (cin) {
+      cin.addEventListener('input', syncCustomUi);
+      syncCustomUi();
+    }
+    if (upsellGo) {
+      upsellGo.onclick = function () {
+        if (!upsellPack) return;
+        topup(upsellPack.credits, '购买积分充值包（' + upsellPack.name + ' ¥' + upsellPack.cny.toLocaleString('en-US') + ' · 赠 +' + upsellPack.bonusCredits.toLocaleString('en-US') + ' 积分）', upsellPack.cny, upsellPack.bonusCredits);
+        customCnyVal = '';
+        modalTab = 'ledger';
+        renderModal();
+      };
+    }
+    if (cbuy && cin) {
+      cbuy.onclick = function () {
+        var v = Math.floor(Number(cin.value) || 0);
+        if (v < 10 || v > 50000) {
+          showMiniToast('请输入 ¥10 – ¥50,000 之间的整数金额');
+          cin.focus();
+          return;
+        }
+        topup(v, '自定义金额充值（¥' + v.toLocaleString('en-US') + ' · 1:1 到账）', v, 0);
+        customCnyVal = '';
+        modalTab = 'ledger';
+        renderModal();
+      };
+    }
     ov.querySelectorAll('[data-pcr-inv]').forEach(function (b) {
       b.onclick = function () { requestInvoice(b.getAttribute('data-pcr-inv')); };
     });
