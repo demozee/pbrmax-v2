@@ -486,7 +486,7 @@ a { color: inherit; text-decoration: none; }
           </div>
           <div class="pms-custom-inwrap">
             <span class="pms-custom-yen">¥</span>
-            <input id="custom-in" class="pms-custom-in" type="number" min="10" max="50000" step="1" placeholder="输入 10 – 50,000 整数" />
+            <input id="custom-in" class="pms-custom-in" type="text" inputmode="numeric" maxlength="5" placeholder="输入 10 – 50,000 整数" autocomplete="off" />
             <span class="pms-custom-eq" id="custom-eq">= 0 积分</span>
           </div>
           <button type="button" class="pms-custom-cta" id="custom-buy-btn">立即购买</button>
@@ -728,7 +728,9 @@ a { color: inherit; text-decoration: none; }
   var upsell = document.getElementById('custom-upsell');
   var upsellTxt = document.getElementById('upsell-text');
   cin.addEventListener('input', function () {
-    var v = Math.floor(Number(cin.value) || 0);
+    var digits = cin.value.replace(/\D+/g, '');
+    if (cin.value !== digits) cin.value = digits;
+    var v = parseInt(digits, 10) || 0;
     ceq.textContent = v > 0 ? ('= ' + v.toLocaleString('en-US') + ' 积分') : '= 0 积分';
     var hit = null;
     if (v >= 80 && v < 100) hit = PACKS[0];

@@ -546,7 +546,7 @@
           '</div>' +
           '<div class="pcr-custom-inwrap">' +
             '<span style="font-family:Geist Mono,monospace;color:#ABAEB4;font-size:14px">¥</span>' +
-            '<input id="pcr-custom-in" class="pcr-custom-in" type="number" min="10" max="50000" step="1" placeholder="输入 10–50,000 整数" value="' + (customCnyVal || '') + '" />' +
+            '<input id="pcr-custom-in" class="pcr-custom-in" type="text" inputmode="numeric" maxlength="5" placeholder="输入 10–50,000 整数" autocomplete="off" value="' + (customCnyVal || '') + '" />' +
             '<span id="pcr-custom-eq" style="font-family:Geist Mono,monospace;font-size:12px;color:#FAE319;white-space:nowrap">' + (parsedCustom > 0 ? ('= ' + parsedCustom.toLocaleString('en-US') + ' 积分') : '= 0 积分') + '</span>' +
           '</div>' +
           '<button type="button" class="pcr-pk-cta" id="pcr-custom-buy" style="width:auto;min-width:128px;padding:0 18px">立即充值</button>' +
@@ -648,8 +648,10 @@
     var upsellPack = null;
     function syncCustomUi() {
       if (!cin) return;
-      customCnyVal = cin.value;
-      var v = Math.floor(Number(cin.value) || 0);
+      var digits = cin.value.replace(/\D+/g, '');
+      if (cin.value !== digits) cin.value = digits;
+      customCnyVal = digits;
+      var v = parseInt(digits, 10) || 0;
       if (ceq) ceq.textContent = v > 0 ? ('= ' + v.toLocaleString('en-US') + ' 积分') : '= 0 积分';
       upsellPack = null;
       if (v >= 80 && v < 100) upsellPack = TOPUPS[0];
