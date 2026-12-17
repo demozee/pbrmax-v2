@@ -923,6 +923,32 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 }
 .pin-profile:has(.pin-cutout){background:#1b1b1b;justify-content:center}
 
+/* Minimalist Card & Inspector Bookmark (收藏) */
+.pin-bm {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(12,12,14,0.72); border: 1px solid rgba(255,255,255,0.14);
+  color: #D4D4DC; display: inline-flex; align-items: center; justify-content: center;
+  opacity: 0; transform: scale(0.92);
+  transition: opacity 140ms ease, transform 140ms ease, background 130ms, border-color 130ms, color 130ms;
+}
+.pin:hover .pin-bm,
+.pin:focus-within .pin-bm,
+.pin-bm.saved { opacity: 1; transform: scale(1); }
+.pin-bm:hover { background: rgba(24,24,28,0.92); border-color: rgba(255,255,255,0.42); color: #FFFFFF; }
+.pin-bm.saved { background: #FFFFFF; border-color: #FFFFFF; color: #000000; }
+.pin-bm svg { width: 13px; height: 13px; }
+.iv-head-acts { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.iv-bm-btn {
+  height: 32px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid #303038; background: #18181B; color: #D4D4DC;
+  font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px;
+  white-space: nowrap; transition: all 130ms;
+}
+.iv-bm-btn:hover { border-color: #545460; color: #FFFFFF; background: #222228; }
+.iv-bm-btn.saved { background: #FFFFFF; border-color: #FFFFFF; color: #000000; font-weight: 600; }
+.iv-bm-btn svg { width: 13px; height: 13px; }
+
 /* =========================================================
    UNIFIED FLOATING BOTTOM CREATE CAPSULE (Hero + Waterfall)
    ========================================================= */
@@ -2263,6 +2289,59 @@ function navTo(page, params) {
     });
   }
 
+  function getAtlasSpaceMode() {
+    try {
+      if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) {
+        return window.PBRMAX_CREDITS.getState().accountType === 'enterprise' ? 'enterprise' : 'personal';
+      }
+      var raw = JSON.parse(localStorage.getItem('pbrmax.credits.v2') || '{}');
+      return raw.accountType === 'enterprise' ? 'enterprise' : 'personal';
+    } catch (_) { return 'personal'; }
+  }
+  function bmStorageKey() { return 'pbrmax.atlas.bookmarks.' + getAtlasSpaceMode() + '.v1'; }
+  function loadBookmarks() {
+    var key = bmStorageKey();
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch (_) {}
+    var seeds = getAtlasSpaceMode() === 'enterprise' ? ['landmark-pump', 'landmark-clocktower'] : ['landmark-gate', 'scene-lamp'];
+    try { localStorage.setItem(key, JSON.stringify(seeds)); } catch (_) {}
+    return seeds;
+  }
+  function isBookmarked(id) { return loadBookmarks().indexOf(id) !== -1; }
+  function toggleBookmark(item) {
+    if (!item || !item.id) return false;
+    var list = loadBookmarks().slice();
+    var idx = list.indexOf(item.id);
+    var saved = false;
+    if (idx >= 0) { list.splice(idx, 1); saved = false; }
+    else { list.unshift(item.id); saved = true; }
+    try { localStorage.setItem(bmStorageKey(), JSON.stringify(list)); } catch (_) {}
+    document.querySelectorAll('#mp-masonry .pin[data-asset-id="' + item.id + '"] .pin-bm').forEach(function (btn) {
+      btn.classList.toggle('saved', saved);
+      btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+      btn.title = saved ? '取消收藏' : '收藏灵感';
+      btn.innerHTML = bmSvg(saved);
+    });
+    if (st.activeId === item.id) {
+      var ivBm = document.getElementById('iv-bm-btn');
+      if (ivBm) {
+        ivBm.classList.toggle('saved', saved);
+        ivBm.setAttribute('aria-pressed', saved ? 'true' : 'false');
+        ivBm.innerHTML = bmSvg(saved) + '<span>' + (saved ? '已收藏' : '收藏') + '</span>';
+      }
+    }
+    toast(saved ? '已收藏至「我的资产 · 灵感收藏」' : '已取消收藏');
+    return saved;
+  }
+  function bmSvg(filled) {
+    return '<svg viewBox="0 0 24 24" fill="' + (filled ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+  }
+
   function renderFeed() {
     searchControls?.refresh();
 
@@ -2307,12 +2386,20 @@ function navTo(page, params) {
       var referenceViews = it.referenceViews;
       pin.setAttribute('role', 'button');
 
+      var bmSaved = isBookmarked(it.id);
       pin.innerHTML =
         '<div class="pin-stage">' +
           (referenceViews ? '<img class="pin-cutout" loading="lazy" decoding="async" />' :
             '<canvas class="pin-canvas" width="360" height="360"></canvas>') +
-
+          '<button type="button" class="pin-bm' + (bmSaved ? ' saved' : '') + '" aria-label="收藏灵感" aria-pressed="' + (bmSaved ? 'true' : 'false') + '" title="' + (bmSaved ? '取消收藏' : '收藏灵感') + '">' + bmSvg(bmSaved) + '</button>' +
         '</div>';
+      var pinBmBtn = pin.querySelector('.pin-bm');
+      if (pinBmBtn) {
+        pinBmBtn.onclick = function (ev) {
+          ev.stopPropagation();
+          toggleBookmark(it);
+        };
+      }
 
       var cv = pin.querySelector('canvas');
       var cutoutImage = pin.querySelector('.pin-cutout');
@@ -2529,9 +2616,12 @@ function navTo(page, params) {
       return '<button type="button" data-filter-key="' + f.key + '" data-filter-val="' + escapeAtlasText(f.val) + '" title="按' +
         f.dimLabel + '筛选">' + '<span class="iv-fk">' + escapeAtlasText(f.dimLabel) + '</span><span>' + escapeAtlasText(f.label) + '</span></button>';
     }).join('');
+    var bmOn = isBookmarked(item.id);
     return '<article class="iv-article"><div class="iv-heading"><div><h2 class="iv-object-name">' + escapeAtlasText(item.title) +
       '</h2>' + (p ? '<span lang="en">' + escapeAtlasText(p.nameEn) + '</span>' : '') +
-      '</div><button type="button" id="studio-ref">引用创作</button></div>' +
+      '</div><div class="iv-head-acts">' +
+      '<button type="button" class="iv-bm-btn' + (bmOn ? ' saved' : '') + '" id="iv-bm-btn" aria-pressed="' + (bmOn ? 'true' : 'false') + '">' + bmSvg(bmOn) + '<span>' + (bmOn ? '已收藏' : '收藏') + '</span></button>' +
+      '<button type="button" id="studio-ref">引用创作</button></div></div>' +
       (facets ? '<div class="iv-facets" aria-label="资产标签">' + facets + '</div>' : '') +
       (p ? '<p>' + escapeAtlasText(p.summary) + '</p>' : '') +
       (facts ? '<dl class="iv-facts">' + facts + '</dl>' : '') +
@@ -2657,6 +2747,8 @@ function navTo(page, params) {
     rb.querySelectorAll('[data-filter-key]').forEach(function (button) {
       button.onclick = function () { filterFromInspector(it, button.dataset.filterKey, button.dataset.filterVal); };
     });
+    var ivBmBtn = document.getElementById('iv-bm-btn');
+    if (ivBmBtn) ivBmBtn.onclick = function () { toggleBookmark(it); };
     document.getElementById('iv-actions').innerHTML =
         '<button type="button" class="iv-btn-primary" id="iv-to-ws">去工坊创建 3D 资产 →</button>' +
 

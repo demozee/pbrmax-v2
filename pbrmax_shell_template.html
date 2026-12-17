@@ -1008,6 +1008,29 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       pushRecent(message.item);
       return;
     }
+    if(message.type === 'pbrmax-open-mcp-modal') {
+      openMcpModal(message.tab || 'tokens');
+      return;
+    }
+    if(message.type === 'pbrmax-mcp-share-log') {
+      var mMode = mcpSpaceMode();
+      var mDb = loadMcpStore();
+      var sp = mDb[mMode];
+      if (sp) {
+        sp.logs.unshift({
+          time: nowHHMM(),
+          tok: '网页显式分享（白名单）',
+          tool: message.tool || 'share_asset',
+          detail: message.detail || '已授权当前选中资产',
+          status: message.status || 'ok',
+          statusText: message.statusText || '白名单已授权',
+          credits: message.credits || '0'
+        });
+        saveMcpStore(mDb);
+        renderMcpModal();
+      }
+      return;
+    }
     if(message.name !== 'irise-prototype-export:navigate' && message.name !== 'navigate' && message.type !== 'navigate') return;
     var payload = message.data || {};
     var page = payload.targetPage || payload.targetPageId || payload.page;
@@ -1386,8 +1409,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
         ? '<strong>企业空间硬隔离已启用</strong>：当前 Token 仅绑定本企业空间，自动屏蔽个人非商限免资产，IP 资产（如古寺彩塑）强制拦截走人工报价，导出资产自动写入企业授权指纹。'
         : '<strong>个人空间隔离已启用</strong>：当前 Token 仅绑定个人空间，可检索公开资产与个人已购库存；支持按单次/每日积分设消费上限，防止 Agent 异常循环扣费。';
       var secChips = mode === 'enterprise'
-        ? '<span class="mcp-sec-chip">租户数据隔离</span><span class="mcp-sec-chip">IP 自动拦截</span><span class="mcp-sec-chip">15 分钟签名链</span>'
-        : '<span class="mcp-sec-chip">空间绑定</span><span class="mcp-sec-chip">消费护栏</span><span class="mcp-sec-chip">15 分钟签名链</span>';
+        ? '<span class="mcp-sec-chip">显式白名单优先</span><span class="mcp-sec-chip">IP 自动拦截</span><span class="mcp-sec-chip">15 分钟签名链</span>'
+        : '<span class="mcp-sec-chip">显式白名单优先</span><span class="mcp-sec-chip">消费护栏</span><span class="mcp-sec-chip">15 分钟签名链</span>';
 
       var html = '<div class="mcp-banner"><div>' + bannerText + '</div><div class="mcp-banner-tags">' + secChips + '</div></div>';
 

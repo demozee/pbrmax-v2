@@ -54,7 +54,7 @@ button { background: none; border: none; cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
 }
 
-.px-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 22px; }
+.px-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 24px 104px; display: flex; flex-direction: column; gap: 22px; }
 
 /* Header & Primary Actions */
 .px-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -140,9 +140,110 @@ button { background: none; border: none; cursor: pointer; }
   border: 1px solid var(--b-sub); border-radius: 12px; background: var(--surface); overflow: hidden;
 }
 .list-head, .list-row {
-  display: grid; grid-template-columns: 1.8fr 0.75fr 0.9fr 1.15fr; align-items: center; gap: 12px;
+  display: grid; grid-template-columns: 28px 1.85fr 0.72fr 0.88fr 1.25fr; align-items: center; gap: 12px;
   padding: 10px 16px;
 }
+.list-head.no-chk, .list-row.no-chk {
+  grid-template-columns: 1.85fr 0.75fr 0.9fr 1.2fr;
+}
+.ma-chk {
+  width: 15px; height: 15px; border-radius: 4px; accent-color: #FFFFFF; cursor: pointer;
+  margin: 0; display: block;
+}
+.list-row.selected { background: #19191E; }
+.gcard { position: relative; transition: border-color 140ms; }
+.gcard.selected { border-color: #FFFFFF; }
+.gcard-chk {
+  position: absolute; top: 9px; right: 9px; z-index: 3;
+  width: 24px; height: 24px; border-radius: 6px;
+  background: rgba(12,12,14,0.78); border: 1px solid rgba(255,255,255,0.2);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.gcard.selected .gcard-chk { background: #FFFFFF; border-color: #FFFFFF; color: #000000; }
+
+/* Minimalist Floating Bottom Batch MCP Capsule */
+.ma-batch-dock {
+  position: fixed; bottom: 22px; left: 50%; z-index: 50;
+  transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+  height: 50px; padding: 6px 7px 6px 18px; border-radius: 999px;
+  background: rgba(18,18,20,0.94); border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 0 22px 60px rgba(0,0,0,0.88);
+  display: inline-flex; align-items: center; gap: 12px; white-space: nowrap;
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(.22,1,.36,1);
+}
+.ma-batch-dock.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.ma-batch-cnt { font-size: 13px; font-weight: 500; color: #FFFFFF; }
+.ma-batch-cnt b { font-family: var(--mono); color: #FFFFFF; }
+.ma-batch-div { width: 1px; height: 18px; background: rgba(255,255,255,0.14); }
+.ma-batch-ghost {
+  height: 32px; padding: 0 11px; border-radius: 999px;
+  font-size: 12px; color: #C6C6CE; transition: background 120ms, color 120ms;
+}
+.ma-batch-ghost:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+.ma-batch-primary {
+  height: 38px; padding: 0 18px; border-radius: 999px;
+  background: #FFFFFF; color: #000000; font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px; transition: background 120ms;
+}
+.ma-batch-primary:hover { background: #EAEAEA; }
+
+/* Figma-Style Compact MCP Share Popover Modal */
+.ma-mcp-ov {
+  position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.68);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.ma-mcp-ov.open { display: flex; }
+.ma-mcp-card {
+  width: min(470px, 92vw); border-radius: 14px;
+  background: #111113; border: 1px solid #2A2A30;
+  box-shadow: 0 28px 84px rgba(0,0,0,0.88);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.ma-mcp-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 18px; border-bottom: 1px solid #222227;
+}
+.ma-mcp-hd strong { font-size: 14px; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 7px; }
+.ma-mcp-x {
+  width: 28px; height: 28px; border-radius: 7px; color: #8A8A94;
+  border: 1px solid #2A2A30; background: #17171B; font-size: 15px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ma-mcp-x:hover { color: #FFFFFF; border-color: #4A4A54; }
+.ma-mcp-bd { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 13px; }
+.ma-mcp-kv { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+.ma-mcp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ma-mcp-k { color: #888892; }
+.ma-mcp-v { color: #EFEFF4; font-weight: 500; text-align: right; }
+.ma-mcp-v.mono { font-family: var(--mono); font-size: 11.5px; }
+.ma-mcp-v.ok { color: #86EFAC; }
+.ma-mcp-seg {
+  display: inline-flex; padding: 2px; border-radius: 7px;
+  background: #18181C; border: 1px solid #2A2A32;
+}
+.ma-mcp-seg button {
+  height: 24px; padding: 0 9px; border-radius: 5px; font-size: 11.5px; color: #9A9AA4;
+}
+.ma-mcp-seg button.active { background: #FFFFFF; color: #000000; font-weight: 600; }
+.ma-mcp-prompt {
+  padding: 12px 13px; border-radius: 10px;
+  border: 1px solid #2A2A32; background: #0B0B0D;
+  font-family: var(--mono); font-size: 12px; line-height: 1.6; color: #E4E4EC;
+  word-break: break-all; white-space: pre-wrap;
+}
+.ma-mcp-prompt .at { color: #93C5FD; }
+.ma-mcp-cta {
+  width: 100%; height: 38px; border-radius: 9px;
+  background: #FFFFFF; color: #000000; font-size: 13px; font-weight: 600;
+  transition: background 120ms;
+}
+.ma-mcp-cta:hover { background: #EAEAEA; }
+.ma-mcp-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11.5px; color: #7C7C86;
+}
+.ma-mcp-link { color: #C6C6D0; font-size: 11.5px; }
+.ma-mcp-link:hover { color: #FFFFFF; text-decoration: underline; }
 .list-head {
   font-family: var(--mono); font-size: 11px; color: var(--t3);
   border-bottom: 1px solid var(--b-sub); background: #0E0E11;
@@ -253,7 +354,7 @@ button { background: none; border: none; cursor: pointer; }
         <span class="kpi-v b" id="kpi-3d">0</span>
       </button>
       <button type="button" class="kpi-card" data-kpi-tab="concept">
-        <span class="kpi-k"><span>概念图</span><span>2D</span></span>
+        <span class="kpi-k"><span>灵感收藏与概念</span><span>2D</span></span>
         <span class="kpi-v" id="kpi-2d">0</span>
       </button>
       <button type="button" class="kpi-card" data-kpi-tab="certs">
@@ -279,11 +380,10 @@ button { background: none; border: none; cursor: pointer; }
     <section>
       <div class="tb">
         <div class="tb-tabs" id="ma-tabs">
-          <button type="button" class="tb-tab active" data-tab="all">全部资产</button>
-          <button type="button" class="tb-tab" data-tab="certs">授权与证书</button>
-          <button type="button" class="tb-tab" data-tab="3d">3D 模型</button>
-          <button type="button" class="tb-tab" data-tab="concept">四视图概念</button>
-          <button type="button" class="tb-tab" data-tab="refining">精修中</button>
+          <button type="button" class="tb-tab active" data-tab="3d">3D 资产</button>
+          <button type="button" class="tb-tab" data-tab="concept">灵感收藏与概念</button>
+          <button type="button" class="tb-tab" data-tab="certs">授权证书</button>
+          <button type="button" class="tb-tab" data-tab="all">全部</button>
         </div>
         <div class="tb-right">
           <input id="ma-search" class="tb-search" type="text" placeholder="搜索我的资产…" />
@@ -306,6 +406,29 @@ button { background: none; border: none; cursor: pointer; }
       <div id="ma-orders"></div>
     </section>
   </main>
+
+  <!-- Floating Bottom Batch MCP Bar (3D Multi-Select) -->
+  <div class="ma-batch-dock" id="ma-batch-dock" role="region" aria-label="批量操作栏">
+    <span class="ma-batch-cnt">已选 <b id="ma-sel-cnt">0</b> 件 3D</span>
+    <span class="ma-batch-div"></span>
+    <button type="button" class="ma-batch-ghost" id="ma-sel-clear">取消选择</button>
+    <button type="button" class="ma-batch-ghost" id="ma-sel-dl">批量下载</button>
+    <button type="button" class="ma-batch-primary" id="ma-sel-mcp">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+      <span>发送给 Agent (MCP)</span>
+    </button>
+  </div>
+
+  <!-- Figma-Style Compact MCP Share Popover -->
+  <div class="ma-mcp-ov" id="ma-mcp-ov" role="dialog" aria-modal="true" aria-labelledby="ma-mcp-title">
+    <div class="ma-mcp-card">
+      <div class="ma-mcp-hd">
+        <strong id="ma-mcp-title">MCP · 分享给外部 Agent</strong>
+        <button type="button" class="ma-mcp-x" id="ma-mcp-close" aria-label="关闭">×</button>
+      </div>
+      <div class="ma-mcp-bd" id="ma-mcp-bd"></div>
+    </div>
+  </div>
 
   <div class="toast" id="ma-toast"></div>
 
@@ -336,7 +459,121 @@ function openWorkshopWith(assetOrId) {
 }
 
 (function () {
-  var st = { tab: 'all', view: 'list', q: '' };
+  var st = { tab: '3d', view: 'list', q: '' };
+  var selected3dIds = new Set();
+  var mcpShareState = { open: false, kind: 'batch', title: '', items: [], target: 'ue5', copied: false, ptr: '' };
+
+  function getSpaceMode() {
+    var crState = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
+    return (crState && crState.accountType === 'enterprise') ? 'enterprise' : 'personal';
+  }
+  function bmStorageKey() { return 'pbrmax.atlas.bookmarks.' + getSpaceMode() + '.v1'; }
+  function loadBookmarks() {
+    var key = bmStorageKey();
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw) { var arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; }
+    } catch (_) {}
+    return getSpaceMode() === 'enterprise' ? ['landmark-pump', 'landmark-clocktower'] : ['landmark-gate', 'scene-lamp'];
+  }
+  function removeBookmark(id) {
+    var next = loadBookmarks().filter(function (x) { return x !== id; });
+    try { localStorage.setItem(bmStorageKey(), JSON.stringify(next)); } catch (_) {}
+    toast('已取消灵感收藏');
+    render();
+  }
+  function openMcpShare(opts) {
+    var code = Math.random().toString(16).slice(2, 8);
+    mcpShareState = {
+      open: true,
+      kind: opts.kind || 'batch',
+      title: opts.title || '',
+      items: opts.items || [],
+      target: (opts.engine || 'ue5').toLowerCase(),
+      copied: false,
+      ptr: opts.kind === 'project'
+        ? ('https://pbrmax.cn/mcp/project/' + (opts.projectId || 'prj_' + code))
+        : ('https://pbrmax.cn/mcp/batch/bch_' + code)
+    };
+    document.getElementById('ma-mcp-ov').classList.add('open');
+    renderMcpShareModal();
+  }
+  function closeMcpShare() {
+    mcpShareState.open = false;
+    document.getElementById('ma-mcp-ov').classList.remove('open');
+  }
+  function renderMcpShareModal() {
+    var bd = document.getElementById('ma-mcp-bd');
+    if (!bd || !mcpShareState.open) return;
+    var mode = getSpaceMode();
+    var targetLabels = { ue5: 'UE5', blender: 'Blender', unity: 'Unity', glb: 'GLB' };
+    var urlWithTarget = mcpShareState.ptr + '?format=' + mcpShareState.target;
+    var cnt = mcpShareState.items.length;
+    var promptLine = mcpShareState.kind === 'project'
+      ? ('Sync authorized PBRMAX project assets (' + mcpShareState.title + ') into ' + targetLabels[mcpShareState.target] + '.')
+      : ('Import ' + (cnt === 1 ? ('this authorized PBRMAX 3D asset (' + mcpShareState.items[0].title + ')') : ('these ' + cnt + ' authorized PBRMAX 3D assets')) + ' into my ' + targetLabels[mcpShareState.target] + ' scene.');
+    var fullPrompt = promptLine + '\n@' + urlWithTarget;
+
+    bd.innerHTML =
+      '<div class="ma-mcp-kv">' +
+        '<div class="ma-mcp-row"><span class="ma-mcp-k">授权范围</span><span class="ma-mcp-v">' +
+          (mcpShareState.kind === 'project' ? ('项目包 · ' + mcpShareState.title) : ('显式选中 · ' + cnt + ' 件已授权 3D 资产')) +
+        '</span></div>' +
+        '<div class="ma-mcp-row"><span class="ma-mcp-k">会话状态</span><span class="ma-mcp-v ' + (mcpShareState.copied ? 'ok' : 'mono') + '">' +
+          (mcpShareState.copied ? '已签发白名单 · 30 分钟内可供 Agent 拉取' : '未发送 · 仅限当前勾选资产') +
+        '</span></div>' +
+        '<div class="ma-mcp-row"><span class="ma-mcp-k">目标格式</span><div class="ma-mcp-seg">' +
+          ['ue5', 'blender', 'unity', 'glb'].map(function (t) {
+            return '<button type="button" data-mcp-t="' + t + '"' + (mcpShareState.target === t ? ' class="active"' : '') + '>' + targetLabels[t] + '</button>';
+          }).join('') +
+        '</div></div>' +
+      '</div>' +
+      '<div class="ma-mcp-prompt">' + promptLine.replace(/</g, '&lt;') + '\n<span class="at">@' + urlWithTarget + '</span></div>' +
+      '<button type="button" class="ma-mcp-cta" id="ma-mcp-copy">' + (mcpShareState.copied ? '已复制指令 ✓（粘贴到 Cursor / Blender / UE）' : '复制给 Agent 的指令') + '</button>' +
+      '<div class="ma-mcp-foot">' +
+        '<span>' + (mode === 'enterprise' ? '企业空间隔离 · 含授权指纹' : '个人空间隔离 · 已购直下') + '</span>' +
+        '<button type="button" class="ma-mcp-link" id="ma-mcp-open-cfg">管理 MCP Token 与审计 →</button>' +
+      '</div>';
+
+    bd.querySelectorAll('[data-mcp-t]').forEach(function (b) {
+      b.onclick = function () {
+        mcpShareState.target = b.getAttribute('data-mcp-t');
+        mcpShareState.copied = false;
+        renderMcpShareModal();
+      };
+    });
+    document.getElementById('ma-mcp-copy').onclick = function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullPrompt).catch(function () {});
+      }
+      mcpShareState.copied = true;
+      renderMcpShareModal();
+      try {
+        window.parent.postMessage({
+          type: 'pbrmax-mcp-share-log',
+          tool: mcpShareState.kind === 'project' ? 'sync_project_pack' : 'share_batch_3d',
+          detail: (mcpShareState.kind === 'project' ? ('项目同步：' + mcpShareState.title) : ('显式批量分享 ' + cnt + ' 件已购 3D')) + ' · ' + targetLabels[mcpShareState.target],
+          status: 'ok',
+          statusText: '白名单已授权',
+          credits: '0'
+        }, '*');
+      } catch (_) {}
+      toast('已复制 MCP 指令并写入后台审计日志');
+    };
+    document.getElementById('ma-mcp-open-cfg').onclick = function () {
+      closeMcpShare();
+      try { window.parent.postMessage({ type: 'pbrmax-open-mcp-modal', tab: 'audit' }, '*'); } catch (_) {}
+    };
+  }
+  function syncBatchBar(items3d) {
+    var dock = document.getElementById('ma-batch-dock');
+    var cntEl = document.getElementById('ma-sel-cnt');
+    if (!dock || !cntEl) return;
+    var validIds = new Set(items3d.map(function (x) { return x.id; }));
+    Array.from(selected3dIds).forEach(function (id) { if (!validIds.has(id)) selected3dIds.delete(id); });
+    cntEl.textContent = String(selected3dIds.size);
+    dock.classList.toggle('show', selected3dIds.size > 0 && (st.tab === '3d' || st.tab === 'all'));
+  }
 
   function toast(msg) {
     var t = document.getElementById('ma-toast');
@@ -397,8 +634,8 @@ function openWorkshopWith(assetOrId) {
         '<div class="proj-c-top"><span class="proj-c-name">' + p.name + '</span><span class="proj-c-tag">' + p.tag + '</span></div>' +
         '<div class="proj-dna">' + p.dna + '</div>' +
         '<div class="proj-acts">' +
-          '<button type="button" class="act-btn ws" data-proj-exp="' + p.id + '">整包导出 → ' + p.engine + '</button>' +
-          '<button type="button" class="act-btn" data-proj-cert="' + p.id + '">查看项目证书</button>' +
+          '<button type="button" class="act-btn ws" data-proj-mcp="' + p.id + '">MCP 同步项目</button>' +
+          '<button type="button" class="act-btn" data-proj-exp="' + p.id + '">导出 → ' + p.engine + '</button>' +
         '</div>' +
       '</div>';
     }).join('') +
@@ -410,6 +647,19 @@ function openWorkshopWith(assetOrId) {
         '</div>'
       : '<button type="button" class="proj-card proj-add" id="ma-add-proj"><span style="font-size:18px;font-weight:600">+</span><span style="font-size:12.5px">新建项目 / 绑定 World DNA</span></button>');
 
+    box.querySelectorAll('[data-proj-mcp]').forEach(function (b) {
+      b.onclick = function () {
+        var pr = projs.find(function (x) { return x.id === b.getAttribute('data-proj-mcp'); });
+        if (!pr) return;
+        openMcpShare({
+          kind: 'project',
+          projectId: pr.id,
+          title: pr.name,
+          engine: pr.engine || 'ue5',
+          items: collectUnifiedAssets().filter(function (x) { return x.stage === 'scan' || x.stage === 'ai3d'; })
+        });
+      };
+    });
     box.querySelectorAll('[data-proj-exp]').forEach(function (b) {
       b.onclick = function () {
         var pr = projs.find(function (x) { return x.id === b.getAttribute('data-proj-exp'); });
@@ -491,6 +741,23 @@ function openWorkshopWith(assetOrId) {
         map[it.id] = it;
         out.push(it);
       });
+      // 2b. Mind Palace Bookmarked Inspirations (stored per space)
+      loadBookmarks().forEach(function (bmId) {
+        if (!bmId || map[bmId]) return;
+        var found = window.PBRMAX_STORE.get(bmId);
+        if (!found) return;
+        var imgSrc = (found.referenceViews && found.referenceViews[0]) || found.image || '';
+        var bmItem = Object.assign({}, found, {
+          stage: 'concept',
+          isBookmark: true,
+          image: imgSrc,
+          polyCount: '心灵宫殿收藏',
+          resolution: '4-View 参考',
+          tags: { material: ['心灵宫殿 · 已收藏灵感'] }
+        });
+        map[bmId] = bmItem;
+        out.push(bmItem);
+      });
     }
     // 3. Saved Mind Palace studio draft if present
     try {
@@ -557,6 +824,7 @@ function openWorkshopWith(assetOrId) {
 
     var box = document.getElementById('ma-container');
     if (st.tab === 'certs') {
+      syncBatchBar([]);
       var filteredCerts = certs.filter(function (c) {
         if (!st.q) return true;
         var hay = (c.id + ' ' + c.holderName + ' ' + c.projectName + ' ' + c.items.map(function (i) { return i.name; }).join(' ')).toLowerCase();
@@ -605,42 +873,98 @@ function openWorkshopWith(assetOrId) {
     }
 
     var items = getAssets();
+    var all3d = allMine.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+    var showMultiChk = (st.tab === '3d' || st.tab === 'all') && items.some(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
     if (!items.length) {
-      box.innerHTML = '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">当前分组暂无资产。<button type="button" style="color:var(--amber);margin-left:8px;text-decoration:underline" onclick="navTo(\'discover\')">去发现搜索 →</button></div>';
+      box.innerHTML = '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">当前分组暂无资产。<button type="button" style="color:var(--amber);margin-left:8px;text-decoration:underline" onclick="navTo(\'' + (st.tab === 'concept' ? 'atlas' : 'discover') + '\')">' + (st.tab === 'concept' ? '去心灵宫殿收藏灵感 →' : '去资产库浏览 →') + '</button></div>';
     } else if (st.view === 'list') {
+      var selectableInView = items.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+      var allChecked = selectableInView.length > 0 && selectableInView.every(function (x) { return selected3dIds.has(x.id); });
       box.innerHTML = '<div class="list-wrap">' +
-        '<div class="list-head"><span>资产</span><span>状态</span><span class="col-spec">规格</span><span style="text-align:right">操作</span></div>' +
+        '<div class="list-head' + (showMultiChk ? '' : ' no-chk') + '">' +
+          (showMultiChk ? '<input type="checkbox" class="ma-chk" id="ma-chk-all" title="全选 3D 资产"' + (allChecked ? ' checked' : '') + ' />' : '') +
+          '<span>资产</span><span>类型</span><span class="col-spec">规格</span><span style="text-align:right">操作</span>' +
+        '</div>' +
         items.map(function (it) {
-          return '<div class="list-row" data-open="' + it.id + '">' +
+          var is3d = it.stage === 'ai3d' || it.stage === 'scan';
+          var isSel = is3d && selected3dIds.has(it.id);
+          return '<div class="list-row' + (showMultiChk ? '' : ' no-chk') + (isSel ? ' selected' : '') + '" data-open="' + it.id + '">' +
+            (showMultiChk ? (is3d ? '<input type="checkbox" class="ma-chk" data-sel="' + it.id + '"' + (isSel ? ' checked' : '') + ' aria-label="选择 ' + it.title + '" />' : '<span></span>') : '') +
             '<div class="row-main">' +
               '<div class="thumb-sm">' + thumbHtml(it, false) + '</div>' +
               '<div style="min-width:0"><div class="row-title">' + it.title + '</div><div class="row-meta">' + ((it.tags && it.tags.material && it.tags.material[0]) || 'PBR 资产') + '</div></div>' +
             '</div>' +
-            '<div><span class="badge ' + it.stage + '">' + stageLabel(it.stage) + '</span></div>' +
+            '<div><span class="badge ' + it.stage + '">' + (it.isBookmark ? '灵感收藏' : stageLabel(it.stage)) + '</span></div>' +
             '<div class="col-spec" style="font-family:var(--mono);font-size:12px;color:var(--t2)">' + (it.polyCount || '—') + ' · ' + (it.resolution || '4K PBR') + '</div>' +
             '<div class="row-acts">' +
-              '<button type="button" class="act-btn ws" data-ws="' + it.id + '">进工坊</button>' +
-              '<button type="button" class="act-btn" data-dl="' + it.id + '">下载</button>' +
+              (is3d
+                ? ('<button type="button" class="act-btn ws" data-mcp-one="' + it.id + '">发给 Agent</button><button type="button" class="act-btn" data-dl="' + it.id + '">下载</button>')
+                : ('<button type="button" class="act-btn ws" data-ws="' + it.id + '">去工坊生 3D →</button>' + (it.isBookmark ? '<button type="button" class="act-btn" data-unbm="' + it.id + '">取消收藏</button>' : ''))) +
             '</div>' +
           '</div>';
         }).join('') +
       '</div>';
     } else {
       box.innerHTML = '<div class="grid-wrap">' + items.map(function (it) {
-        return '<div class="gcard" data-open="' + it.id + '">' +
-          '<div class="gthumb">' + thumbHtml(it, true) + '<span class="badge ' + it.stage + '" style="position:absolute;top:8px;left:8px;background:rgba(10,10,13,0.8)">' + stageLabel(it.stage) + '</span></div>' +
+        var is3d = it.stage === 'ai3d' || it.stage === 'scan';
+        var isSel = is3d && selected3dIds.has(it.id);
+        return '<div class="gcard' + (isSel ? ' selected' : '') + '" data-open="' + it.id + '">' +
+          '<div class="gthumb">' + thumbHtml(it, true) +
+            '<span class="badge ' + it.stage + '" style="position:absolute;top:8px;left:8px;background:rgba(10,10,13,0.82)">' + (it.isBookmark ? '灵感收藏' : stageLabel(it.stage)) + '</span>' +
+            (is3d ? '<button type="button" class="gcard-chk" data-sel-btn="' + it.id + '" aria-label="选择">' + (isSel ? '✓' : '') + '</button>' : '') +
+          '</div>' +
           '<div class="gfoot">' +
             '<span class="row-title" style="font-size:12.5px">' + it.title + '</span>' +
-            '<button type="button" class="act-btn ws" style="height:24px;padding:0 8px;font-size:11px" data-ws="' + it.id + '">工坊</button>' +
+            (is3d
+              ? '<button type="button" class="act-btn ws" style="height:24px;padding:0 8px;font-size:11px" data-mcp-one="' + it.id + '">MCP</button>'
+              : '<button type="button" class="act-btn ws" style="height:24px;padding:0 8px;font-size:11px" data-ws="' + it.id + '">生 3D</button>') +
           '</div>' +
         '</div>';
       }).join('') + '</div>';
     }
 
+    syncBatchBar(all3d);
+
+    var chkAll = document.getElementById('ma-chk-all');
+    if (chkAll) {
+      chkAll.onchange = function () {
+        var list3d = items.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+        if (chkAll.checked) list3d.forEach(function (x) { selected3dIds.add(x.id); });
+        else list3d.forEach(function (x) { selected3dIds.delete(x.id); });
+        render();
+      };
+    }
+    box.querySelectorAll('[data-sel]').forEach(function (cb) {
+      cb.onclick = function (e) { e.stopPropagation(); };
+      cb.onchange = function (e) {
+        e.stopPropagation();
+        var id = cb.getAttribute('data-sel');
+        if (cb.checked) selected3dIds.add(id);
+        else selected3dIds.delete(id);
+        render();
+      };
+    });
+    box.querySelectorAll('[data-sel-btn]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = b.getAttribute('data-sel-btn');
+        if (selected3dIds.has(id)) selected3dIds.delete(id);
+        else selected3dIds.add(id);
+        render();
+      };
+    });
+
     box.querySelectorAll('[data-open]').forEach(function (el) {
       el.onclick = function (e) {
         var aid = el.getAttribute('data-open');
         var found = items.find(function (x) { return x.id === aid; });
+        if (e.target.closest('[data-sel], [data-sel-btn]')) return;
+        if (e.target.closest('[data-unbm]')) { e.stopPropagation(); removeBookmark(aid); return; }
+        if (e.target.closest('[data-mcp-one]')) {
+          e.stopPropagation();
+          if (found) openMcpShare({ kind: 'batch', items: [found] });
+          return;
+        }
         if (e.target.closest('[data-ws]')) { e.stopPropagation(); openWorkshopWith(found || aid); return; }
         if (e.target.closest('[data-dl]')) {
           e.stopPropagation();
@@ -697,6 +1021,19 @@ function openWorkshopWith(assetOrId) {
     };
   });
   document.getElementById('ma-search').oninput = function (e) { st.q = e.target.value.trim(); render(); };
+  document.getElementById('ma-sel-clear').onclick = function () { selected3dIds.clear(); render(); };
+  document.getElementById('ma-sel-dl').onclick = function () {
+    var cfg = window.PBRMAX_EXPORT ? window.PBRMAX_EXPORT.getActive() : { name: '通用标准', res: '4K', fmt: 'PNG' };
+    toast('已打包下载 ' + selected3dIds.size + ' 件 3D 资产（' + cfg.name + ' · ' + cfg.res + '）');
+  };
+  document.getElementById('ma-sel-mcp').onclick = function () {
+    var chosen = collectUnifiedAssets().filter(function (x) { return selected3dIds.has(x.id); });
+    if (!chosen.length) return;
+    openMcpShare({ kind: 'batch', items: chosen });
+  };
+  document.getElementById('ma-mcp-close').onclick = closeMcpShare;
+  document.getElementById('ma-mcp-ov').onclick = function (e) { if (e.target === this) closeMcpShare(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mcpShareState.open) closeMcpShare(); });
 
   function boot() {
     if (!window.PBRMAX_STORE) { setTimeout(boot, 25); return; }

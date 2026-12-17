@@ -756,6 +756,42 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 .dv-rbody .dv-price-num{font-size:23px}
 #dv-actions{padding:14px 22px;border-top:1px solid #303030;background:#131313;position:relative;z-index:3}
 #dv-actions .dv-menu{top:auto;bottom:48px}
+/* Figma-style collapsible MCP Handoff Card in Asset Detail */
+.dv-mcp{border:1px solid #28282E;border-radius:10px;background:#141417;overflow:hidden}
+.dv-mcp-hd{
+  width:100%;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  text-align:left;transition:background 120ms;
+}
+.dv-mcp-hd:hover{background:#1A1A1F}
+.dv-mcp-hl{display:flex;align-items:center;gap:7px;min-width:0}
+.dv-mcp-title{font-size:12.5px;font-weight:600;color:#FFFFFF}
+.dv-mcp-tag{
+  font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:999px;
+  border:1px solid #32323A;background:#1B1B20;color:#C8C8D2;white-space:nowrap;
+}
+.dv-mcp-tag.ok{border-color:#264833;background:#142219;color:#86EFAC}
+.dv-mcp-hr{display:inline-flex;align-items:center;gap:6px;color:#8A8A94;font-size:11.5px;flex-shrink:0}
+.dv-mcp-bd{display:none;padding:0 13px 13px;border-top:1px solid #222227;flex-direction:column;gap:9px}
+.dv-mcp.open .dv-mcp-bd{display:flex;padding-top:11px}
+.dv-mcp-kv{display:flex;flex-direction:column;gap:5px;font-size:11.5px}
+.dv-mcp-r{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dv-mcp-k{color:#84848E}
+.dv-mcp-v{color:#E4E4EC;text-align:right}
+.dv-mcp-v.ok{color:#86EFAC}
+.dv-mcp-box{
+  padding:9px 10px;border-radius:8px;border:1px solid #2A2A32;background:#0B0B0D;
+  font-family:var(--mono);font-size:11px;line-height:1.55;color:#DFDFE8;
+  word-break:break-all;white-space:pre-wrap;
+}
+.dv-mcp-box .at{color:#93C5FD}
+.dv-mcp-copy{
+  width:100%;height:33px;border-radius:8px;background:#FFFFFF;color:#000000;
+  font-size:12px;font-weight:600;transition:background 120ms;
+}
+.dv-mcp-copy:hover{background:#EAEAEA}
+.dv-mcp-foot{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#7C7C86}
+.dv-mcp-cfg{color:#C6C6D0;font-size:11px}
+.dv-mcp-cfg:hover{color:#FFFFFF;text-decoration:underline}
 .dv-pager{display:flex;align-items:center;gap:10px;background:#111c;border:1px solid #333;border-radius:8px;padding:2px 5px;color:#ccc;font-size:12px}
 .dv-pager button{height:28px;width:28px;font-size:20px;color:white}
 .dv-pager button:disabled{opacity:.35}
@@ -2061,6 +2097,31 @@ function navTo(page, params) {
           '<div class="exp-adv' + (expAdvOpen ? ' open' : '') + '">' + advHtml + '</div>' +
         '</div>' +
       '</div>'+
+      (function () {
+        var mcpMode = dp.isIp ? 'metadata_only' : (isOwned ? 'owned' : 'proxy');
+        var mcpTagTxt = dp.isIp ? 'IP 仅元数据' : (isOwned ? '已购直发' : '免费灰模');
+        var mcpContentTxt = dp.isIp ? '规格元数据（IP 禁止自动导出模型）' : (isOwned ? ('正式 3D · ' + activeCfg.name) : '低精无贴图灰模占位（确认后结算）');
+        var mcpUrl = 'https://pbrmax.cn/mcp/asset/' + it.id + '?mode=' + mcpMode;
+        var mcpLine = dp.isIp
+          ? ('Inspect PBRMAX IP asset specs (' + it.title + ').')
+          : (isOwned ? ('Import my authorized PBRMAX 3D asset (' + it.title + ') into scene.') : ('Place free PBRMAX greybox proxy (' + it.title + ') to verify scale.'));
+        var isCopied = window.__dvMcpCopiedId === it.id;
+        return '<div class="dv-mcp' + (window.__dvMcpOpen ? ' open' : '') + '" id="dv-mcp-card">' +
+          '<button type="button" class="dv-mcp-hd" id="dv-mcp-tog">' +
+            '<span class="dv-mcp-hl"><span class="dv-mcp-title">MCP · 分享给 Agent</span><span class="dv-mcp-tag' + (isOwned ? ' ok' : '') + '">' + mcpTagTxt + '</span></span>' +
+            '<span class="dv-mcp-hr">' + (window.__dvMcpOpen ? '收起 ▴' : '展开 ▾') + '</span>' +
+          '</button>' +
+          '<div class="dv-mcp-bd">' +
+            '<div class="dv-mcp-kv">' +
+              '<div class="dv-mcp-r"><span class="dv-mcp-k">会话状态</span><span class="dv-mcp-v' + (isCopied ? ' ok' : '') + '">' + (isCopied ? '已授权 · 30 分钟白名单' : '未发送') + '</span></div>' +
+              '<div class="dv-mcp-r"><span class="dv-mcp-k">分发内容</span><span class="dv-mcp-v">' + mcpContentTxt + '</span></div>' +
+            '</div>' +
+            '<div class="dv-mcp-box">' + mcpLine.replace(/</g, '&lt;') + '\n<span class="at">@' + mcpUrl + '</span></div>' +
+            '<button type="button" class="dv-mcp-copy" id="dv-mcp-copy-btn">' + (isCopied ? '已复制指令 ✓（去 Agent 粘贴）' : '复制给 Agent 的指令') + '</button>' +
+            '<div class="dv-mcp-foot"><span>仅授权当前选中资产</span><button type="button" class="dv-mcp-cfg" id="dv-mcp-open-cfg">管理 MCP 权限 →</button></div>' +
+          '</div>' +
+        '</div>';
+      })() +
       '<button type="button" class="dv-sec-btn" id="dv-ws-btn">在工坊中打开 →</button>';
     if(dp.isIp){
       rbody.querySelector('#dv-ws-btn').hidden=true;
@@ -2087,6 +2148,41 @@ function navTo(page, params) {
       };
     });
     document.getElementById('open-cert-btn').onclick = function () { openCertModal(it); };
+
+    // Wire Figma-style MCP Handoff Card
+    var mcpTog = document.getElementById('dv-mcp-tog');
+    if (mcpTog) mcpTog.onclick = function () {
+      window.__dvMcpOpen = !window.__dvMcpOpen;
+      renderDetailRight(it);
+    };
+    var mcpCopyBtn = document.getElementById('dv-mcp-copy-btn');
+    if (mcpCopyBtn) mcpCopyBtn.onclick = function () {
+      var mcpMode = dp.isIp ? 'metadata_only' : (isOwned ? 'owned' : 'proxy');
+      var mcpUrl = 'https://pbrmax.cn/mcp/asset/' + it.id + '?mode=' + mcpMode;
+      var mcpLine = dp.isIp
+        ? ('Inspect PBRMAX IP asset specs (' + it.title + ').')
+        : (isOwned ? ('Import my authorized PBRMAX 3D asset (' + it.title + ') into scene.') : ('Place free PBRMAX greybox proxy (' + it.title + ') to verify scale.'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(mcpLine + '\n@' + mcpUrl).catch(function () {});
+      }
+      window.__dvMcpCopiedId = it.id;
+      try {
+        window.parent.postMessage({
+          type: 'pbrmax-mcp-share-log',
+          tool: dp.isIp ? 'get_asset_spec' : (isOwned ? 'acquire_and_export' : 'get_preview_proxy'),
+          detail: '显式分享：' + it.title + (dp.isIp ? '（仅元数据 · IP 保护）' : (isOwned ? '（已购直发白名单）' : '（免费灰模占位）')),
+          status: dp.isIp ? 'blocked' : 'ok',
+          statusText: dp.isIp ? 'IP 仅元数据' : '白名单已授权',
+          credits: '0'
+        }, '*');
+      } catch (_) {}
+      renderDetailRight(it);
+      toast('已复制 MCP 指令并授权当前资产（30 分钟有效）');
+    };
+    var mcpCfgBtn = document.getElementById('dv-mcp-open-cfg');
+    if (mcpCfgBtn) mcpCfgBtn.onclick = function () {
+      try { window.parent.postMessage({ type: 'pbrmax-open-mcp-modal', tab: 'tokens' }, '*'); } catch (_) {}
+    };
 
     // Wire Layer 1/2/3 Export Preset Controls
     document.getElementById('exp-bar-tog').onclick = function () {
