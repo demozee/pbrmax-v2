@@ -104,6 +104,37 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .top-cr-pill:hover { background: rgba(250,227,25,0.18); border-color: rgba(250,227,25,0.55); }
 
+/* Codex-style MCP Icon Button next to Credits in Top-Right */
+.top-mcp-btn {
+  position: relative;
+  width: 32px; height: 32px; flex-shrink: 0;
+  border-radius: 9px;
+  background: #141417;
+  border: 1px solid #303038;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  color: #EAEAF0;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 140ms, border-color 140ms, color 140ms, transform 140ms;
+}
+.top-mcp-btn svg { width: 18px; height: 18px; display: block; }
+.top-mcp-btn:hover {
+  background: #202026;
+  border-color: #545460;
+  color: #FFFFFF;
+}
+.top-mcp-btn.active {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #09090B;
+}
+.top-mcp-btn::after {
+  content: "";
+  position: absolute; top: -2px; right: -2px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #86EFAC;
+  border: 1.5px solid #000000;
+}
+
 .user-menu-wrap { position: relative; }
 .user-trigger {
   height: 34px; padding: 3px 10px 3px 4px; border-radius: 999px;
@@ -599,6 +630,13 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       <button type="button" class="top-cr-pill" id="rail-cr-pill" title="查看积分充值与企业年框">
         <span class="cr-num" id="rail-cr-val">2,000</span>
       </button>
+      <button type="button" class="top-mcp-btn" id="top-mcp-btn" data-nav="mcp" data-active-nav="mcp" title="PBRMAX MCP · 连接 Codex / Claude / Cursor / 引擎" aria-label="PBRMAX MCP 接入">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.6"></circle>
+          <polyline points="9.2 9.4 12.1 12 9.2 14.6"></polyline>
+          <line x1="13" y1="14.6" x2="15.8" y2="14.6"></line>
+        </svg>
+      </button>
 
       <div class="user-menu-wrap" id="user-menu-wrap">
         <button type="button" class="user-trigger" id="user-menu-btn" aria-haspopup="true" aria-expanded="false" title="账号与个人信息">
@@ -949,7 +987,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     if(/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i,function(head) { return head + script; });
     else html = script + html;
     iframe.srcdoc = html;
-    var FRAME_TITLES = { home: '首页', discover: '资产库', atlas: '心灵宫殿', generate: '工坊', dashboard: '个人中心', creator_studio: '创作者工作室', creator_program: '创作者计划' };
+    var FRAME_TITLES = { home: '首页', discover: '资产库', atlas: '心灵宫殿', generate: '工坊', dashboard: '个人中心', mcp: 'MCP 接入', creator_studio: '创作者工作室', creator_program: '创作者计划' };
     document.title = 'PBRMAX · ' + (FRAME_TITLES[frame.name] || frame.name);
     setTimeout(updateRailCredits, 150);
   }
@@ -1138,7 +1176,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   });
   document.getElementById('ud-mcp-btn').addEventListener('click', function () {
     setUserMenuOpen(false);
-    openMcpModal('tokens');
+    navigateTo('mcp');
   });
 
   // Wire Account Type toggle inside user dropdown (个人账号 <-> 企业账号)

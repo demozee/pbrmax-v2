@@ -4738,6 +4738,14 @@ function inPort(n) {
         "content": atlas_v2_html
     })
 
+    # Append Frame 7: Dedicated PBRMAX MCP / Plugin / CLI Hub Page
+    mcp_v2_html = (ROOT / "mcp_v2.html").read_text(encoding="utf-8")
+    data["frames"].append({
+        "name": "mcp",
+        "aliases": ["mcp", "plugin", "cli", "developers", "page-8"],
+        "content": mcp_v2_html
+    })
+
     # Unify TopNav in remaining React frames (generate, creator_studio) -> 资产库 | 图谱 | 工坊 | 我的资产
     for fi in (2, 4):
         fc = data["frames"][fi]["content"]
