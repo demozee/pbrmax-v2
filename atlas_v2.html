@@ -803,8 +803,15 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 #studio .s-history button{padding:3px 9px 3px 4px;border-radius:8px;border:1px solid #323236;font-size:12px;flex:none;background:#1b1b1e}
 #studio .s-history img,#studio .s-chip img{width:30px;height:28px}
 #studio .s-history button[aria-pressed=true]{border-color:#ccc;color:#fff;background:#252529}
-#studio .s-compose{width:min(100%,860px);padding:10px 12px;border:1px solid #38383c;border-radius:16px;background:#1d1d20;box-shadow:0 6px 20px #0002}
+#studio .s-compose{width:min(100%,860px);padding:10px 12px;border:1px solid #38383c;border-radius:16px;background:#1d1d20;box-shadow:0 6px 20px #0002;transition:border-color 140ms,background 140ms}
 #studio .s-compose:focus-within{border-color:#888}
+#studio .s-compose.drag-over{border-color:#fff;background:#242429}
+#studio .s-start-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#studio .s-upload-ref-btn,#studio .s-upload-inline{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+#studio .s-upload-ref-btn:hover{background:#2c2c2f;color:#fff}
+#studio .s-upload-inline{padding:5px 10px;border-radius:999px;border:1px dashed #3e3e44;background:transparent;font-size:12px;color:#c8c8ce;min-height:32px}
+#studio .s-upload-inline:hover{border-color:#9a9aa2;border-style:solid;background:#26262b;color:#fff}
+#studio .sr-file-in{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 #studio .s-compose input{width:100%;outline:0;background:transparent;border:0;padding:4px 6px 10px;font-size:14px}
 #studio .s-compose input::placeholder{color:#8e8e93}
 #studio .s-chip{padding:0 10px 0 4px;border-radius:999px;border:1px solid #3b3b40;background:#252528;font-size:12px;color:#ddd;min-height:32px}
@@ -3099,6 +3106,7 @@ function navTo(page, params) {
           '<aside class="s-sub-panel" role="region" aria-label="选择参考"></aside>'+
         '</div>'+
         '<div class="s-notice" role="status" hidden></div>'+
+        '<input type="file" id="studio-local-file" class="sr-file-in" accept="image/*">'+
       '</div>';
     document.body.append(panel);
     const headEl=panel.querySelector('.s-head');
@@ -3106,8 +3114,10 @@ function navTo(page, params) {
     const subWrap=panel.querySelector('.s-sub-wrap');
     const subPanel=panel.querySelector('.s-sub-panel');
     const noticeEl=panel.querySelector('.s-notice');
+    const localFileIn=panel.querySelector('#studio-local-file');
     let catalog=atlasItems();
-    const byId=id=>catalog.find(a=>a.id===id);
+    const localAssets=new Map();
+    const byId=id=>localAssets.get(id)||catalog.find(a=>a.id===id);
     const finishes=[
       ['原始外观','#ad8753','none','原色|原始|还原|original'],
       ['松石绿','#357762','hue-rotate(108deg) saturate(.67) brightness(.75)','绿|翡翠|松石|teal|green|turquoise'],
@@ -3120,7 +3130,7 @@ function navTo(page, params) {
     const key='pbrmax.atlas.studio.test.v1';
     const $=s=>panel.querySelector(s);
     const esc=escapeAtlasText;
-    const icons={back:'M19 12H4m7-7-7 7 7 7',arrow:'M5 12h14m-6-6 6 6-6 6',lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3',unlock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0',close:'M6 6l12 12M6 18 18 6',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',send:'M12 19V5m-6 6 6-6 6 6',save:'M12 16V4m-5 5 5-5 5 5M4 20h16'};
+    const icons={back:'M19 12H4m7-7-7 7 7 7',arrow:'M5 12h14m-6-6 6 6-6 6',lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3',unlock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0',close:'M6 6l12 12M6 18 18 6',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',send:'M12 19V5m-6 6 6-6 6 6',save:'M12 16V4m-5 5 5-5 5 5M4 20h16',image:'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z M8.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M20 15l-4.5-4.5L7 19'};
     const icon=k=>'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
     const btn=(cmd,html,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-do="'+cmd+'" '+attrs+'>'+html+'</button>';
     const selected=on=>'aria-pressed="'+on+'"';
@@ -3183,18 +3193,80 @@ function navTo(page, params) {
         (starting?(previous?btn('resume','继续上次创作','s-save-btn'):''):btn('save',icon('save')+saveLabel,'s-save-btn'))+
         btn('back',icon('close'),'s-close-btn','aria-label="关闭弹窗" title="关闭弹窗"')+'</div>';
     }
+    function attachLocalImageFile(file){
+      if(!file || !file.type || !file.type.startsWith('image/')){
+        notice('请选择 PNG / JPG / WebP 格式的本地图片',true);
+        return;
+      }
+      const reader=new FileReader();
+      reader.onload=ev=>{
+        const dataUrl=String(ev.target?.result||'');
+        if(!dataUrl) return;
+        const cleanName=(file.name||'本地参考图').replace(/\.[^.]+$/,'').trim().slice(0,18)||'本地参考图';
+        const localObj={
+          id:'local-ref-'+Date.now(),
+          title:cleanName,
+          isLocalRef:true,
+          image:dataUrl,
+          referenceViews:[dataUrl,dataUrl,dataUrl,dataUrl],
+          category:'prop',
+          aspect:1,
+          worldTags:Object.assign({category:'daily',style:'modern',material:'metal',materials:['metal'],condition:'clean'},worldTags)
+        };
+        localAssets.set(localObj.id,localObj);
+        if(starting){
+          reference=localObj;
+          drawStart(false);
+          const help=bodyEl.querySelector('.s-start-help');
+          if(help) help.textContent='';
+          notice('已载入本地参考图：'+cleanName);
+        } else {
+          if(locked[0]) return notice('造型已锁定，请先解锁再替换本地参考图',true);
+          change(localObj.id,current().finish,'本地参考 · '+cleanName);
+          notice('已切换为本地参考图：'+cleanName);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+    function wireComposeDropAndPaste(formEl){
+      if(!formEl || formEl.dataset.dropWired) return;
+      formEl.dataset.dropWired='1';
+      formEl.addEventListener('dragover',e=>{e.preventDefault();formEl.classList.add('drag-over')});
+      formEl.addEventListener('dragleave',e=>{if(!formEl.contains(e.relatedTarget))formEl.classList.remove('drag-over')});
+      formEl.addEventListener('drop',e=>{
+        e.preventDefault();
+        formEl.classList.remove('drag-over');
+        const f=Array.from(e.dataTransfer?.files||[]).find(x=>x.type&&x.type.startsWith('image/'));
+        if(f) attachLocalImageFile(f);
+      });
+      formEl.addEventListener('paste',e=>{
+        const f=Array.from(e.clipboardData?.files||[]).find(x=>x.type&&x.type.startsWith('image/'));
+        if(f){e.preventDefault();attachLocalImageFile(f);}
+      });
+    }
+    if(localFileIn){
+      localFileIn.onchange=()=>{
+        if(localFileIn.files && localFileIn.files[0]) attachLocalImageFile(localFileIn.files[0]);
+        localFileIn.value='';
+      };
+    }
+
     function syncStartInPlace(){
       const refSlot=bodyEl.querySelector('.s-ref-slot');
       if(refSlot){
-        refSlot.innerHTML=reference?'<div class="s-ref">'+btn('pick:0',picture(reference.id)+'造型参考 · '+esc(reference.title),'s-chip')+btn('remove',icon('close'),'s-quiet','aria-label="移除参考"')+'</div>':'';
+        refSlot.innerHTML=reference
+          ? ('<div class="s-ref">'+btn(reference.isLocalRef?'upload':'pick:0',picture(reference.id)+(reference.isLocalRef?'本地图片 · ':'造型参考 · ')+esc(reference.title),'s-chip')+btn('remove',icon('close'),'s-quiet','aria-label="移除参考"')+'</div>')
+          : '';
       }
       const field=bodyEl.querySelector('textarea');
       if(field){
-        field.placeholder=reference?'想做哪些调整？比如「换成松石绿」':'例如，一盏松石绿色的金属台灯';
+        field.placeholder=reference?'想做哪些调整？比如「换成松石绿」「改成做旧金属」':'例如，一盏松石绿色的金属台灯（支持直接粘贴或拖入本地参考图）';
         if(field.value!==text) field.value=text;
       }
       const pickBtn=bodyEl.querySelector('.s-pick-ref-btn');
-      if(pickBtn) pickBtn.innerHTML=icon('grid')+(reference?'更换图库参考':'引用图库素材');
+      if(pickBtn) pickBtn.innerHTML=icon('grid')+(reference&&!reference.isLocalRef?'更换图库参考':'引用图库素材');
+      const upBtn=bodyEl.querySelector('.s-upload-ref-btn');
+      if(upBtn) upBtn.innerHTML=icon('image')+(reference&&reference.isLocalRef?'更换本地图片':'上传本地图片');
       const tagsSlot=bodyEl.querySelector('.s-tags-slot');
       if(tagsSlot) tagsSlot.innerHTML=tagFields(worldTags,'create');
     }
@@ -3211,20 +3283,24 @@ function navTo(page, params) {
       }
       const examples=[['scene-lamp','松石绿台灯',1],['object-camera','银灰色相机',3],['scene-kettle','雾蓝色电热水壶',4]];
       bodyEl.innerHTML='<main class="s-start"><div class="s-welcome">'+
-        '<h1>你想创作什么物品？</h1><p>用文字描述，或从图库引用造型。调整外观、查看四视图，再去工坊创建 3D 资产。</p>'+
+        '<h1>你想创作什么物品？</h1><p>用文字描述，引用图库造型或上传本地图片。调整外观、查看四视图，再去工坊创建 3D 资产。</p>'+
         '<form class="s-compose">'+
         '<div class="s-ref-slot"></div>'+
         '<textarea aria-label="创作描述" maxlength="260"></textarea>'+
-        '<div class="s-between">'+btn('pick:0','','s-quiet s-pick-ref-btn')+
-        '<button class="s-primary" type="submit">生成预览 '+icon('send')+'</button></div></form>'+
+        '<div class="s-between"><div class="s-start-tools">'+
+        btn('pick:0','','s-quiet s-pick-ref-btn')+
+        '<label for="studio-local-file" class="s-quiet s-upload-ref-btn" role="button" tabindex="0"></label>'+
+        '</div><button class="s-primary" type="submit">生成预览 '+icon('send')+'</button></div></form>'+
         '<div class="s-tags-slot"></div><div class="s-start-help" role="status"></div><div class="s-examples"><span>试试这些示例</span><div>'+
         examples.map(([id,label,f])=>btn('example:'+id,picture(id,f)+label,'s-example')).join('')+
         '</div></div></div></main>';
       syncStartInPlace();
+      const composeEl=bodyEl.querySelector('.s-compose');
+      wireComposeDropAndPaste(composeEl);
       const field=bodyEl.querySelector('textarea');
       field.oninput=()=>{text=field.value;bodyEl.querySelector('.s-start-help').textContent=''};
       field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();generate()}};
-      bodyEl.querySelector('.s-compose').onsubmit=e=>{e.preventDefault();generate()};
+      composeEl.onsubmit=e=>{e.preventDefault();generate()};
       if(shouldFocus){
         field.focus({preventScroll:true});
         field.setSelectionRange(text.length,text.length);
@@ -3338,7 +3414,7 @@ function navTo(page, params) {
       bodyEl.querySelector('.s-tags-slot').innerHTML=tagFields(worldTags,'create');
       const inp=bodyEl.querySelector('.s-compose input');
       if(inp && inp.value!==text) inp.value=text;
-      bodyEl.querySelector('.s-chip-shape').innerHTML=picture(a.id)+'图库 · '+esc(a.title)+(locked[0]?icon('lock'):'');
+      bodyEl.querySelector('.s-chip-shape').innerHTML=picture(a.id)+(a.isLocalRef?'本地 · ':'图库 · ')+esc(a.title)+(locked[0]?icon('lock'):'');
       bodyEl.querySelector('.s-chip-mat').innerHTML='<span class="s-dot" style="--tone:'+tone+'"></span>'+name+(locked[1]?icon('lock'):'');
       const isEnt=getAccountType()==='enterprise';
       const pubChk=bodyEl.querySelector('.s-pub-in');
@@ -3387,6 +3463,7 @@ function navTo(page, params) {
                 '<div class="s-row s-controls">'+
                   btn('pick:0','','s-chip s-chip-shape')+
                   btn('pick:1','','s-chip s-chip-mat')+
+                  '<label for="studio-local-file" class="s-upload-inline" role="button" tabindex="0">'+icon('image')+'上传本地图</label>'+
                 '</div>'+
                 '<button type="submit" class="s-primary">生成变体 '+icon('send')+'</button>'+
               '</div>'+
@@ -3394,12 +3471,14 @@ function navTo(page, params) {
           '</div>'+
         '</div>';
       syncWorkInPlace();
+      const workCompose=bodyEl.querySelector('.s-compose');
+      wireComposeDropAndPaste(workCompose);
       bodyEl.querySelector('.s-pub-in').onchange=e=>{
         publishPublic=e.target.checked;
         publishTouched=true;
       };
-      bodyEl.querySelector('.s-compose input').oninput=e=>{text=e.target.value};
-      bodyEl.querySelector('.s-compose').onsubmit=e=>{e.preventDefault();generate()};
+      workCompose.querySelector('input').oninput=e=>{text=e.target.value};
+      workCompose.onsubmit=e=>{e.preventDefault();generate()};
     }
     function change(id,finish,note){
       if(locked[0] && id!==current().id) return notice('造型已锁定，请先解锁');
@@ -3418,11 +3497,11 @@ function navTo(page, params) {
       if(starting){
         const base=reference||match;
         if(!base){
-          $('.s-start-help').textContent=q?'本地预览仅支持图库中的造型。请引用一件相近的素材，描述会保留。':'请输入物品描述，或从图库引用造型。';
+          $('.s-start-help').textContent=q?'本地预览支持图库造型或上传本地参考图。请引用图库素材或上传一张本地图片。':'请输入物品描述、引用图库素材或上传本地图片。';
           return;
         }
         inherit(base);
-        versions=[{id:base.id,finish:0,parent:-1,note:'造型参考'}];
+        versions=[{id:base.id,finish:0,parent:-1,note:base.isLocalRef?'本地参考图':'造型参考'}];
         versions[0].overrides={...overrides};
         if(f>0)versions.push({id:base.id,finish:f,parent:0,note:q});
         index=versions.length-1;starting=false;locked=[false,false];angle=0;four=false;
@@ -3459,7 +3538,7 @@ function navTo(page, params) {
           reason:'内容触发平台安全规范，暂不支持公开至心灵宫殿，已为你转为「仅自己可见」并保存在「我的资产」。'
         };
       }
-      const isUnmodifiedBase = v.finish===0 && (!v.note || v.note==='造型参考' || v.note==='原始参考' || v.note==='原始外观' || v.note===base?.title);
+      const isUnmodifiedBase = !base?.isLocalRef && v.finish===0 && (!v.note || v.note==='造型参考' || v.note==='原始参考' || v.note==='原始外观' || v.note===base?.title);
       if(isUnmodifiedBase){
         return {
           ok:false,
@@ -3603,6 +3682,7 @@ function navTo(page, params) {
           if(!starting) syncWorkInPlace();
           return;
         case 'pick':return picker(+arg);
+        case 'upload':return localFileIn && localFileIn.click();
         case 'close':return closeSub();
         case 'finish':closeSub();return change(current().id,+arg,finishes[arg][0]);
         case 'shape':
