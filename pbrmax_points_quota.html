@@ -49,6 +49,10 @@ button, .pms-custom-inwrap {transition:background-color .18s,box-shadow .2s,colo
 .pms-quota-pill {padding:0 13px;height:34px;background:#1c1d1f;border-radius:22px;font-weight:550}
 .pms-quota-pill svg {color:#f8c678}
 .pms-quota-pill:hover {background:#292b2e}
+.pms-lang-sw {display:inline-flex;align-items:center;padding:2px;height:34px;border-radius:22px;background:#1c1d1f;border:1px solid #ffffff12;gap:2px}
+.pms-lang-btn {height:28px;padding:0 10px;border-radius:18px;font-size:12px;font-weight:550;color:#93969d;transition:all .16s}
+.pms-lang-btn:hover {color:#f5f5f5}
+.pms-lang-btn.active {background:#2f333a;color:#ffffff}
 .pms-avatar {width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#e4f8f3;background:linear-gradient(150deg,#43615d,#1d3333);border:1px solid #ffffff23}
 
 /* Layout */
@@ -327,25 +331,29 @@ details[open] summary::after {transform:rotate(225deg)}
     <div class="pms-hd-left">
       <div class="pms-logo"><img alt="PBRMAX" src="data:image/png;base64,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"></div>
       <nav class="pms-nav" aria-label="主导航">
-        <span class="pms-nav-item">发现</span>
-        <span class="pms-nav-item">结构件</span>
-        <span class="pms-nav-item">场景包</span>
-        <span class="pms-nav-item active">积分方案</span>
-        <span class="pms-nav-item">关于我们</span>
+        <span class="pms-nav-item" id="nav-discover">发现</span>
+        <span class="pms-nav-item" id="nav-comp">结构件</span>
+        <span class="pms-nav-item" id="nav-scenes">场景包</span>
+        <span class="pms-nav-item active" id="nav-pricing">积分方案</span>
+        <span class="pms-nav-item" id="nav-about">关于我们</span>
       </nav>
     </div>
 
     <div class="pms-search">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ADB1B8" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="text" placeholder="搜索模型、材质和场景" readonly />
+      <input type="text" id="hd-search" placeholder="搜索模型、材质和场景" readonly />
     </div>
 
     <div class="pms-hd-right">
-      <button type="button" class="pms-dl-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载桌面端</button>
+      <div class="pms-lang-sw" role="group" aria-label="Language switch">
+        <button type="button" class="pms-lang-btn active" data-lang="zh">中 · ¥</button>
+        <button type="button" class="pms-lang-btn" data-lang="en">EN · $</button>
+      </div>
+      <button type="button" class="pms-dl-btn" id="hd-dl-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="hd-dl-txt">下载桌面端</span></button>
       <button type="button" class="pms-quota-pill" id="hd-bal-pill" title="查看积分明细">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M13 6 8 13h3l-1 5 6-8h-4Z" fill="currentColor" stroke-width=".9"/></svg>
         <span id="hd-bal">1,950</span>
-        <span >积分</span>
+        <span id="hd-bal-unit">积分</span>
       </button>
       <div class="pms-avatar" title="林蔚"><span>林</span></div>
     </div>
@@ -367,11 +375,11 @@ details[open] summary::after {transform:rotate(225deg)}
       <div class="pms-custom-card">
         <div class="pms-custom-main">
           <div class="pms-custom-info">
-            <h3><label for="custom-in">自定义金额</label></h3>
+            <h3><label for="custom-in" id="custom-title">自定义金额</label></h3>
             <p id="custom-help">可充 ¥10 至 ¥50,000，按上方档位加赠积分。</p>
           </div>
           <div class="pms-custom-inwrap">
-            <span class="pms-custom-yen">¥</span>
+            <span class="pms-custom-yen" id="custom-curr">¥</span>
             <input id="custom-in" class="pms-custom-in" type="text" inputmode="numeric" aria-describedby="custom-help custom-eq" placeholder="输入整数金额" autocomplete="off" />
             <output class="pms-custom-eq" id="custom-eq" for="custom-in"></output>
           </div>
@@ -382,21 +390,21 @@ details[open] summary::after {transform:rotate(225deg)}
           <button type="button" class="pms-upsell-btn" id="upsell-go"></button>
         </div>
       </div>
-      <p class="notice"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 6.8v1.9"/></svg>充值后不支持退款或提现，可按实付金额开票。</p>
-      <section class="pms-notes">
-        <h2>常见问题</h2>
+      <p class="notice" id="notice-line"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 6.8v1.9"/></svg><span id="notice-txt">充值后不支持退款或提现，可按实付金额开票。</span></p>
+      <section class="pms-notes" id="faq-section">
+        <h2 id="faq-title">常见问题</h2>
         <details>
-          <summary>赠送积分和折扣怎么算？</summary>
-          <p>单次充值满 ¥100、¥1,000、¥5,000、¥10,000，分别加赠 5%、10%、15%、20%。不满 ¥100 不赠分，赠分不足 1 分的部分舍去。</p>
-          <p>折扣按实付金额除以到账积分折算。例如，充值 ¥1,000 到账 1,100 积分，相当于约 9.1 折。购物车不再叠加阶梯折扣。</p>
+          <summary id="faq-q1">赠送积分和折扣怎么算？</summary>
+          <p id="faq-a1a">单次充值满 ¥100、¥1,000、¥5,000、¥10,000，分别加赠 5%、10%、15%、20%。不满 ¥100 不赠分，赠分不足 1 分的部分舍去。</p>
+          <p id="faq-a1b">折扣按实付金额除以到账积分折算。例如，充值 ¥1,000 到账 1,100 积分，相当于约 9.1 折。购物车不再叠加阶梯折扣。</p>
         </details>
         <details>
-          <summary>积分和已购资产有有效期吗？</summary>
-          <p>充值积分和赠送积分都永久有效。购买资产时优先扣除赠送积分，已购资产可永久下载。</p>
+          <summary id="faq-q2">积分和已购资产有有效期吗？</summary>
+          <p id="faq-a2">充值积分和赠送积分都永久有效。购买资产时优先扣除赠送积分，已购资产可永久下载。</p>
         </details>
         <details>
-          <summary>如何申请发票？</summary>
-          <p>在「<button type="button" id="to-ledger">积分明细与开票</button>」中找到充值记录，点击「申请开票」。增值税电子发票按充值实付金额开具，赠分和单次资产购买不单独开票。</p>
+          <summary id="faq-q3">如何申请发票？</summary>
+          <p id="faq-a3">在「<button type="button" id="to-ledger">积分明细与开票</button>」中找到充值记录，点击「申请开票」。增值税电子发票按充值实付金额开具，赠分和单次资产购买不单独开票。</p>
         </details>
       </section>
     </section>
@@ -404,28 +412,28 @@ details[open] summary::after {transform:rotate(225deg)}
       <div class="pms-ent-grid">
         <article class="pms-ent-card marine">
           <div id="ent-art-1"></div>
-          <h3>企业定制授权</h3>
-          <p class="pms-ent-sub">按项目数量和资产规模定制商用授权</p>
-          <ul class="pms-ent-list">
+          <h3 id="ent-t1">企业定制授权</h3>
+          <p class="pms-ent-sub" id="ent-s1">按项目数量和资产规模定制商用授权</p>
+          <ul class="pms-ent-list" id="ent-l1">
             <li>支持单项目授权或多项目年度框架授权</li>
             <li>签发《企业项目商用授权证书》，可查验版权来源</li>
             <li>支持合同预付、对公结算和增值税专用发票</li>
             <li>客户经理协助增购和 IP 议价</li>
             <li>支持联合开发，定制数字扫描方案与数字资产库</li>
           </ul>
-          <button type="button" class="pms-buy-btn" data-ent-ask="企业定制授权">联系销售团队</button>
+          <button type="button" class="pms-buy-btn" id="ent-b1" data-ent-ask="企业定制授权">联系销售团队</button>
         </article>
         <article class="pms-ent-card steel">
           <div id="ent-art-2"></div>
-          <h3>定制扫描服务</h3>
-          <p class="pms-ent-sub">为项目采集实物，制作专属 3D 资产</p>
-          <ul class="pms-ent-list">
+          <h3 id="ent-t2">定制扫描服务</h3>
+          <p class="pms-ent-sub" id="ent-s2">为项目采集实物，制作专属 3D 资产</p>
+          <ul class="pms-ent-list" id="ent-l2">
             <li>提供高精度实地扫描和全套 8K PBR 资产制作</li>
             <li>可选择联合制作，双方共享版权，降低定制成本</li>
             <li>定制扫描可获赠积分，用于购买站内资产</li>
             <li>签署保密协议，隔离未公开素材，按团队规范交付</li>
           </ul>
-          <button type="button" class="pms-buy-btn" data-ent-ask="定制扫描服务">联系销售团队</button>
+          <button type="button" class="pms-buy-btn" id="ent-b2" data-ent-ask="定制扫描服务">联系销售团队</button>
         </article>
       </div>
     </section>
@@ -435,12 +443,12 @@ details[open] summary::after {transform:rotate(225deg)}
         <table class="pms-table">
           <thead>
             <tr>
-              <th>时间</th>
-              <th>记录说明</th>
-              <th>实付金额</th>
-              <th>变动积分</th>
-              <th>账户余额</th>
-              <th style="text-align:right">发票</th>
+              <th id="th-time">时间</th>
+              <th id="th-desc">记录说明</th>
+              <th id="th-paid">实付金额</th>
+              <th id="th-delta">变动积分</th>
+              <th id="th-bal">账户余额</th>
+              <th id="th-inv" style="text-align:right">发票</th>
             </tr>
           </thead>
           <tbody id="ledger-tbody"></tbody>
@@ -453,33 +461,45 @@ details[open] summary::after {transform:rotate(225deg)}
 
 <script>
 (function () {
+  // USD pricing uses +15% international uplift over ¥7.2 FX: $16 / $160 / $800 / $1,600 ($1 = 6.25 base credits)
   var PACKS = [
-    { id: 'p100',   name: '体验包',   desc: '偶尔添购几件素材',   cny: 100,   base: 100,   bonus: 5,    total: 105,   pct: 5,  discount: '约 9.5 折' },
-    { id: 'p1000',  name: '常用包',   desc: '日常创作，按需补充',   cny: 1000,  base: 1000,  bonus: 100,  total: 1100,  pct: 10, discount: '约 9.1 折', featured: true },
-    { id: 'p5000',  name: '工作室包', desc: '多项目素材储备',     cny: 5000,  base: 5000,  bonus: 750,  total: 5750,  pct: 15, discount: '约 8.7 折' },
-    { id: 'p10000', name: '项目包',   desc: '集中采购整套场景资产',   cny: 10000, base: 10000, bonus: 2000, total: 12000, pct: 20, discount: '约 8.3 折' }
+    { id: 'p100',   name: '体验包',   nameEn: 'Starter',  desc: '偶尔添购几件素材',     descEn: 'Occasional asset top-ups',        cny: 100,   usd: 16,   base: 100,   bonus: 5,    total: 105,   pct: 5,  discount: '约 9.5 折', discountEn: '~5% off' },
+    { id: 'p1000',  name: '常用包',   nameEn: 'Pro',      desc: '日常创作，按需补充',   descEn: 'Best for regular creators',       cny: 1000,  usd: 160,  base: 1000,  bonus: 100,  total: 1100,  pct: 10, discount: '约 9.1 折', discountEn: '~9% off', featured: true },
+    { id: 'p5000',  name: '工作室包', nameEn: 'Studio',   desc: '多项目素材储备',       descEn: 'Multi-project studio reserve',    cny: 5000,  usd: 800,  base: 5000,  bonus: 750,  total: 5750,  pct: 15, discount: '约 8.7 折', discountEn: '~13% off' },
+    { id: 'p10000', name: '项目包',   nameEn: 'Project',  desc: '集中采购整套场景资产', descEn: 'Full-scene bulk procurement',     cny: 10000, usd: 1600, base: 10000, bonus: 2000, total: 12000, pct: 20, discount: '约 8.3 折', discountEn: '~17% off' }
   ];
 
-  function calcCustomTier(v) {
+  function calcCustomTier(v, lang) {
+    if (lang === 'en') {
+      var base = Math.floor(v * 6.25);
+      var pct = 0;
+      if (v >= 1600) pct = 20;
+      else if (v >= 800) pct = 15;
+      else if (v >= 160) pct = 10;
+      else if (v >= 16) pct = 5;
+      var bonus = Math.floor(base * pct / 100);
+      return { base: base, pct: pct, bonus: bonus, total: base + bonus };
+    }
     var pct = 0;
     if (v >= 10000) pct = 20;
     else if (v >= 5000) pct = 15;
     else if (v >= 1000) pct = 10;
     else if (v >= 100) pct = 5;
     var bonus = Math.floor(v * pct / 100);
-    return { pct: pct, bonus: bonus, total: v + bonus };
+    return { base: v, pct: pct, bonus: bonus, total: v + bonus };
   }
 
   var state = {
+    lang: 'zh',
     purchased: 1850,
     bonus: 100,
     payMethod: '微信支付',
     pendingOrder: null,
     upsellPack: null,
     ledger: [
-      { id: 'l1', time: '2026-12-16 14:20', title: '常用包（含赠送 100 积分）', cny: 1000, delta: 1100, balance: 1950, invoiced: false },
-      { id: 'l2', time: '2026-12-14 19:05', title: '风化砂岩巨石等 2 件资产', cny: 0, delta: -200, balance: 850, invoiced: false },
-      { id: 'l3', time: '2026-12-10 11:30', title: '体验包（含赠送 5 积分）', cny: 100, delta: 105, balance: 1050, invoiced: true }
+      { id: 'l1', time: '2026-12-16 14:20', title: '常用包（含赠送 100 积分）', titleEn: 'Pro Pack (+100 bonus credits)', cny: 1000, usd: 160, delta: 1100, balance: 1950, invoiced: false },
+      { id: 'l2', time: '2026-12-14 19:05', title: '风化砂岩巨石等 2 件资产', titleEn: 'Weathered Sandstone Rock & 1 more', cny: 0, usd: 0, delta: -200, balance: 850, invoiced: false },
+      { id: 'l3', time: '2026-12-10 11:30', title: '体验包（含赠送 5 积分）', titleEn: 'Starter Pack (+5 bonus credits)', cny: 100, usd: 16, delta: 105, balance: 1050, invoiced: true }
     ]
   };
 
@@ -608,30 +628,36 @@ details[open] summary::after {transform:rotate(225deg)}
   }
 
   function renderPacks() {
+    var isEn = state.lang === 'en';
+    var sym = isEn ? '$' : '¥';
     var grid = document.getElementById('packs-grid');
     grid.innerHTML = PACKS.map(function (pk, index) {
       const color = ['blue', 'jade', 'gold', 'berry'][index];
+      const price = isEn ? pk.usd : pk.cny;
+      const name = isEn ? pk.nameEn : pk.name;
+      const desc = isEn ? pk.descEn : pk.desc;
+      const disc = isEn ? pk.discountEn : pk.discount;
       return `<article class="pms-card ${color}${pk.featured ? ' featured' : ''}">
         ${glass(index+1, pk.id)}
-        <div class="pms-card-head"><h2 class="pms-card-tier">${pk.name}</h2>
-          ${pk.featured ? '<span class="pms-rec-tag">推荐</span>' : ''}
+        <div class="pms-card-head"><h2 class="pms-card-tier">${name}</h2>
+          ${pk.featured ? ('<span class="pms-rec-tag">' + (isEn ? 'Popular' : '推荐') + '</span>') : ''}
         </div>
-        <p class="pms-card-desc">${pk.desc}</p>
+        <p class="pms-card-desc">${desc}</p>
         <div class="pms-price-block">
-          <span class="pms-cny"><small>¥</small>${fmt(pk.cny)}</span>
-          <span class="pms-cny-unit">实付</span>
+          <span class="pms-cny"><small>${sym}</small>${fmt(price)}</span>
+          <span class="pms-cny-unit">${isEn ? 'USD' : '实付'}</span>
         </div>
         <div class="pms-cr-bar">
           <span class="pms-cr-left">
-            <span class="pms-cr-num">${fmt(pk.total)}</span><span class="pms-cr-unit">积分</span>
+            <span class="pms-cr-num">${fmt(pk.total)}</span><span class="pms-cr-unit">${isEn ? 'Credits' : '积分'}</span>
             <s class="pms-cr-strike">${fmt(pk.base)}</s>
           </span>
-          <span class="pms-bonus-pill">赠 +${fmt(pk.bonus)}</span>
+          <span class="pms-bonus-pill">${isEn ? '+' + fmt(pk.bonus) + ' bonus' : '赠 +' + fmt(pk.bonus)}</span>
         </div>
-        <button type="button" class="pms-buy-btn" aria-label="立即购买${pk.name}，实付${pk.cny}元" data-buy="${pk.id}">立即购买</button>
+        <button type="button" class="pms-buy-btn" aria-label="${isEn ? ('Buy ' + name + ' for $' + price) : ('立即购买' + name + '，实付' + price + '元')}" data-buy="${pk.id}">${isEn ? 'Buy Now' : '立即购买'}</button>
         <div class="pms-specs">
-          <span>加赠 <strong>${pk.pct}%</strong></span>
-          <span>折扣 <strong>${pk.discount}</strong></span>
+          <span>${isEn ? 'Bonus' : '加赠'} <strong>${pk.pct}%</strong></span>
+          <span>${isEn ? 'Rate' : '折扣'} <strong>${disc}</strong></span>
         </div>
       </article>`;
     }).join('');
@@ -639,25 +665,35 @@ details[open] summary::after {transform:rotate(225deg)}
     grid.querySelectorAll('[data-buy]').forEach(function (btn) {
       btn.onclick = function () {
         var pk = PACKS.find(function (x) { return x.id === btn.getAttribute('data-buy'); });
-        if (pk) goPbrMaxCheckout({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
+        if (pk) goPbrMaxCheckout({
+          name: isEn ? pk.nameEn : pk.name,
+          amount: isEn ? pk.usd : pk.cny,
+          currency: isEn ? 'USD' : 'CNY',
+          base: pk.base,
+          bonus: pk.bonus,
+          total: pk.total
+        });
       };
     });
   }
 
   function renderLedger() {
+    var isEn = state.lang === 'en';
+    var sym = isEn ? '$' : '¥';
     var tb = document.getElementById('ledger-tbody');
     tb.innerHTML = state.ledger.map(function (r) {
       var pos = r.delta >= 0;
-      var invHtml = r.cny > 0
+      var paid = isEn ? r.usd : r.cny;
+      var invHtml = paid > 0
         ? (r.invoiced
-          ? '<span class="pms-inv-done">已申请开票</span>'
-          : '<button type="button" class="pms-inv-btn" data-inv="' + r.id + '">申请开票</button>')
+          ? '<span class="pms-inv-done">' + (isEn ? 'Requested' : '已申请开票') + '</span>'
+          : '<button type="button" class="pms-inv-btn" data-inv="' + r.id + '">' + (isEn ? 'Request Invoice' : '申请开票') + '</button>')
         : '<span class="pms-inv-done">—</span>';
       return '<tr>' +
         '<td style="color:#8A929E;font-family:var(--mono);font-size:12px">' + r.time + '</td>' +
-        '<td style="color:#F5F5F5">' + r.title + '</td>' +
-        '<td style="font-family:var(--mono)">' + (r.cny > 0 ? ('¥' + r.cny.toLocaleString('en-US')) : '—') + '</td>' +
-        '<td style="font-family:var(--mono);font-weight:600;color:' + (pos ? '#74e6c8' : '#C4C5D9') + '">' + (pos ? '+' : '') + r.delta.toLocaleString('en-US') + ' 积分</td>' +
+        '<td style="color:#F5F5F5">' + (isEn ? r.titleEn : r.title) + '</td>' +
+        '<td style="font-family:var(--mono)">' + (paid > 0 ? (sym + paid.toLocaleString('en-US')) : '—') + '</td>' +
+        '<td style="font-family:var(--mono);font-weight:600;color:' + (pos ? '#74e6c8' : '#C4C5D9') + '">' + (pos ? '+' : '') + r.delta.toLocaleString('en-US') + (isEn ? ' Credits' : ' 积分') + '</td>' +
         '<td style="font-family:var(--mono)">' + r.balance.toLocaleString('en-US') + '</td>' +
         '<td style="text-align:right">' + invHtml + '</td>' +
       '</tr>';
@@ -669,17 +705,119 @@ details[open] summary::after {transform:rotate(225deg)}
         if (!row) return;
         row.invoiced = true;
         renderLedger();
-        toast('模拟申请 ¥' + row.cny.toLocaleString('en-US') + ' 电子发票申请');
+        var paid = isEn ? row.usd : row.cny;
+        toast(isEn ? ('Demo: Invoice requested for $' + paid.toLocaleString('en-US')) : ('模拟申请 ¥' + paid.toLocaleString('en-US') + ' 电子发票申请'));
       };
     });
   }
 
   function goPbrMaxCheckout(order) {
-    var url = 'https://www.pbrmax.cn/points-quota?tab=artist&amount=' + encodeURIComponent(order.cny) +
+    var isEn = state.lang === 'en';
+    var sym = order.currency === 'USD' ? '$' : '¥';
+    var url = 'https://www.pbrmax.cn/points-quota?tab=artist&lang=' + encodeURIComponent(state.lang) +
+      '&currency=' + encodeURIComponent(order.currency || 'CNY') +
+      '&amount=' + encodeURIComponent(order.amount) +
       '&credits=' + encodeURIComponent(order.total) +
       '&bonus=' + encodeURIComponent(order.bonus);
-    toast('正在跳转至 PBRMAX 付款页：¥' + order.cny.toLocaleString('en-US') + ' → ' + order.total.toLocaleString('en-US') + ' 积分');
+    toast(isEn
+      ? ('Redirecting to PBRMAX checkout: ' + sym + fmt(order.amount) + ' → ' + fmt(order.total) + ' Credits')
+      : ('正在跳转至 PBRMAX 付款页：' + sym + fmt(order.amount) + ' → ' + fmt(order.total) + ' 积分'));
     window.open(url, '_blank', 'noopener');
+  }
+
+  function applyLang(lang) {
+    state.lang = lang === 'en' ? 'en' : 'zh';
+    var isEn = state.lang === 'en';
+    document.documentElement.lang = isEn ? 'en' : 'zh-CN';
+    document.title = isEn ? 'PBRMAX · Credit Plans' : 'PBRMAX · 积分方案';
+    document.querySelectorAll('[data-lang]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-lang') === state.lang);
+    });
+
+    // Header & Nav
+    el('nav-discover').textContent = isEn ? 'Discover' : '发现';
+    el('nav-comp').textContent = isEn ? 'Components' : '结构件';
+    el('nav-scenes').textContent = isEn ? 'Scenes' : '场景包';
+    el('nav-pricing').textContent = isEn ? 'Pricing' : '积分方案';
+    el('nav-about').textContent = isEn ? 'About' : '关于我们';
+    el('hd-search').placeholder = isEn ? 'Search models, materials & scenes' : '搜索模型、材质和场景';
+    el('hd-dl-txt').textContent = isEn ? 'Desktop App' : '下载桌面端';
+    el('hd-bal-unit').textContent = isEn ? 'Credits' : '积分';
+
+    // Hero & Tabs
+    el('main-title').textContent = isEn ? 'Credit Plans' : '积分方案';
+    el('main-sub').innerHTML = isEn
+      ? 'USD Pricing (+15% Intl.)<i></i>Credits never expire<i></i>Up to <b>20%</b> bonus'
+      : '1 积分 = ¥1<i></i>积分永久有效<i></i>限时最高加赠 <b>20%</b>';
+    el('tab-topup').textContent = isEn ? 'Credit Packs' : '积分充值包';
+    el('tab-enterprise').textContent = isEn ? 'Enterprise / Studio' : '企业 / 工作室';
+    el('tab-ledger').textContent = isEn ? 'History & Invoices' : '积分明细与开票';
+
+    // Custom Amount & Notice
+    el('custom-title').textContent = isEn ? 'Custom Amount' : '自定义金额';
+    el('custom-help').textContent = isEn
+      ? 'Top up $2 to $8,000 USD ($1 = 6.25 credits) with automatic tier bonuses.'
+      : '可充 ¥10 至 ¥50,000，按上方档位加赠积分。';
+    el('custom-curr').textContent = isEn ? '$' : '¥';
+    el('custom-in').placeholder = isEn ? 'Enter integer amount' : '输入整数金额';
+    el('custom-buy-btn').textContent = isEn ? 'Buy Now' : '立即购买';
+    el('notice-txt').textContent = isEn
+      ? 'Credits are non-refundable and non-withdrawable. Invoices are issued by payment record.'
+      : '充值后不支持退款或提现，可按实付金额开票。';
+
+    // FAQ
+    el('faq-title').textContent = isEn ? 'FAQ' : '常见问题';
+    el('faq-q1').textContent = isEn ? 'How are bonus credits and discounts calculated?' : '赠送积分和折扣怎么算？';
+    el('faq-a1a').textContent = isEn
+      ? 'Single top-ups reaching $16, $160, $800, or $1,600 earn +5%, +10%, +15%, and +20% bonus credits respectively (rounded down to whole credits). Amounts under $16 earn no bonus.'
+      : '单次充值满 ¥100、¥1,000、¥5,000、¥10,000，分别加赠 5%、10%、15%、20%。不满 ¥100 不赠分，赠分不足 1 分的部分舍去。';
+    el('faq-a1b').textContent = isEn
+      ? 'USD pricing includes a 15% international adjustment ($1 = 6.25 base credits). For example, $160 grants 1,100 credits (~9% effective savings). No additional cart discounts apply.'
+      : '折扣按实付金额除以到账积分折算。例如，充值 ¥1,000 到账 1,100 积分，相当于约 9.1 折。购物车不再叠加阶梯折扣。';
+    el('faq-q2').textContent = isEn ? 'Do credits or purchased assets expire?' : '积分和已购资产有有效期吗？';
+    el('faq-a2').textContent = isEn
+      ? 'Both purchased and bonus credits never expire. Bonus credits are consumed first. Purchased assets remain downloadable permanently.'
+      : '充值积分和赠送积分都永久有效。购买资产时优先扣除赠送积分，已购资产可永久下载。';
+    el('faq-q3').textContent = isEn ? 'How do I request an invoice?' : '如何申请发票？';
+    el('faq-a3').innerHTML = isEn
+      ? 'Open "<button type="button" id="to-ledger">History & Invoices</button>" and click "Request Invoice" on any payment record. Invoices are issued for top-up payments only.'
+      : '在「<button type="button" id="to-ledger">积分明细与开票</button>」中找到充值记录，点击「申请开票」。增值税电子发票按充值实付金额开具，赠分和单次资产购买不单独开票。';
+    el('to-ledger').onclick = openLedgerShortcut;
+
+    // Enterprise / Studio
+    el('ent-t1').textContent = isEn ? 'Enterprise Licensing' : '企业定制授权';
+    el('ent-s1').textContent = isEn ? 'Custom commercial licensing scaled by projects and asset volume' : '按项目数量和资产规模定制商用授权';
+    el('ent-l1').innerHTML = isEn
+      ? '<li>Single-project or multi-project annual framework licensing</li><li>Official Enterprise Commercial License Certificate with auditable IP provenance</li><li>Contract prepayment, corporate wire transfer, and VAT invoicing</li><li>Dedicated account manager for expansion and hero IP asset negotiation</li><li>Joint development for custom scanning pipelines and private asset libraries</li>'
+      : '<li>支持单项目授权或多项目年度框架授权</li><li>签发《企业项目商用授权证书》，可查验版权来源</li><li>支持合同预付、对公结算和增值税专用发票</li><li>客户经理协助增购和 IP 议价</li><li>支持联合开发，定制数字扫描方案与数字资产库</li>';
+    el('ent-b1').textContent = isEn ? 'Contact Sales' : '联系销售团队';
+    el('ent-b1').setAttribute('data-ent-ask', isEn ? 'Enterprise Licensing' : '企业定制授权');
+
+    el('ent-t2').textContent = isEn ? 'Custom Scanning' : '定制扫描服务';
+    el('ent-s2').textContent = isEn ? 'On-site physical capture and bespoke 3D PBR asset production' : '为项目采集实物，制作专属 3D 资产';
+    el('ent-l2').innerHTML = isEn
+      ? '<li>High-precision physical scanning and complete 8K PBR asset production</li><li>Optional co-production with shared copyright to significantly lower costs</li><li>Bonus platform credits included for purchasing catalog assets</li><li>Enterprise NDA protection with isolated storage and pipeline-ready delivery</li>'
+      : '<li>提供高精度实地扫描和全套 8K PBR 资产制作</li><li>可选择联合制作，双方共享版权，降低定制成本</li><li>定制扫描可获赠积分，用于购买站内资产</li><li>签署保密协议，隔离未公开素材，按团队规范交付</li>';
+    el('ent-b2').textContent = isEn ? 'Contact Sales' : '联系销售团队';
+    el('ent-b2').setAttribute('data-ent-ask', isEn ? 'Custom Scanning' : '定制扫描服务');
+
+    // Ledger headers
+    el('th-time').textContent = isEn ? 'Date' : '时间';
+    el('th-desc').textContent = isEn ? 'Description' : '记录说明';
+    el('th-paid').textContent = isEn ? 'Paid' : '实付金额';
+    el('th-delta').textContent = isEn ? 'Credits' : '变动积分';
+    el('th-bal').textContent = isEn ? 'Balance' : '账户余额';
+    el('th-inv').textContent = isEn ? 'Invoice' : '发票';
+
+    // Reset custom input preview cleanly on currency switch
+    cin.value = '';
+    ceq.textContent = '';
+    ceq.classList.remove('error');
+    upsell.classList.remove('show');
+    state.upsellPack = null;
+
+    renderPacks();
+    renderLedger();
   }
 
   const fmt = n => n.toLocaleString('en-US');
@@ -706,14 +844,18 @@ details[open] summary::after {transform:rotate(225deg)}
       tabs[next].click();
     };
   });
-  el('hd-bal-pill').onclick = el('to-ledger').onclick = () => {
+  function openLedgerShortcut() {
     // Shortcuts from below the fold must still bring the ledger into view.
     if (el('tab-ledger').getBoundingClientRect().top < document.querySelector('.pms-header').getBoundingClientRect().bottom) {
       window.scrollTo(0,0);
     }
     switchTab('ledger');
     el('tab-ledger').focus({preventScroll:true});
-  };
+  }
+  el('hd-bal-pill').onclick = el('to-ledger').onclick = openLedgerShortcut;
+  document.querySelectorAll('[data-lang]').forEach(function (b) {
+    b.onclick = function () { applyLang(b.getAttribute('data-lang')); };
+  });
   el('ent-art-1').innerHTML = serviceGlass(2,'license');
   el('ent-art-2').innerHTML = scanModel('scan');
 
@@ -723,30 +865,46 @@ details[open] summary::after {transform:rotate(225deg)}
   var upsell = document.getElementById('custom-upsell');
   var upsellTxt = document.getElementById('upsell-text');
   cin.addEventListener('input', function () {
+    const isEn = state.lang === 'en';
+    const minV = isEn ? 2 : 10;
+    const maxV = isEn ? 8000 : 50000;
     const digits = cin.value;
     const v = Number(digits);
-    const invalid = !/^[0-9]+$/.test(digits) || v < 10 || v > 50000;
+    const invalid = !/^[0-9]+$/.test(digits) || v < minV || v > maxV;
     cin.setAttribute('aria-invalid', String(invalid && !!digits));
     ceq.classList.toggle('error', invalid && !!digits);
     if (invalid) {
-      ceq.textContent = digits ? '限 10 至 50,000 的整数' : '';
+      ceq.textContent = digits ? (isEn ? 'Integer $2 – $8,000 only' : '限 10 至 50,000 的整数') : '';
       upsell.classList.remove('show');
       state.upsellPack = null;
       return;
     }
-    var calc = calcCustomTier(v);
-    ceq.innerHTML = '到账 ' + fmt(calc.total) + ' 积分' +
-      (calc.bonus ? '<small>含赠 ' + fmt(calc.bonus) + '</small>' : '');
+    var calc = calcCustomTier(v, state.lang);
+    ceq.innerHTML = isEn
+      ? ('Get ' + fmt(calc.total) + ' Credits' + (calc.bonus ? '<small>+' + fmt(calc.bonus) + ' bonus</small>' : ''))
+      : ('到账 ' + fmt(calc.total) + ' 积分' + (calc.bonus ? '<small>含赠 ' + fmt(calc.bonus) + '</small>' : ''));
     var hit = null;
-    if (v >= 80 && v < 100) hit = PACKS[0];
-    else if (v >= 800 && v < 1000) hit = PACKS[1];
-    else if (v >= 4200 && v < 5000) hit = PACKS[2];
-    else if (v >= 8500 && v < 10000) hit = PACKS[3];
+    if (isEn) {
+      if (v >= 13 && v < 16) hit = PACKS[0];
+      else if (v >= 130 && v < 160) hit = PACKS[1];
+      else if (v >= 680 && v < 800) hit = PACKS[2];
+      else if (v >= 1360 && v < 1600) hit = PACKS[3];
+    } else {
+      if (v >= 80 && v < 100) hit = PACKS[0];
+      else if (v >= 800 && v < 1000) hit = PACKS[1];
+      else if (v >= 4200 && v < 5000) hit = PACKS[2];
+      else if (v >= 8500 && v < 10000) hit = PACKS[3];
+    }
     state.upsellPack = hit;
     if (hit) {
-      var diff = hit.cny - v;
-      upsellTxt.textContent = '多充 ¥' + fmt(diff) + '，可获赠 ' + fmt(hit.bonus) + ' 积分（' + hit.pct + '%）。';
-      el('upsell-go').textContent = '购买 ¥' + fmt(hit.cny) + ' ' + hit.name + ' →';
+      var targetAmt = isEn ? hit.usd : hit.cny;
+      var diff = targetAmt - v;
+      upsellTxt.textContent = isEn
+        ? ('Add $' + fmt(diff) + ' to earn ' + fmt(hit.bonus) + ' bonus credits (' + hit.pct + '%).')
+        : ('多充 ¥' + fmt(diff) + '，可获赠 ' + fmt(hit.bonus) + ' 积分（' + hit.pct + '%）。');
+      el('upsell-go').textContent = isEn
+        ? ('Buy $' + fmt(hit.usd) + ' ' + hit.nameEn + ' →')
+        : ('购买 ¥' + fmt(hit.cny) + ' ' + hit.name + ' →');
       upsell.classList.add('show');
     } else {
       upsell.classList.remove('show');
@@ -754,21 +912,33 @@ details[open] summary::after {transform:rotate(225deg)}
   });
   document.getElementById('upsell-go').onclick = function () {
     if (!state.upsellPack) return;
+    var isEn = state.lang === 'en';
     var pk = state.upsellPack;
-    goPbrMaxCheckout({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
+    goPbrMaxCheckout({
+      name: isEn ? pk.nameEn : pk.name,
+      amount: isEn ? pk.usd : pk.cny,
+      currency: isEn ? 'USD' : 'CNY',
+      base: pk.base,
+      bonus: pk.bonus,
+      total: pk.total
+    });
   };
   document.getElementById('custom-buy-btn').onclick = function () {
+    var isEn = state.lang === 'en';
+    var minV = isEn ? 2 : 10;
+    var maxV = isEn ? 8000 : 50000;
     var v = Number(cin.value);
-    if (!/^[0-9]+$/.test(cin.value) || v < 10 || v > 50000) {
-      toast('请输入 ¥10 – ¥50,000 之间的整数金额');
+    if (!/^[0-9]+$/.test(cin.value) || v < minV || v > maxV) {
+      toast(isEn ? 'Please enter an integer between $2 and $8,000' : '请输入 ¥10 – ¥50,000 之间的整数金额');
       cin.focus();
       return;
     }
-    var calc = calcCustomTier(v);
+    var calc = calcCustomTier(v, state.lang);
     goPbrMaxCheckout({
-      name: '自定义金额充值' + (calc.pct > 0 ? ('（享 +' + calc.pct + '%）') : ''),
-      cny: v,
-      base: v,
+      name: isEn ? 'Custom Amount' : ('自定义金额充值' + (calc.pct > 0 ? ('（享 +' + calc.pct + '%）') : '')),
+      amount: v,
+      currency: isEn ? 'USD' : 'CNY',
+      base: calc.base,
       bonus: calc.bonus,
       total: calc.total
     });
@@ -778,19 +948,24 @@ details[open] summary::after {transform:rotate(225deg)}
   cin.addEventListener('beforeinput', e => {
     if (e.data && /[^0-9]/.test(e.data) && !e.isComposing) {
       e.preventDefault();
-      toast('请输入整数金额');
+      toast(state.lang === 'en' ? 'Integer amount only' : '请输入整数金额');
     }
   });
   cin.addEventListener('paste', e => {
     const pasted = e.clipboardData.getData('text').trim();
     if (!/^[0-9]+$/.test(pasted)) {
       e.preventDefault();
-      toast('请输入整数金额');
+      toast(state.lang === 'en' ? 'Integer amount only' : '请输入整数金额');
     }
   });
   // Wire enterprise inquiry buttons
   document.querySelectorAll('[data-ent-ask]').forEach(function (b) {
-    b.onclick = function () { toast('「' + b.getAttribute('data-ent-ask') + '」咨询入口为原型演示，未发送信息'); };
+    b.onclick = function () {
+      var label = b.getAttribute('data-ent-ask');
+      toast(state.lang === 'en'
+        ? ('Demo: Sales inquiry for "' + label + '" (not submitted)')
+        : ('「' + label + '」咨询入口为原型演示，未发送信息'));
+    };
   });
 
   renderBalances();
