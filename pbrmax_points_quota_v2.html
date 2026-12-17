@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PBRMAX · 积分方案</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg-page: #0E0F10;
+  --text-1: #F5F5F5;
+  --text-2: #c2c5cb;
+  --text-3: #a3a7af;
+  --line: #292b2e;
+  --accent-grad: linear-gradient(90deg, #00abff, #00ce89);
+  --mint: #74e6c8;
+  --mono: -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --font: var(--mono),"PingFang SC","Microsoft YaHei",sans-serif;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+html {scrollbar-gutter:stable}
+@supports not (scrollbar-gutter:stable) {html {overflow-y:scroll}}
+body {min-height:100vh;color:var(--text-1);background:var(--bg-page);font:14px/1.55 var(--font);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+button,input {font:inherit;color:inherit;background:none;border:0}
+input,textarea {-webkit-user-select:text;user-select:text}
+button {cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible {outline:2px solid var(--mint);outline-offset:5px}
+svg {display:block;flex-shrink:0}
+button, .pms-custom-inwrap {transition:background-color .18s,box-shadow .2s,color .2s,transform .22s,border-color .2s}
+[hidden] {display:none!important}
+
+/* Site header */
+.pms-header,.pms-hd-left,.pms-nav,.pms-search,.pms-hd-right,.pms-quota-pill,.pms-dl-btn {display:flex;align-items:center}
+.pms-header {height:80px;padding:0 clamp(22px,3vw,64px);gap:32px;justify-content:space-between;border-bottom:1px solid #ffffff12;background:#0e0f10f5;position:sticky;top:0;z-index:10;backdrop-filter:blur(18px)}
+.pms-hd-left {gap:36px}
+.pms-logo {mix-blend-mode:screen}
+.pms-logo img {display:block;width:150px;margin:0 -8px}
+.pms-nav {gap:clamp(18px,1.9vw,34px)}
+.pms-nav-item,.pm-tab {position:relative;color:var(--text-3);white-space:nowrap}
+.pms-nav-item {line-height:80px}
+.pms-nav-item.active,.pm-tab.active,.pm-tab:hover {color:white}
+.pms-nav-item.active::after,.pm-tab.active::after {content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent-grad);border-radius:2px}
+.pms-search {flex:1;max-width:360px;min-width:140px;height:38px;border-radius:32px;padding:0 16px;gap:10px;color:#93969d;background:#191a1c;border:1px solid #ffffff0b}
+.pms-search input {font-size:13px;min-width:0;width:100%;outline:none}
+.pms-search input::placeholder {color:#93969d}
+.pms-hd-right {gap:22px;white-space:nowrap;font-size:13px}
+.pms-dl-btn,.pms-quota-pill {gap:7px}
+.pms-dl-btn {color:#c8cbd1}
+.pms-quota-pill {padding:0 13px;height:34px;background:#1c1d1f;border-radius:22px;font-weight:550}
+.pms-quota-pill svg {color:#f8c678}
+.pms-quota-pill:hover {background:#292b2e}
+.pms-avatar {width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#e4f8f3;background:linear-gradient(150deg,#43615d,#1d3333);border:1px solid #ffffff23}
+
+/* Layout */
+.pms-main {max-width:1280px;margin:auto;padding:clamp(36px,5.6vh,74px) 40px 78px}
+.intro {text-align:center}
+.pms-page-title {font-size:clamp(36px,3.2vw,48px);font-weight:600;line-height:1.24;letter-spacing:-.035em}
+.pms-page-sub {font-size:15px;color:#b4b6bb;margin:14px auto 0;line-height:24px}
+.pms-page-sub b {color:var(--mint);font-weight:550}
+.pms-page-sub i {display:inline-block;vertical-align:middle;width:3px;height:3px;border-radius:50%;background:#666a71;margin:0 13px}
+.pm-tabbar {display:flex;justify-content:center;gap:38px;margin:30px auto 32px;width:fit-content}
+.pm-tab {font-size:15px;font-weight:500;padding:5px 1px 13px;line-height:22px}
+.pm-tab.active:after {left:calc(50% - 20px);width:40px}
+
+/* Light is concentrated across the top edge of a graphite surface. */
+.pms-cards-grid,.pms-ent-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.pms-card.blue {--light:68 135 220;--tone:139 195 255;--wash:.34}
+.pms-card.jade {--light:73 204 118;--tone:125 234 162;--wash:.27}
+.pms-card.gold {--light:241 211 75;--tone:255 232 132;--wash:.23;--glow:.66}
+.pms-card.berry {--light:201 93 151;--tone:246 166 210;--wash:.29;--glow:.9}
+.pms-card,.pms-ent-card {
+  isolation:isolate;position:relative;border-radius:22px;display:flex;flex-direction:column;
+  padding:27px clamp(18px,1.75vw,26px) 21px;border:1px solid transparent;
+  background:
+    linear-gradient(195deg,rgb(var(--light)/var(--wash,.25)),rgb(var(--light)/.025) 54%,transparent 75%) padding-box,
+    linear-gradient(205.75deg,#272d36,#191b1e 69%,#181a1c) padding-box,
+    linear-gradient(161deg,rgb(var(--tone)/.54),rgb(var(--light)/.27) 26%,#313438 61%,#2d3033) border-box;
+  box-shadow:inset 0 1px 14px #ffffff04,0 5px 16px #0001;
+  transition:transform .32s cubic-bezier(.22,.65,.32,1),border-color .42s ease,box-shadow .48s ease;
+}
+/* Diffuse colour arrives first. The soft reflection at the rim follows it. */
+:is(.pms-card,.pms-ent-card)::before,:is(.pms-card,.pms-ent-card)::after {
+  content:"";position:absolute;inset:-1px;z-index:-2;pointer-events:none;border-radius:inherit;
+  opacity:0;transition:opacity .42s ease-in-out;
+}
+.pms-card::before,.pms-ent-card::before {
+  background:radial-gradient(ellipse 90% 78% at 50% -8%,
+    rgb(var(--light)/.49),rgb(var(--light)/.36) 24%,rgb(var(--light)/.17) 47%,
+    rgb(var(--light)/.045) 72%,transparent);
+}
+.pms-card::after,.pms-ent-card::after {
+  background:
+    linear-gradient(90deg,transparent,#ffffffa6 50%,transparent) center top / 84% 1px no-repeat,
+    radial-gradient(ellipse 62% 32% at 50% -4%,
+      rgb(var(--tone)/.44),rgb(var(--tone)/.27) 24%,rgb(var(--tone)/.11) 48%,
+      rgb(var(--tone)/.025) 75%,transparent);
+  transition-duration:.32s;
+}
+.pms-card.featured {border-color:rgb(var(--tone)/.39);box-shadow:0 0 38px rgb(var(--light)/.07),inset 0 0 18px rgb(var(--light)/.03)}
+.crystal {pointer-events:none;position:absolute;right:4.4%;top:15px;width:31%;max-width:98px;z-index:-1;--etch:color-mix(in srgb,rgb(var(--tone)) 45%,white)}
+@property --float-range {syntax:"<length>";inherits:false;initial-value:0px}
+@keyframes crystal-float {
+  0%,100% {transform:translateY(calc(-1 * var(--float-range)))}
+  50% {transform:translateY(var(--float-range))}
+}
+@keyframes button-glint {
+  from {background-position:100% 50%}
+  to {background-position:0% 50%}
+}
+.pms-card-head {display:flex;align-items:center;gap:9px}
+.pms-card-tier {font-size:22px;line-height:30px;letter-spacing:-.025em;font-weight:600}
+.pms-rec-tag {font-size:11px;font-weight:550;background:#103621a6;color:#a3f7bd;border:1px solid rgb(var(--tone)/.3);line-height:19px;padding:0 8px;border-radius:24px}
+.pms-card-desc {font-size:13px;line-height:20px;margin-top:5px;color:#d4d7dd}
+.pms-price-block {display:flex;align-items:baseline;gap:9px;margin:31px 0 15px}
+.pms-cny {font-size:clamp(38px,3.05vw,46px);line-height:1.08;font-weight:550;letter-spacing:-.046em;color:#fff}
+.pms-cny small {font-size:.7em;font-weight:500;margin-right:4px;letter-spacing:0}
+.pms-cny-unit {font-size:12px;color:#bbbfc5}
+.pms-cr-bar {background:rgb(3 6 10/.34);border-radius:10px;padding:0 12px;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap}
+.pms-cr-left {display:inline-flex;align-items:baseline;gap:4px}
+.pms-cr-num {font-size:17px;font-weight:600;letter-spacing:-.02em}
+.pms-cr-unit {font-size:12px;color:#d5d8dd}
+.pms-cr-strike {margin-left:3px;color:#93979f;font-size:12px}
+.pms-bonus-pill {color:rgb(var(--tone));font-size:13px;font-weight:550}
+.pms-buy-btn,.pms-custom-cta {
+  position:relative;height:44px;border-radius:50px;background:#f5f5f5;color:#101112;font-size:14px;font-weight:600;
+  transition:transform .26s cubic-bezier(.22,.65,.32,1),box-shadow .26s ease,background-color .18s;
+}
+.pms-buy-btn {margin-top:23px;width:100%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  /* Ease the amplitude back to zero even when the pointer leaves mid-cycle. */
+  .crystal {
+    animation:crystal-float 3.6s ease-in-out -2.7s infinite paused;
+    transition:--float-range .36s ease;
+  }
+  :is(.pms-card,.pms-ent-card):hover .crystal {
+    --float-range:2.5px;animation-play-state:running;
+  }
+  :is(.pms-buy-btn,.pms-custom-cta):hover::after {
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+    background:linear-gradient(112deg,transparent 38%,rgb(var(--light,116 230 200)/.16) 47%,
+      #fff 51%,rgb(var(--light,116 230 200)/.10) 55%,transparent 64%) 100% 50% / 280% 100% no-repeat;
+    animation:button-glint .88s cubic-bezier(.28,.12,.3,1) both;
+  }
+  .pms-buy-btn:hover,.pms-custom-cta:hover {
+    transform:translateY(-3px) scale(1.025);
+    transition:transform .34s cubic-bezier(.2,.9,.32,1.32),box-shadow .28s ease,background-color .18s;
+  }
+  /* Keep the original bottom edge clickable while the card and button rise. */
+  :is(.pms-buy-btn,.pms-custom-cta):hover::before {content:"";position:absolute;inset:0 0 -7px;border-radius:inherit}
+  :is(.pms-buy-btn,.pms-custom-cta):active::before {inset:-10px -10px -5px}
+  .pms-buy-btn:active,.pms-custom-cta:active {transform:translateY(-1px) scale(.985)}
+}
+@media(hover:hover) {
+  .pms-buy-btn:hover,.pms-custom-cta:hover {
+    background:white;box-shadow:0 12px 19px -5px #0009,0 5px 24px rgb(var(--light,116 230 200)/.24);
+  }
+}
+.pms-buy-btn:active,.pms-custom-cta:active {background:#e8e9eb;box-shadow:0 2px 5px #0004;transition-duration:.1s}
+.pms-specs {display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:22px;padding-top:17px;border-top:1px solid #ffffff18;font-size:13px;color:#aeb2ba}
+.pms-specs span {display:flex;align-items:baseline;gap:7px}
+.pms-specs strong {font-size:14px;font-weight:500;color:#f0f1f3}
+.pms-specs span:first-child strong {color:rgb(var(--tone))}
+@media(hover:hover) {
+  .pms-card:hover::before,.pms-ent-card:hover::before {opacity:var(--glow,1);transition:opacity .5s cubic-bezier(.2,.55,.32,1)}
+  .pms-card:hover::after,.pms-ent-card:hover::after {opacity:var(--glow,1);transition:opacity .52s cubic-bezier(.25,.45,.35,1) .06s}
+  .pms-card:hover,.pms-ent-card:hover {transform:translateY(-3px);border-color:rgb(var(--tone)/.46);box-shadow:0 9px 32px rgb(var(--light)/.09)}
+}
+
+/* Custom amount */
+.pms-custom-card {padding:23px 26px;border:1px solid #303235;background:linear-gradient(120deg,#1b1d20,#181a1c);border-radius:20px;margin-top:20px}
+.pms-custom-main {display:grid;grid-template-columns:1fr minmax(240px,38%) 166px;align-items:center;gap:18px}
+.pms-custom-info h3 {font-weight:550;font-size:18px}
+.pms-custom-info p {font-size:13px;color:var(--text-3);margin-top:4px}
+.pms-custom-inwrap {display:flex;align-items:center;gap:10px;background:#101113;border:1px solid #383a3e;border-radius:12px;padding:0 16px;height:48px}
+.pms-custom-inwrap:focus-within {border-color:var(--mint);box-shadow:0 0 0 3px #74e6c812}
+.pms-custom-yen {color:#dbdde1;font-size:18px}
+.pms-custom-in {flex:1;min-width:0;width:100%;outline:none;font-size:17px;font-weight:500}
+.pms-custom-in::placeholder {font-weight:400;font-size:14px;color:#96999f}
+.pms-custom-eq {white-space:nowrap;color:var(--mint);font-weight:500}
+.pms-custom-eq small {color:var(--text-3);margin-left:7px;font-size:12px}
+.pms-custom-eq.error {color:#ffb596;font-size:13px}
+.pms-upsell {display:none;align-items:center;justify-content:flex-end;gap:18px;font-size:13px;margin-top:16px;color:#c0c5ca}
+.pms-upsell.show {display:flex}
+.pms-upsell-btn {color:var(--mint);white-space:nowrap}
+.pms-upsell-btn:hover {text-decoration:underline}
+.pms-notes {margin:44px 0 0}
+.pms-notes h2 {font-size:19px;font-weight:550;margin-bottom:13px}
+.pms-notes details {border-bottom:1px solid var(--line)}
+.pms-notes summary {display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#d6d9df;padding:18px 0;list-style:none;font-size:15px}
+.pms-notes summary::-webkit-details-marker {display:none}
+.pms-notes summary::after {content:"";border:solid #989da5;border-width:0 1.5px 1.5px 0;width:7px;height:7px;transform:rotate(45deg);margin-right:6px}
+details[open] summary::after {transform:rotate(225deg)}
+.pms-notes summary:hover {color:white}
+.pms-notes p {font-size:14px;color:#b0b4bc;line-height:1.85;padding:0 32px 18px 0}
+.pms-notes button {color:var(--mint)}
+.notice {text-align:center;margin:19px 0 0;font-size:13px;color:var(--text-3);display:flex;align-items:center;justify-content:center;gap:7px}
+
+/* Services and account */
+.pms-ent-grid {grid-template-columns:repeat(2,minmax(0,1fr));max-width:1000px;margin:auto;gap:24px}
+.pms-ent-card.marine {--light:60 117 207;--tone:151 195 255}
+.pms-ent-card.steel {--light:84 155 202;--tone:165 219 249}
+.pms-ent-card {padding:36px}
+.pms-ent-card .crystal {top:19px;right:22px;filter:drop-shadow(0 7px 8px #0003)}
+.pms-ent-card h3 {font-size:25px;font-weight:600}
+.pms-ent-sub {font-size:14px;color:#d0d4da;margin:6px 0 0}
+.pms-ent-list {flex:1;list-style:none;display:grid;align-content:start;gap:16px;color:#d3d6db;margin:32px 0 12px;padding-top:26px;border-top:1px solid #ffffff20}
+.pms-ent-list li {display:flex;gap:12px;align-items:baseline}
+.pms-ent-list li:before {content:"";width:10px;height:5px;border:solid rgb(var(--tone));border-width:0 0 1.6px 1.6px;transform:rotate(-45deg) translateY(-3px);flex-shrink:0}
+.pms-table-wrap {border-radius:18px;background:#181a1d;border:1px solid #303236;overflow:auto}
+.pms-table {width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;text-align:left}
+.pms-table th,.pms-table td {padding:20px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.pms-table th {background:#202226;color:#b3b7be;font-size:13px;font-weight:500}
+.pms-table td {border-top:1px solid var(--line)}
+.pms-inv-btn {background:#f5f5f5;color:#131517;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500}
+.pms-inv-done {color:#a1a6ad;font-size:13px}
+.pms-toast {position:fixed;bottom:30px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;z-index:100;background:#2a2c2f;color:white;border-radius:15px;box-shadow:0 10px 44px #0007;border:1px solid #ffffff1f;padding:12px 24px;opacity:0;pointer-events:none;transition:opacity .15s}
+.pms-toast.show {opacity:1}
+@media(min-width:1091px) and (max-height:830px){
+  .pms-main {padding-top:30px}
+  .pms-page-title {font-size:38px}
+  .pms-page-sub {margin-top:10px}
+  .pm-tabbar {margin:20px auto 24px}
+  .pms-price-block {margin:23px 0 13px}
+  .pms-buy-btn {margin-top:19px}
+  .pms-specs {margin-top:18px;padding-top:14px}
+  .pms-custom-card {margin-top:16px;padding-block:17px}
+  .notice {margin-top:14px}
+}
+@media(max-width:1199px){
+  .pms-header,.pms-hd-left {gap:24px}
+  .pms-main {padding-inline:24px}
+  .pms-cards-grid {gap:14px}
+  .pms-card {padding-inline:16px}
+  .pms-cr-bar {padding:0 9px}
+  .pms-specs span {gap:5px}
+  .pms-card-desc {font-size:12px}
+  .pms-card-tier {font-size:20px}
+  .pms-ent-card {padding:28px}
+}
+@media(max-width:1090px){
+  .pms-search {display:none}
+  .pms-main {max-width:860px}
+  .pms-cards-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .pms-card {padding:26px 24px 21px}
+  .pms-card-desc {font-size:13px}
+  .pms-custom-main {grid-template-columns:1fr 150px;gap:16px}
+  .pms-custom-info {grid-column:1/-1}
+  .pms-ent-card .crystal {width:72px;right:10px;top:19px}
+  .pms-ent-card h3 {font-size:22px}
+  .pms-ent-sub {max-width:82%}
+  .pms-table th,.pms-table td {padding:16px 12px}
+}
+@media(max-width:910px){
+  .pms-dl-btn {display:none}
+  .pms-header,.pms-hd-left,.pms-hd-right {gap:15px}
+  .pms-logo img {width:130px}
+  .pms-ent-card {padding:24px}
+}
+@media(max-width:780px){
+  .pms-nav {display:none}
+  .pms-search {display:flex}
+  .pms-ent-grid {grid-template-columns:1fr;gap:16px}
+  .pms-ent-card {padding:28px}
+  .pms-main {padding-inline:18px}
+  .pms-card {padding-inline:18px}
+  .pms-card-desc {font-size:12px}
+  .pms-specs {font-size:12px}
+  .pms-specs strong {font-size:13px}
+  .pms-table-wrap {background:none;border:none}
+  .pms-table,.pms-table tbody {display:block;white-space:normal}
+  .pms-table thead {display:none}
+  .pms-table tr {padding:18px;border:1px solid #303235;border-radius:16px;background:#191b1e;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin-bottom:12px}
+  .pms-table td {padding:0;border:0;font-size:13px}
+  .pms-table td:nth-child(even) {text-align:right}
+  .pms-table td:nth-child(2) {grid-area:1/1;text-align:left;font-size:15px}
+  .pms-table td:nth-child(4) {grid-area:1/2}
+  .pms-table td:first-child {grid-area:2/1}
+  .pms-table td:nth-child(3) {grid-area:2/2;text-align:right}
+  .pms-table td:nth-child(3):before {content:"实付 "}
+  .pms-table td:nth-child(5):before {content:"余额 "}
+}
+@media(max-width:610px){
+  .pms-search {display:none}
+  .pms-header {padding-inline:18px}
+  .pms-main {padding:34px 17px 54px;max-width:490px}
+  .pms-page-title {font-size:32px}
+  .pms-page-sub {font-size:13px;margin-top:10px}
+  .pms-page-sub i {margin:0 8px}
+  .pm-tabbar {gap:clamp(16px,5.3vw,28px);margin:20px auto 24px}
+  .pm-tab {font-size:14px;padding-inline:0}
+  .pms-cards-grid {grid-template-columns:1fr;gap:16px}
+  .pms-card {padding:22px 23px 18px}
+  .pms-card-desc {font-size:13px;margin-top:3px}
+  .pms-price-block {margin:20px 0 12px}
+  .pms-buy-btn {margin-top:16px}
+  .pms-specs {padding-top:14px;margin-top:17px;font-size:13px}
+  .pms-specs strong {font-size:14px}
+  .pms-custom-card {padding:21px;margin-top:16px}
+  .pms-custom-main {grid-template-columns:100%}
+  .pms-custom-inwrap {gap:7px;padding:0 10px}
+  .pms-custom-eq {font-size:13px}
+  .pms-custom-eq small {font-size:11px;margin-left:4px}
+  .pms-upsell {flex-wrap:wrap;gap:7px;justify-content:flex-start}
+  .notice {font-size:12px;align-items:baseline}
+  .pms-notes {margin-top:32px}
+  .pms-ent-card {padding:22px}
+  .pms-ent-sub {max-width:76%}
+  .pms-ent-list {margin-top:21px;padding-top:20px;font-size:13px}
+  .pms-table td:nth-child(2) {font-size:14px}
+}
+@media(max-width:370px){
+  .pm-tab {font-size:13px}
+  .pm-tabbar {gap:13px}
+  .pms-header,.pms-hd-right {gap:10px}
+  .pms-logo img {width:112px}
+  .pms-card,.pms-custom-card {padding-inline:15px}
+  .pms-custom-eq small {display:block}
+  .pms-custom-eq.error {max-width:130px;white-space:normal}
+  .pms-page-sub {font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+  <!-- LIVE PBRMAX TOP HEADER BAR -->
+  <header class="pms-header">
+    <div class="pms-hd-left">
+      <div class="pms-logo"><img alt="PBRMAX" src="data:image/png;base64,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"></div>
+      <nav class="pms-nav" aria-label="主导航">
+        <span class="pms-nav-item">发现</span>
+        <span class="pms-nav-item">结构件</span>
+        <span class="pms-nav-item">场景包</span>
+        <span class="pms-nav-item active">积分方案</span>
+        <span class="pms-nav-item">关于我们</span>
+      </nav>
+    </div>
+
+    <div class="pms-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ADB1B8" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" placeholder="搜索模型、材质和场景" readonly />
+    </div>
+
+    <div class="pms-hd-right">
+      <button type="button" class="pms-dl-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载桌面端</button>
+      <button type="button" class="pms-quota-pill" id="hd-bal-pill" title="查看积分明细">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M13 6 8 13h3l-1 5 6-8h-4Z" fill="currentColor" stroke-width=".9"/></svg>
+        <span id="hd-bal">1,950</span>
+        <span >积分</span>
+      </button>
+      <div class="pms-avatar" title="林蔚"><span>林</span></div>
+    </div>
+  </header>
+
+  <!-- MAIN POINTS-QUOTA PAGE -->
+  <main class="pms-main">
+    <div class="intro">
+      <h1 class="pms-page-title" id="main-title">积分方案</h1>
+      <p class="pms-page-sub" id="main-sub">1 积分 = ¥1<i></i>积分永久有效<i></i>限时最高加赠 <b>20%</b></p>
+    </div>
+    <div class="pm-tabbar" role="tablist" aria-label="积分方案">
+      <button class="pm-tab active" role="tab" id="tab-topup" data-tab="topup" aria-controls="panel-topup" aria-selected="true">积分充值包</button>
+      <button class="pm-tab" role="tab" id="tab-enterprise" data-tab="enterprise" aria-controls="panel-enterprise" aria-selected="false" tabindex="-1">企业 / 工作室</button>
+      <button class="pm-tab" role="tab" id="tab-ledger" data-tab="ledger" aria-controls="panel-ledger" aria-selected="false" tabindex="-1">积分明细与开票</button>
+    </div>
+    <section id="panel-topup" role="tabpanel" aria-labelledby="tab-topup">
+      <div class="pms-cards-grid" id="packs-grid"></div>
+      <div class="pms-custom-card">
+        <div class="pms-custom-main">
+          <div class="pms-custom-info">
+            <h3><label for="custom-in">自定义金额</label></h3>
+            <p id="custom-help">可充 ¥10 至 ¥50,000，按上方档位加赠积分。</p>
+          </div>
+          <div class="pms-custom-inwrap">
+            <span class="pms-custom-yen">¥</span>
+            <input id="custom-in" class="pms-custom-in" type="text" inputmode="numeric" aria-describedby="custom-help custom-eq" placeholder="输入整数金额" autocomplete="off" />
+            <output class="pms-custom-eq" id="custom-eq" for="custom-in"></output>
+          </div>
+          <button type="button" class="pms-custom-cta" id="custom-buy-btn">立即购买</button>
+        </div>
+        <div class="pms-upsell" id="custom-upsell">
+          <span id="upsell-text"></span>
+          <button type="button" class="pms-upsell-btn" id="upsell-go"></button>
+        </div>
+      </div>
+      <p class="notice"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 6.8v1.9"/></svg>充值后不支持退款或提现，可按实付金额开票。</p>
+      <section class="pms-notes">
+        <h2>常见问题</h2>
+        <details>
+          <summary>赠送积分和折扣怎么算？</summary>
+          <p>单次充值满 ¥100、¥1,000、¥5,000、¥10,000，分别加赠 5%、10%、15%、20%。不满 ¥100 不赠分，赠分不足 1 分的部分舍去。</p>
+          <p>折扣按实付金额除以到账积分折算。例如，充值 ¥1,000 到账 1,100 积分，相当于约 9.1 折。购物车不再叠加阶梯折扣。</p>
+        </details>
+        <details>
+          <summary>积分和已购资产有有效期吗？</summary>
+          <p>充值积分和赠送积分都永久有效。购买资产时优先扣除赠送积分，已购资产可永久下载。</p>
+        </details>
+        <details>
+          <summary>如何申请发票？</summary>
+          <p>在「<button type="button" id="to-ledger">积分明细与开票</button>」中找到充值记录，点击「申请开票」。增值税电子发票按充值实付金额开具，赠分和单次资产购买不单独开票。</p>
+        </details>
+      </section>
+    </section>
+    <section id="panel-enterprise" role="tabpanel" aria-labelledby="tab-enterprise" style="display:none">
+      <div class="pms-ent-grid">
+        <article class="pms-ent-card marine">
+          <div id="ent-art-1"></div>
+          <h3>企业定制授权</h3>
+          <p class="pms-ent-sub">按项目数量和资产规模定制商用授权</p>
+          <ul class="pms-ent-list">
+            <li>支持单项目授权或多项目年度框架授权</li>
+            <li>签发《企业项目商用授权证书》，可查验版权来源</li>
+            <li>支持合同预付、对公结算和增值税专用发票</li>
+            <li>客户经理协助增购和 IP 议价</li>
+            <li>支持联合开发，定制数字扫描方案与数字资产库</li>
+          </ul>
+          <button type="button" class="pms-buy-btn" data-ent-ask="企业定制授权">联系销售团队</button>
+        </article>
+        <article class="pms-ent-card steel">
+          <div id="ent-art-2"></div>
+          <h3>定制扫描服务</h3>
+          <p class="pms-ent-sub">为项目采集实物，制作专属 3D 资产</p>
+          <ul class="pms-ent-list">
+            <li>提供高精度实地扫描和全套 8K PBR 资产制作</li>
+            <li>可选择联合制作，双方共享版权，降低定制成本</li>
+            <li>定制扫描可获赠积分，用于购买站内资产</li>
+            <li>签署保密协议，隔离未公开素材，按团队规范交付</li>
+          </ul>
+          <button type="button" class="pms-buy-btn" data-ent-ask="定制扫描服务">联系销售团队</button>
+        </article>
+      </div>
+    </section>
+    <!-- TAB 3: LEDGER & INVOICING -->
+    <section id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" style="display:none">
+      <div class="pms-table-wrap">
+        <table class="pms-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>记录说明</th>
+              <th>实付金额</th>
+              <th>变动积分</th>
+              <th>账户余额</th>
+              <th style="text-align:right">发票</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="pms-toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var PACKS = [
+    { id: 'p100',   name: '体验包',   desc: '偶尔添购几件素材',   cny: 100,   base: 100,   bonus: 5,    total: 105,   pct: 5,  discount: '约 9.5 折' },
+    { id: 'p1000',  name: '常用包',   desc: '日常创作，按需补充',   cny: 1000,  base: 1000,  bonus: 100,  total: 1100,  pct: 10, discount: '约 9.1 折', featured: true },
+    { id: 'p5000',  name: '工作室包', desc: '多项目素材储备',     cny: 5000,  base: 5000,  bonus: 750,  total: 5750,  pct: 15, discount: '约 8.7 折' },
+    { id: 'p10000', name: '项目包',   desc: '集中采购整套场景资产',   cny: 10000, base: 10000, bonus: 2000, total: 12000, pct: 20, discount: '约 8.3 折' }
+  ];
+
+  function calcCustomTier(v) {
+    var pct = 0;
+    if (v >= 10000) pct = 20;
+    else if (v >= 5000) pct = 15;
+    else if (v >= 1000) pct = 10;
+    else if (v >= 100) pct = 5;
+    var bonus = Math.floor(v * pct / 100);
+    return { pct: pct, bonus: bonus, total: v + bonus };
+  }
+
+  var state = {
+    purchased: 1850,
+    bonus: 100,
+    payMethod: '微信支付',
+    pendingOrder: null,
+    upsellPack: null,
+    ledger: [
+      { id: 'l1', time: '2026-12-16 14:20', title: '常用包（含赠送 100 积分）', cny: 1000, delta: 1100, balance: 1950, invoiced: false },
+      { id: 'l2', time: '2026-12-14 19:05', title: '风化砂岩巨石等 2 件资产', cny: 0, delta: -200, balance: 850, invoiced: false },
+      { id: 'l3', time: '2026-12-10 11:30', title: '体验包（含赠送 5 积分）', cny: 100, delta: 105, balance: 1050, invoiced: true }
+    ]
+  };
+
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  function glassPalette(id) {
+    const grad = (name, values, tilt=0) =>
+      '<linearGradient id="'+id+name+'" x2="1" y2="'+tilt+'">'+
+      values.map(([offset, color, a]) => '<stop offset="'+offset+'" stop-color="'+color+'" stop-opacity="'+a+'"/>').join('')+'</linearGradient>';
+    const fill = key => 'url(#'+id+key+')';
+    const l='rgb(var(--light))', h='rgb(var(--tone))', w='#fff', d='#091626';
+    return {grad, fill, l, h, w, d};
+  }
+
+  // Stacked glass material samples. Gradients inherit the pack's light colour.
+  function serviceGlass(n, id) {
+    const {grad, fill, l, h, w, d} = glassPalette(id);
+    const top='M10 26 Q6 23 11 20 L44 4 Q50 1 56 4 L89 20 Q95 23 90 26 L56 43 Q50 46 44 43Z';
+    const wall='M8.25 23 Q8 25 10 26 L44 43 Q50 46 56 43 L90 26 Q92 25 91.85 23 L91.85 32 Q92 34 89 36 L56 52.5 Q50 55.5 44 52.5 L11 36 Q8 34 8.25 32Z';
+    let svg='<svg class="crystal" aria-hidden="true" viewBox="0 0 100 106"><defs>'+
+      grad('face',[[0,h,.96],[.34,l,.86],[.75,h,.89],[1,w,.92]],.48)+
+      grad('edge',[[0,w,.98],[.14,h,.82],[.28,l,.55],[.48,h,1],[.51,w,1],[.64,h,.72],[.88,l,.8],[1,w,.82]],.1)+
+      grad('side',[[0,h,.94],[.04,w,.73],[.11,l,.8],[.39,d,.4],[.46,l,.92],[.5,h,.98],[.54,l,.8],[.61,d,.52],[.85,l,.55],[.96,h,.9],[1,w,.94]])+
+      grad('shine',[[0,w,.82],[.32,w,0],[.51,w,0],[.52,w,.16],[.8,w,0],[1,h,.58]],.76)+
+      '</defs><g transform="translate(0 '+(25-(n-1)*7.5)+')">';
+    for(let i=n-1;i>=0;i--){
+      svg+='<g transform="translate(0 '+(15*i)+')">'+
+        '<path d="'+wall+'" fill="'+d+'" opacity=".66"/>'+
+        '<path d="'+wall+'" fill="'+fill('side')+'" stroke="'+fill('edge')+'" stroke-width=".85"/>'+
+        '<path d="'+top+'" fill="'+fill('face')+'" stroke="'+fill('edge')+'" stroke-width="1.25"/>'+
+        '<path d="'+top+'" fill="'+fill('shine')+'"/>'+
+        '<path d="M10 26 44 43 Q50 46 56 43 L90 26" stroke="white" stroke-opacity=".76" stroke-width=".9" fill="none"/>'+
+        '<path d="M9 31 Q9 33 12 34 L44 50 Q50 53 56 50 L88 34" stroke="'+h+'" opacity=".45" fill="none"/>'+
+        (i === 0 ? '<g transform="matrix(.86 .43 -.86 .43 50 23)" fill="none" stroke="white" stroke-width=".6" opacity=".54"><rect x="-19" y="-19" width="38" height="38" rx="4"/><path d="M-6 -19V19 M6 -19V19 M-19 -6H19M-19 6H19"/></g>':'')+
+        '</g>';
+    }
+    return svg+'</g></svg>';
+  }
+
+  // Project the same quad mesh onto all three visible faces of the scan model.
+  function scanModel(id) {
+    const {grad, fill, l, h, w, d} = glassPalette(id);
+    const outline='M46 14 Q50 12 54 14 L82 29 Q86 31 86 35 V70 Q86 74 82 76 L54 91 Q50 93 46 91 L18 76 Q14 74 14 70 V35 Q14 31 18 29Z';
+    const defs=grad('top',[[0,h,.88],[.32,l,.88],[.7,h,.92],[1,w,.93]],.54)+
+      grad('left',[[0,h,.88],[.12,l,.8],[.44,l,.55],[.75,d,.4],[1,l,.76]],.35)+
+      grad('right',[[0,h,.88],[.13,l,.66],[.54,d,.48],[.83,l,.55],[1,h,.87]],.16)+
+      grad('rim',[[0,w,.84],[.25,h,.63],[.5,w,.97],[.75,h,.76],[1,w,.93]])+
+      grad('glint',[[0,w,0],[.37,w,0],[.38,w,.14],[.59,w,.03],[.6,w,0],[1,h,.29]],.56);
+    return `<svg class="crystal" aria-hidden="true" viewBox="0 0 100 106" fill="none" stroke-linejoin="round">
+      <defs>
+        ${defs}
+        <clipPath id="${id}-body"><path d="${outline}"/></clipPath>
+        <path id="${id}-grid" d="M12 0V36 M24 0V36 M0 12H36 M0 24H36" vector-effect="non-scaling-stroke"/>
+      </defs>
+      <g clip-path="url(#${id}-body)">
+        <path d="${outline}" fill="${d}" opacity=".35"/>
+        <path d="M14 31L50 12 86 31 50 50Z" fill="${fill('top')}"/>
+        <path d="M14 31L50 50V93L14 74Z" fill="${fill('left')}"/>
+        <path d="M86 31L50 50V93L86 74Z" fill="${fill('right')}"/>
+        <path d="M14 74L50 55 86 74 50 93Z" fill="${l}" fill-opacity=".17" stroke="${h}" stroke-opacity=".25"/>
+        <path d="M50 12V55" stroke="${h}" stroke-opacity=".26"/>
+        <path d="${outline}" fill="${fill('glint')}"/>
+        <g stroke="var(--etch)" stroke-width=".7" stroke-opacity=".57">
+          <use href="#${id}-grid" transform="matrix(1 .52778 -1 .52778 50 12)"/>
+          <use href="#${id}-grid" transform="matrix(1 .52778 0 1.19444 14 31)"/>
+          <use href="#${id}-grid" transform="matrix(-1 .52778 0 1.19444 86 31)"/>
+        </g>
+        <path d="M14 31L50 50 86 31M50 50V93" stroke="${h}" stroke-width="5" opacity=".24"/>
+        <path d="M14 31L50 50 86 31M50 50V93" stroke="${fill('rim')}" stroke-width="1.35"/>
+        <path d="${outline}" stroke="${h}" stroke-width="5" opacity=".27"/>
+      </g>
+      <path d="${outline}" stroke="${fill('rim')}" stroke-width="1.2"/>
+      <path d="M8 30V23Q8 19 12 19H19M81 19H88Q92 19 92 23V30M92 75V82Q92 86 88 86H81M19 86H12Q8 86 8 82V75"
+            stroke="${h}" stroke-opacity=".72" stroke-linecap="round" stroke-width="1.35"/>
+    </svg>`;
+  }
+
+  // Glass discs with a single translucent etching on the top face.
+  function glass(n, id) {
+    const {grad, fill, l, h, w, d} = glassPalette(id);
+    const front='M8 24a42 22.5 0 0 0 84 0';
+    const wall=front+'v10a42 22.5 0 0 1-84 0Z';
+    const mark='M498 257 814 477C754 590 648 819 672 875C718 885 792 777 839 661L918 690C871 817 779 970 672 960C500 945 617 675 703 503L574 413C556 602 520 818 400 818C324 818 266 773 253 685L338 678C346 718 366 732 402 732C454 732 489 419 498 257Z';
+    const defs=grad('face',[[0,h,.72],[.15,h,.62],[.45,l,.52],[.78,l,.62],[1,h,.82]],.6)+
+      grad('edge',[[0,h,.49],[.25,h,.33],[.47,w,.39],[.73,h,.31],[1,h,.5]])+
+      grad('side',[[0,h,.52],[.12,l,.34],[.26,l,.17],[.38,l,.34],[.48,h,.45],[.59,l,.3],[.74,l,.14],[.9,l,.34],[1,h,.52]])+
+      grad('shine',[[0,w,.43],[.27,w,0],[.4,w,.02],[.49,w,.12],[.64,w,0],[1,h,.28]],.52);
+    return `<svg class="crystal" aria-hidden="true" viewBox="0 0 100 106">
+      <defs>
+        ${defs}
+        <clipPath id="${id}-inlay"><ellipse cx="50" cy="24" rx="33.5" ry="18"/></clipPath>
+        <g id="${id}-disc">
+          <ellipse cx="50" cy="34" rx="42" ry="22.5" fill="${d}" fill-opacity=".32" stroke="${h}" stroke-width=".65" stroke-opacity=".32"/>
+          <path d="${wall}" fill="${fill('side')}" stroke="${fill('edge')}" stroke-width=".85"/>
+          <path d="${front}" transform="translate(0 8)" fill="none" stroke="${h}" stroke-width=".65" opacity=".23"/>
+          <ellipse cx="50" cy="24" rx="42" ry="22.5" fill="${fill('face')}" stroke="${fill('edge')}" stroke-width=".9"/>
+          <ellipse cx="50" cy="24" rx="40" ry="21.3" fill="${fill('shine')}" stroke="var(--etch)" stroke-opacity=".2" stroke-width=".55"/>
+          <path d="${front}" fill="none" stroke="var(--etch)" stroke-width=".8" opacity=".3"/>
+        </g>
+      </defs>
+      <g transform="translate(0 ${24-(n-1)*7.5})">
+        ${Array.from({length:n},(_,i)=>`<use href="#${id}-disc" y="${(n-1-i)*15}"/>`).join('')}
+        <g clip-path="url(#${id}-inlay)">
+          <path transform="translate(50 24) scale(1 .536) rotate(45)"
+                d="M-24 -36V36 M-8 -36V36 M8 -36V36 M24 -36V36 M-36 -24H36 M-36 -8H36 M-36 8H36 M-36 24H36"
+                fill="none" stroke="var(--etch)" stroke-opacity=".17" stroke-width=".8"/>
+        </g>
+        <g transform="translate(50 24) scale(.076 .040714) translate(-601 -614)" stroke="var(--etch)">
+          <circle cx="601" cy="614" r="456" fill="none" stroke-width="11" stroke-opacity=".43"/>
+          <path d="${mark}" fill="var(--etch)" fill-opacity=".13" stroke-width="14" stroke-opacity=".66" stroke-linejoin="round"/>
+        </g>
+      </g>
+    </svg>`;
+  }
+
+  function renderBalances() {
+    var total = state.purchased + state.bonus;
+    var hb = document.getElementById('hd-bal');
+    if (hb) hb.textContent = total.toLocaleString('en-US');
+  }
+
+  function renderPacks() {
+    var grid = document.getElementById('packs-grid');
+    grid.innerHTML = PACKS.map(function (pk, index) {
+      const color = ['blue', 'jade', 'gold', 'berry'][index];
+      return `<article class="pms-card ${color}${pk.featured ? ' featured' : ''}">
+        ${glass(index+1, pk.id)}
+        <div class="pms-card-head"><h2 class="pms-card-tier">${pk.name}</h2>
+          ${pk.featured ? '<span class="pms-rec-tag">推荐</span>' : ''}
+        </div>
+        <p class="pms-card-desc">${pk.desc}</p>
+        <div class="pms-price-block">
+          <span class="pms-cny"><small>¥</small>${fmt(pk.cny)}</span>
+          <span class="pms-cny-unit">实付</span>
+        </div>
+        <div class="pms-cr-bar">
+          <span class="pms-cr-left">
+            <span class="pms-cr-num">${fmt(pk.total)}</span><span class="pms-cr-unit">积分</span>
+            <s class="pms-cr-strike">${fmt(pk.base)}</s>
+          </span>
+          <span class="pms-bonus-pill">赠 +${fmt(pk.bonus)}</span>
+        </div>
+        <button type="button" class="pms-buy-btn" aria-label="立即购买${pk.name}，实付${pk.cny}元" data-buy="${pk.id}">立即购买</button>
+        <div class="pms-specs">
+          <span>加赠 <strong>${pk.pct}%</strong></span>
+          <span>折扣 <strong>${pk.discount}</strong></span>
+        </div>
+      </article>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-buy]').forEach(function (btn) {
+      btn.onclick = function () {
+        var pk = PACKS.find(function (x) { return x.id === btn.getAttribute('data-buy'); });
+        if (pk) goPbrMaxCheckout({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
+      };
+    });
+  }
+
+  function renderLedger() {
+    var tb = document.getElementById('ledger-tbody');
+    tb.innerHTML = state.ledger.map(function (r) {
+      var pos = r.delta >= 0;
+      var invHtml = r.cny > 0
+        ? (r.invoiced
+          ? '<span class="pms-inv-done">已申请开票</span>'
+          : '<button type="button" class="pms-inv-btn" data-inv="' + r.id + '">申请开票</button>')
+        : '<span class="pms-inv-done">—</span>';
+      return '<tr>' +
+        '<td style="color:#8A929E;font-family:var(--mono);font-size:12px">' + r.time + '</td>' +
+        '<td style="color:#F5F5F5">' + r.title + '</td>' +
+        '<td style="font-family:var(--mono)">' + (r.cny > 0 ? ('¥' + r.cny.toLocaleString('en-US')) : '—') + '</td>' +
+        '<td style="font-family:var(--mono);font-weight:600;color:' + (pos ? '#74e6c8' : '#C4C5D9') + '">' + (pos ? '+' : '') + r.delta.toLocaleString('en-US') + ' 积分</td>' +
+        '<td style="font-family:var(--mono)">' + r.balance.toLocaleString('en-US') + '</td>' +
+        '<td style="text-align:right">' + invHtml + '</td>' +
+      '</tr>';
+    }).join('');
+
+    tb.querySelectorAll('[data-inv]').forEach(function (btn) {
+      btn.onclick = function () {
+        var row = state.ledger.find(function (x) { return x.id === btn.getAttribute('data-inv'); });
+        if (!row) return;
+        row.invoiced = true;
+        renderLedger();
+        toast('模拟申请 ¥' + row.cny.toLocaleString('en-US') + ' 电子发票申请');
+      };
+    });
+  }
+
+  function goPbrMaxCheckout(order) {
+    var url = 'https://www.pbrmax.cn/points-quota?tab=artist&amount=' + encodeURIComponent(order.cny) +
+      '&credits=' + encodeURIComponent(order.total) +
+      '&bonus=' + encodeURIComponent(order.bonus);
+    toast('正在跳转至 PBRMAX 付款页：¥' + order.cny.toLocaleString('en-US') + ' → ' + order.total.toLocaleString('en-US') + ' 积分');
+    window.open(url, '_blank', 'noopener');
+  }
+
+  const fmt = n => n.toLocaleString('en-US');
+  const el = id => document.getElementById(id);
+  const tabs = Array.from(document.querySelectorAll('.pm-tab'));
+  function switchTab(tab) {
+    // Preserve the viewport even when the new panel is shorter than the old one.
+    document.body.style.minHeight = window.scrollY > 0 ? `calc(100vh + ${window.scrollY}px)` : '';
+    tabs.forEach(b => {
+      const current = b.dataset.tab === tab;
+      b.classList.toggle('active', current);
+      b.setAttribute('aria-selected', current);
+      b.tabIndex = current ? 0 : -1;
+      el('panel-'+b.dataset.tab).style.display = current ? '' : 'none';
+    });
+  }
+  tabs.forEach((b,i) => {
+    b.onclick = () => switchTab(b.dataset.tab);
+    b.onkeydown = e => {
+      const next = {ArrowRight: (i+1)%3, ArrowLeft: (i+2)%3, Home:0, End:2}[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      tabs[next].focus({preventScroll:true});
+      tabs[next].click();
+    };
+  });
+  el('hd-bal-pill').onclick = el('to-ledger').onclick = () => {
+    // Shortcuts from below the fold must still bring the ledger into view.
+    if (el('tab-ledger').getBoundingClientRect().top < document.querySelector('.pms-header').getBoundingClientRect().bottom) {
+      window.scrollTo(0,0);
+    }
+    switchTab('ledger');
+    el('tab-ledger').focus({preventScroll:true});
+  };
+  el('ent-art-1').innerHTML = serviceGlass(2,'license');
+  el('ent-art-2').innerHTML = scanModel('scan');
+
+  // Wire custom amount input + smart upsell
+  var cin = document.getElementById('custom-in');
+  var ceq = document.getElementById('custom-eq');
+  var upsell = document.getElementById('custom-upsell');
+  var upsellTxt = document.getElementById('upsell-text');
+  cin.addEventListener('input', function () {
+    const digits = cin.value;
+    const v = Number(digits);
+    const invalid = !/^[0-9]+$/.test(digits) || v < 10 || v > 50000;
+    cin.setAttribute('aria-invalid', String(invalid && !!digits));
+    ceq.classList.toggle('error', invalid && !!digits);
+    if (invalid) {
+      ceq.textContent = digits ? '限 10 至 50,000 的整数' : '';
+      upsell.classList.remove('show');
+      state.upsellPack = null;
+      return;
+    }
+    var calc = calcCustomTier(v);
+    ceq.innerHTML = '到账 ' + fmt(calc.total) + ' 积分' +
+      (calc.bonus ? '<small>含赠 ' + fmt(calc.bonus) + '</small>' : '');
+    var hit = null;
+    if (v >= 80 && v < 100) hit = PACKS[0];
+    else if (v >= 800 && v < 1000) hit = PACKS[1];
+    else if (v >= 4200 && v < 5000) hit = PACKS[2];
+    else if (v >= 8500 && v < 10000) hit = PACKS[3];
+    state.upsellPack = hit;
+    if (hit) {
+      var diff = hit.cny - v;
+      upsellTxt.textContent = '多充 ¥' + fmt(diff) + '，可获赠 ' + fmt(hit.bonus) + ' 积分（' + hit.pct + '%）。';
+      el('upsell-go').textContent = '购买 ¥' + fmt(hit.cny) + ' ' + hit.name + ' →';
+      upsell.classList.add('show');
+    } else {
+      upsell.classList.remove('show');
+    }
+  });
+  document.getElementById('upsell-go').onclick = function () {
+    if (!state.upsellPack) return;
+    var pk = state.upsellPack;
+    goPbrMaxCheckout({ name: pk.name, cny: pk.cny, base: pk.base, bonus: pk.bonus, total: pk.total });
+  };
+  document.getElementById('custom-buy-btn').onclick = function () {
+    var v = Number(cin.value);
+    if (!/^[0-9]+$/.test(cin.value) || v < 10 || v > 50000) {
+      toast('请输入 ¥10 – ¥50,000 之间的整数金额');
+      cin.focus();
+      return;
+    }
+    var calc = calcCustomTier(v);
+    goPbrMaxCheckout({
+      name: '自定义金额充值' + (calc.pct > 0 ? ('（享 +' + calc.pct + '%）') : ''),
+      cny: v,
+      base: v,
+      bonus: calc.bonus,
+      total: calc.total
+    });
+  };
+
+  // Reject malformed amounts instead of turning e.g. 10.5 into 105.
+  cin.addEventListener('beforeinput', e => {
+    if (e.data && /[^0-9]/.test(e.data) && !e.isComposing) {
+      e.preventDefault();
+      toast('请输入整数金额');
+    }
+  });
+  cin.addEventListener('paste', e => {
+    const pasted = e.clipboardData.getData('text').trim();
+    if (!/^[0-9]+$/.test(pasted)) {
+      e.preventDefault();
+      toast('请输入整数金额');
+    }
+  });
+  // Wire enterprise inquiry buttons
+  document.querySelectorAll('[data-ent-ask]').forEach(function (b) {
+    b.onclick = function () { toast('「' + b.getAttribute('data-ent-ask') + '」咨询入口为原型演示，未发送信息'); };
+  });
+
+  renderBalances();
+  renderPacks();
+  renderLedger();
+})();
+</script>
+</body>
+</html>
