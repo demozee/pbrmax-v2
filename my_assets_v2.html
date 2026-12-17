@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<title>我的资产 · PBRMAX</title>
+<title>个人中心 · PBRMAX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -350,30 +350,30 @@ button { background: none; border: none; cursor: pointer; }
     <div class="px-top">
       <div>
         <h1 class="px-h1" id="ma-page-title">个人中心</h1>
-        <p class="px-sub" id="ma-page-sub">管理你的 3D 资产、工坊项目、灵感收藏与授权证书</p>
+        <p class="px-sub" id="ma-page-sub">管理你的灵感、我的资产、工坊画布与授权证书</p>
       </div>
       <div class="px-top-acts">
         <button type="button" class="btn-s" id="ma-creator-btn" onclick="navTo('creator_studio')">创作者工作室 →</button>
-        <button type="button" class="btn-p" id="ma-new-ws-btn" style="background:#FFFFFF;color:#000000">＋ 新建工坊项目</button>
+        <button type="button" class="btn-p" id="ma-new-ws-btn" style="background:#FFFFFF;color:#000000">＋ 新建工坊画布</button>
       </div>
     </div>
 
     <!-- 4-Card Data Hub KPI Strip (No duplicate credits card — credits live in global topbar) -->
-    <section class="kpi-grid" aria-label="资产数据概览">
+    <section class="kpi-grid" aria-label="个人中心数据概览">
+      <button type="button" class="kpi-card active" data-kpi-tab="concept">
+        <span class="kpi-k"><span>灵感</span><span>2D</span></span>
+        <span class="kpi-v" id="kpi-2d">0</span>
+      </button>
       <button type="button" class="kpi-card" data-kpi-tab="3d">
-        <span class="kpi-k"><span>我的 3D 资产</span><span>3D</span></span>
+        <span class="kpi-k"><span>我的资产</span><span>3D</span></span>
         <span class="kpi-v b" id="kpi-3d">0</span>
       </button>
       <button type="button" class="kpi-card" data-kpi-tab="projects">
-        <span class="kpi-k"><span>我的工坊项目</span><span>WORKSHOP</span></span>
+        <span class="kpi-k"><span>工坊画布</span><span>WORKSHOP</span></span>
         <span class="kpi-v" id="kpi-proj">0</span>
       </button>
-      <button type="button" class="kpi-card" data-kpi-tab="concept">
-        <span class="kpi-k"><span>灵感收藏与概念</span><span>2D</span></span>
-        <span class="kpi-v" id="kpi-2d">0</span>
-      </button>
       <button type="button" class="kpi-card" data-kpi-tab="certs">
-        <span class="kpi-k"><span>授权与合规证书</span><span>CERT</span></span>
+        <span class="kpi-k"><span>授权证书</span><span>CERT</span></span>
         <span class="kpi-v g" id="kpi-certs">0</span>
       </button>
     </section>
@@ -382,13 +382,13 @@ button { background: none; border: none; cursor: pointer; }
     <section>
       <div class="tb">
         <div class="tb-tabs" id="ma-tabs">
-          <button type="button" class="tb-tab active" data-tab="3d">3D 资产</button>
-          <button type="button" class="tb-tab" data-tab="projects">工坊项目</button>
-          <button type="button" class="tb-tab" data-tab="concept">灵感收藏与概念</button>
+          <button type="button" class="tb-tab active" data-tab="concept">灵感</button>
+          <button type="button" class="tb-tab" data-tab="3d">我的资产</button>
+          <button type="button" class="tb-tab" data-tab="projects">工坊画布</button>
           <button type="button" class="tb-tab" data-tab="certs">授权证书</button>
         </div>
         <div class="tb-right">
-          <input id="ma-search" class="tb-search" type="text" placeholder="搜索资产或工坊项目…" />
+          <input id="ma-search" class="tb-search" type="text" placeholder="搜索灵感、资产或工坊画布…" />
           <div class="seg" id="ma-view-seg" role="group" aria-label="视图切换">
             <button type="button" class="active" data-view="list">列表</button>
             <button type="button" data-view="grid">紧凑网格</button>
@@ -461,7 +461,7 @@ function openWorkshopWith(assetOrId) {
 }
 
 (function () {
-  var st = { tab: '3d', view: 'list', q: '' };
+  var st = { tab: 'concept', view: 'list', q: '' };
   var selected3dIds = new Set();
   var mcpShareState = { open: false, kind: 'batch', title: '', items: [], target: 'ue5', copied: false, ptr: '' };
 
@@ -653,14 +653,14 @@ function openWorkshopWith(assetOrId) {
                 '<button type="button" class="act-btn ws" data-ws-open="' + p.id + '">进入工坊 →</button>' +
                 '<button type="button" class="act-btn" data-ws-mcp="' + p.id + '">MCP 同步</button>' +
               '</div>' +
-              '<button type="button" class="act-btn" data-ws-del="' + p.id + '" title="删除项目" style="border-color:transparent;background:transparent;color:#7A7A84">删除</button>' +
+              '<button type="button" class="act-btn" data-ws-del="' + p.id + '" title="删除画布" style="border-color:transparent;background:transparent;color:#7A7A84">删除</button>' +
             '</div>' +
           '</div>' +
         '</article>';
       }).join('') +
       (addingWsProj
         ? '<form class="ws-add-form" id="ws-add-form">' +
-            '<div style="font-size:13px;font-weight:600;color:#FFFFFF">新建工坊项目</div>' +
+            '<div style="font-size:13px;font-weight:600;color:#FFFFFF">新建工坊画布</div>' +
             '<div style="font-size:11.5px;color:#84848E">每个工坊画布独立保存对话记录、节点拓扑与 3D 产出</div>' +
             '<input id="ws-new-name" class="tb-search" style="width:100%;height:34px" placeholder="例如：宋代青瓷瓶 · 材质迭代" required maxlength="32" />' +
             '<div style="display:flex;gap:8px;margin-top:4px">' +
@@ -668,7 +668,7 @@ function openWorkshopWith(assetOrId) {
               '<button type="button" class="act-btn" id="ws-add-cancel" style="height:32px">取消</button>' +
             '</div>' +
           '</form>'
-        : '<button type="button" class="ws-add-card" id="ws-add-trigger"><span style="font-size:22px;font-weight:500">＋</span><span style="font-size:13px;font-weight:500">新建工坊项目</span><span style="font-size:11.5px;color:#6E6E78">每一个工坊即一个独立项目</span></button>') +
+        : '<button type="button" class="ws-add-card" id="ws-add-trigger"><span style="font-size:22px;font-weight:500">＋</span><span style="font-size:13px;font-weight:500">新建工坊画布</span><span style="font-size:11.5px;color:#6E6E78">每一个画布即一个独立工坊项目</span></button>') +
     '</div>';
 
     box.querySelectorAll('[data-ws-open]').forEach(function (el) {
@@ -707,7 +707,7 @@ function openWorkshopWith(assetOrId) {
         var id = b.getAttribute('data-ws-del');
         var next = loadWorkshopProjects().filter(function (x) { return x.id !== id; });
         saveWorkshopProjects(next);
-        toast('已移除工坊项目');
+        toast('已移除工坊画布');
         render();
       };
     });
@@ -731,7 +731,7 @@ function openWorkshopWith(assetOrId) {
       saveWorkshopProjects(cur);
       addingWsProj = false;
       render();
-      toast('已创建工坊项目：' + nm);
+      toast('已创建工坊画布：' + nm);
       navTo('generate');
     };
   }
@@ -843,8 +843,8 @@ function openWorkshopWith(assetOrId) {
     var pSub = document.getElementById('ma-page-sub');
     if (pTitle) pTitle.textContent = isEnt ? '企业资产中心' : '个人中心';
     if (pSub) pSub.textContent = isEnt
-      ? (((crState.enterpriseProfile && crState.enterpriseProfile.company) || '企业空间') + ' · 统一管理已购 3D 资产、工坊项目与企业授权证书')
-      : (((crState && crState.personalProfile && crState.personalProfile.name) || '林蔚') + ' · 管理你的 3D 资产、工坊项目、灵感收藏与授权证书');
+      ? (((crState.enterpriseProfile && crState.enterpriseProfile.company) || '企业空间') + ' · 统一管理灵感、企业资产、工坊画布与授权证书')
+      : (((crState && crState.personalProfile && crState.personalProfile.name) || '林蔚') + ' · 管理你的灵感、我的资产、工坊画布与授权证书');
 
     var creatorBtn = document.getElementById('ma-creator-btn');
     if (creatorBtn) creatorBtn.style.display = isEnt ? 'none' : '';
@@ -953,6 +953,11 @@ function openWorkshopWith(assetOrId) {
         items.map(function (it) {
           var is3d = it.stage === 'ai3d' || it.stage === 'scan';
           var isSel = is3d && selected3dIds.has(it.id);
+          var poly = (it.polyCount || '').trim();
+          var res = (it.resolution || '').trim();
+          var specText = (poly && res && res.indexOf(poly) !== -1)
+            ? res
+            : ((poly && res && poly.indexOf(res) !== -1) ? poly : ([poly, res].filter(Boolean).join(' · ') || '4K PBR'));
           return '<div class="list-row' + (showMultiChk ? '' : ' no-chk') + (isSel ? ' selected' : '') + '" data-open="' + it.id + '">' +
             (showMultiChk ? (is3d ? '<input type="checkbox" class="ma-chk" data-sel="' + it.id + '"' + (isSel ? ' checked' : '') + ' aria-label="选择 ' + it.title + '" />' : '<span></span>') : '') +
             '<div class="row-main">' +
@@ -960,7 +965,7 @@ function openWorkshopWith(assetOrId) {
               '<div style="min-width:0"><div class="row-title">' + it.title + '</div><div class="row-meta">' + ((it.tags && it.tags.material && it.tags.material[0]) || 'PBR 资产') + '</div></div>' +
             '</div>' +
             '<div><span class="badge ' + it.stage + '">' + (it.isBookmark ? '灵感收藏' : stageLabel(it.stage)) + '</span></div>' +
-            '<div class="col-spec" style="font-family:var(--mono);font-size:12px;color:var(--t2)">' + (it.polyCount || '—') + ' · ' + (it.resolution || '4K PBR') + '</div>' +
+            '<div class="col-spec" style="font-family:var(--mono);font-size:12px;color:var(--t2)">' + specText + '</div>' +
             '<div class="row-acts">' +
               (is3d
                 ? ('<button type="button" class="act-btn ws" data-mcp-one="' + it.id + '">发给 Agent</button><button type="button" class="act-btn" data-dl="' + it.id + '">下载</button>')
@@ -1041,20 +1046,6 @@ function openWorkshopWith(assetOrId) {
         navTo(targetPage, { assetId: aid });
       };
     });
-
-    // Render studio / artist refinement orders ONLY when present in Personal space
-    var ordBox = document.getElementById('ma-orders');
-    var orders = [];
-    try { orders = JSON.parse(localStorage.getItem('pbrmax.studio.reviews.v1') || '[]'); } catch (_) {}
-    if (ordersSec) ordersSec.style.display = (!isEnt && orders.length) ? '' : 'none';
-    if (ordBox && orders.length) {
-      ordBox.innerHTML = orders.slice(0, 4).map(function (o) {
-        return '<div class="ord-row">' +
-          '<div><strong style="font-weight:500;color:var(--t1)">' + o.name + '</strong><span style="color:var(--t3);margin-left:8px;font-size:11.5px">' + (o.category || '扫描级') + ' · ' + (o.submittedAt || '刚刚') + '</span></div>' +
-          '<span class="badge refining">处理中</span>' +
-        '</div>';
-      }).join('');
-    }
   }
 
   document.querySelectorAll('[data-kpi-tab]').forEach(function (b) {
