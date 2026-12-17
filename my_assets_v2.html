@@ -80,38 +80,48 @@ button { background: none; border: none; cursor: pointer; }
   text-align: left; display: flex; flex-direction: column; gap: 6px; transition: border-color 140ms, background 140ms;
 }
 .kpi-card:hover { border-color: var(--b-str); background: var(--hover); }
+.kpi-card.active { border-color: #FFFFFF; background: #141417; }
 .kpi-k { font-size: 12px; color: var(--t3); display: flex; align-items: center; justify-content: space-between; }
 .kpi-v { font-family: var(--mono); font-size: 28px; font-weight: 700; color: #FFFFFF; line-height: 1.1; }
 .kpi-v.y { color: var(--brand-yellow); }
 .kpi-v.g { color: #EFEFEF; }
 .kpi-v.b { color: #FFFFFF; }
 
-/* Project / World DNA Containers */
-.proj-sec { display: flex; flex-direction: column; gap: 10px; }
-.proj-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.proj-title { font-size: 13.5px; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px; }
-.proj-exp-pill {
-  font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px;
-  border: 1px solid var(--b-def); background: var(--elevated); color: var(--t2);
+/* Workshop Canvas Projects Grid ("每一个工坊是一个我的项目") */
+.ws-proj-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .ws-proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .ws-proj-grid { grid-template-columns: 1fr; } }
+.ws-card {
+  border-radius: 12px; border: 1px solid #242428; background: #111113; overflow: hidden;
+  display: flex; flex-direction: column; transition: border-color 140ms, transform 140ms;
 }
-.proj-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 900px) { .proj-grid { grid-template-columns: 1fr; } }
-.proj-card {
-  padding: 15px 16px; border-radius: 10px; border: 1px solid var(--b-sub); background: var(--surface);
-  display: flex; flex-direction: column; gap: 8px; transition: border-color 140ms;
+.ws-card:hover { border-color: #46464E; transform: translateY(-1px); }
+.ws-cover {
+  position: relative; height: 152px; background: radial-gradient(circle at 50% 45%, #1D1D22, #0B0B0D 78%);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
+  border-bottom: 1px solid #1E1E24;
 }
-.proj-card:hover { border-color: var(--b-str); }
-.proj-card.active { border-color: #FFFFFF; background: #141414; }
-.proj-c-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.proj-c-name { font-size: 14px; font-weight: 600; color: #FFFFFF; }
-.proj-c-tag { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--elevated); border: 1px solid var(--b-def); color: #EFEFEF; white-space: nowrap; flex-shrink: 0; }
-.proj-dna { font-family: var(--mono); font-size: 11px; color: var(--t3); line-height: 1.5; }
-.proj-acts { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
-.proj-add {
-  border-style: dashed; align-items: center; justify-content: center; text-align: center;
-  color: var(--t2); cursor: pointer; min-height: 118px;
+.ws-cover img { width: 100%; height: 100%; object-fit: contain; padding: 14px; display: block; }
+.ws-cover-badge {
+  position: absolute; top: 10px; left: 10px;
+  font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(12,12,14,0.84); border: 1px solid #303038; color: #D8D8E0;
 }
-.proj-add:hover { color: #FFFFFF; border-color: #FFFFFF; }
+.ws-body { padding: 13px 15px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.ws-title { font-size: 14px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.ws-meta { font-size: 11.5px; color: #84848E; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ws-acts { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid #1E1E24; }
+.ws-acts-l { display: inline-flex; align-items: center; gap: 6px; }
+.ws-add-card {
+  border-radius: 12px; border: 1px dashed #32323A; background: #0E0E10;
+  min-height: 248px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  color: #9A9AA4; cursor: pointer; transition: border-color 140ms, color 140ms, background 140ms;
+}
+.ws-add-card:hover { border-color: #FFFFFF; color: #FFFFFF; background: #141418; }
+.ws-add-form {
+  border-radius: 12px; border: 1px solid #44444E; background: #141418;
+  min-height: 248px; padding: 18px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+}
 
 /* Asset Toolbar */
 .tb {
@@ -339,19 +349,24 @@ button { background: none; border: none; cursor: pointer; }
   <main class="px-wrap">
     <div class="px-top">
       <div>
-        <h1 class="px-h1">我的资产</h1>
+        <h1 class="px-h1" id="ma-page-title">个人中心</h1>
+        <p class="px-sub" id="ma-page-sub">管理你的 3D 资产、工坊项目、灵感收藏与授权证书</p>
       </div>
       <div class="px-top-acts">
         <button type="button" class="btn-s" id="ma-creator-btn" onclick="navTo('creator_studio')">创作者工作室 →</button>
-        <button type="button" class="btn-p" style="background:#FFFFFF;color:#000000" onclick="navTo('generate')">打开工坊 →</button>
+        <button type="button" class="btn-p" id="ma-new-ws-btn" style="background:#FFFFFF;color:#000000">＋ 新建工坊项目</button>
       </div>
     </div>
 
-    <!-- 4-Card Data Hub KPI Strip -->
+    <!-- 4-Card Data Hub KPI Strip (No duplicate credits card — credits live in global topbar) -->
     <section class="kpi-grid" aria-label="资产数据概览">
       <button type="button" class="kpi-card" data-kpi-tab="3d">
         <span class="kpi-k"><span>我的 3D 资产</span><span>3D</span></span>
         <span class="kpi-v b" id="kpi-3d">0</span>
+      </button>
+      <button type="button" class="kpi-card" data-kpi-tab="projects">
+        <span class="kpi-k"><span>我的工坊项目</span><span>WORKSHOP</span></span>
+        <span class="kpi-v" id="kpi-proj">0</span>
       </button>
       <button type="button" class="kpi-card" data-kpi-tab="concept">
         <span class="kpi-k"><span>灵感收藏与概念</span><span>2D</span></span>
@@ -361,33 +376,20 @@ button { background: none; border: none; cursor: pointer; }
         <span class="kpi-k"><span>授权与合规证书</span><span>CERT</span></span>
         <span class="kpi-v g" id="kpi-certs">0</span>
       </button>
-      <button type="button" class="kpi-card" onclick="window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.openModal('ledger')">
-        <span class="kpi-k"><span>可用积分</span><span>充值 / 开票 →</span></span>
-        <span class="kpi-v y" id="kpi-cr">2,000</span>
-      </button>
     </section>
 
-    <!-- Project / World DNA Containers & Global Export Sync -->
-    <section class="proj-sec" aria-label="项目与 World DNA">
-      <div class="proj-hd">
-        <span class="proj-title">项目与 World DNA<span class="proj-exp-pill" id="ma-exp-badge">全局导出规范：通用标准</span></span>
-        <span style="font-size:12px;color:var(--t3)">绑定扫描母本材质、统一光影与企业项目合规授权</span>
-      </div>
-      <div class="proj-grid" id="ma-projects"></div>
-    </section>
-
-    <!-- Compact Asset Workspace -->
+    <!-- Compact Asset & Workshop Workspace -->
     <section>
       <div class="tb">
         <div class="tb-tabs" id="ma-tabs">
           <button type="button" class="tb-tab active" data-tab="3d">3D 资产</button>
+          <button type="button" class="tb-tab" data-tab="projects">工坊项目</button>
           <button type="button" class="tb-tab" data-tab="concept">灵感收藏与概念</button>
           <button type="button" class="tb-tab" data-tab="certs">授权证书</button>
-          <button type="button" class="tb-tab" data-tab="all">全部</button>
         </div>
         <div class="tb-right">
-          <input id="ma-search" class="tb-search" type="text" placeholder="搜索我的资产…" />
-          <div class="seg" role="group" aria-label="视图切换">
+          <input id="ma-search" class="tb-search" type="text" placeholder="搜索资产或工坊项目…" />
+          <div class="seg" id="ma-view-seg" role="group" aria-label="视图切换">
             <button type="button" class="active" data-view="list">列表</button>
             <button type="button" data-view="grid">紧凑网格</button>
           </div>
@@ -581,36 +583,37 @@ function openWorkshopWith(assetOrId) {
     clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove('show'); }, 2200);
   }
 
-  var PROJ_KEY = 'pbrmax.projects.v1';
-  var DEFAULT_PROJECTS = [
-    { id: 'proj-tang', name: '唐代雨后废墟 · UE5', tag: '企业商用授权', dna: 'World DNA：砂岩实扫风化 · 无烘焙影棚光 · 10.24 px/cm', engine: 'UE5' },
-    { id: 'proj-cyber', name: '赛博工业区 · Blender', tag: '团队标准', dna: 'World DNA：锈蚀工业铸铁 · 高反差侧逆光 · 4K PBR', engine: 'Blender' }
-  ];
-  function loadProjects() {
-    var base = DEFAULT_PROJECTS.slice();
+  function wsProjKey() { return 'pbrmax.workshop.projects.' + getSpaceMode() + '.v1'; }
+  function defaultWorkshopProjects(mode) {
+    if (mode === 'enterprise') {
+      return [
+        { id: 'ws-ent-1', name: '唐代雨后废墟 · 场景资产工坊', nodes: 8, outputs: 3, updatedAt: '18 分钟前', status: '已产出 3D', engine: 'UE5', assetId: 'ast-004', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png' },
+        { id: 'ws-ent-2', name: '旧街巷杂物 · 8K 重建工坊', nodes: 5, outputs: 2, updatedAt: '昨天 16:40', status: '迭代中', engine: 'Blender', assetId: 'landmark-pump', image: '' }
+      ];
+    }
+    return [
+      { id: 'ws-per-1', name: '松石绿金属台灯 · 造型变体', nodes: 6, outputs: 2, updatedAt: '10 分钟前', status: '已产出 3D', engine: 'Blender', assetId: 'scene-lamp', image: '' },
+      { id: 'ws-per-2', name: '水蜜桃与静物 · 材质实验', nodes: 4, outputs: 1, updatedAt: '昨天 20:15', status: '已产出 3D', engine: 'UE5', assetId: 'ast-013', image: 'assets/peach/turntable/frame_00.jpg' }
+    ];
+  }
+  function loadWorkshopProjects() {
+    var mode = getSpaceMode();
+    var key = wsProjKey();
     try {
-      var raw = localStorage.getItem(PROJ_KEY);
-      if (raw) { var a = JSON.parse(raw); if (Array.isArray(a) && a.length) base = a; }
+      var raw = localStorage.getItem(key);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
     } catch (_) {}
-    // Merge any projects added in Enterprise Checkout so both stay 100% synced
-    if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) {
-      var ep = window.PBRMAX_CREDITS.getState().enterpriseProfile || {};
-      (ep.projects || []).forEach(function (name) {
-        if (name && !base.some(function (x) { return x.name === name; })) {
-          base.unshift({ id: 'proj-' + Math.abs(name.length * 31 + name.charCodeAt(0)), name: name, tag: '企业商用授权', dna: 'World DNA：PBRMAX 8K 实扫基底 · 无烘焙影棚光', engine: 'UE5' });
-        }
-      });
-    }
-    return base;
+    var def = defaultWorkshopProjects(mode);
+    try { localStorage.setItem(key, JSON.stringify(def)); } catch (_) {}
+    return def;
   }
-  function saveProjects(arr) {
-    try { localStorage.setItem(PROJ_KEY, JSON.stringify(arr)); } catch (_) {}
-    if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.updateEnterpriseProfile) {
-      var names = arr.map(function (x) { return x.name; }).filter(Boolean);
-      window.PBRMAX_CREDITS.updateEnterpriseProfile({ projects: names });
-    }
+  function saveWorkshopProjects(arr) {
+    try { localStorage.setItem(wsProjKey(), JSON.stringify(arr)); } catch (_) {}
   }
-  var addingProj = false;
+  var addingWsProj = false;
 
   function stageLabel(s) {
     if (s === 'scan') return 'PBRMAX 扫描级';
@@ -620,36 +623,74 @@ function openWorkshopWith(assetOrId) {
     return '四视图概念';
   }
 
-  function renderProjects() {
-    var expCfg = window.PBRMAX_EXPORT ? window.PBRMAX_EXPORT.getActive() : { name: '通用标准', res: '4K', fmt: 'PNG' };
-    var expSum = window.PBRMAX_EXPORT ? window.PBRMAX_EXPORT.formatSummary(expCfg) : 'LOD0 · 4K PNG 8bit';
-    var badge = document.getElementById('ma-exp-badge');
-    if (badge) badge.textContent = '全局导出规范：' + expCfg.name + '（' + expSum + '）';
+  function wsCoverImg(p) {
+    if (p.image) return p.image;
+    if (p.assetId && window.PBRMAX_STORE) {
+      var found = window.PBRMAX_STORE.get(p.assetId);
+      if (found) return (found.referenceViews && found.referenceViews[0]) || found.image || '';
+    }
+    return '';
+  }
 
-    var box = document.getElementById('ma-projects');
-    if (!box) return;
-    var projs = loadProjects();
-    box.innerHTML = projs.map(function (p) {
-      return '<div class="proj-card" data-proj="' + p.id + '">' +
-        '<div class="proj-c-top"><span class="proj-c-name">' + p.name + '</span><span class="proj-c-tag">' + p.tag + '</span></div>' +
-        '<div class="proj-dna">' + p.dna + '</div>' +
-        '<div class="proj-acts">' +
-          '<button type="button" class="act-btn ws" data-proj-mcp="' + p.id + '">MCP 同步项目</button>' +
-          '<button type="button" class="act-btn" data-proj-exp="' + p.id + '">导出 → ' + p.engine + '</button>' +
-        '</div>' +
-      '</div>';
-    }).join('') +
-    (addingProj
-      ? '<div class="proj-card" style="gap:8px;justify-content:center">' +
-          '<div style="font-size:12px;font-weight:600;color:#FFFFFF">新建项目（同步至企业结算列表）</div>' +
-          '<input id="ma-proj-name-in" class="tb-search" style="width:100%" placeholder="如：明清古刹雪景 · UE5" />' +
-          '<div style="display:flex;gap:6px"><button type="button" class="act-btn ws" id="ma-proj-save" style="flex:1">确认创建</button><button type="button" class="act-btn" id="ma-proj-cancel">取消</button></div>' +
-        '</div>'
-      : '<button type="button" class="proj-card proj-add" id="ma-add-proj"><span style="font-size:18px;font-weight:600">+</span><span style="font-size:12.5px">新建项目 / 绑定 World DNA</span></button>');
+  function renderWorkshopProjectsTab(box) {
+    var list = loadWorkshopProjects().filter(function (p) {
+      if (!st.q) return true;
+      return (p.name + ' ' + p.status + ' ' + p.engine).toLowerCase().indexOf(st.q.toLowerCase()) !== -1;
+    });
+    box.innerHTML = '<div class="ws-proj-grid">' +
+      list.map(function (p) {
+        var img = wsCoverImg(p);
+        return '<article class="ws-card" data-ws-id="' + p.id + '">' +
+          '<div class="ws-cover" data-ws-open="' + p.id + '">' +
+            (img ? '<img src="' + img + '" alt="' + p.name + '" />' : '<div class="thumb-orb" style="width:58px;height:58px;background:radial-gradient(circle at 35% 30%,#A6A096,#565048 60%,#1C1B18)"></div>') +
+            '<span class="ws-cover-badge">' + p.nodes + ' 节点 · ' + p.status + '</span>' +
+          '</div>' +
+          '<div class="ws-body">' +
+            '<div class="ws-title" data-ws-open="' + p.id + '">' + p.name + '</div>' +
+            '<div class="ws-meta"><span>最近编辑 ' + p.updatedAt + '</span><span>·</span><span>产出 ' + p.outputs + ' 件 3D</span></div>' +
+            '<div class="ws-acts">' +
+              '<div class="ws-acts-l">' +
+                '<button type="button" class="act-btn ws" data-ws-open="' + p.id + '">进入工坊 →</button>' +
+                '<button type="button" class="act-btn" data-ws-mcp="' + p.id + '">MCP 同步</button>' +
+              '</div>' +
+              '<button type="button" class="act-btn" data-ws-del="' + p.id + '" title="删除项目" style="border-color:transparent;background:transparent;color:#7A7A84">删除</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join('') +
+      (addingWsProj
+        ? '<form class="ws-add-form" id="ws-add-form">' +
+            '<div style="font-size:13px;font-weight:600;color:#FFFFFF">新建工坊项目</div>' +
+            '<div style="font-size:11.5px;color:#84848E">每个工坊画布独立保存对话记录、节点拓扑与 3D 产出</div>' +
+            '<input id="ws-new-name" class="tb-search" style="width:100%;height:34px" placeholder="例如：宋代青瓷瓶 · 材质迭代" required maxlength="32" />' +
+            '<div style="display:flex;gap:8px;margin-top:4px">' +
+              '<button type="submit" class="act-btn ws" style="flex:1;height:32px">创建并进入工坊</button>' +
+              '<button type="button" class="act-btn" id="ws-add-cancel" style="height:32px">取消</button>' +
+            '</div>' +
+          '</form>'
+        : '<button type="button" class="ws-add-card" id="ws-add-trigger"><span style="font-size:22px;font-weight:500">＋</span><span style="font-size:13px;font-weight:500">新建工坊项目</span><span style="font-size:11.5px;color:#6E6E78">每一个工坊即一个独立项目</span></button>') +
+    '</div>';
 
-    box.querySelectorAll('[data-proj-mcp]').forEach(function (b) {
-      b.onclick = function () {
-        var pr = projs.find(function (x) { return x.id === b.getAttribute('data-proj-mcp'); });
+    box.querySelectorAll('[data-ws-open]').forEach(function (el) {
+      el.onclick = function () {
+        var pr = list.find(function (x) { return x.id === el.getAttribute('data-ws-open'); });
+        if (!pr) return;
+        try {
+          localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
+            assetId: pr.assetId || '',
+            title: pr.name,
+            projectId: pr.id,
+            from: 'workshop_project',
+            ts: Date.now()
+          }));
+        } catch (_) {}
+        navTo('generate', pr.assetId ? { assetId: pr.assetId } : {});
+      };
+    });
+    box.querySelectorAll('[data-ws-mcp]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var pr = list.find(function (x) { return x.id === b.getAttribute('data-ws-mcp'); });
         if (!pr) return;
         openMcpShare({
           kind: 'project',
@@ -660,52 +701,39 @@ function openWorkshopWith(assetOrId) {
         });
       };
     });
-    box.querySelectorAll('[data-proj-exp]').forEach(function (b) {
-      b.onclick = function () {
-        var pr = projs.find(function (x) { return x.id === b.getAttribute('data-proj-exp'); });
-        var manifest = 'PBRMAX 项目导出清单\n项目名称：' + (pr ? pr.name : '未命名项目') + '\n导出预设：' + expCfg.name + '（' + expSum + '）\n目标引擎：' + (pr ? pr.engine : 'UE5') + '\n导出时间：' + new Date().toLocaleString() + '\n';
-        try {
-          var blob = new Blob([manifest], { type: 'text/plain;charset=utf-8' });
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'PBRMAX-Export-' + (pr ? pr.id : 'project') + '.txt';
-          a.click();
-        } catch (_) {}
-        toast('已按「' + expCfg.name + '」下载项目导出清单：' + (pr ? pr.name : ''));
-      };
-    });
-    box.querySelectorAll('[data-proj-cert]').forEach(function (b) {
-      b.onclick = function () {
-        st.tab = 'certs';
-        document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-tab') === 'certs'); });
+    box.querySelectorAll('[data-ws-del]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = b.getAttribute('data-ws-del');
+        var next = loadWorkshopProjects().filter(function (x) { return x.id !== id; });
+        saveWorkshopProjects(next);
+        toast('已移除工坊项目');
         render();
       };
     });
-    var addBtn = document.getElementById('ma-add-proj');
-    if (addBtn) {
-      addBtn.onclick = function () {
-        addingProj = true;
-        renderProjects();
-        var inp = document.getElementById('ma-proj-name-in');
-        if (inp) inp.focus();
-      };
-    }
-    var cancelProjBtn = document.getElementById('ma-proj-cancel');
-    if (cancelProjBtn) cancelProjBtn.onclick = function () { addingProj = false; renderProjects(); };
-    var saveProjBtn = document.getElementById('ma-proj-save');
-    if (saveProjBtn) {
-      saveProjBtn.onclick = function () {
-        var inp = document.getElementById('ma-proj-name-in');
-        var name = (inp && inp.value || '').trim();
-        if (!name) { toast('请输入项目名称'); return; }
-        var next = loadProjects();
-        next.unshift({ id: 'proj-' + Date.now(), name: name, tag: '企业商用授权', dna: 'World DNA：PBRMAX 8K 实扫基底 · 无烘焙影棚光', engine: 'UE5' });
-        saveProjects(next);
-        addingProj = false;
-        renderProjects();
-        toast('已创建并同步项目：' + name);
-      };
-    }
+    var trig = document.getElementById('ws-add-trigger');
+    if (trig) trig.onclick = function () {
+      addingWsProj = true;
+      render();
+      var inp = document.getElementById('ws-new-name');
+      if (inp) inp.focus();
+    };
+    var cxl = document.getElementById('ws-add-cancel');
+    if (cxl) cxl.onclick = function () { addingWsProj = false; render(); };
+    var addForm = document.getElementById('ws-add-form');
+    if (addForm) addForm.onsubmit = function (e) {
+      e.preventDefault();
+      var nm = (document.getElementById('ws-new-name').value || '').trim();
+      if (!nm) return;
+      var cur = loadWorkshopProjects();
+      var created = { id: 'ws-' + Date.now(), name: nm, nodes: 1, outputs: 0, updatedAt: '刚刚', status: '新建画布', engine: 'UE5', assetId: '', image: '' };
+      cur.unshift(created);
+      saveWorkshopProjects(cur);
+      addingWsProj = false;
+      render();
+      toast('已创建工坊项目：' + nm);
+      navTo('generate');
+    };
   }
 
   function collectUnifiedAssets() {
@@ -809,20 +837,46 @@ function openWorkshopWith(assetOrId) {
   }
 
   function render() {
-    renderProjects();
+    var crState = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
+    var isEnt = Boolean(crState && crState.accountType === 'enterprise');
+    var pTitle = document.getElementById('ma-page-title');
+    var pSub = document.getElementById('ma-page-sub');
+    if (pTitle) pTitle.textContent = isEnt ? '企业资产中心' : '个人中心';
+    if (pSub) pSub.textContent = isEnt
+      ? (((crState.enterpriseProfile && crState.enterpriseProfile.company) || '企业空间') + ' · 统一管理已购 3D 资产、工坊项目与企业授权证书')
+      : (((crState && crState.personalProfile && crState.personalProfile.name) || '林蔚') + ' · 管理你的 3D 资产、工坊项目、灵感收藏与授权证书');
+
+    var creatorBtn = document.getElementById('ma-creator-btn');
+    if (creatorBtn) creatorBtn.style.display = isEnt ? 'none' : '';
+    var ordersSec = document.getElementById('ma-orders-sec');
+    if (ordersSec) ordersSec.style.display = isEnt ? 'none' : '';
+    var viewSeg = document.getElementById('ma-view-seg');
+    if (viewSeg) viewSeg.style.display = (st.tab === 'projects' || st.tab === 'certs') ? 'none' : '';
+
     var allMine = collectUnifiedAssets();
+    var wsProjs = loadWorkshopProjects();
     var cnt3d = allMine.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; }).length;
     var cnt2d = allMine.filter(function (x) { return x.stage === 'concept'; }).length;
     var certs = window.PBRMAX_CHECKOUT ? window.PBRMAX_CHECKOUT.getCertificates() : [];
     document.getElementById('kpi-3d').textContent = String(cnt3d);
+    var projKpi = document.getElementById('kpi-proj');
+    if (projKpi) projKpi.textContent = String(wsProjs.length);
     document.getElementById('kpi-2d').textContent = String(cnt2d);
     var certEl = document.getElementById('kpi-certs');
     if (certEl) certEl.textContent = String(certs.length);
-    if (window.PBRMAX_CREDITS) {
-      document.getElementById('kpi-cr').textContent = window.PBRMAX_CREDITS.getState().balance.toLocaleString('en-US');
-    }
+    document.querySelectorAll('[data-kpi-tab]').forEach(function (c) {
+      c.classList.toggle('active', c.getAttribute('data-kpi-tab') === st.tab);
+    });
+    document.querySelectorAll('[data-tab]').forEach(function (x) {
+      x.classList.toggle('active', x.getAttribute('data-tab') === st.tab);
+    });
 
     var box = document.getElementById('ma-container');
+    if (st.tab === 'projects') {
+      syncBatchBar([]);
+      renderWorkshopProjectsTab(box);
+      return;
+    }
     if (st.tab === 'certs') {
       syncBatchBar([]);
       var filteredCerts = certs.filter(function (c) {
@@ -977,21 +1031,12 @@ function openWorkshopWith(assetOrId) {
       };
     });
 
-    // Hide creator-only entry & creator listing orders when in Enterprise space (enterprise accounts buy/manage assets only)
-    var crState = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
-    var isEnt = Boolean(crState && crState.accountType === 'enterprise');
-    var creatorBtn = document.getElementById('ma-creator-btn');
-    if (creatorBtn) creatorBtn.style.display = isEnt ? 'none' : '';
-    var ordersSec = document.getElementById('ma-orders-sec');
-    if (ordersSec) ordersSec.style.display = isEnt ? 'none' : '';
-
-    // Render studio / artist refinement orders
+    // Render studio / artist refinement orders ONLY when present in Personal space
     var ordBox = document.getElementById('ma-orders');
     var orders = [];
     try { orders = JSON.parse(localStorage.getItem('pbrmax.studio.reviews.v1') || '[]'); } catch (_) {}
-    if (!orders.length) {
-      ordBox.innerHTML = '<div style="font-size:12.5px;color:var(--t3)">暂无精修或上架工单。在资产视图点击「请模型师精修」后，进度将实时显示在这里。</div>';
-    } else {
+    if (ordersSec) ordersSec.style.display = (!isEnt && orders.length) ? '' : 'none';
+    if (ordBox && orders.length) {
       ordBox.innerHTML = orders.slice(0, 4).map(function (o) {
         return '<div class="ord-row">' +
           '<div><strong style="font-weight:500;color:var(--t1)">' + o.name + '</strong><span style="color:var(--t3);margin-left:8px;font-size:11.5px">' + (o.category || '扫描级') + ' · ' + (o.submittedAt || '刚刚') + '</span></div>' +
@@ -1020,6 +1065,13 @@ function openWorkshopWith(assetOrId) {
       b.classList.add('active'); st.view = b.getAttribute('data-view'); render();
     };
   });
+  document.getElementById('ma-new-ws-btn').onclick = function () {
+    st.tab = 'projects';
+    addingWsProj = true;
+    render();
+    var inp = document.getElementById('ws-new-name');
+    if (inp) inp.focus();
+  };
   document.getElementById('ma-search').oninput = function (e) { st.q = e.target.value.trim(); render(); };
   document.getElementById('ma-sel-clear').onclick = function () { selected3dIds.clear(); render(); };
   document.getElementById('ma-sel-dl').onclick = function () {

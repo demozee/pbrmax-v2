@@ -618,31 +618,30 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
               <span class="ud-av-lg" id="ud-av-lg">林</span>
               <div class="ud-info">
                 <div class="ud-name" id="ud-user-name">林蔚</div>
-                <div class="ud-sub" id="rail-acct-badge">个人账号 · 1 积分 = ¥1</div>
+                <div class="ud-sub" id="rail-acct-badge">个人空间</div>
               </div>
-            </div>
-            <div class="ud-credits-bar">
-              <span class="ud-cr-left"><span id="ud-cr-val">2,000</span> 积分</span>
-              <button type="button" class="ud-cr-topup" id="ud-topup-btn">充值积分</button>
             </div>
           </div>
 
-          <button type="button" class="ud-item" data-nav="dashboard" role="menuitem">
+          <button type="button" class="ud-item" data-nav="dashboard" data-tab="3d" role="menuitem">
             <span class="ud-item-l">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
               </svg>
-              <span>我的资产与授权证书</span>
+              <span>我的资产</span>
             </span>
           </button>
 
-          <button type="button" class="ud-item" id="ud-credits-btn" role="menuitem">
+          <button type="button" class="ud-item" data-nav="dashboard" data-tab="projects" role="menuitem">
             <span class="ud-item-l">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                <line x1="2" y1="10" x2="22" y2="10"></line>
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="18" cy="18" r="3"></circle>
+                <circle cx="18" cy="6" r="3"></circle>
+                <path d="M9 6h6"></path>
+                <path d="M6 9v3a6 6 0 0 0 6 6h3"></path>
               </svg>
-              <span>积分充值 · 账单与开票</span>
+              <span>我的工坊项目</span>
             </span>
           </button>
 
@@ -827,7 +826,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       if (nm) nm.textContent = pName;
       if (udNm) udNm.textContent = pName;
       if (tag) tag.textContent = '个人';
-      if (bg) bg.textContent = '个人账号 · 1 积分 = ¥1';
+      if (bg) bg.textContent = '个人空间';
       if (swLbl) swLbl.textContent = '切换至企业空间';
       if (swPill) swPill.textContent = '企业';
     }
@@ -1109,8 +1108,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     el.addEventListener('click', function () {
       var target = el.getAttribute('data-nav');
       var assetId = el.getAttribute('data-asset');
+      var tab = el.getAttribute('data-tab');
       setUserMenuOpen(false);
-      navigateTo(target, assetId ? { assetId: assetId } : {});
+      var params = {};
+      if (assetId) params.assetId = assetId;
+      if (tab) params.tab = tab;
+      navigateTo(target, params);
     });
   });
 
@@ -1141,12 +1144,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     } catch (_) {}
   }
   document.getElementById('rail-cr-pill').addEventListener('click', function () {
-    openCreditsModal('topup');
-  });
-  document.getElementById('ud-topup-btn').addEventListener('click', function () {
-    openCreditsModal('topup');
-  });
-  document.getElementById('ud-credits-btn').addEventListener('click', function () {
     openCreditsModal('topup');
   });
   document.getElementById('ud-mcp-btn').addEventListener('click', function () {
