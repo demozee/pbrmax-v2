@@ -849,7 +849,18 @@ function openWorkshopWith(assetOrId) {
     var creatorBtn = document.getElementById('ma-creator-btn');
     if (creatorBtn) creatorBtn.style.display = isEnt ? 'none' : '';
     var ordersSec = document.getElementById('ma-orders-sec');
-    if (ordersSec) ordersSec.style.display = isEnt ? 'none' : '';
+    var orders = [];
+    try { orders = JSON.parse(localStorage.getItem('pbrmax.studio.reviews.v1') || '[]'); } catch (_) {}
+    if (ordersSec) ordersSec.style.display = (!isEnt && orders.length) ? '' : 'none';
+    var ordBox = document.getElementById('ma-orders');
+    if (ordBox && orders.length) {
+      ordBox.innerHTML = orders.slice(0, 4).map(function (o) {
+        return '<div class="ord-row">' +
+          '<div><strong style="font-weight:500;color:var(--t1)">' + o.name + '</strong><span style="color:var(--t3);margin-left:8px;font-size:11.5px">' + (o.category || '扫描级') + ' · ' + (o.submittedAt || '刚刚') + '</span></div>' +
+          '<span class="badge refining">处理中</span>' +
+        '</div>';
+      }).join('');
+    }
     var viewSeg = document.getElementById('ma-view-seg');
     if (viewSeg) viewSeg.style.display = (st.tab === 'projects' || st.tab === 'certs') ? 'none' : '';
 
