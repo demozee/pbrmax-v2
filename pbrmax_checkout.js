@@ -20,10 +20,10 @@
 
   var DEFAULT_OWNED = {
     personal: [
-      { id: 'ast-013', name: '鲜切水蜜桃', image: 'assets/peach/turntable/frame_00.jpg', priceTier: 'l1', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 36.8K 面', typeZh: '3D 模型', certId: 'PBRMAX-PER-2026-0038', ownedAt: '2026-12-09 11:05', licenseType: 'personal', projectName: '个人项目授权（1 席位）' }
+      { id: 'ast-013', name: '鲜切水蜜桃', image: 'assets/peach/turntable/frame_00.jpg', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 36.8K 面', typeZh: '3D 模型', certId: 'PBRMAX-PER-2026-0038', ownedAt: '2026-12-09 11:05', licenseType: 'personal', projectName: '个人项目授权（1 席位）' }
     ],
     enterprise: [
-      { id: 'ast-004', name: '风化砂岩巨石', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', priceTier: 'l2', tierLabel: 'PBRMAX 扫描级', spec: '8K PBR · 13.8K 面', typeZh: '3D 模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟 · UE5' }
+      { id: 'ast-004', name: '风化砂岩巨石', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '8K PBR · 13.8K 面', typeZh: '3D 模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟 · UE5' }
     ]
   };
 
@@ -36,8 +36,8 @@
       holderName: '深空互动娱乐有限公司',
       contact: '91310115MA1K48X92Q',
       projectName: '唐代雨后废墟 · UE5',
-      items: [{ id: 'ast-004', name: '风化砂岩巨石', priceTier: 'l2', paid: 600, tierLabel: 'PBRMAX 扫描级' }],
-      totalPaid: 600,
+      items: [{ id: 'ast-004', name: '风化砂岩巨石', priceTier: 's', paid: 100, tierLabel: 'PBRMAX 扫描级' }],
+      totalPaid: 100,
       hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
     },
     {
@@ -48,8 +48,8 @@
       holderName: '林蔚',
       contact: '138****8821',
       projectName: '个人项目授权（1 席位）',
-      items: [{ id: 'ast-013', name: '鲜切水蜜桃', priceTier: 'l1', paid: 50, tierLabel: 'PBRMAX 扫描级' }],
-      totalPaid: 50,
+      items: [{ id: 'ast-013', name: '鲜切水蜜桃', priceTier: 's', paid: 10, tierLabel: 'PBRMAX 扫描级' }],
+      totalPaid: 10,
       hash: '7c9e6679742540de944be07fc1f90ae7c2d08f4e2a1f88e334a092a31c908b12'
     }
   ];
@@ -314,22 +314,19 @@
       bodyHtml = '<div style="padding:48px 16px;text-align:center;color:#7A7A7A;font-size:13px">' +
         '<div style="font-size:15px;color:#C6C6C6;margin-bottom:8px">购物车暂无资产</div>' +
         '<div>' + (isEnt
-          ? '在资产库挑选 3D 模型或贴图材质加入企业采购清单，结算时绑定授权项目并自动签发《企业项目合规证书》。'
-          : '在资产库挑选 3D 模型或贴图材质加入清单，满 3 件起自动享阶梯折扣（最高 6 折）。') + '</div>' +
+          ? '在资产库挑选 3D 模型或贴图材质加入企业采购清单，结算时绑定授权项目并自动签发《企业项目商用授权证书》。'
+          : '在资产库挑选 3D 模型或贴图材质加入清单，按标价直接扣积分结算；优惠统一收口于充值包加赠（最高 +20%）。') + '</div>' +
       '</div>';
     } else {
       if (!isEnt) {
-        var tierBar = nextTier
-          ? ('当前 ' + cart.length + ' 件' + (calc.rate < 1 ? ('（已享 ' + Math.round(calc.rate * 100) + ' 折）') : '') + '，再加 <strong style="color:#FFFFFF">' + nextTier.needed + ' 件</strong> 即可享 <span class="pco-y">' + nextTier.label + '</span>')
-          : ('已达最高件数阶梯 <span class="pco-y">6 折</span>');
-        bodyHtml += '<div class="pco-card" style="font-size:12px;color:#C6C6C6">' +
-          '<div class="pco-row"><span>个人件数阶梯折</span><span style="font-size:11px;color:#7A7A7A">3件95折 · 5件9折 · 10件8折 · 30件7折</span></div>' +
-          '<div style="margin-top:6px">' + tierBar + '</div>' +
+        bodyHtml += '<div class="pco-card" style="font-size:12px;color:#C6C6C6;line-height:1.55">' +
+          '<div class="pco-row"><strong style="color:#FFFFFF">个人项目授权 · 积分直扣</strong><button type="button" class="pco-btn sm" id="pco-open-topup">充值最高赠 20% →</button></div>' +
+          '<div style="margin-top:4px;color:#7A7A7A">消费优先消耗活动赠送积分 · 购物车不叠加阶梯折 · 已购资产永久可下载</div>' +
         '</div>';
       } else {
         bodyHtml += '<div class="pco-card" style="font-size:12px;color:#C6C6C6;line-height:1.55">' +
-          '<div class="pco-row"><strong style="color:#FFFFFF">企业商用授权模式</strong><button type="button" class="pco-btn sm" id="pco-open-ent-plans">企业年框咨询 →</button></div>' +
-          '<div style="margin-top:4px;color:#7A7A7A">公司全员不限席位共享 · 购买必选授权项目 · 自动签发法务级《企业项目合规证书》</div>' +
+          '<div class="pco-row"><strong style="color:#FFFFFF">企业商用授权（10× 个人价）</strong><button type="button" class="pco-btn sm" id="pco-open-ent-plans">企业定制方案 →</button></div>' +
+          '<div style="margin-top:4px;color:#7A7A7A">公司全员不限席位共享 · 购买必选授权项目 · 自动签发《企业项目商用授权证书》</div>' +
         '</div>';
       }
 
@@ -339,7 +336,7 @@
           '<div class="pco-row">' +
             '<div style="min-width:0">' +
               '<div style="font-size:13px;font-weight:500;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + it.name + ' <span style="font-family:Geist Mono,monospace;font-size:10.5px;color:#7A7A7A;font-weight:400">' + it.id + '</span></div>' +
-              '<div style="font-size:11px;color:#7A7A7A;margin-top:2px">' + it.tierLabel + ' · ' + (window.PBRMAX_CREDITS.ASSET_PRICES[it.priceTier] ? window.PBRMAX_CREDITS.ASSET_PRICES[it.priceTier].label : 'L2 标准件') + (it.isDailyFree && !isEnt ? ' · 每日限免' : '') + '</div>' +
+              '<div style="font-size:11px;color:#7A7A7A;margin-top:2px">' + it.tierLabel + ' · ' + (window.PBRMAX_CREDITS.ASSET_PRICES[it.priceTier] ? window.PBRMAX_CREDITS.ASSET_PRICES[it.priceTier].label : '3D 标准件') + (it.isDailyFree && !isEnt ? ' · 今日限免' : '') + '</div>' +
             '</div>' +
             '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0">' +
               '<span class="pco-y">' + (it.unitPrice === 0 ? '限免 0 积分' : (it.unitPrice + ' 积分')) + '</span>' +
@@ -423,6 +420,8 @@
     });
     var entPlanBtn = box.querySelector('#pco-open-ent-plans');
     if (entPlanBtn) entPlanBtn.onclick = function () { window.PBRMAX_CREDITS.openModal('enterprise'); };
+    var topupBtn = box.querySelector('#pco-open-topup');
+    if (topupBtn) topupBtn.onclick = function () { window.PBRMAX_CREDITS.openModal('topup'); };
 
     var verBtn = box.querySelector('#pco-e-verify');
     if (verBtn) {

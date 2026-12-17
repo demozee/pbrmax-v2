@@ -736,19 +736,19 @@ input { font: inherit; color: inherit; }
       <div class="split-head">
         <h2 class="sec-h2">灵活积分计费，<br/>契合个人与团队</h2>
         <div class="split-head-right">
-          <p>资产采购与 AI 创作共用同一积分钱包，永久有效不清零。个人享件数阶梯折，企业支持自助采购与年度框架定制。</p>
-          <button type="button" class="pill-outline pill-sm" onclick="openCreditsModal('enterprise')">预约企业年框咨询</button>
+          <p>资产采购与 AI 创作共用同一积分钱包，本金与活动赠分均永久有效不清零。充值最高加赠 20%，企业支持定制授权与实地扫描服务。</p>
+          <button type="button" class="pill-outline pill-sm" onclick="openCreditsModal('enterprise')">联系企业销售团队</button>
         </div>
       </div>
 
       <div class="two-tonal-grid">
         <div class="price-card">
           <div>
-            <div class="price-k">个人创作者 / 独立团队</div>
+            <div class="price-k">个人项目授权</div>
             <div class="price-big yellow-num">1 积分 = ¥1</div>
-            <div class="price-sub">贴图 5 积分 · 3D L1 50 积分 · L2 150 积分</div>
+            <div class="price-sub">贴图 5 积分 · 3D 资产 10–50 积分 · 充值最高加赠 20%</div>
             <p class="price-desc">
-              满 3 件起自动享购物车阶梯折扣（最高 6 折），每日限免 0 积分体验；心灵宫殿四视图 13 积分/次，工坊生模型 5–20 积分，后续可补差价升级企业项目授权。
+              充值本金与活动赠分均永久有效，消费优先扣赠分；每日限免 0 积分直领，心灵宫殿四视图 13 积分/次，工坊生模型 5–20 积分，后续可补差价升级企业商用授权。
             </p>
           </div>
           <div class="price-actions">
@@ -759,15 +759,15 @@ input { font: inherit; color: inherit; }
 
         <div class="price-card">
           <div>
-            <div class="price-k">企业与大型工作室</div>
-            <div class="price-big">全员共享</div>
-            <div class="price-sub">自助采购 + 定制年框 · 支持对公合同与增值税发票</div>
+            <div class="price-k">企业 / 工作室方案</div>
+            <div class="price-big">10× 商用授权</div>
+            <div class="price-sub">企业定制授权 + 8K 定制扫描服务 · 对公结算与增值税专票</div>
             <p class="price-desc">
-              不限席位共享已购资产，按项目绑定签发法务级《企业项目合规证书》；按充值包或年度框架统一开具报销发票，古建彩塑等重器 IP 支持专项商务对接。
+              支持单项目或多项目年度框架授权，签发《企业项目商用授权证书》；提供高精度实地扫描、NDA 保密隔离交付与 IP 重器专项商务对接。
             </p>
           </div>
           <div class="price-actions">
-            <button type="button" class="pill-primary pill-sm" onclick="openCreditsModal('enterprise')">了解企业方案</button>
+            <button type="button" class="pill-primary pill-sm" onclick="openCreditsModal('enterprise')">联系销售团队</button>
             <button type="button" class="pill-outline pill-sm" onclick="navTo('dashboard')">查看证书示例</button>
           </div>
         </div>
@@ -1178,12 +1178,12 @@ function openCreditsModal(tab) {
       var isEnt = acct === 'enterprise';
       strip.innerHTML = picks.map(function(it){
         var priceText = it.priceTier === 'ip'
-          ? 'IP 定制'
+          ? '单独咨询'
           : (it.priceTier === 'texture'
-            ? (isEnt ? '20 积分' : '5 积分')
-            : (it.priceTier === 'l1'
-              ? (isEnt ? '200 积分' : '50 积分')
-              : (isEnt ? '600 积分' : '150 积分')));
+            ? (isEnt ? '50 积分' : '5 积分')
+            : (it.priceTier === 'l1' || it.priceTier === 's'
+              ? (isEnt ? '100 积分' : '10 积分')
+              : (isEnt ? '200 积分' : '20 积分')));
         return '<button type="button" class="cat-card" onclick="navTo(\'discover\', { assetId: \''+it.id+'\' })">' +
           '<div class="cat-thumb"><img src="'+it.image+'" alt="'+it.title+'" loading="lazy" /></div>' +
           '<div class="cat-body">' +

@@ -4,10 +4,16 @@
   var STORE_KEY = 'pbrmax.credits.v2';
 
   var ASSET_PRICES = {
-    texture: { p: 5, e: 20, label: '材质 / 贴花' },
-    l1: { p: 50, e: 200, label: 'L1 小件' },
-    l2: { p: 150, e: 600, label: 'L2 标准件' },
-    ip: { p: null, e: null, label: 'IP 重器 · 项目咨询' }
+    texture: { p: 5,  e: 50,  label: '材质 / 贴花' },
+    s:       { p: 10, e: 100, label: '3D 小件 / 小道具' },
+    m:       { p: 20, e: 200, label: '3D 标准件' },
+    l:       { p: 30, e: 300, label: '3D 大件' },
+    xl:      { p: 40, e: 400, label: '3D 特大件' },
+    presale: { p: 50, e: 500, label: '北魏佛像预售' },
+    ip:      { p: null, e: null, label: 'IP 重器 · 单独咨询' },
+    // Legacy tier aliases (backward-compatible with existing localStorage)
+    l1:      { p: 10, e: 100, label: '3D 小件 / 小道具' },
+    l2:      { p: 20, e: 200, label: '3D 标准件' }
   };
 
   var AI_PRICES = {
@@ -17,38 +23,52 @@
   };
 
   var TOPUPS = [
-    { id: 'pack-100',   name: '体验包',   cny: 100,   baseCredits: 100,   bonusCredits: 5,    credits: 105,   bonusPct: 5 },
-    { id: 'pack-1000',  name: '常用包',   cny: 1000,  baseCredits: 1000,  bonusCredits: 100,  credits: 1100,  bonusPct: 10, hot: true },
-    { id: 'pack-5000',  name: '工作室包', cny: 5000,  baseCredits: 5000,  bonusCredits: 750,  credits: 5750,  bonusPct: 15 },
-    { id: 'pack-10000', name: '项目包',   cny: 10000, baseCredits: 10000, bonusCredits: 2000, credits: 12000, bonusPct: 20 }
+    { id: 'pack-100',   name: '体验包',   cny: 100,   baseCredits: 100,   bonusCredits: 5,    credits: 105,   bonusPct: 5,  disc: '约 9.5 折' },
+    { id: 'pack-1000',  name: '常用包',   cny: 1000,  baseCredits: 1000,  bonusCredits: 100,  credits: 1100,  bonusPct: 10, disc: '约 9.1 折', hot: true },
+    { id: 'pack-5000',  name: '工作室包', cny: 5000,  baseCredits: 5000,  bonusCredits: 750,  credits: 5750,  bonusPct: 15, disc: '约 8.7 折' },
+    { id: 'pack-10000', name: '项目包',   cny: 10000, baseCredits: 10000, bonusCredits: 2000, credits: 12000, bonusPct: 20, disc: '约 8.3 折' }
   ];
+
+  function calcCustomTier(cny) {
+    var v = Math.max(0, Math.floor(Number(cny) || 0));
+    var pct = 0;
+    if (v >= 10000) pct = 20;
+    else if (v >= 5000) pct = 15;
+    else if (v >= 1000) pct = 10;
+    else if (v >= 100) pct = 5;
+    var bonus = Math.floor(v * pct / 100);
+    return { cny: v, pct: pct, bonus: bonus, total: v + bonus };
+  }
 
   var ENTERPRISE_PLANS = [
     {
-      id: 'ent-team',
-      name: '成长型工作室 / 中小企业',
-      badge: '灵活定制',
-      priceLabel: '联系商务定制',
-      projects: '按项目授权 · 公司全员不限席位',
+      id: 'ent-custom-lic',
+      name: '企业定制授权',
+      badge: '单项目 / 多项目年框',
+      featured: true,
+      priceLabel: '联系销售团队定制',
+      projects: '按项目数量与资产规模灵活定制 · 不外露报价',
       credits: 25000,
       perks: [
-        '公司全员不限席位共享企业积分池与已购资产',
-        '每件资产签发《企业项目级正版商用授权证书》',
-        '已购资产永久可下载，支持对公合同与增值税专票'
+        '支持单项目或多项目年度框架授权，按项目数量与资产规模灵活定制',
+        '支持合同预付、对公结算与增值税专用发票，签发《企业项目商用授权证书》',
+        '专属客户经理跟进增购与 IP 重器议价',
+        '支持联合开发、定制数字扫描方案与专属数字资产库'
       ]
     },
     {
-      id: 'ent-aaa',
-      name: '大型游戏 / 影视企业年框',
-      badge: '推荐 · 专属对接',
-      featured: true,
-      priceLabel: '一对一商务洽谈',
-      projects: '支持多项目扩展 · 专属商务服务',
-      credits: 160000,
+      id: 'ent-custom-scan',
+      name: '定制扫描服务',
+      badge: '8K 实地采集 · NDA 隔离',
+      featured: false,
+      priceLabel: '联系销售团队定制',
+      projects: '按项目需求评估周期与方案 · 不外露报价',
+      credits: 12000,
       perks: [
-        '专属商务按年度采购体量定制积分池与折扣方案',
-        '覆盖 8K 实扫资产、AI 创作与 IP 重器优先议价',
-        '专属客户经理对接，支持季度对账与灵活加购'
+        '提供高精度实地扫描与全套 8K PBR 资产制作',
+        '支持联合制作双方共享版权降本，定制扫描返赠平台积分用于站内采购',
+        '签署保密协议（NDA）严格隔离未公开素材',
+        '按团队引擎与美术管线规范标准化交付'
       ]
     }
   ];
@@ -66,20 +86,19 @@
   function defaultWallets() {
     return {
       personal: {
-        purchasedCredits: 1850,
-        bonusCredits: 150,
+        purchasedCredits: 1000,
+        bonusCredits: 90,
         ledger: [
-          { id: 'lg-p3', time: '今天 09:30', title: '每日登录赠送积分（当日优先使用）', delta: 150, bucket: 'bonus', expiry: '当日 24:00 清零', balance: 2000 },
-          { id: 'lg-p2', time: '昨天 18:05', title: '个人资产采购：风化砂岩巨石 等 2 件', delta: -350, bucket: 'purchased', expiry: '扣除充值/永久积分', balance: 1850 },
-          { id: 'lg-p1', time: '昨天 16:20', title: '购买积分充值包（¥2,000 档，多送 10%）', delta: 2200, cny: 2000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥2,000 · 永久有效 · 支持开票', balance: 2200 }
+          { id: 'lg-p2', time: '昨天 18:05', title: '个人资产采购：鲜切水蜜桃（3D 小件）', delta: -10, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 1090 },
+          { id: 'lg-p1', time: '昨天 16:20', title: '购买积分充值包（常用包 ¥1,000 · 赠 +100 积分）', delta: 1100, cny: 1000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥1,000 · 含赠 100 · 永久有效 · 可开票', balance: 1100 }
         ]
       },
       enterprise: {
-        purchasedCredits: 11400,
-        bonusCredits: 0,
+        purchasedCredits: 10000,
+        bonusCredits: 1900,
         ledger: [
-          { id: 'lg-e2', time: '昨天 14:22', title: '企业项目采购：唐代雨后废墟 · UE5（风化砂岩巨石）', delta: -600, bucket: 'purchased', expiry: '扣除企业积分池', balance: 11400 },
-          { id: 'lg-e1', time: '前天 11:10', title: '企业积分充值包（¥10,000 档，多送 20%）', delta: 12000, cny: 10000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥10,000 · 永久有效 · 支持开票', balance: 12000 }
+          { id: 'lg-e2', time: '昨天 14:22', title: '企业项目采购：唐代雨后废墟 · UE5（风化砂岩巨石）', delta: -100, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 11900 },
+          { id: 'lg-e1', time: '前天 11:10', title: '企业积分充值包（项目包 ¥10,000 · 赠 +2,000 积分）', delta: 12000, cny: 10000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥10,000 · 含赠 2,000 · 永久有效 · 可开票', balance: 12000 }
         ]
       }
     };
@@ -156,6 +175,15 @@
         p.schemaVersion = 3;
       }
       syncActiveWallet(p);
+      // Migrate legacy expiring bonus copy to permanent validity copy cleanly
+      ['personal', 'enterprise'].forEach(function (k) {
+        if (p.wallets && p.wallets[k] && Array.isArray(p.wallets[k].ledger)) {
+          p.wallets[k].ledger.forEach(function (row) {
+            if (row && row.expiry === '当日 24:00 清零') row.expiry = '永久有效 · 优先抵扣';
+            if (row && typeof row.title === 'string' && row.title.indexOf('每日登录赠送') !== -1) row.title = '活动赠送积分（永久有效 · 消费优先抵扣）';
+          });
+        }
+      });
       if (p.dailyFreeDate !== todayStr()) {
         p.dailyFreeDate = todayStr();
         p.dailyFreeClaimed = [];
@@ -218,35 +246,14 @@
   function getAssetPrice(priceTier, accountType) {
     var st = loadState();
     var mode = accountType || st.accountType || 'personal';
-    var tier = ASSET_PRICES[priceTier || 'l2'] || ASSET_PRICES.l2;
+    var tier = ASSET_PRICES[priceTier || 'm'] || ASSET_PRICES.m;
     if (tier.p === null) return null;
     return mode === 'enterprise' ? tier.e : tier.p;
   }
 
-  function getVolumeDiscount(count) {
-    if (count >= 100) return 0.6;
-    if (count >= 30) return 0.7;
-    if (count >= 10) return 0.8;
-    if (count >= 5) return 0.9;
-    if (count >= 3) return 0.95;
-    return 1.0;
-  }
-
-  function getNextVolumeTier(count) {
-    var tiers = [
-      { min: 3, rate: 0.95, label: '95 折' },
-      { min: 5, rate: 0.9, label: '9 折' },
-      { min: 10, rate: 0.8, label: '8 折' },
-      { min: 30, rate: 0.7, label: '7 折' },
-      { min: 100, rate: 0.6, label: '6 折' }
-    ];
-    for (var i = 0; i < tiers.length; i++) {
-      if (count < tiers[i].min) {
-        return { needed: tiers[i].min - count, min: tiers[i].min, rate: tiers[i].rate, label: tiers[i].label };
-      }
-    }
-    return null;
-  }
+  // 2026-12-17 final commercial policy: no stacked cart volume discount (savings unified in recharge bonus)
+  function getVolumeDiscount() { return 1.0; }
+  function getNextVolumeTier() { return null; }
 
   function spend(amount, title) {
     var amt = Math.max(0, Math.round(Number(amount) || 0));
@@ -511,15 +518,18 @@
       '</div>';
     } else if (modalTab === 'topup') {
       bodyHtml += '<div class="pcr-note">' +
-        '<div><strong style="color:#FFFFFF">1 积分 = ¥1 · 永久有效：</strong> 活动档位加赠积分，实付金额与开票金额一致（财务发票统一按充值记录开具）</div>' +
-        '<div style="font-family:Geist Mono,monospace;font-size:12px;color:#ABAEB4">永久 <span style="color:#FAE319;font-weight:600">' + st.purchasedCredits.toLocaleString('en-US') + '</span> · 赠送 <span style="color:#FAE319;font-weight:600">' + st.bonusCredits.toLocaleString('en-US') + '</span></div>' +
+        '<div><strong style="color:#FFFFFF">1 积分 = ¥1 · 永久有效不清零：</strong> 充值本金与活动赠分均永久有效，消费优先扣赠分；发票按实付充值记录开具</div>' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          '<span style="font-family:Geist Mono,monospace;font-size:12px;color:#ABAEB4">本金 <span style="color:#FAE319;font-weight:600">' + st.purchasedCredits.toLocaleString('en-US') + '</span> · 活动赠分 <span style="color:#FAE319;font-weight:600">' + st.bonusCredits.toLocaleString('en-US') + '</span></span>' +
+          '<a href="pbrmax_points_quota_v2.html" target="_blank" rel="noopener" style="font-size:11.5px;color:#C4C5D9;text-decoration:none;border:1px solid #39414C;padding:2px 8px;border-radius:999px">独立报价页 ↗</a>' +
+        '</div>' +
       '</div>';
       bodyHtml += '<div class="pcr-packs4">';
       TOPUPS.forEach(function (pk) {
         bodyHtml += '<div class="pcr-pack' + (pk.hot ? ' hot' : '') + '">' +
           '<div class="pcr-pk-top">' +
             '<span class="pcr-pk-name">' + pk.name + (pk.hot ? '<span class="pcr-pk-rec">推荐</span>' : '') + '</span>' +
-            '<span class="pcr-pk-bonus">赠 +' + pk.bonusCredits.toLocaleString('en-US') + '</span>' +
+            '<span class="pcr-pk-bonus">+' + pk.bonusPct + '% · 赠 ' + pk.bonusCredits.toLocaleString('en-US') + '</span>' +
           '</div>' +
           '<div class="pcr-pk-cr">' +
             '<span class="pcr-price">' + pk.credits.toLocaleString('en-US') + '</span>' +
@@ -529,43 +539,43 @@
           '<div class="pcr-pk-div"></div>' +
           '<div class="pcr-pk-cny-row">' +
             '<span class="pcr-pk-cny">¥' + pk.cny.toLocaleString('en-US') + '</span>' +
-            '<span class="pcr-pk-sub">永久有效 · 可开票</span>' +
+            '<span class="pcr-pk-sub">' + pk.disc + ' · 可开票</span>' +
           '</div>' +
-          '<button type="button" class="pcr-pk-cta" data-pcr-buy="' + pk.id + '">立即充值 ¥' + pk.cny.toLocaleString('en-US') + '</button>' +
+          '<button type="button" class="pcr-pk-cta" data-pcr-buy="' + pk.id + '">立即购买 ¥' + pk.cny.toLocaleString('en-US') + '</button>' +
         '</div>';
       });
       bodyHtml += '</div>';
 
-      // Full-width Custom Amount Card (1:1 no bonus + smart upsell nudge)
-      var parsedCustom = Math.max(0, Math.floor(Number(customCnyVal) || 0));
+      // Full-width Custom Amount Card (Plan A: ¥10–¥50,000 integer + tiered bonus up to +20%, floor)
+      var cCalc = calcCustomTier(customCnyVal);
       bodyHtml += '<div class="pcr-custom">' +
         '<div class="pcr-custom-row">' +
-          '<div style="min-width:190px">' +
-            '<div style="font-size:13.5px;font-weight:600;color:#F5F5F5">自定义金额</div>' +
-            '<div style="font-size:11.5px;color:#ABAEB4;margin-top:3px">1 积分 = ¥1 · 按需精准补差（不参与活动赠送）</div>' +
+          '<div style="min-width:210px">' +
+            '<div style="font-size:13.5px;font-weight:600;color:#F5F5F5">自定义金额（按区间同享加赠）</div>' +
+            '<div style="font-size:11.5px;color:#ABAEB4;margin-top:3px">¥10–¥50,000 整数 · 满百 +5% / 满千 +10% / 满五千 +15% / 满万 +20% 封顶</div>' +
           '</div>' +
           '<div class="pcr-custom-inwrap">' +
             '<span style="font-family:Geist Mono,monospace;color:#ABAEB4;font-size:14px">¥</span>' +
-            '<input id="pcr-custom-in" class="pcr-custom-in" type="text" inputmode="numeric" maxlength="5" placeholder="输入 10–50,000 整数" autocomplete="off" value="' + (customCnyVal || '') + '" />' +
-            '<span id="pcr-custom-eq" style="font-family:Geist Mono,monospace;font-size:12px;color:#FAE319;white-space:nowrap">' + (parsedCustom > 0 ? ('= ' + parsedCustom.toLocaleString('en-US') + ' 积分') : '= 0 积分') + '</span>' +
+            '<input id="pcr-custom-in" class="pcr-custom-in" type="text" inputmode="numeric" maxlength="5" placeholder="输入 10–50000 整数" autocomplete="off" value="' + (customCnyVal || '') + '" />' +
+            '<span id="pcr-custom-eq" style="font-family:Geist Mono,monospace;font-size:12px;color:#FAE319;white-space:nowrap">' + (cCalc.cny > 0 ? ('实到 ' + cCalc.total.toLocaleString('en-US') + (cCalc.bonus > 0 ? (' (含赠+' + cCalc.bonus.toLocaleString('en-US') + ')') : ' 积分')) : '= 0 积分') + '</span>' +
           '</div>' +
-          '<button type="button" class="pcr-pk-cta" id="pcr-custom-buy" style="width:auto;min-width:128px;padding:0 18px">立即充值</button>' +
+          '<button type="button" class="pcr-pk-cta" id="pcr-custom-buy" style="width:auto;min-width:128px;padding:0 18px">立即购买</button>' +
         '</div>' +
         '<div class="pcr-upsell" id="pcr-upsell">' +
           '<span id="pcr-upsell-txt"></span>' +
-          '<button type="button" class="pcr-upsell-btn" id="pcr-upsell-go">切换至该档位 →</button>' +
+          '<button type="button" class="pcr-upsell-btn" id="pcr-upsell-go">一键改选该档位 →</button>' +
         '</div>' +
       '</div>';
 
       bodyHtml += '<div class="pcr-notes-foot">' +
-        '<div>· 充值积分永久有效不清零；已购资产永久可下载。</div>' +
-        '<div>· 消费时优先消耗活动赠送积分，再消耗本金积分；财务报销发票统一按充值记录开具增值税电子发票。</div>' +
-        '<div>· 个人购物车满件自动享阶梯折（3 件 95 折起，最高 100 件 6 折）；企业大额采购可切至「企业年框咨询」预约专属方案。</div>' +
+        '<div>· 充值本金积分与活动赠送积分均永久有效不清零；已购资产永久可下载。</div>' +
+        '<div>· 消费时优先消耗活动赠送积分，再消耗本金积分；财务发票统一按充值实付记录申请开具增值税电子发票。</div>' +
+        '<div>· 积分属虚拟数字商品，一经充值不支持退款或提现；购物车不叠加阶梯折扣（优惠统一收口于充值加赠）。</div>' +
       '</div>';
     } else if (modalTab === 'enterprise') {
       bodyHtml += '<div class="pcr-note">' +
-        '<div><strong style="color:#FFFFFF">企业年框与商务咨询：</strong> 不限公司席位 · 按项目签发《企业项目授权证书》 · 也可不签年框直接按企业标价自助充值采购</div>' +
-        '<button type="button" class="pcr-btn" id="pcr-switch-ent" style="height:28px;font-size:12px">' + (st.accountType === 'enterprise' ? '当前为企业视角' : '切换为企业账号体验') + '</button>' +
+        '<div><strong style="color:#FFFFFF">企业 / 工作室方案：</strong> 企业商用授权单价为个人授权 10×，也可联系销售团队按项目或实地扫描需求定制专属方案</div>' +
+        '<button type="button" class="pcr-btn" id="pcr-switch-ent" style="height:28px;font-size:12px">' + (st.accountType === 'enterprise' ? '当前为企业空间' : '切换至企业空间') + '</button>' +
       '</div>';
       bodyHtml += '<div class="pcr-grid2">';
       ENTERPRISE_PLANS.forEach(function (p) {
@@ -577,14 +587,14 @@
           '<div style="font-size:18px;font-weight:600;color:#FFFFFF;line-height:1.25">' + p.priceLabel + '</div>' +
           '<div style="font-size:12px;color:#7A7A7A">' + p.projects + '</div>' +
           '<ul class="pcr-perks">' + p.perks.map(function (k) { return '<li>· ' + k + '</li>'; }).join('') + '</ul>' +
-          '<button type="button" class="pcr-btn ' + (p.featured ? 'primary' : '') + '" data-pcr-ent="' + p.id + '">预约商务咨询 →</button>' +
+          '<button type="button" class="pcr-btn ' + (p.featured ? 'primary' : '') + '" data-pcr-ent="' + p.id + '">联系销售团队 →</button>' +
         '</div>';
       });
       bodyHtml += '</div>';
     } else {
       bodyHtml += '<div class="pcr-note">' +
-        '<div><strong style="color:#FFFFFF">分账与开票规则：</strong> 优先扣减限时赠送积分，再扣永久积分；<strong style="color:#FFFFFF">报销发票仅针对「积分包充值记录」开具</strong>，单次资产扣分不单独开票。</div>' +
-        '<div style="font-family:Geist Mono,monospace;font-size:12px">永久 <span style="color:#FAE319;font-weight:600">' + st.purchasedCredits.toLocaleString('en-US') + '</span> ｜ 赠送 <span style="color:#FAE319;font-weight:600">' + st.bonusCredits.toLocaleString('en-US') + '</span></div>' +
+        '<div><strong style="color:#FFFFFF">分账与开票规则：</strong> 本金与活动赠分均<strong style="color:#FFFFFF">永久有效不清零</strong>，消费优先消耗活动赠分；<strong style="color:#FFFFFF">发票统一按充值实付记录开具</strong>。</div>' +
+        '<div style="font-family:Geist Mono,monospace;font-size:12px">本金 <span style="color:#FAE319;font-weight:600">' + st.purchasedCredits.toLocaleString('en-US') + '</span> ｜ 活动赠分 <span style="color:#FAE319;font-weight:600">' + st.bonusCredits.toLocaleString('en-US') + '</span></div>' +
       '</div>';
       bodyHtml += '<div class="pcr-ledger">' + (st.ledger.length ? st.ledger.map(function (row) {
         var pos = row.delta >= 0;
@@ -614,8 +624,8 @@
           '<span style="font-size:15px;font-weight:600">积分与企业方案</span>' +
           '<div class="pcr-tabs">' +
             '<button type="button" class="pcr-tab' + (modalTab === 'topup' ? ' active' : '') + '" data-pcr-tab="topup">积分充值包</button>' +
-            '<button type="button" class="pcr-tab' + (modalTab === 'enterprise' ? ' active' : '') + '" data-pcr-tab="enterprise">企业年框咨询</button>' +
-            '<button type="button" class="pcr-tab' + (modalTab === 'ledger' ? ' active' : '') + '" data-pcr-tab="ledger">积分分账明细</button>' +
+            '<button type="button" class="pcr-tab' + (modalTab === 'enterprise' ? ' active' : '') + '" data-pcr-tab="enterprise">企业 / 工作室方案</button>' +
+            '<button type="button" class="pcr-tab' + (modalTab === 'ledger' ? ' active' : '') + '" data-pcr-tab="ledger">积分明细与开票</button>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:10px">' +
@@ -652,7 +662,12 @@
       if (cin.value !== digits) cin.value = digits;
       customCnyVal = digits;
       var v = parseInt(digits, 10) || 0;
-      if (ceq) ceq.textContent = v > 0 ? ('= ' + v.toLocaleString('en-US') + ' 积分') : '= 0 积分';
+      var cc = calcCustomTier(v);
+      if (ceq) {
+        if (v <= 0) ceq.textContent = '= 0 积分';
+        else if (v > 50000) ceq.textContent = '上限 ¥50,000';
+        else ceq.textContent = '实到 ' + cc.total.toLocaleString('en-US') + (cc.bonus > 0 ? (' (含赠+' + cc.bonus.toLocaleString('en-US') + ' · +' + cc.pct + '%)') : ' 积分');
+      }
       upsellPack = null;
       if (v >= 80 && v < 100) upsellPack = TOPUPS[0];
       else if (v >= 800 && v < 1000) upsellPack = TOPUPS[1];
@@ -661,7 +676,8 @@
       if (upsell && upsellTxt) {
         if (upsellPack) {
           var diff = upsellPack.cny - v;
-          upsellTxt.innerHTML = '多充 <strong style="color:#FFFFFF">¥' + diff.toLocaleString('en-US') + '</strong> 选 <strong style="color:#FFFFFF">¥' + upsellPack.cny.toLocaleString('en-US') + ' ' + upsellPack.name + '</strong>，可额外获赠 <strong style="color:#FAE319">' + upsellPack.bonusCredits.toLocaleString('en-US') + ' 积分</strong>';
+          var extraBonus = Math.max(0, upsellPack.bonusCredits - cc.bonus);
+          upsellTxt.innerHTML = '再加 <strong style="color:#FFFFFF">¥' + diff.toLocaleString('en-US') + '</strong> 选 <strong style="color:#FFFFFF">¥' + upsellPack.cny.toLocaleString('en-US') + ' ' + upsellPack.name + '</strong>，可升档至 <strong style="color:#FAE319">+' + upsellPack.bonusPct + '%</strong>（共赠 ' + upsellPack.bonusCredits.toLocaleString('en-US') + ' 积分，多得 +' + extraBonus.toLocaleString('en-US') + ' 赠分）';
           upsell.classList.add('show');
         } else {
           upsell.classList.remove('show');
@@ -685,11 +701,15 @@
       cbuy.onclick = function () {
         var v = Math.floor(Number(cin.value) || 0);
         if (v < 10 || v > 50000) {
-          showMiniToast('请输入 ¥10 – ¥50,000 之间的整数金额');
+          showMiniToast('请输入 ¥10 – ¥50,000 之间的正整数金额');
           cin.focus();
           return;
         }
-        topup(v, '自定义金额充值（¥' + v.toLocaleString('en-US') + ' · 1:1 到账）', v, 0);
+        var cc = calcCustomTier(v);
+        var label = cc.bonus > 0
+          ? ('自定义金额充值（¥' + v.toLocaleString('en-US') + ' · +' + cc.pct + '% 赠 +' + cc.bonus.toLocaleString('en-US') + ' 积分）')
+          : ('自定义金额充值（¥' + v.toLocaleString('en-US') + ' · 1:1 到账）');
+        topup(cc.total, label, v, cc.bonus);
         customCnyVal = '';
         modalTab = 'ledger';
         renderModal();

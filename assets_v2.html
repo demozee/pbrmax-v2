@@ -1059,11 +1059,20 @@ function navTo(page, params) {
   }
 
   var DAILY_FREE_IDS = ['ast-013'];
-  var ASSET_TIER_MAP = { 'ast-004': 'l2', 'ast-013': 'l1' };
+  var ASSET_TIER_MAP = { 'ast-004': 's', 'ast-013': 's' };
   function getPriceTier(it) {
-    if (it.priceTier) return it.priceTier;
+    if (!it) return 'm';
     if (ASSET_TIER_MAP[it.id]) return ASSET_TIER_MAP[it.id];
-    return it.stage === 'scan' ? 'l2' : 'l1';
+    var raw = it.priceTier;
+    if (raw === 'ip') return 'ip';
+    if (raw === 'texture' || it.type === 'Materials' || it.type === 'Decals' || /材质|贴图|贴花/.test(it.typeZh || '')) return 'texture';
+    if (raw === 's' || raw === 'm' || raw === 'l' || raw === 'xl' || raw === 'presale') return raw;
+    var hay = (it.title || '') + ' ' + (it.categoryPath || '') + ' ' + (it.en || '');
+    if (it.isPresale || /北魏|佛像|浮雕|造像|石窟/.test(hay)) return 'presale';
+    if (/岩壁|崖壁|悬崖|石壁|山体|贵细|人参|灵芝|冬虫夏草|大树|古城墙/.test(hay)) return 'xl';
+    if (/牛腿|木雕|饮片|中药|石柱|牌坊|石狮|雕像|石碑|长桌|柜|沙发/.test(hay)) return 'l';
+    if (/岩石|石块|石头|碎石|树干|木桩|果实|桃|苹果|梨|瓜|瓶|碗|杯|砖|瓦|小道具/.test(hay) || raw === 'l1') return 's';
+    return 'm';
   }
   function isDailyFree(it) {
     if (it.isFreeSample && it.priceTier!=='ip') return true;
@@ -1075,9 +1084,9 @@ function navTo(page, params) {
   function getDisplayPrice(it) {
     var mode = getAccountType();
     var pTier = getPriceTier(it);
-    if (pTier === 'ip') return { amount: null, text: '项目咨询', isIp: true, isFree: false };
+    if (pTier === 'ip') return { amount: null, text: '单独咨询', isIp: true, isFree: false };
     if (isDailyFree(it) && mode === 'personal') return { amount: 0, text: '限免 0 积分', isIp: false, isFree: true };
-    var amt = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getAssetPrice(pTier, mode) : (pTier === 'texture' ? 5 : (pTier === 'l1' ? 50 : 150));
+    var amt = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getAssetPrice(pTier, mode) : (pTier === 'texture' ? 5 : 20);
     return { amount: amt, text: amt + ' 积分', isIp: false, isFree: false };
   }
   var st = {
