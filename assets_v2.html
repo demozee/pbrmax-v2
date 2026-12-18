@@ -1320,6 +1320,14 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
       </div>
       <section id="features" aria-label="精选场景包与运营专题"></section>
       <section class="daily-shelf" id="daily-shelf" aria-label="限时免费"></section>
+      <section class="daily-shelf" id="themed-shelf" aria-label="专题资产库"></section>
+      <section class="daily-shelf" id="using-shelf" aria-label="他们在用"></section>
+      <div class="ds-head" id="home-all-hd" style="margin:6px 0 12px">
+        <div class="ds-head-l">
+          <span class="ds-title" style="cursor:default">全部资产</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--t3)" id="home-all-cnt"></span>
+        </div>
+      </div>
       <section class="packs-wrap" id="packs-wrap" aria-label="PBRMAX 场景包" hidden>
         <div class="packs-head">
           <div>
@@ -1329,8 +1337,6 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
         <div class="packs-themes" id="packs-themes" role="tablist" aria-label="场景主题筛选"></div>
         <div class="packs-grid" id="packs-grid"></div>
       </section>
-      <section class="ed-wrap" id="themed-wrap" aria-label="专题资产库" hidden></section>
-      <section class="ed-wrap" id="using-wrap" aria-label="他们在用" hidden></section>
       <section id="col-hero" aria-label="专题展厅" hidden></section>
       <div class="grid" id="lib-grid"></div>
     </main>
@@ -1716,8 +1722,9 @@ function navTo(page, params) {
   }
 
   var collection = '';
-  var libView = 'assets'; // 'assets' | 'packs' | 'themed' | 'using'
+  var libView = 'assets'; // 'assets' | 'packs' | 'archive'
   var activePackId = '';
+  var activeArchiveId = '';
   var packBackTarget = 'packs';
   var packTheme = '全部';
   var packAssetType = ''; // '' | '3d assets' | 'materials' | 'decals'
@@ -1900,16 +1907,18 @@ function navTo(page, params) {
   }
   function setLibView(nextView, opts){
     opts = opts || {};
-    var allowed = { assets:1, packs:1, themed:1, using:1 };
+    var allowed = { assets:1, packs:1, archive:1 };
     libView = allowed[nextView] ? nextView : 'assets';
     if(libView !== 'assets'){
       collection = '';
       if(!opts.keepPack) activePackId = opts.packId || '';
+      if(!opts.keepArchive) activeArchiveId = opts.archiveId || '';
       packAssetType = '';
       prevFilterOpenBeforePacks = st.filterOpen;
       setFilterOpen(false);
     } else {
       activePackId = '';
+      activeArchiveId = '';
       packAssetType = '';
       if(!matchMedia('(max-width:760px)').matches) setFilterOpen(prevFilterOpenBeforePacks);
     }
@@ -1922,11 +1931,31 @@ function navTo(page, params) {
     libView = 'packs';
     collection = '';
     activePackId = packId;
+    activeArchiveId = '';
     packAssetType = '';
     setFilterOpen(false);
     syncViewUI();
     renderGrid();
     document.querySelector('.lib-main').scrollTop = 0;
+  }
+  function openThemedArchive(archiveId){
+    libView = 'archive';
+    collection = '';
+    activePackId = '';
+    activeArchiveId = archiveId;
+    packAssetType = '';
+    heritageLicOpen = false;
+    setFilterOpen(false);
+    syncViewUI();
+    renderGrid();
+    document.querySelector('.lib-main').scrollTop = 0;
+  }
+  function scrollToFloor(elId){
+    var el = document.getElementById(elId);
+    var main = document.querySelector('.lib-main');
+    if(!el || !main) return;
+    var topOffset = el.offsetTop - 114;
+    main.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
   }
   function syncViewUI(){
     var togBtn = document.getElementById('toggle-filter-btn');
@@ -1940,24 +1969,35 @@ function navTo(page, params) {
     {
       id:'tiefosi', title:'铁佛寺彩塑', count:31, isCover:false,
       img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNTFA1GQ01.png',
-      desc:'山西高平铁佛寺始建于金大定七年（1167 年），因供奉铁铸释迦牟尼佛得名。寺院布局严谨，保留了极具张力的明代诸天彩塑群像。'
+      desc:'山西高平铁佛寺始建于金大定七年（1167 年），因供奉铁铸释迦牟尼佛得名。寺院布局严谨，保留了极具张力的明代诸天彩塑群像。',
+      test:function(x){ return /天王|释迦|雕像/.test((x.title||'')+(x.categoryPath||'')); }
     },
     {
       id:'shanyedong', title:'善业洞', count:211, isCover:false,
       img:'pbrmax_asset_samples/images/02_设施构建/08_浮雕/MDCNTDMRZ101.png',
-      desc:'三十年来，从盛夏木窗飘进的草木香里，以手工矿物颜料与石窟纹饰微缩复刻，完整凝练东方石窟造像的彩绘与雕刻肌理。'
+      desc:'三十年来，从盛夏木窗飘进的草木香里，以手工矿物颜料与石窟纹饰微缩复刻，完整凝练东方石窟造像的彩绘与雕刻肌理。',
+      test:function(x){ return /浮雕|观音|石窟/.test((x.title||'')+(x.categoryPath||'')); }
     },
     {
       id:'zhenguosi', title:'镇国寺彩塑', count:33, isCover:false,
       img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNT9X0L301.png',
-      desc:'从五代古刹的梁木间撷取禅意，将镇国寺佛像的千年沉静凝于数字模型。资产含主尊、胁侍、侍从造像群，衣纹凝朴藏五代遗风。'
+      desc:'从五代古刹的梁木间撷取禅意，将镇国寺佛像的千年沉静凝于数字模型。资产含主尊、胁侍、侍从造像群，衣纹凝朴藏五代遗风。',
+      test:function(x){ return /镇国寺|菩萨|童子|土地/.test(x.title||''); }
     },
     {
       id:'foguangsi', title:'佛光寺彩塑', count:124, isCover:true,
       img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.jpg',
-      desc:'从佛光寺东大殿的飞檐下掬一捧唐风，将唐代佛造像的雍容气韵凝入数字肌理，毫米级呈现主尊法相、彩绘剥落与岁月包浆。'
+      desc:'从佛光寺东大殿的飞檐下掬一捧唐风，将唐代佛造像的雍容气韵凝入数字肌理，毫米级呈现主尊法相、彩绘剥落与岁月包浆。',
+      test:function(x){ return /崇庆寺|华严寺|彩塑|木塔/.test(x.title||''); }
     }
   ];
+  function findArchive(id){ return THEMED_ARCHIVES.find(function(a){ return a.id === id; }) || null; }
+  function getArchiveItems(ar){
+    if(!ar) return [];
+    var items = REAL_LIST.filter(ar.test);
+    if(items.length < 6) items = items.concat(REAL_LIST.filter(function(x){ return /雕像|浮雕/.test(x.categoryPath||''); })).filter(function(v,i,a){ return a.indexOf(v)===i; });
+    return items.slice(0, 24);
+  }
   var USING_SHOWCASES = [
     {
       title:'《明末：渊虚之羽》', sub:'WUCHANG: FALLEN FEATHERS · UE5',
@@ -1978,56 +2018,58 @@ function navTo(page, params) {
       packId:'SCv42pua', cta:'查看同系列地貌场景包 →'
     }
   ];
-  function renderEditorialSubViews(){
-    var thWrap = document.getElementById('themed-wrap');
-    var usWrap = document.getElementById('using-wrap');
-    var showThemed = (libView === 'themed');
-    var showUsing = (libView === 'using');
-    if(thWrap){
-      thWrap.hidden = !showThemed;
-      if(showThemed){
-        thWrap.innerHTML =
-          '<p class="ed-sub" style="margin:0">东方古建与传统彩塑数字典藏档案 · 毫米级 8K 实扫</p>' +
-          '<div class="themed-grid">' +
-            THEMED_ARCHIVES.map(function(a){
-              return '<article class="themed-card" data-open-heritage="' + a.id + '" tabindex="0" role="button">' +
-                '<div class="themed-img' + (a.isCover ? ' cover' : '') + '"><img src="' + a.img + '" alt="' + a.title + '" /></div>' +
-                '<div class="themed-bd">' +
-                  '<div class="themed-hd"><span class="themed-t">' + a.title + '</span><span class="themed-cnt"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>' + a.count + '</span></div>' +
-                  '<p class="themed-p">' + a.desc + '</p>' +
-                '</div>' +
-              '</article>';
-            }).join('') +
-          '</div>';
-        thWrap.querySelectorAll('[data-open-heritage]').forEach(function(c){
-          c.onclick = function(){ libView = 'assets'; syncViewUI(); switchCollection('heritage'); };
-        });
-      }
-    }
-    if(usWrap){
-      usWrap.hidden = !showUsing;
-      if(showUsing){
-        usWrap.innerHTML =
-          '<p class="ed-sub" style="margin:0">标杆游戏工作室与影视动画团队的 PBRMAX 8K 实扫应用案例</p>' +
-          '<div class="using-grid">' +
-            USING_SHOWCASES.map(function(u){
-              return '<article class="using-card" data-use-pack="' + u.packId + '" tabindex="0" role="button">' +
-                '<div class="using-media">' +
-                  '<img src="' + u.img + '" alt="' + u.title + '" />' +
-                  '<div class="using-logo-badge"><strong>' + u.title + '</strong><span>' + u.sub + '</span></div>' +
-                '</div>' +
-                '<div class="using-bd">' +
-                  '<p class="using-p">' + u.desc + '</p>' +
-                  '<div class="using-ft"><span>8K PBR 实扫生产管线</span><span>' + u.cta + '</span></div>' +
-                '</div>' +
-              '</article>';
-            }).join('') +
-          '</div>';
-        usWrap.querySelectorAll('[data-use-pack]').forEach(function(c){
-          c.onclick = function(){ openScenePack(c.getAttribute('data-use-pack'), 'using'); };
-        });
-      }
-    }
+  function renderThemedShelf(){
+    var shelf = document.getElementById('themed-shelf');
+    if(!shelf) return;
+    shelf.innerHTML =
+      '<div class="ds-head">' +
+        '<div class="ds-head-l">' +
+          '<span class="ds-title" style="cursor:default">专题资产库</span>' +
+          '<span style="font-size:12px;color:var(--t3)">东方古建与传统彩塑数字典藏档案</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="themed-grid">' +
+        THEMED_ARCHIVES.map(function(a){
+          return '<article class="themed-card" data-open-ar="' + a.id + '" tabindex="0" role="button">' +
+            '<div class="themed-img' + (a.isCover ? ' cover' : '') + '"><img src="' + a.img + '" alt="' + a.title + '" loading="lazy" /></div>' +
+            '<div class="themed-bd">' +
+              '<div class="themed-hd"><span class="themed-t">' + a.title + '</span><span class="themed-cnt"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>' + a.count + '</span></div>' +
+              '<p class="themed-p">' + a.desc + '</p>' +
+            '</div>' +
+          '</article>';
+        }).join('') +
+      '</div>';
+    shelf.querySelectorAll('[data-open-ar]').forEach(function(c){
+      c.onclick = function(){ openThemedArchive(c.getAttribute('data-open-ar')); };
+    });
+  }
+  function renderUsingShelf(){
+    var shelf = document.getElementById('using-shelf');
+    if(!shelf) return;
+    shelf.innerHTML =
+      '<div class="ds-head">' +
+        '<div class="ds-head-l">' +
+          '<span class="ds-title" style="cursor:default">他们在用</span>' +
+          '<span style="font-size:12px;color:var(--t3)">标杆游戏与影视动画团队的 8K 实扫应用案例</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="using-grid">' +
+        USING_SHOWCASES.map(function(u){
+          return '<article class="using-card" data-use-pack="' + u.packId + '" tabindex="0" role="button">' +
+            '<div class="using-media">' +
+              '<img src="' + u.img + '" alt="' + u.title + '" loading="lazy" />' +
+              '<div class="using-logo-badge"><strong>' + u.title + '</strong><span>' + u.sub + '</span></div>' +
+            '</div>' +
+            '<div class="using-bd">' +
+              '<p class="using-p">' + u.desc + '</p>' +
+              '<div class="using-ft"><span>8K PBR 实扫生产管线</span><span>' + u.cta + '</span></div>' +
+            '</div>' +
+          '</article>';
+        }).join('') +
+      '</div>';
+    shelf.querySelectorAll('[data-use-pack]').forEach(function(c){
+      c.onclick = function(){ openScenePack(c.getAttribute('data-use-pack'), 'assets'); };
+    });
   }
   function renderPacksCatalog(){
     var wrap = document.getElementById('packs-wrap');
@@ -2035,11 +2077,9 @@ function navTo(page, params) {
     var gBox = document.getElementById('packs-grid');
     if(!wrap || !thBox || !gBox) return;
     var showCatalog = (libView === 'packs' && !activePackId);
-    var hideGrid = showCatalog || libView === 'themed' || libView === 'using';
     wrap.hidden = !showCatalog;
     document.getElementById('sec-bar').hidden = false;
-    document.getElementById('lib-grid').hidden = hideGrid;
-    renderEditorialSubViews();
+    document.getElementById('lib-grid').hidden = showCatalog;
     if(!showCatalog) return;
 
     thBox.innerHTML = PACK_THEMES.map(function(t){
@@ -2170,6 +2210,64 @@ function navTo(page, params) {
     var swEl=document.getElementById('col-switch');
     var ptBar=document.getElementById('pack-type-bar');
     if(!heroEl) return;
+
+    // Unified Detail Hall for any Themed Archive (铁佛寺彩塑 / 善业洞 / 镇国寺彩塑 / 佛光寺彩塑)
+    if(libView==='archive' && activeArchiveId){
+      var ar=findArchive(activeArchiveId);
+      if(!ar){ heroEl.hidden=true; heroEl.innerHTML=''; return; }
+      if(ptBar){ ptBar.hidden=true; ptBar.innerHTML=''; }
+      if(swEl){
+        swEl.hidden=false;
+        swEl.innerHTML=THEMED_ARCHIVES.map(function(a){
+          return '<button type="button" class="col-sw-btn'+(a.id===activeArchiveId?' active':'')+'" data-ar-sw="'+a.id+'">'+a.title+'</button>';
+        }).join('');
+        swEl.querySelectorAll('[data-ar-sw]').forEach(function(b){
+          b.onclick=function(){ openThemedArchive(b.getAttribute('data-ar-sw')); };
+        });
+      }
+      var arItems=getArchiveItems(ar);
+      heroEl.hidden=false;
+      heroEl.innerHTML=
+        '<div class="ch-card ch-split">'+
+          '<div class="ch-media heritage-media">'+
+            '<div class="h-trio">'+
+              '<img class="h-l" src="'+(arItems[1]?arItems[1].image:ar.img)+'" alt="" />'+
+              '<img class="h-r" src="'+(arItems[2]?arItems[2].image:ar.img)+'" alt="" />'+
+              '<img class="h-c" src="'+ar.img+'" alt="'+ar.title+'" />'+
+            '</div>'+
+            '<span class="ch-media-cap">MICRON-LEVEL PHOTOGRAMMETRY · THEMED ARCHIVE</span>'+
+          '</div>'+
+          '<div class="ch-body">'+
+            '<div class="ch-kicker-row"><span class="ch-kicker">专题资产库 · 东方文物精扫</span></div>'+
+            '<h1 class="ch-h1">'+ar.title+'</h1>'+
+            '<p class="ch-desc">'+ar.desc+'</p>'+
+            '<div class="ch-specs">'+
+              '<span class="ch-spec">完整 '+ar.count+' 件藏品</span>'+
+              '<span class="ch-spec">8K 16-bit</span>'+
+              '<span class="ch-spec">ZTOOL + LOD0–5</span>'+
+              '<span class="ch-spec">项目级商业授权</span>'+
+            '</div>'+
+            '<div class="ch-acts">'+
+              '<button type="button" class="ch-btn-p" id="ch-ar-inquire">预约专题项目授权报价 →</button>'+
+              '<button type="button" class="ch-btn-s" id="ch-ar-lic-tog">'+(heritageLicOpen?'收起授权说明':'授权范围说明')+'</button>'+
+            '</div>'+
+            (heritageLicOpen?'<div class="ch-lic-note">• <strong>授权方式</strong>：按具体游戏/影视/展览项目独立签约，支持全员席位与衍生宣发。<br>• <strong>交付规格</strong>：含 8K 16-bit 原始贴图、ZTOOL 高模与游戏级 LOD0–5。<br>• <strong>版权溯源</strong>：全链路实景采集，提供完整 Clean-IP 文物合作授权链文件。</div>':'')+
+          '</div>'+
+        '</div>';
+      heroEl.querySelector('#ch-ar-inquire').onclick=function(){
+        if(window.PBRMAX_CHECKOUT){
+          window.PBRMAX_CHECKOUT.openIpInquiry({
+            id:'archive-'+ar.id, name:ar.title+' · '+ar.count+' 件专题典藏',
+            image:ar.img, typeZh:'专题资产库', priceTier:'ip', spec:'8K 16-bit · ZTOOL + LOD'
+          });
+        }
+      };
+      heroEl.querySelector('#ch-ar-lic-tog').onclick=function(){
+        heritageLicOpen=!heritageLicOpen;
+        renderCollectionHero();
+      };
+      return;
+    }
 
     // Scene Pack Detail Hall (any of the 15 official PBRMAX Scene Packs)
     if(libView==='packs' && activePackId){
@@ -2447,8 +2545,8 @@ function navTo(page, params) {
         var k = btn.getAttribute('data-rail');
         if(k === 'all_packs') setLibView('packs');
         else if(k === 'heritage') switchCollection('heritage');
-        else if(k === 'themed') setLibView('themed');
-        else if(k === 'using') setLibView('using');
+        else if(k === 'themed') scrollToFloor('themed-shelf');
+        else if(k === 'using') scrollToFloor('using-shelf');
       };
     });
   }
@@ -2520,6 +2618,8 @@ function navTo(page, params) {
   function prepareFeatures(){
     renderHeroCarousel();
     renderDailyShelf();
+    renderThemedShelf();
+    renderUsingShelf();
     resetHeroTimer();
     document.getElementById('pmcp-close').onclick=closePackMcpModal;
     document.getElementById('pmcp-ov').addEventListener('click',function(e){ if(e.target.id==='pmcp-ov') closePackMcpModal(); });
@@ -2565,6 +2665,9 @@ function navTo(page, params) {
         syncViewUI();
         renderGrid();
         document.querySelector('.lib-main').scrollTop=0;
+      } else if(libView==='archive' && activeArchiveId){
+        setLibView('assets');
+        setTimeout(function(){ scrollToFloor('themed-shelf'); }, 40);
       }
     };
     document.getElementById('clear-lib').onclick=resetFilters;
@@ -2583,6 +2686,12 @@ function navTo(page, params) {
     document.getElementById('features').hidden=hide;
     var dsEl = document.getElementById('daily-shelf');
     if(dsEl){ dsEl.hidden = hide; if(!hide) renderDailyShelf(); }
+    var thEl = document.getElementById('themed-shelf');
+    if(thEl) thEl.hidden = hide;
+    var usEl = document.getElementById('using-shelf');
+    if(usEl) usEl.hidden = hide;
+    var haEl = document.getElementById('home-all-hd');
+    if(haEl) haEl.hidden = hide;
     document.getElementById('leave-feature').hidden=!hide;
     document.getElementById('lib-root').textContent='资产库';
     document.getElementById('lib-root').disabled=!hide;
@@ -2622,6 +2731,9 @@ function navTo(page, params) {
   }
 
   function scopeItems() {
+    if(libView === 'archive' && activeArchiveId){
+      return getArchiveItems(findArchive(activeArchiveId));
+    }
     if(libView === 'packs' && activePackId){
       var pk = findPack(activePackId);
       var list = getPackItems(pk);
@@ -2697,15 +2809,12 @@ function navTo(page, params) {
       syncFeatures();
       return;
     }
-    if(libView === 'themed'){
-      document.getElementById('crumb-cur').textContent = '专题资产库';
-      document.getElementById('crumb-cnt').textContent = THEMED_ARCHIVES.length + ' 个专题';
-      syncFeatures();
-      return;
-    }
-    if(libView === 'using'){
-      document.getElementById('crumb-cur').textContent = '他们在用';
-      document.getElementById('crumb-cnt').textContent = USING_SHOWCASES.length + ' 个案例';
+    if(libView === 'archive' && activeArchiveId){
+      var ar = findArchive(activeArchiveId);
+      if(midEl){ midEl.textContent = '专题资产库'; midEl.hidden = false; }
+      if(midSep) midSep.hidden = false;
+      document.getElementById('crumb-cur').textContent = ar ? ar.title : '专题资产库';
+      document.getElementById('crumb-cnt').textContent = ar ? ('完整 ' + ar.count + ' 件（已收录 ' + count + ' 件样本）') : (count + ' 件');
       syncFeatures();
       return;
     }
@@ -2721,15 +2830,17 @@ function navTo(page, params) {
     if (st.ownedOnly) label += ' · 已拥有';
     document.getElementById('crumb-cur').textContent = label;
     document.getElementById('crumb-cnt').textContent = count + ' 件';
+    var haCnt = document.getElementById('home-all-cnt');
+    if(haCnt) haCnt.textContent = count + ' 件';
     syncFeatures();
   }
 
   function renderGrid() {
-    if((libView === 'packs' && !activePackId) || libView === 'themed' || libView === 'using'){
+    if(libView === 'packs' && !activePackId){
       syncBreadcrumb(0);
       return;
     }
-    const queryKey=JSON.stringify([libView,activePackId,packAssetType,collection,st.q,st.catId,st.assetType,st.freeOnly,st.scanOnly,st.presaleOnly,st.ownedOnly,st.sort]);
+    const queryKey=JSON.stringify([libView,activePackId,activeArchiveId,packAssetType,collection,st.q,st.catId,st.assetType,st.freeOnly,st.scanOnly,st.presaleOnly,st.ownedOnly,st.sort]);
     if(renderGrid.lastKey!==queryKey){
       document.querySelector('.lib-main').scrollTop=0;
       renderGrid.lastKey=queryKey;
