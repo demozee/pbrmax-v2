@@ -2052,14 +2052,12 @@ function navTo(page, params) {
         return '<article class="pack-card" data-ar-open="' + a.id + '" tabindex="0" role="button">' +
           '<div class="pack-media" style="background:radial-gradient(circle at 50% 42%,#24201C,#09090B 78%)">' +
             '<img src="' + a.img + '" alt="' + a.title + '" loading="lazy" style="' + (a.isCover ? 'object-fit:cover' : 'object-fit:contain;padding:12px') + '" />' +
-            '<span class="pack-id-pill">专题典藏</span>' +
-            '<span class="pack-theme-pill">东方文物精扫</span>' +
-            '<span class="pack-cnt-pill">' + a.count + ' 件藏品</span>' +
+            '<span class="pack-cnt-pill">' + a.count + ' 件</span>' +
           '</div>' +
           '<div class="pack-body">' +
             '<div class="pack-title">' + a.title + '</div>' +
             '<div class="pack-desc">' + a.desc + '</div>' +
-            '<div class="pack-foot"><span>8K 16-bit · ZTOOL + LOD0–5</span><span class="pack-enter">进入专题 →</span></div>' +
+            '<div class="pack-foot"><span>东方文物精扫</span><span class="pack-enter">进入专题 →</span></div>' +
           '</div>' +
         '</article>';
       }).join('');
@@ -2080,14 +2078,11 @@ function navTo(page, params) {
         return '<article class="pack-card" data-use-open="' + u.packId + '" tabindex="0" role="button">' +
           '<div class="pack-media">' +
             '<img src="' + u.img + '" alt="' + u.title + '" loading="lazy" />' +
-            '<span class="pack-id-pill">他们在用</span>' +
-            '<span class="pack-theme-pill">' + u.packId + '</span>' +
-            '<span class="pack-cnt-pill">' + u.sub.split('·')[0].trim() + '</span>' +
           '</div>' +
           '<div class="pack-body">' +
             '<div class="pack-title">' + u.title + '</div>' +
             '<div class="pack-desc">' + u.desc + '</div>' +
-            '<div class="pack-foot"><span>8K PBR 实扫生产管线</span><span class="pack-enter">' + u.cta + '</span></div>' +
+            '<div class="pack-foot"><span>' + u.sub.split('·')[0].trim() + '</span><span class="pack-enter">' + u.cta + '</span></div>' +
           '</div>' +
         '</article>';
       }).join('');
@@ -2123,14 +2118,12 @@ function navTo(page, params) {
       return '<article class="pack-card" data-pack-open="' + p.id + '" tabindex="0" role="button">' +
         '<div class="pack-media">' +
           '<img src="' + p.cover + '" alt="' + p.title + '" loading="lazy" />' +
-          '<span class="pack-id-pill">' + p.id + '</span>' +
-          '<span class="pack-theme-pill">' + p.theme + '</span>' +
-          '<span class="pack-cnt-pill">' + p.renders + ' 渲染图 · ' + p.total + ' 资产</span>' +
+          '<span class="pack-cnt-pill">' + p.total + ' 件资产</span>' +
         '</div>' +
         '<div class="pack-body">' +
           '<div class="pack-title">' + p.title + '</div>' +
           '<div class="pack-desc">' + p.desc + '</div>' +
-          '<div class="pack-foot"><span>' + p.breakdown + '</span><span class="pack-enter">进入场景包 →</span></div>' +
+          '<div class="pack-foot"><span>' + p.theme + '</span><span class="pack-enter">进入场景包 →</span></div>' +
         '</div>' +
       '</article>';
     }).join('');
@@ -2521,7 +2514,7 @@ function navTo(page, params) {
         '<button type="button" class="hero-arrow prev" id="hero-prev" aria-label="上一个场景包">‹</button>' +
         '<button type="button" class="hero-arrow next" id="hero-next" aria-label="下一个场景包">›</button>' +
         '<div class="hero-slide-body">' +
-          '<div class="hero-kicker"><span>SCENE PACK · 场景包</span><span class="hero-kicker-id">' + cur.id + '</span><span>' + cur.total + ' 件资产</span></div>' +
+          '<div class="hero-kicker"><span>场景包</span><span>·</span><span>' + cur.total + ' 件资产</span></div>' +
           '<h2 class="hero-h1">' + cur.title + '</h2>' +
           '<p class="hero-desc">' + cur.desc + '</p>' +
           '<div class="hero-acts">' +
@@ -2591,8 +2584,6 @@ function navTo(page, params) {
       '<div class="ds-head">' +
         '<div class="ds-head-l">' +
           '<button type="button" class="ds-title" id="ds-go-all"><span>限时免费</span><span style="color:#8A8A96;font-weight:400">›</span></button>' +
-          '<span class="f-cd"><span class="f-cd-dot"></span><span>距刷新</span><span data-daily-cd>' + formatDailyCountdown() + '</span></span>' +
-          '<span style="font-size:12px;color:var(--t3)">' + (isEnt ? '企业空间按常规企业积分采购' : '个人账户 0 积分直领') + '</span>' +
         '</div>' +
         '<div class="ds-nav">' +
           '<button type="button" class="ds-arr" id="ds-prev" aria-label="向左浏览">‹</button>' +
@@ -2607,16 +2598,13 @@ function navTo(page, params) {
             ? '<span class="ds-price-now owned">已领取</span>'
             : (isEnt
                 ? '<span class="ds-price-now">' + origPts + ' 积分</span>'
-                : '<span class="ds-price-now">0 积分</span><span class="ds-price-orig">' + origPts + ' 积分</span>');
+                : '<span class="ds-price-now">免费</span><span class="ds-price-orig">' + origPts + ' 积分</span>');
           return '<article class="ds-card" data-ds-open="' + it.id + '" tabindex="0" role="button">' +
             '<div class="ds-stage' + (it.alpha ? ' is-a' : '') + '">' +
               '<img src="' + it.image + '" alt="' + it.title + '" loading="lazy" />' +
-              '<span class="ds-badge-l">限时免费</span>' +
-              '<span class="ds-badge-r">' + (it.typeZh || '3D模型') + '</span>' +
             '</div>' +
             '<div class="ds-body">' +
               '<div class="ds-name">' + it.title + '</div>' +
-              '<div class="ds-spec">' + [it.resolution || '8K PBR', it.levels && it.levels[0] ? it.levels[0] : ''].filter(Boolean).join(' · ') + '</div>' +
               '<div class="ds-price">' + priceHtml + '</div>' +
             '</div>' +
           '</article>';
@@ -2825,7 +2813,7 @@ function navTo(page, params) {
       var pk = findPack(activePackId);
       if(midEl){ midEl.textContent = (packBackTarget === 'using' ? '他们在用' : '场景包'); midEl.hidden = false; }
       if(midSep) midSep.hidden = false;
-      setTail(pk ? (pk.title + ' · ' + pk.id) : '场景包详情', '已收录 ' + count + ' 件样本');
+      setTail(pk ? pk.title : '场景包详情', count + ' 件');
       syncFeatures();
       return;
     }
@@ -2833,7 +2821,7 @@ function navTo(page, params) {
       var ar = findArchive(activeArchiveId);
       if(midEl){ midEl.textContent = '专题资产库'; midEl.hidden = false; }
       if(midSep) midSep.hidden = false;
-      setTail(ar ? ar.title : '专题资产库', ar ? ('完整 ' + ar.count + ' 件（已收录 ' + count + ' 件样本）') : (count + ' 件'));
+      setTail(ar ? ar.title : '专题资产库', (ar ? ar.count : count) + ' 件');
       syncFeatures();
       return;
     }
@@ -2913,7 +2901,7 @@ function navTo(page, params) {
           '<div class="c-top"><span class="tier ' + (isScan ? 'scan' : 'ai3d') + '">' + topBadge + '</span><span class="rot-tag">' + typeBadge + '</span></div>' +
         '</div>' +
         '<div class="c-foot">' +
-          '<div style="min-width:0"><div class="c-name">' + it.title + '</div><div class="c-spec">' + [it.resolution,it.levels?.[0] && it.type==='3D Assets'?it.levels[0]:''].filter(Boolean).join(' · ') + '</div></div>' +
+          '<div style="min-width:0"><div class="c-name">' + it.title + '</div><div class="c-spec">' + (it.typeZh || '3D模型') + '</div></div>' +
           '<div class="c-price' + (owned || dp.isIp ? ' owned' : '') + '">' + priceStr + '</div>' +
         '</div>';
 
