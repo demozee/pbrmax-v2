@@ -149,7 +149,7 @@
     "PBRMAX MCP，让你的 Agent 直接调用 8K 3D 资产": "PBRMAX MCP: Connect your Agent to 8K 3D assets",
     "看看 PBRMAX MCP 能做什么": "See what PBRMAX MCP can do",
     "让 PBRMAX 进入你的 Agent 工作流": "Bring PBRMAX into your Agent workflow",
-    "灰模摆场与 8K 替换": "Proxy blocking & 8K swap",
+    "无三角面摆场与 8K 替换": "Mesh-free blocking & 8K swap",
     "批量白名单与合规拦截": "Batch whitelist & IP guard",
     "工坊画布同步与引擎直导": "Workshop sync & engine export",
     "管理 Token、限额与审批审计": "Manage tokens, limits & audit",

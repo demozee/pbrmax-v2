@@ -619,7 +619,28 @@ a { color: inherit; }
 }
 .out-stage img.contain { object-fit: contain; padding: 12px; }
 .out-stage img.clay-proxy {
-  filter: grayscale(1) contrast(0.76) brightness(1.12) blur(0.4px);
+  filter: contrast(0.92) saturate(0.85) blur(1.2px);
+}
+.bbox-hud {
+  position: absolute;
+  inset: 28px 42px;
+  border: 1.5px dashed rgba(134,239,172,0.75);
+  border-radius: 10px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: rgba(10,12,11,0.22);
+}
+.bbox-hud span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ok);
+  background: rgba(8,10,9,0.78);
+  padding: 2px 7px;
+  border-radius: 5px;
+  width: fit-content;
 }
 .out-overlay-tag {
   position: absolute;
@@ -837,7 +858,7 @@ a { color: inherit; }
 
       <h1 class="mcp-h1">PBRMAX MCP，让你的 Agent 直接调用 8K 3D 资产</h1>
       <p class="mcp-hero-sub">
-        <span>借助 PBRMAX Plugin / MCP / CLI，在 Agent 对话中检索实扫、灰模摆场与合规导出，查看</span>
+        <span>借助 PBRMAX Plugin / MCP / CLI，在 Agent 对话中检索实扫、包围盒 / 3DGS 无三角面预览与已购资产合规导出，查看</span>
         <button type="button" class="mcp-inline-link" id="hero-open-console">Token 与安全审计</button>
         <span class="mcp-space-pill"><span class="mcp-space-dot"></span><span id="mcp-space-label">个人空间 · 林蔚</span></span>
       </p>
@@ -908,7 +929,7 @@ a { color: inherit; }
         <div class="step-col">
           <span class="step-num">2</span>
           <h2 class="step-h">连接空间，按白名单安全调用</h2>
-          <p class="step-sub" id="step2-sub">授权完成后，Agent 可先拉取 0 积分灰模占位摆场；确认后再从个人中心或限额审批下发 8K PBR 源资产。</p>
+          <p class="step-sub" id="step2-sub">授权完成后，未购资产仅返回 0 积分包围盒尺寸与 3DGS 无三角面预览；已购确认后再经后端查单下发 8K PBR 源网格。</p>
 
           <div class="step2-guard">
             <div class="guard-row">
@@ -916,12 +937,12 @@ a { color: inherit; }
               <span class="guard-v" id="step2-space-val">personal · 林蔚</span>
             </div>
             <div class="guard-row">
-              <span class="guard-k">默认零风险能力</span>
-              <span class="guard-v ok">检索 + 灰模占位 (0 积分)</span>
+              <span class="guard-k">未购防盗底线</span>
+              <span class="guard-v ok">仅包围盒 + 3DGS (无三角面)</span>
             </div>
             <div class="guard-row">
-              <span class="guard-k">8K 资产保护</span>
-              <span class="guard-v">15 分钟签名链 · 隐形指纹</span>
+              <span class="guard-k">已购 8K 交付</span>
+              <span class="guard-v">查单放行 · 15 分钟链 · 指纹</span>
             </div>
           </div>
 
@@ -940,7 +961,7 @@ a { color: inherit; }
         <div class="case-tabs" id="case-tabs" role="tablist" aria-label="演示场景切换">
           <button type="button" class="case-tab active" data-case="proxy" role="tab" aria-selected="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-            <span>灰模摆场与 8K 替换</span>
+            <span>无三角面摆场与 8K 替换</span>
           </button>
           <button type="button" class="case-tab" data-case="batch" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
@@ -978,19 +999,19 @@ a { color: inherit; }
     <!-- 4. COMPACT 3-PILLAR ASSET PROTECTION STRIP -->
     <section class="gov-grid" aria-label="资产保护与隔离机制">
       <article class="gov-card">
-        <span class="gov-k">01 · EXPLICIT WHITELIST</span>
-        <h3 class="gov-h">显式白名单，默认只给灰模</h3>
-        <p class="gov-p">参考 Figma 选中分享逻辑：未授权资产仅开放元数据、物理尺寸与无贴图低精灰模（0 积分），绝不向外部 Agent 裸奔高精 8K 贴图。</p>
+        <span class="gov-k">01 · ZERO MESH LEAK</span>
+        <h3 class="gov-h">未购绝不发网格，只给包围盒 / 3DGS</h3>
+        <p class="gov-p">未购买资产仅开放精确包围盒（AABB cm）、512px 水印预览图或无三角面的轻量化 3DGS 点云，彻底杜绝通过 MCP 窃取扫描拓扑与 8K 贴图。</p>
       </article>
       <article class="gov-card">
         <span class="gov-k">02 · WORKSPACE ISOLATION</span>
-        <h3 class="gov-h">个人与企业空间严格分库</h3>
-        <p class="gov-p">每个 Token 绑定单一空间与最小权限集；支持单笔与单日积分限额，超出上限或触发 IP 重器时自动挂起并转人工审批。</p>
+        <h3 class="gov-h">单 Token 绑单空间，防越权与串账</h3>
+        <p class="gov-p">个人与企业空间物理分库，杜绝个人设备 Token 泄露波及企业商用资产库；超额采购或触发 IP 重器时自动挂起并转人工审批。</p>
       </article>
       <article class="gov-card">
         <span class="gov-k">03 · SIGNED DELIVERY</span>
-        <h3 class="gov-h">短效签名链 + 商用溯源指纹</h3>
-        <p class="gov-p">所有经 MCP 导出的资产均签发 15 分钟一次性下载链，自动写入空间指纹并关联个人/企业商用授权证书，全程可审计。</p>
+        <h3 class="gov-h">已购查单放行，短效签名 + 指纹</h3>
+        <p class="gov-p">仅后端校验已购订单表通过后才下发真实 8K Mesh；15 分钟一次性签名链自动写入隐形溯源指纹并绑定商用授权证书，外泄可追责。</p>
       </article>
     </section>
 
@@ -1082,7 +1103,7 @@ a { color: inherit; }
       return { raw: rawCli, html: formatPromptHtml(rawCli), isCode: false };
     }
     if (state.agent === 'codex') {
-      var rawCodex = '帮我安装 PBRMAX Plugin，让我可以直接检索 8K 实扫、灰模摆场与导入授权资产。\n\n' +
+      var rawCodex = '帮我安装 PBRMAX Plugin，让我可以直接检索 8K 实扫、安全摆场预览与导入已购授权资产。\n\n' +
         '1. 添加插件市场：执行 `codex plugin marketplace add https://github.com/pbrmax/marketplace.git --ref main`\n' +
         '2. 安装插件：执行 `codex plugin add pbrmax@pbrmax`\n' +
         '3. 完成后引导我连接 PBRMAX 账号（自动隔离当前' + (sp.mode === 'enterprise' ? '企业空间' : '个人空间') + '）。';
@@ -1092,14 +1113,14 @@ a { color: inherit; }
       var eng = state.agent === 'blender' ? 'Blender 4.3 (GLB / 4K PBR)' : 'Unreal Engine 5 (Nanite / 8K PBR)';
       var rawEng = '帮我在 ' + a.name + ' 中连接 PBRMAX Remote MCP，开启 3D 场景直导工作流。\n\n' +
         '1. 注册 Remote MCP 连接器，名称填写 `PBRMAX`，服务地址：`https://mcp.pbrmax.cn/mcp`\n' +
-        '2. 默认导出预设设为 `' + eng + '`，未购资产先拉取 `0 积分灰模占位` 对齐物理尺寸\n' +
+        '2. 默认导出预设设为 `' + eng + '`，未购资产仅拉取 `0 积分包围盒与 3DGS 无三角面预览` 对齐比例\n' +
         '3. 引导我完成 OAuth 授权，并验证 `search_assets` 与 `sync_project_pack` 工具就绪。';
       return { raw: rawEng, html: formatPromptHtml(rawEng), isCode: false };
     }
-    var rawMcp = '帮我在 ' + a.name + ' 中连接 PBRMAX Remote MCP，让我可以直接检索与安全导出 8K 3D 资产。\n\n' +
+    var rawMcp = '帮我在 ' + a.name + ' 中连接 PBRMAX Remote MCP，让我可以直接检索与安全导出已购 8K 3D 资产。\n\n' +
       '1. 添加 Remote MCP Server：名称 `PBRMAX`，URL `https://mcp.pbrmax.cn/mcp`\n' +
-      '2. 使用当前账号完成 OAuth 授权（绑定 ' + sp.label + '，默认只读检索与灰模占位）\n' +
-      '3. 连接成功后测试检索一件 8K 砂岩资产并返回物理尺寸与授权状态。';
+      '2. 使用当前账号完成 OAuth 授权（绑定 ' + sp.label + '，未购默认仅开放包围盒尺寸与 3DGS 无三角面预览）\n' +
+      '3. 连接成功后测试检索一件 8K 砂岩资产并返回包围盒尺寸与授权状态。';
     return { raw: rawMcp, html: formatPromptHtml(rawMcp), isCode: false };
   }
 
@@ -1156,9 +1177,9 @@ a { color: inherit; }
   var CASES = {
     proxy: {
       agentLbl: 'Codex · 通过 PBRMAX MCP 执行',
-      outTag: 'CLEAN-IP · 0 积分灰模先试后买',
+      outTag: '零泄密 · 包围盒 / 3DGS 无三角面预览',
       thumb: 'assets/rock/Rock.jpg',
-      prompt: '找一块高约 2 米的风化砂岩巨石，先下发免费灰模到 Blender 对齐镜头比例，确认无误再替换已购 8K PBR。',
+      prompt: '找一块高约 2 米的风化砂岩巨石，先下发 0 积分包围盒尺寸与 3DGS 预览到 Blender 对齐镜头，确认已购后再替换 8K PBR。',
       steps: [
         {
           type: 'line',
@@ -1166,23 +1187,23 @@ a { color: inherit; }
         },
         {
           type: 'tool',
-          name: 'get_preview_proxy',
-          via: '通过 PBRMAX MCP 执行',
-          desc: '下发无贴图低精灰模占位体并按真实厘米比例摆入场景，零积分消耗。',
+          name: 'get_asset_preview',
+          via: '未购防盗 · 绝不下发真实网格',
+          desc: '仅返回精确包围盒（AABB cm）、512px 水印预览图与可选 3DGS 点云，无三角面、零积分消耗。',
           pills: [
-            { t: '灰模 Proxy', cls: 'ok' },
+            { t: 'AABB 包围盒', cls: 'ok' },
+            { t: '3DGS 无三角面', cls: 'ok' },
             { t: '0 积分', cls: 'y' },
-            { t: '182×94×210cm', cls: '' },
-            { t: 'Blender GLB', cls: '' }
+            { t: '182×94×210cm', cls: '' }
           ]
         },
         {
           type: 'tool',
           name: 'acquire_and_export',
-          via: '白名单已购免重复扣费',
-          desc: '命中当前空间已购清单，签发 15 分钟 8K 贴图下载链并自动替换灰模材质。',
+          via: '后端查单放行 · 已购免重复扣费',
+          desc: '校验空间已购订单通过，签发 15 分钟签名链下发真实 Mesh 与 8K 贴图，自动替换场景占位。',
           pills: [
-            { t: '8K PBR 4通道', cls: '' },
+            { t: '真实 Mesh + 8K', cls: '' },
             { t: '无烘焙光照', cls: '' },
             { t: 'LOD 0–5', cls: '' },
             { t: '15 分钟签名链', cls: 'ok' }
@@ -1192,22 +1213,22 @@ a { color: inherit; }
     },
     batch: {
       agentLbl: 'Claude Code · 资产合规与批量白名单',
-      outTag: '资产保护 · IP 自动硬拦截',
+      outTag: '资产保护 · 未购不发网格 / IP 硬拦截',
       thumb: 'assets/landmarks/gate/front.png',
-      prompt: '核对「斑驳巷陌」场景清单：已买过的直接打包同步 UE5，未买过的先给灰模，遇到 IP 重器严禁自动扣分。',
+      prompt: '核对「斑驳巷陌」场景清单：已买过的直接打包同步 UE5，未买过的只给包围盒与 3DGS 预览，遇到 IP 重器严禁自动扣分。',
       steps: [
         {
           type: 'line',
-          text: '核对空间已购库存：命中 2 件已授权资产，自动跳过重复采购'
+          text: '后端核对空间已购表：命中 2 件已授权资产，自动跳过重复采购'
         },
         {
           type: 'tool',
           name: 'create_batch_whitelist',
           via: '显式选中打包 · 仅限当前空间',
-          desc: '为 3 件放行资产生成统一白名单指针，写入隐形商用溯源指纹。',
+          desc: '已购资产签发 15 分钟下载链并写入溯源指纹；未购资产仅返回包围盒与 3DGS 预览。',
           pills: [
             { t: '已购直发 ×2', cls: 'ok' },
-            { t: '灰模占位 ×1', cls: '' },
+            { t: '包围盒/3DGS ×1', cls: '' },
             { t: 'UE5 Nanite', cls: '' },
             { t: '总计 0 积分', cls: 'y' }
           ]
@@ -1256,7 +1277,7 @@ a { color: inherit; }
       items: [
         { name: '朱漆院门 · 实扫主构件', spec: '8K PBR · 已授权', img: 'assets/landmarks/gate/front.png', tag: '已购直发', cls: 'ok' },
         { name: '复古红砖泵房 · 建筑块', spec: '8K PBR · 已授权', img: 'assets/landmarks/pump/front.png', tag: '已购直发', cls: 'ok' },
-        { name: '风化砂岩巨石 · 摆场用', spec: '低精无贴图占位', img: 'assets/rock/Rock.jpg', tag: '免费灰模', cls: '' },
+        { name: '风化砂岩巨石 · 摆场用', spec: 'AABB 包围盒 + 3DGS 无三角面', img: 'assets/rock/Rock.jpg', tag: '包围盒/3DGS', cls: '' },
         { name: '古寺彩塑 · 宋代观音', spec: 'IP 重器 · 单独咨询', img: 'assets/SC70m841.png', tag: 'IP 硬拦截', cls: 'err' }
       ]
     },
@@ -1278,20 +1299,21 @@ a { color: inherit; }
 
     if (state.activeCase === 'proxy') {
       var mapMeta = {
-        proxy: { img: 'assets/rock/Rock.jpg', cls: 'clay-proxy', tag: '免费灰模 Proxy · 0 积分', r: '无贴图占位' },
-        '8k': { img: 'assets/rock/Rock.jpg', cls: '', tag: '8K 实扫成片 · 无烘焙光照', r: 'CLEAN-IP' },
-        normal: { img: 'assets/rock/8bit_T_Rock_Normal_1K_LOD3.png', cls: '', tag: 'Normal 法线贴图 · 8K', r: '通道校验' },
-        rough: { img: 'assets/rock/8bit_T_Rock_Roughness_1K.png', cls: '', tag: 'Roughness 粗糙度 · 8K', r: '通道校验' }
-      }[state.rockView] || { img: 'assets/rock/Rock.jpg', cls: '', tag: '8K 实扫成片', r: 'CLEAN-IP' };
+        proxy: { img: 'assets/rock/Rock.jpg', cls: 'clay-proxy', tag: '未购 · 包围盒 + 3DGS (0 分)', r: '无三角面', bbox: true },
+        '8k': { img: 'assets/rock/Rock.jpg', cls: '', tag: '已购 · 真实 Mesh + 8K 成片', r: 'CLEAN-IP', bbox: false },
+        normal: { img: 'assets/rock/8bit_T_Rock_Normal_1K_LOD3.png', cls: '', tag: 'Normal 法线贴图 · 8K', r: '已购通道', bbox: false },
+        rough: { img: 'assets/rock/8bit_T_Rock_Roughness_1K.png', cls: '', tag: 'Roughness 粗糙度 · 8K', r: '已购通道', bbox: false }
+      }[state.rockView] || { img: 'assets/rock/Rock.jpg', cls: '', tag: '已购 · 8K 成片', r: 'CLEAN-IP', bbox: false };
 
       out.innerHTML =
         '<div class="out-stage">' +
           '<img src="' + mapMeta.img + '" alt="风化砂岩巨石" class="' + mapMeta.cls + '" />' +
+          (mapMeta.bbox ? '<div class="bbox-hud"><span>AABB: 182 × 94 × 210 cm</span><span>3DGS PREVIEW · NO MESH / NO 8K MAPS</span></div>' : '') +
           '<span class="out-overlay-tag">' + mapMeta.tag + '</span>' +
           '<span class="out-overlay-r">' + mapMeta.r + '</span>' +
         '</div>' +
         '<div class="out-seg" id="rock-seg">' +
-          '<button type="button" data-rv="proxy"' + (state.rockView === 'proxy' ? ' class="active"' : '') + '>灰模占位</button>' +
+          '<button type="button" data-rv="proxy"' + (state.rockView === 'proxy' ? ' class="active"' : '') + '>包围盒/3DGS</button>' +
           '<button type="button" data-rv="8k"' + (state.rockView === '8k' ? ' class="active"' : '') + '>8K 成片</button>' +
           '<button type="button" data-rv="normal"' + (state.rockView === 'normal' ? ' class="active"' : '') + '>Normal</button>' +
           '<button type="button" data-rv="rough"' + (state.rockView === 'rough' ? ' class="active"' : '') + '>Roughness</button>' +

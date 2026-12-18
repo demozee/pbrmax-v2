@@ -1235,7 +1235,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   // =========================================================
   var MCP_STORAGE_KEY = 'pbrmax.mcp.v1';
   var MCP_SCOPES = [
-    { id: 'assets:read', short: '检索与灰模', name: '资产检索与免费灰模占位', desc: '读取元数据、精确物理尺寸(cm)与低精无贴图灰模 Proxy，0 扣费。' },
+    { id: 'assets:read', short: '检索与安全预览', name: '资产检索与无三角面预览', desc: '仅读取元数据、精确包围盒(cm)、512px 水印图与可选 3DGS 预览，绝不下发真实网格，0 扣费。' },
     { id: 'assets:download_owned', short: '下载已购资产', name: '下载空间已购资产', desc: '仅允许导出当前空间已买过的合规资产，无自动扣费风险。' },
     { id: 'assets:purchase', short: '限额自动采购', name: '限额内自动积分采购', desc: '单次限额内自动结算并下发15分钟签名链接；超额挂起转人工审批。' },
     { id: 'ai:generate', short: 'AI 生成任务', name: '心灵宫殿 / 工坊 AI 生成', desc: '异步提交四视图与 3D 生成任务，按次扣积分并隔离至当前空间。' }
@@ -1254,7 +1254,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
         ],
         approvals: [],
         logs: [
-          { time: '14:18', tok: 'Blender MCP 本地创作助手', tool: 'get_preview_proxy', detail: '风化砂岩巨石 · 灰模占位 (182×94×210cm)', status: 'ok', statusText: '已放行 · 灰模', credits: '0' },
+          { time: '14:18', tok: 'Blender MCP 本地创作助手', tool: 'get_asset_preview', detail: '风化砂岩巨石 · 包围盒与 3DGS 预览 (182×94×210cm)', status: 'ok', statusText: '已放行 · 无三角面', credits: '0' },
           { time: '14:05', tok: 'Blender MCP 本地创作助手', tool: 'acquire_and_export', detail: '老旧铁皮信箱 · Blender GLB 4K (已写入指纹)', status: 'ok', statusText: '限额内自动放行', credits: '-30' },
           { time: '13:42', tok: 'Blender MCP 本地创作助手', tool: 'check_workspace_inventory', detail: '命中已购库 3 件，跳过重复采购', status: 'ok', statusText: '已购免扣费', credits: '0' }
         ]
@@ -1288,7 +1288,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
           { time: '14:12', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'create_order_quote', detail: '斑驳巷陌配套 4 件 8K · 超出单次 100 积分上限', status: 'pending', statusText: '待人工审批', credits: '280' },
           { time: '13:55', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'acquire_and_export', detail: '古寺彩塑 · 宋代观音彩塑（IP 资产）', status: 'blocked', statusText: 'IP 硬拦截 · 转人工报价', credits: '0' },
           { time: '13:40', tok: 'Blender 美术只读只下已购（安全模式）', tool: 'acquire_and_export', detail: '复古红砖泵房 · 已购资产重下（15分钟签名链）', status: 'ok', statusText: '已购免扣费', credits: '0' },
-          { time: '13:21', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'get_preview_proxy', detail: '批量摆场 12 件灰模占位体（无 8K 贴图）', status: 'ok', statusText: '已放行 · 灰模', credits: '0' }
+          { time: '13:21', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'get_asset_preview', detail: '批量摆场 12 件包围盒 + 3DGS 无三角面预览', status: 'ok', statusText: '已放行 · 无三角面', credits: '0' }
         ]
       }
     };
@@ -1644,10 +1644,10 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
         '<div class="mcp-sim-card">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
             '<div><strong style="font-size:13px;color:#FFFFFF">模拟外部 Agent 调用联调（实时写入审计日志）</strong>' +
-            '<div style="font-size:11.5px;color:#8A8A94;margin-top:2px">点击下方场景，直接体验灰模占位、超额人工审批与 IP 资产保护拦截</div></div>' +
+            '<div style="font-size:11.5px;color:#8A8A94;margin-top:2px">点击下方场景，直接体验无三角面安全预览、超额人工审批与 IP 资产保护拦截</div></div>' +
           '</div>' +
           '<div class="mcp-sim-btns">' +
-            '<button type="button" class="mcp-btn-g" data-mcp-sim="proxy">① 模拟：检索并拉取免费灰模占位</button>' +
+            '<button type="button" class="mcp-btn-g" data-mcp-sim="proxy">① 模拟：检索并拉取包围盒 / 3DGS 预览</button>' +
             '<button type="button" class="mcp-btn-g" data-mcp-sim="approval">② 模拟：超额采购触发人工审批</button>' +
             '<button type="button" class="mcp-btn-g" data-mcp-sim="ipblock">③ 模拟：尝试自动拉取「古寺彩塑」IP 资产</button>' +
           '</div>' +
@@ -1674,14 +1674,16 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
           }
           if (kind === 'proxy') {
             mcpUi.simOutput = JSON.stringify({
-              tool: 'get_preview_proxy',
-              status: 'OK_FREE_PROXY',
-              asset: { id: 'ast-004', title: '风化砂岩巨石 · 8K 实扫', dimensions_cm: { w: 182, d: 94, h: 210 }, license_required: mode },
-              proxy_glb_url: 'https://cdn.pbrmax.cn/proxy/ast-004_greybox_2k_tris.glb?exp=900',
-              note: '仅低精灰模用于引擎摆场确认比例，不含 8K 贴图，不可直接商用。'
+              tool: 'get_asset_preview',
+              status: 'OK_SAFE_PREVIEW_NO_MESH',
+              asset: { id: 'ast-004', title: '风化砂岩巨石 · 8K 实扫', bounding_box_cm: { w: 182, d: 94, h: 210 }, license_required: mode },
+              preview_image_512: 'https://cdn.pbrmax.cn/wm/ast-004_512_watermarked.jpg',
+              preview_3dgs_url: 'https://preview.pbrmax.cn/3dgs/ast-004_lite.ksplat?exp=900',
+              mesh_download_url: null,
+              note: '未购买资产严格防盗：仅返回精确包围盒、水印预览图与无三角面 3DGS，绝不下发任何真实 Mesh 或 8K 贴图。'
             }, null, 2);
-            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'get_preview_proxy', detail: '风化砂岩巨石 · 灰模占位 (182×94×210cm)', status: 'ok', statusText: '已放行 · 灰模', credits: '0' });
-            showMcpToast('模拟成功：已下发免费灰模占位体并记录审计');
+            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'get_asset_preview', detail: '风化砂岩巨石 · 包围盒与 3DGS 预览 (182×94×210cm)', status: 'ok', statusText: '已放行 · 无三角面', credits: '0' });
+            showMcpToast('模拟成功：仅下发包围盒与 3DGS 无三角面预览并写入审计');
           } else if (kind === 'approval') {
             var cap = activeTok ? activeTok.perOrderCap : 100;
             var total = Math.max(cap + 180, 320);

@@ -2107,13 +2107,13 @@ function navTo(page, params) {
         '</div>' +
       '</div>'+
       (function () {
-        var mcpMode = dp.isIp ? 'metadata_only' : (isOwned ? 'owned' : 'proxy');
-        var mcpTagTxt = dp.isIp ? 'IP 仅元数据' : (isOwned ? '已购直发' : '免费灰模');
-        var mcpContentTxt = dp.isIp ? '规格元数据（IP 禁止自动导出模型）' : (isOwned ? ('正式 3D · ' + activeCfg.name) : '低精无贴图灰模占位（确认后结算）');
+        var mcpMode = dp.isIp ? 'metadata_only' : (isOwned ? 'owned' : 'bbox_3dgs');
+        var mcpTagTxt = dp.isIp ? 'IP 仅元数据' : (isOwned ? '已购直发' : '包围盒/3DGS');
+        var mcpContentTxt = dp.isIp ? '规格元数据（IP 禁止自动导出模型）' : (isOwned ? ('正式 3D · ' + activeCfg.name) : '0 分包围盒 + 无三角面 3DGS（未购不发网格）');
         var mcpUrl = 'https://pbrmax.cn/mcp/asset/' + it.id + '?mode=' + mcpMode;
         var mcpLine = dp.isIp
           ? ('Inspect PBRMAX IP asset specs (' + it.title + ').')
-          : (isOwned ? ('Import my authorized PBRMAX 3D asset (' + it.title + ') into scene.') : ('Place free PBRMAX greybox proxy (' + it.title + ') to verify scale.'));
+          : (isOwned ? ('Import my authorized PBRMAX 3D asset (' + it.title + ') into scene.') : ('Place PBRMAX bounding box & 3DGS preview (' + it.title + ') to verify scale (no mesh until licensed).'));
         var isCopied = window.__dvMcpCopiedId === it.id;
         return '<div class="dv-mcp' + (window.__dvMcpOpen ? ' open' : '') + '" id="dv-mcp-card">' +
           '<button type="button" class="dv-mcp-hd" id="dv-mcp-tog">' +
@@ -2166,11 +2166,11 @@ function navTo(page, params) {
     };
     var mcpCopyBtn = document.getElementById('dv-mcp-copy-btn');
     if (mcpCopyBtn) mcpCopyBtn.onclick = function () {
-      var mcpMode = dp.isIp ? 'metadata_only' : (isOwned ? 'owned' : 'proxy');
+      var mcpMode = dp.isIp ? 'metadata_only' : (isOwned ? 'owned' : 'bbox_3dgs');
       var mcpUrl = 'https://pbrmax.cn/mcp/asset/' + it.id + '?mode=' + mcpMode;
       var mcpLine = dp.isIp
         ? ('Inspect PBRMAX IP asset specs (' + it.title + ').')
-        : (isOwned ? ('Import my authorized PBRMAX 3D asset (' + it.title + ') into scene.') : ('Place free PBRMAX greybox proxy (' + it.title + ') to verify scale.'));
+        : (isOwned ? ('Import my authorized PBRMAX 3D asset (' + it.title + ') into scene.') : ('Place PBRMAX bounding box & 3DGS preview (' + it.title + ') to verify scale (no mesh until licensed).'));
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(mcpLine + '\n@' + mcpUrl).catch(function () {});
       }
@@ -2178,8 +2178,8 @@ function navTo(page, params) {
       try {
         window.parent.postMessage({
           type: 'pbrmax-mcp-share-log',
-          tool: dp.isIp ? 'get_asset_spec' : (isOwned ? 'acquire_and_export' : 'get_preview_proxy'),
-          detail: '显式分享：' + it.title + (dp.isIp ? '（仅元数据 · IP 保护）' : (isOwned ? '（已购直发白名单）' : '（免费灰模占位）')),
+          tool: dp.isIp ? 'get_asset_spec' : (isOwned ? 'acquire_and_export' : 'get_asset_preview'),
+          detail: '显式分享：' + it.title + (dp.isIp ? '（仅元数据 · IP 保护）' : (isOwned ? '（已购直发白名单）' : '（包围盒 + 3DGS 无三角面预览）')),
           status: dp.isIp ? 'blocked' : 'ok',
           statusText: dp.isIp ? 'IP 仅元数据' : '白名单已授权',
           credits: '0'
