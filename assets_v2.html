@@ -2107,13 +2107,13 @@ function navTo(page, params) {
         '</div>' +
       '</div>'+
       (function () {
-        var mcpMode = dp.isIp ? 'metadata_only' : (isOwned ? 'owned' : 'bbox_3dgs');
-        var mcpTagTxt = dp.isIp ? 'IP 仅元数据' : (isOwned ? '已购直发' : '包围盒/3DGS');
-        var mcpContentTxt = dp.isIp ? '规格元数据（IP 禁止自动导出模型）' : (isOwned ? ('正式 3D · ' + activeCfg.name) : '0 分包围盒 + 无三角面 3DGS（未购不发网格）');
+        var mcpMode = dp.isIp ? 'spec' : (isOwned ? 'owned' : 'preview');
+        var mcpTagTxt = dp.isIp ? '项目定制' : (isOwned ? '可直导' : '轻量预览');
+        var mcpContentTxt = dp.isIp ? '资产参数与项目规格书' : (isOwned ? ('完整 3D · ' + activeCfg.name) : '真实物理尺度与 3DGS 快速预览');
         var mcpUrl = 'https://pbrmax.cn/mcp/asset/' + it.id + '?mode=' + mcpMode;
         var mcpLine = dp.isIp
-          ? ('Inspect PBRMAX IP asset specs (' + it.title + ').')
-          : (isOwned ? ('Import my authorized PBRMAX 3D asset (' + it.title + ') into scene.') : ('Place PBRMAX bounding box & 3DGS preview (' + it.title + ') to verify scale (no mesh until licensed).'));
+          ? ('Inspect specifications for this PBRMAX collection piece (' + it.title + ').')
+          : (isOwned ? ('Import this PBRMAX 3D asset (' + it.title + ') into my scene.') : ('Preview this PBRMAX asset (' + it.title + ') at real-world scale in my scene.'));
         var isCopied = window.__dvMcpCopiedId === it.id;
         return '<div class="dv-mcp' + (window.__dvMcpOpen ? ' open' : '') + '" id="dv-mcp-card">' +
           '<button type="button" class="dv-mcp-hd" id="dv-mcp-tog">' +
@@ -2122,12 +2122,12 @@ function navTo(page, params) {
           '</button>' +
           '<div class="dv-mcp-bd">' +
             '<div class="dv-mcp-kv">' +
-              '<div class="dv-mcp-r"><span class="dv-mcp-k">会话状态</span><span class="dv-mcp-v' + (isCopied ? ' ok' : '') + '">' + (isCopied ? '已授权 · 30 分钟白名单' : '未发送') + '</span></div>' +
-              '<div class="dv-mcp-r"><span class="dv-mcp-k">分发内容</span><span class="dv-mcp-v">' + mcpContentTxt + '</span></div>' +
+              '<div class="dv-mcp-r"><span class="dv-mcp-k">状态</span><span class="dv-mcp-v' + (isCopied ? ' ok' : '') + '">' + (isCopied ? '已复制 · 粘贴给 Agent 即可调用' : '就绪') + '</span></div>' +
+              '<div class="dv-mcp-r"><span class="dv-mcp-k">同步内容</span><span class="dv-mcp-v">' + mcpContentTxt + '</span></div>' +
             '</div>' +
             '<div class="dv-mcp-box">' + mcpLine.replace(/</g, '&lt;') + '\n<span class="at">@' + mcpUrl + '</span></div>' +
             '<button type="button" class="dv-mcp-copy" id="dv-mcp-copy-btn">' + (isCopied ? '已复制指令 ✓（去 Agent 粘贴）' : '复制给 Agent 的指令') + '</button>' +
-            '<div class="dv-mcp-foot"><span>仅授权当前选中资产</span><button type="button" class="dv-mcp-cfg" id="dv-mcp-open-cfg">管理 MCP 权限 →</button></div>' +
+            '<div class="dv-mcp-foot"><span>仅同步当前选中资产</span><button type="button" class="dv-mcp-cfg" id="dv-mcp-open-cfg">接入设置 →</button></div>' +
           '</div>' +
         '</div>';
       })() +
@@ -2166,11 +2166,11 @@ function navTo(page, params) {
     };
     var mcpCopyBtn = document.getElementById('dv-mcp-copy-btn');
     if (mcpCopyBtn) mcpCopyBtn.onclick = function () {
-      var mcpMode = dp.isIp ? 'metadata_only' : (isOwned ? 'owned' : 'bbox_3dgs');
+      var mcpMode = dp.isIp ? 'spec' : (isOwned ? 'owned' : 'preview');
       var mcpUrl = 'https://pbrmax.cn/mcp/asset/' + it.id + '?mode=' + mcpMode;
       var mcpLine = dp.isIp
-        ? ('Inspect PBRMAX IP asset specs (' + it.title + ').')
-        : (isOwned ? ('Import my authorized PBRMAX 3D asset (' + it.title + ') into scene.') : ('Place PBRMAX bounding box & 3DGS preview (' + it.title + ') to verify scale (no mesh until licensed).'));
+        ? ('Inspect specifications for this PBRMAX collection piece (' + it.title + ').')
+        : (isOwned ? ('Import this PBRMAX 3D asset (' + it.title + ') into my scene.') : ('Preview this PBRMAX asset (' + it.title + ') at real-world scale in my scene.'));
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(mcpLine + '\n@' + mcpUrl).catch(function () {});
       }
@@ -2178,15 +2178,15 @@ function navTo(page, params) {
       try {
         window.parent.postMessage({
           type: 'pbrmax-mcp-share-log',
-          tool: dp.isIp ? 'get_asset_spec' : (isOwned ? 'acquire_and_export' : 'get_asset_preview'),
-          detail: '显式分享：' + it.title + (dp.isIp ? '（仅元数据 · IP 保护）' : (isOwned ? '（已购直发白名单）' : '（包围盒 + 3DGS 无三角面预览）')),
-          status: dp.isIp ? 'blocked' : 'ok',
-          statusText: dp.isIp ? 'IP 仅元数据' : '白名单已授权',
+          tool: dp.isIp ? 'get_asset_spec' : (isOwned ? 'import_asset' : 'preview_in_scene'),
+          detail: '分享资产：' + it.title + (dp.isIp ? '（项目定制规格）' : (isOwned ? '（完整 3D 直导）' : '（场景快速预览）')),
+          status: 'ok',
+          statusText: dp.isIp ? '规格已就绪' : '已生成指令',
           credits: '0'
         }, '*');
       } catch (_) {}
       renderDetailRight(it);
-      toast('已复制 MCP 指令并授权当前资产（30 分钟有效）');
+      toast('已复制 MCP 指令，粘贴给你的 Agent 即可调用');
     };
     var mcpCfgBtn = document.getElementById('dv-mcp-open-cfg');
     if (mcpCfgBtn) mcpCfgBtn.onclick = function () {

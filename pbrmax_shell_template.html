@@ -766,20 +766,20 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     <div class="mcp-modal">
       <div class="mcp-hd">
         <div class="mcp-hd-l">
-          <span class="mcp-title" id="mcp-modal-title">开发者与 MCP 接入</span>
+          <span class="mcp-title" id="mcp-modal-title">API 密钥与 MCP 接入</span>
           <span class="mcp-space-pill" id="mcp-space-pill"><span class="mcp-space-dot"></span><span id="mcp-space-txt">个人空间</span></span>
         </div>
         <div class="mcp-hd-r">
-          <button type="button" class="mcp-btn-w" id="mcp-new-tok-btn">＋ 创建 MCP Token</button>
+          <button type="button" class="mcp-btn-w" id="mcp-new-tok-btn">＋ 创建 API 密钥</button>
           <button type="button" class="mcp-close" id="mcp-close-btn" aria-label="关闭">×</button>
         </div>
       </div>
 
       <div class="mcp-tabs" role="tablist">
-        <button type="button" class="mcp-tab active" data-mcp-tab="tokens" role="tab">接入凭证与权限</button>
-        <button type="button" class="mcp-tab" data-mcp-tab="connect" role="tab">快速接入与模拟联调</button>
+        <button type="button" class="mcp-tab active" data-mcp-tab="tokens" role="tab">API 密钥与权限</button>
+        <button type="button" class="mcp-tab" data-mcp-tab="connect" role="tab">客户端配置与联调</button>
         <button type="button" class="mcp-tab" data-mcp-tab="audit" role="tab">
-          <span>审批与调用审计</span>
+          <span>预算确认与调用记录</span>
           <span class="mcp-tab-badge" id="mcp-appr-badge">0</span>
         </button>
       </div>
@@ -1046,11 +1046,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       if (sp) {
         sp.logs.unshift({
           time: nowHHMM(),
-          tok: '网页显式分享（白名单）',
+          tok: '网页快捷分享',
           tool: message.tool || 'share_asset',
-          detail: message.detail || '已授权当前选中资产',
+          detail: message.detail || '同步当前选中资产',
           status: message.status || 'ok',
-          statusText: message.statusText || '白名单已授权',
+          statusText: message.statusText || '已同步',
           credits: message.credits || '0'
         });
         saveMcpStore(mDb);
@@ -1233,12 +1233,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   // =========================================================
   // INTERACTIVE MCP DEVELOPER ACCESS & ASSET PROTECTION MODAL
   // =========================================================
-  var MCP_STORAGE_KEY = 'pbrmax.mcp.v1';
+  var MCP_STORAGE_KEY = 'pbrmax.mcp.v2';
   var MCP_SCOPES = [
-    { id: 'assets:read', short: '检索与安全预览', name: '资产检索与无三角面预览', desc: '仅读取元数据、精确包围盒(cm)、512px 水印图与可选 3DGS 预览，绝不下发真实网格，0 扣费。' },
-    { id: 'assets:download_owned', short: '下载已购资产', name: '下载空间已购资产', desc: '仅允许导出当前空间已买过的合规资产，无自动扣费风险。' },
-    { id: 'assets:purchase', short: '限额自动采购', name: '限额内自动积分采购', desc: '单次限额内自动结算并下发15分钟签名链接；超额挂起转人工审批。' },
-    { id: 'ai:generate', short: 'AI 生成任务', name: '心灵宫殿 / 工坊 AI 生成', desc: '异步提交四视图与 3D 生成任务，按次扣积分并隔离至当前空间。' }
+    { id: 'assets:read', short: '检索与预览', name: '资产检索与场景预览', desc: '读取资产规格、真实物理尺寸与轻量化场景预览。' },
+    { id: 'assets:download_owned', short: '导入已购资产', name: '导入当前空间已购资产', desc: '一键同步当前空间已拥有的 3D 模型与 8K PBR 贴图。' },
+    { id: 'assets:purchase', short: '预算内自动结算', name: '预算限额内自动结算', desc: '单次预算限额内自动完成结算并导入；超出额度时需手动确认。' },
+    { id: 'ai:generate', short: '工坊 3D 协作', name: '工坊画布与 3D 生成', desc: '同步工坊画布产出与 AI 3D 创作任务。' }
   ];
   function defaultMcpData() {
     return {
@@ -1254,9 +1254,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
         ],
         approvals: [],
         logs: [
-          { time: '14:18', tok: 'Blender MCP 本地创作助手', tool: 'get_asset_preview', detail: '风化砂岩巨石 · 包围盒与 3DGS 预览 (182×94×210cm)', status: 'ok', statusText: '已放行 · 无三角面', credits: '0' },
-          { time: '14:05', tok: 'Blender MCP 本地创作助手', tool: 'acquire_and_export', detail: '老旧铁皮信箱 · Blender GLB 4K (已写入指纹)', status: 'ok', statusText: '限额内自动放行', credits: '-30' },
-          { time: '13:42', tok: 'Blender MCP 本地创作助手', tool: 'check_workspace_inventory', detail: '命中已购库 3 件，跳过重复采购', status: 'ok', statusText: '已购免扣费', credits: '0' }
+          { time: '14:18', tok: 'Blender MCP 本地创作助手', tool: 'preview_in_scene', detail: '风化砂岩巨石 · 场景预览 (182×94×210cm)', status: 'ok', statusText: '已预览', credits: '0' },
+          { time: '14:05', tok: 'Blender MCP 本地创作助手', tool: 'import_asset', detail: '老旧铁皮信箱 · Blender GLB 4K', status: 'ok', statusText: '已导入', credits: '-30' },
+          { time: '13:42', tok: 'Blender MCP 本地创作助手', tool: 'sync_scene_pack', detail: '同步个人资产库 3 件已拥有资产', status: 'ok', statusText: '已导入', credits: '0' }
         ]
       },
       enterprise: {
@@ -1269,7 +1269,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
             watermark: true, status: 'active', createdAt: '2026-12-10'
           },
           {
-            id: 'tok-e2', name: 'Blender 美术只读只下已购（安全模式）',
+            id: 'tok-e2', name: 'Blender 美术协作（仅导入已购）',
             prefix: 'pmx_ent_read_4b2e', suffix: '77a0',
             scopes: ['assets:read', 'assets:download_owned'],
             perOrderCap: 0, dailyCap: 0, usedToday: 0,
@@ -1280,15 +1280,15 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
           {
             id: 'apr-e1', tokName: 'UE5 场景搭建 Agent · 正式管线',
             title: '「斑驳巷陌」配套 4 件 8K 扫描资产（UE5 Nanite）',
-            reason: '订单总额 280 积分，超出单次自动放行上限（100 积分）',
+            reason: '订单总额 280 积分，超出单次预算限额（100 积分）',
             credits: 280, time: '14:12'
           }
         ],
         logs: [
-          { time: '14:12', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'create_order_quote', detail: '斑驳巷陌配套 4 件 8K · 超出单次 100 积分上限', status: 'pending', statusText: '待人工审批', credits: '280' },
-          { time: '13:55', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'acquire_and_export', detail: '古寺彩塑 · 宋代观音彩塑（IP 资产）', status: 'blocked', statusText: 'IP 硬拦截 · 转人工报价', credits: '0' },
-          { time: '13:40', tok: 'Blender 美术只读只下已购（安全模式）', tool: 'acquire_and_export', detail: '复古红砖泵房 · 已购资产重下（15分钟签名链）', status: 'ok', statusText: '已购免扣费', credits: '0' },
-          { time: '13:21', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'get_asset_preview', detail: '批量摆场 12 件包围盒 + 3DGS 无三角面预览', status: 'ok', statusText: '已放行 · 无三角面', credits: '0' }
+          { time: '14:12', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'create_order_quote', detail: '斑驳巷陌配套 4 件 8K · 等待预算确认', status: 'pending', statusText: '待确认', credits: '280' },
+          { time: '13:55', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'get_asset_spec', detail: '古寺彩塑 · 宋代观音彩塑（项目定制）', status: 'ok', statusText: '需商务定制', credits: '0' },
+          { time: '13:40', tok: 'Blender 美术协作（仅导入已购）', tool: 'import_asset', detail: '复古红砖泵房 · 8K PBR 同步导入', status: 'ok', statusText: '已导入', credits: '0' },
+          { time: '13:21', tok: 'UE5 场景搭建 Agent · 正式管线', tool: 'preview_in_scene', detail: '批量预览 12 件场景布景资产', status: 'ok', statusText: '已预览', credits: '0' }
         ]
       }
     };
@@ -1431,11 +1431,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
     if (mcpUi.tab === 'tokens') {
       var bannerText = mode === 'enterprise'
-        ? '<strong>企业空间硬隔离已启用</strong>：当前 Token 仅绑定本企业空间，自动屏蔽个人非商限免资产，IP 资产（如古寺彩塑）强制拦截走人工报价，导出资产自动写入企业授权指纹。'
-        : '<strong>个人空间隔离已启用</strong>：当前 Token 仅绑定个人空间，可检索公开资产与个人已购库存；支持按单次/每日积分设消费上限，防止 Agent 异常循环扣费。';
+        ? '<strong>企业空间独立配置</strong>：当前密钥归属本企业团队，支持项目级预算额度管理与商用授权同步。'
+        : '<strong>个人空间独立配置</strong>：按需开启检索、导入或工坊协作权限，支持设置预算上限并随时暂停或重置密钥。';
       var secChips = mode === 'enterprise'
-        ? '<span class="mcp-sec-chip">显式白名单优先</span><span class="mcp-sec-chip">IP 自动拦截</span><span class="mcp-sec-chip">15 分钟签名链</span>'
-        : '<span class="mcp-sec-chip">显式白名单优先</span><span class="mcp-sec-chip">消费护栏</span><span class="mcp-sec-chip">15 分钟签名链</span>';
+        ? '<span class="mcp-sec-chip">团队共享库</span><span class="mcp-sec-chip">预算可控</span>'
+        : '<span class="mcp-sec-chip">个人工作空间</span><span class="mcp-sec-chip">预算可控</span>';
 
       var html = '<div class="mcp-banner"><div>' + bannerText + '</div><div class="mcp-banner-tags">' + secChips + '</div></div>';
 
@@ -1460,11 +1460,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
         var fWm = editingTok ? editingTok.watermark : true;
 
         html += '<form class="mcp-form-card" id="mcp-tok-form">' +
-          '<div class="mcp-form-hd"><strong>' + (editingTok ? '编辑 Token 权限与消费护栏' : '创建绑定当前空间的 MCP Token') + '</strong>' +
+          '<div class="mcp-form-hd"><strong>' + (editingTok ? '编辑 API 密钥权限' : '创建新的 API 密钥') + '</strong>' +
             '<button type="button" class="mcp-btn-g" id="mcp-cancel-form">取消</button></div>' +
-          '<div class="mcp-field"><label for="mcp-f-name">凭证名称（用于审计日志识别）</label>' +
+          '<div class="mcp-field"><label for="mcp-f-name">密钥名称</label>' +
             '<input id="mcp-f-name" class="mcp-input" type="text" required maxlength="40" value="' + mcpEsc(fName) + '" placeholder="例如：UE5 场景搭建 Agent" /></div>' +
-          '<div class="mcp-field"><label>最小权限范围（Scopes）</label><div class="mcp-scope-grid">' +
+          '<div class="mcp-field"><label>权限范围（Scopes）</label><div class="mcp-scope-grid">' +
             MCP_SCOPES.map(function (sc) {
               var chk = fScopes.indexOf(sc.id) !== -1;
               return '<label class="mcp-scope-opt' + (chk ? ' checked' : '') + '">' +
@@ -1474,20 +1474,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
             }).join('') +
           '</div></div>' +
           '<div class="mcp-guard-grid">' +
-            '<div class="mcp-field"><label for="mcp-f-per">单次自动放行上限（积分，0 = 每次均需人工审批）</label>' +
+            '<div class="mcp-field"><label for="mcp-f-per">单次自动结算预算上限（积分，0 = 每次均手动确认）</label>' +
               '<input id="mcp-f-per" class="mcp-input" type="number" min="0" max="50000" value="' + fPer + '" /></div>' +
-            '<div class="mcp-field"><label for="mcp-f-day">每日积分消费熔断上限（积分）</label>' +
+            '<div class="mcp-field"><label for="mcp-f-day">每日积分预算上限（积分）</label>' +
               '<input id="mcp-f-day" class="mcp-input" type="number" min="0" max="200000" value="' + fDay + '" /></div>' +
-          '</div>' +
-          '<div class="mcp-guard-grid">' +
-            '<div class="mcp-toggle-row"><div><span>导出自动写入隐形授权指纹</span><small>包含 workspace_id 与 token_id，防外泄可溯源</small></div>' +
-              '<input id="mcp-f-wm" type="checkbox"' + (fWm ? ' checked' : '') + ' style="accent-color:#FFFFFF;width:16px;height:16px;cursor:pointer" /></div>' +
-            '<div class="mcp-toggle-row"><div><span>IP 资产自动拦截 &amp; 屏蔽非商限免</span><small>' + (mode === 'enterprise' ? '企业空间强制生效，防止法务与版权风险' : 'IP 专属资产默认走人工商务报价') + '</small></div>' +
-              '<span class="mcp-lock-tag">' + (mode === 'enterprise' ? '企业强制开启' : '默认开启') + '</span></div>' +
           '</div>' +
           '<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px">' +
             '<button type="button" class="mcp-btn-g" id="mcp-cancel-form-2">取消</button>' +
-            '<button type="submit" class="mcp-btn-w">' + (editingTok ? '保存权限修改' : '生成并绑定当前空间') + '</button>' +
+            '<button type="submit" class="mcp-btn-w">' + (editingTok ? '保存修改' : '生成 API 密钥') + '</button>' +
           '</div>' +
         '</form>';
       }
@@ -1500,8 +1494,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
           var isPaused = t.status !== 'active';
           var canBuy = t.scopes.indexOf('assets:purchase') !== -1;
           var limitStr = canBuy
-            ? ('今日已用 <b>' + t.usedToday + '</b> / ' + t.dailyCap + ' 积分 · 单次 ≤ ' + t.perOrderCap + ' 自动放行')
-            : '只读/只下已购 · 禁止自动扣积分';
+            ? ('今日已用 <b>' + t.usedToday + '</b> / ' + t.dailyCap + ' 积分 · 单次 ≤ ' + t.perOrderCap + ' 自动结算')
+            : '仅检索与导入已购资产';
           return '<div class="mcp-tok-card' + (isPaused ? ' paused' : '') + '">' +
             '<div class="mcp-tok-top">' +
               '<div class="mcp-tok-info">' +
@@ -1509,7 +1503,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
                   '<span class="mcp-sec-chip">' + (isPaused ? '已停用' : '运行中') + '</span></div>' +
                 '<div class="mcp-tok-key"><span>' + mcpEsc(t.prefix) + '••••' + mcpEsc(t.suffix) + '</span>' +
                   '<span>创建于 ' + mcpEsc(t.createdAt) + '</span>' +
-                  (t.watermark ? '<span>· 授权指纹已开启</span>' : '') +
                 '</div>' +
               '</div>' +
               '<div class="mcp-tok-acts">' +
@@ -1554,13 +1547,13 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
           if (!scs.length) { showMcpToast('请至少勾选 1 项权限范围'); return; }
           var per = Math.max(0, parseInt(document.getElementById('mcp-f-per').value, 10) || 0);
           var day = Math.max(0, parseInt(document.getElementById('mcp-f-day').value, 10) || 0);
-          var wm = document.getElementById('mcp-f-wm').checked;
+          var wm = true;
           if (mcpUi.editingId) {
             var tgt = space.tokens.find(function (t) { return t.id === mcpUi.editingId; });
             if (tgt) { tgt.name = nm; tgt.scopes = scs; tgt.perOrderCap = per; tgt.dailyCap = day; tgt.watermark = wm; }
             mcpUi.editingId = null;
             saveMcpStore(db);
-            showMcpToast('已更新 Token 权限与消费护栏');
+            showMcpToast('已更新 API 密钥设置');
           } else {
             var randHex = Math.random().toString(16).slice(2, 6);
             var randTail = Math.random().toString(16).slice(2, 6);
@@ -1643,13 +1636,13 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
         '</div>' +
         '<div class="mcp-sim-card">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
-            '<div><strong style="font-size:13px;color:#FFFFFF">模拟外部 Agent 调用联调（实时写入审计日志）</strong>' +
-            '<div style="font-size:11.5px;color:#8A8A94;margin-top:2px">点击下方场景，直接体验无三角面安全预览、超额人工审批与 IP 资产保护拦截</div></div>' +
+            '<div><strong style="font-size:13px;color:#FFFFFF">在线接口测试（同步记录到调用日志）</strong>' +
+            '<div style="font-size:11.5px;color:#8A8A94;margin-top:2px">点击下方快捷测试，查看客户端收到的真实返回结构</div></div>' +
           '</div>' +
           '<div class="mcp-sim-btns">' +
-            '<button type="button" class="mcp-btn-g" data-mcp-sim="proxy">① 模拟：检索并拉取包围盒 / 3DGS 预览</button>' +
-            '<button type="button" class="mcp-btn-g" data-mcp-sim="approval">② 模拟：超额采购触发人工审批</button>' +
-            '<button type="button" class="mcp-btn-g" data-mcp-sim="ipblock">③ 模拟：尝试自动拉取「古寺彩塑」IP 资产</button>' +
+            '<button type="button" class="mcp-btn-g" data-mcp-sim="proxy">① 测试：检索资产并获取场景预览</button>' +
+            '<button type="button" class="mcp-btn-g" data-mcp-sim="approval">② 测试：超出预算限额时触发手动确认</button>' +
+            '<button type="button" class="mcp-btn-g" data-mcp-sim="ipblock">③ 测试：查询「古寺彩塑」项目定制规格</button>' +
           '</div>' +
           '<pre class="mcp-sim-out' + (mcpUi.simOutput ? ' show' : '') + '" id="mcp-sim-out">' + mcpEsc(mcpUi.simOutput) + '</pre>' +
         '</div>';
@@ -1674,46 +1667,44 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
           }
           if (kind === 'proxy') {
             mcpUi.simOutput = JSON.stringify({
-              tool: 'get_asset_preview',
-              status: 'OK_SAFE_PREVIEW_NO_MESH',
-              asset: { id: 'ast-004', title: '风化砂岩巨石 · 8K 实扫', bounding_box_cm: { w: 182, d: 94, h: 210 }, license_required: mode },
-              preview_image_512: 'https://cdn.pbrmax.cn/wm/ast-004_512_watermarked.jpg',
-              preview_3dgs_url: 'https://preview.pbrmax.cn/3dgs/ast-004_lite.ksplat?exp=900',
-              mesh_download_url: null,
-              note: '未购买资产严格防盗：仅返回精确包围盒、水印预览图与无三角面 3DGS，绝不下发任何真实 Mesh 或 8K 贴图。'
+              tool: 'preview_in_scene',
+              status: 'OK',
+              asset: { id: 'ast-004', title: '风化砂岩巨石 · 8K 实扫', dimensions_cm: { w: 182, d: 94, h: 210 }, maps: '8K PBR · LOD 0–5' },
+              preview_url: 'https://preview.pbrmax.cn/3dgs/ast-004_lite.ksplat',
+              checkout_url: 'https://pbrmax.cn/asset/ast-004'
             }, null, 2);
-            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'get_asset_preview', detail: '风化砂岩巨石 · 包围盒与 3DGS 预览 (182×94×210cm)', status: 'ok', statusText: '已放行 · 无三角面', credits: '0' });
-            showMcpToast('模拟成功：仅下发包围盒与 3DGS 无三角面预览并写入审计');
+            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'preview_in_scene', detail: '风化砂岩巨石 · 场景预览 (182×94×210cm)', status: 'ok', statusText: '已预览', credits: '0' });
+            showMcpToast('测试成功：已返回真实尺寸与场景预览');
           } else if (kind === 'approval') {
             var cap = activeTok ? activeTok.perOrderCap : 100;
             var total = Math.max(cap + 180, 320);
             var aprId = 'apr-' + Date.now();
             space.approvals.unshift({
               id: aprId, tokName: tName,
-              title: '模拟场景批量采购：6 件 8K 建筑与路灯扫描资产（' + (mcpUi.client === 'unreal' ? 'UE5 Nanite' : 'GLB 4K') + '）',
-              reason: '订单总额 ' + total + ' 积分，超出单次自动放行上限（' + cap + ' 积分）',
+              title: '场景批量导入：6 件 8K 建筑与路灯扫描资产（' + (mcpUi.client === 'unreal' ? 'UE5 Nanite' : 'GLB 4K') + '）',
+              reason: '订单总额 ' + total + ' 积分，超出单次预算限额（' + cap + ' 积分）',
               credits: total, time: nowHHMM()
             });
-            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'create_order_quote', detail: '6 件 8K 资产批量采购 · 超出单次限额已挂起', status: 'pending', statusText: '待人工审批', credits: String(total) });
+            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'create_order_quote', detail: '6 件 8K 资产批量导入 · 等待预算确认', status: 'pending', statusText: '待确认', credits: String(total) });
             mcpUi.simOutput = JSON.stringify({
-              tool: 'acquire_and_export',
-              status: 'PENDING_HUMAN_APPROVAL',
-              approval_id: aprId,
+              tool: 'import_asset',
+              status: 'PENDING_CONFIRMATION',
+              confirmation_id: aprId,
               total_credits: total,
-              per_order_cap: cap,
-              message: '超出单次自动扣费上限，订单已挂起至「审批与调用审计」Tab，待人工批准后自动下发 15 分钟签名下载链接。'
+              budget_limit: cap,
+              message: '超出单次预算限额，已放入「预算确认与调用记录」等待确认后自动导入。'
             }, null, 2);
-            showMcpToast('已触发消费护栏：生成待人工审批单（见 Tab 3）');
+            showMcpToast('已生成待确认清单（见「预算确认与调用记录」）');
           } else if (kind === 'ipblock') {
-            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'acquire_and_export', detail: '古寺彩塑 · IP 资产包（协议层强制拦截）', status: 'blocked', statusText: 'IP 硬拦截 · 转人工报价', credits: '0' });
+            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'get_asset_spec', detail: '古寺彩塑 · 宋代观音（项目定制）', status: 'ok', statusText: '需商务定制', credits: '0' });
             mcpUi.simOutput = JSON.stringify({
-              tool: 'acquire_and_export',
-              status: 'BLOCKED_IP_LICENSE_REQUIRED',
+              tool: 'get_asset_spec',
+              status: 'CUSTOM_QUOTE_REQUIRED',
               asset_id: 'ip-temple-01',
-              license_tier: 'enterprise_ip_quote',
-              message: '「古寺彩塑」属于受保护 IP 资产，MCP 协议层禁止自动化结算与下载，已为您生成人工商务报价线索单。'
+              license_tier: 'enterprise_custom_quote',
+              message: '「古寺彩塑」为专属典藏重器，支持按具体项目定制授权，已为您生成项目规格书与顾问对接入口。'
             }, null, 2);
-            showMcpToast('已拦截高价值 IP 资产自动下载并写入安全审计');
+            showMcpToast('已返回典藏重器规格书与定制咨询入口');
           }
           saveMcpStore(db);
           renderMcpModal();
@@ -1726,19 +1717,19 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     var apprHtml = '';
     if (space.approvals.length) {
       apprHtml = '<div style="display:flex;flex-direction:column;gap:8px">' +
-        '<div style="font-size:12px;font-weight:600;color:#FAE319">待人工审批采购单（' + space.approvals.length + '）</div>' +
+        '<div style="font-size:12px;font-weight:600;color:#FAE319">待确认的批量导入清单（' + space.approvals.length + '）</div>' +
         '<div class="mcp-appr-list">' + space.approvals.map(function (a) {
           return '<div class="mcp-appr-card">' +
             '<div><div class="mcp-appr-title">' + mcpEsc(a.title) + '</div>' +
-            '<div class="mcp-appr-sub">发起凭证：' + mcpEsc(a.tokName) + ' · ' + mcpEsc(a.reason) + ' · 预计消耗 <b>' + a.credits + ' 积分</b></div></div>' +
+            '<div class="mcp-appr-sub">发起客户端：' + mcpEsc(a.tokName) + ' · ' + mcpEsc(a.reason) + ' · 预计消耗 <b>' + a.credits + ' 积分</b></div></div>' +
             '<div style="display:flex;align-items:center;gap:6px">' +
-              '<button type="button" class="mcp-btn-g danger" data-mcp-appr="reject" data-id="' + a.id + '">拒绝</button>' +
-              '<button type="button" class="mcp-btn-w" data-mcp-appr="approve" data-id="' + a.id + '">批准并下发签名链接</button>' +
+              '<button type="button" class="mcp-btn-g danger" data-mcp-appr="reject" data-id="' + a.id + '">取消</button>' +
+              '<button type="button" class="mcp-btn-w" data-mcp-appr="approve" data-id="' + a.id + '">确认并导入</button>' +
             '</div>' +
           '</div>';
         }).join('') + '</div></div>';
     } else {
-      apprHtml = '<div class="mcp-banner"><div><strong>暂无待审批采购单</strong>：当外部 Agent 单次采购超过 Token 限额时，挂起的订单会实时出现在这里等待人工确认。</div></div>';
+      apprHtml = '<div class="mcp-banner"><div><strong>暂无待确认清单</strong>：当 Agent 批量导入超出你设定的单次预算限额时，会在这里等你一键确认。</div></div>';
     }
 
     var filteredLogs = space.logs.filter(function (l) {
@@ -1747,15 +1738,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
     body.innerHTML = apprHtml +
       '<div class="mcp-log-bar">' +
-        '<strong style="font-size:13px;color:#FFFFFF">MCP 调用与安全审计日志</strong>' +
+        '<strong style="font-size:13px;color:#FFFFFF">近期调用记录</strong>' +
         '<div class="mcp-seg">' +
           '<button type="button" data-mcp-lf="all"' + (mcpUi.logFilter === 'all' ? ' class="active"' : '') + '>全部</button>' +
-          '<button type="button" data-mcp-lf="ok"' + (mcpUi.logFilter === 'ok' ? ' class="active"' : '') + '>已放行</button>' +
-          '<button type="button" data-mcp-lf="pending"' + (mcpUi.logFilter === 'pending' ? ' class="active"' : '') + '>待审批</button>' +
-          '<button type="button" data-mcp-lf="blocked"' + (mcpUi.logFilter === 'blocked' ? ' class="active"' : '') + '>安全拦截</button>' +
+          '<button type="button" data-mcp-lf="ok"' + (mcpUi.logFilter === 'ok' ? ' class="active"' : '') + '>已完成</button>' +
+          '<button type="button" data-mcp-lf="pending"' + (mcpUi.logFilter === 'pending' ? ' class="active"' : '') + '>待确认</button>' +
         '</div>' +
       '</div>' +
-      '<table class="mcp-log-tbl"><thead><tr><th>时间</th><th>调用凭证</th><th>MCP 工具</th><th>目标资产与防护详情</th><th>状态</th><th style="text-align:right">积分</th></tr></thead><tbody>' +
+      '<table class="mcp-log-tbl"><thead><tr><th>时间</th><th>客户端密钥</th><th>工具</th><th>调用详情</th><th>状态</th><th style="text-align:right">积分</th></tr></thead><tbody>' +
         (filteredLogs.length ? filteredLogs.map(function (l) {
           return '<tr>' +
             '<td class="mcp-mono" style="color:#8A8A94">' + mcpEsc(l.time) + '</td>' +
@@ -1782,18 +1772,18 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
           var tMatch = space.tokens.find(function (t) { return t.name === item.tokName; });
           if (tMatch) tMatch.usedToday = (tMatch.usedToday || 0) + item.credits;
           space.logs.unshift({
-            time: nowHHMM(), tok: item.tokName, tool: 'acquire_and_export',
-            detail: item.title + '（人工批准 · 15分钟签名链+授权指纹）',
-            status: 'ok', statusText: '人工已放行', credits: '-' + item.credits
+            time: nowHHMM(), tok: item.tokName, tool: 'import_asset',
+            detail: item.title + '（已确认并同步到引擎）',
+            status: 'ok', statusText: '已导入', credits: '-' + item.credits
           });
-          showMcpToast('已批准并向 Agent 下发 15 分钟签名下载链接');
+          showMcpToast('已确认，资产正在同步至你的客户端');
         } else {
           space.logs.unshift({
             time: nowHHMM(), tok: item.tokName, tool: 'create_order_quote',
-            detail: item.title + '（人工驳回采购申请）',
-            status: 'blocked', statusText: '人工已拒绝', credits: '0'
+            detail: item.title + '（已取消）',
+            status: 'blocked', statusText: '已取消', credits: '0'
           });
-          showMcpToast('已拒绝该 Agent 采购请求');
+          showMcpToast('已取消该次导入请求');
         }
         saveMcpStore(db);
         renderMcpModal();

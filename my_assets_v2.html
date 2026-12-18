@@ -518,11 +518,11 @@ function openWorkshopWith(assetOrId) {
 
     bd.innerHTML =
       '<div class="ma-mcp-kv">' +
-        '<div class="ma-mcp-row"><span class="ma-mcp-k">授权范围</span><span class="ma-mcp-v">' +
-          (mcpShareState.kind === 'project' ? ('项目包 · ' + mcpShareState.title) : ('显式选中 · ' + cnt + ' 件已授权 3D 资产')) +
+        '<div class="ma-mcp-row"><span class="ma-mcp-k">同步内容</span><span class="ma-mcp-v">' +
+          (mcpShareState.kind === 'project' ? ('工坊画布 · ' + mcpShareState.title) : ('已选 ' + cnt + ' 件 3D 资产')) +
         '</span></div>' +
-        '<div class="ma-mcp-row"><span class="ma-mcp-k">会话状态</span><span class="ma-mcp-v ' + (mcpShareState.copied ? 'ok' : 'mono') + '">' +
-          (mcpShareState.copied ? '已签发白名单 · 30 分钟内可供 Agent 拉取' : '未发送 · 仅限当前勾选资产') +
+        '<div class="ma-mcp-row"><span class="ma-mcp-k">状态</span><span class="ma-mcp-v ' + (mcpShareState.copied ? 'ok' : 'mono') + '">' +
+          (mcpShareState.copied ? '已复制 · 粘贴到 Agent 即可同步' : '就绪 · 仅同步当前所选资产') +
         '</span></div>' +
         '<div class="ma-mcp-row"><span class="ma-mcp-k">目标格式</span><div class="ma-mcp-seg">' +
           ['ue5', 'blender', 'unity', 'glb'].map(function (t) {
@@ -533,8 +533,8 @@ function openWorkshopWith(assetOrId) {
       '<div class="ma-mcp-prompt">' + promptLine.replace(/</g, '&lt;') + '\n<span class="at">@' + urlWithTarget + '</span></div>' +
       '<button type="button" class="ma-mcp-cta" id="ma-mcp-copy">' + (mcpShareState.copied ? '已复制指令 ✓（粘贴到 Cursor / Blender / UE）' : '复制给 Agent 的指令') + '</button>' +
       '<div class="ma-mcp-foot">' +
-        '<span>' + (mode === 'enterprise' ? '企业空间隔离 · 含授权指纹' : '个人空间隔离 · 已购直下') + '</span>' +
-        '<button type="button" class="ma-mcp-link" id="ma-mcp-open-cfg">管理 MCP Token 与审计 →</button>' +
+        '<span>' + (mode === 'enterprise' ? '企业空间 · 含项目商用授权' : '个人空间 · 自动匹配导出规范') + '</span>' +
+        '<button type="button" class="ma-mcp-link" id="ma-mcp-open-cfg">管理接入与密钥 →</button>' +
       '</div>';
 
     bd.querySelectorAll('[data-mcp-t]').forEach(function (b) {
@@ -553,14 +553,14 @@ function openWorkshopWith(assetOrId) {
       try {
         window.parent.postMessage({
           type: 'pbrmax-mcp-share-log',
-          tool: mcpShareState.kind === 'project' ? 'sync_project_pack' : 'share_batch_3d',
-          detail: (mcpShareState.kind === 'project' ? ('项目同步：' + mcpShareState.title) : ('显式批量分享 ' + cnt + ' 件已购 3D')) + ' · ' + targetLabels[mcpShareState.target],
+          tool: mcpShareState.kind === 'project' ? 'sync_workshop_canvas' : 'sync_scene_pack',
+          detail: (mcpShareState.kind === 'project' ? ('同步画布：' + mcpShareState.title) : ('同步 ' + cnt + ' 件 3D 资产')) + ' · ' + targetLabels[mcpShareState.target],
           status: 'ok',
-          statusText: '白名单已授权',
+          statusText: '已同步',
           credits: '0'
         }, '*');
       } catch (_) {}
-      toast('已复制 MCP 指令并写入后台审计日志');
+      toast('已复制指令，粘贴给你的 Agent 即可导入');
     };
     document.getElementById('ma-mcp-open-cfg').onclick = function () {
       closeMcpShare();
