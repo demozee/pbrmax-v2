@@ -648,7 +648,253 @@ input, select { font: inherit; color: inherit; }
 .lib-main [hidden],.dv [hidden]{display:none!important}
 .feature-link {font-size:12px;color:#bdbdbd;white-space:nowrap;padding:6px 4px}
 .feature-link:hover{color:white}
-#features{display:grid;grid-template-columns:1.65fr 1.15fr 1fr;gap:12px;margin:12px 0 14px}
+/* === FAB-STYLE HERO SPLIT (LEFT SCENE PACK CAROUSEL + RIGHT 4-CARD OPERATIONAL RAIL) === */
+#features{
+  display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:14px;
+  margin:10px 0 22px;align-items:stretch;
+}
+.hero-car{
+  position:relative;border-radius:14px;overflow:hidden;min-height:332px;
+  background:#111114;border:1px solid #26262C;display:flex;align-items:flex-end;
+}
+.hero-slide-bg{
+  position:absolute;inset:0;z-index:0;background:#0C0C0E;overflow:hidden;
+}
+.hero-slide-bg img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform 520ms cubic-bezier(.22,1,.36,1),opacity 260ms ease;
+}
+.hero-car:hover .hero-slide-bg img{transform:scale(1.025)}
+.hero-slide-scrim{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,8,10,0.92) 0%,rgba(8,8,10,0.68) 44%,rgba(8,8,10,0.16) 100%),
+             linear-gradient(0deg,rgba(8,8,10,0.82) 0%,transparent 52%);
+}
+.hero-slide-body{
+  position:relative;z-index:2;max-width:560px;padding:28px 36px 28px 54px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:0.08em;
+  text-transform:uppercase;color:#C8C8D4;
+}
+.hero-kicker-id{
+  padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.12);color:#FFFFFF;
+}
+.hero-h1{
+  margin:0;font-size:clamp(24px,2.4vw,34px);font-weight:700;line-height:1.16;
+  letter-spacing:-0.025em;color:#FFFFFF;
+}
+.hero-desc{
+  margin:0;font-size:13.5px;line-height:1.6;color:#CFCFD8;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.hero-acts{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.hero-cta-p{
+  height:38px;padding:0 18px;border-radius:8px;background:#FFFFFF;color:#09090B;
+  font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+  transition:background 140ms;
+}
+.hero-cta-p:hover{background:#EAEAEF}
+.hero-cta-s{
+  height:38px;padding:0 14px;border-radius:8px;
+  background:rgba(16,16,20,0.72);border:1px solid rgba(255,255,255,0.22);color:#EFEFF4;
+  font-size:12.5px;font-weight:500;transition:all 140ms;
+}
+.hero-cta-s:hover{background:rgba(28,28,34,0.88);border-color:rgba(255,255,255,0.45);color:#FFFFFF}
+
+.hero-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:4;
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(12,12,15,0.74);border:1px solid rgba(255,255,255,0.18);color:#FFFFFF;
+  font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
+  transition:background 140ms,border-color 140ms,transform 140ms;
+}
+.hero-arrow:hover{background:#FFFFFF;color:#000000;border-color:#FFFFFF}
+.hero-arrow.prev{left:12px}
+.hero-arrow.next{right:12px}
+.hero-ctrl-br{
+  position:absolute;right:14px;bottom:14px;z-index:4;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.hero-dots{display:inline-flex;align-items:center;gap:5px}
+.hero-dot{
+  width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,0.3);
+  transition:width 180ms,background 180ms;padding:0;
+}
+.hero-dot.active{width:18px;background:#FFFFFF}
+.hero-pause{
+  width:30px;height:30px;border-radius:8px;
+  background:rgba(12,12,15,0.76);border:1px solid rgba(255,255,255,0.18);color:#FFFFFF;
+  font-size:11px;display:inline-flex;align-items:center;justify-content:center;
+}
+.hero-pause:hover{background:#FFFFFF;color:#000000}
+
+/* Right Stacked Operational Rail (4 cards matching Fab.com) */
+.hero-rail{display:flex;flex-direction:column;gap:9px;min-height:332px}
+.rail-card{
+  flex:1;min-height:0;border-radius:11px;padding:7px;
+  background:#141418;border:1px solid #24242A;
+  display:flex;align-items:center;gap:11px;text-align:left;
+  transition:background 140ms,border-color 140ms,transform 140ms;
+}
+.rail-card:hover{background:#1C1C22;border-color:#44444E;transform:translateX(2px)}
+.rail-thumb{
+  width:62px;height:100%;min-height:58px;border-radius:7px;overflow:hidden;flex-shrink:0;
+  background:#0B0B0D;border:1px solid rgba(255,255,255,0.08);
+}
+.rail-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rail-meta{min-width:0;display:flex;flex-direction:column;gap:2px;padding-right:4px}
+.rail-k{
+  font-family:var(--mono);font-size:10px;letter-spacing:0.06em;text-transform:uppercase;
+  color:#868692;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.rail-t{
+  font-size:13.5px;font-weight:600;color:#FFFFFF;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.rail-sub{
+  font-size:11px;color:#9A9AA6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* === ROW 2: DEDICATED 「限时免费 ›」 HORIZONTAL SHELF (FAB RECENT RELEASES STYLE) === */
+.daily-shelf{
+  margin:0 0 24px;display:flex;flex-direction:column;gap:12px;
+}
+.daily-shelf[hidden]{display:none}
+.ds-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ds-head-l{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ds-title{
+  font-size:18px;font-weight:700;letter-spacing:-0.015em;color:#FFFFFF;
+  display:inline-flex;align-items:center;gap:5px;transition:opacity 140ms;
+}
+.ds-title:hover{opacity:0.84}
+.ds-nav{display:inline-flex;align-items:center;gap:6px;margin-right:52px}
+.ds-arr{
+  width:30px;height:30px;border-radius:50%;
+  background:#17171B;border:1px solid #2A2A32;color:#D4D4DC;font-size:16px;
+  display:inline-flex;align-items:center;justify-content:center;transition:all 130ms;
+}
+.ds-arr:hover{background:#FFFFFF;color:#000000;border-color:#FFFFFF}
+.ds-track{
+  display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px) / 4);gap:12px;
+  overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:2px;
+}
+.ds-track::-webkit-scrollbar{display:none}
+@media(max-width:1080px){.ds-track{grid-auto-columns:calc((100% - 24px) / 3)}}
+@media(max-width:720px){.ds-track{grid-auto-columns:calc((100% - 12px) / 2)}}
+.ds-card{
+  border-radius:11px;overflow:hidden;background:#121216;border:1px solid #23232A;
+  text-align:left;display:flex;flex-direction:column;cursor:pointer;
+  transition:border-color 150ms,transform 150ms;
+}
+.ds-card:hover{border-color:#4A4A56;transform:translateY(-2px)}
+.ds-stage{
+  position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 50% 46%,#202026,#0B0B0D 74%);
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.ds-stage img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 280ms ease}
+.ds-stage.is-a img{object-fit:contain;padding:12px}
+.ds-card:hover .ds-stage img{transform:scale(1.04)}
+.ds-badge-l{
+  position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px;
+  background:rgba(10,10,12,0.82);border:1px solid rgba(250,227,25,0.4);color:var(--yellow);
+}
+.ds-badge-r{
+  position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:5px;
+  background:rgba(10,10,12,0.8);border:1px solid rgba(255,255,255,0.14);color:#C8C8D2;
+}
+.ds-body{padding:11px 13px 12px;display:flex;flex-direction:column;gap:3px}
+.ds-name{font-size:13.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-spec{font-size:11.5px;color:#848490;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-price{
+  margin-top:4px;display:flex;align-items:baseline;gap:7px;font-family:var(--mono);
+}
+.ds-price-now{font-size:13px;font-weight:600;color:var(--yellow)}
+.ds-price-now.owned{color:#A6A6B2;font-family:var(--sans);font-size:12px;font-weight:500}
+.ds-price-orig{font-size:11px;color:#666672;text-decoration:line-through}
+
+/* === 专题资产库 (IMAGE 3) & 他们在用 (IMAGE 4) EDITORIAL SUB-VIEWS === */
+.ed-wrap[hidden]{display:none}
+.ed-wrap{display:flex;flex-direction:column;gap:18px;padding:6px 0 28px}
+.ed-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ed-top-l{display:flex;align-items:center;gap:12px}
+.ed-back{
+  height:34px;padding:0 12px;border-radius:8px;background:#16161A;border:1px solid #2C2C34;
+  color:#E4E4EC;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+}
+.ed-back:hover{background:#222229;border-color:#4A4A54;color:#FFFFFF}
+.ed-h1{margin:0;font-size:21px;font-weight:600;color:#FFFFFF}
+.ed-sub{margin:2px 0 0;font-size:13px;color:var(--t2)}
+
+.themed-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1120px){.themed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.themed-grid{grid-template-columns:1fr}}
+.themed-card{
+  border-radius:12px;overflow:hidden;background:#121216;border:1px solid #25252C;
+  display:flex;flex-direction:column;text-align:left;cursor:pointer;
+  transition:border-color 150ms,transform 150ms;
+}
+.themed-card:hover{border-color:#4E4E5A;transform:translateY(-2px)}
+.themed-img{
+  aspect-ratio:16/10;background:radial-gradient(circle at 50% 42%,#24201C,#09090B 78%);
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.themed-img img{width:100%;height:100%;object-fit:contain;padding:10px;display:block;transition:transform 300ms ease}
+.themed-img.cover img{object-fit:cover;padding:0}
+.themed-card:hover .themed-img img{transform:scale(1.04)}
+.themed-bd{padding:14px 15px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.themed-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.themed-t{font-size:15px;font-weight:600;color:#FFFFFF}
+.themed-cnt{
+  font-family:var(--mono);font-size:12px;color:#C8C8D4;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.themed-p{
+  margin:0;font-size:12.5px;color:#9494A0;line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+.using-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:960px){.using-grid{grid-template-columns:1fr}}
+.using-card{
+  position:relative;border-radius:13px;overflow:hidden;background:#111114;border:1px solid #25252C;
+  display:flex;flex-direction:column;text-align:left;cursor:pointer;
+  transition:border-color 150ms,transform 150ms;
+}
+.using-card:hover{border-color:#52525E;transform:translateY(-2px)}
+.using-media{
+  position:relative;aspect-ratio:16/9;background:#0A0A0D;overflow:hidden;
+}
+.using-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 360ms ease}
+.using-card:hover .using-media img{transform:scale(1.04)}
+.using-media::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(0deg,rgba(8,8,10,0.88) 0%,rgba(8,8,10,0.18) 55%,transparent 100%);
+}
+.using-logo-badge{
+  position:absolute;left:16px;bottom:14px;z-index:2;
+  display:flex;flex-direction:column;gap:3px;
+}
+.using-logo-badge strong{font-size:19px;font-weight:700;letter-spacing:0.04em;color:#FFFFFF}
+.using-logo-badge span{font-family:var(--mono);font-size:10.5px;color:#C8C8D4;letter-spacing:0.08em}
+.using-bd{padding:14px 16px 15px;display:flex;flex-direction:column;gap:6px}
+.using-p{margin:0;font-size:12.5px;color:var(--t2);line-height:1.55}
+.using-ft{
+  margin-top:4px;font-size:12px;color:#E2E2EC;font-weight:500;
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+@media(max-width:1060px){
+  #features{grid-template-columns:1fr}
+  .hero-car{min-height:290px}
+  .hero-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:auto}
+}
+@media(max-width:640px){
+  .hero-rail{grid-template-columns:1fr}
+  .hero-slide-body{padding:20px 18px 20px 48px}
+}
 .feature{position:relative;isolation:isolate;border-radius:14px;overflow:hidden;height:clamp(168px,14vw,206px);display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:14px 16px;border:1px solid #26262a;color:#fff;background:#111113;transition:border-color 180ms,transform 180ms}
 .feature:hover{border-color:#52525a}
 .feature-bg{position:absolute;inset:0;z-index:-2;overflow:hidden;background:#0e0e10}
@@ -802,12 +1048,10 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 .dv-left.static .dv-hdri-bar,.dv-left.static .dv-bar{display:none!important}
 .dv-left.static .dv-mode-seg{display:none}
 .dv-left.static{background:#101010}
-@media(max-width:1000px){#features{grid-template-columns:1.35fr 1fr 1fr}.feature{padding:12px}.ch-split,.ch-daily{grid-template-columns:1fr}.ch-body{padding:18px}}
+@media(max-width:1000px){.ch-split,.ch-daily{grid-template-columns:1fr}.ch-body{padding:18px}}
 @media(max-width:920px){.dv{grid-template-columns:1fr;grid-template-rows:38dvh minmax(0,1fr)}.dv-top{top:8px;left:10px}.dv-rbody{padding:14px}.dv-img-stage{padding:46px 12px 20px}#dv-img-caption{bottom:4px}#dv-actions{padding:10px 14px}}
 @media(max-width:760px){
  .filter-rail.open{position:absolute;inset:0 auto 0 0;z-index:34;box-shadow:10px 0 32px #0009}
- #features{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
- .feature{flex:0 0 82%;scroll-snap-align:start;padding:14px}
  .col-switch{display:none!important}
  .lib-main{padding:0 12px 48px}.main-top{margin:0 -12px;padding:0 12px}.sec-bar{margin:0 -12px 10px;padding:8px 12px}.main-tools{gap:6px}.search-box{padding:0 10px}.sec-hint{display:none}
  .grid .card{min-width:0!important;flex:1 0 42%!important;max-width:calc(50% - 6px)!important}
@@ -1045,10 +1289,6 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
     <main class="lib-main">
       <div class="main-top">
         <div class="main-tools">
-          <div class="lib-view-seg" id="lib-view-seg" role="tablist" aria-label="资产库视图切换">
-            <button type="button" class="lib-view-btn active" data-lview="assets" role="tab" aria-selected="true">全部资产</button>
-            <button type="button" class="lib-view-btn" data-lview="packs" role="tab" aria-selected="false"><span>场景包</span><span class="lib-view-cnt">15</span></button>
-          </div>
           <div class="search-box">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="lib-q" type="text" placeholder="搜索 3D 模型、8K 扫描材质、建筑构件..." autocomplete="off" />
@@ -1061,17 +1301,23 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
           <button class="feature-link" type="button" id="clear-lib" hidden>重置筛选</button>
         </div>
       </div>
-      <section id="features" aria-label="精选专题"></section>
+      <section id="features" aria-label="精选场景包与运营专题"></section>
+      <section class="daily-shelf" id="daily-shelf" aria-label="限时免费"></section>
       <section class="packs-wrap" id="packs-wrap" aria-label="PBRMAX 场景包" hidden>
         <div class="packs-head">
-          <div>
-            <h1 class="packs-h1">场景包</h1>
-            <p class="packs-sub">按真实场景主题策展的 8K 实扫合集（含 3D 模型、PBR 贴图与透贴），支持单件选用、整包加购或通过 MCP 一键同步至引擎</p>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <button type="button" class="ed-back" id="packs-back-btn">← 返回资产库</button>
+            <div>
+              <h1 class="packs-h1">全部场景包</h1>
+              <p class="packs-sub">按真实场景主题策展的 8K 实扫合集（含 3D 模型、PBR 贴图与透贴），支持整包加购或通过 MCP 一键同步至引擎</p>
+            </div>
           </div>
         </div>
         <div class="packs-themes" id="packs-themes" role="tablist" aria-label="场景主题筛选"></div>
         <div class="packs-grid" id="packs-grid"></div>
       </section>
+      <section class="ed-wrap" id="themed-wrap" aria-label="专题资产库" hidden></section>
+      <section class="ed-wrap" id="using-wrap" aria-label="他们在用" hidden></section>
       <section id="col-hero" aria-label="专题展厅" hidden></section>
       <!-- 3D ASSET GRID -->
       <div class="sec-bar" id="sec-bar">
@@ -1225,7 +1471,7 @@ function navTo(page, params) {
         image: a.image,
         ratio: a.ratio || 1.0,
         alpha: Boolean(a.alpha),
-        isFreeSample: a.priceTier !== 'ip' && (a.isFree || idx < 3),
+        isFreeSample: a.priceTier !== 'ip' && (a.isFree || idx < 8),
         isPresale: (!a.isFree && idx >= 3 && idx % 9 === 4),
         tags: a.tags || [],
         isRealSample: true
@@ -1655,8 +1901,9 @@ function navTo(page, params) {
   }
   function setLibView(nextView, opts){
     opts = opts || {};
-    libView = nextView === 'packs' ? 'packs' : 'assets';
-    if(libView === 'packs'){
+    var allowed = { assets:1, packs:1, themed:1, using:1 };
+    libView = allowed[nextView] ? nextView : 'assets';
+    if(libView !== 'assets'){
       collection = '';
       if(!opts.keepPack) activePackId = opts.packId || '';
       packAssetType = '';
@@ -1682,17 +1929,113 @@ function navTo(page, params) {
     document.querySelector('.lib-main').scrollTop = 0;
   }
   function syncViewUI(){
-    document.querySelectorAll('#lib-view-seg [data-lview]').forEach(function(b){
-      var act = b.getAttribute('data-lview') === libView;
-      b.classList.toggle('active', act);
-      b.setAttribute('aria-selected', act ? 'true' : 'false');
-    });
     var togBtn = document.getElementById('toggle-filter-btn');
-    if(togBtn) togBtn.hidden = (libView === 'packs');
+    if(togBtn) togBtn.hidden = (libView !== 'assets');
     var qEl = document.getElementById('lib-q');
     if(qEl) qEl.placeholder = libView === 'packs'
       ? (activePackId ? '搜索当前场景包内的模型、贴图或透贴…' : '搜索场景包名称、主题或编号（如 斑驳巷陌、SCk6mfay）…')
       : '搜索 3D 模型、8K 扫描材质、建筑构件...';
+  }
+  var THEMED_ARCHIVES = [
+    {
+      id:'tiefosi', title:'铁佛寺彩塑', count:31, isCover:false,
+      img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNTFA1GQ01.png',
+      desc:'山西高平铁佛寺始建于金大定七年（1167 年），因供奉铁铸释迦牟尼佛得名。寺院布局严谨，保留了极具张力的明代诸天彩塑群像。'
+    },
+    {
+      id:'shanyedong', title:'善业洞', count:211, isCover:false,
+      img:'pbrmax_asset_samples/images/02_设施构建/08_浮雕/MDCNTDMRZ101.png',
+      desc:'三十年来，从盛夏木窗飘进的草木香里，以手工矿物颜料与石窟纹饰微缩复刻，完整凝练东方石窟造像的彩绘与雕刻肌理。'
+    },
+    {
+      id:'zhenguosi', title:'镇国寺彩塑', count:33, isCover:false,
+      img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNT9X0L301.png',
+      desc:'从五代古刹的梁木间撷取禅意，将镇国寺佛像的千年沉静凝于数字模型。资产含主尊、胁侍、侍从造像群，衣纹凝朴藏五代遗风。'
+    },
+    {
+      id:'foguangsi', title:'佛光寺彩塑', count:124, isCover:true,
+      img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.jpg',
+      desc:'从佛光寺东大殿的飞檐下掬一捧唐风，将唐代佛造像的雍容气韵凝入数字肌理，毫米级呈现主尊法相、彩绘剥落与岁月包浆。'
+    }
+  ];
+  var USING_SHOWCASES = [
+    {
+      title:'《明末：渊虚之羽》', sub:'WUCHANG: FALLEN FEATHERS · UE5',
+      img:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNR9KAUI01.jpg',
+      desc:'采用 PBRMAX 8K 中式古建与石雕精扫资产，还原明末巴蜀古刹的幽暗氛围与高写实历史肌理。',
+      packId:'SCv1sfn5', cta:'查看同系列古寺场景包 →'
+    },
+    {
+      title:'《逆水寒》', sub:'JUSTICE · 联名 8K 实扫合作',
+      img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUO501.jpg',
+      desc:'携手《逆水寒》联合打造东方美学实时实扫资产包，兼顾文物级雕刻精度与开放世界帧率表现。',
+      packId:'SCx53s9i', cta:'进入《逆水寒》联名场景包 →'
+    },
+    {
+      title:'《灵笼》', sub:'LING CAGE · 写实科幻动画',
+      img:'pbrmax_asset_samples/images/01_自然生态/03_沙漠戈壁/MDCNR4E7KI01.jpg',
+      desc:'选用 PBRMAX 荒漠戈壁与工业废墟扫描地貌，加速大场景写实末世光影搭建与资产复用。',
+      packId:'SCv42pua', cta:'查看同系列地貌场景包 →'
+    }
+  ];
+  function renderEditorialSubViews(){
+    var thWrap = document.getElementById('themed-wrap');
+    var usWrap = document.getElementById('using-wrap');
+    var showThemed = (libView === 'themed');
+    var showUsing = (libView === 'using');
+    if(thWrap){
+      thWrap.hidden = !showThemed;
+      if(showThemed){
+        thWrap.innerHTML =
+          '<div class="ed-top"><div class="ed-top-l">' +
+            '<button type="button" class="ed-back" id="themed-back-btn">← 返回资产库</button>' +
+            '<div><h1 class="ed-h1">专题资产库</h1><p class="ed-sub">东方古建与传统彩塑数字典藏档案 · 毫米级 8K 实扫</p></div>' +
+          '</div></div>' +
+          '<div class="themed-grid">' +
+            THEMED_ARCHIVES.map(function(a){
+              return '<article class="themed-card" data-open-heritage="' + a.id + '" tabindex="0" role="button">' +
+                '<div class="themed-img' + (a.isCover ? ' cover' : '') + '"><img src="' + a.img + '" alt="' + a.title + '" /></div>' +
+                '<div class="themed-bd">' +
+                  '<div class="themed-hd"><span class="themed-t">' + a.title + '</span><span class="themed-cnt"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>' + a.count + '</span></div>' +
+                  '<p class="themed-p">' + a.desc + '</p>' +
+                '</div>' +
+              '</article>';
+            }).join('') +
+          '</div>';
+        thWrap.querySelector('#themed-back-btn').onclick = function(){ setLibView('assets'); };
+        thWrap.querySelectorAll('[data-open-heritage]').forEach(function(c){
+          c.onclick = function(){ libView = 'assets'; syncViewUI(); switchCollection('heritage'); };
+        });
+      }
+    }
+    if(usWrap){
+      usWrap.hidden = !showUsing;
+      if(showUsing){
+        usWrap.innerHTML =
+          '<div class="ed-top"><div class="ed-top-l">' +
+            '<button type="button" class="ed-back" id="using-back-btn">← 返回资产库</button>' +
+            '<div><h1 class="ed-h1">他们在用</h1><p class="ed-sub">标杆游戏工作室与影视动画团队的 PBRMAX 8K 实扫应用案例</p></div>' +
+          '</div></div>' +
+          '<div class="using-grid">' +
+            USING_SHOWCASES.map(function(u){
+              return '<article class="using-card" data-use-pack="' + u.packId + '" tabindex="0" role="button">' +
+                '<div class="using-media">' +
+                  '<img src="' + u.img + '" alt="' + u.title + '" />' +
+                  '<div class="using-logo-badge"><strong>' + u.title + '</strong><span>' + u.sub + '</span></div>' +
+                '</div>' +
+                '<div class="using-bd">' +
+                  '<p class="using-p">' + u.desc + '</p>' +
+                  '<div class="using-ft"><span>8K PBR 实扫生产管线</span><span>' + u.cta + '</span></div>' +
+                '</div>' +
+              '</article>';
+            }).join('') +
+          '</div>';
+        usWrap.querySelector('#using-back-btn').onclick = function(){ setLibView('assets'); };
+        usWrap.querySelectorAll('[data-use-pack]').forEach(function(c){
+          c.onclick = function(){ openScenePack(c.getAttribute('data-use-pack')); };
+        });
+      }
+    }
   }
   function renderPacksCatalog(){
     var wrap = document.getElementById('packs-wrap');
@@ -1700,10 +2043,14 @@ function navTo(page, params) {
     var gBox = document.getElementById('packs-grid');
     if(!wrap || !thBox || !gBox) return;
     var showCatalog = (libView === 'packs' && !activePackId);
+    var hideGrid = showCatalog || libView === 'themed' || libView === 'using';
     wrap.hidden = !showCatalog;
-    document.getElementById('sec-bar').hidden = showCatalog;
-    document.getElementById('lib-grid').hidden = showCatalog;
+    document.getElementById('sec-bar').hidden = hideGrid;
+    document.getElementById('lib-grid').hidden = hideGrid;
+    renderEditorialSubViews();
     if(!showCatalog) return;
+    var pBack = document.getElementById('packs-back-btn');
+    if(pBack) pBack.onclick = function(){ setLibView('assets'); };
 
     thBox.innerHTML = PACK_THEMES.map(function(t){
       var cnt = t === '全部' ? SCENE_PACKS.length : SCENE_PACKS.filter(function(p){ return p.theme === t; }).length;
@@ -2043,52 +2390,147 @@ function navTo(page, params) {
       }
     }
   }
-  function prepareFeatures(){
-    const strip=document.getElementById('features');
-    strip.innerHTML='';
-    Object.keys(curated).forEach(key=>{
-      const info=curated[key],items=REAL_LIST.filter(info.test);
-      if(!items.length)return;
-      const b=document.createElement('button');
-      b.type='button';b.className='feature '+key;
-      if(key==='alley'){
-        const mini=items.slice(0,3);
-        const extra=Math.max(0,items.length-mini.length);
-        b.innerHTML=
-          '<div class="feature-bg"><img src="assets/SC70m841.png" alt=""></div>'+
-          '<div class="f-head"><span class="f-pill">'+info.tag+'</span><span class="f-all-packs" data-open-all-packs="1">全部场景包 (15) →</span></div>'+
-          '<div class="f-foot">'+
-            '<div class="f-title-grp"><strong class="f-title">'+info.title+'</strong><span class="f-meta">'+info.sub+' · 完整 54 件 →</span></div>'+
-            '<div class="f-thumbs">'+mini.map(m=>'<span class="f-thumb"><img src="'+m.image+'" alt=""></span>').join('')+(extra?'<span class="f-thumb-more">+'+extra+'</span>':'')+'</div>'+
-          '</div>';
-      } else if(key==='heritage'){
-        const trio=getHeritageTrio(items);
-        b.innerHTML=
-          '<div class="feature-bg"><div class="h-trio">'+
-            '<img class="h-l" src="'+trio[0].image+'" alt="">'+
-            '<img class="h-r" src="'+trio[2].image+'" alt="">'+
-            '<img class="h-c" src="'+trio[1].image+'" alt="">'+
-          '</div></div>'+
-          '<div class="f-head"><span class="f-pill">'+info.tag+'</span></div>'+
-          '<div class="f-foot"><div class="f-title-grp"><strong class="f-title">'+info.title+'</strong><span class="f-meta">'+info.sub+' · '+items.length+' 件 →</span></div></div>';
-      } else {
-        var mosaic=[REAL_MAP.MDCNR83W7J01, items[0], items[2], items[4]].filter(Boolean);
-        var mSeen=new Set();
-        mosaic=mosaic.concat(items).filter(x=>{ if(!x||mSeen.has(x.id))return false; mSeen.add(x.id); return true; }).slice(0,4);
-        b.innerHTML=
-          '<div class="feature-bg">'+mosaic.map(m=>'<span class="d-tile'+(m.alpha?' is-a':'')+'"><img src="'+m.image+'" alt=""></span>').join('')+'</div>'+
-          '<div class="f-head"><span class="f-pill">'+info.tag+'</span><span class="f-cd"><span class="f-cd-dot"></span><span data-daily-cd>'+formatDailyCountdown()+'</span></span></div>'+
-          '<div class="f-foot"><div class="f-title-grp"><strong class="f-title">'+info.title+'</strong><span class="f-meta">'+info.sub+' · '+items.length+' 件 →</span></div></div>';
-      }
-      b.onclick=(e)=>{
-        if(e.target && e.target.closest('[data-open-all-packs]')){ e.stopPropagation(); setLibView('packs'); return; }
-        switchCollection(key);
+  var HERO_PACK_IDS = ['SC70m841', 'SCk6mfay', 'SCg04ios', 'SC1tgcxd', 'SCh65kbi'];
+  var heroIdx = 0;
+  var heroPaused = false;
+  var heroTimer = null;
+
+  function renderHeroCarousel(){
+    var strip = document.getElementById('features');
+    if(!strip) return;
+    var slides = HERO_PACK_IDS.map(findPack).filter(Boolean);
+    if(!slides.length) slides = SCENE_PACKS.slice(0, 5);
+    var cur = slides[heroIdx % slides.length];
+
+    var railItems = [
+      { key:'all_packs', kicker:'SCENE PACKS', title:'全部场景包 (15)', sub:'按主题快速整包搭景', img:'assets/SC70m841.png' },
+      { key:'heritage', kicker:'IP 典藏', title:'古寺彩塑 · 21 件', sub:'东方文物 8K 精扫典藏', img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNTFXW2501.png' },
+      { key:'themed', kicker:'专题资产库', title:'铁佛寺 · 善业洞 · 佛光寺', sub:'4 大古建彩塑专题档案', img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.jpg' },
+      { key:'using', kicker:'他们在用', title:'明末 · 逆水寒 · 灵笼', sub:'3A 游戏与影视动画案例', img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUO501.jpg' }
+    ];
+
+    strip.innerHTML =
+      '<div class="hero-car" id="hero-car">' +
+        '<div class="hero-slide-bg"><img src="' + cur.cover + '" alt="' + cur.title + '" /></div>' +
+        '<div class="hero-slide-scrim"></div>' +
+        '<button type="button" class="hero-arrow prev" id="hero-prev" aria-label="上一个场景包">‹</button>' +
+        '<button type="button" class="hero-arrow next" id="hero-next" aria-label="下一个场景包">›</button>' +
+        '<div class="hero-slide-body">' +
+          '<div class="hero-kicker"><span>SCENE PACK · 场景包</span><span class="hero-kicker-id">' + cur.id + '</span><span>' + cur.total + ' 件资产</span></div>' +
+          '<h2 class="hero-h1">' + cur.title + '</h2>' +
+          '<p class="hero-desc">' + cur.desc + '</p>' +
+          '<div class="hero-acts">' +
+            '<button type="button" class="hero-cta-p" id="hero-open-cur">立即探索</button>' +
+            '<button type="button" class="hero-cta-s" id="hero-open-all">全部 15 个场景包 →</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hero-ctrl-br">' +
+          '<div class="hero-dots">' + slides.map(function(s, i){
+            return '<button type="button" class="hero-dot' + (i === (heroIdx % slides.length) ? ' active' : '') + '" data-hdot="' + i + '" aria-label="切换至 ' + s.title + '"></button>';
+          }).join('') + '</div>' +
+          '<button type="button" class="hero-pause" id="hero-pause" title="' + (heroPaused ? '恢复轮播' : '暂停轮播') + '">' + (heroPaused ? '▶' : '❚❚') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="hero-rail" aria-label="运营专题推荐">' +
+        railItems.map(function(r){
+          return '<button type="button" class="rail-card" data-rail="' + r.key + '">' +
+            '<span class="rail-thumb"><img src="' + r.img + '" alt="' + r.title + '" /></span>' +
+            '<span class="rail-meta">' +
+              '<span class="rail-k">' + r.kicker + '</span>' +
+              '<span class="rail-t">' + r.title + '</span>' +
+              '<span class="rail-sub">' + r.sub + '</span>' +
+            '</span>' +
+          '</button>';
+        }).join('') +
+      '</div>';
+
+    strip.querySelector('#hero-prev').onclick = function(){ heroIdx = (heroIdx - 1 + slides.length) % slides.length; renderHeroCarousel(); resetHeroTimer(); };
+    strip.querySelector('#hero-next').onclick = function(){ heroIdx = (heroIdx + 1) % slides.length; renderHeroCarousel(); resetHeroTimer(); };
+    strip.querySelector('#hero-pause').onclick = function(){ heroPaused = !heroPaused; renderHeroCarousel(); resetHeroTimer(); };
+    strip.querySelector('#hero-open-cur').onclick = function(){ openScenePack(cur.id); };
+    strip.querySelector('#hero-open-all').onclick = function(){ setLibView('packs'); };
+    strip.querySelectorAll('[data-hdot]').forEach(function(d){
+      d.onclick = function(){ heroIdx = Number(d.getAttribute('data-hdot')); renderHeroCarousel(); resetHeroTimer(); };
+    });
+    strip.querySelectorAll('[data-rail]').forEach(function(btn){
+      btn.onclick = function(){
+        var k = btn.getAttribute('data-rail');
+        if(k === 'all_packs') setLibView('packs');
+        else if(k === 'heritage') switchCollection('heritage');
+        else if(k === 'themed') setLibView('themed');
+        else if(k === 'using') setLibView('using');
       };
-      strip.appendChild(b);
     });
-    document.querySelectorAll('#lib-view-seg [data-lview]').forEach(function(btn){
-      btn.onclick=function(){ setLibView(btn.getAttribute('data-lview')); };
+  }
+  function resetHeroTimer(){
+    if(heroTimer){ clearInterval(heroTimer); heroTimer = null; }
+    if(!heroPaused){
+      heroTimer = setInterval(function(){
+        var strip = document.getElementById('features');
+        if(strip && !strip.hidden){
+          heroIdx = (heroIdx + 1) % HERO_PACK_IDS.length;
+          renderHeroCarousel();
+        }
+      }, 6500);
+    }
+  }
+
+  function renderDailyShelf(){
+    var shelf = document.getElementById('daily-shelf');
+    if(!shelf) return;
+    var items = REAL_LIST.filter(curated.daily.test);
+    if(!items.length){ shelf.hidden = true; return; }
+    var isEnt = getAccountType() === 'enterprise';
+    var list = items.slice(0, 12);
+    shelf.innerHTML =
+      '<div class="ds-head">' +
+        '<div class="ds-head-l">' +
+          '<button type="button" class="ds-title" id="ds-go-all"><span>限时免费</span><span style="color:#8A8A96;font-weight:400">›</span></button>' +
+          '<span class="f-cd"><span class="f-cd-dot"></span><span>距刷新</span><span data-daily-cd>' + formatDailyCountdown() + '</span></span>' +
+          '<span style="font-size:12px;color:var(--t3)">' + (isEnt ? '企业空间按常规企业积分采购' : '个人账户 0 积分直领') + '</span>' +
+        '</div>' +
+        '<div class="ds-nav">' +
+          '<button type="button" class="ds-arr" id="ds-prev" aria-label="向左浏览">‹</button>' +
+          '<button type="button" class="ds-arr" id="ds-next" aria-label="向右浏览">›</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ds-track" id="ds-track">' +
+        list.map(function(it){
+          var owned = isItemOwned(it);
+          var origPts = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getAssetPrice(getPriceTier(it), isEnt ? 'enterprise' : 'personal') : 20;
+          var priceHtml = owned
+            ? '<span class="ds-price-now owned">已领取</span>'
+            : (isEnt
+                ? '<span class="ds-price-now">' + origPts + ' 积分</span>'
+                : '<span class="ds-price-now">0 积分</span><span class="ds-price-orig">' + origPts + ' 积分</span>');
+          return '<article class="ds-card" data-ds-open="' + it.id + '" tabindex="0" role="button">' +
+            '<div class="ds-stage' + (it.alpha ? ' is-a' : '') + '">' +
+              '<img src="' + it.image + '" alt="' + it.title + '" loading="lazy" />' +
+              '<span class="ds-badge-l">限时免费</span>' +
+              '<span class="ds-badge-r">' + (it.typeZh || '3D模型') + '</span>' +
+            '</div>' +
+            '<div class="ds-body">' +
+              '<div class="ds-name">' + it.title + '</div>' +
+              '<div class="ds-spec">' + [it.resolution || '8K PBR', it.levels && it.levels[0] ? it.levels[0] : ''].filter(Boolean).join(' · ') + '</div>' +
+              '<div class="ds-price">' + priceHtml + '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('') +
+      '</div>';
+
+    shelf.querySelector('#ds-go-all').onclick = function(){ switchCollection('daily'); };
+    var track = shelf.querySelector('#ds-track');
+    shelf.querySelector('#ds-prev').onclick = function(){ track.scrollBy({ left: -Math.max(420, track.clientWidth * 0.78), behavior: 'smooth' }); };
+    shelf.querySelector('#ds-next').onclick = function(){ track.scrollBy({ left: Math.max(420, track.clientWidth * 0.78), behavior: 'smooth' }); };
+    shelf.querySelectorAll('[data-ds-open]').forEach(function(c){
+      c.onclick = function(){ openDetail(c.getAttribute('data-ds-open')); };
     });
+  }
+
+  function prepareFeatures(){
+    renderHeroCarousel();
+    renderDailyShelf();
+    resetHeroTimer();
     document.getElementById('pmcp-close').onclick=closePackMcpModal;
     document.getElementById('pmcp-ov').addEventListener('click',function(e){ if(e.target.id==='pmcp-ov') closePackMcpModal(); });
     setInterval(tickDailyCountdowns, 1000);
@@ -2103,12 +2545,14 @@ function navTo(page, params) {
         document.querySelector('.lib-main').scrollTop=0;
         return;
       }
-      const previous=collection;
+      if(libView!=='assets'){
+        setLibView('assets');
+        return;
+      }
       collection='';
       heritageLicOpen=false;
       resetFilters();
-      const target=previous?document.querySelector('#features .'+previous):document.getElementById('lib-q');
-      target.focus({preventScroll:true});
+      document.getElementById('lib-q').focus({preventScroll:true});
     }
     document.getElementById('leave-feature').onclick=returnToLibrary;
     document.getElementById('lib-root').onclick=returnToLibrary;
@@ -2121,14 +2565,16 @@ function navTo(page, params) {
     };
   }
   function syncFeatures(){
-    const inPacks = libView === 'packs';
-    const hide=inPacks || hasCriteria()||!!collection;
+    const nonAssets = libView !== 'assets';
+    const hide = nonAssets || hasCriteria() || !!collection;
     document.getElementById('demo-links').hidden=hide;
-    document.getElementById('clear-lib').hidden=inPacks || !hasCriteria();
+    document.getElementById('clear-lib').hidden=nonAssets || !hasCriteria();
     document.getElementById('features').hidden=hide;
-    document.getElementById('leave-feature').hidden=!( (inPacks && activePackId) || (!inPacks && (hasCriteria()||!!collection)) );
-    document.getElementById('lib-root').textContent=inPacks ? '场景包' : '资产库';
-    document.getElementById('lib-root').disabled=!( (inPacks && activePackId) || (!inPacks && (hasCriteria()||!!collection)) );
+    var dsEl = document.getElementById('daily-shelf');
+    if(dsEl){ dsEl.hidden = hide; if(!hide) renderDailyShelf(); }
+    document.getElementById('leave-feature').hidden=!( (libView==='packs' && activePackId) || (!nonAssets && (hasCriteria()||!!collection)) );
+    document.getElementById('lib-root').textContent=(libView==='packs') ? '场景包' : '资产库';
+    document.getElementById('lib-root').disabled=!( (libView==='packs' && activePackId) || (!nonAssets && (hasCriteria()||!!collection)) );
     renderPacksCatalog();
     renderCollectionHero();
   }
@@ -2243,7 +2689,7 @@ function navTo(page, params) {
   }
 
   function renderGrid() {
-    if(libView === 'packs' && !activePackId){
+    if((libView === 'packs' && !activePackId) || libView === 'themed' || libView === 'using'){
       syncFeatures();
       return;
     }
