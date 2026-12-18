@@ -150,7 +150,7 @@
     "看看 PBRMAX MCP 能做什么": "See what PBRMAX MCP can do",
     "让 PBRMAX 进入你的 Agent 工作流": "Bring PBRMAX into your Agent workflow",
     "场景检索与 8K 直导": "Scene search & 8K import",
-    "多资产场景打包同步": "Multi-asset scene sync",
+    "场景包一键同步": "Scene pack sync",
     "工坊画布与引擎联动": "Workshop canvas & engine sync",
     "管理 API 密钥与接入设置": "Manage API keys & setup",
     "API 密钥与调用记录": "API keys & activity",

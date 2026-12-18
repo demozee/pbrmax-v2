@@ -965,7 +965,7 @@ a { color: inherit; }
           </button>
           <button type="button" class="case-tab" data-case="batch" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-            <span>多资产场景打包同步</span>
+            <span>场景包一键同步</span>
           </button>
           <button type="button" class="case-tab" data-case="workshop" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="18" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M9 6h6"></path><path d="M6 9v3a6 6 0 0 0 6 6h3"></path></svg>
@@ -1065,6 +1065,7 @@ a { color: inherit; }
     activeCase: 'proxy',
     rockView: '8k',
     packIdx: 0,
+    packType: 'all',
     peachFrame: 0,
     peachAuto: false
   };
@@ -1211,37 +1212,37 @@ a { color: inherit; }
       ]
     },
     batch: {
-      agentLbl: 'Claude Code · 多资产场景打包',
-      outTag: '多引擎自动适配 · 整包直导',
-      thumb: 'assets/landmarks/gate/front.png',
-      prompt: '帮我整理「斑驳巷陌」的建筑与地景资产清单，把项目里已有的资产一次性打包同步到 UE5 场景。',
+      agentLbl: 'Claude Code · PBRMAX 场景包同步',
+      outTag: '3D 模型 + 贴图 + 透贴 · 整包直导',
+      thumb: 'assets/SC70m841.png',
+      prompt: '帮我同步 PBRMAX 场景包「斑驳巷陌 (SC70m841)」，按 UE5 Nanite 规范打包里面的 3D 模型、8K 贴图和透贴导入场景。',
       steps: [
         {
           type: 'line',
-          text: '扫描我的资产库：自动匹配「斑驳巷陌」项目关联的 8K 实扫与建筑构件'
+          text: '读取场景包「斑驳巷陌 (SC70m841)」：共 54 件实扫资产（3D 模型 31 · 贴图 12 · 透贴 11）'
         },
         {
           type: 'tool',
           name: 'sync_scene_pack',
           via: '通过 PBRMAX MCP 执行',
-          desc: '按 UE5 Nanite 规范整包同步几何与 PBR 材质，已购资产自动复用不重复扣费。',
+          desc: '按资产类型与目标引擎自动组装 LOD0–5 几何与 8K PBR 材质球，已购资产直接复用。',
           pills: [
-            { t: '已就绪 ×2', cls: 'ok' },
-            { t: '快速预览 ×1', cls: '' },
-            { t: 'UE5 Nanite', cls: '' },
-            { t: '含商用授权', cls: '' }
+            { t: 'SC70m841', cls: 'ok' },
+            { t: '3D模型 + 贴图 + 透贴', cls: '' },
+            { t: '8K PBR', cls: '' },
+            { t: 'UE5 Nanite', cls: '' }
           ]
         },
         {
           type: 'line',
-          text: '专属典藏「宋代观音彩塑」已整理项目规格书，可随时一键联系专属顾问定制授权'
+          text: '已生成整包同步清单，支持在右侧按资产类型（3D 模型 / 贴图透贴）筛选子集导入'
         }
       ]
     },
     workshop: {
       agentLbl: 'Cursor + Blender · 工坊画布直连',
       outTag: '工坊 3D 产出 · 引擎直导',
-      thumb: 'assets/everyday-cutouts/lamp/front.png',
+      thumb: 'assets/peach/turntable/frame_00.jpg',
       prompt: '读取我在 PBRMAX 工坊的「水蜜桃与静物 · 材质实验」画布，把刚精修完成的 3D 模型和 PBR 贴图导入 UE5。',
       steps: [
         {
@@ -1270,22 +1271,27 @@ a { color: inherit; }
 
   var PACKS = [
     {
-      name: '斑驳巷陌场景包',
-      ptr: '@https://pbrmax.cn/mcp/pack/lane04?format=ue5',
+      id: 'SC70m841',
+      name: '斑驳巷陌 · 54件',
+      meta: 'SC70m841 · 城市街巷 · 3D模型 31 / 贴图 12 / 透贴 11',
+      ptrBase: '@https://pbrmax.cn/mcp/scene/SC70m841?format=ue5',
       items: [
-        { name: '朱漆院门 · 实扫主构件', spec: '8K PBR · 已拥有', img: 'assets/landmarks/gate/front.png', tag: '已就绪', cls: 'ok' },
-        { name: '复古红砖泵房 · 建筑块', spec: '8K PBR · 已拥有', img: 'assets/landmarks/pump/front.png', tag: '已就绪', cls: 'ok' },
-        { name: '风化砂岩巨石 · 场景布景', spec: '182×94×210cm · 3DGS', img: 'assets/rock/Rock.jpg', tag: '快速预览', cls: '' },
-        { name: '古寺彩塑 · 宋代观音', spec: '典藏重器 · 项目定制', img: 'assets/SC70m841.png', tag: '项目定制', cls: '' }
+        { name: '路边石阶', kind: 'model', spec: '3D 模型 · 8K PBR · LOD0–5', img: 'pbrmax_asset_samples/images/02_设施构建/04_城市街区/j8nvlk2t84kb.png', tag: '3D 模型', cls: 'ok' },
+        { name: '快递柜', kind: 'model', spec: '3D 模型 · 8K PBR · LOD0–5', img: 'pbrmax_asset_samples/images/02_设施构建/04_城市街区/jktjca3pmr07.png', tag: '3D 模型', cls: 'ok' },
+        { name: '复古摩托车', kind: 'model', spec: '3D 模型 · 8K PBR · LOD0–5', img: 'pbrmax_asset_samples/images/02_设施构建/05_交通设施/clufy5l46h5q.png', tag: '3D 模型', cls: 'ok' },
+        { name: '标语牌透贴', kind: 'surface', spec: '透贴 · 8K · 10 通道', img: 'pbrmax_asset_samples/images/05_肌理特效/12_宣传口号/gvsemkczb0o4.png', tag: '透贴', cls: '' }
       ]
     },
     {
-      name: '静物棚拍资产包',
-      ptr: '@https://pbrmax.cn/mcp/pack/still03?format=blender',
+      id: 'SCk6mfay',
+      name: '万生阁 · 96件',
+      meta: 'SCk6mfay · 古建雨林 · 3D模型 62 / 贴图 21 / 透贴 13',
+      ptrBase: '@https://pbrmax.cn/mcp/scene/SCk6mfay?format=ue5',
       items: [
-        { name: '鲜切水蜜桃 · 亚表面实扫', spec: '4K PBR · 36.8K 面', img: 'assets/peach/turntable/frame_00.jpg', tag: '已就绪', cls: 'ok' },
-        { name: '松石绿金属台灯 · 工坊 3D', spec: '4K PBR · 24.1K 面', img: 'assets/everyday-cutouts/lamp/front.png', tag: '工坊同步', cls: 'ok' },
-        { name: '风化砂岩底座 · 材质球', spec: '8K 无缝 PBR', img: 'assets/rock/8bit_T_Rock_Albedo_1K.png', tag: '已就绪', cls: 'ok' }
+        { name: '垂脊走兽', kind: 'model', spec: '3D 模型 · 中式屋檐 · 8K', img: 'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNRE702Q40.png', tag: '3D 模型', cls: 'ok' },
+        { name: '石质台阶', kind: 'model', spec: '3D 模型 · 中式阶梯 · 8K', img: 'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNREMWYG40.jpg', tag: '3D 模型', cls: 'ok' },
+        { name: '青苔树桩', kind: 'model', spec: '3D 模型 · 森林植被 · 8K', img: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/MDCNRD7NIP40.jpg', tag: '3D 模型', cls: 'ok' },
+        { name: '黄土墙材质', kind: 'surface', spec: '贴图 · 8K 无缝 PBR', img: 'pbrmax_asset_samples/images/01_自然生态/02_山地丘陵/29as7mztvn9o.png', tag: '贴图', cls: '' }
       ]
     }
   ];
@@ -1328,30 +1334,49 @@ a { color: inherit; }
 
     if (state.activeCase === 'batch') {
       var pk = PACKS[state.packIdx] || PACKS[0];
+      var filteredItems = pk.items.filter(function (it) {
+        return state.packType === 'all' || it.kind === state.packType;
+      });
+      var ptrFull = pk.ptrBase + (state.packType === 'all' ? '' : ('&type=' + state.packType));
       out.innerHTML =
         '<div class="out-seg">' +
           PACKS.map(function (p, i) {
             return '<button type="button" data-pk="' + i + '"' + (state.packIdx === i ? ' class="active"' : '') + '>' + p.name + '</button>';
           }).join('') +
         '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+          '<span style="font-size:11.5px;color:var(--t3)">' + pk.meta + '</span>' +
+          '<div style="display:inline-flex;gap:4px">' +
+            [['all','全部'],['model','3D模型'],['surface','贴图/透贴']].map(function (tp) {
+              var act = state.packType === tp[0];
+              return '<button type="button" data-pt="' + tp[0] + '" style="height:22px;padding:0 8px;border-radius:999px;font-size:11px;border:1px solid ' + (act ? '#FFFFFF' : 'rgba(255,255,255,0.12)') + ';background:' + (act ? '#FFFFFF' : 'transparent') + ';color:' + (act ? '#09090B' : '#A6A6B2') + ';font-weight:' + (act ? '600' : '400') + '">' + tp[1] + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
         '<div class="pack-list">' +
-          pk.items.map(function (it) {
+          filteredItems.map(function (it) {
             return '<div class="pack-item">' +
-              '<div class="pack-l"><img src="' + it.img + '" alt="' + it.name + '" /><div style="min-width:0"><div class="pack-nm">' + it.name + '</div><div class="pack-sp">' + it.spec + '</div></div></div>' +
+              '<div class="pack-l"><img src="' + it.img + '" alt="' + it.name + '" style="object-fit:contain;padding:2px" /><div style="min-width:0"><div class="pack-nm">' + it.name + '</div><div class="pack-sp">' + it.spec + '</div></div></div>' +
               '<span class="ttc-pill ' + it.cls + '">' + it.tag + '</span>' +
             '</div>';
           }).join('') +
         '</div>' +
-        '<div class="pack-ptr"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + pk.ptr + '</span><button type="button" class="mini-link" id="copy-pack-ptr" style="color:#FFFFFF;flex-shrink:0">复制指针</button></div>';
+        '<div class="pack-ptr"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + ptrFull + '</span><button type="button" class="mini-link" id="copy-pack-ptr" style="color:#FFFFFF;flex-shrink:0">复制指令</button></div>' +
+        '<div class="out-meta"><span>已同步至资产库场景包体系</span><button type="button" class="mini-link" id="out-go-pack">在资产库查看场景包 →</button></div>';
 
       out.querySelectorAll('[data-pk]').forEach(function (b) {
-        b.onclick = function () { state.packIdx = Number(b.getAttribute('data-pk')); renderOutputPane(); };
+        b.onclick = function () { state.packIdx = Number(b.getAttribute('data-pk')); state.packType = 'all'; renderOutputPane(); };
+      });
+      out.querySelectorAll('[data-pt]').forEach(function (b) {
+        b.onclick = function () { state.packType = b.getAttribute('data-pt'); renderOutputPane(); };
       });
       var cp = document.getElementById('copy-pack-ptr');
       if (cp) cp.onclick = function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pk.ptr).catch(function () {});
-        toast('已复制场景包指令');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ptrFull).catch(function () {});
+        toast('已复制场景包同步指令');
       };
+      var gpk = document.getElementById('out-go-pack');
+      if (gpk) gpk.onclick = function () { navTo('discover'); };
       return;
     }
 
