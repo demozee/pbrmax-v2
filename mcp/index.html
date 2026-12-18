@@ -41,38 +41,101 @@ a { color: inherit; }
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 54px 28px 96px;
+  padding: 0 28px 96px;
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: 44px;
+}
+.mcp-page > section {
+  position: relative;
+  z-index: 2;
 }
 
 /* =========================================================
-   SECTION 1: HERO FANNED DEPTH-OF-FIELD DOCK + TITLE
+   SECTION 1: HERO PLANETARY ECLIPSE BACKDROP + FANNED DOCK
    ========================================================= */
 .mcp-hero {
+  position: relative;
+  z-index: 1 !important;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding-top: 8px;
+  padding: 62px 0 24px;
 }
+.hero-planet-stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 760px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+}
+/* Ultra-subtle deep space stars strictly above the planet horizon */
+.planet-stars {
+  position: absolute;
+  inset: 0 0 360px 0;
+  background-image:
+    radial-gradient(1px 1px at 14% 28%, rgba(190,235,255,0.34), transparent),
+    radial-gradient(1px 1px at 24% 58%, rgba(160,220,255,0.22), transparent),
+    radial-gradient(1.2px 1.2px at 33% 20%, rgba(210,245,255,0.28), transparent),
+    radial-gradient(1px 1px at 42% 44%, rgba(180,240,255,0.20), transparent),
+    radial-gradient(1.2px 1.2px at 61% 24%, rgba(195,255,235,0.30), transparent),
+    radial-gradient(1px 1px at 71% 52%, rgba(160,250,220,0.24), transparent),
+    radial-gradient(1px 1px at 80% 30%, rgba(185,255,230,0.32), transparent),
+    radial-gradient(1px 1px at 88% 60%, rgba(165,245,215,0.20), transparent),
+    radial-gradient(1px 1px at 20% 78%, rgba(150,215,255,0.18), transparent),
+    radial-gradient(1px 1px at 78% 76%, rgba(155,245,215,0.18), transparent);
+  -webkit-mask-image: radial-gradient(ellipse 72% 85% at 50% 42%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 85% at 50% 42%, #000 35%, transparent 100%);
+  opacity: 0.68;
+}
+/* Broad atmospheric backlight sampled from the cobalt-blue -> cyan -> emerald-mint sphere */
+.planet-corona-wide {
+  position: absolute;
+  top: 158px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1360px, 128vw);
+  height: 360px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 36% 56% at 29% 64%, rgba(12, 114, 245, 0.24) 0%, rgba(10, 88, 212, 0.08) 48%, transparent 76%),
+    radial-gradient(ellipse 40% 60% at 50% 60%, rgba(18, 186, 216, 0.24) 0%, rgba(14, 150, 196, 0.09) 46%, transparent 76%),
+    radial-gradient(ellipse 36% 56% at 71% 64%, rgba(56, 224, 174, 0.22) 0%, rgba(36, 188, 148, 0.07) 48%, transparent 76%);
+  filter: blur(44px);
+}
+/* True mathematical circular horizon arc SVG (R=4600, 1:1 aspect ratio, zero CSS border-radius flattening) */
+.planet-arc-svg {
+  position: absolute;
+  top: 320px;
+  left: 0;
+  width: 100%;
+  height: 440px;
+  display: block;
+  overflow: visible;
+}
+/* Seamless side fade into page canvas */
+.planet-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #08080A 0%, transparent 14%, transparent 86%, #08080A 100%);
+}
+
+/* Fanned depth-of-field icon dock with circular PBRMAX emblem in center */
 .dock-wrap {
   position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 20px 26px;
-}
-.dock-glow {
-  position: absolute;
-  width: 168px;
-  height: 96px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 48%, transparent 74%);
-  filter: blur(22px);
-  pointer-events: none;
-  z-index: 0;
+  padding: 6px 20px 26px;
 }
 .dock-row {
   position: relative;
@@ -80,6 +143,7 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  cursor: default;
 }
 .dock-ic {
   position: relative;
@@ -89,44 +153,75 @@ a { color: inherit; }
   border-radius: 22%;
   border: 1px solid rgba(255,255,255,0.14);
   box-shadow: 0 14px 36px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.12);
-  transition: transform 280ms cubic-bezier(.22,1,.36,1), filter 280ms ease, margin 280ms cubic-bezier(.22,1,.36,1), border-color 200ms;
+  transition: margin 340ms cubic-bezier(.22,1,.36,1);
   flex-shrink: 0;
   overflow: hidden;
+  user-select: none;
 }
 .dock-ic + .dock-ic { margin-left: -10px; }
-.dock-row:hover .dock-ic + .dock-ic { margin-left: -2px; }
-.dock-row:hover .dock-ic { filter: blur(0px) !important; }
-.dock-ic:hover { transform: translateY(-4px) scale(1.04); border-color: rgba(255,255,255,0.34); z-index: 8 !important; }
+.dock-row:hover .dock-ic + .dock-ic { margin-left: -6px; }
 
 .dock-ic.s3 { width: 40px; height: 40px; filter: blur(1.3px); opacity: 0.82; z-index: 1; }
 .dock-ic.s2 { width: 54px; height: 54px; filter: blur(0.65px); opacity: 0.92; z-index: 2; }
 .dock-ic.s1 { width: 70px; height: 70px; z-index: 3; }
 .dock-ic.center {
-  width: 94px; height: 94px; z-index: 5;
+  width: 96px; height: 96px; z-index: 5;
   border-radius: 24px;
-  background: linear-gradient(155deg, #1E1E24 0%, #0D0D10 68%, #070709 100%);
+  background: radial-gradient(circle at 50% 24%, #202027 0%, #0E0E12 58%, #060608 100%);
   border: 1px solid rgba(255,255,255,0.24);
-  box-shadow: 0 22px 54px rgba(0,0,0,0.88), inset 0 1px 0 rgba(255,255,255,0.22);
+  box-shadow: 0 22px 56px rgba(0,0,0,0.90), 0 0 30px rgba(255,255,255,0.08), inset 0 1px 0 rgba(255,255,255,0.26);
 }
-.dock-ic.center img { width: 66px; height: auto; display: block; mix-blend-mode: lighten; }
+/* Tight crop isolating ONLY the circular graphic emblem from assets/pbrmax-logo.png (300x85, emblem at 17..66) */
+.pbrmax-mark {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.pbrmax-mark img {
+  position: absolute;
+  left: -16.1px;
+  top: -16.1px;
+  width: 322.2px;
+  height: 91.3px;
+  max-width: none;
+  display: block;
+  mix-blend-mode: lighten;
+  filter: brightness(1.06) drop-shadow(0 0 8px rgba(255,255,255,0.16));
+}
 .dock-ic.brand-codex { background: #FFFFFF; color: #09090B; }
-.dock-ic.brand-claude { background: linear-gradient(145deg, #E2855C, #C86943); color: #FFFFFF; }
-.dock-ic.brand-cursor { background: linear-gradient(145deg, #1F1F24, #0C0C0F); color: #FFFFFF; }
+.dock-ic.brand-claude { background: linear-gradient(145deg, #E2855C, #D97757); color: #FFFFFF; }
+.dock-ic.brand-cursor { background: linear-gradient(145deg, #1E1E24, #0B0B0E); color: #FFFFFF; }
 .dock-ic.brand-ue { background: linear-gradient(145deg, #191B22, #0B0C10); color: #F5F5FA; }
-.dock-ic.brand-blender { background: linear-gradient(145deg, #25201D, #131110); color: #F29C4B; }
-.dock-ic.brand-cc { background: linear-gradient(145deg, #261C18, #14100E); color: #E2855C; }
+.dock-ic.brand-blender { background: linear-gradient(145deg, #25201D, #131110); color: #F5792A; }
+.dock-ic.brand-cc { background: linear-gradient(145deg, #261C18, #14100E); color: #D97757; }
 
 .mcp-h1 {
+  position: relative;
+  z-index: 2;
   margin: 0;
-  font-size: clamp(26px, 3.1vw, 34px);
+  font-size: clamp(30px, 3.6vw, 44px);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
   line-height: 1.24;
   color: #FFFFFF;
 }
+.mcp-h1-line {
+  display: block;
+}
+.mcp-h1-accent {
+  background: linear-gradient(180deg, #FFFFFF 22%, #C9C9D6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .mcp-hero-sub {
-  margin: 12px 0 0;
-  font-size: 14.5px;
+  position: relative;
+  z-index: 2;
+  margin: 16px 0 0;
+  font-size: 14px;
   color: var(--t2);
   display: inline-flex;
   align-items: center;
@@ -241,6 +336,7 @@ a { color: inherit; }
 @media (max-width: 860px) { .onboard-grid { grid-template-columns: 1fr; } }
 
 .step-col {
+  position: relative;
   padding: 26px 26px 28px;
   display: flex;
   flex-direction: column;
@@ -282,7 +378,7 @@ a { color: inherit; }
 .prompt-box {
   position: relative;
   margin-top: 4px;
-  padding: 16px 84px 16px 16px;
+  padding: 16px 18px;
   border-radius: 14px;
   background: #0A0A0D;
   border: 1px solid rgba(255,255,255,0.08);
@@ -310,23 +406,35 @@ a { color: inherit; }
 }
 .prompt-copy {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: #17171C;
-  color: #D4D4E0;
-  font-size: 11.5px;
-  font-weight: 500;
+  top: 24px;
+  right: 26px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 10px;
+  border: 1px solid #FFFFFF;
+  background: #FFFFFF;
+  color: #09090B;
+  font-size: 13px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  transition: all 140ms;
+  gap: 6px;
+  box-shadow: 0 6px 20px rgba(255,255,255,0.12);
+  transition: background 140ms, border-color 140ms, color 140ms, transform 140ms, box-shadow 140ms;
 }
-.prompt-copy:hover { background: #26262E; border-color: rgba(255,255,255,0.28); color: #FFFFFF; }
-.prompt-copy.done { background: #FFFFFF; color: #000000; border-color: #FFFFFF; }
+.prompt-copy:hover {
+  background: #EAEAEF;
+  border-color: #EAEAEF;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(255,255,255,0.18);
+}
+.prompt-copy.done {
+  background: #14261E;
+  color: #86EFAC;
+  border-color: rgba(134,239,172,0.45);
+  box-shadow: none;
+  transform: none;
+}
 
 .prompt-foot {
   display: flex;
@@ -419,6 +527,12 @@ a { color: inherit; }
   font-weight: 600;
   letter-spacing: -0.02em;
   color: #FFFFFF;
+}
+.sec-sub {
+  margin: -4px 0 0;
+  font-size: 13.5px;
+  color: var(--t2);
+  max-width: 680px;
 }
 .case-tabs {
   display: inline-flex;
@@ -538,6 +652,83 @@ a { color: inherit; }
 }
 .trace-step.show { opacity: 1; transform: translateY(0); }
 
+/* Vertical flow stepper rail (extracted step numbers + connecting line) */
+.flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.flow-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12px;
+}
+.flow-node {
+  position: relative;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #17171E;
+  border: 1.5px solid rgba(255,255,255,0.20);
+  color: #E2E2EE;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 220ms ease;
+}
+.flow-node.preview {
+  background: rgba(147,197,253,0.14);
+  border-color: rgba(147,197,253,0.62);
+  color: #BAE6FD;
+  box-shadow: 0 0 14px rgba(147,197,253,0.18);
+}
+.flow-node.active {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #09090B;
+  box-shadow: 0 0 16px rgba(255,255,255,0.20);
+}
+.flow-node.done {
+  background: rgba(134,239,172,0.16);
+  border-color: rgba(134,239,172,0.62);
+  color: var(--ok);
+}
+.flow-node.wait {
+  background: #101014;
+  border: 1.5px dashed rgba(255,255,255,0.20);
+  color: var(--t3);
+}
+.flow-line {
+  position: absolute;
+  top: 40px;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.5px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.26), rgba(255,255,255,0.14));
+  z-index: 1;
+}
+.flow-line.preview {
+  background: linear-gradient(to bottom, rgba(147,197,253,0.58), rgba(255,255,255,0.28));
+}
+.flow-line.done {
+  background: linear-gradient(to bottom, rgba(134,239,172,0.56), rgba(134,239,172,0.28));
+}
+.flow-line.dashed {
+  width: 0;
+  background: none;
+  border-left: 1.5px dashed rgba(255,255,255,0.20);
+}
+
 .trace-line {
   display: flex;
   align-items: center;
@@ -560,7 +751,81 @@ a { color: inherit; }
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition: opacity 220ms ease, border-color 220ms ease, background 220ms ease;
 }
+.trace-tool-card.pending {
+  opacity: 0.62;
+  border-style: dashed;
+  border-color: rgba(255,255,255,0.12);
+}
+.trace-tool-card.gate {
+  background: linear-gradient(180deg, rgba(255,255,255,0.045) 0%, #0D0D11 100%);
+  border-color: rgba(255,255,255,0.16);
+}
+.trace-tool-card.gate.unlocked {
+  border-color: rgba(134,239,172,0.28);
+  background: linear-gradient(180deg, rgba(134,239,172,0.05) 0%, #0C0C0F 100%);
+}
+.ttc-state {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: #D2D2DE;
+  white-space: nowrap;
+}
+.ttc-state.preview {
+  color: #93C5FD;
+  border-color: rgba(147,197,253,0.28);
+  background: rgba(147,197,253,0.08);
+}
+.ttc-state.buy {
+  color: #F7F7FA;
+  border-color: rgba(250,227,25,0.34);
+  background: rgba(250,227,25,0.08);
+}
+.ttc-state.ok {
+  color: var(--ok);
+  border-color: rgba(134,239,172,0.30);
+  background: rgba(134,239,172,0.08);
+}
+.ttc-state.wait {
+  color: var(--t3);
+  border-color: rgba(255,255,255,0.09);
+  background: transparent;
+}
+.ttc-act-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+.ttc-cta {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #09090B;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 140ms;
+}
+.ttc-cta:hover { background: #E6E6EE; }
+.ttc-cta.subtle {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #D8D8E4;
+  font-weight: 500;
+}
+.ttc-cta.subtle:hover { background: rgba(255,255,255,0.12); color: #FFFFFF; }
+.num-y { color: var(--yellow); font-family: var(--mono); font-weight: 600; }
 .ttc-hd {
   display: flex;
   align-items: center;
@@ -607,11 +872,59 @@ a { color: inherit; }
   border-radius: 14px;
   background: radial-gradient(circle at 50% 42%, #1E1E26, #0A0A0D 76%);
   border: 1px solid rgba(255,255,255,0.08);
-  height: 256px;
+  height: 278px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.gs-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.gs-canvas:active { cursor: grabbing; }
+.gs-hud-bl {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  background: rgba(10,10,12,0.78);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--t2);
+  pointer-events: none;
+}
+.gs-mode-bar {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(10,10,12,0.84);
+  border: 1px solid rgba(255,255,255,0.14);
+  z-index: 3;
+}
+.gs-mode-btn {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  color: var(--t2);
+  transition: all 130ms;
+}
+.gs-mode-btn:hover { color: #FFFFFF; }
+.gs-mode-btn.active {
+  background: #FFFFFF;
+  color: #09090B;
+  font-weight: 600;
 }
 .out-stage img {
   width: 100%; height: 100%; object-fit: cover; display: block;
@@ -619,8 +932,60 @@ a { color: inherit; }
 }
 .out-stage img.contain { object-fit: contain; padding: 12px; }
 .out-stage img.clay-proxy {
-  filter: contrast(0.92) saturate(0.85) blur(1.2px);
+  filter: contrast(0.95) saturate(0.88) blur(0.45px);
 }
+.out-flow-bar {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0B0B0E;
+  border: 1px solid rgba(255,255,255,0.11);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.out-flow-bar.done {
+  border-color: rgba(134,239,172,0.26);
+  background: rgba(134,239,172,0.045);
+}
+.out-flow-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.out-flow-t {
+  font-size: 12px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+.out-flow-s {
+  font-size: 11px;
+  color: var(--t2);
+  line-height: 1.45;
+}
+.out-flow-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #09090B;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 140ms;
+}
+.out-flow-btn:hover { background: #E6E6EE; }
+.out-flow-btn.ghost {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #D4D4E0;
+  font-weight: 500;
+}
+.out-flow-btn.ghost:hover { background: rgba(255,255,255,0.12); color: #FFFFFF; }
+.pane-dot.warn { background: var(--warn); }
+.pane-dot.preview { background: #93C5FD; }
 .bbox-hud {
   position: absolute;
   inset: 28px 42px;
@@ -860,36 +1225,83 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
     </div>
   </header>
   <main class="mcp-page">
-    <!-- 1. HERO: FANNED ICON DOCK + TITLE -->
+    <!-- 1. HERO: PLANETARY ECLIPSE BACKDROP + FANNED AGENT DOCK -->
     <section class="mcp-hero" aria-label="PBRMAX MCP 概览">
+      <div class="hero-planet-stage" aria-hidden="true">
+        <div class="planet-stars"></div>
+        <div class="planet-corona-wide"></div>
+        <svg class="planet-arc-svg" viewBox="0 0 1920 440" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pbr-rim-glow" x1="160" y1="0" x2="1760" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0C72F5" stop-opacity="0" />
+              <stop offset="22%" stop-color="#1284F8" stop-opacity="0.72" />
+              <stop offset="50%" stop-color="#1AD0E0" stop-opacity="0.92" />
+              <stop offset="78%" stop-color="#48E8B6" stop-opacity="0.76" />
+              <stop offset="100%" stop-color="#48E8B6" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="pbr-rim-line" x1="180" y1="0" x2="1740" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1C88FF" stop-opacity="0" />
+              <stop offset="22%" stop-color="#2894FF" stop-opacity="0.68" />
+              <stop offset="50%" stop-color="#A6F8FF" stop-opacity="0.96" />
+              <stop offset="78%" stop-color="#5CF2C2" stop-opacity="0.74" />
+              <stop offset="100%" stop-color="#5CF2C2" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="pbr-planet-fill" cx="960" cy="58" r="680" fx="960" fy="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0B1419" />
+              <stop offset="26%" stop-color="#050709" />
+              <stop offset="58%" stop-color="#040406" />
+              <stop offset="100%" stop-color="#08080A" />
+            </radialGradient>
+            <filter id="pbr-blur-wide" x="-15%" y="-120%" width="130%" height="340%">
+              <feGaussianBlur stdDeviation="26" />
+            </filter>
+            <filter id="pbr-blur-tight" x="-15%" y="-120%" width="130%" height="340%">
+              <feGaussianBlur stdDeviation="9" />
+            </filter>
+          </defs>
+          <!-- Concentric circular backlight halos (exact R=4600 circular arc, apex y=58 -> 378px) -->
+          <path d="M 0,159.29 A 4600,4600 0 0,1 1920,159.29" fill="none" stroke="url(#pbr-rim-glow)" stroke-width="34" opacity="0.52" filter="url(#pbr-blur-wide)" />
+          <path d="M 0,159.29 A 4600,4600 0 0,1 1920,159.29" fill="none" stroke="url(#pbr-rim-glow)" stroke-width="11" opacity="0.75" filter="url(#pbr-blur-tight)" />
+          <!-- Pitch-black planetary sphere body occluding the lower half of the backlight -->
+          <path d="M 0,159.29 A 4600,4600 0 0,1 1920,159.29 L 1920,440 L 0,440 Z" fill="url(#pbr-planet-fill)" />
+          <!-- Razor-crisp mathematical circular horizon rim -->
+          <path d="M 0,159.29 A 4600,4600 0 0,1 1920,159.29" fill="none" stroke="url(#pbr-rim-line)" stroke-width="1.6" />
+        </svg>
+        <div class="planet-vignette"></div>
+      </div>
+
       <div class="dock-wrap">
-        <div class="dock-glow" aria-hidden="true"></div>
         <div class="dock-row" title="支持主流 AI Agent 与 3D 引擎工作流">
           <div class="dock-ic s3 brand-blender" aria-label="Blender">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="4.5"></circle><circle cx="13" cy="13" r="1.4" fill="currentColor"></circle><path d="M5 10.5 13 8.5M4 15l5.2-1.2M9.5 6.5 14 8.7"></path></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.51 13.214c.046-.8.438-1.506 1.03-2.006a3.424 3.424 0 0 1 2.212-.79c.85 0 1.631.3 2.211.79.592.5.983 1.206 1.028 2.005.045.823-.285 1.586-.865 2.153a3.389 3.389 0 0 1-2.374.938 3.393 3.393 0 0 1-2.376-.938c-.58-.567-.91-1.33-.865-2.152M7.35 14.831c.006.314.106.922.256 1.398a7.372 7.372 0 0 0 1.593 2.757 8.227 8.227 0 0 0 2.787 2.001 8.947 8.947 0 0 0 3.66.76 8.964 8.964 0 0 0 3.657-.772 8.285 8.285 0 0 0 2.785-2.01 7.428 7.428 0 0 0 1.592-2.762 6.964 6.964 0 0 0 .25-3.074 7.123 7.123 0 0 0-1.016-2.779 7.764 7.764 0 0 0-1.852-2.043h.002L13.566 2.55l-.02-.015c-.492-.378-1.319-.376-1.86.002-.547.382-.609 1.015-.123 1.415l-.001.001 3.126 2.543-9.53.01h-.013c-.788.001-1.545.518-1.695 1.172-.154.665.38 1.217 1.2 1.22V8.9l4.83-.01-8.62 6.617-.034.025c-.813.622-1.075 1.658-.563 2.313.52.667 1.625.668 2.447.004L7.414 14s-.069.52-.063.831zm12.09 1.741c-.97.988-2.326 1.548-3.795 1.55-1.47.004-2.827-.552-3.797-1.538a4.51 4.51 0 0 1-1.036-1.622 4.282 4.282 0 0 1 .282-3.519 4.702 4.702 0 0 1 1.153-1.371c.942-.768 2.141-1.183 3.396-1.185 1.256-.002 2.455.41 3.398 1.175.48.391.87.854 1.152 1.367a4.28 4.28 0 0 1 .522 1.706 4.236 4.236 0 0 1-.239 1.811 4.54 4.54 0 0 1-1.035 1.626"/></svg>
           </div>
           <div class="dock-ic s2 brand-cursor" aria-label="Cursor">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 3 20 7.6 20 16.4 12 21 4 16.4 4 7.6"></polygon><path d="M12 12 20 7.6M12 12v9M12 12 4 7.6" opacity="0.55"></path><polygon points="12 7 16 12 12 14.5 8 12" fill="currentColor" stroke="none"></polygon></svg>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>
           </div>
           <div class="dock-ic s1 brand-claude" aria-label="Claude">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line><line x1="18.4" y1="5.6" x2="5.6" y2="18.4"></line></svg>
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"/></svg>
           </div>
           <div class="dock-ic center" aria-label="PBRMAX">
-            <img src="../assets/pbrmax-logo.png" alt="PBRMAX" />
+            <span class="pbrmax-mark">
+              <img src="../assets/pbrmax-logo.png" alt="PBRMAX" />
+            </span>
           </div>
           <div class="dock-ic s1 brand-codex" aria-label="Codex">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><polyline points="9.2 9.4 12.2 12 9.2 14.6"></polyline><line x1="13.2" y1="14.6" x2="15.8" y2="14.6"></line></svg>
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></svg>
           </div>
           <div class="dock-ic s2 brand-ue" aria-label="Unreal Engine">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 8v6.5a2.5 2.5 0 0 0 4.6 1.3L15 14V8"></path></svg>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm0 23.52A11.52 11.52 0 1123.52 12 11.52 11.52 0 0112 23.52zm7.13-9.791c-.206.997-1.126 3.557-4.06 4.942l-1.179-1.325-1.988 2a7.338 7.338 0 01-5.804-2.978 2.859 2.859 0 00.65.123c.326.006.678-.114.678-.66v-5.394a.89.89 0 00-1.116-.89c-.92.212-1.656 2.509-1.656 2.509a7.304 7.304 0 012.528-5.597 7.408 7.408 0 013.73-1.721c-1.006.573-1.57 1.507-1.57 2.29 0 1.262.76 1.109.984.923v7.28a1.157 1.157 0 00.148.256 1.075 1.075 0 00.88.445c.76 0 1.747-.868 1.747-.868V9.172c0-.6-.452-1.324-.905-1.572 0 0 .838-.149 1.484.346a5.537 5.537 0 01.387-.425c1.508-1.48 2.929-1.902 4.112-2.112 0 0-2.151 1.69-2.151 3.96 0 1.687.043 5.801.043 5.801.799.771 1.986-.342 3.059-1.441Z"/></svg>
           </div>
           <div class="dock-ic s3 brand-cc" aria-label="Claude Code">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 17 10 12 5 7"></polyline><line x1="12" y1="17" x2="19" y2="17"></line></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></svg>
           </div>
         </div>
       </div>
 
-      <h1 class="mcp-h1">PBRMAX MCP，让你的 Agent 直接调用 8K 3D 资产</h1>
+      <h1 class="mcp-h1">
+        <span class="mcp-h1-line">连接你的 AI Agent</span>
+        <span class="mcp-h1-line mcp-h1-accent">一句话调用 8K 实扫 3D 资产</span>
+      </h1>
       <p class="mcp-hero-sub">
         <span>借助 PBRMAX Plugin / MCP / CLI，在你的 Agent 中检索 8K 实扫、预览布景并一键导入主流 3D 引擎，管理</span>
         <button type="button" class="mcp-inline-link" id="hero-open-console">API 密钥与调用记录</button>
@@ -902,27 +1314,27 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
       <div class="onboard-top">
         <div class="agent-seg" id="agent-seg" role="radiogroup" aria-label="选择 Agent">
           <button type="button" class="agent-btn active" data-agent="codex" title="Codex">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="9 9.2 12 12 9 14.8"></polyline><line x1="13" y1="14.8" x2="15.8" y2="14.8"></line></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></svg>
             <span class="agent-lbl">Codex</span>
           </button>
           <button type="button" class="agent-btn" data-agent="claude" title="Claude">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="3.5" x2="12" y2="20.5"></line><line x1="3.5" y1="12" x2="20.5" y2="12"></line><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"/></svg>
             <span class="agent-lbl">Claude</span>
           </button>
           <button type="button" class="agent-btn" data-agent="claude-code" title="Claude Code">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></svg>
             <span class="agent-lbl">Claude Code</span>
           </button>
           <button type="button" class="agent-btn" data-agent="cursor" title="Cursor">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 3 20 7.6 20 16.4 12 21 4 16.4 4 7.6"></polygon><polygon points="12 7.5 15.8 12 12 14.4 8.2 12" fill="currentColor" stroke="none"></polygon></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>
             <span class="agent-lbl">Cursor</span>
           </button>
           <button type="button" class="agent-btn" data-agent="blender" title="Blender MCP">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="4.5"></circle><circle cx="13" cy="13" r="1.3" fill="currentColor"></circle><path d="M5 10.5 13 8.5M4 15l5.2-1.2"></path></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.51 13.214c.046-.8.438-1.506 1.03-2.006a3.424 3.424 0 0 1 2.212-.79c.85 0 1.631.3 2.211.79.592.5.983 1.206 1.028 2.005.045.823-.285 1.586-.865 2.153a3.389 3.389 0 0 1-2.374.938 3.393 3.393 0 0 1-2.376-.938c-.58-.567-.91-1.33-.865-2.152M7.35 14.831c.006.314.106.922.256 1.398a7.372 7.372 0 0 0 1.593 2.757 8.227 8.227 0 0 0 2.787 2.001 8.947 8.947 0 0 0 3.66.76 8.964 8.964 0 0 0 3.657-.772 8.285 8.285 0 0 0 2.785-2.01 7.428 7.428 0 0 0 1.592-2.762 6.964 6.964 0 0 0 .25-3.074 7.123 7.123 0 0 0-1.016-2.779 7.764 7.764 0 0 0-1.852-2.043h.002L13.566 2.55l-.02-.015c-.492-.378-1.319-.376-1.86.002-.547.382-.609 1.015-.123 1.415l-.001.001 3.126 2.543-9.53.01h-.013c-.788.001-1.545.518-1.695 1.172-.154.665.38 1.217 1.2 1.22V8.9l4.83-.01-8.62 6.617-.034.025c-.813.622-1.075 1.658-.563 2.313.52.667 1.625.668 2.447.004L7.414 14s-.069.52-.063.831zm12.09 1.741c-.97.988-2.326 1.548-3.795 1.55-1.47.004-2.827-.552-3.797-1.538a4.51 4.51 0 0 1-1.036-1.622 4.282 4.282 0 0 1 .282-3.519 4.702 4.702 0 0 1 1.153-1.371c.942-.768 2.141-1.183 3.396-1.185 1.256-.002 2.455.41 3.398 1.175.48.391.87.854 1.152 1.367a4.28 4.28 0 0 1 .522 1.706 4.236 4.236 0 0 1-.239 1.811 4.54 4.54 0 0 1-1.035 1.626"/></svg>
             <span class="agent-lbl">Blender</span>
           </button>
           <button type="button" class="agent-btn" data-agent="ue5" title="Unreal Engine">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 8v6.5a2.5 2.5 0 0 0 4.6 1.3L15 14V8"></path></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm0 23.52A11.52 11.52 0 1123.52 12 11.52 11.52 0 0112 23.52zm7.13-9.791c-.206.997-1.126 3.557-4.06 4.942l-1.179-1.325-1.988 2a7.338 7.338 0 01-5.804-2.978 2.859 2.859 0 00.65.123c.326.006.678-.114.678-.66v-5.394a.89.89 0 00-1.116-.89c-.92.212-1.656 2.509-1.656 2.509a7.304 7.304 0 012.528-5.597 7.408 7.408 0 013.73-1.721c-1.006.573-1.57 1.507-1.57 2.29 0 1.262.76 1.109.984.923v7.28a1.157 1.157 0 00.148.256 1.075 1.075 0 00.88.445c.76 0 1.747-.868 1.747-.868V9.172c0-.6-.452-1.324-.905-1.572 0 0 .838-.149 1.484.346a5.537 5.537 0 01.387-.425c1.508-1.48 2.929-1.902 4.112-2.112 0 0-2.151 1.69-2.151 3.96 0 1.687.043 5.801.043 5.801.799.771 1.986-.342 3.059-1.441Z"/></svg>
             <span class="agent-lbl">Unreal Engine</span>
           </button>
         </div>
@@ -942,14 +1354,14 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
       <div class="onboard-grid">
         <div class="step-col">
           <span class="step-num">1</span>
+          <button type="button" class="prompt-copy" id="mcp-copy-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span>复制指令</span>
+          </button>
           <h2 class="step-h" id="step1-title">复制并发送以下内容给你的 Agent</h2>
           <p class="step-sub" id="step1-sub">让你的 Agent 自动为你安装好 PBRMAX Plugin</p>
 
           <div class="prompt-box" id="mcp-prompt-box" role="region" aria-label="安装指令">
-            <button type="button" class="prompt-copy" id="mcp-copy-btn">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-              <span>复制</span>
-            </button>
             <div id="mcp-prompt-text"></div>
           </div>
 
@@ -991,10 +1403,11 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
     <section aria-label="能力演示">
       <div class="sec-head">
         <h2 class="sec-h2">看看 PBRMAX MCP 能做什么</h2>
+        <p class="sec-sub">先按真实物理尺度在引擎里免费试景，确认比例与构图满意后再返回 PBRMAX 获取，自动原位升级 8K 成品。</p>
         <div class="case-tabs" id="case-tabs" role="tablist" aria-label="演示场景切换">
           <button type="button" class="case-tab active" data-case="proxy" role="tab" aria-selected="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-            <span>场景检索与 8K 直导</span>
+            <span>试景调用与 8K 直导</span>
           </button>
           <button type="button" class="case-tab" data-case="batch" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
@@ -1032,9 +1445,9 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
     <!-- 4. CREATOR WORKFLOW HIGHLIGHTS -->
     <section class="gov-grid" aria-label="核心创作优势">
       <article class="gov-card">
-        <span class="gov-k">01 · REAL-WORLD SCALE</span>
-        <h3 class="gov-h">真实物理尺度，秒级预览构图</h3>
-        <p class="gov-p">每件 8K 实扫均自带精确厘米尺寸与无烘焙光照标准，Agent 可先在引擎内秒级对齐镜头比例与光影构图，再一键替换高精度成品。</p>
+        <span class="gov-k">01 · TRY BEFORE YOU BUY</span>
+        <h3 class="gov-h">先试景确认，满意再购买升级</h3>
+        <p class="gov-p">每件实扫均支持以真实厘米尺度免费放入引擎预览构图与光影；确认合适后返回 PBRMAX 获取，Agent 自动原位替换为 8K 全通道成品。</p>
       </article>
       <article class="gov-card">
         <span class="gov-k">02 · ENGINE NATIVE</span>
@@ -1104,11 +1517,12 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
     proto: 'native',
     showJson: false,
     activeCase: 'proxy',
-    rockView: '8k',
+    rockView: 'proxy',
+    rockPurchased: false,
+    gsMode: 'splat',
     packIdx: 0,
     packType: 'all',
-    peachFrame: 0,
-    peachAuto: false
+    wsView: '3d'
   };
 
   var AGENTS = {
@@ -1210,43 +1624,465 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
      ========================================================= */
   var replayTimers = [];
   var orbitTimer = null;
+  var gsRuntime = null;
+  var gsMeshCache = {};
+
+  function stopGS() {
+    if (gsRuntime && gsRuntime.destroy) gsRuntime.destroy();
+    gsRuntime = null;
+  }
   function clearTimers() {
     replayTimers.forEach(function (t) { clearTimeout(t); });
     replayTimers = [];
     if (orbitTimer) { clearInterval(orbitTimer); orbitTimer = null; }
   }
 
+  function loadMeshData(url) {
+    if (gsMeshCache[url]) return gsMeshCache[url];
+    gsMeshCache[url] = fetch(url).then(function (r) { return r.json(); }).then(function (m) {
+      var pos = new Float32Array(m.pos);
+      var norm = new Float32Array(m.norm);
+      var uv = new Float32Array(m.uv);
+      var idx = new Uint16Array(m.idx);
+      var minX=1e9, minY=1e9, minZ=1e9, maxX=-1e9, maxY=-1e9, maxZ=-1e9;
+      for (var i = 0; i < pos.length; i += 3) {
+        if (pos[i] < minX) minX = pos[i]; if (pos[i] > maxX) maxX = pos[i];
+        if (pos[i+1] < minY) minY = pos[i+1]; if (pos[i+1] > maxY) maxY = pos[i+1];
+        if (pos[i+2] < minZ) minZ = pos[i+2]; if (pos[i+2] > maxZ) maxZ = pos[i+2];
+      }
+      return {
+        vcount: m.vcount, pos: pos, norm: norm, uv: uv, idx: idx,
+        bmin: [minX, minY, minZ], bmax: [maxX, maxY, maxZ]
+      };
+    });
+    return gsMeshCache[url];
+  }
+
+  function mountPeach3DGS(canvas, opts) {
+    stopGS();
+    if (!canvas) return;
+    opts = opts || {};
+    var meshUrl = opts.meshUrl || '../assets/peach/peach_mesh.json';
+    var albUrl = opts.albUrl || '../assets/peach/peach_albedo_1k.png';
+    var aoUrl = opts.aoUrl || '../assets/peach/peach_ao_1k.png';
+    var fallbackAlb = opts.fallbackAlb || [224, 198, 165, 255];
+    var isWorkshopPbr = Boolean(opts.pbrMode);
+    var alive = true;
+    var rafId = 0;
+    var yaw = opts.initYaw !== undefined ? opts.initYaw : 0.52;
+    var pitch = opts.initPitch !== undefined ? opts.initPitch : 0.54;
+    var camDist = opts.dist || 3.05;
+    var dragging = false, lx = 0, ly = 0, lastInteract = 0;
+    var gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+    if (!gl) return;
+
+    function mkSh(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    }
+    function mkProg(vs, fs) {
+      var p = gl.createProgram();
+      gl.attachShader(p, mkSh(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, mkSh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      return p;
+    }
+    function loadTex(url, fallbackRgba) {
+      var tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(fallbackRgba));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      var img = new Image();
+      img.onload = function () {
+        if (!alive) return;
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      };
+      img.src = url;
+      return tex;
+    }
+
+    // 1. High-fidelity 3DGS Radiance-Field Surface Shader (crisp studio lighting + subtle volumetric rim)
+    var SURF_VS = [
+      'attribute vec3 aPos;',
+      'attribute vec3 aNorm;',
+      'attribute vec2 aUv;',
+      'uniform mat4 uViewProj;',
+      'varying vec3 vWorldPos, vNorm;',
+      'varying vec2 vUv;',
+      'void main(){',
+      '  vWorldPos = aPos;',
+      '  vNorm = normalize(aNorm);',
+      '  vUv = aUv;',
+      '  gl_Position = uViewProj * vec4(aPos, 1.0);',
+      '}'
+    ].join('\n');
+
+    var SURF_FS = [
+      'precision highp float;',
+      'varying vec3 vWorldPos, vNorm;',
+      'varying vec2 vUv;',
+      'uniform vec3 uCamPos;',
+      'uniform sampler2D uAlbedo, uAo;',
+      'void main(){',
+      '  vec3 albSrgb = texture2D(uAlbedo, vUv).rgb;',
+      '  vec3 alb = pow(max(albSrgb, vec3(0.001)), vec3(2.2));',
+      '  float ao = clamp(texture2D(uAo, vUv).r, 0.2, 1.0);',
+      '  vec3 N = normalize(vNorm);',
+      '  vec3 V = normalize(uCamPos - vWorldPos);',
+      '  float NdotV = max(dot(N, V), 0.0);',
+      '  // 3DGS Radiance-Field Spherical Harmonics Studio Illumination (smooth without 8K normal micro-relief)',
+      '  vec3 envSky = vec3(0.95, 0.96, 0.99), envHorizon = vec3(0.70, 0.69, 0.67), envGround = vec3(0.36, 0.34, 0.32);',
+      '  vec3 envDiff = mix(mix(envGround, envHorizon, smoothstep(-0.8, 0.1, N.y)), envSky, smoothstep(0.0, 0.85, N.y));',
+      '  vec3 L1 = normalize(vec3(1.8, 2.6, 2.4)), L2 = normalize(vec3(-2.2, 1.4, 1.6)), L3 = normalize(vec3(0.2, 2.2, -2.4));',
+      '  float d1 = max(dot(N, L1), 0.0) * 0.78 + (dot(N, L1) * 0.5 + 0.5) * 0.22;',
+      '  float d2 = max(dot(N, L2), 0.0) * 0.75 + (dot(N, L2) * 0.5 + 0.5) * 0.25;',
+      '  float d3 = max(dot(N, L3), 0.0);',
+      '  float softAo = mix(0.38, 1.0, ao);',
+      '  vec3 diff = envDiff * 0.56 * softAo + vec3(0.88, 0.84, 0.79) * d1 * softAo + vec3(0.38, 0.42, 0.50) * d2 * softAo + vec3(0.34, 0.33, 0.31) * d3 * softAo;',
+      '  // Subtle soft SH sheen + gentle 3DGS volumetric edge feather',
+      '  float s1 = pow(max(dot(N, normalize(L1 + V)), 0.0), 18.0) * 0.14 * ao;',
+      '  float rim = pow(1.0 - NdotV, 3.0);',
+      '  vec3 lit = (alb * diff + vec3(0.96, 0.94, 0.90) * s1 + vec3(0.45, 0.82, 0.78) * rim * 0.10) * 0.96;',
+      '  vec3 col = pow(max((lit * (2.51 * lit + 0.03)) / (lit * (2.43 * lit + 0.59) + 0.14), 0.0), vec3(1.0 / 2.2));',
+      '  float edgeAlpha = smoothstep(0.04, 0.22, NdotV);',
+      '  gl_FragColor = vec4(col, mix(0.76, 1.0, edgeAlpha));',
+      '}'
+    ].join('\n');
+
+    // 2. Crisp 22.2K 3D Gaussian Splat Cloud Shader (gl.POINTS with true Gaussian radial kernel + ACES lighting)
+    var PT_VS = [
+      'attribute vec3 aPos;',
+      'attribute vec3 aNorm;',
+      'attribute vec2 aUv;',
+      'uniform mat4 uViewProj;',
+      'uniform float uPtScale;',
+      'uniform float uOutOffset;',
+      'varying vec3 vWorldPos, vNorm;',
+      'varying vec2 vUv;',
+      'void main(){',
+      '  vec3 n = normalize(aNorm);',
+      '  vec3 p = aPos + n * uOutOffset;',
+      '  vWorldPos = p;',
+      '  vNorm = n;',
+      '  vUv = aUv;',
+      '  vec4 clip = uViewProj * vec4(p, 1.0);',
+      '  gl_Position = clip;',
+      '  gl_PointSize = clamp(uPtScale / max(clip.w, 0.5), 2.0, 14.0);',
+      '}'
+    ].join('\n');
+
+    var PT_FS = [
+      'precision highp float;',
+      'varying vec3 vWorldPos, vNorm;',
+      'varying vec2 vUv;',
+      'uniform vec3 uCamPos;',
+      'uniform sampler2D uAlbedo, uAo;',
+      'uniform float uAlphaMul, uSharpness;',
+      'void main(){',
+      '  vec2 c = gl_PointCoord * 2.0 - 1.0;',
+      '  // Subtle elliptical splat aspect ratio',
+      '  vec2 ec = vec2(c.x * 0.92, c.y * 1.18);',
+      '  float r2 = dot(ec, ec);',
+      '  if (r2 > 1.0) discard;',
+      '  float g = exp(-uSharpness * r2);',
+      '  vec3 albSrgb = texture2D(uAlbedo, vUv).rgb;',
+      '  vec3 alb = pow(max(albSrgb, vec3(0.001)), vec3(2.2));',
+      '  float ao = clamp(texture2D(uAo, vUv).r, 0.22, 1.0);',
+      '  vec3 N = normalize(vNorm);',
+      '  vec3 V = normalize(uCamPos - vWorldPos);',
+      '  vec3 L1 = normalize(vec3(1.8, 2.6, 2.4)), L2 = normalize(vec3(-2.2, 1.4, 1.6));',
+      '  float d1 = max(dot(N, L1), 0.0) * 0.78 + (dot(N, L1) * 0.5 + 0.5) * 0.22;',
+      '  float d2 = max(dot(N, L2), 0.0) * 0.75 + (dot(N, L2) * 0.5 + 0.5) * 0.25;',
+      '  float softAo = mix(0.45, 1.0, ao);',
+      '  vec3 lit = alb * (0.64 * softAo + vec3(0.92, 0.88, 0.82) * d1 * softAo + vec3(0.38, 0.44, 0.52) * d2 * softAo);',
+      '  vec3 col = pow(max((lit * (2.51 * lit + 0.03)) / (lit * (2.43 * lit + 0.59) + 0.14), 0.0), vec3(1.0 / 2.2));',
+      '  float a = g * uAlphaMul;',
+      '  if (a < 0.04) discard;',
+      '  gl_FragColor = vec4(col, a);',
+      '}'
+    ].join('\n');
+
+    var LINE_VS = [
+      'attribute vec3 aPos;',
+      'uniform mat4 uViewProj;',
+      'void main(){ gl_Position = uViewProj * vec4(aPos, 1.0); }'
+    ].join('\n');
+    var LINE_FS = [
+      'precision mediump float;',
+      'uniform vec4 uColor;',
+      'void main(){ gl_FragColor = uColor; }'
+    ].join('\n');
+
+    var surfProg = mkProg(SURF_VS, SURF_FS);
+    var ptProg = mkProg(PT_VS, PT_FS);
+    var lineProg = mkProg(LINE_VS, LINE_FS);
+
+    var tAlb = loadTex(albUrl, fallbackAlb);
+    var tAo = loadTex(aoUrl, [240, 240, 240, 255]);
+
+    function persp(fov, asp, n, f) {
+      var t = 1 / Math.tan(fov / 2), nf = 1 / (n - f);
+      return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0];
+    }
+    function lookAt(e, c, u) {
+      var zx=e[0]-c[0], zy=e[1]-c[1], zz=e[2]-c[2], l=Math.hypot(zx,zy,zz)||1;
+      zx/=l; zy/=l; zz/=l;
+      var xx=u[1]*zz-u[2]*zy, xy=u[2]*zx-u[0]*zz, xz=u[0]*zy-u[1]*zx; l=Math.hypot(xx,xy,xz)||1;
+      xx/=l; xy/=l; xz/=l;
+      var yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+      return [xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1];
+    }
+    function mul4(a, b) {
+      var o = new Float32Array(16);
+      for (var c = 0; c < 4; c++) {
+        for (var r = 0; r < 4; r++) {
+          o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+        }
+      }
+      return o;
+    }
+
+    function onDown(e) {
+      dragging = true;
+      lx = e.clientX; ly = e.clientY;
+      lastInteract = performance.now();
+      if (canvas.setPointerCapture) try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    function onMove(e) {
+      if (!dragging) return;
+      var dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      yaw -= dx * 0.011;
+      pitch = Math.max(-0.55, Math.min(1.18, pitch + dy * 0.009));
+      lastInteract = performance.now();
+    }
+    function onUp() { dragging = false; lastInteract = performance.now(); }
+    canvas.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
+    var runtimeObj = {
+      destroy: function () {
+        alive = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        canvas.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      }
+    };
+    gsRuntime = runtimeObj;
+
+    loadMeshData(meshUrl).then(function (data) {
+      if (!alive) return;
+      function mkBuf(arr, target) {
+        var buf = gl.createBuffer();
+        gl.bindBuffer(target || gl.ARRAY_BUFFER, buf);
+        gl.bufferData(target || gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+        return buf;
+      }
+      var bPos = mkBuf(data.pos);
+      var bNorm = mkBuf(data.norm);
+      var bUv = mkBuf(data.uv);
+      var bIdx = mkBuf(data.idx, gl.ELEMENT_ARRAY_BUFFER);
+
+      // Build Blender/UE5-style 3D corner-bracket AABB wireframe + subtle floor grid
+      var mn = data.bmin, mx = data.bmax, pad = 0.06;
+      var x0 = mn[0]-pad, y0 = mn[1]-pad, z0 = mn[2]-pad;
+      var x1 = mx[0]+pad, y1 = mx[1]+pad, z1 = mx[2]+pad;
+      var cl = 0.24; // corner bracket arm length
+      var cornerVerts = [];
+      [[x0,1],[x1,-1]].forEach(function (xc) {
+        [[y0,1],[y1,-1]].forEach(function (yc) {
+          [[z0,1],[z1,-1]].forEach(function (zc) {
+            var x = xc[0], y = yc[0], z = zc[0];
+            cornerVerts.push(x,y,z, x+xc[1]*cl,y,z);
+            cornerVerts.push(x,y,z, x,y+yc[1]*cl*0.8,z);
+            cornerVerts.push(x,y,z, x,y,z+zc[1]*cl);
+          });
+        });
+      });
+      var bCorners = mkBuf(new Float32Array(cornerVerts));
+
+      // Subtle perspective ground grid underneath peach
+      var gridVerts = [];
+      var gy = y0 - 0.02;
+      for (var g = -4; g <= 4; g++) {
+        var v = g * 0.42;
+        gridVerts.push(-1.68, gy, v, 1.68, gy, v);
+        gridVerts.push(v, gy, -1.68, v, gy, 1.68);
+      }
+      var bGrid = mkBuf(new Float32Array(gridVerts));
+
+      function bindAttr(buf, loc, size) {
+        if (loc < 0) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      }
+
+      var sPos = gl.getAttribLocation(surfProg, 'aPos'), sNorm = gl.getAttribLocation(surfProg, 'aNorm'), sUv = gl.getAttribLocation(surfProg, 'aUv');
+      var sVP = gl.getUniformLocation(surfProg, 'uViewProj'), sCam = gl.getUniformLocation(surfProg, 'uCamPos');
+      var sAlb = gl.getUniformLocation(surfProg, 'uAlbedo'), sAo = gl.getUniformLocation(surfProg, 'uAo');
+
+      var pPos = gl.getAttribLocation(ptProg, 'aPos'), pNorm = gl.getAttribLocation(ptProg, 'aNorm'), pUv = gl.getAttribLocation(ptProg, 'aUv');
+      var pVP = gl.getUniformLocation(ptProg, 'uViewProj'), pCam = gl.getUniformLocation(ptProg, 'uCamPos');
+      var pAlb = gl.getUniformLocation(ptProg, 'uAlbedo'), pAo = gl.getUniformLocation(ptProg, 'uAo');
+      var pScale = gl.getUniformLocation(ptProg, 'uPtScale'), pOff = gl.getUniformLocation(ptProg, 'uOutOffset');
+      var pAlpha = gl.getUniformLocation(ptProg, 'uAlphaMul'), pSharp = gl.getUniformLocation(ptProg, 'uSharpness');
+
+      var lPos = gl.getAttribLocation(lineProg, 'aPos'), lVP = gl.getUniformLocation(lineProg, 'uViewProj'), lCol = gl.getUniformLocation(lineProg, 'uColor');
+
+      function frame(now) {
+        if (!alive) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var cw = Math.max(1, Math.round(canvas.clientWidth * dpr));
+        var ch = Math.max(1, Math.round(canvas.clientHeight * dpr));
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        gl.viewport(0, 0, cw, ch);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        if (!dragging && now - lastInteract > 900) {
+          yaw += 0.0055;
+        }
+
+        var dist = camDist;
+        var cp = Math.cos(pitch), sp = Math.sin(pitch);
+        var cy = Math.cos(yaw), sy = Math.sin(yaw);
+        var ex = dist * cp * sy, ey = dist * sp, ez = dist * cp * cy;
+        var proj = persp(0.64, cw / ch, 0.1, 20);
+        var view = lookAt([ex, ey, ez], [0, -0.02, 0], [0, 1, 0]);
+        var vp = mul4(proj, view);
+
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        // 1. Subtle 3D viewport floor grid
+        gl.useProgram(lineProg);
+        gl.uniformMatrix4fv(lVP, false, vp);
+        gl.uniform4f(lCol, 1.0, 1.0, 1.0, 0.065);
+        bindAttr(bGrid, lPos, 3);
+        gl.drawArrays(gl.LINES, 0, gridVerts.length / 3);
+
+        // 2. Emerald real-scale AABB corner brackets (shown in 3DGS try-in-scene mode)
+        if (!isWorkshopPbr) {
+          gl.uniform4f(lCol, 0.525, 0.937, 0.675, 0.62);
+          bindAttr(bCorners, lPos, 3);
+          gl.drawArrays(gl.LINES, 0, cornerVerts.length / 3);
+        }
+
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tAlb);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tAo);
+
+        var isCloud = !isWorkshopPbr && state.gsMode === 'ellipsoid';
+        if (!isCloud) {
+          gl.useProgram(surfProg);
+          gl.uniformMatrix4fv(sVP, false, vp);
+          gl.uniform3f(sCam, ex, ey, ez);
+          gl.uniform1i(sAlb, 0);
+          gl.uniform1i(sAo, 1);
+          bindAttr(bPos, sPos, 3);
+          bindAttr(bNorm, sNorm, 3);
+          bindAttr(bUv, sUv, 2);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+          gl.drawElements(gl.TRIANGLES, data.idx.length, gl.UNSIGNED_SHORT, 0);
+
+          // Ultra-fine volumetric Gaussian micro-splat sheen along surface/silhouette (3DGS mode only)
+          if (!isWorkshopPbr) {
+            gl.depthMask(false);
+            gl.useProgram(ptProg);
+            gl.uniformMatrix4fv(pVP, false, vp);
+            gl.uniform3f(pCam, ex, ey, ez);
+            gl.uniform1i(pAlb, 0);
+            gl.uniform1i(pAo, 1);
+            gl.uniform1f(pScale, 12.5 * dpr);
+            gl.uniform1f(pOff, 0.012);
+            gl.uniform1f(pAlpha, 0.16);
+            gl.uniform1f(pSharp, 3.2);
+            bindAttr(bPos, pPos, 3);
+            bindAttr(bNorm, pNorm, 3);
+            bindAttr(bUv, pUv, 2);
+            gl.drawArrays(gl.POINTS, 0, data.vcount);
+            gl.depthMask(true);
+          }
+        } else {
+          // Mode B: Crisp 22.2K 3D Gaussian Splat Cloud Inspector (reveals every oriented Gaussian splat!)
+          gl.useProgram(ptProg);
+          gl.uniformMatrix4fv(pVP, false, vp);
+          gl.uniform3f(pCam, ex, ey, ez);
+          gl.uniform1i(pAlb, 0);
+          gl.uniform1i(pAo, 1);
+          gl.uniform1f(pScale, 11.5 * dpr);
+          gl.uniform1f(pOff, 0.0);
+          gl.uniform1f(pAlpha, 0.94);
+          gl.uniform1f(pSharp, 3.8);
+          bindAttr(bPos, pPos, 3);
+          bindAttr(bNorm, pNorm, 3);
+          bindAttr(bUv, pUv, 2);
+          gl.drawArrays(gl.POINTS, 0, data.vcount);
+        }
+
+        rafId = requestAnimationFrame(frame);
+      }
+      rafId = requestAnimationFrame(frame);
+    }).catch(function () {});
+  }
+
   var CASES = {
     proxy: {
       agentLbl: 'Codex · 通过 PBRMAX MCP 执行',
-      outTag: '8K PBR · 真实物理尺度',
-      thumb: '../assets/rock/Rock.jpg',
-      prompt: '帮我找一块高约 2 米的风化砂岩巨石，先在 Blender 里按真实尺寸预览构图，确认后再把 8K PBR 资产导进场景。',
+      outTag: '先试景 · 满意再购买升级',
+      thumb: '../assets/peach/Peach.jpg',
+      prompt: '帮我找一颗鲜切水蜜桃，先用 3DGS 轻量预览放进 Blender 试试比例和构图，合适了我再回 PBRMAX 买下来导 8K 成品。',
       steps: [
         {
           type: 'line',
-          text: '检索 8K 实扫库：命中「风化砂岩巨石 (ast-004)」· 182 × 94 × 210 cm'
+          text: '检索 8K 实扫库：命中「鲜切水蜜桃 (ast-013)」· 12.4 × 11.8 × 9.6 cm · 尚未获取'
         },
         {
           type: 'tool',
+          stepNum: '01',
+          stage: 'preview',
           name: 'preview_in_scene',
-          via: '通过 PBRMAX MCP 执行',
-          desc: '按真实厘米尺寸加载轻量化 3D 预览，秒级对齐镜头透视与场景构图。',
+          stateLabel: '3DGS 试景中 · 免费',
+          stateCls: 'preview',
+          desc: '按真实厘米尺度导入 22.2K 高斯辐射场 3DGS 预览进 Blender，零成本验证镜头构图、体量比例与光影关系。',
           pills: [
-            { t: '真实尺度 182×94×210cm', cls: 'ok' },
-            { t: '3DGS 轻量预览', cls: '' },
-            { t: '秒级摆场', cls: '' }
+            { t: '真实尺度 12.4×11.8×9.6cm', cls: 'ok' },
+            { t: '3DGS 22.2K Gaussians', cls: '' },
+            { t: '零积分试摆', cls: '' }
           ]
         },
         {
+          type: 'gate',
+          stepNum: '02',
+          name: '确认构图合适 → 返回 PBRMAX 购买',
+          descPending: '引擎内确认比例与效果后，返回 PBRMAX 站内确认获取（积分充足一键确认，余额不足就地充值后自动衔接原位升级）；不合适直接换下一件，不盲买。',
+          descDone: '已在 PBRMAX 资产页完成获取，授权同步至当前工作空间，正在触发 8K 原位升级。',
+          credits: 80
+        },
+        {
           type: 'tool',
+          stepNum: '03',
+          stage: 'import',
           name: 'import_asset',
-          via: '通过 PBRMAX MCP 执行',
-          desc: '自动匹配 Blender 材质节点，导入 8K 全通道 PBR 贴图与多级 LOD 成品。',
+          stateLabel: '已原位升级 8K',
+          statePending: '购买后自动触发',
+          stateCls: 'ok',
+          desc: '保留试景坐标、旋转与缩放，原位替换为 36.8K 面网格与 8K 全通道 PBR，并自动完成 Blender 材质绑定、三点布光与包围盒相机对焦。',
           pills: [
-            { t: '8K PBR 4通道', cls: '' },
-            { t: '无烘焙光照', cls: '' },
-            { t: 'LOD 0–5', cls: '' },
+            { t: '保留原位坐标', cls: '' },
+            { t: '36.8K 面 · 8K PBR', cls: '' },
+            { t: '自动布光与相机', cls: '' },
             { t: 'Blender 就绪', cls: 'ok' }
           ]
         }
@@ -1260,51 +2096,71 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
       steps: [
         {
           type: 'line',
-          text: '读取场景包「斑驳巷陌 (SC70m841)」：共 54 件实扫资产（3D 模型 31 · 贴图 12 · 透贴 11）'
+          text: '检索场景包「斑驳巷陌 (SC70m841)」：共 54 件实扫资产（3D 模型 31 · 贴图 12 · 透贴 11）'
         },
         {
           type: 'tool',
-          name: 'sync_scene_pack',
-          via: '通过 PBRMAX MCP 执行',
-          desc: '按资产类型与目标引擎自动组装 LOD0–5 几何与 8K PBR 材质球，已购资产直接复用。',
+          stepNum: '01',
+          name: 'inspect_scene_pack',
+          stateLabel: '已解析 54 件资产',
+          stateCls: 'ok',
+          desc: '识别场景包目录与当前工作空间已购清单，自动复用已购资产并按类型拆分 3D 模型、贴图与透贴子集。',
           pills: [
             { t: 'SC70m841', cls: 'ok' },
-            { t: '3D模型 + 贴图 + 透贴', cls: '' },
-            { t: '8K PBR', cls: '' },
-            { t: 'UE5 Nanite', cls: '' }
+            { t: '3D模型 31 · 贴图 12 · 透贴 11', cls: '' },
+            { t: '已购资产直复', cls: '' }
           ]
         },
         {
-          type: 'line',
-          text: '已生成整包同步清单，支持在右侧按资产类型（3D 模型 / 贴图透贴）筛选子集导入'
+          type: 'tool',
+          stepNum: '02',
+          name: 'sync_scene_pack',
+          stateLabel: 'UE5 同步就绪',
+          stateCls: 'ok',
+          desc: '按目标引擎规范组装 LOD0–5 几何与 8K PBR 材质球，支持在右侧按资产类型筛选子集一键导入。',
+          pills: [
+            { t: '8K PBR', cls: '' },
+            { t: 'LOD 0–5', cls: '' },
+            { t: 'UE5 Nanite', cls: 'ok' }
+          ]
         }
       ]
     },
     workshop: {
       agentLbl: 'Cursor + Blender · 工坊画布直连',
       outTag: '工坊 3D 产出 · 引擎直导',
-      thumb: '../assets/peach/turntable/frame_00.jpg',
-      prompt: '读取我在 PBRMAX 工坊的「水蜜桃与静物 · 材质实验」画布，把刚精修完成的 3D 模型和 PBR 贴图导入 UE5。',
+      thumb: '../assets/rock/8bit_T_Rock_Albedo_1K.png',
+      prompt: '读取我在 PBRMAX 工坊的「风化砂岩巨石 · 材质精修」画布，把刚精修完成的 3D 模型和 PBR 贴图同步进 Blender 并打好三点光。',
       steps: [
         {
           type: 'line',
-          text: '连接个人中心「工坊画布」：读取最新 3D 产出与节点拓扑参数'
+          text: '连接个人中心「工坊画布」：命中最新 3D 产出「风化砂岩巨石 (ast-004)」· 182 × 94 × 210 cm'
         },
         {
           type: 'tool',
-          name: 'sync_workshop_canvas',
-          via: '通过 PBRMAX MCP 执行',
-          desc: '打包 36.8K 面网格、4K 亚表面与粗糙度通道，自动适配引擎材质球。',
+          stepNum: '01',
+          name: 'read_workshop_canvas',
+          stateLabel: '已读取画布节点',
+          stateCls: 'ok',
+          desc: '同步工坊最新精修的 13.8K 面网格、真实厘米尺度与全通道 PBR 贴图（Albedo / Normal / Roughness / AO）。',
           pills: [
-            { t: '36.8K 面', cls: '' },
-            { t: '4K PBR', cls: '' },
-            { t: 'FBX + GLB', cls: '' },
-            { t: '一键同步', cls: 'ok' }
+            { t: '13.8K 面', cls: '' },
+            { t: '182×94×210cm', cls: '' },
+            { t: '4 通道 PBR', cls: 'ok' }
           ]
         },
         {
-          type: 'line',
-          text: '引擎导入完成：已自动绑定 Shader 节点与真实尺度（12.4 × 11.8 × 9.6 cm）'
+          type: 'tool',
+          stepNum: '02',
+          name: 'sync_to_engine',
+          stateLabel: '引擎直导完成',
+          stateCls: 'ok',
+          desc: '自动完成 FBX / GLB 导入、材质球连线、三点影棚布光与按包围盒自动对焦相机，随时可继续执行 bpy 调参。',
+          pills: [
+            { t: 'FBX + GLB', cls: '' },
+            { t: '自动三点布光', cls: '' },
+            { t: 'Blender / UE5 就绪', cls: 'ok' }
+          ]
         }
       ]
     }
@@ -1338,40 +2194,106 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
   ];
 
   function renderOutputPane() {
+    stopGS();
     var out = document.getElementById('out-body');
     var c = CASES[state.activeCase];
+    var outDot = document.getElementById('out-dot');
+    var outStatus = document.getElementById('out-status-lbl');
     document.getElementById('out-tag-r').textContent = c.outTag;
 
     if (state.activeCase === 'proxy') {
-      var mapMeta = {
-        proxy: { img: '../assets/rock/Rock.jpg', cls: 'clay-proxy', tag: '真实尺度 · 轻量场景预览', r: '3DGS 预览', bbox: true },
-        '8k': { img: '../assets/rock/Rock.jpg', cls: '', tag: '8K 实扫成片 · 无烘焙光照', r: '8K PBR', bbox: false },
-        normal: { img: '../assets/rock/8bit_T_Rock_Normal_1K_LOD3.png', cls: '', tag: 'Normal 法线贴图 · 8K', r: 'PBR 通道', bbox: false },
-        rough: { img: '../assets/rock/8bit_T_Rock_Roughness_1K.png', cls: '', tag: 'Roughness 粗糙度 · 8K', r: 'PBR 通道', bbox: false }
-      }[state.rockView] || { img: '../assets/rock/Rock.jpg', cls: '', tag: '8K 实扫成片', r: '8K PBR', bbox: false };
+      var purchased = state.rockPurchased;
+      if (outDot) outDot.className = 'pane-dot' + (purchased ? '' : ' preview');
+      if (outStatus) outStatus.textContent = purchased ? '✓ 已购 · 8K 原位交付' : '3DGS 试景中 · 待确认购买';
+      document.getElementById('out-tag-r').textContent = purchased ? '8K PBR · 保留原位坐标' : '3DGS 免费试景 · 真实尺度';
+
+      var isGS = state.rockView === 'proxy';
+      var stageHtml = '';
+      if (isGS) {
+        stageHtml =
+          '<div class="out-stage">' +
+            '<canvas id="peach-gs-canvas" class="gs-canvas" aria-label="鲜切水蜜桃 3DGS 交互预览"></canvas>' +
+            '<span class="out-overlay-tag">12.4 × 11.8 × 9.6 cm · 实时 3DGS</span>' +
+            '<span class="out-overlay-r">22.2K Gaussians</span>' +
+            '<span class="gs-hud-bl">拖拽 360° 环视</span>' +
+            '<div class="gs-mode-bar">' +
+              '<button type="button" class="gs-mode-btn' + (state.gsMode === 'splat' ? ' active' : '') + '" data-gsm="splat">3DGS 预览</button>' +
+              '<button type="button" class="gs-mode-btn' + (state.gsMode === 'ellipsoid' ? ' active' : '') + '" data-gsm="ellipsoid">高斯点云</button>' +
+            '</div>' +
+          '</div>';
+      } else {
+        var mapMeta = {
+          '8k': { img: '../assets/peach/Peach.jpg', cls: 'contain', tag: '8K 实扫成片 · 原位替换就绪', r: '8K PBR' },
+          normal: { img: '../assets/peach/peach_normal_1k.png', cls: '', tag: 'Normal 法线贴图 · 8K', r: 'PBR 通道' },
+          rough: { img: '../assets/peach/peach_roughness_1k.png', cls: '', tag: 'Roughness 粗糙度 · 8K', r: 'PBR 通道' }
+        }[state.rockView] || { img: '../assets/peach/Peach.jpg', cls: 'contain', tag: '8K 实扫成片', r: '8K PBR' };
+        stageHtml =
+          '<div class="out-stage">' +
+            '<img src="' + mapMeta.img + '" alt="鲜切水蜜桃" class="' + mapMeta.cls + '" />' +
+            '<span class="out-overlay-tag">' + mapMeta.tag + '</span>' +
+            '<span class="out-overlay-r">' + mapMeta.r + '</span>' +
+          '</div>';
+      }
+
+      var flowBarHtml = purchased
+        ? ('<div class="out-flow-bar done">' +
+            '<div class="out-flow-txt">' +
+              '<span class="out-flow-t">✓ 已返回 PBRMAX 完成购买 · 原位升级 8K</span>' +
+              '<span class="out-flow-s">保留试景坐标与旋转，Blender 材质节点已自动绑定</span>' +
+            '</div>' +
+            '<button type="button" class="out-flow-btn ghost" id="out-reset-preview">重看 3DGS</button>' +
+          '</div>')
+        : ('<div class="out-flow-bar">' +
+            '<div class="out-flow-txt">' +
+              '<span class="out-flow-t">当前：3DGS 轻量试景占位</span>' +
+              '<span class="out-flow-s">满意后返回 PBRMAX 获取（<span class="num-y">80</span> 积分）</span>' +
+            '</div>' +
+            '<button type="button" class="out-flow-btn" id="out-confirm-buy">确认合适 · 去购买 →</button>' +
+          '</div>');
 
       out.innerHTML =
-        '<div class="out-stage">' +
-          '<img src="' + mapMeta.img + '" alt="风化砂岩巨石" class="' + mapMeta.cls + '" />' +
-          (mapMeta.bbox ? '<div class="bbox-hud"><span>182 × 94 × 210 cm</span><span>3DGS FAST PREVIEW</span></div>' : '') +
-          '<span class="out-overlay-tag">' + mapMeta.tag + '</span>' +
-          '<span class="out-overlay-r">' + mapMeta.r + '</span>' +
-        '</div>' +
+        stageHtml +
         '<div class="out-seg" id="rock-seg">' +
-          '<button type="button" data-rv="proxy"' + (state.rockView === 'proxy' ? ' class="active"' : '') + '>轻量预览</button>' +
+          '<button type="button" data-rv="proxy"' + (state.rockView === 'proxy' ? ' class="active"' : '') + '>3DGS 试景</button>' +
           '<button type="button" data-rv="8k"' + (state.rockView === '8k' ? ' class="active"' : '') + '>8K 成片</button>' +
           '<button type="button" data-rv="normal"' + (state.rockView === 'normal' ? ' class="active"' : '') + '>Normal</button>' +
           '<button type="button" data-rv="rough"' + (state.rockView === 'rough' ? ' class="active"' : '') + '>Roughness</button>' +
         '</div>' +
-        '<div class="out-meta"><span><strong>风化砂岩巨石</strong> · 182×94×210 cm</span><button type="button" class="mini-link" id="out-go-rock">查看资产详情 →</button></div>';
+        flowBarHtml +
+        '<div class="out-meta"><span><strong>鲜切水蜜桃</strong> · 12.4×11.8×9.6 cm</span><button type="button" class="mini-link" id="out-go-rock">返回 PBRMAX 资产页 ↗</button></div>';
 
+      if (isGS) {
+        mountPeach3DGS(document.getElementById('peach-gs-canvas'));
+        out.querySelectorAll('[data-gsm]').forEach(function (b) {
+          b.onclick = function () {
+            state.gsMode = b.getAttribute('data-gsm');
+            out.querySelectorAll('[data-gsm]').forEach(function (x) {
+              x.classList.toggle('active', x.getAttribute('data-gsm') === state.gsMode);
+            });
+          };
+        });
+      }
       out.querySelectorAll('[data-rv]').forEach(function (b) {
         b.onclick = function () { state.rockView = b.getAttribute('data-rv'); renderOutputPane(); };
       });
+      var confirmBuy = document.getElementById('out-confirm-buy');
+      if (confirmBuy) confirmBuy.onclick = function () {
+        state.rockPurchased = true;
+        state.rockView = '8k';
+        renderShowcase(false);
+        toast('已模拟返回 PBRMAX 完成购买，MCP 正保留坐标原位升级 8K 成品');
+      };
+      var resetPrev = document.getElementById('out-reset-preview');
+      if (resetPrev) resetPrev.onclick = function () {
+        state.rockPurchased = false;
+        state.rockView = 'proxy';
+        renderShowcase(false);
+      };
       var goRock = document.getElementById('out-go-rock');
-      if (goRock) goRock.onclick = function () { navTo('discover', { assetId: 'ast-004' }); };
+      if (goRock) goRock.onclick = function () { navTo('discover', { assetId: 'ast-013' }); };
       return;
     }
+    if (outDot) outDot.className = 'pane-dot';
 
     if (state.activeCase === 'batch') {
       var pk = PACKS[state.packIdx] || PACKS[0];
@@ -1421,53 +2343,70 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
       return;
     }
 
-    // Workshop sync case: real 36-frame turntable scrub
-    var pad = String(state.peachFrame).padStart(2, '0');
+    // Workshop sync case: live interactive WebGL PBR Sandstone Rock + channel inspection
+    var isWs3d = state.wsView === '3d';
+    var wsStage = '';
+    if (isWs3d) {
+      wsStage =
+        '<div class="out-stage">' +
+          '<canvas id="rock-ws-canvas" class="gs-canvas" aria-label="风化砂岩巨石工坊 3D 实时预览"></canvas>' +
+          '<span class="out-overlay-tag">工坊精修 · 182 × 94 × 210 cm</span>' +
+          '<span class="out-overlay-r">13.8K 面 · PBR</span>' +
+          '<span class="gs-hud-bl">拖拽 360° 环视</span>' +
+        '</div>';
+    } else {
+      var wsMeta = {
+        normal: { img: '../assets/rock/8bit_T_Rock_Normal_1K_LOD3.png', tag: 'Normal 法线贴图 · 8K', r: 'PBR 通道' },
+        rough: { img: '../assets/rock/8bit_T_Rock_Roughness_1K.png', tag: 'Roughness 粗糙度 · 8K', r: 'PBR 通道' },
+        ao: { img: '../assets/rock/8bit_T_Rock_AO_1K.png', tag: 'Ambient Occlusion · 8K', r: 'PBR 通道' }
+      }[state.wsView] || { img: '../assets/rock/8bit_T_Rock_Normal_1K_LOD3.png', tag: 'Normal 法线贴图', r: 'PBR 通道' };
+      wsStage =
+        '<div class="out-stage">' +
+          '<img src="' + wsMeta.img + '" alt="风化砂岩巨石贴图通道" />' +
+          '<span class="out-overlay-tag">' + wsMeta.tag + '</span>' +
+          '<span class="out-overlay-r">' + wsMeta.r + '</span>' +
+        '</div>';
+    }
     out.innerHTML =
-      '<div class="out-stage">' +
-        '<img id="peach-img" src="../assets/peach/turntable/frame_' + pad + '.jpg" alt="鲜切水蜜桃 3D 环视" class="contain" />' +
-        '<span class="out-overlay-tag">360° 实扫环视 · ' + Math.round(state.peachFrame * 10) + '°</span>' +
-        '<span class="out-overlay-r">UE5 / Blender 就绪</span>' +
+      wsStage +
+      '<div class="out-seg" id="ws-seg">' +
+        '<button type="button" data-wv="3d"' + (state.wsView === '3d' ? ' class="active"' : '') + '>3D 实时 PBR</button>' +
+        '<button type="button" data-wv="normal"' + (state.wsView === 'normal' ? ' class="active"' : '') + '>Normal</button>' +
+        '<button type="button" data-wv="rough"' + (state.wsView === 'rough' ? ' class="active"' : '') + '>Roughness</button>' +
+        '<button type="button" data-wv="ao"' + (state.wsView === 'ao' ? ' class="active"' : '') + '>AO</button>' +
       '</div>' +
-      '<div class="slider-row">' +
-        '<span>旋转角度</span>' +
-        '<input type="range" id="peach-range" min="0" max="35" value="' + state.peachFrame + '" />' +
-        '<button type="button" class="replay-btn" id="peach-orbit-btn">' + (state.peachAuto ? '暂停环绕' : '自动环绕') + '</button>' +
+      '<div class="out-flow-bar done">' +
+        '<div class="out-flow-txt">' +
+          '<span class="out-flow-t">✓ 工坊产出已同步至 Blender / UE5</span>' +
+          '<span class="out-flow-s">自动连线 PBR 材质球、三点布光与相机对焦</span>' +
+        '</div>' +
+        '<button type="button" class="out-flow-btn ghost" id="out-go-ws">打开画布 →</button>' +
       '</div>' +
-      '<div class="out-meta"><span><strong>鲜切水蜜桃</strong> · 36.8K 面 · 4K PBR</span><button type="button" class="mini-link" id="out-go-ws">打开工坊画布 →</button></div>';
+      '<div class="out-meta"><span><strong>风化砂岩巨石</strong> · 13.8K 面 · 8K PBR</span><button type="button" class="mini-link" id="out-go-rock-ws">查看资产详情 ↗</button></div>';
 
-    var rng = document.getElementById('peach-range');
-    if (rng) rng.oninput = function (e) {
-      state.peachFrame = Number(e.target.value);
-      var img = document.getElementById('peach-img');
-      if (img) img.src = '../assets/peach/turntable/frame_' + String(state.peachFrame).padStart(2, '0') + '.jpg';
-      var tag = out.querySelector('.out-overlay-tag');
-      if (tag) tag.textContent = '360° 实扫环视 · ' + Math.round(state.peachFrame * 10) + '°';
-    };
-    var ob = document.getElementById('peach-orbit-btn');
-    if (ob) ob.onclick = function () {
-      state.peachAuto = !state.peachAuto;
-      if (orbitTimer) { clearInterval(orbitTimer); orbitTimer = null; }
-      if (state.peachAuto) {
-        orbitTimer = setInterval(function () {
-          state.peachFrame = (state.peachFrame + 1) % 36;
-          var r = document.getElementById('peach-range');
-          var img = document.getElementById('peach-img');
-          var tag = out.querySelector('.out-overlay-tag');
-          if (r) r.value = String(state.peachFrame);
-          if (img) img.src = '../assets/peach/turntable/frame_' + String(state.peachFrame).padStart(2, '0') + '.jpg';
-          if (tag) tag.textContent = '360° 实扫环视 · ' + Math.round(state.peachFrame * 10) + '°';
-        }, 90);
-      }
-      ob.textContent = state.peachAuto ? '暂停环绕' : '自动环绕';
-    };
+    if (isWs3d) {
+      mountPeach3DGS(document.getElementById('rock-ws-canvas'), {
+        meshUrl: '../assets/rock/rock_mesh.json',
+        albUrl: '../assets/rock/8bit_T_Rock_Albedo_1K.png',
+        aoUrl: '../assets/rock/8bit_T_Rock_AO_1K.png',
+        fallbackAlb: [148, 134, 118, 255],
+        initYaw: 0.42,
+        initPitch: 0.16,
+        dist: 2.85,
+        pbrMode: true
+      });
+    }
+    out.querySelectorAll('[data-wv]').forEach(function (b) {
+      b.onclick = function () { state.wsView = b.getAttribute('data-wv'); renderOutputPane(); };
+    });
     var gws = document.getElementById('out-go-ws');
-    if (gws) gws.onclick = function () { navTo('generate', { assetId: 'ast-013' }); };
+    if (gws) gws.onclick = function () { navTo('generate', { assetId: 'ast-004' }); };
+    var grws = document.getElementById('out-go-rock-ws');
+    if (grws) grws.onclick = function () { navTo('discover', { assetId: 'ast-004' }); };
   }
 
   function renderShowcase(animate) {
     clearTimers();
-    state.peachAuto = false;
     var c = CASES[state.activeCase];
     document.querySelectorAll('#case-tabs [data-case]').forEach(function (b) {
       var act = b.getAttribute('data-case') === state.activeCase;
@@ -1477,6 +2416,13 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
     document.getElementById('trace-agent-lbl').textContent = c.agentLbl;
 
     var tb = document.getElementById('trace-body');
+    var isProxy = state.activeCase === 'proxy';
+    if (animate && isProxy) {
+      state.rockPurchased = false;
+      state.rockView = 'proxy';
+    }
+    var purchased = state.rockPurchased;
+
     tb.innerHTML =
       '<div class="user-bubble">' +
         '<img src="' + c.thumb + '" alt="参考资产" />' +
@@ -1489,31 +2435,117 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
               '<div class="trace-line"><span class="trace-chk' + (st.warn ? ' warn' : '') + '">' + (st.warn ? '!' : '✓') + '</span><span>' + st.text + '</span></div>' +
             '</div>';
           }
-          return '<div class="trace-step" data-step="' + idx + '">' +
-            '<div class="trace-tool-card">' +
-              '<div class="ttc-hd"><span class="ttc-name"><span class="trace-chk">✓</span>' + st.name + '</span><span class="ttc-via">' + st.via + '</span></div>' +
+          var hasNextCard = idx < c.steps.length - 1 && c.steps[idx + 1].type !== 'line';
+          if (st.type === 'gate') {
+            var stateBadge = purchased
+              ? '<span class="ttc-state ok">✓ 已返回完成购买</span>'
+              : '<span class="ttc-state buy">待确认 · <span class="num-y">' + st.credits + '</span> 积分</span>';
+            var descTxt = purchased ? st.descDone : st.descPending;
+            var actHtml = purchased
+              ? ('<div class="ttc-act-row">' +
+                  '<div class="ttc-pills"><span class="ttc-pill ok">✓ 授权已同步</span><span class="ttc-pill">保留场景坐标</span></div>' +
+                  '<button type="button" class="ttc-cta subtle" id="trace-reset-preview">切回 3DGS</button>' +
+                '</div>')
+              : ('<div class="ttc-act-row">' +
+                  '<button type="button" class="mini-link" id="trace-open-asset">打开 PBRMAX 资产页 ↗</button>' +
+                  '<button type="button" class="ttc-cta" id="trace-sim-buy">确认合适 · 返回购买 →</button>' +
+                '</div>');
+            var cardHtml =
+              '<div class="trace-tool-card gate' + (purchased ? ' unlocked' : '') + '">' +
+                '<div class="ttc-hd"><span class="ttc-name">' + st.name + '</span>' + stateBadge + '</div>' +
+                '<div class="ttc-desc">' + descTxt + '</div>' +
+                actHtml +
+              '</div>';
+            if (st.stepNum) {
+              var nodeCls = purchased ? 'done' : 'active';
+              var lineCls = purchased ? 'done' : 'dashed';
+              return '<div class="trace-step flow-step" data-step="' + idx + '">' +
+                '<div class="flow-rail">' +
+                  '<span class="flow-node ' + nodeCls + '">' + st.stepNum + '</span>' +
+                  (hasNextCard ? '<span class="flow-line ' + lineCls + '"></span>' : '') +
+                '</div>' +
+                cardHtml +
+              '</div>';
+            }
+            return '<div class="trace-step" data-step="' + idx + '">' + cardHtml + '</div>';
+          }
+          var isPendingImport = isProxy && st.stage === 'import' && !purchased;
+          var rightBadge = st.stateLabel
+            ? ('<span class="ttc-state ' + (isPendingImport ? 'wait' : (st.stateCls || '')) + '">' + (isPendingImport ? st.statePending : st.stateLabel) + '</span>')
+            : ('<span class="ttc-via">' + (st.via || '') + '</span>');
+          var chkHtml = st.stepNum ? '' : (isPendingImport
+            ? '<span class="trace-chk" style="background:rgba(255,255,255,0.08);color:var(--t3)">·</span>'
+            : '<span class="trace-chk">✓</span>');
+          var toolCardHtml =
+            '<div class="trace-tool-card' + (isPendingImport ? ' pending' : '') + '">' +
+              '<div class="ttc-hd"><span class="ttc-name">' + chkHtml + st.name + '</span>' + rightBadge + '</div>' +
               '<div class="ttc-desc">' + st.desc + '</div>' +
               '<div class="ttc-pills">' + st.pills.map(function (p) { return '<span class="ttc-pill ' + p.cls + '">' + p.t + '</span>'; }).join('') + '</div>' +
-            '</div>' +
-          '</div>';
+            '</div>';
+          if (st.stepNum) {
+            var tNodeCls = isPendingImport ? 'wait' : (st.stage === 'preview' ? (purchased ? 'done' : 'preview') : 'done');
+            var tLineCls = (isProxy && !purchased) ? 'preview' : 'done';
+            return '<div class="trace-step flow-step" data-step="' + idx + '">' +
+              '<div class="flow-rail">' +
+                '<span class="flow-node ' + tNodeCls + '">' + st.stepNum + '</span>' +
+                (hasNextCard ? '<span class="flow-line ' + tLineCls + '"></span>' : '') +
+              '</div>' +
+              toolCardHtml +
+            '</div>';
+          }
+          return '<div class="trace-step" data-step="' + idx + '">' + toolCardHtml + '</div>';
         }).join('') +
       '</div>';
+
+    var traceBuy = document.getElementById('trace-sim-buy');
+    if (traceBuy) traceBuy.onclick = function () {
+      state.rockPurchased = true;
+      state.rockView = '8k';
+      renderShowcase(false);
+      toast('已模拟返回 PBRMAX 完成购买，MCP 正保留坐标原位升级 8K 成品');
+    };
+    var traceReset = document.getElementById('trace-reset-preview');
+    if (traceReset) traceReset.onclick = function () {
+      state.rockPurchased = false;
+      state.rockView = 'proxy';
+      renderShowcase(false);
+    };
+    var traceOpenAsset = document.getElementById('trace-open-asset');
+    if (traceOpenAsset) traceOpenAsset.onclick = function () { navTo('discover', { assetId: 'ast-013' }); };
 
     var stepEls = tb.querySelectorAll('.trace-step');
     var outStatus = document.getElementById('out-status-lbl');
     if (animate) {
-      if (outStatus) outStatus.textContent = 'Agent 执行中…';
-      stepEls.forEach(function (el, idx) {
+      if (isProxy) {
+        state.rockPurchased = false;
+        state.rockView = 'proxy';
+        renderOutputPane();
+        if (outStatus) outStatus.textContent = '试景调用中…';
+        stepEls.forEach(function (el, idx) {
+          replayTimers.push(setTimeout(function () {
+            el.classList.add('show');
+          }, 140 + idx * 320));
+        });
         replayTimers.push(setTimeout(function () {
-          el.classList.add('show');
-          if (idx === stepEls.length - 1 && outStatus) outStatus.textContent = '✓ 交付结果';
-        }, 140 + idx * 280));
-      });
+          state.rockPurchased = true;
+          state.rockView = '8k';
+          renderShowcase(false);
+        }, 1650));
+      } else {
+        if (outStatus) outStatus.textContent = 'Agent 执行中…';
+        stepEls.forEach(function (el, idx) {
+          replayTimers.push(setTimeout(function () {
+            el.classList.add('show');
+            if (idx === stepEls.length - 1 && outStatus) outStatus.textContent = '✓ 交付结果';
+          }, 140 + idx * 280));
+        });
+        renderOutputPane();
+      }
     } else {
       stepEls.forEach(function (el) { el.classList.add('show'); });
-      if (outStatus) outStatus.textContent = '✓ 交付结果';
+      if (!isProxy && outStatus) outStatus.textContent = '✓ 交付结果';
+      renderOutputPane();
     }
-    renderOutputPane();
   }
 
   // Event bindings
@@ -1547,7 +2579,7 @@ html[data-in-shell="1"] .mcp-solo-bar { display: none; }
     clearTimeout(btn._tm);
     btn._tm = setTimeout(function () {
       btn.classList.remove('done');
-      btn.querySelector('span').textContent = '复制';
+      btn.querySelector('span').textContent = '复制指令';
     }, 1800);
   };
   document.querySelectorAll('#case-tabs [data-case]').forEach(function (b) {
