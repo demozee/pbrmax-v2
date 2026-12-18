@@ -818,6 +818,158 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 #demo-links button{color:#aaa;font-size:12px;margin-left:14px}
 #demo-links button:hover{color:white;text-decoration:underline}
 .exp-bar{width:100%}
+
+/* === DUAL-VIEW SEGMENTED SWITCH (全部资产 | 场景包) & SCENE PACKS GALLERY === */
+.lib-view-seg{
+  display:inline-flex;align-items:center;gap:2px;padding:3px;height:42px;flex-shrink:0;
+  border-radius:999px;background:var(--surface);border:1px solid var(--b-def);
+}
+.lib-view-btn{
+  height:34px;padding:0 14px;border-radius:999px;
+  font-size:13px;font-weight:500;color:var(--t2);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;transition:all 140ms;
+}
+.lib-view-btn:hover{color:#FFFFFF}
+.lib-view-btn.active{background:#FFFFFF;color:#000000;font-weight:600}
+.lib-view-cnt{
+  font-family:var(--mono);font-size:10.5px;padding:1px 6px;border-radius:999px;
+  background:rgba(255,255,255,0.1);color:var(--t2);
+}
+.lib-view-btn.active .lib-view-cnt{background:rgba(0,0,0,0.12);color:#000000}
+
+.f-head-r{
+  display:inline-flex;align-items:center;gap:6px;
+}
+.f-all-packs{
+  font-size:11px;font-weight:500;color:#EAEAEF;padding:3px 9px;border-radius:999px;
+  background:rgba(12,12,15,0.74);border:1px solid rgba(255,255,255,0.2);
+  transition:background 130ms,border-color 130ms,color 130ms;
+}
+.f-all-packs:hover{background:#FFFFFF;color:#000000;border-color:#FFFFFF}
+
+.packs-wrap[hidden]{display:none}
+.packs-wrap{display:flex;flex-direction:column;gap:18px;padding-bottom:24px}
+.packs-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding-top:4px;
+}
+.packs-h1{margin:0;font-size:21px;font-weight:600;letter-spacing:-0.02em;color:#FFFFFF}
+.packs-sub{margin:4px 0 0;font-size:13px;color:var(--t2)}
+.packs-themes{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+}
+.pt-pill{
+  height:31px;padding:0 13px;border-radius:999px;
+  font-size:12.5px;color:var(--t2);background:var(--surface);border:1px solid var(--b-sub);
+  transition:all 130ms;
+}
+.pt-pill:hover{color:#FFFFFF;border-color:var(--b-str)}
+.pt-pill.active{background:#FFFFFF;color:#000000;border-color:#FFFFFF;font-weight:600}
+
+.packs-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+}
+@media(max-width:1120px){.packs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.packs-grid{grid-template-columns:1fr}}
+
+.pack-card{
+  border-radius:14px;overflow:hidden;background:#0F0F12;border:1px solid #242429;
+  display:flex;flex-direction:column;text-align:left;cursor:pointer;
+  transition:border-color 160ms,transform 160ms;
+}
+.pack-card:hover{border-color:#4A4A54;transform:translateY(-2px)}
+.pack-media{
+  position:relative;aspect-ratio:16/9;background:#0A0A0C;overflow:hidden;
+  border-bottom:1px solid #1E1E24;
+}
+.pack-media img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform 320ms cubic-bezier(.22,1,.36,1);
+}
+.pack-card:hover .pack-media img{transform:scale(1.04)}
+.pack-media::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,0.62) 0%,transparent 48%);
+  pointer-events:none;
+}
+.pack-id-pill{
+  position:absolute;top:10px;left:10px;z-index:2;
+  font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:999px;
+  background:rgba(10,10,12,0.78);border:1px solid rgba(255,255,255,0.16);color:#E0E0E8;
+}
+.pack-theme-pill{
+  position:absolute;top:10px;right:10px;z-index:2;
+  font-size:10.5px;padding:2px 8px;border-radius:999px;
+  background:rgba(10,10,12,0.78);border:1px solid rgba(255,255,255,0.14);color:#C6C6D0;
+}
+.pack-cnt-pill{
+  position:absolute;bottom:10px;right:10px;z-index:2;
+  font-family:var(--mono);font-size:11px;padding:2px 9px;border-radius:999px;
+  background:rgba(10,10,12,0.82);border:1px solid rgba(255,255,255,0.16);color:#FFFFFF;
+}
+.pack-body{padding:14px 16px 15px;display:flex;flex-direction:column;gap:7px;flex:1}
+.pack-title{font-size:15px;font-weight:600;color:#FFFFFF;line-height:1.35}
+.pack-desc{
+  font-size:12.5px;color:var(--t2);line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.pack-foot{
+  margin-top:auto;padding-top:10px;border-top:1px solid #1C1C22;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:11.5px;color:var(--t3);
+}
+.pack-enter{color:#D4D4DC;font-weight:500;transition:color 130ms}
+.pack-card:hover .pack-enter{color:#FFFFFF}
+
+/* Pack Detail Type Filter Pills & Compact MCP Pack Sync Modal */
+.pack-type-bar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pack-type-btn{
+  height:27px;padding:0 11px;border-radius:999px;font-size:12px;color:var(--t2);
+  border:1px solid var(--b-sub);background:var(--surface);transition:all 130ms;
+}
+.pack-type-btn:hover{color:#FFFFFF;border-color:var(--b-str)}
+.pack-type-btn.active{background:#FFFFFF;color:#000000;border-color:#FFFFFF;font-weight:600}
+
+.pmcp-ov{
+  position:fixed;inset:0;z-index:95;background:rgba(0,0,0,0.68);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.pmcp-ov.open{display:flex}
+.pmcp-card{
+  width:min(480px,92vw);border-radius:14px;background:#111114;border:1px solid #2A2A32;
+  box-shadow:0 28px 84px rgba(0,0,0,0.88);overflow:hidden;display:flex;flex-direction:column;
+}
+.pmcp-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 18px;border-bottom:1px solid #222228;
+}
+.pmcp-hd strong{font-size:14px;font-weight:600;color:#FFFFFF}
+.pmcp-x{
+  width:28px;height:28px;border-radius:7px;border:1px solid #2C2C34;background:#17171B;
+  color:#9A9AA4;font-size:15px;display:inline-flex;align-items:center;justify-content:center;
+}
+.pmcp-x:hover{color:#FFFFFF;border-color:#4A4A54}
+.pmcp-bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:13px}
+.pmcp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px}
+.pmcp-k{color:#888892}
+.pmcp-v{color:#EFEFF4;font-weight:500;text-align:right}
+.pmcp-seg{display:inline-flex;padding:2px;border-radius:7px;background:#18181C;border:1px solid #2A2A32}
+.pmcp-seg button{height:24px;padding:0 9px;border-radius:5px;font-size:11.5px;color:#9A9AA4}
+.pmcp-seg button.active{background:#FFFFFF;color:#000000;font-weight:600}
+.pmcp-prompt{
+  padding:12px 13px;border-radius:10px;border:1px solid #2A2A32;background:#0A0A0D;
+  font-family:var(--mono);font-size:12px;line-height:1.6;color:#E4E4EC;
+  word-break:break-all;white-space:pre-wrap;
+}
+.pmcp-prompt .at{color:#93C5FD}
+.pmcp-cta{
+  width:100%;height:38px;border-radius:9px;background:#FFFFFF;color:#000000;
+  font-size:13px;font-weight:600;transition:background 120ms;
+}
+.pmcp-cta:hover{background:#EAEAEA}
+.pmcp-foot{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#7C7C86}
+.pmcp-link{color:#C6C6D0;font-size:11.5px}
+.pmcp-link:hover{color:#FFFFFF;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -893,6 +1045,10 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
     <main class="lib-main">
       <div class="main-top">
         <div class="main-tools">
+          <div class="lib-view-seg" id="lib-view-seg" role="tablist" aria-label="资产库视图切换">
+            <button type="button" class="lib-view-btn active" data-lview="assets" role="tab" aria-selected="true">全部资产</button>
+            <button type="button" class="lib-view-btn" data-lview="packs" role="tab" aria-selected="false"><span>场景包</span><span class="lib-view-cnt">15</span></button>
+          </div>
           <div class="search-box">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="lib-q" type="text" placeholder="搜索 3D 模型、8K 扫描材质、建筑构件..." autocomplete="off" />
@@ -906,9 +1062,19 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
         </div>
       </div>
       <section id="features" aria-label="精选专题"></section>
+      <section class="packs-wrap" id="packs-wrap" aria-label="PBRMAX 场景包" hidden>
+        <div class="packs-head">
+          <div>
+            <h1 class="packs-h1">场景包</h1>
+            <p class="packs-sub">按真实场景主题策展的 8K 实扫合集（含 3D 模型、PBR 贴图与透贴），支持单件选用、整包加购或通过 MCP 一键同步至引擎</p>
+          </div>
+        </div>
+        <div class="packs-themes" id="packs-themes" role="tablist" aria-label="场景主题筛选"></div>
+        <div class="packs-grid" id="packs-grid"></div>
+      </section>
       <section id="col-hero" aria-label="专题展厅" hidden></section>
       <!-- 3D ASSET GRID -->
-      <div class="sec-bar">
+      <div class="sec-bar" id="sec-bar">
         <nav class="crumb" aria-label="资产库路径">
           <button type="button" id="leave-feature" hidden aria-label="返回资产库" title="返回资产库">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
@@ -918,11 +1084,23 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
           <span class="crumb-cur" id="crumb-cur" aria-current="page">全部资产</span>
           <span class="crumb-cnt" id="crumb-cnt"></span>
         </nav>
+        <div class="pack-type-bar" id="pack-type-bar" hidden></div>
         <div class="col-switch" id="col-switch" hidden></div>
         <div class="sec-hint" id="demo-links"><button id="demo-rock">岩体 3D 预览</button><button id="demo-peach">水蜜桃 360°</button></div>
       </div>
       <div class="grid" id="lib-grid"></div>
     </main>
+  </div>
+
+  <!-- SCENE PACK MCP SYNC POPOVER MODAL -->
+  <div class="pmcp-ov" id="pmcp-ov" role="dialog" aria-modal="true" aria-labelledby="pmcp-title">
+    <div class="pmcp-card">
+      <div class="pmcp-hd">
+        <strong id="pmcp-title">MCP · 同步整个场景包给 Agent</strong>
+        <button type="button" class="pmcp-x" id="pmcp-close" aria-label="关闭">×</button>
+      </div>
+      <div class="pmcp-bd" id="pmcp-bd"></div>
+    </div>
   </div>
 
   <!-- FULL-SCREEN SCENE LIGHTBOX -->
@@ -1294,9 +1472,280 @@ function navTo(page, params) {
   }
 
   var collection = '';
-  // https://www.pbrmax.cn/?activeIndex=1&subActiveIndex=0 · SC70m841
-  // https://pbrmax-sys-pub-cdn.pbrmax.cn/uploadImage/cb82c153-1b08-4751-a7be-ae1efdb7edce.png
+  var libView = 'assets'; // 'assets' | 'packs'
+  var activePackId = '';
+  var packTheme = '全部';
+  var packAssetType = ''; // '' | '3d assets' | 'materials' | 'decals'
+  var prevFilterOpenBeforePacks = true;
+  var packMcpSt = { open: false, pack: null, engine: 'ue5', subset: 'all', copied: false };
+
+  // https://www.pbrmax.cn/?activeIndex=1&lan=zh-CN (Official 15 Scene Packs)
   const alleyIds=new Set(["9cxy8lxzgxj3", "ga3vtyx43qg8", "604rpvc4vjag", "wgis26bflsrd", "h771ar0h8f18", "clufy5l46h5q", "bms7e80s8mqx", "jktjca3pmr07", "5nbvw6a2c24x", "61qmdudsqlqd1", "i984zy17i4su", "41po4fb4dnxh1", "43japaa3aqph", "j8nvlk2t84kb", "hzhybyp6uveh", "bsrgpzb79f9l", "2528dbfx9gwl", "zed22024erx1", "m07fb2n5mw3e", "gk7z32riibnz", "hny990z4jsy0", "aa1m41fakxw5", "p4mfh3u7jijp", "zox5wk77atay", "cp8hstp2cfzv", "fv63i3e53c9w", "9srsplyi8boe", "1le668kbvfg1", "1onqmbmy3qjt", "6rin4nebns3k", "u36nv5wenz06", "9orc3rv3wtux", "fn48enkkk7yb", "njc9abc3qmf6", "btmv8v6dv9o3", "d0yruljpxgm7", "p4j5pzcf9nlv", "jrejeidn4xjx", "r3cblt9i0a5j", "tefuo6xwjxld", "pfokqvkam72i", "tspr92cqnlai", "5exxosj8sbmn", "zd2jd30v0mfu", "2fufdii8fxhv", "tfg3898iszxw", "inc1vfytjxub", "snnz4i6ofxua", "3x1aif550h8f", "7szs4f6ixcnu", "way5dtkcv5l1", "uinuq7wpfhgm", "x91hb260rf57", "18cjg2rcx6og"]);
+  var SCENE_PACKS = [
+    {
+      id:'SCk6mfay', title:'林深不知处，忽逢万生阁', theme:'中式古建', renders:5, total:96,
+      breakdown:'3D 模型 62 · 贴图 21 · 透贴 13',
+      cover:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNR9KAUI01.jpg',
+      desc:'融合周园、西递与宏村古建精扫与西双版纳热带雨林植被，完整呈现幽深林间中式楼阁的建筑构件、苔藓石阶与湿润地表肌理。',
+      test:function(x){ return /中式结构|森林植被|苔藓印记/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SC70m841', title:'斑驳巷陌', theme:'城市街巷', renders:7, total:54,
+      breakdown:'3D 模型 31 · 贴图 12 · 透贴 11',
+      cover:'assets/SC70m841.png',
+      desc:'还原中国南方旧街巷的真实岁月肌理——卷帘门、快递柜、旧摩托、石阶与斑驳墙面破损贴花均经 8K 实景扫描，支持单件调用或整包快速搭景。',
+      test:function(x){ return alleyIds.has(x.id) || /城市街区|墙面破损|宣传口号/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCg04ios', title:'船定于此 海始于斯', theme:'自然地貌', renders:4, total:41,
+      breakdown:'3D 模型 26 · 贴图 9 · 透贴 6',
+      cover:'pbrmax_asset_samples/images/02_设施构建/05_交通设施/MDCNRBKEQH40.jpg',
+      desc:'沿海渔村与礁石海岸实扫合集，涵盖废弃木船、潮汐滩涂岩石、碎石沙滩与海风侵蚀肌理，快速构建高真实感滨海环境。',
+      test:function(x){ return /海岸|河谷|船/.test((x.categoryPath||'')+(x.title||'')); }
+    },
+    {
+      id:'SCv1sfn5', title:'深山藏古寺', theme:'中式古建', renders:1, total:6,
+      breakdown:'3D 模型 6 · 8K 16-bit',
+      cover:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.jpg',
+      desc:'聚焦明清古刹木雕、石雕与殿宇核心构件，保留高精雕刻刀痕与岁月包浆，适配国风影视与大型 3A 古寺关卡。',
+      test:function(x){ return /雕像|浮雕/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SC95nxuw', title:'朱墙雕影：时光蚀刻的中式美学', theme:'中式古建', renders:1, total:23,
+      breakdown:'3D 模型 15 · 贴图 5 · 透贴 3',
+      cover:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNRC6PVN40.jpg',
+      desc:'围绕中式红墙、盘龙浮雕柱、砖雕影壁与瓦檐构件展开，提供统一光影口径的 8K PBR 材质与多级 LOD。',
+      test:function(x){ return /中式结构|浮雕|墙面破损/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCmil964', title:'古典韵味 徽派建筑', theme:'中式古建', renders:1, total:5,
+      breakdown:'3D 模型 5 · 周园精扫',
+      cover:'pbrmax_asset_samples/images/02_设施构建/06_中式桥梁/MDCNRDGYCI40.jpg',
+      desc:'实地采集徽派古建梁托、木雕窗棂与石桥围栏，精准复原马头墙与粉墙黛瓦的东方建筑韵味。',
+      test:function(x){ return /中式桥梁|中式结构|雕刻壁画/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCydqi3h', title:'中华《风物》', theme:'饮食器皿', renders:3, total:32,
+      breakdown:'3D 模型 28 · 贴图 4',
+      cover:'pbrmax_asset_samples/images/04_工艺制品/01_精制器皿/MDCNR83SOB01.jpg',
+      desc:'涵盖传统瓷器大碗、煮茶壶、时令瓜果与中式饮食道具，适合国风茶室、市井酒肆与写实静物近景特写。',
+      test:function(x){ return /精制器皿|餐饮美食|农产品/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCx53s9i', title:'《逆水寒》X PBRMAX', theme:'品牌联名', renders:7, total:8,
+      breakdown:'3D 模型 6 · 贴图 2 · 实时引擎级',
+      cover:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUO501.jpg',
+      desc:'携手《逆水寒》打造的东方实景扫描联名精选，兼具文物级几何精度与开放世界实时渲染性能规范。',
+      test:function(x){ return /雕像|兵器与军工|浮雕/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCfpnk1u', title:'古典“绝色”，国风美学', theme:'中式古建', renders:1, total:4,
+      breakdown:'3D 模型 4 · 宫廷构件',
+      cover:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNRE702Q40.png',
+      desc:'精选宫廷屋檐垂脊走兽、琉璃瓦顶与雕花门楣构件，展现浓郁对称庄重的中国古典皇家气象。',
+      test:function(x){ return /屋檐屋顶|中式结构/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCbr5gws', title:'定格的回忆', theme:'怀旧生活', renders:1, total:6,
+      breakdown:'3D 模型 6 · 90 年代静物',
+      cover:'pbrmax_asset_samples/images/03_商品货物/03_电子设备/MDCNRAOMLQ40.jpg',
+      desc:'90 年代怀旧室内静物合集，收录老式胶片相机、复古风扇、木椅与桌面物件，细腻还原年代质感。',
+      test:function(x){ return /电子设备|家居用品|艺术创作/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCyvqga7', title:'丛林边缘', theme:'自然地貌', renders:1, total:5,
+      breakdown:'3D 模型 4 · 透贴 1',
+      cover:'pbrmax_asset_samples/images/01_自然生态/01_森林植被/MDCNRD7NIP40.jpg',
+      desc:'密林边缘地貌与生态扫描包，涵盖青苔树桩、湿润林地碎石与自然标本，助力自然写实关卡打底。',
+      test:function(x){ return /森林植被|土壤|苔藓印记|生物标本/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCv42pua', title:'火星场景', theme:'自然地貌', renders:2, total:4,
+      breakdown:'3D 模型 3 · 贴图 1 · 纪录片同款',
+      cover:'pbrmax_asset_samples/images/01_自然生态/03_沙漠戈壁/MDCNR4E7KI01.jpg',
+      desc:'央视 4K 纪录片《你好！火星》同款地貌实扫，戈壁风蚀岩块、赤色沙丘与高原沉积岩断面一应俱全。',
+      test:function(x){ return /沙漠戈壁|高原|山地丘陵/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SC1tgcxd', title:'城市缩影 弄堂风情', theme:'城市街巷', renders:5, total:35,
+      breakdown:'3D 模型 20 · 贴图 8 · 透贴 7',
+      cover:'pbrmax_asset_samples/images/02_设施构建/04_城市街区/MDCNR9AY7V01.jpg',
+      desc:'石库门老弄堂与近代城市街区实扫合集，涵盖石板路面、墙体斑驳贴花、街头招贴海报与生活器物。',
+      test:function(x){ return /城市街区|贴纸|地面破损|表面纹理/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCh65kbi', title:'村庄院落里的旧时光', theme:'城市街巷', renders:5, total:81,
+      breakdown:'3D 模型 52 · 贴图 17 · 透贴 12',
+      cover:'pbrmax_asset_samples/images/02_设施构建/03_山村城镇/MDCNT34QW024.jpg',
+      desc:'乡村院落大型综合资产包，收录木窗、农具梯子、编织竹篮、土墙与地面材质，完整撑起烟火气乡土场景。',
+      test:function(x){ return /山村城镇|家居材质|工具|其他印记/.test(x.categoryPath||''); }
+    },
+    {
+      id:'SCctxela', title:'追忆少年事 故里情更长', theme:'怀旧生活', renders:1, total:19,
+      breakdown:'3D 模型 14 · 贴图 3 · 透贴 2',
+      cover:'pbrmax_asset_samples/images/04_工艺制品/04_娱乐产品/MDCNRCTZ6Z40.jpg',
+      desc:'童年与故乡主题生活道具合集，收录羽毛球拍、竹钉鼓、美术画材与老式包装物件，自带温润叙事氛围。',
+      test:function(x){ return /娱乐产品|美术用品|货物包装/.test(x.categoryPath||''); }
+    }
+  ];
+  var PACK_THEMES = ['全部', '中式古建', '城市街巷', '自然地貌', '饮食器皿', '怀旧生活', '品牌联名'];
+  function findPack(id){ return SCENE_PACKS.find(function(p){ return p.id === id; }) || null; }
+  function getPackItems(pk){
+    if(!pk) return [];
+    var items = REAL_LIST.filter(pk.test);
+    if(items.length < 6) items = items.concat(REAL_LIST.slice(0, 12)).filter(function(v,i,a){ return a.indexOf(v)===i; });
+    return items.slice(0, 28);
+  }
+  function openPackMcpModal(pk){
+    if(!pk) return;
+    packMcpSt = { open: true, pack: pk, engine: 'ue5', subset: 'all', copied: false };
+    document.getElementById('pmcp-ov').classList.add('open');
+    renderPackMcpModal();
+  }
+  function closePackMcpModal(){
+    packMcpSt.open = false;
+    document.getElementById('pmcp-ov').classList.remove('open');
+  }
+  function renderPackMcpModal(){
+    var bd = document.getElementById('pmcp-bd');
+    if(!bd || !packMcpSt.open || !packMcpSt.pack) return;
+    var pk = packMcpSt.pack;
+    var engMap = { ue5: 'UE5', blender: 'Blender', unity: 'Unity', glb: 'GLB' };
+    var subMap = { all: '全部资产', model: '仅 3D 模型', surface: '仅贴图/透贴' };
+    var url = 'https://pbrmax.cn/mcp/scene/' + pk.id + '?format=' + packMcpSt.engine + (packMcpSt.subset === 'all' ? '' : ('&type=' + packMcpSt.subset));
+    var line = 'Sync PBRMAX Scene Pack "' + pk.title + '" (' + pk.id + ', ' + subMap[packMcpSt.subset] + ') into my ' + engMap[packMcpSt.engine] + ' project.';
+    var full = line + '\n@' + url;
+    bd.innerHTML =
+      '<div class="pmcp-row"><span class="pmcp-k">场景包</span><span class="pmcp-v">' + pk.title + ' · ' + pk.id + '</span></div>' +
+      '<div class="pmcp-row"><span class="pmcp-k">包内规模</span><span class="pmcp-v">' + pk.total + ' 件（' + pk.breakdown + '）</span></div>' +
+      '<div class="pmcp-row"><span class="pmcp-k">同步子集</span><div class="pmcp-seg">' +
+        ['all','model','surface'].map(function(s){
+          return '<button type="button" data-pmcp-sub="' + s + '"' + (packMcpSt.subset === s ? ' class="active"' : '') + '>' + subMap[s] + '</button>';
+        }).join('') +
+      '</div></div>' +
+      '<div class="pmcp-row"><span class="pmcp-k">目标引擎</span><div class="pmcp-seg">' +
+        ['ue5','blender','unity','glb'].map(function(e){
+          return '<button type="button" data-pmcp-eng="' + e + '"' + (packMcpSt.engine === e ? ' class="active"' : '') + '>' + engMap[e] + '</button>';
+        }).join('') +
+      '</div></div>' +
+      '<div class="pmcp-prompt">' + line.replace(/</g,'&lt;') + '\n<span class="at">@' + url + '</span></div>' +
+      '<button type="button" class="pmcp-cta" id="pmcp-copy-btn">' + (packMcpSt.copied ? '已复制指令 ✓（粘贴到 Cursor / Blender / UE）' : '复制场景包同步指令') + '</button>' +
+      '<div class="pmcp-foot"><span>支持按子集分批导入 · 自动匹配导出规范</span><button type="button" class="pmcp-link" id="pmcp-go-page">查看 MCP 接入指南 →</button></div>';
+    bd.querySelectorAll('[data-pmcp-sub]').forEach(function(b){
+      b.onclick = function(){ packMcpSt.subset = b.getAttribute('data-pmcp-sub'); packMcpSt.copied = false; renderPackMcpModal(); };
+    });
+    bd.querySelectorAll('[data-pmcp-eng]').forEach(function(b){
+      b.onclick = function(){ packMcpSt.engine = b.getAttribute('data-pmcp-eng'); packMcpSt.copied = false; renderPackMcpModal(); };
+    });
+    document.getElementById('pmcp-copy-btn').onclick = function(){
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).catch(function(){});
+      packMcpSt.copied = true;
+      renderPackMcpModal();
+      try {
+        window.parent.postMessage({
+          type: 'pbrmax-mcp-share-log',
+          tool: 'sync_scene_pack',
+          detail: '场景包同步：' + pk.title + ' (' + pk.id + ') · ' + engMap[packMcpSt.engine],
+          status: 'ok', statusText: '已生成指令', credits: '0'
+        }, '*');
+      } catch (_) {}
+      toast('已复制「' + pk.title + '」MCP 同步指令');
+    };
+    document.getElementById('pmcp-go-page').onclick = function(){ closePackMcpModal(); navTo('mcp'); };
+  }
+  function setLibView(nextView, opts){
+    opts = opts || {};
+    libView = nextView === 'packs' ? 'packs' : 'assets';
+    if(libView === 'packs'){
+      collection = '';
+      if(!opts.keepPack) activePackId = opts.packId || '';
+      packAssetType = '';
+      prevFilterOpenBeforePacks = st.filterOpen;
+      setFilterOpen(false);
+    } else {
+      activePackId = '';
+      packAssetType = '';
+      if(!matchMedia('(max-width:760px)').matches) setFilterOpen(prevFilterOpenBeforePacks);
+    }
+    syncViewUI();
+    renderGrid();
+    document.querySelector('.lib-main').scrollTop = 0;
+  }
+  function openScenePack(packId){
+    libView = 'packs';
+    collection = '';
+    activePackId = packId;
+    packAssetType = '';
+    setFilterOpen(false);
+    syncViewUI();
+    renderGrid();
+    document.querySelector('.lib-main').scrollTop = 0;
+  }
+  function syncViewUI(){
+    document.querySelectorAll('#lib-view-seg [data-lview]').forEach(function(b){
+      var act = b.getAttribute('data-lview') === libView;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-selected', act ? 'true' : 'false');
+    });
+    var togBtn = document.getElementById('toggle-filter-btn');
+    if(togBtn) togBtn.hidden = (libView === 'packs');
+    var qEl = document.getElementById('lib-q');
+    if(qEl) qEl.placeholder = libView === 'packs'
+      ? (activePackId ? '搜索当前场景包内的模型、贴图或透贴…' : '搜索场景包名称、主题或编号（如 斑驳巷陌、SCk6mfay）…')
+      : '搜索 3D 模型、8K 扫描材质、建筑构件...';
+  }
+  function renderPacksCatalog(){
+    var wrap = document.getElementById('packs-wrap');
+    var thBox = document.getElementById('packs-themes');
+    var gBox = document.getElementById('packs-grid');
+    if(!wrap || !thBox || !gBox) return;
+    var showCatalog = (libView === 'packs' && !activePackId);
+    wrap.hidden = !showCatalog;
+    document.getElementById('sec-bar').hidden = showCatalog;
+    document.getElementById('lib-grid').hidden = showCatalog;
+    if(!showCatalog) return;
+
+    thBox.innerHTML = PACK_THEMES.map(function(t){
+      var cnt = t === '全部' ? SCENE_PACKS.length : SCENE_PACKS.filter(function(p){ return p.theme === t; }).length;
+      return '<button type="button" class="pt-pill' + (packTheme === t ? ' active' : '') + '" data-ptheme="' + t + '">' + t + ' <span style="opacity:.65;font-family:var(--mono);font-size:11px">' + cnt + '</span></button>';
+    }).join('');
+    thBox.querySelectorAll('[data-ptheme]').forEach(function(b){
+      b.onclick = function(){ packTheme = b.getAttribute('data-ptheme'); renderPacksCatalog(); };
+    });
+
+    var kw = (st.q || '').trim().toLowerCase();
+    var list = SCENE_PACKS.filter(function(p){
+      if(packTheme !== '全部' && p.theme !== packTheme) return false;
+      if(kw && (p.title + ' ' + p.id + ' ' + p.theme + ' ' + p.desc).toLowerCase().indexOf(kw) === -1) return false;
+      return true;
+    });
+    if(!list.length){
+      gBox.innerHTML = '<div class="empty-bridge" style="grid-column:1/-1"><div style="font-size:15px;font-weight:600">当前筛选下暂无匹配场景包</div><button type="button" class="btn-ghost" id="reset-packs-btn">查看全部 15 个场景包</button></div>';
+      var rb = document.getElementById('reset-packs-btn');
+      if(rb) rb.onclick = function(){ packTheme = '全部'; st.q = ''; document.getElementById('lib-q').value = ''; renderPacksCatalog(); };
+      return;
+    }
+    gBox.innerHTML = list.map(function(p){
+      return '<article class="pack-card" data-pack-open="' + p.id + '" tabindex="0" role="button">' +
+        '<div class="pack-media">' +
+          '<img src="' + p.cover + '" alt="' + p.title + '" loading="lazy" />' +
+          '<span class="pack-id-pill">' + p.id + '</span>' +
+          '<span class="pack-theme-pill">' + p.theme + '</span>' +
+          '<span class="pack-cnt-pill">' + p.renders + ' 渲染图 · ' + p.total + ' 资产</span>' +
+        '</div>' +
+        '<div class="pack-body">' +
+          '<div class="pack-title">' + p.title + '</div>' +
+          '<div class="pack-desc">' + p.desc + '</div>' +
+          '<div class="pack-foot"><span>' + p.breakdown + '</span><span class="pack-enter">进入场景包 →</span></div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    gBox.querySelectorAll('[data-pack-open]').forEach(function(el){
+      var go = function(){ openScenePack(el.getAttribute('data-pack-open')); };
+      el.onclick = go;
+      el.onkeydown = function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } };
+    });
+  }
   var curated = {
     alley: {
       tag:'场景包', title:'斑驳巷陌',
@@ -1382,7 +1831,74 @@ function navTo(page, params) {
   function renderCollectionHero(){
     var heroEl=document.getElementById('col-hero');
     var swEl=document.getElementById('col-switch');
+    var ptBar=document.getElementById('pack-type-bar');
     if(!heroEl) return;
+
+    // Scene Pack Detail Hall (any of the 15 official PBRMAX Scene Packs)
+    if(libView==='packs' && activePackId){
+      var pk=findPack(activePackId);
+      if(!pk){ heroEl.hidden=true; heroEl.innerHTML=''; return; }
+      if(swEl){ swEl.hidden=true; swEl.innerHTML=''; }
+      var pItems=getPackItems(pk);
+      var unownedP=pItems.filter(function(it){ return !isItemOwned(it) && getPriceTier(it)!=='ip'; });
+      heroEl.hidden=false;
+      heroEl.innerHTML=
+        '<div class="ch-card ch-split">'+
+          '<div class="ch-media alley-media" id="ch-pack-zoom">'+
+            '<img src="'+pk.cover+'" alt="'+pk.title+'" />'+
+            '<button type="button" class="ch-zoom-btn" id="ch-pack-zoom-btn">查看大图 ↗</button>'+
+          '</div>'+
+          '<div class="ch-body">'+
+            '<div class="ch-kicker-row"><span class="ch-kicker">场景包 · '+pk.theme+' · '+pk.id+'</span></div>'+
+            '<h1 class="ch-h1">'+pk.title+'</h1>'+
+            '<p class="ch-desc">'+pk.desc+'</p>'+
+            '<div class="ch-specs">'+
+              '<span class="ch-spec">完整 '+pk.total+' 件资产</span>'+
+              '<span class="ch-spec">'+pk.breakdown+'</span>'+
+              '<span class="ch-spec">8K PBR · UE5 / Blender / Unity</span>'+
+            '</div>'+
+            '<div class="ch-acts">'+
+              '<button type="button" class="ch-btn-p" id="ch-pack-cart">'+(unownedP.length?('整包加入购物车 · '+unownedP.length+' 件样本'):'本包样本已全部拥有')+'</button>'+
+              '<button type="button" class="ch-btn-s" id="ch-pack-mcp">MCP · 同步整个场景包给 Agent</button>'+
+            '</div>'+
+          '</div>'+
+        '</div>';
+      var openLbP=function(){ openSceneLightbox(pk.cover, pk.title+' · '+pk.id+'（完整 '+pk.total+' 件资产 · '+pk.renders+' 张渲染图）'); };
+      heroEl.querySelector('#ch-pack-zoom').onclick=openLbP;
+      heroEl.querySelector('#ch-pack-cart').onclick=function(){
+        if(!unownedP.length){ toast('该场景包收录样本已全部在你的资产库中'); return; }
+        if(window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.addBatchToCart){
+          window.PBRMAX_CHECKOUT.addBatchToCart(unownedP.map(toCheckoutPayload));
+        }
+      };
+      heroEl.querySelector('#ch-pack-mcp').onclick=function(){ openPackMcpModal(pk); };
+
+      if(ptBar){
+        ptBar.hidden=false;
+        var counts={ all:pItems.length, m:0, s:0, d:0 };
+        pItems.forEach(function(it){
+          var t=String(it.type||'').toLowerCase();
+          if(t==='3d assets') counts.m++;
+          else if(t==='decals') counts.d++;
+          else counts.s++;
+        });
+        var pills=[
+          ['','全部 ('+counts.all+')'],
+          ['3d assets','3D模型 ('+counts.m+')'],
+          ['materials','贴图 ('+counts.s+')'],
+          ['decals','透贴 ('+counts.d+')']
+        ];
+        ptBar.innerHTML=pills.map(function(x){
+          return '<button type="button" class="pack-type-btn'+(packAssetType===x[0]?' active':'')+'" data-pk-type="'+x[0]+'">'+x[1]+'</button>';
+        }).join('');
+        ptBar.querySelectorAll('[data-pk-type]').forEach(function(b){
+          b.onclick=function(){ packAssetType=b.getAttribute('data-pk-type'); renderGrid(); };
+        });
+      }
+      return;
+    }
+
+    if(ptBar){ ptBar.hidden=true; ptBar.innerHTML=''; }
     if(!collection || !curated[collection]){
       heroEl.hidden=true;
       heroEl.innerHTML='';
@@ -1418,13 +1934,15 @@ function navTo(page, params) {
             '<div class="ch-specs">'+info.specs.map(function(s){ return '<span class="ch-spec">'+s+'</span>'; }).join('')+'</div>'+
             '<div class="ch-acts">'+
               '<button type="button" class="ch-btn-p" id="ch-alley-pack">'+(unowned.length?('整包加入购物车 · '+unowned.length+' 件'):'本包样本已全部拥有')+'</button>'+
-              '<button type="button" class="ch-btn-s" id="ch-alley-full">查看完整场景图</button>'+
+              '<button type="button" class="ch-btn-s" id="ch-alley-mcp">MCP · 同步整个场景包</button>'+
+              '<button type="button" class="ch-btn-s" id="ch-alley-full">查看全部 15 个场景包 →</button>'+
             '</div>'+
           '</div>'+
         '</div>';
       var openLb=function(){ openSceneLightbox('assets/SC70m841.png','斑驳巷陌 · UE5 8K 实景扫描场景渲染（完整包 54 件资产组装）'); };
       heroEl.querySelector('#ch-alley-zoom').onclick=openLb;
-      heroEl.querySelector('#ch-alley-full').onclick=openLb;
+      heroEl.querySelector('#ch-alley-mcp').onclick=function(){ openPackMcpModal(findPack('SC70m841')); };
+      heroEl.querySelector('#ch-alley-full').onclick=function(){ setLibView('packs'); };
       heroEl.querySelector('#ch-alley-pack').onclick=function(){
         if(!unowned.length){ toast('该场景包收录样本已全部在你的资产库中'); return; }
         if(window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.addBatchToCart){
@@ -1538,7 +2056,7 @@ function navTo(page, params) {
         const extra=Math.max(0,items.length-mini.length);
         b.innerHTML=
           '<div class="feature-bg"><img src="assets/SC70m841.png" alt=""></div>'+
-          '<div class="f-head"><span class="f-pill">'+info.tag+'</span></div>'+
+          '<div class="f-head"><span class="f-pill">'+info.tag+'</span><span class="f-all-packs" data-open-all-packs="1">全部场景包 (15) →</span></div>'+
           '<div class="f-foot">'+
             '<div class="f-title-grp"><strong class="f-title">'+info.title+'</strong><span class="f-meta">'+info.sub+' · 完整 54 件 →</span></div>'+
             '<div class="f-thumbs">'+mini.map(m=>'<span class="f-thumb"><img src="'+m.image+'" alt=""></span>').join('')+(extra?'<span class="f-thumb-more">+'+extra+'</span>':'')+'</div>'+
@@ -1562,13 +2080,29 @@ function navTo(page, params) {
           '<div class="f-head"><span class="f-pill">'+info.tag+'</span><span class="f-cd"><span class="f-cd-dot"></span><span data-daily-cd>'+formatDailyCountdown()+'</span></span></div>'+
           '<div class="f-foot"><div class="f-title-grp"><strong class="f-title">'+info.title+'</strong><span class="f-meta">'+info.sub+' · '+items.length+' 件 →</span></div></div>';
       }
-      b.onclick=()=>switchCollection(key);
+      b.onclick=(e)=>{
+        if(e.target && e.target.closest('[data-open-all-packs]')){ e.stopPropagation(); setLibView('packs'); return; }
+        switchCollection(key);
+      };
       strip.appendChild(b);
     });
+    document.querySelectorAll('#lib-view-seg [data-lview]').forEach(function(btn){
+      btn.onclick=function(){ setLibView(btn.getAttribute('data-lview')); };
+    });
+    document.getElementById('pmcp-close').onclick=closePackMcpModal;
+    document.getElementById('pmcp-ov').addEventListener('click',function(e){ if(e.target.id==='pmcp-ov') closePackMcpModal(); });
     setInterval(tickDailyCountdowns, 1000);
     document.getElementById('scene-lb-close').onclick=closeSceneLightbox;
     document.getElementById('scene-lb').addEventListener('click',function(e){ if(e.target.id==='scene-lb') closeSceneLightbox(); });
     function returnToLibrary(){
+      if(libView==='packs' && activePackId){
+        activePackId='';
+        packAssetType='';
+        syncViewUI();
+        renderGrid();
+        document.querySelector('.lib-main').scrollTop=0;
+        return;
+      }
       const previous=collection;
       collection='';
       heritageLicOpen=false;
@@ -1587,12 +2121,15 @@ function navTo(page, params) {
     };
   }
   function syncFeatures(){
-    const hide=hasCriteria()||!!collection;
+    const inPacks = libView === 'packs';
+    const hide=inPacks || hasCriteria()||!!collection;
     document.getElementById('demo-links').hidden=hide;
-    document.getElementById('clear-lib').hidden=!hasCriteria();
+    document.getElementById('clear-lib').hidden=inPacks || !hasCriteria();
     document.getElementById('features').hidden=hide;
-    document.getElementById('leave-feature').hidden=!hide;
-    document.getElementById('lib-root').disabled=!hide;
+    document.getElementById('leave-feature').hidden=!( (inPacks && activePackId) || (!inPacks && (hasCriteria()||!!collection)) );
+    document.getElementById('lib-root').textContent=inPacks ? '场景包' : '资产库';
+    document.getElementById('lib-root').disabled=!( (inPacks && activePackId) || (!inPacks && (hasCriteria()||!!collection)) );
+    renderPacksCatalog();
     renderCollectionHero();
   }
 
@@ -1628,6 +2165,19 @@ function navTo(page, params) {
   }
 
   function scopeItems() {
+    if(libView === 'packs' && activePackId){
+      var pk = findPack(activePackId);
+      var list = getPackItems(pk);
+      if(packAssetType){
+        list = list.filter(function(x){
+          var t = String(x.type || '').toLowerCase();
+          if(packAssetType === '3d assets') return t === '3d assets';
+          if(packAssetType === 'decals') return t === 'decals';
+          return t !== '3d assets' && t !== 'decals';
+        });
+      }
+      return list;
+    }
     var all = REAL_LIST.length ? REAL_LIST.slice() : window.PBRMAX_STORE.list({ has3d: '3d' });
     if(collection) all=all.filter(curated[collection].test);
     return all;
@@ -1670,6 +2220,13 @@ function navTo(page, params) {
   }
 
   function syncBreadcrumb(count) {
+    if(libView === 'packs' && activePackId){
+      var pk = findPack(activePackId);
+      document.getElementById('crumb-cur').textContent = pk ? (pk.title + ' · ' + pk.id) : '场景包';
+      document.getElementById('crumb-cnt').textContent = '已收录 ' + count + ' 件样本';
+      syncFeatures();
+      return;
+    }
     var label = collection ? curated[collection].title : st.catLabel || '全部资产';
     if (collection && st.catId) label += ' › ' + st.catLabel;
     if (st.assetType) {
@@ -1686,7 +2243,11 @@ function navTo(page, params) {
   }
 
   function renderGrid() {
-    const queryKey=JSON.stringify([collection,st.q,st.catId,st.assetType,st.freeOnly,st.scanOnly,st.presaleOnly,st.ownedOnly,st.sort]);
+    if(libView === 'packs' && !activePackId){
+      syncFeatures();
+      return;
+    }
+    const queryKey=JSON.stringify([libView,activePackId,packAssetType,collection,st.q,st.catId,st.assetType,st.freeOnly,st.scanOnly,st.presaleOnly,st.ownedOnly,st.sort]);
     if(renderGrid.lastKey!==queryKey){
       document.querySelector('.lib-main').scrollTop=0;
       renderGrid.lastKey=queryKey;
@@ -2586,7 +3147,8 @@ function navTo(page, params) {
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        if(document.getElementById('scene-lb').classList.contains('open')) closeSceneLightbox();
+        if(document.getElementById('pmcp-ov').classList.contains('open')) closePackMcpModal();
+        else if(document.getElementById('scene-lb').classList.contains('open')) closeSceneLightbox();
         else if(document.getElementById('cert-ov').classList.contains('open')) document.getElementById('cert-ov').classList.remove('open');
         else if(st.activeId)closeDetail();
       }
@@ -2618,7 +3180,9 @@ function navTo(page, params) {
       }
     },true);
     var p = window.__QUERY_PARAMS__ || {};
-    if (p.collection && curated[p.collection]) switchCollection(p.collection);
+    if (p.packId && findPack(p.packId)) openScenePack(p.packId);
+    else if (p.view === 'packs') setLibView('packs');
+    else if (p.collection && curated[p.collection]) switchCollection(p.collection);
     if (p.q) {
       st.q = String(p.q);
       var qEl = document.getElementById('lib-q');
