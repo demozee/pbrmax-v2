@@ -1320,19 +1320,10 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
       </div>
       <section id="features" aria-label="精选场景包与运营专题"></section>
       <section class="daily-shelf" id="daily-shelf" aria-label="限时免费"></section>
-      <section class="daily-shelf" id="themed-shelf" aria-label="专题资产库"></section>
-      <section class="daily-shelf" id="using-shelf" aria-label="他们在用"></section>
-      <div class="ds-head" id="home-all-hd" style="margin:6px 0 12px">
-        <div class="ds-head-l">
-          <span class="ds-title" style="cursor:default">全部资产</span>
-          <span style="font-family:var(--mono);font-size:12px;color:var(--t3)" id="home-all-cnt"></span>
-        </div>
-      </div>
-      <section class="packs-wrap" id="packs-wrap" aria-label="PBRMAX 场景包" hidden>
-        <div class="packs-head">
-          <div>
-            <p class="packs-sub" style="margin-top:0">按真实场景主题策展的 8K 实扫合集（含 3D 模型、PBR 贴图与透贴），支持整包加购或通过 MCP 一键同步至引擎</p>
-          </div>
+      <section class="packs-wrap" id="packs-wrap" aria-label="PBRMAX 精选合集" hidden>
+        <div class="packs-head" style="justify-content:space-between">
+          <p class="packs-sub" id="packs-sub-desc" style="margin:0"></p>
+          <div class="pack-type-bar" id="packs-scope-bar"></div>
         </div>
         <div class="packs-themes" id="packs-themes" role="tablist" aria-label="场景主题筛选"></div>
         <div class="packs-grid" id="packs-grid"></div>
@@ -1723,6 +1714,7 @@ function navTo(page, params) {
 
   var collection = '';
   var libView = 'assets'; // 'assets' | 'packs' | 'archive'
+  var packScope = 'scene'; // 'scene' | 'themed' | 'using'
   var activePackId = '';
   var activeArchiveId = '';
   var packBackTarget = 'packs';
@@ -1911,6 +1903,7 @@ function navTo(page, params) {
     libView = allowed[nextView] ? nextView : 'assets';
     if(libView !== 'assets'){
       collection = '';
+      if(opts.scope) packScope = opts.scope;
       if(!opts.keepPack) activePackId = opts.packId || '';
       if(!opts.keepArchive) activeArchiveId = opts.archiveId || '';
       packAssetType = '';
@@ -1940,6 +1933,7 @@ function navTo(page, params) {
   }
   function openThemedArchive(archiveId){
     libView = 'archive';
+    packScope = 'themed';
     collection = '';
     activePackId = '';
     activeArchiveId = archiveId;
@@ -1950,19 +1944,12 @@ function navTo(page, params) {
     renderGrid();
     document.querySelector('.lib-main').scrollTop = 0;
   }
-  function scrollToFloor(elId){
-    var el = document.getElementById(elId);
-    var main = document.querySelector('.lib-main');
-    if(!el || !main) return;
-    var topOffset = el.offsetTop - 114;
-    main.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
-  }
   function syncViewUI(){
     var togBtn = document.getElementById('toggle-filter-btn');
     if(togBtn) togBtn.hidden = (libView !== 'assets');
     var qEl = document.getElementById('lib-q');
     if(qEl) qEl.placeholder = libView === 'packs'
-      ? (activePackId ? '搜索当前场景包内的模型、贴图或透贴…' : '搜索场景包名称、主题或编号（如 斑驳巷陌、SCk6mfay）…')
+      ? (activePackId ? '搜索当前场景包内的模型、贴图或透贴…' : '搜索合集名称、主题或编号（如 斑驳巷陌、铁佛寺、SCk6mfay）…')
       : '搜索 3D 模型、8K 扫描材质、建筑构件...';
   }
   var THEMED_ARCHIVES = [
@@ -2018,63 +2005,12 @@ function navTo(page, params) {
       packId:'SCv42pua', cta:'查看同系列地貌场景包 →'
     }
   ];
-  function renderThemedShelf(){
-    var shelf = document.getElementById('themed-shelf');
-    if(!shelf) return;
-    shelf.innerHTML =
-      '<div class="ds-head">' +
-        '<div class="ds-head-l">' +
-          '<span class="ds-title" style="cursor:default">专题资产库</span>' +
-          '<span style="font-size:12px;color:var(--t3)">东方古建与传统彩塑数字典藏档案</span>' +
-        '</div>' +
-      '</div>' +
-      '<div class="themed-grid">' +
-        THEMED_ARCHIVES.map(function(a){
-          return '<article class="themed-card" data-open-ar="' + a.id + '" tabindex="0" role="button">' +
-            '<div class="themed-img' + (a.isCover ? ' cover' : '') + '"><img src="' + a.img + '" alt="' + a.title + '" loading="lazy" /></div>' +
-            '<div class="themed-bd">' +
-              '<div class="themed-hd"><span class="themed-t">' + a.title + '</span><span class="themed-cnt"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>' + a.count + '</span></div>' +
-              '<p class="themed-p">' + a.desc + '</p>' +
-            '</div>' +
-          '</article>';
-        }).join('') +
-      '</div>';
-    shelf.querySelectorAll('[data-open-ar]').forEach(function(c){
-      c.onclick = function(){ openThemedArchive(c.getAttribute('data-open-ar')); };
-    });
-  }
-  function renderUsingShelf(){
-    var shelf = document.getElementById('using-shelf');
-    if(!shelf) return;
-    shelf.innerHTML =
-      '<div class="ds-head">' +
-        '<div class="ds-head-l">' +
-          '<span class="ds-title" style="cursor:default">他们在用</span>' +
-          '<span style="font-size:12px;color:var(--t3)">标杆游戏与影视动画团队的 8K 实扫应用案例</span>' +
-        '</div>' +
-      '</div>' +
-      '<div class="using-grid">' +
-        USING_SHOWCASES.map(function(u){
-          return '<article class="using-card" data-use-pack="' + u.packId + '" tabindex="0" role="button">' +
-            '<div class="using-media">' +
-              '<img src="' + u.img + '" alt="' + u.title + '" loading="lazy" />' +
-              '<div class="using-logo-badge"><strong>' + u.title + '</strong><span>' + u.sub + '</span></div>' +
-            '</div>' +
-            '<div class="using-bd">' +
-              '<p class="using-p">' + u.desc + '</p>' +
-              '<div class="using-ft"><span>8K PBR 实扫生产管线</span><span>' + u.cta + '</span></div>' +
-            '</div>' +
-          '</article>';
-        }).join('') +
-      '</div>';
-    shelf.querySelectorAll('[data-use-pack]').forEach(function(c){
-      c.onclick = function(){ openScenePack(c.getAttribute('data-use-pack'), 'assets'); };
-    });
-  }
   function renderPacksCatalog(){
     var wrap = document.getElementById('packs-wrap');
     var thBox = document.getElementById('packs-themes');
     var gBox = document.getElementById('packs-grid');
+    var scBar = document.getElementById('packs-scope-bar');
+    var subEl = document.getElementById('packs-sub-desc');
     if(!wrap || !thBox || !gBox) return;
     var showCatalog = (libView === 'packs' && !activePackId);
     wrap.hidden = !showCatalog;
@@ -2082,6 +2018,88 @@ function navTo(page, params) {
     document.getElementById('lib-grid').hidden = showCatalog;
     if(!showCatalog) return;
 
+    var scopeMeta = {
+      scene: { desc:'按真实场景主题策展的 8K 实扫合集（含 3D 模型、PBR 贴图与透贴），支持整包加购或通过 MCP 一键同步至引擎' },
+      themed: { desc:'东方古建与传统彩塑数字典藏专题，毫米级 8K 16-bit 实扫，支持按具体项目签约商业授权' },
+      using: { desc:'标杆游戏工作室与影视动画团队正在使用 PBRMAX 8K 实扫管线构建虚拟世界' }
+    };
+    if(subEl) subEl.textContent = (scopeMeta[packScope] || scopeMeta.scene).desc;
+    if(scBar){
+      scBar.innerHTML = [
+        ['scene', '场景包 (' + SCENE_PACKS.length + ')'],
+        ['themed', '专题资产库 (' + THEMED_ARCHIVES.length + ')'],
+        ['using', '他们在用 (' + USING_SHOWCASES.length + ')']
+      ].map(function(x){
+        return '<button type="button" class="pack-type-btn' + (packScope === x[0] ? ' active' : '') + '" data-pscope="' + x[0] + '">' + x[1] + '</button>';
+      }).join('');
+      scBar.querySelectorAll('[data-pscope]').forEach(function(b){
+        b.onclick = function(){
+          packScope = b.getAttribute('data-pscope');
+          packTheme = '全部';
+          syncBreadcrumb(0);
+        };
+      });
+    }
+
+    var kw = (st.q || '').trim().toLowerCase();
+
+    if(packScope === 'themed'){
+      thBox.hidden = true;
+      var aList = THEMED_ARCHIVES.filter(function(a){
+        return !kw || (a.title + ' ' + a.desc).toLowerCase().indexOf(kw) !== -1;
+      });
+      gBox.innerHTML = aList.map(function(a){
+        return '<article class="pack-card" data-ar-open="' + a.id + '" tabindex="0" role="button">' +
+          '<div class="pack-media" style="background:radial-gradient(circle at 50% 42%,#24201C,#09090B 78%)">' +
+            '<img src="' + a.img + '" alt="' + a.title + '" loading="lazy" style="' + (a.isCover ? 'object-fit:cover' : 'object-fit:contain;padding:12px') + '" />' +
+            '<span class="pack-id-pill">专题典藏</span>' +
+            '<span class="pack-theme-pill">东方文物精扫</span>' +
+            '<span class="pack-cnt-pill">' + a.count + ' 件藏品</span>' +
+          '</div>' +
+          '<div class="pack-body">' +
+            '<div class="pack-title">' + a.title + '</div>' +
+            '<div class="pack-desc">' + a.desc + '</div>' +
+            '<div class="pack-foot"><span>8K 16-bit · ZTOOL + LOD0–5</span><span class="pack-enter">进入专题 →</span></div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+      gBox.querySelectorAll('[data-ar-open]').forEach(function(el){
+        var go = function(){ openThemedArchive(el.getAttribute('data-ar-open')); };
+        el.onclick = go;
+        el.onkeydown = function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } };
+      });
+      return;
+    }
+
+    if(packScope === 'using'){
+      thBox.hidden = true;
+      var uList = USING_SHOWCASES.filter(function(u){
+        return !kw || (u.title + ' ' + u.sub + ' ' + u.desc).toLowerCase().indexOf(kw) !== -1;
+      });
+      gBox.innerHTML = uList.map(function(u){
+        return '<article class="pack-card" data-use-open="' + u.packId + '" tabindex="0" role="button">' +
+          '<div class="pack-media">' +
+            '<img src="' + u.img + '" alt="' + u.title + '" loading="lazy" />' +
+            '<span class="pack-id-pill">他们在用</span>' +
+            '<span class="pack-theme-pill">' + u.packId + '</span>' +
+            '<span class="pack-cnt-pill">' + u.sub.split('·')[0].trim() + '</span>' +
+          '</div>' +
+          '<div class="pack-body">' +
+            '<div class="pack-title">' + u.title + '</div>' +
+            '<div class="pack-desc">' + u.desc + '</div>' +
+            '<div class="pack-foot"><span>8K PBR 实扫生产管线</span><span class="pack-enter">' + u.cta + '</span></div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+      gBox.querySelectorAll('[data-use-open]').forEach(function(el){
+        var go = function(){ openScenePack(el.getAttribute('data-use-open'), 'using'); };
+        el.onclick = go;
+        el.onkeydown = function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } };
+      });
+      return;
+    }
+
+    thBox.hidden = false;
     thBox.innerHTML = PACK_THEMES.map(function(t){
       var cnt = t === '全部' ? SCENE_PACKS.length : SCENE_PACKS.filter(function(p){ return p.theme === t; }).length;
       return '<button type="button" class="pt-pill' + (packTheme === t ? ' active' : '') + '" data-ptheme="' + t + '">' + t + ' <span style="opacity:.65;font-family:var(--mono);font-size:11px">' + cnt + '</span></button>';
@@ -2090,7 +2108,6 @@ function navTo(page, params) {
       b.onclick = function(){ packTheme = b.getAttribute('data-ptheme'); renderPacksCatalog(); };
     });
 
-    var kw = (st.q || '').trim().toLowerCase();
     var list = SCENE_PACKS.filter(function(p){
       if(packTheme !== '全部' && p.theme !== packTheme) return false;
       if(kw && (p.title + ' ' + p.id + ' ' + p.theme + ' ' + p.desc).toLowerCase().indexOf(kw) === -1) return false;
@@ -2536,17 +2553,17 @@ function navTo(page, params) {
     strip.querySelector('#hero-next').onclick = function(){ heroIdx = (heroIdx + 1) % slides.length; renderHeroCarousel(); resetHeroTimer(); };
     strip.querySelector('#hero-pause').onclick = function(){ heroPaused = !heroPaused; renderHeroCarousel(); resetHeroTimer(); };
     strip.querySelector('#hero-open-cur').onclick = function(){ openScenePack(cur.id, 'assets'); };
-    strip.querySelector('#hero-open-all').onclick = function(){ setLibView('packs'); };
+    strip.querySelector('#hero-open-all').onclick = function(){ setLibView('packs', { scope: 'scene' }); };
     strip.querySelectorAll('[data-hdot]').forEach(function(d){
       d.onclick = function(){ heroIdx = Number(d.getAttribute('data-hdot')); renderHeroCarousel(); resetHeroTimer(); };
     });
     strip.querySelectorAll('[data-rail]').forEach(function(btn){
       btn.onclick = function(){
         var k = btn.getAttribute('data-rail');
-        if(k === 'all_packs') setLibView('packs');
+        if(k === 'all_packs') setLibView('packs', { scope: 'scene' });
         else if(k === 'heritage') switchCollection('heritage');
-        else if(k === 'themed') scrollToFloor('themed-shelf');
-        else if(k === 'using') scrollToFloor('using-shelf');
+        else if(k === 'themed') setLibView('packs', { scope: 'themed' });
+        else if(k === 'using') setLibView('packs', { scope: 'using' });
       };
     });
   }
@@ -2618,8 +2635,6 @@ function navTo(page, params) {
   function prepareFeatures(){
     renderHeroCarousel();
     renderDailyShelf();
-    renderThemedShelf();
-    renderUsingShelf();
     resetHeroTimer();
     document.getElementById('pmcp-close').onclick=closePackMcpModal;
     document.getElementById('pmcp-ov').addEventListener('click',function(e){ if(e.target.id==='pmcp-ov') closePackMcpModal(); });
@@ -2627,8 +2642,12 @@ function navTo(page, params) {
     document.getElementById('scene-lb-close').onclick=closeSceneLightbox;
     document.getElementById('scene-lb').addEventListener('click',function(e){ if(e.target.id==='scene-lb') closeSceneLightbox(); });
     function returnStepBack(){
+      if(libView==='archive' && activeArchiveId){
+        setLibView('packs', { scope: 'themed' });
+        return;
+      }
       if(libView==='packs' && activePackId){
-        if(packBackTarget==='using'){ setLibView('using'); return; }
+        if(packBackTarget==='using'){ setLibView('packs', { scope: 'using' }); return; }
         if(packBackTarget==='assets'){ setLibView('assets'); return; }
         activePackId='';
         packAssetType='';
@@ -2660,14 +2679,9 @@ function navTo(page, params) {
     document.getElementById('lib-root').onclick=returnToRoot;
     document.getElementById('crumb-mid').onclick=function(){
       if(libView==='packs' && activePackId){
-        activePackId='';
-        packAssetType='';
-        syncViewUI();
-        renderGrid();
-        document.querySelector('.lib-main').scrollTop=0;
+        setLibView('packs', { scope: packBackTarget === 'using' ? 'using' : 'scene' });
       } else if(libView==='archive' && activeArchiveId){
-        setLibView('assets');
-        setTimeout(function(){ scrollToFloor('themed-shelf'); }, 40);
+        setLibView('packs', { scope: 'themed' });
       }
     };
     document.getElementById('clear-lib').onclick=resetFilters;
@@ -2686,12 +2700,6 @@ function navTo(page, params) {
     document.getElementById('features').hidden=hide;
     var dsEl = document.getElementById('daily-shelf');
     if(dsEl){ dsEl.hidden = hide; if(!hide) renderDailyShelf(); }
-    var thEl = document.getElementById('themed-shelf');
-    if(thEl) thEl.hidden = hide;
-    var usEl = document.getElementById('using-shelf');
-    if(usEl) usEl.hidden = hide;
-    var haEl = document.getElementById('home-all-hd');
-    if(haEl) haEl.hidden = hide;
     document.getElementById('leave-feature').hidden=!hide;
     document.getElementById('lib-root').textContent='资产库';
     document.getElementById('lib-root').disabled=!hide;
@@ -2795,14 +2803,19 @@ function navTo(page, params) {
     if(midSep) midSep.hidden = true;
 
     if(libView === 'packs' && !activePackId){
-      document.getElementById('crumb-cur').textContent = '场景包';
-      document.getElementById('crumb-cnt').textContent = SCENE_PACKS.length + ' 个';
+      var scMap = {
+        scene: ['场景包', SCENE_PACKS.length + ' 个'],
+        themed: ['专题资产库', THEMED_ARCHIVES.length + ' 个专题'],
+        using: ['他们在用', USING_SHOWCASES.length + ' 个案例']
+      }[packScope] || ['场景包', SCENE_PACKS.length + ' 个'];
+      document.getElementById('crumb-cur').textContent = scMap[0];
+      document.getElementById('crumb-cnt').textContent = scMap[1];
       syncFeatures();
       return;
     }
     if(libView === 'packs' && activePackId){
       var pk = findPack(activePackId);
-      if(midEl){ midEl.textContent = '场景包'; midEl.hidden = false; }
+      if(midEl){ midEl.textContent = (packBackTarget === 'using' ? '他们在用' : '场景包'); midEl.hidden = false; }
       if(midSep) midSep.hidden = false;
       document.getElementById('crumb-cur').textContent = pk ? (pk.title + ' · ' + pk.id) : '场景包详情';
       document.getElementById('crumb-cnt').textContent = '已收录 ' + count + ' 件样本';
