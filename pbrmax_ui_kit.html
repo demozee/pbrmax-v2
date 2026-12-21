@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PBRMAX 2.0 · UI 组件总览（灰度深色，取自 Google Flow）</title>
+<link rel="stylesheet" href="pbrmax_ui_tokens.css?v=1" />
+<link rel="stylesheet" href="pbrmax_ui_components.css?v=1" />
+<style>
+  body { margin: 0; background: var(--ui-bg); color: var(--ui-text-1); font: 14px/1.6 "PingFang SC", "Geist", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  .lead { margin: 8px 0 0; color: var(--ui-text-secondary); max-width: 760px; }
+  h2 { margin: 48px 0 16px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ui-text-3); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 12px; }
+  .sw { border-radius: var(--ui-radius-sm); overflow: hidden; border: 1px solid var(--ui-outline); }
+  .sw-chip { height: 84px; }
+  .sw-meta { padding: 10px 12px 12px; background: var(--ui-surface-raised); }
+  .sw-name { font-weight: 600; }
+  .sw-val { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--ui-text-3); margin-top: 2px; }
+  .sw-src { font-size: 11.5px; color: var(--ui-text-muted); margin-top: 4px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 24px; background: var(--ui-bg); border: 1px dashed var(--ui-outline); border-radius: var(--ui-radius-md); }
+  .demo-tile { width: 180px; }
+  .demo-tile .pic { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--ui-surface); color: var(--ui-text-3); font-size: 40px; }
+  .demo-tile .cap { padding: 10px 12px 12px; background: var(--ui-surface); font-weight: 600; }
+  .demo-card { width: 240px; padding: 16px; }
+  .demo-card small { display: block; margin-top: 4px; color: var(--ui-text-secondary); }
+  .demo-menu { width: 220px; padding: 8px; }
+  .demo-menu div { padding: 8px 12px; border-radius: 10px; }
+  .demo-menu div:hover { background: var(--ui-state-hover); }
+  .ui-input { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; box-sizing: border-box; width: 280px; }
+  .ui-input input { all: unset; flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>UI 组件总览 · 灰度深色</h1>
+  <p class="lead">取值于 2026-12-20 从 Google Flow（flow.google.com，深色主题）的样式表提炼，每个色块下标注了对应的 Flow 变量名。颜色只在 <code>pbrmax_ui_tokens.css</code> 里定义，组件在 <code>pbrmax_ui_components.css</code> 里只引用变量。</p>
+
+  <h2>灰阶色阶</h2>
+  <div class="swatches">
+    <div class="sw"><div class="sw-chip" style="background:var(--grey-0)"></div><div class="sw-meta"><div class="sw-name">grey-0</div><div class="sw-val">#000000</div><div class="sw-src">--background-neutral-000</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--grey-1)"></div><div class="sw-meta"><div class="sw-name">grey-1</div><div class="sw-val">#131314</div><div class="sw-src">--gm3-sys-color-background</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--grey-2)"></div><div class="sw-meta"><div class="sw-name">grey-2</div><div class="sw-val">#1e1f20</div><div class="sw-src">--changelog-surface-background</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--grey-3)"></div><div class="sw-meta"><div class="sw-name">grey-3</div><div class="sw-val">#202124</div><div class="sw-src">--background-neutral-100</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--grey-4)"></div><div class="sw-meta"><div class="sw-name">grey-4</div><div class="sw-val">#282a2c</div><div class="sw-src">--gm3-sys-color-surface-container-high</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--grey-5)"></div><div class="sw-meta"><div class="sw-name">grey-5</div><div class="sw-val">#303031</div><div class="sw-src">--background-floating</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--grey-6)"></div><div class="sw-meta"><div class="sw-name">grey-6</div><div class="sw-val">#3c4043</div><div class="sw-src">--background-neutral-200</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--grey-7)"></div><div class="sw-meta"><div class="sw-name">grey-7</div><div class="sw-val">#5f6368</div><div class="sw-src">--background-neutral-300</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--grey-8)"></div><div class="sw-meta"><div class="sw-name">grey-8</div><div class="sw-val">#80868b</div><div class="sw-src">--background-neutral-400</div></div></div>
+  </div>
+
+  <h2>语义颜色 · 面与线</h2>
+  <div class="swatches">
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-bg)"></div><div class="sw-meta"><div class="sw-name">ui-bg 页面背景</div><div class="sw-val">#000000</div><div class="sw-src">画布与侧边导航</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface)"></div><div class="sw-meta"><div class="sw-name">ui-surface 卡片</div><div class="sw-val">#161616</div><div class="sw-src">指定值；Flow 变量为 #202124</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface-hover)"></div><div class="sw-meta"><div class="sw-name">ui-surface-hover 悬停</div><div class="sw-val">#1e1e1e</div><div class="sw-src">卡片色上一阶</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface-raised)"></div><div class="sw-meta"><div class="sw-name">ui-surface-raised 卡上卡</div><div class="sw-val">#3c4043</div><div class="sw-src">--background-neutral-200</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface-floating)"></div><div class="sw-meta"><div class="sw-name">ui-surface-floating 浮层</div><div class="sw-val">#303031</div><div class="sw-src">--background-floating</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface-tint)"></div><div class="sw-meta"><div class="sw-name">ui-surface-tint 半透明卡</div><div class="sw-val">rgba(255,255,255,.05)</div><div class="sw-src">.card（Flow 首页）</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-glass)"></div><div class="sw-meta"><div class="sw-name">ui-glass 玻璃</div><div class="sw-val">rgba(22,23,24,.9)</div><div class="sw-src">--mat-menu-container-color</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-fill)"></div><div class="sw-meta"><div class="sw-name">ui-fill 填充按钮</div><div class="sw-val">rgba(218,220,224,.1)</div><div class="sw-src">--mat-button-filled-container-color</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:repeating-linear-gradient(45deg,#333 0 6px,#222 6px 12px)"><div style="height:100%;border:1px solid var(--ui-outline-subtle);box-sizing:border-box"></div></div><div class="sw-meta"><div class="sw-name">ui-outline-subtle</div><div class="sw-val">rgba(255,255,255,.1)</div><div class="sw-src">--outline-subtle</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:repeating-linear-gradient(45deg,#333 0 6px,#222 6px 12px)"><div style="height:100%;border:1px solid var(--ui-outline);box-sizing:border-box"></div></div><div class="sw-meta"><div class="sw-name">ui-outline 描边</div><div class="sw-val">rgba(255,255,255,.15)</div><div class="sw-src">--color-white-15</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:repeating-linear-gradient(45deg,#333 0 6px,#222 6px 12px)"><div style="height:100%;border:1px solid var(--ui-outline-strong);box-sizing:border-box"></div></div><div class="sw-meta"><div class="sw-name">ui-outline-strong</div><div class="sw-val">rgba(255,255,255,.25)</div><div class="sw-src">--color-white-25</div></div></div>
+  </div>
+
+  <h2>语义颜色 · 文字</h2>
+  <div class="swatches">
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface);padding:14px 12px;font-size:16px;font-weight:600"><span style="color:var(--ui-text-1)">主文字 Aa 资产</span></div><div class="sw-meta"><div class="sw-name">ui-text-1</div><div class="sw-val">#ffffff</div><div class="sw-src">--foreground-neutral-000</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface);padding:14px 12px;font-size:16px"><span style="color:var(--ui-text-2)">次级 Aa 资产</span></div><div class="sw-meta"><div class="sw-name">ui-text-2</div><div class="sw-val">#f1f3f4</div><div class="sw-src">--foreground-neutral-100</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface);padding:14px 12px;font-size:16px"><span style="color:var(--ui-text-3)">说明 Aa 资产</span></div><div class="sw-meta"><div class="sw-name">ui-text-3</div><div class="sw-val">#dadce0</div><div class="sw-src">--foreground-neutral-300</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface);padding:14px 12px;font-size:16px"><span style="color:var(--ui-text-4)">辅助 Aa 资产</span></div><div class="sw-meta"><div class="sw-name">ui-text-4</div><div class="sw-val">#c4c7c5</div><div class="sw-src">--gm3-sys-color-on-surface-variant</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface);padding:14px 12px;font-size:16px"><span style="color:var(--ui-text-muted)">弱化 Aa 资产</span></div><div class="sw-meta"><div class="sw-name">ui-text-muted</div><div class="sw-val">rgba(255,255,255,.5)</div><div class="sw-src">--color-white-50</div></div></div>
+    <div class="sw"><div class="sw-chip" style="background:var(--ui-surface);padding:14px 12px;font-size:16px"><span style="color:var(--ui-text-disabled)">禁用 Aa 资产</span></div><div class="sw-meta"><div class="sw-name">ui-text-disabled</div><div class="sw-val">rgba(218,220,224,.5)</div><div class="sw-src">--foreground-state-50</div></div></div>
+  </div>
+
+  <h2>组件</h2>
+  <div class="row">
+    <div class="ui-tile demo-tile"><div class="pic">◈</div><div class="cap">ui-tile 瓷砖</div></div>
+    <div class="ui-card demo-card">ui-card 卡片<small>卡片 #202124 + 描边 15%</small></div>
+    <div class="ui-card ui-card--flat demo-card">ui-card--flat<small>无描边，靠底色分层</small></div>
+    <div class="ui-card ui-card--raised demo-card">ui-card--raised 卡上卡<small>#3c4043</small></div>
+    <div class="ui-card ui-card--tint demo-card">ui-card--tint<small>5% 白 + 15% 描边（Flow 首页卡片）</small></div>
+    <div class="ui-card ui-card--glass demo-menu"><div>ui-card--glass 菜单</div><div>90% 玻璃 + 模糊</div><div>圆角 24</div></div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button type="button" class="ui-btn ui-btn--tonal">tonal 主按钮</button>
+    <button type="button" class="ui-btn ui-btn--filled">filled 填充</button>
+    <button type="button" class="ui-btn ui-btn--outlined">outlined 描边</button>
+    <button type="button" class="ui-btn ui-btn--text">text 文字</button>
+    <label class="ui-input"><span>⌕</span><input placeholder="ui-input 搜索 3D 模型、8K 材质…" /></label>
+    <button type="button" class="ui-chip">ui-chip 标签</button>
+    <button type="button" class="ui-chip is-active">已选中</button>
+  </div>
+  <div class="row" style="margin-top:12px"><hr class="ui-divider" style="flex:1" /></div>
+
+  <h2>圆角与阴影</h2>
+  <div class="row">
+    <div style="width:64px;height:64px;background:var(--ui-surface-raised);border-radius:var(--ui-radius-sm)"></div>
+    <div style="width:64px;height:64px;background:var(--ui-surface-raised);border-radius:var(--ui-radius-md)"></div>
+    <div style="width:64px;height:64px;background:var(--ui-surface-raised);border-radius:var(--ui-radius-lg)"></div>
+    <div style="width:64px;height:64px;background:var(--ui-surface-raised);border-radius:var(--ui-radius-xl)"></div>
+    <div style="width:160px;height:64px;background:var(--ui-surface-raised);border-radius:var(--ui-radius-sm);box-shadow:var(--ui-shadow-raised)"></div>
+    <span style="color:var(--ui-text-secondary)">sm 12 · md 16 · lg 20 · xl 24 · 阴影 0 16px 32px -8px rgba(0,0,0,.4)</span>
+  </div>
+</main>
+</body>
+</html>

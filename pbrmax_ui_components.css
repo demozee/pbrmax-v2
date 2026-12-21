@@ -1,0 +1,87 @@
+/* =====================================================================================================
+   PBRMAX 2.0 · UI components
+
+   The base components of the prototype, built only on the tokens in pbrmax_ui_tokens.css (values distilled from
+   Google Flow's dark theme). Load both files last in <head> so these rules follow the page's own defaults.
+   ===================================================================================================== */
+
+/* ---- tiles: pictures and assets. Flat surface, no rim; the surface lightens one step on hover. ------- */
+.ui-tile {
+  background: var(--ui-surface);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  overflow: hidden;
+  transition: background 150ms;
+}
+.ui-tile:hover { background: var(--ui-surface-hover); }
+/* the picture area never carries a gradient: one flat surface colour behind cut-outs */
+.ui-tile-stage { background: var(--ui-surface); }
+
+/* ---- cards: content containers --------------------------------------------------------------------- */
+.ui-card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius-md);
+}
+.ui-card--flat     { border-color: transparent; }                      /* card on the canvas, rim not needed   */
+.ui-card--raised   { background: var(--ui-surface-raised); border-color: transparent; } /* card on card      */
+.ui-card--tint     { background: var(--ui-surface-tint); }            /* Flow's .card: 5% white + 15% rim     */
+.ui-card--floating {                                                    /* menus, tooltips, pop-overs           */
+  background: var(--ui-surface-floating);
+  border-color: transparent;
+  border-radius: var(--ui-radius-xl);
+  box-shadow: var(--ui-shadow-raised);
+}
+.ui-card--glass {                                                      /* Flow menus: 90% glass + blur         */
+  background: var(--ui-glass);
+  border-color: var(--ui-outline-subtle);
+  border-radius: var(--ui-radius-xl);
+  -webkit-backdrop-filter: blur(var(--ui-blur));
+  backdrop-filter: blur(var(--ui-blur));
+  box-shadow: var(--ui-shadow-raised);
+}
+
+/* ---- buttons: Flow --mat-button-* (40px tall, 12px corners, 14px/500) -------------------------------- */
+.ui-btn {
+  height: 40px; padding: 0 14px; border: 0; border-radius: var(--ui-radius-sm);
+  font: 500 14px/1 var(--sans, system-ui, sans-serif);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  white-space: nowrap; cursor: pointer;
+  transition: background 140ms, border-color 140ms;
+}
+.ui-btn--tonal    { background: var(--ui-text-1); color: #000000; }
+.ui-btn--tonal:hover { background: rgba(255, 255, 255, 0.88); }
+.ui-btn--filled   { background: var(--ui-fill); color: var(--ui-text-1); }
+.ui-btn--filled:hover { background: rgba(218, 220, 224, 0.18); }
+.ui-btn--outlined { background: transparent; border: 1px solid var(--ui-outline); color: var(--ui-text-1); }
+.ui-btn--outlined:hover { background: var(--ui-state-hover); border-color: var(--ui-outline-strong); }
+.ui-btn--text     { background: transparent; color: var(--ui-text-1); }
+.ui-btn--text:hover { background: var(--ui-state-hover); }
+
+/* ---- inputs ---------------------------------------------------------------------------------------- */
+.ui-input {
+  border: 1px solid var(--ui-outline);
+  background: var(--ui-surface-tint);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-text-1);
+}
+.ui-input::placeholder { color: var(--ui-text-muted); }
+.ui-input:hover, .ui-input:focus, .ui-input:focus-within { border-color: var(--ui-outline-strong); }
+
+/* ---- chips and dividers ---------------------------------------------------------------------------- */
+.ui-chip {
+  height: 32px; padding: 0 12px; border: 1px solid var(--ui-outline); border-radius: 8px;
+  background: transparent; color: var(--ui-text-4);
+  font: 500 12.5px/1 var(--sans, system-ui, sans-serif);
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer;
+  transition: background 140ms, color 140ms, border-color 140ms;
+}
+.ui-chip:hover { background: var(--ui-state-hover); color: var(--ui-text-1); }
+.ui-chip.is-active,
+.ui-chip[aria-pressed="true"] { background: var(--ui-state-active); border-color: transparent; color: var(--ui-text-1); }
+
+.ui-divider { height: 0; border: 0; border-top: 1px solid var(--ui-divider); }
+
+/* ---- scrims over pictures ------------------------------------------------------------------------- */
+.ui-scrim       { position: absolute; inset: 0; background: var(--ui-scrim-soft); }
+.ui-scrim--strong { position: absolute; inset: 0; background: var(--ui-scrim-strong); }
