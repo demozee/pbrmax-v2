@@ -52,8 +52,7 @@ a { color: inherit; text-decoration: none; }
 .nav {
   position: sticky; top: 0; z-index: 30; height: 56px; padding: 0 24px;
   background: rgba(10,10,10,0.84); backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--b-sub);
-  display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
 }
 .nav-left { display: flex; align-items: center; gap: 28px; height: 100%; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; letter-spacing: 0.04em; }
@@ -86,8 +85,7 @@ a { color: inherit; text-decoration: none; }
 .hero {
   position: relative; overflow: hidden; padding: 84px 0 72px;
   background: radial-gradient(ellipse 68% 58% at 50% 24%, rgba(232,194,122,0.09) 0%, #101010 55%, #0A0A0A 100%);
-  border-bottom: 1px solid var(--b-sub);
-}
+  }
 .hero-floor-wrap {
   position: absolute; left: 0; right: 0; bottom: 0; height: 48%;
   pointer-events: none; overflow: hidden; perspective: 520px; z-index: 0;
@@ -116,7 +114,7 @@ a { color: inherit; text-decoration: none; }
   margin-top: 52px; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
 }
 .stat-card {
-  padding: 18px 16px; border-radius: 12px; border: 1px solid var(--b-sub); background: rgba(17,17,17,0.85);
+  padding: 18px 16px; border-radius: 12px; background: rgba(17,17,17,0.85);
   text-align: left;
 }
 .stat-val { font-family: var(--mono); font-size: 24px; font-weight: 600; color: var(--t1); }
@@ -124,7 +122,7 @@ a { color: inherit; text-decoration: none; }
 .stat-lbl { font-size: 12px; color: var(--t3); margin-top: 4px; }
 
 /* Sections */
-.sec { padding: 72px 0; border-bottom: 1px solid var(--b-sub); }
+.sec { padding: 72px 0; }
 .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
 .sec-kicker { font-family: var(--mono); font-size: 11.5px; color: var(--amber); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
 .sec-title { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
@@ -134,7 +132,7 @@ a { color: inherit; text-decoration: none; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 
 .card {
-  border-radius: 12px; border: 1px solid var(--b-sub); background: var(--surface); padding: 22px;
+  border-radius: 12px; background: var(--surface); padding: 22px;
   display: flex; flex-direction: column; gap: 10px;
 }
 .card-num { font-family: var(--mono); font-size: 12px; color: var(--amber); }
@@ -143,11 +141,10 @@ a { color: inherit; text-decoration: none; }
 
 /* Tier Cards */
 .tier-card {
-  border-radius: 12px; border: 1px solid var(--b-def); background: var(--surface); padding: 24px;
+  border-radius: 12px; background: var(--surface); padding: 24px;
   display: flex; flex-direction: column; gap: 14px; position: relative;
 }
 .tier-card.featured {
-  border-color: rgba(232,194,122,0.52);
   background: linear-gradient(180deg, rgba(232,194,122,0.07) 0%, #111111 45%);
   box-shadow: 0 18px 44px -24px rgba(232,194,122,0.25);
 }
@@ -162,16 +159,16 @@ a { color: inherit; text-decoration: none; }
 .tier-list li { font-size: 13px; color: var(--t2); display: flex; gap: 8px; align-items: flex-start; }
 .tier-list li::before { content: "✓"; color: var(--amber); font-size: 12px; margin-top: 2px; }
 .perk-strip {
-  margin-top: 16px; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--b-sub); background: var(--elevated);
+  margin-top: 16px; padding: 14px 18px; border-radius: 12px; background: var(--elevated);
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--t2);
 }
 
 /* Showcase Works */
 .work-card {
-  border-radius: 12px; border: 1px solid var(--b-sub); background: var(--surface); overflow: hidden;
+  border-radius: 12px; background: var(--surface); overflow: hidden;
   display: flex; flex-direction: column; text-align: left; transition: border-color 150ms, transform 150ms;
 }
-.work-card:hover { border-color: var(--b-str); transform: translateY(-2px); }
+.work-card:hover { transform: translateY(-2px); }
 .work-thumb {
   height: 152px; position: relative; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle at 50% 45%, #1E1E1E, #0D0D0D);
@@ -187,25 +184,24 @@ a { color: inherit; text-decoration: none; }
 
 /* Spotlights */
 .spot-card {
-  border-radius: 12px; border: 1px solid var(--b-sub); background: var(--elevated); padding: 20px;
+  border-radius: 12px; background: var(--elevated); padding: 20px;
   display: flex; flex-direction: column; gap: 12px;
 }
 .spot-quote { margin: 0; font-size: 13.5px; color: var(--t1); line-height: 1.65; }
-.spot-foot { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--b-sub); }
+.spot-foot { display: flex; align-items: center; gap: 10px; padding-top: 10px; }
 .spot-av {
-  width: 34px; height: 34px; border-radius: 50%; background: #222; border: 1px solid var(--b-def);
-  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--amber);
+  width: 34px; height: 34px; border-radius: 50%; background: #222;   display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--amber);
 }
 
 /* Steps */
 .step-card {
-  border-radius: 12px; border: 1px solid var(--b-sub); background: var(--surface); padding: 20px;
+  border-radius: 12px; background: var(--surface); padding: 20px;
   display: flex; flex-direction: column; gap: 8px;
 }
 
 /* FAQ */
 .faq-list { display: flex; flex-direction: column; gap: 8px; max-width: 820px; }
-.faq-item { border-radius: 12px; border: 1px solid var(--b-sub); background: var(--surface); overflow: hidden; }
+.faq-item { border-radius: 12px; background: var(--surface); overflow: hidden; }
 .faq-q {
   width: 100%; padding: 15px 18px; display: flex; align-items: center; justify-content: space-between;
   font-size: 14px; font-weight: 500; color: var(--t1); text-align: left;
@@ -216,8 +212,7 @@ a { color: inherit; text-decoration: none; }
 /* Bottom CTA */
 .cta-box {
   margin: 56px 0 72px; padding: 40px 32px; border-radius: 12px;
-  border: 1px solid rgba(232,194,122,0.32);
-  background: radial-gradient(ellipse 70% 90% at 85% 20%, rgba(232,194,122,0.12), #121212 65%);
+    background: radial-gradient(ellipse 70% 90% at 85% 20%, rgba(232,194,122,0.12), #121212 65%);
   display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
 }
 
@@ -899,7 +894,7 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 }
 .ag-composer-shell:focus-within { border-color: #3A3A3A; }
 .ag-composer-top {
-  background: #151515; border-bottom: 1px solid #1F1F1F; border-radius: 12px;
+  background: #151515; border-radius: 12px;
   padding: 16px 18px 12px;
 }
 .ag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -908,7 +903,7 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
   border: 1px solid #2A2A2A; background: #1A1A1A; color: #EDEDED; font-size: 12px;
 }
 .ag-chip.is-asset { border-color: rgba(232,194,122,0.35); background: rgba(232,194,122,0.08); }
-.ag-chip-sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.12); display: inline-block; flex-shrink: 0; }
+.ag-chip-sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
 .ag-chip-x { color: #737373; margin-left: 2px; font-size: 14px; line-height: 1; }
 .ag-chip-x:hover { color: #EDEDED; }
 .ag-textarea {
@@ -946,21 +941,20 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px;
 }
 .ag-new-card {
-  border-radius: 12px; border: 1px solid #222222; background: #141414;
+  border-radius: 12px; background: #141414;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   min-height: 176px; color: #A1A1A1; font-size: 13px; transition: all 150ms ease;
 }
-.ag-new-card:hover { border-color: #3A3A3A; background: #191919; color: #EDEDED; }
+.ag-new-card:hover { background: #191919; color: #EDEDED; }
 .ag-proj-card {
-  border-radius: 12px; border: 1px solid #222222; background: #141414; padding: 8px;
+  border-radius: 12px; background: #141414; padding: 8px;
   display: flex; flex-direction: column; gap: 8px; text-align: left; transition: all 150ms ease;
 }
-.ag-proj-card:hover { border-color: #3A3A3A; background: #191919; }
+.ag-proj-card:hover { background: #191919; }
 .ag-proj-thumb {
   height: 92px; border-radius: 9px; position: relative; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle at 50% 42%, #222222 0%, #0E0E0E 100%);
-  border: 1px solid rgba(255,255,255,0.05);
 }
 .ag-proj-orb {
   width: 54px; height: 54px; border-radius: 50%;
@@ -971,7 +965,7 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 .ag-proj-res { color: #666666; font-family: var(--font-family-mono); font-size: 10.5px; flex-shrink: 0; }
 .ag-proj-pill {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 5px 8px; border-radius: 7px; background: #1C1C1C; border: 1px solid #262626;
+  padding: 5px 8px; border-radius: 7px; background: #1C1C1C;
   font-size: 11.5px; color: #A1A1A1;
 }
 .ag-proj-pill-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -983,7 +977,7 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 
 /* Split-screen bottom Agent Pane */
 .ag-split-pane { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; background: #0A0A0A; }
-.ag-thread-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid #1F1F1F; }
+.ag-thread-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .ag-messages {
   flex: 1; min-height: 0; overflow-y: auto; padding: 14px 20px;
   display: flex; flex-direction: column; gap: 12px;
@@ -991,21 +985,21 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 .ag-msg-user { align-self: flex-end; max-width: 72%; }
 .ag-bubble-user {
   display: flex; flex-direction: column; gap: 6px; padding: 8px 12px;
-  border-radius: 10px 10px 3px 10px; border: 1px solid #2A2A2A; background: #161616; color: #EDEDED; font-size: 13.5px;
+  border-radius: 10px 10px 3px 10px; background: #161616; color: #EDEDED; font-size: 13.5px;
 }
 .ag-msg-agent { align-self: flex-start; width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 6px; }
 .ag-agent-head { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #A1A1A1; }
 .ag-agent-body {
   display: flex; flex-direction: column; gap: 10px; padding: 12px 14px;
-  border-radius: 3px 10px 10px 10px; border: 1px solid #1F1F1F; background: #111111;
+  border-radius: 3px 10px 10px 10px; background: #111111;
 }
 .ag-agent-text { font-size: 13.5px; color: #EDEDED; line-height: 1.6; }
 .ag-rag-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ag-rag-card {
   display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
-  border: 1px solid #2A2A2A; background: #161616;
+  background: #161616;
 }
-.ag-rag-sw { width: 32px; height: 32px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; }
+.ag-rag-sw { width: 32px; height: 32px; border-radius: 5px; flex-shrink: 0; }
 .ag-rag-info { flex: 1; min-width: 0; }
 .ag-rag-role { font-size: 11px; color: #737373; }
 .ag-rag-name { font-size: 12.5px; font-weight: 500; color: #EDEDED; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1018,14 +1012,14 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 .ag-wf-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   padding: 7px 10px; border-radius: 7px;
-  border: 1px solid rgba(199,215,242,0.18); background: rgba(199,215,242,0.06); color: #C7D7F2; font-size: 12px;
+  background: rgba(199,215,242,0.06); color: #C7D7F2; font-size: 12px;
 }
 .ag-wf-btn {
   padding: 3px 10px; border-radius: 5px; background: rgba(199,215,242,0.14); color: #C7D7F2;
   font-size: 12px; font-weight: 500; transition: background 140ms;
 }
 .ag-wf-btn:hover { background: rgba(199,215,242,0.24); }
-.ag-inline-wrap { flex-shrink: 0; border-top: 1px solid #1F1F1F; background: #0A0A0A; padding: 10px 20px; }
+.ag-inline-wrap { flex-shrink: 0; background: #0A0A0A; padding: 10px 20px; }
 .ag-inline-box {
   border-radius: 8px; border: 1px solid #2A2A2A; background: #111111; padding: 6px 8px;
 }
@@ -1043,7 +1037,7 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 .ag-rail-title { font-size: 12.5px; font-weight: 500; color: #EDEDED; }
 .ag-rail-link { font-size: 12px; color: #E8C27A; }
 .ag-rail-link:hover { color: #F0D196; }
-.ag-recipe-card { border-radius: 8px; border: 1px solid #1F1F1F; background: #161616; padding: 10px; }
+.ag-recipe-card { border-radius: 8px; background: #161616; padding: 10px; }
 .ag-recipe-top { display: flex; justify-content: space-between; font-size: 11px; color: #737373; margin-bottom: 6px; }
 .ag-recipe-row { display: flex; align-items: center; gap: 8px; }
 .ag-track { margin-top: 8px; height: 4px; width: 100%; border-radius: 999px; background: #262626; overflow: hidden; }
@@ -1069,7 +1063,6 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 .ag-ctx-label {
   font-size: 11.5px; color: #737373; padding: 4px 8px 6px;
 }
-.ag-ctx-sep { height: 1px; background: #1F1F1F; margin: 5px 4px; }
 .ag-ctx-item {
   width: 100%; display: flex; align-items: center; gap: 10px;
   padding: 6px 8px; border-radius: 9px; font-size: 13.5px; color: #EDEDED; text-align: left;
@@ -1077,7 +1070,7 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 }
 .ag-ctx-item:hover { background: #1E1E1E; }
 .ag-ctx-ico {
-  width: 28px; height: 28px; border-radius: 7px; background: #1E1E1E; border: 1px solid #2A2A2A;
+  width: 28px; height: 28px; border-radius: 7px; background: #1E1E1E;
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #EDEDED;
 }
 .ag-ctx-tag {
@@ -1090,7 +1083,6 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 /* 3-stage Semantic Ports & File Drop Overlay */
 .ag-gen-ports {
   display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 8px;
-  border-bottom: 1px solid #1F1F1F;
 }
 .ag-gen-port-row {
   height: 18px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #A1A1A1;
@@ -1122,7 +1114,7 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 .ag-adv-toggle:hover { border-color: #2E2E2E; color: #D4D4D4; }
 .ag-adv-box {
   display: flex; flex-direction: column; gap: 7px; padding: 8px;
-  border-radius: 6px; background: #121212; border: 1px solid #1F1F1F;
+  border-radius: 6px; background: #121212;
 }
 .ag-pro-badge {
   display: inline-flex; align-items: center; padding: 0 5px; height: 16px; border-radius: 4px;
@@ -1142,7 +1134,7 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 /* Canvas Right-Side Agent Dock */
 .ag-dock {
   position: relative; width: 312px; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0;
-  background: #111111; border-left: 1px solid #1F1F1F;
+  background: #111111;
 }
 .ag-dock-collapse {
   position: absolute; top: 8px; right: 8px; z-index: 4;
@@ -1160,15 +1152,15 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 .ag-model-tab.active { background: #242424; color: #EDEDED; font-weight: 500; }
 .ag-model-row {
   display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px;
-  border: 1px solid transparent; background: transparent; text-align: left; width: 100%; transition: all 140ms;
+  background: transparent; text-align: left; width: 100%; transition: all 140ms;
 }
-.ag-model-row:hover { background: #181818; border-color: #262626; }
-.ag-model-row.active { background: #181818; border-color: #2E2E2E; }
+.ag-model-row:hover { background: #181818; }
+.ag-model-row.active { background: #181818; }
 .ag-model-ico {
-  width: 34px; height: 34px; border-radius: 8px; border: 1px solid #2A2A2A; background: #141414;
+  width: 34px; height: 34px; border-radius: 8px; background: #141414;
   display: flex; align-items: center; justify-content: center; color: #A1A1A1; flex-shrink: 0; font-family: var(--font-family-mono); font-size: 12px;
 }
-.ag-model-row.active .ag-model-ico { color: #E8C27A; border-color: rgba(232,194,122,0.35); }
+.ag-model-row.active .ag-model-ico { color: #E8C27A; }
 .ag-dock-body {
   flex: 1; min-height: 0; overflow-y: auto; padding: 12px;
   display: flex; flex-direction: column; gap: 10px;
@@ -1177,13 +1169,13 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
   margin: auto 0; text-align: center; padding: 14px 10px; font-size: 12px; color: #737373; line-height: 1.65;
 }
 .ag-dock-item {
-  border-radius: 8px; border: 1px solid #1F1F1F; background: #161616; padding: 9px 10px;
+  border-radius: 8px; background: #161616; padding: 9px 10px;
   display: flex; flex-direction: column; gap: 6px;
 }
 .ag-dock-prompt { font-size: 12.5px; color: #EDEDED; line-height: 1.5; }
 .ag-dock-meta { font-size: 11px; color: #A1A1A1; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .ag-dock-composer {
-  flex-shrink: 0; border-top: 1px solid #1F1F1F; padding: 10px; background: #0E0E0E;
+  flex-shrink: 0; padding: 10px; background: #0E0E0E;
   display: flex; flex-direction: column; gap: 6px;
 }
 .ag-dock-box {
@@ -1196,7 +1188,7 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 }
 .ag-dock-textarea::placeholder { color: #737373; }
 .ag-dock-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; gap: 6px; }
-.ag-left-history-wrap { display: flex; min-height: 0; border-right: 1px solid #1F1F1F; }
+.ag-left-history-wrap { display: flex; min-height: 0; }
 .ag-left-history-wrap > aside { border-left: none !important; }
 </style>"""
 
@@ -1707,7 +1699,7 @@ function WorkshopAgentPane(props) {
                         children: messages.map(function(m, idx) {
                             if (m.role === 'system') {
                                 return /*#__PURE__*/ jsxDEV("div", {
-                                    style: { alignSelf: 'center', padding: '2px 10px', borderRadius: 999, border: '1px solid #1F1F1F', background: '#111111', color: '#737373', fontSize: 12 },
+                                    style: { alignSelf: 'center', padding: '2px 10px', borderRadius: 999, background: '#111111', color: '#737373', fontSize: 12 },
                                     children: m.text
                                 }, idx, false);
                             }
@@ -2008,7 +2000,7 @@ function CanvasAgentDock(props) {
 
     if (!open) {
         return /*#__PURE__*/ jsxDEV("div", {
-            style: { width: 36, flexShrink: 0, background: '#111111', borderLeft: '1px solid #1F1F1F', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 10 },
+            style: { width: 36, flexShrink: 0, background: '#111111', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 10 },
             children: /*#__PURE__*/ jsxDEV("button", {
                 type: "button",
                 onClick: onToggle,
@@ -2257,6 +2249,311 @@ def bust_local_assets(html: str) -> str:
         return f"{m.group(1)}?v={hashlib.sha1(path.read_bytes()).hexdigest()[:10]}"
 
     return re.sub(r"([A-Za-z0-9_\-./]+\.(?:js|css))\?v=[0-9a-zA-Z]+", repl, html)
+
+
+# ---- palette of 工坊, 创作者工作室 and 创作者计划 ----------------------------------------------------------------
+# The user, 2026-12-21 ("把旧配色全部统一"): 工坊 and 创作者工作室 are compiled React frames that carry the first version's
+# design tokens — a gold accent (#E8C27A), a pale blue and a lavender for the tiers, a dozen near-black greys, a ring
+# around every card — and 创作者计划 was hand-written with the same gold. unify_palette() rewrites that palette to the
+# grayscale kit (pbrmax_ui_tokens.css) by role — text, surface, line — when this file is built, so the generated bundles
+# stay as they were. Whatever is not UI chrome is left alone: the workshop's placeholder artwork (material swatches, the
+# viewport backdrop) and picture colours; status red and green become the kit's own danger and success.
+
+# old value → kit expression, per role
+_PALETTE_TEXT = {
+    "FFFFFF": "var(--ui-text-1)", "EFEFEF": "var(--ui-text-2)", "EDEDED": "var(--ui-text-2)", "E5E7EB": "var(--ui-text-2)",
+    "D4D4D4": "var(--ui-text-3)", "D9D4CC": "var(--ui-text-3)",
+    "C6C6C6": "var(--ui-text-4)", "C4C5D9": "var(--ui-text-4)",
+    "A1A1A1": "var(--ui-text-secondary)", "9CA3AF": "var(--ui-text-secondary)", "8E8B87": "var(--ui-text-secondary)",
+    "8F8F8C": "var(--ui-text-secondary)",
+    "8A8A8A": "var(--ui-text-muted)", "7A7A7A": "var(--ui-text-muted)", "7C7A76": "var(--ui-text-muted)",
+    "737373": "var(--ui-text-muted)", "686868": "var(--ui-text-muted)", "666666": "var(--ui-text-muted)",
+    "5C5C5C": "var(--ui-text-disabled)", "555555": "var(--ui-text-disabled)", "4D4F52": "var(--ui-text-disabled)",
+    "484848": "var(--ui-text-disabled)", "444444": "var(--ui-text-disabled)",
+    "0A0A0A": "var(--ui-bg)", "080808": "var(--ui-bg)", "111111": "var(--ui-bg)", "000000": "var(--ui-bg)",
+}
+_PALETTE_SURFACE = {
+    "000000": "var(--ui-bg)", "080808": "var(--ui-bg)", "0A0A0A": "var(--ui-bg)",
+    "0C0C0C": "var(--ui-surface)", "0C0C0D": "var(--ui-surface)", "0D0D0D": "var(--ui-surface)", "0E0E0E": "var(--ui-surface)",
+    "0F0F0F": "var(--ui-surface)", "101010": "var(--ui-surface)", "111111": "var(--ui-surface)", "121212": "var(--ui-surface)",
+    "141414": "var(--ui-surface)", "151515": "var(--ui-surface)", "161616": "var(--ui-surface)",
+    "191919": "var(--ui-surface-hover)", "1A1A1A": "var(--ui-surface-hover)", "1C1C1C": "var(--ui-surface-hover)",
+    "1E1E1E": "var(--ui-surface-hover)",
+    "222222": "var(--ui-surface-raised)", "242424": "var(--ui-surface-raised)", "262626": "var(--ui-surface-raised)",
+    "282A2C": "var(--ui-surface-raised)",
+    "2A2A2A": "var(--ui-surface-floating)", "2B2B2B": "var(--ui-surface-floating)", "2E2E2E": "var(--ui-surface-floating)",
+    "303031": "var(--ui-surface-floating)", "363636": "var(--ui-surface-floating)", "3A3A3A": "var(--ui-surface-floating)",
+    "3C4043": "var(--ui-surface-floating)",
+    "484848": "var(--grey-7)", "4A4A4A": "var(--grey-7)", "555555": "var(--grey-7)", "5C5C5C": "var(--grey-7)",
+    "5F6368": "var(--grey-7)",
+    "666666": "var(--grey-8)", "686868": "var(--grey-8)", "737373": "var(--grey-8)", "7A7A7A": "var(--grey-8)",
+    "8A8A8A": "var(--grey-8)", "80868B": "var(--grey-8)",
+    "A1A1A1": "var(--ui-text-1)", "C6C6C6": "var(--ui-text-1)", "EDEDED": "var(--ui-text-1)", "EFEFEF": "var(--ui-text-1)",
+    "FFFFFF": "var(--ui-text-1)",
+}
+_PALETTE_LINE = {
+    "1A1A1A": "var(--ui-outline-subtle)", "1C1C1C": "var(--ui-outline-subtle)", "1E1E1E": "var(--ui-outline-subtle)",
+    "1F1F1F": "var(--ui-outline-subtle)", "222222": "var(--ui-outline-subtle)", "242424": "var(--ui-outline-subtle)",
+    "262626": "var(--ui-outline-subtle)", "282A2C": "var(--ui-outline-subtle)",
+    "2A2A2A": "var(--ui-outline)", "2B2B2B": "var(--ui-outline)", "2E2E2E": "var(--ui-outline)", "303031": "var(--ui-outline)",
+    "363636": "var(--ui-outline)",
+    "3A3A3A": "var(--ui-outline-strong)", "3C4043": "var(--ui-outline-strong)", "444444": "var(--ui-outline-strong)",
+    "484848": "var(--ui-outline-strong)", "4A4A4A": "var(--ui-outline-strong)", "555555": "var(--ui-outline-strong)",
+    "737373": "var(--ui-text-muted)", "7A7A7A": "var(--ui-text-muted)", "8A8A8A": "var(--ui-text-muted)",
+    "A1A1A1": "var(--ui-text-muted)",
+    "FFFFFF": "var(--ui-text-1)", "EDEDED": "var(--ui-text-1)", "E5E7EB": "var(--ui-text-1)", "C6C6C6": "var(--ui-text-1)",
+}
+_ACCENTS = {"E8C27A", "F0D196", "C7D7F2", "9DB8D9", "B9A6E0", "8080FF", "3B82F6"}          # gold, pale blue, lavender → white
+_STATUS = {"F87171": "FE6E6E", "EF4444": "FE6E6E", "4ADE80": "78D390"}                    # old red / green → danger / success
+_TINTS = (0.05, 0.10, 0.15, 0.25, 0.50)                                                    # the kit's white tints
+
+# tokens of the frames' own block whose value is a line, a ring or a shadow rather than one colour: stated outright.
+# No divider lines and flat cards are the user's rules of 2026-12-21, the same ones the 资产库 page follows.
+_KIT_TOKENS = {
+    "--hairline": "0 solid transparent",
+    "--split-divider": "0 solid transparent",
+    "--card-shadow": "none",
+    "--card-shadow-hover": "none",
+    "--material-card": "none",
+    "--card-inner-highlight": "none",
+    "--node-shadow": "0 4px 12px -4px rgba(0, 0, 0, 0.5)",
+    "--node-shadow-selected": "0 0 0 1px var(--ui-text-1), 0 0 0 4px var(--ui-tint-15), 0 8px 24px -8px rgba(0, 0, 0, 0.6)",
+    "--node-header": "var(--ui-surface-hover)",
+    "--overlay-shadow": "0 0 0 1px var(--ui-outline-subtle), 0 24px 64px -16px rgba(0, 0, 0, 0.8)",
+    "--viewport-toolbar-shadow": "0 0 0 1px var(--ui-outline-subtle), 0 4px 12px -4px rgba(0, 0, 0, 0.5)",
+    "--focus-shadow": "0 0 0 2px var(--ui-bg), 0 0 0 4px var(--ui-outline-strong)",
+}
+_PICTURE_TOKENS = ("--viewport-field", "--viewport-floor")       # the 3D viewport's own backdrop: a picture, not chrome
+_KIT_ALIASES = {"--bg", "--surface", "--elevated", "--hover", "--b-sub", "--b-def", "--b-str", "--t1", "--t2", "--t3",
+                "--canvas", "--tonal", "--tonal-2", "--tonal-hover", "--hairline-strong"}   # named by the kit itself, which wins anyway
+_TIER_COLOURS = re.compile(r"var TIER_COLOR = \{\s*scan: '#E8C27A',\s*community: '#9DB8D9',\s*generated: '#B9A6E0'\s*\};")
+                                                                                    # the tiers keep three steps, in lightness instead of hue
+_TIER_KIT = "var TIER_COLOR = { scan: 'var(--ui-text-1)', community: 'var(--ui-text-4)', generated: 'var(--ui-text-2)' };"
+_TILE_RIM = re.compile(r",?\s*boxShadow:\s*([\"'])inset 0 0 0 1px (?:#1F1F1F|rgba\(255,\s*255,\s*255,\s*0\.0\d\))\1")   # a picture tile's 1px rim
+
+_ROLE_PROPS = {
+    "text": ("color", "fill", "stroke", "caret-color", "caretColor", "-webkit-text-fill-color", "text-decoration-color",
+             "textDecorationColor"),
+    "surface": ("background", "background-color", "backgroundColor", "background-image", "backgroundImage"),
+    "line": ("border", "border-color", "borderColor", "border-top", "border-right", "border-bottom", "border-left",
+             "borderTop", "borderRight", "borderBottom", "borderLeft", "borderTopColor", "borderBottomColor",
+             "borderLeftColor", "borderRightColor", "outline", "outline-color", "outlineColor", "column-rule",
+             "box-shadow", "text-shadow", "boxShadow", "textShadow"),
+}
+_ROLE_OF_PROP = {p: r for r, ps in _ROLE_PROPS.items() for p in ps}
+_COLOUR = re.compile(r"#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|"
+                     r"rgba?\(\s*[\d.]+\s*[, ]\s*[\d.]+\s*[, ]\s*[\d.]+\s*(?:[,/]\s*[^)]+)?\)")
+_CSS_DECL = re.compile(r"(?<![\w-])([a-zA-Z0-9-]+)\s*:\s*([^;{}\"'`\n]*?(?:#[0-9a-fA-F]{3,8}\b|rgba?\()[^;{}\"'`\n]*?)(?=\s*(?:;|\"))")
+_JS_DECL = re.compile(r"(?<![\w-])([A-Za-z0-9-]+)\s*:\s*([\"'])((?:(?!\2)[^\\\n])*?(?:#[0-9a-fA-F]{3,8}\b|rgba?\()(?:(?!\2)[^\\\n])*)\2")
+_MIRROR = re.compile(r"\"([A-Za-z0-9-]+)\"\s*:\s*\"([^\"]*(?:#[0-9a-fA-F]{3,8}\b|rgba?\()[^\"]*)\"")
+_QUOTED_COLOUR = re.compile(r"([\"'])(#[0-9a-fA-F]{3,6}|rgba?\([^()]*\))\1")     # one quoted colour: #EDEDED or rgba(…)
+_LUM_STEPS = {     # a grey of the old palette that is not listed above: the kit step of the same lightness
+    "text": ((60, "var(--ui-bg)"), (100, "var(--ui-text-disabled)"), (140, "var(--ui-text-muted)"),
+             (175, "var(--ui-text-secondary)"), (195, "var(--ui-text-4)"), (215, "var(--ui-text-3)"), (240, "var(--ui-text-2)"),
+             (999, "var(--ui-text-1)")),
+    "surface": ((20, "var(--ui-bg)"), (24, "var(--ui-surface)"), (31, "var(--ui-surface-hover)"),
+                (44, "var(--ui-surface-raised)"), (75, "var(--ui-surface-floating)"), (140, "var(--grey-7)"),
+                (190, "var(--grey-8)"), (999, "var(--ui-text-1)")),
+    "line": ((40, "var(--ui-outline-subtle)"), (57, "var(--ui-outline)"), (95, "var(--ui-outline-strong)"),
+             (190, "var(--ui-text-muted)"), (999, "var(--ui-text-1)")),
+}
+
+
+def _rgb(h):
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def _lum(h):
+    r, g, b = _rgb(h)
+    return (r * 299 + g * 587 + b * 114) / 1000
+
+
+def _sat(h):
+    r, g, b = _rgb(h)
+    return 0 if max(r, g, b) == 0 else (max(r, g, b) - min(r, g, b)) / max(r, g, b)
+
+
+def _num(a):
+    return ("%.2f" % a).rstrip("0").rstrip(".")
+
+
+_KIT_TRIPLETS = {"FFFFFF": "0 0% 100%", "C4C7C5": "0 0% 77%", "F1F3F4": "0 0% 95%", "78D390": "133 56% 68%", "FE6E6E": "0 99% 71%"}
+
+
+def _triplet(name):
+    """the frames also keep their colours as H S% L% triplets (--color-tier-scan: 39.27 70.51% 69.41%), read with hsl();
+    the tinted ones become the kit's colour in the same notation, the grey ones are already neutral"""
+    n = name.lower().removeprefix("--color-")
+    fam = ("78D390" if n.startswith("success") else "FE6E6E" if n.startswith("danger")
+           else "C4C7C5" if n.startswith("tier-community") else "F1F3F4" if n.startswith("tier-generated")
+           else "FFFFFF" if n.startswith(("accent", "tier-scan", "focus-ring", "focusRing", "highlight", "wireframe")) else None)
+    return _KIT_TRIPLETS.get(fam) if fam else None
+
+
+def _parse(token):
+    """a colour token → (six hex digits, alpha)"""
+    t = token.strip().lower()
+    if t.startswith("#"):
+        h = t[1:]
+        if len(h) in (3, 4):
+            h = "".join(c * 2 for c in h)
+        return h[:6].upper(), (int(h[6:8], 16) / 255.0 if len(h) == 8 else 1.0)
+    n = [float(x) for x in re.findall(r"[\d.]+", t)]
+    return "%02X%02X%02X" % tuple(int(round(v)) for v in n[:3]), (n[3] if len(n) > 3 else 1.0)
+
+
+def _kit(role, token):
+    """the kit expression for one colour token; None when it is not the old palette"""
+    h, a = _parse(token)
+    fam = _STATUS.get(h, "FFFFFF" if h in _ACCENTS else h)
+    if h == "4B5563":                                          # tailwind gray-600: a muted text
+        return "var(--ui-text-muted)"
+    if a < 0.999:
+        if fam == "FFFFFF":
+            return "var(--ui-tint-%02d)" % round(min(_TINTS, key=lambda t: abs(t - a)) * 100)
+        if fam in ("FE6E6E", "78D390"):
+            return "rgba(%d, %d, %d, %s)" % (_rgb(fam) + (_num(a),))
+        return ("rgba(0, 0, 0, %s)" if _lum(h) < 96 else "rgba(255, 255, 255, %s)") % _num(a)
+    table = {"text": _PALETTE_TEXT, "surface": _PALETTE_SURFACE, "line": _PALETTE_LINE}[role]
+    if h in table:
+        return table[h]
+    if fam != h:
+        return {"FFFFFF": "var(--ui-text-1)", "FE6E6E": "var(--ui-danger)", "78D390": "var(--ui-success)"}[fam]
+    if _sat(h) <= 0.30:                                        # another near-grey of the same palette
+        return next(kit for top, kit in _LUM_STEPS[role] if _lum(h) < top)
+    return None
+
+
+def _role_of(prop):
+    """text, surface, line or shadow — from a CSS property, or from the name of one of the frames' own tokens"""
+    if prop in _ROLE_OF_PROP:
+        return _ROLE_OF_PROP[prop]
+    p = prop.lower()
+    if p in _ROLE_OF_PROP:
+        return _ROLE_OF_PROP[p]
+    if not p.startswith("--") or "shadow" in p:
+        return None                # not a colour property, or a token that holds a whole shadow: only the stated ones change
+    if any(k in p for k in ("border", "divider", "hairline", "wire", "line", "ring")):
+        return "line"
+    if any(k in p for k in ("bg", "background", "surface", "overlay", "scrim", "track", "fill", "elevated", "card")):
+        return "surface"
+    return "text"
+
+
+def _map_value(role, value, stats):
+    """a declaration value with every colour of the old palette swapped for its kit expression"""
+    out, last, changed = [], 0, False
+    for m in _COLOUR.finditer(value):
+        try:
+            new = _kit(role, m.group(0))
+        except (ValueError, IndexError):
+            new = None
+        if new is None:
+            continue
+        end = m.end()
+        if m.group(0).lower().startswith("rgb") and "/" in m.group(0) and value[end:end + 1] == ")":
+            end += 1            # rgb(237 237 237 / var(--tw-text-opacity, 1)): a compiled Tailwind colour is one value
+        out.append(value[last:m.start()])
+        out.append(new)
+        last = end
+        changed = True
+        stats[role] += 1
+    if not changed:
+        return value
+    out.append(value[last:])
+    return "".join(out)
+
+
+_BARE_HEX = re.compile(r"(['\"])(#[0-9a-fA-F]{6})\1")
+_TRIPLET_DECL = re.compile(r"(--color-[A-Za-z0-9-]+)\s*:\s*\d+(?:\.\d+)?\s+[\d.]+%\s+[\d.]+%\s*;")      # --color-<name>: H S% L%;
+_PICTURE_WORDS = ("palette", "gradient", "tint:", "hex:", "mesh", "colorStop")     # a line that draws a picture keeps its colours
+
+
+def unify_palette(html):
+    """one frame's content with the first version's palette rewritten to the kit; returns (content, {role: count})"""
+    stats = {"text": 0, "surface": 0, "line": 0, "token": 0}
+    names = {n.lower() for n in re.findall(r"--([a-zA-Z0-9-]+)\s*:", html)}     # the frame's own token names
+
+    def stated(name):
+        """the token's stated kit value, looked up under either spelling (--nodeHeader is --node-header); else None"""
+        return _KIT_TOKENS.get("--" + re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", name).lower().lstrip("-"))
+
+    def css(m):
+        value = stated(m.group(1))
+        if value is not None:
+            stats["token"] += 1
+            return m.group(1) + ":" + value
+        if m.group(1).startswith(_PICTURE_TOKENS) or m.group(1) in _KIT_ALIASES:
+            return m.group(0)
+        role = _role_of(m.group(1))
+        if role is None:
+            return m.group(0)
+        return m.group(1) + ":" + _map_value(role, m.group(2), stats)
+
+    def js(m):
+        role = _role_of(m.group(1))
+        if role is None:
+            return m.group(0)
+        return m.group(1) + ":" + m.group(2) + _map_value(role, m.group(3), stats) + m.group(2)
+
+    def mirror(m):                                       # the theme the frames also keep as JSON: "accent":"#E8C27A"
+        key = m.group(1).lower().lstrip("-")
+        if key not in names:
+            return m.group(0)
+        value = stated(key)
+        if value is not None:
+            stats["token"] += 1
+            return '"' + m.group(1) + '":"' + value + '"'
+        role = _role_of("--" + key)
+        if role is None:
+            return m.group(0)
+        return '"' + m.group(1) + '":"' + _map_value(role, m.group(2), stats) + '"'
+
+    def bare(m):                                          # a colour held in plain JS, bound to no CSS property
+        line = out[max(0, m.start() - 220):m.start()]
+        if "\n" in line:                                  # only the line the literal is on
+            line = line[line.rindex("\n") + 1:]
+        if any(w in line for w in _PICTURE_WORDS):
+            return m.group(0)
+        h = m.group(2)[1:].upper()
+        new = _kit("text", m.group(2))
+        if new is None and (h in _PALETTE_LINE or h in _ACCENTS):
+            new = _kit("line", m.group(2))
+        if new is None:
+            return m.group(0)
+        stats["text"] += 1
+        return m.group(1) + new + m.group(1)
+
+    def ternary(line):                                   # a colour inside an expression: border: on ? '#484848' : '#363636'
+        def one(m):
+            before = line[:m.start()]
+            props = list(re.finditer(r"(?<![\w-])([A-Za-z-]+)\s*:\s*", before))
+            if not props or re.search(r"[;{}]", before[props[-1].end():]):
+                return m.group(0)
+            role = _role_of(props[-1].group(1))
+            new = _kit(role, m.group(2)) if role in ("text", "surface", "line") else None
+            if new is None:
+                return m.group(0)
+            stats[role] += 1
+            return m.group(1) + new + m.group(1)
+        return _QUOTED_COLOUR.sub(one, line)
+
+    def triplet(m):
+        value = _triplet(m.group(1))
+        if value is None:
+            return m.group(0)
+        stats["token"] += 1
+        return m.group(1) + ":" + value + ";"
+
+    html = _TRIPLET_DECL.sub(triplet, html)
+    html, tiers = _TIER_COLOURS.subn(_TIER_KIT, html)
+    stats["token"] += tiers
+    html = _TILE_RIM.sub("", html)          # flat picture tiles: no 1px rim
+    out = _JS_DECL.sub(js, _CSS_DECL.sub(css, html))
+    out = _MIRROR.sub(mirror, out)
+    out = "\n".join(ternary(line) if _QUOTED_COLOUR.search(line) else line for line in out.split("\n"))
+    out = _BARE_HEX.sub(bare, out)
+    return out, stats
 
 
 def main():
@@ -2514,7 +2811,7 @@ def main():
                         children: [
                             /*#__PURE__*/ jsxDEV("div", { style: { padding: '8px 10px', borderRadius: 8, border: '1px solid #2A2A2A', background: '#161616', color: '#EDEDED' }, children: "1. 已提交申请 ✓" }, "s1", false),
                             /*#__PURE__*/ jsxDEV("div", { style: { padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(199,215,242,0.35)', background: 'rgba(199,215,242,0.08)', color: '#C7D7F2' }, children: "2. 质检与评级中…" }, "s2", false),
-                            /*#__PURE__*/ jsxDEV("div", { style: { padding: '8px 10px', borderRadius: 8, border: '1px solid #1F1F1F', background: '#111111', color: '#737373' }, children: "3. 通过并上架市场" }, "s3", false)
+                            /*#__PURE__*/ jsxDEV("div", { style: { padding: '8px 10px', borderRadius: 8, background: '#111111', color: '#737373' }, children: "3. 通过并上架市场" }, "s3", false)
                         ]
                     }, void 0, true),
                     /*#__PURE__*/ jsxDEV("div", {
@@ -2623,7 +2920,7 @@ def main():
                     }, void 0, true),
                     error && /*#__PURE__*/ jsxDEV("p", { style: { fontSize: 12, color: '#E8C27A', margin: 0 }, children: error }, void 0, false),
                     /*#__PURE__*/ jsxDEV("div", {
-                        style: { fontSize: 11.5, color: '#737373', padding: '8px 10px', borderRadius: 7, background: '#141414', border: '1px solid #1F1F1F' },
+                        style: { fontSize: 11.5, color: '#737373', padding: '8px 10px', borderRadius: 7, background: '#141414' },
                         children: "审核流程：提交申请 → 拓扑与 4 通道 PBR 贴图质检 → 评级定档 → 上架资产市场（预计 1–3 个工作日）"
                     }, void 0, false),
                     /*#__PURE__*/ jsxDEV("div", {
@@ -4070,7 +4367,6 @@ function inPort(n) {
                                     /*#__PURE__*/ jsxDEV("span", { children: "生成" }, void 0, false)
                                 ]
                             }, "add-gen", true),
-                            /*#__PURE__*/ jsxDEV("div", { className: "ag-ctx-sep" }, "sep", false),
                             /*#__PURE__*/ jsxDEV("button", {
                                 type: "button",
                                 className: "ag-ctx-item",
@@ -4705,6 +5001,14 @@ function inPort(n) {
     else:
         print("node not on PATH; skipping offline syntax check (will verify in browser)")
 
+    # no divider lines: the node cards' header line is the workshop's one divider that is not drawn with --hairline
+    gen, node_lines = re.subn(r",?\s*borderBottom: '1px solid #1F1F1F'", "", gen)
+    assert node_lines == 2, f"expected the two node-header lines in the workshop, found {node_lines}"
+    # ... and the viewport toolbar's button separators, one component that draws a 1 px span
+    gen, seps = re.subn(r'return /\*#__PURE__\*/ jsxDEV\("span", \{\s*"aria-hidden": true,\s*'
+                        r'className: "mx-1 h-4 w-px shrink-0 bg-\[#1F1F1F\]"\s*\}, void 0, false, \{[^{}]*\}, \w+\);',
+                        "return null;", gen)
+    assert seps == 1, f"expected the viewport toolbar's separator in the workshop, found {seps}"
     data["frames"][2]["content"] = gen
 
     # 3. Connect Frame 4 (creator_studio) reviews state to localStorage['pbrmax.studio.reviews.v1']
@@ -4726,6 +5030,10 @@ function inPort(n) {
     cs = cs.replace("name: '扫描级',\n        en: 'Scan-grade',", "name: 'PBRMAX 扫描级',\n        en: 'Scan-grade',", 1)
     cs = cs.replace("name: '社区级',\n        en: 'Community-grade',", "name: '原创资产',\n        en: 'Original',", 1)
     cs = cs.replace("name: '生成级',\n        en: 'Generated',", "name: 'AI 生成',\n        en: 'AI Generated',", 1)
+    # no divider lines: the 1 px accent rule across the top of a creator-studio card
+    cs, card_tops = re.subn(r'/\*#__PURE__\*/ _?jsxDEV\("span", \{\s*"aria-hidden": true,\s*className: "absolute inset-x-0 top-0 h-px",'
+                            r'\s*style: \{\s*backgroundColor: color\s*\}\s*\}, void 0, false, \{[^{}]*\}, \w+\),\s*', "", cs)
+    assert card_tops == 1, f"expected the creator studio's card-top rule once, found {card_tops}"
     data["frames"][4]["content"] = cs
 
     # Replace Frame 1 (discover -> 「资产库」 pure 3D library) with assets_v2.html
@@ -4844,6 +5152,14 @@ function inPort(n) {
             tags = f"\n<script>\n{credits_js}\n</script>\n<script>\n{checkout_js}\n</script>"
             f["content"] = f["content"].replace("</body>", tags + "\n</body>", 1)
 
+    # the first version's palette → the grayscale kit, on the pages that still carried it (the two React frames and
+    # the creator program with its gold; the dashboard and the shell with blue-tinted near-blacks)
+    for f in data["frames"]:
+        if f["name"] in ("generate", "creator_studio", "creator_program", "dashboard"):
+            f["content"], stats = unify_palette(f["content"])
+            print(f"Palette → kit in '{f['name']}': {stats['text']} text, {stats['surface']} surface, "
+                  f"{stats['line']} line, {stats['token']} stated token values")
+
     # WP-10: Global Glossary Replacement + Automated Banned-Term Gate
     GLOSSARY = [
         ("生成 · PBRMAX AI", "生成 3D"),
@@ -4878,7 +5194,8 @@ function inPort(n) {
     print("WP-10 Banned-Term Gate: PASSED (0 hits across all frames)")
 
     # Re-serialize into Flowith-style persistent Left-Right Global Shell
-    shell_tpl = (ROOT / "pbrmax_shell_template.html").read_text(encoding="utf-8")
+    shell_tpl, shell_stats = unify_palette((ROOT / "pbrmax_shell_template.html").read_text(encoding="utf-8"))
+    print(f"Palette → kit in the shell: {shell_stats['text']} text, {shell_stats['surface']} surface, {shell_stats['line']} line")
     assert "__PBRMAX_DATA_JSON__" in shell_tpl, "Shell template missing __PBRMAX_DATA_JSON__ placeholder"
     new_json = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     out_html = shell_tpl.replace("__PBRMAX_DATA_JSON__", new_json, 1)
