@@ -1,0 +1,46 @@
+API http://127.0.0.1:5500
+images and tables go to /Users/ecoplants/Documents/WorkSpace/code/pbrmax-v2/server/test/samples/four-view-compare
+
+1. 青瓷长颈瓶
+   step by step  front  17.1s  1120 image tokens
+   step by step  FAILED: Gemini HTTP 500
+   in one image  26.8s  1680 image tokens
+
+2. 蒸汽阀门
+   step by step  front  12.7s  1120 image tokens
+   step by step  FAILED: Gemini HTTP 500
+   in one image  26.6s  1680 image tokens
+
+3. 木壳收音机
+   step by step  front  16s  1120 image tokens
+   step by step  FAILED: Gemini HTTP 500
+   in one image  32.5s  1680 image tokens
+
+# 四视图两种生成方式的对比
+## 消耗与时间
+| 描述 | 方式 | 调用 | 总耗时 | 输入 token | 图片 token | 估算费用 |
+|---|---|---|---|---|---|---|
+| 青瓷长颈瓶 | 逐步 | 失败：Gemini HTTP 500 |  |  |  |  |
+| 青瓷长颈瓶 | 一次 | 1 | 26.8s | 619 | 1680 | $0.051 |
+| 蒸汽阀门 | 逐步 | 失败：Gemini HTTP 500 |  |  |  |  |
+| 蒸汽阀门 | 一次 | 1 | 26.6s | 624 | 1680 | $0.051 |
+| 木壳收音机 | 逐步 | 失败：Gemini HTTP 500 |  |  |  |  |
+| 木壳收音机 | 一次 | 1 | 32.5s | 603 | 1680 | $0.051 |
+| **合计（3 组）** | 一次 | 3 | 85.9s | 1846 | 5040 | $0.154 |
+## 逐步方式每一步的耗时
+| 描述 | 正面 | 左侧 | 右侧 | 背面 |
+|---|---|---|---|---|
+| 青瓷长颈瓶 | 失败 |
+| 蒸汽阀门 | 失败 |
+| 木壳收音机 | 失败 |
+## 四个视图之间的吻合程度
+| 描述 | 方式 | 宽度差 | 高度差 | 离中心最远 |
+|---|---|---|---|---|
+| 青瓷长颈瓶 | 逐步 | — | — | — |
+| 青瓷长颈瓶 | 一次 | 0% | 0.6% | 0.8% |
+| 蒸汽阀门 | 逐步 | — | — | — |
+| 蒸汽阀门 | 一次 | 23.7% | 2.4% | 2.8% |
+| 木壳收音机 | 逐步 | — | — | — |
+| 木壳收音机 | 一次 | 41.3% | 6.4% | 4.8% |
+## 费用怎么估的
+

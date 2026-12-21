@@ -4798,10 +4798,12 @@ function inPort(n) {
             fc = fc.replace('/*#__PURE__*/ jsxDEV(NavItem, { active: currentPageId === "dashboard"', '/*#__PURE__*/ _jsxDEV(NavItem, { active: currentPageId === "dashboard"')
         data["frames"][fi]["content"] = fc
 
-    # Inject shared scripts cleanly across frames: store -> export -> viewer (home/discover/atlas) -> credits -> checkout
+    # Inject shared scripts cleanly across frames: store -> export -> viewer (home/discover/atlas) -> gen (atlas) -> credits -> checkout
     store_js = (ROOT / "pbrmax_store.js").read_text(encoding="utf-8")
     export_js = (ROOT / "pbrmax_export.js").read_text(encoding="utf-8")
     viewer_js = (ROOT / "pbrmax_viewer.js").read_text(encoding="utf-8")
+    # Client of the local image API (server/index.mjs); Mind Palace creates concept images with it.
+    gen_js = (ROOT / "pbrmax_gen.js").read_text(encoding="utf-8")
     credits_js = (ROOT / "pbrmax_credits.js").read_text(encoding="utf-8")
     checkout_js = (ROOT / "pbrmax_checkout.js").read_text(encoding="utf-8")
 
@@ -4812,6 +4814,8 @@ function inPort(n) {
                 head_tags += '\n<script src="pbrmax_real_catalog.js?v=2"></script>'
             if idx_f in (0, 1, 6):
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
+            if idx_f == 6:
+                head_tags += f"\n<script>\n{gen_js}\n</script>"
             f["content"] = f["content"].replace("</head>", head_tags + "\n</head>", 1)
         if "</body>" in f["content"]:
             tags = f"\n<script>\n{credits_js}\n</script>\n<script>\n{checkout_js}\n</script>"

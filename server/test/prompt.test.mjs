@@ -1,0 +1,289 @@
+// Unit tests for prompt assembly, config validation and hot reload.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { assembleFourFront, assembleFourVariantFront, assembleFourVariantView, assembleFourView, assemblePrompt, BLOCK_NAMES, createConfigStore, loadPromptConfig, normalizeTags, validateConfig } from '../prompt.mjs';
+
+const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url)); // with a trailing slash
+const CONFIG = path.join(SERVER_DIR, 'prompt-config.json');
+const STORE = path.join(SERVER_DIR, '..', 'pbrmax_store.js');
+
+test('the shipped prompt config is valid', () => {
+  assert.deepEqual(validateConfig(loadPromptConfig(CONFIG)), []);
+});
+
+test('validateConfig names what is wrong', () => {
+  const valid = loadPromptConfig(CONFIG);
+  const without = (key) => {
+    const copy = structuredClone(valid);
+    delete copy[key];
+    return copy;
+  };
+  const cases = [
+    [null, ['config must be a JSON object']],
+    [without('version'), ['version must be a non-empty string']],
+    [{ ...valid, order: ['prompt', 'base_rules', 'tags'] }, ['order must list each of base_rules, prompt, tags, reference exactly once']],
+    [{ ...valid, base_rules: { ...valid.base_rules, forbidden: '' } }, ['base_rules.forbidden must be a non-empty string']],
+    [{ ...valid, base_rules: { ...valid.base_rules, extra: 7 } }, ['base_rules.extra must be a non-empty string']],
+    [{ ...valid, tags: {} }, ['tags must be a non-empty object']],
+    [{ ...valid, tag_rules: { precedence: ' ' } }, ['tag_rules.precedence must be a non-empty string']],
+    [{ ...valid, reference: {} }, ['reference.shape must be a non-empty string']]
+  ];
+  for (const [config, expected] of cases) assert.deepEqual(validateConfig(config), expected);
+
+  const brokenTag = structuredClone(valid);
+  brokenTag.tags.material.values.wood = { label: '木材' };
+  assert.deepEqual(validateConfig(brokenTag), ['tags.material.values.wood must be { label, text }']);
+});
+
+test('the prompt is base rules, description, tags, reference — in that order', () => {
+  const config = loadPromptConfig(CONFIG);
+  const tags = normalizeTags(config, { material: 'ceramic', condition: 'weathered', color: 'green' });
+  const text = assemblePrompt(config, { prompt: '宋代破损青瓷长颈瓶', tags, refMode: 'shape', refCount: 1 });
+
+  const blocks = text.split('\n\n');
+  assert.equal(blocks.length, 4);
+  assert.equal(blocks[0], Object.values(config.base_rules).join('\n'));
+  assert.equal(blocks[1], '宋代破损青瓷长颈瓶');
+  assert.equal(blocks[2], [
+    config.tag_rules.precedence,
+    'Material: ceramic, with a glaze layer, subtle glaze pooling and fine surface imperfections.',
+    'Condition: weathered, with erosion, pitting, fading and fine cracks.',
+    'Color: teal green tones.'
+  ].join('\n'));
+  assert.equal(blocks[3], config.reference.shape);
+
+  // Without a reference the reference block is left out.
+  const noRef = assemblePrompt(config, { prompt: '宋代破损青瓷长颈瓶', tags }).split('\n\n');
+  assert.equal(noRef.length, 3);
+  // Without tags or a reference, only the rules and the description are left.
+  const plain = assemblePrompt(config, { prompt: '宋代破损青瓷长颈瓶' }).split('\n\n');
+  assert.deepEqual(plain, [blocks[0], blocks[1]]);
+  // Tags alone are enough to generate something.
+  const tagsOnly = assemblePrompt(config, { tags }).split('\n\n');
+  assert.deepEqual(tagsOnly, [blocks[0], blocks[2]]);
+});
+
+test('the order of the blocks comes from the config', () => {
+  const config = loadPromptConfig(CONFIG);
+  const tags = normalizeTags(config, { style: 'modern' });
+  const text = assemblePrompt({ ...config, order: ['tags', 'prompt', 'reference', 'base_rules'] }, { prompt: '台灯', tags, refCount: 2 });
+  const blocks = text.split('\n\n');
+  assert.equal(blocks.length, 4);
+  assert.ok(blocks[0].includes('Style: modern contemporary design with clean, simple forms.'));
+  assert.equal(blocks[1], '台灯');
+  assert.equal(blocks[2], config.reference.shape);
+  assert.equal(blocks[3], Object.values(config.base_rules).join('\n'));
+});
+
+test('normalizeTags accepts a value or an array, and rejects what the config does not define', () => {
+  const config = loadPromptConfig(CONFIG);
+  assert.deepEqual(normalizeTags(config, { material: 'wood' }), [['material', ['wood']]]);
+  // '' means "all" in the front-end and is skipped; duplicates are dropped.
+  assert.deepEqual(normalizeTags(config, { material: ['metal', 'ceramic', 'metal'], style: '' }), [['material', ['metal', 'ceramic']]]);
+  assert.deepEqual(normalizeTags(config, {}), []);
+  // The output follows the dimension order of the config, not of the request.
+  assert.deepEqual(normalizeTags(config, { color: 'red', category: 'furniture' }), [['category', ['furniture']], ['color', ['red']]]);
+  assert.throws(() => normalizeTags(config, { material: 'clay' }), /unknown tag material: "clay"/);
+  assert.throws(() => normalizeTags(config, { material: ['metal', 5] }), /unknown tag material: 5/);
+  assert.throws(() => normalizeTags(config, { colr: 'red' }), /unknown tag dimension: "colr"/);
+  assert.throws(() => normalizeTags(config, { constructor: 'x' }), /unknown tag dimension: "constructor"/);
+});
+
+test('several values of one dimension are all written into the prompt', () => {
+  const config = loadPromptConfig(CONFIG);
+  const tags = normalizeTags(config, { material: ['metal', 'wood'] });
+  const text = assemblePrompt(config, { tags });
+  assert.ok(text.includes('Material: metal, with physically correct reflectance, micro-scratches and machined or cast surface detail; wood, with visible grain, pores and fine tool marks.'));
+});
+
+test('every tag the front-end can send has a phrase with the same label', () => {
+  const config = loadPromptConfig(CONFIG);
+  const window = { addEventListener() {} };
+  vm.runInNewContext(fs.readFileSync(STORE, 'utf8'), { window }); // defines window.PBRMAX_STORE
+  const { worldOptions, worldColors } = window.PBRMAX_STORE;
+
+  for (const [dimension, definition] of Object.entries(worldOptions)) {
+    for (const { v, n } of definition.opts) {
+      if (!v) continue; // "全部"
+      assert.equal(config.tags[dimension]?.values[v]?.label, n, `tags.${dimension}.values.${v}`);
+    }
+  }
+  for (const { v, n } of worldColors) {
+    assert.equal(config.tags.color?.values[v]?.label, n, `tags.color.values.${v}`);
+  }
+});
+
+test('the config is reloaded when the file changes; a broken edit keeps the last valid one', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pbrmax-prompt-'));
+  try {
+    const file = path.join(dir, 'prompt-config.json');
+    const valid = loadPromptConfig(CONFIG);
+    const write = (config) => fs.writeFileSync(file, JSON.stringify(config));
+    write({ ...valid, version: 'v1' });
+    const notes = [];
+    const store = createConfigStore(file, { log: (message) => notes.push(message) });
+
+    assert.equal(store.get().version, 'v1');
+    assert.equal(store.get().version, 'v1'); // unchanged file: no reload
+    assert.deepEqual(notes, []);
+
+    write({ ...valid, version: 'v2', base_rules: { ...valid.base_rules, forbidden: `${valid.base_rules.forbidden} MARKER.` } });
+    assert.equal(store.get().version, 'v2');
+    assert.ok(store.get().base_rules.forbidden.endsWith('MARKER.'));
+    assert.deepEqual(notes, ['prompt-config reloaded: version v2']);
+
+    fs.writeFileSync(file, '{ not json');
+    assert.equal(store.get().version, 'v2'); // still the last valid config
+    assert.equal(notes.length, 2);
+    assert.match(notes[1], /not reloaded; keeping version v2 .*invalid JSON/);
+
+    fs.unlinkSync(file);
+    assert.equal(store.get().version, 'v2');
+    assert.equal(notes.length, 3);
+    assert.match(notes[2], /missing/);
+
+    write({ ...valid, version: 'v3' });
+    assert.equal(store.get().version, 'v3');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the four-view part of the config is checked', () => {
+  const valid = loadPromptConfig(CONFIG);
+  const broken = structuredClone(valid);
+  delete broken.four_view;
+  assert.deepEqual(validateConfig(broken), ['four_view must be an object']);
+
+  const cases = [
+    [(four) => { four.synthesis = 'no placeholders here'; }, ['four_view.synthesis must contain {labels}', 'four_view.synthesis must contain {description}']],
+    [(four) => { delete four.names.back; }, ['four_view.names must give a name to each of front, left, right, back']],
+    [(four) => { four.views.left.refs = ['back']; }, ['four_view.views.left.refs must list views that are made before it']],
+    [(four) => { four.views.back.refs = []; }, ['four_view.views.back.refs must list views that are made before it']],
+    [(four) => { four.views.right.description = ''; }, ['four_view.views.right.description must be a non-empty string']],
+    [(four) => { four.background = ''; }, ['four_view.background must be a non-empty string']],
+    [(four) => { four.lighting = ' '; }, ['four_view.lighting must be a non-empty string']],
+    [(four) => { delete four.variant; }, ['four_view.variant must be an object']],
+    [(four) => { delete four.variant.short.left; }, ['four_view.variant.short must give a name to each of front, left, right, back']],
+    [(four) => { four.variant.none = ''; }, ['four_view.variant.none must be a non-empty string']],
+    [(four) => { four.variant.front = 'no placeholders'; }, ['four_view.variant.front must contain {labels}', 'four_view.variant.front must contain {prompt}']],
+    [(four) => { four.variant.view = '{labels} {made} {view}'; }, ['four_view.variant.view must contain {prompt}']]
+  ];
+  for (const [breakIt, expected] of cases) {
+    const copy = structuredClone(valid);
+    breakIt(copy.four_view);
+    assert.deepEqual(validateConfig(copy), expected);
+  }
+});
+
+test('a variant is made from the four views as they are and the description of the change', () => {
+  const config = loadPromptConfig(CONFIG);
+  const four = config.four_view;
+  const prompt = '车斗改成绿色';
+  const labels = 'the FRONT view, the LEFT view, the RIGHT view, the BACK view';
+  const tags = normalizeTags(config, { material: 'ceramic' });
+
+  // The front: the current front with the change applied, under the rules of a four-view run.
+  const front = assembleFourVariantFront(config, { prompt, tags });
+  const blocks = front.split('\n\n');
+  assert.equal(blocks[0], config.base_rules.priority);
+  assert.ok(blocks[1].startsWith('You are a multi-view product photography editor. You are given the four CURRENT views of ONE object, in order: '));
+  assert.ok(blocks[1].includes(labels));
+  assert.ok(blocks[1].includes('Generate its NEW FRONT view: the CURRENT FRONT view with this change applied: ' + prompt + '.'));
+  assert.equal(blocks[2], `${four.framing} ${four.front_camera}`);
+  assert.ok(blocks.includes(four.background), 'a cut-out, like every four-view run');
+  assert.ok(blocks.includes(four.lighting));
+  assert.ok(blocks.includes(config.base_rules.material));
+  assert.ok(blocks.includes(config.base_rules.forbidden));
+  assert.ok(front.endsWith('Material: ' + config.tags.material.values.ceramic.text + '.'), 'tags chosen on purpose go along, as the last line');
+  assert.ok(!/[{}]/.test(front), 'no placeholder is left in');
+  // It is the same object, not a new one: no single-image rules, and no shape reference.
+  assert.ok(!front.includes('three-quarter product view'));
+  assert.ok(!front.includes(config.reference.shape));
+
+  // A side or the back: the current view from that side with the same change, the new front showing what it is.
+  const left = assembleFourVariantView(config, 'left', { prompt, made: ['front'] });
+  assert.ok(left.startsWith('You are a multi-view product photography editor.'));
+  assert.ok(left.includes('First its four CURRENT views, in order: ' + labels + '.'));
+  assert.ok(left.includes('Then the NEW views made so far, in order: the NEW FRONT view.'));
+  assert.ok(left.includes('The NEW FRONT view is the CURRENT FRONT view with this change applied: ' + prompt + '.'));
+  assert.ok(left.includes('Generate the NEW LEFT view: the CURRENT LEFT view with the same change applied.'));
+  assert.ok(left.includes('as they are in the CURRENT LEFT view'));
+  assert.ok(left.includes(four.match_references));
+  assert.ok(left.includes(four.background));
+  assert.ok(!/[{}]/.test(left));
+  assert.match(assembleFourVariantView(config, 'right', { prompt, made: [] }), /in order: none\./);
+  assert.match(assembleFourVariantView(config, 'back', { prompt, made: ['front', 'left', 'right'] }), /in order: the NEW FRONT view, the NEW LEFT view, the NEW RIGHT view\./);
+  assert.ok(assembleFourVariantView(config, 'back', { prompt, tags }).endsWith(config.tags.material.values.ceramic.text + '.'));
+
+  // The description is the caller's text and goes in as it is: "$&" in it is not read as a pattern.
+  const odd = '换成 $& 和 $1 还有 $$';
+  assert.ok(assembleFourVariantFront(config, { prompt: odd }).includes('with this change applied: ' + odd + '.'));
+});
+
+test('the front of a four-view run faces the camera, where a concept image is turned', () => {
+  const config = loadPromptConfig(CONFIG);
+  const tags = normalizeTags(config, { material: 'ceramic' });
+  const blocks = assembleFourFront(config, { prompt: '宋代破损青瓷长颈瓶', tags, refCount: 1 }).split('\n\n');
+  assert.equal(blocks.length, 4);
+  assert.ok(blocks[0].startsWith(config.base_rules.priority));
+  assert.ok(blocks[0].includes('straight-on FRONT view'));
+  assert.ok(blocks[0].includes(config.four_view.background));
+  assert.ok(!blocks[0].includes(config.base_rules.background));
+  assert.ok(blocks[0].includes(config.base_rules.forbidden));
+  assert.ok(!blocks[0].includes('three-quarter product view'));
+  assert.deepEqual(blocks.slice(1), assemblePrompt(config, { prompt: '宋代破损青瓷长颈瓶', tags, refCount: 1 }).split('\n\n').slice(1));
+  // A concept image still asks for the three-quarter view and the dark backdrop.
+  assert.ok(assemblePrompt(config, { prompt: '宋代破损青瓷长颈瓶' }).includes('three-quarter product view'));
+  assert.ok(assemblePrompt(config, { prompt: '宋代破损青瓷长颈瓶' }).includes(config.base_rules.background));
+});
+
+test('four views are cut-outs on a transparent background, like the four views of the library', () => {
+  const config = loadPromptConfig(CONFIG);
+  const four = config.four_view;
+  for (const text of [assembleFourFront(config, { prompt: '台灯' }), assembleFourView(config, 'left', []), assembleFourView(config, 'back', [])]) {
+    assert.ok(text.includes(four.background), 'asks for the transparent background');
+    assert.ok(text.includes(four.lighting), 'uses the lighting of a cut-out');
+    assert.ok(!text.includes(config.base_rules.background), 'does not ask for the dark backdrop of a concept image');
+    assert.ok(!/contact shadow directly beneath/.test(text), 'a cut-out has no shadow on the ground');
+    assert.ok(text.includes(config.base_rules.material), 'keeps the material rule');
+  }
+});
+
+test('a side or the back is described by the views made before it, not by the original description', () => {
+  const config = loadPromptConfig(CONFIG);
+  const text = assembleFourView(config, 'back', normalizeTags(config, { condition: 'rust' }));
+  const { back } = config.four_view.views;
+  assert.ok(text.startsWith(`You are a multi-view product photography synthesizer. You are given reference images of ONE subject, in order: the FRONT view, the view from 90 degrees to the LEFT of the front, the view from 90 degrees to the RIGHT of the front. Generate the exact same subject seen from ${back.description}`));
+  assert.ok(text.includes(config.four_view.match_references));
+  assert.ok(text.includes(config.four_view.framing));
+  assert.ok(text.includes(config.four_view.lighting));
+  assert.ok(text.endsWith('Condition: rusted, with patchy orange-brown oxidation and flaking corrosion.'));
+  assert.ok(!/[{}]/.test(assembleFourView(config, 'left', [])), 'no placeholder is left in');
+  // The left view has only the front to go by.
+  assert.match(assembleFourView(config, 'left', []), /in order: the FRONT view\. Generate/);
+});
+
+test('left and right mean what the library means: seen from that side of the front picture', () => {
+  // In the library's own four-view sets the object's front points to the RIGHT in left.png and to the
+  // LEFT in right.png (camera moved to that side of the first picture). On 2026-12-17 the prompts
+  // said "the subject's LEFT profile", which gave the opposite; a user caught it in the page.
+  const config = loadPromptConfig(CONFIG);
+  const { left, right, back } = config.four_view.views;
+  assert.match(left.description, /to the LEFT of the FRONT reference/);
+  assert.match(left.description, /front of the subject points to the RIGHT edge/);
+  assert.match(right.description, /to the RIGHT of the FRONT reference/);
+  assert.match(right.description, /front of the subject points to the LEFT edge/);
+  assert.match(back.description, /lies on the LEFT in the FRONT reference lies on the RIGHT/);
+  // Neither way of naming the side is left ambiguous.
+  for (const text of [left.description, right.description, back.description]) assert.ok(!/subject's (LEFT|RIGHT)/.test(text), text);
+});
+
+test('BLOCK_NAMES is the order the product asks for', () => {
+  assert.deepEqual(BLOCK_NAMES, ['base_rules', 'prompt', 'tags', 'reference']);
+});

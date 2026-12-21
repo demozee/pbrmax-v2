@@ -1,0 +1,140 @@
+/* PBRMAX generation client: the only code in the pages that talks to the image API (server/index.mjs). */
+(function () {
+  if (window.PBRMAX_GEN) return;
+
+  var DEFAULT_BASE = 'http://127.0.0.1:5500'; // for a page that was opened as a local file
+  var FOUR_STEPS = ['front', 'left', 'right', 'back'];
+
+  // Where the API is, in this order:
+  //   1. the page URL: index.html?api=http://10.0.0.5:5500
+  //   2. the address the page itself came from, when that is http(s). The API server provides the
+  //      page, so this is the usual case, on the LAN as much as on the machine itself.
+  //   3. this machine's default port, for a page opened as a local file.
+  function baseUrl() {
+    var override = '';
+    var origin = '';
+    try {
+      // The shell does not forward URL parameters to the embedded page, so read the top-level address.
+      var location = window.top && window.top.location ? window.top.location : window.location;
+      override = new URLSearchParams(location.search).get('api') || '';
+      origin = /^https?:$/.test(location.protocol) ? location.origin : '';
+    } catch (_) {}
+    return String(override || origin || DEFAULT_BASE).replace(/\/+$/, '');
+  }
+
+  // The fields that every generation route takes.
+  function pick(options) {
+    var body = {
+      prompt: options.prompt || '',
+      tags: options.tags || {},
+      refs: options.refs || []
+    };
+    if (options.refMode) body.ref_mode = options.refMode;
+    return body;
+  }
+
+  // Posts to a generation route. Addresses in the answer are made full, so they can go straight into <img src>.
+  function request(route, body, signal) {
+    var base = baseUrl();
+    return fetch(base + route, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: signal
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') throw err; // cancelled by the caller
+      var unreachable = new Error('连不上生成接口（' + base + '）。请先在 server 目录运行 node index.mjs。');
+      unreachable.code = 'network';
+      throw unreachable;
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok || !(data.image || data.views)) {
+          var failure = new Error(data.error || ('HTTP ' + response.status));
+          failure.status = response.status;
+          failure.detail = data.detail;
+          // The service names the request in the answer, so that a complaint can point at its log line.
+          failure.requestId = response.headers.get('x-request-id') || '';
+          if (!response.ok && !data.error) failure.code = 'not-api'; // some other server answered
+          throw failure;
+        }
+        var full = function (address) {
+          return address ? new URL(address, base).href : null;
+        };
+        if (data.image_url) data.image_url = full(data.image_url);
+        return data;
+      });
+    });
+  }
+
+  // One view of a four-view run. options.step is front, left, right or back; options.views holds
+  // what the steps before it answered.
+  // A variant (options.base: the four views of the object as it is now, with options.prompt saying
+  // what to change) carries both with every step.
+  // Otherwise, reference pictures (refs, refMode) count for the front view only: the service turns
+  // down a later view that carries them, since that view is built on the views made before it.
+  function generateFourStep(options, signal) {
+    var body = pick(options);
+    if (options.base) { body.base = options.base; delete body.refs; delete body.refMode; }
+    else if (options.step !== 'front') { delete body.refs; delete body.refMode; }
+    body.step = options.step;
+    body.views = {};
+    for (var name in options.views || {}) body.views[name] = options.views[name].image_url || options.views[name];
+    return request('/api/genfour/step', body, signal);
+  }
+
+  // Step by step: the front first, then each side built on the views made before it.
+  // onView(step, data) is called as each view arrives. Aborting `signal` stops the run at once; the
+  // views that onView already received have been made and are the caller's to keep.
+  // `views` are views the run already has (from an earlier attempt), so it continues after them.
+  async function generateFourViews(options, hooks) {
+    hooks = hooks || {};
+    var views = Object.assign({}, hooks.views);
+    for (var i = 0; i < FOUR_STEPS.length; i++) {
+      var step = FOUR_STEPS[i];
+      if (views[step]) continue; // made before
+      if (hooks.signal && hooks.signal.aborted) break;
+      var data = await generateFourStep(Object.assign({}, options, { step: step, views: views }), hooks.signal);
+      views[step] = data;
+      if (hooks.onView) hooks.onView(step, data);
+    }
+    return views;
+  }
+
+  // Turns a failure into one line for the user. Anything unexpected is shown as it is, for debugging.
+  function describeError(err) {
+    var message = err && err.message ? String(err.message) : String(err);
+    // The service names every request; its log knows that name.
+    var id = err && err.requestId ? '（请求编号 ' + err.requestId + '）' : '';
+    if (err && err.code === 'network') return message;
+    if (err && err.code === 'not-api') {
+      // The page was not opened from the API server, so its own address has no API behind it.
+      return '页面不是从接口服务打开的，在「' + baseUrl() + '」上找不到生成接口。'
+        + '用 node index.mjs 的地址打开页面，或者在页面地址后加上 ?api=http://<主机>:5500。';
+    }
+    if (err && err.status === 429) return '生成得太频繁了，请过两分钟再试。' + id;
+    if (err && err.status === 422) return '这个描述没有通过内容安全检查，换个说法再试。' + id;
+    if (err && err.status === 504) return '生成超时了，请再试一次。' + id;
+    if (err && err.status === 500 && /GEMINI_API_KEY/.test(message)) {
+      return '服务端还没有配置 key：在 server/.env 里填 GEMINI_API_KEY，然后重启服务。' + id;
+    }
+    // The service could not reach the gateway at all: nothing was generated, so nothing was spent.
+    if (/^Gemini network error/.test(message)) {
+      return '连不上中转站，这一张没有生成。稍后再试；一直这样的话，是这台机器到中转站的网络不通，或者中转站暂时不可用。' + id;
+    }
+    var code = /HTTP (\d+)$/.exec(message);
+    if (err && err.status === 502 && code) {
+      // The gateway failed on its own side. Nothing was generated, so nothing was spent.
+      return '中转站返回了 ' + code[1] + '，这一张没有生成。多半是中转站那边的问题，稍后再试；一直这样，就把请求编号发给中转站的管理员。' + id;
+    }
+    // The gateway's own error page is HTML; only its words are worth showing.
+    var detail = err && err.detail ? String(err.detail).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+    return '生成失败：' + message + (detail ? '（' + detail + '）' : '') + id;
+  }
+
+  window.PBRMAX_GEN = {
+    generateFourViews: generateFourViews,
+    generateFourStep: generateFourStep,
+    describeError: describeError,
+    baseUrl: baseUrl
+  };
+})();
