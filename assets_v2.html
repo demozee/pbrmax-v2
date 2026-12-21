@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="pbrmax_live_media.js?v=1"></script>
 <style>
 :root {
   --bg: #0F0F0F;
@@ -54,20 +55,19 @@ input, select { font: inherit; color: inherit; }
 /* COLLAPSIBLE FIGMA-STYLE FILTER DRAWER (Node 2577:3616 — Default Collapsed!) */
 .filter-rail {
   width: 0; flex-shrink: 0; height: 100%;
-  background: #0F0F0F; border-right: 0 solid var(--b-sub);
+  background: var(--bg); border-right: 0 solid var(--b-sub);
   display: flex; flex-direction: column;
   overflow: hidden; opacity: 0; pointer-events: none;
   transition: width 200ms ease, opacity 160ms ease;
 }
 .filter-rail.open {
-  width: 196px; border-right-width: 1px; opacity: 1; pointer-events: auto;
+  width: 196px; opacity: 1; pointer-events: auto;
 }
 .fr-inner {
   width: 196px; height: 100%; display: flex; flex-direction: column; overflow: hidden;
 }
 .fr-head {
   height: 60px; padding: 0 12px; flex-shrink: 0;
-  border-bottom: 1px solid var(--b-sub);
   display: flex; align-items: center; justify-content: space-between;
 }
 .fr-title { font-size: 14px; font-weight: 600; color: var(--t1); letter-spacing: 0.02em; }
@@ -82,7 +82,7 @@ input, select { font: inherit; color: inherit; }
   display: flex; flex-direction: column; gap: 4px;
 }
 .fr-scroll::-webkit-scrollbar { width: 4px; }
-.fr-scroll::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+.fr-scroll::-webkit-scrollbar-thumb { background: var(--elevated); border-radius: 4px; }
 
 /* Figma 2577:3616 Accordion Sections */
 .fg-sec { display: flex; flex-direction: column; margin-bottom: 4px; }
@@ -104,17 +104,17 @@ input, select { font: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   font-size: 11.5px; color: var(--t2); text-align: left; transition: background 110ms, color 110ms;
 }
-.fg-row:hover { background: #161616; color: #FFFFFF; }
+.fg-row:hover { background: var(--surface); color: #FFFFFF; }
 .fg-row.active { color: #FFFFFF; }
 .fg-row-l { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fg-ico-sq {
-  width: 14px; height: 14px; border-radius: 3px; background: #262626; flex-shrink: 0;
+  width: 14px; height: 14px; border-radius: 3px; background: var(--elevated); flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center; color: var(--t2); font-size: 8.5px;
 }
 /* Figma hollow square -> solid-core square (monochrome ramp) */
 .fg-chk {
   width: 11px; height: 11px; flex-shrink: 0; position: relative;
-  border: 1px solid #484848; background: #0F0F0F; transition: border-color 110ms;
+  border: 1px solid var(--b-str); background: var(--bg); transition: border-color 110ms;
 }
 .fg-row.active .fg-chk { border-color: #FFFFFF; }
 .fg-row.active .fg-chk::after {
@@ -123,7 +123,7 @@ input, select { font: inherit; color: inherit; }
 /* Circular Radio Indicator for single-select Sort */
 .fg-rad {
   width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; position: relative;
-  border: 1px solid #484848; background: #0F0F0F; transition: border-color 110ms;
+  border: 1px solid var(--b-str); background: var(--bg); transition: border-color 110ms;
 }
 .fg-row.active .fg-rad { border-color: #FFFFFF; }
 .fg-row.active .fg-rad::after {
@@ -136,7 +136,7 @@ input, select { font: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: space-between; gap: 4px;
   font-size: 11.5px; color: var(--t2); text-align: left; transition: background 110ms, color 110ms;
 }
-.fg-tree-row:hover { background: #161616; color: #FFFFFF; }
+.fg-tree-row:hover { background: var(--surface); color: #FFFFFF; }
 .fg-tree-row.active { background: #1A1A1A; color: #FFFFFF; font-weight: 500; }
 .fg-tree-l { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
 .fg-tree-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -152,30 +152,30 @@ input, select { font: inherit; color: inherit; }
 .fg-slider-row { display: flex; flex-direction: column; gap: 4px; }
 .fg-slider-box {
   height: 28px; padding: 0 10px; border-radius: 999px;
-  border: 1px solid #262626; background: #161616;
+  border: 1px solid var(--b-sub); background: var(--surface);
   display: flex; align-items: center; gap: 8px;
 }
 .fg-slider-lbl { font-size: 11px; color: var(--t3); flex-shrink: 0; }
 .fg-slider-in {
-  flex: 1; -webkit-appearance: none; appearance: none; height: 2px; background: #484848; outline: none;
+  flex: 1; -webkit-appearance: none; appearance: none; height: 2px; background: var(--ui-surface-raised); outline: none;
 }
 .fg-slider-in::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none; width: 11px; height: 11px; border-radius: 50%;
-  background: #0F0F0F; border: 2px solid #FFFFFF; cursor: pointer;
+  background: var(--bg); border: 2px solid #FFFFFF; cursor: pointer;
 }
 .fg-ticks {
   display: flex; justify-content: space-between; padding: 0 10px 0 26px;
   font-family: var(--mono); font-size: 9.5px; color: var(--t3);
 }
 
-.fr-foot { padding: 10px 10px 12px; border-top: 1px solid var(--b-sub); flex-shrink: 0; }
+.fr-foot { padding: 10px 10px 12px; flex-shrink: 0; }
 .fr-bridge {
   width: 100%; padding: 8px 10px; border-radius: 7px;
-  background: var(--surface); border: 1px solid var(--b-sub);
+  background: var(--surface);
   text-align: left; display: flex; flex-direction: column; gap: 2px;
-  transition: border-color 140ms, background 140ms;
+  transition: background 140ms;
 }
-.fr-bridge:hover { border-color: var(--b-str); background: var(--elevated); }
+.fr-bridge:hover { background: var(--elevated); }
 .fr-bridge-k { font-size: 10.5px; color: var(--t3); }
 .fr-bridge-v { font-size: 11.5px; font-weight: 500; color: var(--t1); }
 
@@ -191,7 +191,7 @@ input, select { font: inherit; color: inherit; }
 .filter-tog-btn.active { background: #FFFFFF; border-color: #FFFFFF; color: #000000; font-weight: 600; }
 .filter-badge {
   font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 999px;
-  background: #262626; color: #FFFFFF; display: none;
+  background: var(--elevated); color: #FFFFFF; display: none;
 }
 .filter-badge.show { display: inline-block; }
 .filter-tog-btn.active .filter-badge { background: #000000; color: #FFFFFF; }
@@ -203,7 +203,7 @@ input, select { font: inherit; color: inherit; }
   background: var(--bg);
 }
 .lib-main::-webkit-scrollbar { width: 6px; }
-.lib-main::-webkit-scrollbar-thumb { background: #262626; border-radius: 6px; }
+.lib-main::-webkit-scrollbar-thumb { background: var(--elevated); border-radius: 6px; }
 
 /* TOP GENEROUS SEARCH BAR + FILTER TOGGLE */
 .main-top {
@@ -245,48 +245,49 @@ input, select { font: inherit; color: inherit; }
 }
 .btn-ghost:hover { border-color: var(--b-str); color: #FFFFFF; }
 
-/* ASSET GRID SECTION */
+/* STICKY PATH ROW — navigation only (back arrow + path); hidden over the plain asset grid, where the big
+   「全部资产」 heading names the grid (see syncBreadcrumb) */
 .sec-bar {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 12px;
 }
-.sec-title { font-size: 14px; font-weight: 600; color: var(--t1); display: inline-flex; align-items: center; gap: 8px; }
-.sec-hint { font-size: 11.5px; color: var(--t3); }
 
-/* Justified Equal-Height, Mixed-Width 3D Asset Gallery (pbrmax.cn/discover style) */
+/* Uniform-height asset grid — the rule for every asset waterfall (2026-12-20): all rows are one tile high, and a
+   card is as wide as its picture's shape needs — one column for a square picture, two for about 2:1, three for a
+   panorama — so pictures are shown whole and never cropped. The flow is dense (a later card may move up into a
+   row), and layoutGrid() in the script closes whatever gap is left at a row's end by widening that row's last
+   card: every row spans the full width, so the seams sit on the same columns from row to row.
+   The tile look itself — flat surface, no rim — is the .ui-tile component from pbrmax_ui_components.css. */
+/* … (see the note above) The track rule is the same at every width: columns of at least 220px — on a narrow
+   screen at least 46% of the width, which gives two columns and never lets a track collapse. */
 .grid {
-  display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch;
-}
-.grid::after {
-  content: ""; flex-grow: 10; min-width: 180px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 46%), 1fr)); gap: 12px;
+  grid-auto-rows: var(--tile-h, auto); grid-auto-flow: row dense;
 }
 
 .card {
-  position: relative; border-radius: 8px; overflow: hidden;
-  border: 1px solid var(--b-sub); background: #000000;
+  position: relative; min-width: 0; grid-column: span var(--span, 1);
   cursor: pointer; display: flex; flex-direction: column;
-  transition: border-color 150ms, transform 150ms;
 }
-.card:hover { border-color: var(--b-str); transform: translateY(-2px); }
 .c-stage {
-  position: relative; width: 100%; height: 248px; background: #000000; overflow: hidden;
+  position: relative; flex: 1; min-height: 0; width: 100%; background: var(--ui-surface); overflow: hidden;
 }
-.c-stage.is-alpha {
-  background: radial-gradient(circle at 50% 48%, #222222 0%, #121212 68%, #0A0A0A 100%);
-  display: flex; align-items: center; justify-content: center;
-}
-.c-still { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 220ms, transform 280ms ease; }
-.c-stage.is-alpha .c-still { object-fit: contain; padding: 14px; filter: drop-shadow(0 12px 22px rgba(0,0,0,0.65)); }
+.c-stage.is-alpha { display: flex; align-items: center; justify-content: center; }
+.c-still { width: 100%; height: 100%; object-fit: contain; display: block; transition: opacity 220ms, transform 280ms ease; }
+/* no drop shadow under the picture: the card is one flat colour, and a shadow around every object made cards
+   look unevenly dark (the shadow grew with the object) */
+.c-stage.is-alpha .c-still { object-fit: contain; padding: 14px; }
 .card:hover .c-still { transform: scale(1.03); }
-.fg-l2-list { display: none; flex-direction: column; gap: 1px; padding-left: 9px; margin: 1px 0; border-left: 1px solid #222222; margin-left: 5px; }
+.fg-l2-list { display: none; flex-direction: column; gap: 1px; padding-left: 9px; margin: 1px 0; margin-left: 5px; }
 .fg-l2-list.open { display: flex; }
-.fg-l3-list { display: none; flex-direction: column; gap: 1px; padding-left: 8px; margin: 1px 0; border-left: 1px solid #1E1E1E; margin-left: 5px; }
+.fg-l3-list { display: none; flex-direction: column; gap: 1px; padding-left: 8px; margin: 1px 0; margin-left: 5px; }
 .fg-l3-list.open { display: flex; }
 .fg-tree-arrow.open { transform: rotate(90deg); color: #FFFFFF; }
 .load-more-wrap {
-  flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 12px;
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px;
   padding: 24px 0 8px;
 }
+.grid-sentinel { grid-column: 1 / -1; height: 1px; }
 .dv-img-stage {
   width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 48px 40px 28px;
 }
@@ -297,42 +298,44 @@ input, select { font: inherit; color: inherit; }
 .c-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 220ms; }
 .card.rotating .c-3d { opacity: 1; }
 .card.rotating .c-still { opacity: 0; }
-/* Pure clean asset at rest; reveal tags & info overlay smoothly on hover */
+/* Pure clean asset at rest; on hover only two things show — the name with its price, and add-to-cart at the top
+   right (a bare icon like a 心灵宫殿 pin's bookmark: no button chrome, outlined glyph, white once in the cart).
+   No tier or type labels: the user asked for the card to stay clean (2026-12-21). */
 .c-top {
-  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 4;
-  display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+  position: absolute; top: 8px; right: 8px; z-index: 4;
+  display: flex; justify-content: flex-end; pointer-events: none;
   opacity: 0; transition: opacity 160ms ease;
 }
-.card:hover .c-top, .card.rotating .c-top { opacity: 1; }
-.tier {
-  font-size: 10.5px; font-weight: 500; padding: 2px 7px; border-radius: 4px;
-  background: rgba(0,0,0,0.78); backdrop-filter: blur(8px);
+.card:hover .c-top, .card.rotating .c-top, .card:focus-within .c-top { opacity: 1; }
+.c-cart {
+  width: 32px; height: 32px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer;
+  color: var(--ui-text-4); display: inline-flex; align-items: center; justify-content: center;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.55));   /* keeps the glyph readable when it sits over a light object */
+  transition: color 130ms, transform 130ms;
 }
-.tier.scan { border: 1px solid #484848; color: #FFFFFF; }
-.tier.ai3d { border: 1px solid #363636; color: #C6C6C6; }
-.rot-tag {
-  font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px;
-  background: rgba(0,0,0,0.78); border: 1px solid #363636; color: #C6C6C6;
-}
-.card.rotating .rot-tag { border-color: #FFFFFF; color: #FFFFFF; }
+.c-cart:hover { color: #FFFFFF; transform: scale(1.08); }
+.c-cart svg { width: 20px; height: 20px; }
+.c-cart.in-cart { color: #FFFFFF; }
+.c-cart .i-check { display: none; }
+.c-cart.in-cart .i-cart { display: none; }
+.c-cart.in-cart .i-check { display: block; }
 
 .c-foot {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
-  padding: 28px 13px 11px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+  padding: 26px 13px 11px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
   background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.58) 58%, transparent 100%);
   opacity: 0; transform: translateY(4px); pointer-events: none;
   transition: opacity 160ms ease, transform 160ms ease;
 }
 .card:hover .c-foot, .card.rotating .c-foot { opacity: 1; transform: translateY(0); }
 .c-name { font-size: 13px; font-weight: 500; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.c-spec { font-family: var(--mono); font-size: 10.5px; color: var(--t3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Yellow strictly for numeric prices; monochrome for owned */
 .c-price { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--yellow); white-space: nowrap; }
 .c-price.owned { color: var(--t2); font-weight: 500; font-family: var(--sans); font-size: 12px; }
 
 .empty-bridge {
-  flex: 1 0 100%; padding: 48px 24px; text-align: center;
-  border-radius: 8px; border: 1px dashed var(--b-def); background: var(--surface);
+  grid-column: 1 / -1; padding: 48px 24px; text-align: center;
+  border-radius: 8px; background: var(--surface);
   display: flex; flex-direction: column; align-items: center; gap: 14px;
 }
 
@@ -346,12 +349,11 @@ input, select { font: inherit; color: inherit; }
 .dv-left {
   position: relative; display: flex; flex-direction: column; min-height: 0;
   background: radial-gradient(circle at 50% 44%, #1A1A1A 0%, #000000 78%);
-  border-right: 1px solid var(--b-sub);
 }
 .dv-top { position: absolute; top: 18px; left: 20px; z-index: 12; display: inline-flex; align-items: center; gap: 8px; }
 .dv-mode-seg {
   display: none; align-items: center; gap: 2px; padding: 3px; border-radius: 7px;
-  background: rgba(15,15,15,0.88); backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--ui-bg) 88%, transparent); backdrop-filter: blur(10px);
   border: 1px solid var(--b-def);
 }
 .dv-mode-seg.show { display: inline-flex; }
@@ -375,32 +377,32 @@ input, select { font: inherit; color: inherit; }
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
   display: inline-flex; align-items: center; gap: 10px;
   padding: 6px 12px; border-radius: 999px;
-  background: rgba(15,15,15,0.88); backdrop-filter: blur(10px);
-  border: 1px solid #363636; font-size: 11.5px; color: #C6C6C6; white-space: nowrap;
+  background: color-mix(in srgb, var(--ui-bg) 88%, transparent); backdrop-filter: blur(10px);
+  border: 1px solid var(--b-def); font-size: 11.5px; color: var(--t2); white-space: nowrap;
 }
 .tt-deg { font-family: var(--mono); color: #FFFFFF; font-weight: 600; min-width: 34px; text-align: center; }
 .tt-spin-btn {
   height: 22px; padding: 0 9px; border-radius: 999px;
-  border: 1px solid #484848; background: #262626; color: #FFFFFF; font-size: 11px;
+  border: 1px solid var(--b-str); background: var(--elevated); color: #FFFFFF; font-size: 11px;
 }
 .tt-spin-btn.active { background: #FFFFFF; color: #000000; border-color: #FFFFFF; font-weight: 600; }
 .dv-hdri-bar {
   position: absolute; top: 18px; right: 20px; z-index: 12;
   display: inline-flex; align-items: center; gap: 4px;
   padding: 4px 6px; border-radius: 8px;
-  background: rgba(15,15,15,0.88); backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--ui-bg) 88%, transparent); backdrop-filter: blur(10px);
   border: 1px solid var(--b-def);
 }
 .dv-hdri-lbl { font-family: var(--mono); font-size: 10.5px; color: var(--t3); padding: 0 6px; letter-spacing: 0.04em; }
 .dv-size-pill {
   display: inline-flex; align-items: center; gap: 6px;
   height: 26px; padding: 0 9px; border-radius: 5px;
-  background: #1C1C1C; border: 1px solid #363636;
+  background: #1C1C1C; border: 1px solid var(--b-def);
   color: #EFEFEF; font-family: var(--mono); font-size: 11.5px; white-space: nowrap;
 }
 .dv-back {
   height: 34px; padding: 0 14px; border-radius: 6px;
-  background: rgba(15,15,15,0.88); backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--ui-bg) 88%, transparent); backdrop-filter: blur(10px);
   border: 1px solid var(--b-def); color: var(--t1); font-size: 12.5px; font-weight: 500;
 }
 .dv-back:hover { background: var(--hover); border-color: var(--b-str); }
@@ -408,7 +410,7 @@ input, select { font: inherit; color: inherit; }
 .dv-gl { width: 100%; height: 100%; display: block; cursor: grab; }
 .dv-gl:active { cursor: grabbing; }
 .dv-bar {
-  padding: 12px 18px; border-top: 1px solid var(--b-sub); background: rgba(0,0,0,0.92);
+  padding: 12px 18px; background: rgba(0,0,0,0.92);
   display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: nowrap; overflow-x: auto;
 }
 .ch { height: 26px; padding: 0 10px; border-radius: 5px; font-size: 11.5px; color: var(--t2); border: 1px solid transparent; white-space: nowrap; }
@@ -423,7 +425,7 @@ input, select { font: inherit; color: inherit; }
 .ch-tile.active { background: #1A1A1A; color: #FFFFFF; border-color: #FFFFFF; }
 .ch-thumb {
   width: 48px; height: 48px; border-radius: 6px; overflow: hidden;
-  border: 1px solid #262626; background: #111111; position: relative;
+  border: 1px solid var(--b-sub); background: #111111; position: relative;
   display: flex; align-items: center; justify-content: center;
 }
 .ch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -446,11 +448,10 @@ input, select { font: inherit; color: inherit; }
 }
 .dv-cart-ico:hover { background: var(--hover); border-color: #FFFFFF; color: #FFFFFF; }
 
-.dv-right { display: flex; flex-direction: column; min-height: 0; background: #0F0F0F; }
+.dv-right { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
 .dv-rbody { flex: 1; overflow: auto; padding: 26px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
 .dv-price-box {
   padding: 18px; border-radius: 8px; background: var(--surface);
-  border: 1px solid var(--b-def); border-left: 3px solid #FFFFFF;
   display: flex; flex-direction: column; gap: 14px;
 }
 .dv-price-row { display: flex; align-items: baseline; justify-content: space-between; }
@@ -468,7 +469,7 @@ input, select { font: inherit; color: inherit; }
 }
 .dv-menu {
   position: absolute; right: 0; top: 46px; z-index: 25; width: 210px; padding: 6px;
-  border-radius: 8px; border: 1px solid var(--b-def); background: #161616;
+  border-radius: 8px; border: 1px solid var(--b-def); background: var(--surface);
   box-shadow: 0 20px 50px rgba(0,0,0,0.85); display: none; flex-direction: column; gap: 2px;
 }
 .dv-menu.open { display: flex; }
@@ -479,7 +480,7 @@ input, select { font: inherit; color: inherit; }
 .exp-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 9px 11px; border-radius: 6px;
-  background: #0F0F0F; border: 1px solid var(--b-sub);
+  background: var(--bg); border: 1px solid var(--b-sub);
   cursor: pointer; transition: border-color 130ms, background 130ms;
 }
 .exp-bar:hover { border-color: var(--b-str); background: #141414; }
@@ -514,7 +515,7 @@ input, select { font: inherit; color: inherit; }
 .exp-card-spec { font-family: var(--mono); font-size: 10.5px; color: var(--t3); }
 
 .exp-adv-tog {
-  width: 100%; padding: 8px 4px 2px; border-top: 1px solid var(--b-sub);
+  width: 100%; padding: 8px 4px 2px;
   display: flex; align-items: center; justify-content: space-between;
   font-size: 12px; color: var(--t2); text-align: left;
 }
@@ -541,7 +542,7 @@ input, select { font: inherit; color: inherit; }
 
 .exp-adv-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding-top: 10px; border-top: 1px solid var(--b-sub);
+  padding-top: 10px;
 }
 .exp-est { font-family: var(--mono); font-size: 11.5px; color: var(--t2); }
 .exp-save-btn {
@@ -550,9 +551,8 @@ input, select { font: inherit; color: inherit; }
 }
 .exp-save-btn:hover { background: #EFEFEF; }
 
-.kv { border-radius: 6px; border: 1px solid var(--b-sub); background: var(--surface); overflow: hidden; }
-.kv-row { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--b-sub); font-size: 12.5px; }
-.kv-row:last-child { border-bottom: none; }
+.kv { border-radius: 6px; background: var(--surface); overflow: hidden; }
+.kv-row { display: flex; justify-content: space-between; padding: 10px 14px; font-size: 12.5px; }
 .kv-k { color: var(--t3); }
 .kv-v { font-family: var(--mono); color: var(--t1); }
 
@@ -570,7 +570,7 @@ input, select { font: inherit; color: inherit; }
   position: absolute; right: 22px; bottom: 68px; z-index: 10; pointer-events: none;
   display: none; align-items: flex-end; gap: 10px;
   padding: 12px 14px; border-radius: 8px;
-  background: rgba(10,10,10,0.82); border: 1px solid #363636; backdrop-filter: blur(8px);
+  background: rgba(10,10,10,0.82); border: 1px solid var(--b-def); backdrop-filter: blur(8px);
 }
 .scale-hud.show { display: flex; }
 .scale-ruler {
@@ -590,7 +590,7 @@ input, select { font: inherit; color: inherit; }
   height: 28px; border-radius: 4px; font-size: 11.5px; color: var(--t2);
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
 }
-.lic-btn.active { background: #262626; color: #FFFFFF; font-weight: 600; }
+.lic-btn.active { background: var(--elevated); color: #FFFFFF; font-weight: 600; }
 .cip-box {
   padding: 12px 14px; border-radius: 7px;
   border: 1px solid var(--b-def); background: #141414;
@@ -604,9 +604,9 @@ input, select { font: inherit; color: inherit; }
 .cip-sub { font-size: 11.5px; color: var(--t3); line-height: 1.45; }
 .cip-btn {
   height: 30px; padding: 0 11px; border-radius: 5px; width: fit-content;
-  border: 1px solid #484848; background: #1C1C1C; color: #EFEFEF; font-size: 11.5px; font-weight: 500;
+  border: 1px solid var(--b-str); background: #1C1C1C; color: #EFEFEF; font-size: 11.5px; font-weight: 500;
 }
-.cip-btn:hover { background: #262626; border-color: #FFFFFF; color: #FFFFFF; }
+.cip-btn:hover { background: var(--elevated); border-color: #FFFFFF; color: #FFFFFF; }
 
 /* Asset Compliance Certificate Modal */
 .cert-ov {
@@ -616,31 +616,31 @@ input, select { font: inherit; color: inherit; }
 .cert-ov.open { display: flex; }
 .cert-card {
   width: 100%; max-width: 520px; border-radius: 12px;
-  border: 1px solid #484848; background: #0F0F0F; padding: 24px;
+  border: 1px solid var(--b-str); background: var(--bg); padding: 24px;
   box-shadow: 0 32px 90px rgba(0,0,0,0.92);
   display: flex; flex-direction: column; gap: 16px;
 }
-.cert-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid #262626; padding-bottom: 14px; }
+.cert-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--b-sub); padding-bottom: 14px; }
 .cert-seal {
   font-family: var(--mono); font-size: 10px; padding: 3px 8px; border-radius: 4px;
   border: 1px solid #FFFFFF; color: #FFFFFF; letter-spacing: 0.08em;
 }
-.cert-kv { border-radius: 8px; border: 1px solid #262626; background: #161616; overflow: hidden; }
-.cert-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 13px; border-bottom: 1px solid #262626; font-size: 12px; }
+.cert-kv { border-radius: 8px; border: 1px solid var(--b-sub); background: var(--surface); overflow: hidden; }
+.cert-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 13px; border-bottom: 1px solid var(--b-sub); font-size: 12px; }
 .cert-row:last-child { border-bottom: none; }
 .cert-k { color: var(--t3); }
 .cert-v { font-family: var(--mono); color: #EFEFEF; text-align: right; }
 
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 99;
-  padding: 9px 16px; border-radius: 8px; background: #161616; border: 1px solid var(--b-str);
+  padding: 9px 16px; border-radius: 8px; background: var(--surface); border: 1px solid var(--b-str);
   color: var(--t1); font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 180ms;
 }
 .toast.show { opacity: 1; }
 .lib-main {padding:0 16px 54px}
-.main-top{position:sticky;top:0;z-index:25;height:56px;display:flex;align-items:center;margin:0 -16px;padding:0 16px;background:rgba(15,15,15,0.96);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.06);transition:border-color 140ms}
-.sec-bar{position:sticky;top:56px;z-index:22;min-height:44px;margin:0 -16px 14px;padding:8px 16px;background:rgba(15,15,15,0.96);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.06);transition:border-color 140ms,box-shadow 140ms}
-.lib-main.is-scrolled .sec-bar{border-bottom-color:var(--b-sub);box-shadow:0 10px 24px rgba(0,0,0,0.48)}
+.main-top{position:sticky;top:0;z-index:25;height:56px;display:flex;align-items:center;margin:0 -16px;padding:0 16px;background:color-mix(in srgb, var(--ui-bg) 96%, transparent);backdrop-filter:blur(10px)}
+.sec-bar{position:sticky;top:56px;z-index:22;min-height:44px;margin:0 -16px 14px;padding:8px 16px;background:color-mix(in srgb, var(--ui-bg) 96%, transparent);backdrop-filter:blur(10px);transition:box-shadow 140ms}
+.lib-main.is-scrolled .sec-bar{box-shadow:0 10px 24px rgba(0,0,0,0.48)}
 .crumb-mid{font-size:16px;font-weight:600;color:var(--t2);letter-spacing:-0.01em;transition:color 130ms}
 .crumb-mid:hover{color:#FFFFFF}
 .main-tools,.search-box{min-width:0}
@@ -649,135 +649,125 @@ input, select { font: inherit; color: inherit; }
 .lib-main [hidden],.dv [hidden]{display:none!important}
 .feature-link {font-size:12px;color:#bdbdbd;white-space:nowrap;padding:6px 4px}
 .feature-link:hover{color:white}
-/* === FAB-STYLE HERO SPLIT (LEFT SCENE PACK CAROUSEL + RIGHT 4-CARD OPERATIONAL RAIL) === */
+/* === FAB-STYLE HERO SPLIT (LEFT SCENE PACK CAROUSEL + RIGHT 4-CARD OPERATIONAL RAIL) ===
+   The approved look (fab.com): on the left one auto-rotating pack with label / title / description / one button
+   and a pause key only; on the right four horizontal cards with a flush thumbnail, a label and a title. No arrows,
+   dots, second button, subtitles or rims. Proportions measured on fab.com at 1440 (label 12/700 -> 8px ->
+   title 52/700 -> 8px -> desc 16 -> 40px -> button 40px r8; rail 360 wide, 16px gaps, radius 12).
+   The strip is 320px tall (Fab's is 440) — one value, --strip-h. */
 #features{
-  display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:14px;
-  margin:10px 0 22px;align-items:stretch;
+  display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;
+  margin:10px 0 24px;align-items:stretch;--strip-h:320px;
 }
+/* without the path row above it, the featured strip keeps an 18px gap under the search row */
+.sec-bar[hidden] + #features { margin-top: 18px; }
 .hero-car{
-  position:relative;border-radius:14px;overflow:hidden;min-height:332px;
-  background:#111114;border:1px solid #26262C;display:flex;align-items:flex-end;
+  position:relative;min-width:0;min-height:var(--strip-h);border-radius:12px;overflow:hidden;
+  background:var(--ui-bg);display:flex;
 }
 .hero-slide-bg{
-  position:absolute;inset:0;z-index:0;background:#0C0C0E;overflow:hidden;
+  position:absolute;inset:0;z-index:0;background:var(--ui-bg);overflow:hidden;
 }
 .hero-slide-bg img{
   width:100%;height:100%;object-fit:cover;display:block;
-  transition:transform 520ms cubic-bezier(.22,1,.36,1),opacity 260ms ease;
 }
-.hero-car:hover .hero-slide-bg img{transform:scale(1.025)}
 .hero-slide-scrim{
   position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(90deg,rgba(8,8,10,0.92) 0%,rgba(8,8,10,0.68) 44%,rgba(8,8,10,0.16) 100%),
-             linear-gradient(0deg,rgba(8,8,10,0.82) 0%,transparent 52%);
+  background:linear-gradient(90deg,rgba(8,8,10,0.82) 0%,rgba(8,8,10,0.58) 52%,rgba(8,8,10,0) 88%);
 }
 .hero-slide-body{
-  position:relative;z-index:2;max-width:560px;padding:28px 36px 28px 54px;
-  display:flex;flex-direction:column;gap:10px;
+  position:relative;z-index:3;flex:1;min-width:0;max-width:720px;padding:24px 48px;
+  display:flex;flex-direction:column;justify-content:center;gap:36px;
 }
+.hero-text{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hero-text > *{min-width:0}
+/* title + description swap by cross-fading in place: the outgoing and incoming blocks share one grid cell,
+   so the text never goes dark or blank while the picture dips. The script drives both directions with inline
+   opacity; the old block also lifts slightly as it fades so the two never read as one blurred double image */
+.hero-copy{position:relative;display:grid;min-width:0}
+.hero-copy-i{grid-area:1/1;display:flex;flex-direction:column;gap:8px;min-width:0;opacity:1;transform:none;
+  transition:opacity 260ms ease,transform 260ms ease}
+@media (prefers-reduced-motion:reduce){.hero-copy-i{transition:none}}
 .hero-kicker{
-  display:inline-flex;align-items:center;gap:8px;
-  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:0.08em;
-  text-transform:uppercase;color:#C8C8D4;
-}
-.hero-kicker-id{
-  padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.12);color:#FFFFFF;
+  font-size:12px;font-weight:700;line-height:1.2;letter-spacing:0.1em;
+  text-transform:uppercase;color:rgba(255,255,255,0.95);
 }
 .hero-h1{
-  margin:0;font-size:clamp(24px,2.4vw,34px);font-weight:700;line-height:1.16;
-  letter-spacing:-0.025em;color:#FFFFFF;
+  margin:0;min-height:1.2em;font-size:clamp(28px,3vw,44px);font-weight:700;line-height:1.2;
+  letter-spacing:-0.03em;color:#FFFFFF;
 }
 .hero-desc{
-  margin:0;font-size:13.5px;line-height:1.6;color:#CFCFD8;
+  margin:0;min-height:3.2em;font-size:15px;line-height:1.6;color:rgba(255,255,255,0.95);text-shadow:0 1px 2px rgba(0,0,0,0.28);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
-.hero-acts{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
 .hero-cta-p{
-  height:38px;padding:0 18px;border-radius:8px;background:#FFFFFF;color:#09090B;
-  font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+  align-self:flex-start;height:40px;padding:0 16px;border:0;border-radius:8px;background:#FFFFFF;color:#09090B;
+  font-size:14px;font-weight:500;display:inline-flex;align-items:center;cursor:pointer;
   transition:background 140ms;
 }
 .hero-cta-p:hover{background:#EAEAEF}
-.hero-cta-s{
-  height:38px;padding:0 14px;border-radius:8px;
-  background:rgba(16,16,20,0.72);border:1px solid rgba(255,255,255,0.22);color:#EFEFF4;
-  font-size:12.5px;font-weight:500;transition:all 140ms;
-}
-.hero-cta-s:hover{background:rgba(28,28,34,0.88);border-color:rgba(255,255,255,0.45);color:#FFFFFF}
 
-.hero-arrow{
-  position:absolute;top:50%;transform:translateY(-50%);z-index:4;
-  width:34px;height:34px;border-radius:50%;
-  background:rgba(12,12,15,0.74);border:1px solid rgba(255,255,255,0.18);color:#FFFFFF;
-  font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
-  transition:background 140ms,border-color 140ms,transform 140ms;
-}
-.hero-arrow:hover{background:#FFFFFF;color:#000000;border-color:#FFFFFF}
-.hero-arrow.prev{left:12px}
-.hero-arrow.next{right:12px}
-.hero-ctrl-br{
-  position:absolute;right:14px;bottom:14px;z-index:4;
-  display:inline-flex;align-items:center;gap:8px;
-}
-.hero-dots{display:inline-flex;align-items:center;gap:5px}
-.hero-dot{
-  width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,0.3);
-  transition:width 180ms,background 180ms;padding:0;
-}
-.hero-dot.active{width:18px;background:#FFFFFF}
 .hero-pause{
-  width:30px;height:30px;border-radius:8px;
-  background:rgba(12,12,15,0.76);border:1px solid rgba(255,255,255,0.18);color:#FFFFFF;
-  font-size:11px;display:inline-flex;align-items:center;justify-content:center;
+  position:absolute;right:24px;bottom:16px;z-index:4;
+  width:32px;height:32px;padding:0;border:0;border-radius:6px;
+  background:rgba(48,48,52,0.7);color:rgba(255,255,255,0.95);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background 140ms;
 }
-.hero-pause:hover{background:#FFFFFF;color:#000000}
+.hero-pause:hover{background:rgba(72,72,78,0.8)}
+.hero-pause svg{display:block}
 
-/* Right Stacked Operational Rail (4 cards matching Fab.com) */
-.hero-rail{display:flex;flex-direction:column;gap:9px;min-height:332px}
+/* dip to black between slides — the picture only: the overlay sits above the picture and its scrim and below the
+   text, so the label, the title swap and the button stay at full brightness. HERO_DIP_OUT_MS in the script waits
+   for the fade to black before the picture is swapped and the text starts its cross-fade */
+.hero-dip{
+  position:absolute;inset:0;z-index:2;background:#000;opacity:0;pointer-events:none;
+  transition:opacity 460ms ease-out;
+}
+.hero-car.is-dipping .hero-dip{opacity:1;transition:opacity 240ms ease-in}
+@media (prefers-reduced-motion:reduce){.hero-dip,.hero-car.is-dipping .hero-dip{transition:none}}
+
+/* Right Stacked Operational Rail (4 horizontal cards, no rim) */
+.hero-rail{display:flex;flex-direction:column;gap:16px;min-height:var(--strip-h)}
 .rail-card{
-  flex:1;min-height:0;border-radius:11px;padding:7px;
-  background:#141418;border:1px solid #24242A;
-  display:flex;align-items:center;gap:11px;text-align:left;
-  transition:background 140ms,border-color 140ms,transform 140ms;
+  flex:1;min-height:0;border:0;padding:0;border-radius:12px;overflow:hidden;
+  background:var(--ui-surface);color:inherit;font:inherit;cursor:pointer;
+  display:flex;align-items:stretch;text-align:left;
+  transition:background 140ms;
 }
-.rail-card:hover{background:#1C1C22;border-color:#44444E;transform:translateX(2px)}
-.rail-thumb{
-  width:62px;height:100%;min-height:58px;border-radius:7px;overflow:hidden;flex-shrink:0;
-  background:#0B0B0D;border:1px solid rgba(255,255,255,0.08);
-}
+.rail-card:hover{background:var(--ui-surface-hover)}
+.rail-thumb{width:84px;flex-shrink:0;overflow:hidden;background:var(--ui-surface)}
 .rail-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.rail-meta{min-width:0;display:flex;flex-direction:column;gap:2px;padding-right:4px}
+.rail-thumb.is-contain img{object-fit:contain}
+.rail-meta{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 16px 0 20px}
 .rail-k{
-  font-family:var(--mono);font-size:10px;letter-spacing:0.06em;text-transform:uppercase;
-  color:#868692;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:12px;font-weight:700;line-height:1.2;letter-spacing:0.1em;text-transform:uppercase;
+  color:rgba(255,255,255,0.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .rail-t{
-  font-size:13.5px;font-weight:600;color:#FFFFFF;line-height:1.3;
+  font-size:16px;font-weight:400;line-height:1.65;color:rgba(255,255,255,0.95);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.rail-sub{
-  font-size:11px;color:#9A9AA6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
 
-/* === ROW 2: DEDICATED 「限时免费 ›」 HORIZONTAL SHELF (FAB RECENT RELEASES STYLE) === */
+/* === ROW 2: DEDICATED 「限时免费」 HORIZONTAL SHELF (FAB RECENT RELEASES STYLE) === */
 .daily-shelf{
   margin:0 0 24px;display:flex;flex-direction:column;gap:12px;
 }
 .daily-shelf[hidden]{display:none}
 .ds-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.ds-head-l{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* the heading is a plain title with its count; the way into the full list is 「查看更多 ›」 at the row's far right */
 .ds-title{
-  font-size:18px;font-weight:700;letter-spacing:-0.015em;color:#FFFFFF;
-  display:inline-flex;align-items:center;gap:5px;transition:opacity 140ms;
+  margin:0;font-size:18px;font-weight:700;letter-spacing:-0.015em;color:#FFFFFF;line-height:1.3;
+  display:inline-flex;align-items:baseline;gap:8px;
 }
-.ds-title:hover{opacity:0.84}
-.ds-nav{display:inline-flex;align-items:center;gap:6px;margin-right:52px}
-.ds-arr{
-  width:30px;height:30px;border-radius:50%;
-  background:#17171B;border:1px solid #2A2A32;color:#D4D4DC;font-size:16px;
-  display:inline-flex;align-items:center;justify-content:center;transition:all 130ms;
+.ds-count{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--ui-text-muted)}
+/* 52px clear of the shell's floating dock (the cart and history buttons), which sits over the right 40px of the
+   content at mid-height — exactly where this row is on the first screen; flush right, the link would be half hidden */
+.ds-more{
+  margin-right:52px;font-size:13px;font-weight:500;color:var(--ui-text-muted);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:4px;transition:color 130ms;
 }
-.ds-arr:hover{background:#FFFFFF;color:#000000;border-color:#FFFFFF}
+.ds-more:hover{color:#FFFFFF}
 .ds-track{
   display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px) / 4);gap:12px;
   overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:2px;
@@ -785,36 +775,17 @@ input, select { font: inherit; color: inherit; }
 .ds-track::-webkit-scrollbar{display:none}
 @media(max-width:1080px){.ds-track{grid-auto-columns:calc((100% - 24px) / 3)}}
 @media(max-width:720px){.ds-track{grid-auto-columns:calc((100% - 12px) / 2)}}
-.ds-card{
-  border-radius:11px;overflow:hidden;background:#121216;border:1px solid #23232A;
-  text-align:left;display:flex;flex-direction:column;cursor:pointer;
-  transition:border-color 150ms,transform 150ms;
-}
-.ds-card:hover{border-color:#4A4A56;transform:translateY(-2px)}
-.ds-stage{
-  position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 50% 46%,#202026,#0B0B0D 74%);
-  overflow:hidden;display:flex;align-items:center;justify-content:center;
-}
-.ds-stage img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 280ms ease}
-.ds-stage.is-a img{object-fit:contain;padding:12px}
-.ds-card:hover .ds-stage img{transform:scale(1.04)}
-.ds-badge-l{
-  position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px;
-  background:rgba(10,10,12,0.82);border:1px solid rgba(250,227,25,0.4);color:var(--yellow);
-}
-.ds-badge-r{
-  position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:5px;
-  background:rgba(10,10,12,0.8);border:1px solid rgba(255,255,255,0.14);color:#C8C8D2;
-}
-.ds-body{padding:11px 13px 12px;display:flex;flex-direction:column;gap:3px}
-.ds-name{font-size:13.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ds-spec{font-size:11.5px;color:#848490;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ds-price{
-  margin-top:4px;display:flex;align-items:baseline;gap:7px;font-family:var(--mono);
-}
-.ds-price-now{font-size:13px;font-weight:600;color:var(--yellow)}
-.ds-price-now.owned{color:#A6A6B2;font-family:var(--sans);font-size:12px;font-weight:500}
-.ds-price-orig{font-size:11px;color:#666672;text-decoration:line-through}
+/* shelf cards are the grid's own asset cards (createAssetCard): picture only at rest, name + price + add-to-cart
+   on hover. Square, so the picture gets the whole card — the user asked for a bigger picture and no text at rest */
+.ds-track .card{aspect-ratio:1 / 1}
+
+/* === SECTION HEADING ABOVE THE ASSET GRID — the same type as the shelf's heading: title, count, no arrow === */
+/* 18px above (collapsed with the shelf's own 24px when the shelf is there), so a filtered grid that has lost both
+   the shelf and the path row still keeps its gap under the search row */
+.grid-head{display:flex;align-items:baseline;gap:8px;margin:18px 0 14px}
+.grid-head[hidden]{display:none}
+.grid-title{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.015em;color:#FFFFFF;line-height:1.3;min-width:0}
+.grid-cnt{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--ui-text-muted);white-space:nowrap}
 
 /* === 专题资产库 (IMAGE 3) & 他们在用 (IMAGE 4) EDITORIAL SUB-VIEWS === */
 .ed-wrap[hidden]{display:none}
@@ -822,24 +793,25 @@ input, select { font: inherit; color: inherit; }
 .ed-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ed-top-l{display:flex;align-items:center;gap:12px}
 .ed-back{
-  height:34px;padding:0 12px;border-radius:8px;background:#16161A;border:1px solid #2C2C34;
-  color:#E4E4EC;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+  height:34px;padding:0 12px;border-radius:8px;background:var(--ui-fill);border:1px solid var(--ui-outline);
+  color:var(--ui-text-2);font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;
 }
-.ed-back:hover{background:#222229;border-color:#4A4A54;color:#FFFFFF}
+.ed-back:hover{background:var(--ui-state-pressed);border-color:var(--ui-outline-strong);color:#FFFFFF}
 .ed-h1{margin:0;font-size:21px;font-weight:600;color:#FFFFFF}
 .ed-sub{margin:2px 0 0;font-size:13px;color:var(--t2)}
 
 .themed-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:1120px){.themed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.themed-grid{grid-template-columns:1fr}}
+/* archive and showcase cards: flat surface, no rim (same treatment as the asset tiles) */
 .themed-card{
-  border-radius:12px;overflow:hidden;background:#121216;border:1px solid #25252C;
+  border-radius:12px;overflow:hidden;background:var(--ui-surface);
   display:flex;flex-direction:column;text-align:left;cursor:pointer;
-  transition:border-color 150ms,transform 150ms;
+  transition:background 150ms;
 }
-.themed-card:hover{border-color:#4E4E5A;transform:translateY(-2px)}
+.themed-card:hover{background:var(--ui-surface-hover)}
 .themed-img{
-  aspect-ratio:16/10;background:radial-gradient(circle at 50% 42%,#24201C,#09090B 78%);
+  aspect-ratio:16/10;background:var(--ui-surface);
   overflow:hidden;display:flex;align-items:center;justify-content:center;
 }
 .themed-img img{width:100%;height:100%;object-fit:contain;padding:10px;display:block;transition:transform 300ms ease}
@@ -849,24 +821,24 @@ input, select { font: inherit; color: inherit; }
 .themed-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .themed-t{font-size:15px;font-weight:600;color:#FFFFFF}
 .themed-cnt{
-  font-family:var(--mono);font-size:12px;color:#C8C8D4;
+  font-family:var(--mono);font-size:12px;color:var(--ui-text-3);
   display:inline-flex;align-items:center;gap:4px;
 }
 .themed-p{
-  margin:0;font-size:12.5px;color:#9494A0;line-height:1.6;
+  margin:0;font-size:12.5px;color:var(--ui-text-secondary);line-height:1.6;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
 }
 
 .using-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:960px){.using-grid{grid-template-columns:1fr}}
 .using-card{
-  position:relative;border-radius:13px;overflow:hidden;background:#111114;border:1px solid #25252C;
+  position:relative;border-radius:12px;overflow:hidden;background:var(--ui-surface);
   display:flex;flex-direction:column;text-align:left;cursor:pointer;
-  transition:border-color 150ms,transform 150ms;
+  transition:background 150ms;
 }
-.using-card:hover{border-color:#52525E;transform:translateY(-2px)}
+.using-card:hover{background:var(--ui-surface-hover)}
 .using-media{
-  position:relative;aspect-ratio:16/9;background:#0A0A0D;overflow:hidden;
+  position:relative;aspect-ratio:16/9;background:var(--ui-surface);overflow:hidden;
 }
 .using-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 360ms ease}
 .using-card:hover .using-media img{transform:scale(1.04)}
@@ -879,22 +851,26 @@ input, select { font: inherit; color: inherit; }
   display:flex;flex-direction:column;gap:3px;
 }
 .using-logo-badge strong{font-size:19px;font-weight:700;letter-spacing:0.04em;color:#FFFFFF}
-.using-logo-badge span{font-family:var(--mono);font-size:10.5px;color:#C8C8D4;letter-spacing:0.08em}
+.using-logo-badge span{font-family:var(--mono);font-size:10.5px;color:var(--ui-text-3);letter-spacing:0.08em}
 .using-bd{padding:14px 16px 15px;display:flex;flex-direction:column;gap:6px}
 .using-p{margin:0;font-size:12.5px;color:var(--t2);line-height:1.55}
 .using-ft{
-  margin-top:4px;font-size:12px;color:#E2E2EC;font-weight:500;
+  margin-top:4px;font-size:12px;color:var(--ui-text-2);font-weight:500;
   display:flex;align-items:center;justify-content:space-between;
 }
 
-@media(max-width:1060px){
-  #features{grid-template-columns:1fr}
-  .hero-car{min-height:290px}
-  .hero-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:auto}
+@media(max-width:1180px){
+  #features{grid-template-columns:1fr;--strip-h:auto}
+  .hero-car{min-height:300px}
+  .hero-pause{right:88px}  /* the full-width hero reaches the floating dock on the right edge */
+  .hero-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0}
+  .rail-card{min-height:76px}
 }
 @media(max-width:640px){
   .hero-rail{grid-template-columns:1fr}
-  .hero-slide-body{padding:20px 18px 20px 48px}
+  .hero-slide-body{padding:24px 24px 64px;gap:20px}
+  .hero-h1{font-size:28px}
+  .hero-desc{font-size:14px}
 }
 .feature{position:relative;isolation:isolate;border-radius:14px;overflow:hidden;height:clamp(168px,14vw,206px);display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:14px 16px;border:1px solid #26262a;color:#fff;background:#111113;transition:border-color 180ms,transform 180ms}
 .feature:hover{border-color:#52525a}
@@ -931,9 +907,9 @@ input, select { font: inherit; color: inherit; }
 
 /* Dedicated Curated Collection Sub-Page Exhibition Hero */
 #col-hero{margin:12px 0 14px}
-.ch-card{border-radius:16px;border:1px solid #26262a;background:#131315;overflow:hidden}
+.ch-card{border-radius:var(--ui-radius-sm);border:0;background:var(--ui-surface);overflow:hidden}
 .ch-split{display:grid;grid-template-columns:1.2fr 1fr;min-height:264px}
-.ch-media{position:relative;background:#0c0c0e;overflow:hidden;min-height:240px}
+.ch-media{position:relative;background:var(--ui-bg);overflow:hidden;min-height:240px}
 .ch-media.alley-media img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;transition:transform .35s ease}
 .ch-media.alley-media:hover img{transform:scale(1.025)}
 .ch-zoom-btn{position:absolute;right:12px;bottom:12px;height:30px;padding:0 12px;border-radius:999px;background:rgba(12,12,14,0.82);border:1px solid rgba(255,255,255,0.2);color:#eee;font-size:11.5px;display:inline-flex;align-items:center;gap:5px;transition:all 140ms}
@@ -947,28 +923,54 @@ input, select { font: inherit; color: inherit; }
 .ch-media-cap{position:absolute;left:14px;bottom:10px;font-family:var(--mono);font-size:10.5px;color:#8e8e96;letter-spacing:.02em}
 .ch-body{padding:24px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
 .ch-kicker-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ch-kicker{font-size:11px;font-weight:500;color:#c8c8d0;padding:3px 9px;border-radius:999px;background:#1c1c20;border:1px solid #303036}
+.ch-kicker{font-size:11px;font-weight:500;color:var(--ui-text-4);padding:3px 9px;border-radius:999px;background:var(--ui-fill);border:1px solid var(--ui-outline)}
 .ch-h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.2}
-.ch-desc{margin:0;font-size:13px;color:#a8a8b2;line-height:1.65}
+.ch-desc{margin:0;font-size:13px;color:var(--ui-text-secondary);line-height:1.65}
 .ch-specs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ch-spec{font-family:var(--mono);font-size:11px;color:#c2c2ca;padding:3px 9px;border-radius:6px;background:#1a1a1e;border:1px solid #2a2a30}
+.ch-spec{font-family:var(--mono);font-size:11px;color:var(--ui-text-4);padding:3px 9px;border-radius:6px;background:var(--ui-fill);border:1px solid var(--ui-outline-subtle)}
 .ch-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 .ch-btn-p{height:38px;padding:0 18px;border-radius:999px;background:#fff;color:#000;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:background 130ms}
 .ch-btn-p:hover{background:#ebebef}
-.ch-btn-s{height:38px;padding:0 15px;border-radius:999px;border:1px solid #383840;background:#1a1a1e;color:#e4e4ea;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:all 130ms}
-.ch-btn-s:hover{border-color:#777;color:#fff;background:#24242a}
-.ch-lic-note{margin-top:2px;padding:11px 13px;border-radius:10px;background:#18181c;border:1px solid #2b2b32;font-size:12px;color:#b8b8c2;line-height:1.6}
+.ch-btn-s{height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--ui-outline-strong);background:var(--ui-fill);color:var(--ui-text-1);font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:all 130ms}
+.ch-btn-s:hover{border-color:var(--ui-outline-strong);color:#fff;background:var(--ui-state-hover)}
+.ch-lic-note{margin-top:2px;padding:11px 13px;border-radius:10px;background:var(--ui-fill);border:1px solid var(--ui-outline-subtle);font-size:12px;color:var(--ui-text-secondary);line-height:1.6}
 .ch-daily{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;padding:24px 26px;align-items:center}
 .ch-daily-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ch-daily-tile{position:relative;height:96px;border-radius:10px;overflow:hidden;border:1px solid #28282e;background:#18181c;display:flex;align-items:center;justify-content:center;transition:border-color 140ms}
-.ch-daily-tile:hover{border-color:#686872}
+.ch-daily-tile{position:relative;height:96px;border-radius:10px;overflow:hidden;border:0;background:var(--ui-fill);display:flex;align-items:center;justify-content:center;transition:background 140ms}
+.ch-daily-tile:hover{background:var(--ui-state-hover)}
 .ch-daily-tile img{width:100%;height:100%;object-fit:cover;display:block}
 .ch-daily-tile.is-a img{object-fit:contain;padding:8px}
 .ch-daily-tile span{position:absolute;left:7px;bottom:6px;font-size:10.5px;color:#ececf0;background:rgba(10,10,12,0.82);padding:1px 6px;border-radius:4px;max-width:calc(100% - 14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-prog-wrap{display:flex;align-items:center;gap:10px;font-size:12px;color:#a8a8b2}
 .ch-prog-track{width:110px;height:4px;border-radius:999px;background:#26262c;overflow:hidden}
 .ch-prog-fill{height:100%;background:#fff;border-radius:999px;transition:width 240ms ease}
-.ch-ent-note{padding:8px 13px;border-radius:10px;background:#1a1a1f;border:1px solid #2f2f36;font-size:12px;color:#bdbdc6;display:inline-flex;align-items:center;gap:7px}
+.ch-ent-note{padding:8px 13px;border-radius:10px;background:var(--ui-fill);border:1px solid var(--ui-outline);font-size:12px;color:var(--ui-text-secondary);display:inline-flex;align-items:center;gap:7px}
+
+/* Scene Pack Detail Hall. The hero sits on the asset grid's own columns — same track rule, same gap — so its seams
+   are the grid's seams: the picture takes every column but the last two, the text panel the last two. Two clean
+   arrows step through the picture set; a click on the picture opens it full-screen. --hall-h keeps both boxes
+   the same height. (hall-* is this block's own namespace: pack-* belongs to the scene-pack list cards.) */
+.hall-hero{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,46%),1fr));gap:12px;--hall-h:clamp(440px,30.5vw,600px)}
+.hall-media{grid-column:1 / -3;position:relative;min-width:0;height:var(--hall-h);border-radius:var(--ui-radius-sm);overflow:hidden;background:var(--ui-surface);cursor:zoom-in}
+.hall-media img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity 220ms ease}
+.hall-media img.is-loading{opacity:0}
+.hall-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(22,22,22,0.72);color:rgba(255,255,255,0.95);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background 140ms}
+.hall-nav:hover{background:rgba(22,22,22,0.92)}
+.hall-nav.is-prev{left:16px}
+.hall-nav.is-next{right:16px}
+.hall-nav svg{display:block}
+.hall-info{position:relative;grid-column:-3 / -1;min-width:0;height:var(--hall-h);padding:32px 28px;border-radius:var(--ui-radius-sm);background:var(--ui-surface)}
+/* the panel's text is plain: the kind of pack as a line, the counts as a line — no capsules; MCP is one key in the top-right corner */
+.hall-kicker{font-size:12px;font-weight:500;line-height:1.4;color:var(--ui-text-4);padding-right:44px}
+.hall-count{margin:0;font-size:13px;line-height:1.5;color:var(--ui-text-3)}
+.hall-mcp{position:absolute;top:22px;right:22px;z-index:2;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ui-text-4);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background 140ms,color 140ms}
+.hall-mcp:hover{background:var(--ui-surface-hover);color:var(--ui-text-1)}
+.hall-mcp svg{display:block}
+@media(max-width:1180px){
+  .hall-media,.hall-info{grid-column:1 / -1;height:auto}
+  .hall-media{aspect-ratio:16 / 9}
+  .hall-info{padding:22px}
+}
 
 /* Collection Switcher Pills in Sticky Sec-Bar */
 .col-switch{display:inline-flex;align-items:center;gap:5px;margin-right:56px}
@@ -976,14 +978,25 @@ input, select { font: inherit; color: inherit; }
 .col-sw-btn:hover{border-color:#52525a;color:#fff}
 .col-sw-btn.active{background:#fff;border-color:#fff;color:#000;font-weight:600}
 
-/* Full-screen Scene Lightbox */
-.scene-lb{position:fixed;inset:0;z-index:92;background:rgba(0,0,0,0.88);display:none;align-items:center;justify-content:center;padding:28px}
-.scene-lb.open{display:flex}
-.scene-lb-in{position:relative;max-width:min(1260px,94vw);max-height:90vh;display:flex;flex-direction:column;gap:10px;align-items:center}
-.scene-lb-in img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:12px;border:1px solid #2f2f35;box-shadow:0 30px 90px rgba(0,0,0,0.9)}
-.scene-lb-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c8c8d0;font-size:12.5px}
-.scene-lb-close{width:34px;height:34px;border-radius:50%;border:1px solid #3a3a42;background:#18181c;color:#eee;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
-.scene-lb-close:hover{background:#fff;color:#000;border-color:#fff}
+/* Full-screen Scene Lightbox — the picture only: a close key top-right, the picture free to zoom and drag, and the
+   set's other pictures as a strip pinned 40px above the bottom edge whatever the picture's size; no caption, no counter */
+.scene-lb{position:fixed;inset:0;z-index:92;background:#000;display:none;padding:0}
+.scene-lb.open{display:block}
+.scene-lb-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:zoom-in}
+.scene-lb-stage.is-zoomed{cursor:grab}
+.scene-lb-stage.is-zoomed.is-dragging{cursor:grabbing}
+.scene-lb-stage img{position:absolute;display:block;max-width:none;transform-origin:center center;pointer-events:none;-webkit-user-drag:none;transition:opacity 160ms ease}
+.scene-lb-stage img.is-loading{opacity:0}
+.scene-lb-close{position:absolute;top:20px;right:24px;z-index:2;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(48,48,52,0.7);color:rgba(255,255,255,0.95);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background 140ms}
+.scene-lb-close:hover{background:rgba(72,72,78,0.85)}
+.scene-lb-close svg{display:block}
+.scene-lb-thumbs{position:absolute;left:0;right:0;bottom:40px;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 24px}
+.scene-lb-thumbs[hidden]{display:none}
+.scene-lb-thumbs button{position:relative;width:104px;height:58px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--ui-surface);cursor:pointer}
+.scene-lb-thumbs button::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,0.44);transition:background 140ms}   /* dims the picture without letting a zoomed picture show through */
+.scene-lb-thumbs button:hover::after,.scene-lb-thumbs button.is-active::after{background:transparent}
+.scene-lb-thumbs button.is-active{box-shadow:0 0 0 2px #FFFFFF}
+.scene-lb-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .crumb{flex-wrap:wrap;align-items:center}
 #leave-feature{display:grid;place-items:center;width:30px;height:30px;margin-left:-5px;border-radius:6px;color:#ccc}
 #leave-feature:hover{background:#282828;color:white}
@@ -999,12 +1012,12 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 .dv-rbody .kv-v{font:12px/1.65 var(--sans);text-align:right;overflow-wrap:anywhere}
 .dv-rbody .kv-k{color:#aaa;flex:none}
 .dv-rbody .kv-row{align-items:baseline;gap:16px;padding:9px 12px}
-.dv-price-box{padding:14px;gap:12px;border-left:1px solid #363636}
+.dv-price-box{padding:14px;gap:12px}
 .dv-rbody .dv-price-num{font-size:23px}
-#dv-actions{padding:14px 22px;border-top:1px solid #303030;background:#131313;position:relative;z-index:3}
+#dv-actions{padding:14px 22px;background:#131313;position:relative;z-index:3}
 #dv-actions .dv-menu{top:auto;bottom:48px}
 /* Figma-style collapsible MCP Handoff Card in Asset Detail */
-.dv-mcp{border:1px solid #28282E;border-radius:10px;background:#141417;overflow:hidden}
+.dv-mcp{border-radius:10px;background:#141417;overflow:hidden}
 .dv-mcp-hd{
   width:100%;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;
   text-align:left;transition:background 120ms;
@@ -1018,7 +1031,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 }
 .dv-mcp-tag.ok{border-color:#264833;background:#142219;color:#86EFAC}
 .dv-mcp-hr{display:inline-flex;align-items:center;gap:6px;color:#8A8A94;font-size:11.5px;flex-shrink:0}
-.dv-mcp-bd{display:none;padding:0 13px 13px;border-top:1px solid #222227;flex-direction:column;gap:9px}
+.dv-mcp-bd{display:none;padding:0 13px 13px;flex-direction:column;gap:9px}
 .dv-mcp.open .dv-mcp-bd{display:flex;padding-top:11px}
 .dv-mcp-kv{display:flex;flex-direction:column;gap:5px;font-size:11.5px}
 .dv-mcp-r{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1054,14 +1067,10 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){
  .filter-rail.open{position:absolute;inset:0 auto 0 0;z-index:34;box-shadow:10px 0 32px #0009}
  .col-switch{display:none!important}
- .lib-main{padding:0 12px 48px}.main-top{margin:0 -12px;padding:0 12px}.sec-bar{margin:0 -12px 10px;padding:8px 12px}.main-tools{gap:6px}.search-box{padding:0 10px}.sec-hint{display:none}
- .grid .card{min-width:0!important;flex:1 0 42%!important;max-width:calc(50% - 6px)!important}
- .c-stage{height:clamp(142px,42vw,215px)}
+ .lib-main{padding:0 12px 48px}.main-top{margin:0 -12px;padding:0 12px}.sec-bar{margin:0 -12px 10px;padding:8px 12px}.main-tools{gap:6px}.search-box{padding:0 10px}
  .dv-top{gap:4px;flex-wrap:wrap}.dv-pager{gap:4px}
 }
 .fg-sec[hidden]{display:none}
-#demo-links button{color:#aaa;font-size:12px;margin-left:14px}
-#demo-links button:hover{color:white;text-decoration:underline}
 .exp-bar{width:100%}
 
 /* === DUAL-VIEW SEGMENTED SWITCH (全部资产 | 场景包) & SCENE PACKS GALLERY === */
@@ -1094,22 +1103,12 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 
 .packs-wrap[hidden]{display:none}
 .packs-wrap{display:flex;flex-direction:column;gap:18px;padding-bottom:24px}
+/* the catalog's one row of controls: the three scopes (场景包 / 专题资产库 / 他们在用). The description line and the
+   theme pills that used to sit here were dropped on 2026-12-21 — the user found they carried nothing */
 .packs-head{
-  display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:flex-start;gap:14px;flex-wrap:wrap;
   padding-top:4px;
 }
-.packs-h1{margin:0;font-size:21px;font-weight:600;letter-spacing:-0.02em;color:#FFFFFF}
-.packs-sub{margin:4px 0 0;font-size:13px;color:var(--t2)}
-.packs-themes{
-  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
-}
-.pt-pill{
-  height:31px;padding:0 13px;border-radius:999px;
-  font-size:12.5px;color:var(--t2);background:var(--surface);border:1px solid var(--b-sub);
-  transition:all 130ms;
-}
-.pt-pill:hover{color:#FFFFFF;border-color:var(--b-str)}
-.pt-pill.active{background:#FFFFFF;color:#000000;border-color:#FFFFFF;font-weight:600}
 
 .packs-grid{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
@@ -1118,14 +1117,13 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:680px){.packs-grid{grid-template-columns:1fr}}
 
 .pack-card{
-  border-radius:14px;overflow:hidden;background:#0F0F12;border:1px solid #242429;
+  border-radius:12px;overflow:hidden;background:#0F0F12;
   display:flex;flex-direction:column;text-align:left;cursor:pointer;
-  transition:border-color 160ms,transform 160ms;
+  transition:transform 160ms;
 }
-.pack-card:hover{border-color:#4A4A54;transform:translateY(-2px)}
+.pack-card:hover{transform:translateY(-2px)}
 .pack-media{
   position:relative;aspect-ratio:16/9;background:#0A0A0C;overflow:hidden;
-  border-bottom:1px solid #1E1E24;
 }
 .pack-media img{
   width:100%;height:100%;object-fit:cover;display:block;
@@ -1159,7 +1157,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .pack-foot{
-  margin-top:auto;padding-top:10px;border-top:1px solid #1C1C22;
+  margin-top:auto;padding-top:10px;
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   font-size:11.5px;color:var(--t3);
 }
@@ -1186,7 +1184,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 }
 .pmcp-hd{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:14px 18px;border-bottom:1px solid #222228;
+  padding:14px 18px;
 }
 .pmcp-hd strong{font-size:14px;font-weight:600;color:#FFFFFF}
 .pmcp-x{
@@ -1216,6 +1214,10 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 .pmcp-link{color:#C6C6D0;font-size:11.5px}
 .pmcp-link:hover{color:#FFFFFF;text-decoration:underline}
 </style>
+<!-- UI kit: tokens distilled from Google Flow (pbrmax_ui_tokens.css) and the components built on them.
+     Linked after the page's own <style> on purpose, so the token aliases in the token file win. -->
+<link rel="stylesheet" href="pbrmax_ui_tokens.css?v=1" />
+<link rel="stylesheet" href="pbrmax_ui_components.css?v=1" />
 </head>
 <body>
   <header class="px-nav">
@@ -1316,19 +1318,20 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
         </nav>
         <div class="pack-type-bar" id="pack-type-bar" hidden></div>
         <div class="col-switch" id="col-switch" hidden></div>
-        <div class="sec-hint" id="demo-links"><button id="demo-rock">岩体 3D 预览</button><button id="demo-peach">水蜜桃 360°</button></div>
       </div>
       <section id="features" aria-label="精选场景包与运营专题"></section>
       <section class="daily-shelf" id="daily-shelf" aria-label="限时免费"></section>
       <section class="packs-wrap" id="packs-wrap" aria-label="PBRMAX 精选合集" hidden>
-        <div class="packs-head" style="justify-content:space-between">
-          <p class="packs-sub" id="packs-sub-desc" style="margin:0"></p>
+        <div class="packs-head">
           <div class="pack-type-bar" id="packs-scope-bar"></div>
         </div>
-        <div class="packs-themes" id="packs-themes" role="tablist" aria-label="场景主题筛选"></div>
         <div class="packs-grid" id="packs-grid"></div>
       </section>
       <section id="col-hero" aria-label="专题展厅" hidden></section>
+      <div class="grid-head" id="grid-head" hidden>
+        <h2 class="grid-title" id="grid-title">全部资产</h2>
+        <span class="grid-cnt" id="grid-cnt"></span>
+      </div>
       <div class="grid" id="lib-grid"></div>
     </main>
   </div>
@@ -1344,15 +1347,14 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
     </div>
   </div>
 
-  <!-- FULL-SCREEN SCENE LIGHTBOX -->
+  <!-- FULL-SCREEN SCENE LIGHTBOX — picture only (wheel zooms, press-and-drag pans), a close key, the set's other
+       pictures as a strip pinned above the bottom edge -->
   <div class="scene-lb" id="scene-lb" role="dialog" aria-modal="true" aria-label="场景大图">
-    <div class="scene-lb-in">
-      <div class="scene-lb-bar">
-        <span id="scene-lb-cap">斑驳巷陌 · UE5 8K 实景扫描场景渲染（54 件资产组装）</span>
-        <button type="button" class="scene-lb-close" id="scene-lb-close" aria-label="关闭大图">×</button>
-      </div>
-      <img id="scene-lb-img" src="assets/SC70m841.png" alt="斑驳巷陌完整场景渲染" />
+    <button type="button" class="scene-lb-close" id="scene-lb-close" aria-label="关闭大图"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"></path></svg></button>
+    <div class="scene-lb-stage" id="scene-lb-stage">
+      <img id="scene-lb-img" src="assets/live/scene_packs/SC70m841/cover.webp" alt="场景大图" draggable="false" />
     </div>
+    <div class="scene-lb-thumbs" id="scene-lb-thumbs" aria-label="其他配图"></div>
   </div>
 
   <!-- FULL-SCREEN 3D PRODUCT DETAIL VIEW -->
@@ -1718,7 +1720,6 @@ function navTo(page, params) {
   var activePackId = '';
   var activeArchiveId = '';
   var packBackTarget = 'packs';
-  var packTheme = '全部';
   var packAssetType = ''; // '' | '3d assets' | 'materials' | 'decals'
   var prevFilterOpenBeforePacks = true;
   var packMcpSt = { open: false, pack: null, engine: 'ue5', subset: 'all', copied: false };
@@ -1728,111 +1729,137 @@ function navTo(page, params) {
   var SCENE_PACKS = [
     {
       id:'SCk6mfay', title:'林深不知处，忽逢万生阁', theme:'中式古建', renders:5, total:96,
-      breakdown:'3D 模型 62 · 贴图 21 · 透贴 13',
-      cover:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNR9KAUI01.jpg',
+      breakdown:'3D 模型 76 · 贴图 10 · 透贴 10',
+      cover:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNR9KAUI01.webp',
       desc:'融合周园、西递与宏村古建精扫与西双版纳热带雨林植被，完整呈现幽深林间中式楼阁的建筑构件、苔藓石阶与湿润地表肌理。',
       test:function(x){ return /中式结构|森林植被|苔藓印记/.test(x.categoryPath||''); }
     },
     {
       id:'SC70m841', title:'斑驳巷陌', theme:'城市街巷', renders:7, total:54,
-      breakdown:'3D 模型 31 · 贴图 12 · 透贴 11',
+      breakdown:'3D 模型 33 · 贴图 6 · 透贴 15',
       cover:'assets/SC70m841.png',
       desc:'还原中国南方旧街巷的真实岁月肌理——卷帘门、快递柜、旧摩托、石阶与斑驳墙面破损贴花均经 8K 实景扫描，支持单件调用或整包快速搭景。',
       test:function(x){ return alleyIds.has(x.id) || /城市街区|墙面破损|宣传口号/.test(x.categoryPath||''); }
     },
     {
       id:'SCg04ios', title:'船定于此 海始于斯', theme:'自然地貌', renders:4, total:41,
-      breakdown:'3D 模型 26 · 贴图 9 · 透贴 6',
-      cover:'pbrmax_asset_samples/images/02_设施构建/05_交通设施/MDCNRBKEQH40.jpg',
+      breakdown:'3D 模型 38 · 贴图 3',
+      cover:'pbrmax_asset_samples/images/02_设施构建/05_交通设施/MDCNRBKEQH40.webp',
       desc:'沿海渔村与礁石海岸实扫合集，涵盖废弃木船、潮汐滩涂岩石、碎石沙滩与海风侵蚀肌理，快速构建高真实感滨海环境。',
       test:function(x){ return /海岸|河谷|船/.test((x.categoryPath||'')+(x.title||'')); }
     },
     {
       id:'SCv1sfn5', title:'深山藏古寺', theme:'中式古建', renders:1, total:6,
-      breakdown:'3D 模型 6 · 8K 16-bit',
-      cover:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.jpg',
+      breakdown:'3D 模型 4 · 贴图 1 · 透贴 1',
+      cover:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.webp',
       desc:'聚焦明清古刹木雕、石雕与殿宇核心构件，保留高精雕刻刀痕与岁月包浆，适配国风影视与大型 3A 古寺关卡。',
       test:function(x){ return /雕像|浮雕/.test(x.categoryPath||''); }
     },
     {
       id:'SC95nxuw', title:'朱墙雕影：时光蚀刻的中式美学', theme:'中式古建', renders:1, total:23,
-      breakdown:'3D 模型 15 · 贴图 5 · 透贴 3',
-      cover:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNRC6PVN40.jpg',
+      breakdown:'3D 模型 23',
+      cover:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNRC6PVN40.webp',
       desc:'围绕中式红墙、盘龙浮雕柱、砖雕影壁与瓦檐构件展开，提供统一光影口径的 8K PBR 材质与多级 LOD。',
       test:function(x){ return /中式结构|浮雕|墙面破损/.test(x.categoryPath||''); }
     },
     {
       id:'SCmil964', title:'古典韵味 徽派建筑', theme:'中式古建', renders:1, total:5,
-      breakdown:'3D 模型 5 · 周园精扫',
-      cover:'pbrmax_asset_samples/images/02_设施构建/06_中式桥梁/MDCNRDGYCI40.jpg',
+      breakdown:'3D 模型 4 · 透贴 1',
+      cover:'pbrmax_asset_samples/images/02_设施构建/06_中式桥梁/MDCNRDGYCI40.webp',
       desc:'实地采集徽派古建梁托、木雕窗棂与石桥围栏，精准复原马头墙与粉墙黛瓦的东方建筑韵味。',
       test:function(x){ return /中式桥梁|中式结构|雕刻壁画/.test(x.categoryPath||''); }
     },
     {
       id:'SCydqi3h', title:'中华《风物》', theme:'饮食器皿', renders:3, total:32,
-      breakdown:'3D 模型 28 · 贴图 4',
-      cover:'pbrmax_asset_samples/images/04_工艺制品/01_精制器皿/MDCNR83SOB01.jpg',
+      breakdown:'3D 模型 32',
+      cover:'pbrmax_asset_samples/images/04_工艺制品/01_精制器皿/MDCNR83SOB01.webp',
       desc:'涵盖传统瓷器大碗、煮茶壶、时令瓜果与中式饮食道具，适合国风茶室、市井酒肆与写实静物近景特写。',
       test:function(x){ return /精制器皿|餐饮美食|农产品/.test(x.categoryPath||''); }
     },
     {
       id:'SCx53s9i', title:'《逆水寒》X PBRMAX', theme:'品牌联名', renders:7, total:8,
-      breakdown:'3D 模型 6 · 贴图 2 · 实时引擎级',
-      cover:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUO501.jpg',
+      breakdown:'3D 模型 8',
+      cover:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUO501.webp',
       desc:'携手《逆水寒》打造的东方实景扫描联名精选，兼具文物级几何精度与开放世界实时渲染性能规范。',
       test:function(x){ return /雕像|兵器与军工|浮雕/.test(x.categoryPath||''); }
     },
     {
       id:'SCfpnk1u', title:'古典“绝色”，国风美学', theme:'中式古建', renders:1, total:4,
-      breakdown:'3D 模型 4 · 宫廷构件',
+      breakdown:'3D 模型 2 · 贴图 1 · 透贴 1',
       cover:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNRE702Q40.png',
       desc:'精选宫廷屋檐垂脊走兽、琉璃瓦顶与雕花门楣构件，展现浓郁对称庄重的中国古典皇家气象。',
       test:function(x){ return /屋檐屋顶|中式结构/.test(x.categoryPath||''); }
     },
     {
       id:'SCbr5gws', title:'定格的回忆', theme:'怀旧生活', renders:1, total:6,
-      breakdown:'3D 模型 6 · 90 年代静物',
-      cover:'pbrmax_asset_samples/images/03_商品货物/03_电子设备/MDCNRAOMLQ40.jpg',
+      breakdown:'3D 模型 5 · 贴图 1',
+      cover:'pbrmax_asset_samples/images/03_商品货物/03_电子设备/MDCNRAOMLQ40.webp',
       desc:'90 年代怀旧室内静物合集，收录老式胶片相机、复古风扇、木椅与桌面物件，细腻还原年代质感。',
       test:function(x){ return /电子设备|家居用品|艺术创作/.test(x.categoryPath||''); }
     },
     {
       id:'SCyvqga7', title:'丛林边缘', theme:'自然地貌', renders:1, total:5,
-      breakdown:'3D 模型 4 · 透贴 1',
-      cover:'pbrmax_asset_samples/images/01_自然生态/01_森林植被/MDCNRD7NIP40.jpg',
+      breakdown:'3D 模型 4 · 贴图 1',
+      cover:'pbrmax_asset_samples/images/01_自然生态/01_森林植被/MDCNRD7NIP40.webp',
       desc:'密林边缘地貌与生态扫描包，涵盖青苔树桩、湿润林地碎石与自然标本，助力自然写实关卡打底。',
       test:function(x){ return /森林植被|土壤|苔藓印记|生物标本/.test(x.categoryPath||''); }
     },
     {
       id:'SCv42pua', title:'火星场景', theme:'自然地貌', renders:2, total:4,
-      breakdown:'3D 模型 3 · 贴图 1 · 纪录片同款',
-      cover:'pbrmax_asset_samples/images/01_自然生态/03_沙漠戈壁/MDCNR4E7KI01.jpg',
+      breakdown:'3D 模型 4',
+      cover:'pbrmax_asset_samples/images/01_自然生态/03_沙漠戈壁/MDCNR4E7KI01.webp',
       desc:'央视 4K 纪录片《你好！火星》同款地貌实扫，戈壁风蚀岩块、赤色沙丘与高原沉积岩断面一应俱全。',
       test:function(x){ return /沙漠戈壁|高原|山地丘陵/.test(x.categoryPath||''); }
     },
     {
       id:'SC1tgcxd', title:'城市缩影 弄堂风情', theme:'城市街巷', renders:5, total:35,
-      breakdown:'3D 模型 20 · 贴图 8 · 透贴 7',
-      cover:'pbrmax_asset_samples/images/02_设施构建/04_城市街区/MDCNR9AY7V01.jpg',
+      breakdown:'3D 模型 29 · 贴图 2 · 透贴 4',
+      cover:'pbrmax_asset_samples/images/02_设施构建/04_城市街区/MDCNR9AY7V01.webp',
       desc:'石库门老弄堂与近代城市街区实扫合集，涵盖石板路面、墙体斑驳贴花、街头招贴海报与生活器物。',
       test:function(x){ return /城市街区|贴纸|地面破损|表面纹理/.test(x.categoryPath||''); }
     },
     {
       id:'SCh65kbi', title:'村庄院落里的旧时光', theme:'城市街巷', renders:5, total:81,
-      breakdown:'3D 模型 52 · 贴图 17 · 透贴 12',
-      cover:'pbrmax_asset_samples/images/02_设施构建/03_山村城镇/MDCNT34QW024.jpg',
+      breakdown:'3D 模型 63 · 贴图 11 · 透贴 7',
+      cover:'pbrmax_asset_samples/images/02_设施构建/03_山村城镇/MDCNT34QW024.webp',
       desc:'乡村院落大型综合资产包，收录木窗、农具梯子、编织竹篮、土墙与地面材质，完整撑起烟火气乡土场景。',
       test:function(x){ return /山村城镇|家居材质|工具|其他印记/.test(x.categoryPath||''); }
     },
     {
       id:'SCctxela', title:'追忆少年事 故里情更长', theme:'怀旧生活', renders:1, total:19,
-      breakdown:'3D 模型 14 · 贴图 3 · 透贴 2',
-      cover:'pbrmax_asset_samples/images/04_工艺制品/04_娱乐产品/MDCNRCTZ6Z40.jpg',
+      breakdown:'3D 模型 17 · 贴图 2',
+      cover:'pbrmax_asset_samples/images/04_工艺制品/04_娱乐产品/MDCNRCTZ6Z40.webp',
       desc:'童年与故乡主题生活道具合集，收录羽毛球拍、竹钉鼓、美术画材与老式包装物件，自带温润叙事氛围。',
       test:function(x){ return /娱乐产品|美术用品|货物包装/.test(x.categoryPath||''); }
     }
   ];
-  var PACK_THEMES = ['全部', '中式古建', '城市街巷', '自然地貌', '饮食器皿', '怀旧生活', '品牌联名'];
+  // Official scene-pack media scraped from www.pbrmax.cn (pbrmax_live_media.js); it replaces the single-asset stand-ins above.
+  var LIVE = window.PBRMAX_LIVE_MEDIA || { packs: {}, banners: [], ip: {} };
+  SCENE_PACKS.forEach(function(p){
+    var m = LIVE.packs[p.id];
+    if(!m || !m.cover) return;
+    p.cover = m.cover;                       // official cover render: detail hall + lightbox
+    p.card = m.card || m.cover;              // lighter copy for the catalog cards and rail
+    p.album = (m.album || []).slice();       // official scene renders
+  });
+  function livePackImg(id, kind){
+    var p = findPack(id);
+    return p ? ((kind === 'card' ? p.card : null) || p.cover) : '';
+  }
+  function liveIpCover(uid){                       // high-resolution cover of a temple sculpture, '' when not scraped
+    var m = LIVE.ip[uid];
+    return m && m.cover ? m.cover : '';
+  }
+  function liveIpThumb(uid){                       // its 640 px copy for cards
+    var m = LIVE.ip[uid];
+    return m && m.thumb ? m.thumb : (m && m.cover) || '';
+  }
+  var LIVE_BANNER_BY_PACK = {};
+  var LIVE_PROMO_BANNERS = [];
+  (LIVE.banners || []).forEach(function(b){
+    if(b.packId){ if(!LIVE_BANNER_BY_PACK[b.packId]) LIVE_BANNER_BY_PACK[b.packId] = b.image; }
+    else if(b.image) LIVE_PROMO_BANNERS.push(b);
+  });
   function findPack(id){ return SCENE_PACKS.find(function(p){ return p.id === id; }) || null; }
   function getPackItems(pk){
     if(!pk) return [];
@@ -1954,33 +1981,82 @@ function navTo(page, params) {
   }
   var THEMED_ARCHIVES = [
     {
-      id:'tiefosi', title:'铁佛寺彩塑', count:31, isCover:false,
-      img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNTFA1GQ01.png',
+      id:'tiefosi', title:'铁佛寺彩塑', count:31, isCover:false, ipId:'MDCNTFA1GQ01',
+      img: liveIpCover('MDCNTFA1GQ01') || 'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNTFA1GQ01.png',
       desc:'山西高平铁佛寺始建于金大定七年（1167 年），因供奉铁铸释迦牟尼佛得名。寺院布局严谨，保留了极具张力的明代诸天彩塑群像。',
       test:function(x){ return /天王|释迦|雕像/.test((x.title||'')+(x.categoryPath||'')); }
     },
     {
-      id:'shanyedong', title:'善业洞', count:211, isCover:false,
-      img:'pbrmax_asset_samples/images/02_设施构建/08_浮雕/MDCNTDMRZ101.png',
+      id:'shanyedong', title:'善业洞', count:211, isCover:false, ipId:'MDCNTDMRZ101',
+      img: liveIpCover('MDCNTDMRZ101') || 'pbrmax_asset_samples/images/02_设施构建/08_浮雕/MDCNTDMRZ101.png',
       desc:'三十年来，从盛夏木窗飘进的草木香里，以手工矿物颜料与石窟纹饰微缩复刻，完整凝练东方石窟造像的彩绘与雕刻肌理。',
       test:function(x){ return /浮雕|观音|石窟/.test((x.title||'')+(x.categoryPath||'')); }
     },
     {
-      id:'zhenguosi', title:'镇国寺彩塑', count:33, isCover:false,
-      img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNT9X0L301.png',
+      id:'zhenguosi', title:'镇国寺彩塑', count:33, isCover:false, ipId:'MDCNT9X0L301',
+      img: liveIpCover('MDCNT9X0L301') || 'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNT9X0L301.png',
       desc:'从五代古刹的梁木间撷取禅意，将镇国寺佛像的千年沉静凝于数字模型。资产含主尊、胁侍、侍从造像群，衣纹凝朴藏五代遗风。',
       test:function(x){ return /镇国寺|菩萨|童子|土地/.test(x.title||''); }
     },
     {
-      id:'foguangsi', title:'佛光寺彩塑', count:124, isCover:true,
-      img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.jpg',
+      id:'foguangsi', title:'佛光寺彩塑', count:124, isCover:false, ipId:'MDCNT2SCDN47',
+      img: liveIpCover('MDCNT2SCDN47') || 'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.webp',
       desc:'从佛光寺东大殿的飞檐下掬一捧唐风，将唐代佛造像的雍容气韵凝入数字肌理，毫米级呈现主尊法相、彩绘剥落与岁月包浆。',
       test:function(x){ return /崇庆寺|华严寺|彩塑|木塔/.test(x.title||''); }
     }
   ];
   function findArchive(id){ return THEMED_ARCHIVES.find(function(a){ return a.id === id; }) || null; }
+  // The real members of a temple archive, from the live scrape (pbrmax_live_media.js, public price >= 2,000).
+  // 铁佛寺's 诸天 carry no temple in their names, so that archive takes every IP piece that names no other temple;
+  // 善业洞 has no counterpart on the live site and keeps the catalogue fallback below.
+  var NAMED_TEMPLE = /佛光寺|双林寺|镇国寺|南禅寺|崇庆寺|华严寺|崇福寺|应县木塔|关帝庙/;
+  var ARCHIVE_LIVE_MATCH = {
+    tiefosi: function(n){ return !NAMED_TEMPLE.test(n); },
+    zhenguosi: function(n){ return /镇国寺/.test(n); },
+    foguangsi: function(n){ return /佛光寺/.test(n); }
+  };
+  function liveIpItem(uid, m){
+    return {
+      id: uid, title: m.name, en: m.nameEn || '', type: '3D Assets', typeZh: '3D模型', l1: 245, l2: 259, l3: null,
+      categoryPath: '设施构建 / 雕像', cats: [259], stage: 'scan', source: 'scan', owner: 'platform',
+      priceTier: 'ip', resolution: '8K PBR', polyCount: 'ZTOOL / HIGHPOLY', topology: 'FBX · 2 档精度',
+      levels: ['ZTOOL', 'HIGHPOLY'], maps: ['Albedo', 'Normal', 'Roughness', 'Metallic', 'AO', 'Displacement'],
+      image: m.thumb || m.cover, ratio: 1.0, alpha: true, isFreeSample: false, isPresale: false,
+      tags: m.tags || [], isRealSample: true
+    };
+  }
+  var LIVE_IP_CACHE = Object.create(null);
+  function liveIpItems(){
+    // every live IP piece that is not already one of the 792 samples; created once and registered in REAL_MAP
+    // so cards, the detail view and the pager resolve them like any other asset
+    var out = [];
+    Object.keys(LIVE.ip).forEach(function(uid){
+      var m = LIVE.ip[uid];
+      if(!m || !m.thumb) return;
+      if(!LIVE_IP_CACHE[uid] && !REAL_MAP[uid]) LIVE_IP_CACHE[uid] = REAL_MAP[uid] = liveIpItem(uid, m);
+      if(LIVE_IP_CACHE[uid]) out.push(LIVE_IP_CACHE[uid]);
+    });
+    return out.sort(function(a, b){ return String(a.title).localeCompare(String(b.title), 'zh'); });
+  }
+  function allIpItems(){
+    return REAL_LIST.filter(function(x){ return x.priceTier === 'ip'; }).concat(liveIpItems());
+  }
+  function heritageCount(){ return allIpItems().length; }
+  function heritageSpecs(){ return [heritageCount()+' 件文物藏品','8K 16-bit','ZTOOL + LOD0–5','按项目签约']; }
+  function liveArchiveItems(ar){
+    var match = ar && ARCHIVE_LIVE_MATCH[ar.id];
+    if(!match) return [];
+    return allIpItems().filter(function(it){ return match(it.title || ''); })
+      .sort(function(a, b){ return String(a.title).localeCompare(String(b.title), 'zh'); });
+  }
+  function archiveCount(ar){
+    var live = liveArchiveItems(ar);
+    return live.length || (ar ? ar.count : 0);
+  }
   function getArchiveItems(ar){
     if(!ar) return [];
+    var live = liveArchiveItems(ar);
+    if(live.length) return live;
     var items = REAL_LIST.filter(ar.test);
     if(items.length < 6) items = items.concat(REAL_LIST.filter(function(x){ return /雕像|浮雕/.test(x.categoryPath||''); })).filter(function(v,i,a){ return a.indexOf(v)===i; });
     return items.slice(0, 24);
@@ -1988,42 +2064,33 @@ function navTo(page, params) {
   var USING_SHOWCASES = [
     {
       title:'《明末：渊虚之羽》', sub:'WUCHANG: FALLEN FEATHERS · UE5',
-      img:'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNR9KAUI01.jpg',
+      img: livePackImg('SCv1sfn5') || 'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNR9KAUI01.webp',
       desc:'采用 PBRMAX 8K 中式古建与石雕精扫资产，还原明末巴蜀古刹的幽暗氛围与高写实历史肌理。',
       packId:'SCv1sfn5', cta:'查看同系列古寺场景包 →'
     },
     {
       title:'《逆水寒》', sub:'JUSTICE · 联名 8K 实扫合作',
-      img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUO501.jpg',
+      img: livePackImg('SCx53s9i') || 'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUO501.webp',
       desc:'携手《逆水寒》联合打造东方美学实时实扫资产包，兼顾文物级雕刻精度与开放世界帧率表现。',
       packId:'SCx53s9i', cta:'进入《逆水寒》联名场景包 →'
     },
     {
       title:'《灵笼》', sub:'LING CAGE · 写实科幻动画',
-      img:'pbrmax_asset_samples/images/01_自然生态/03_沙漠戈壁/MDCNR4E7KI01.jpg',
+      img: livePackImg('SCv42pua') || 'pbrmax_asset_samples/images/01_自然生态/03_沙漠戈壁/MDCNR4E7KI01.webp',
       desc:'选用 PBRMAX 荒漠戈壁与工业废墟扫描地貌，加速大场景写实末世光影搭建与资产复用。',
       packId:'SCv42pua', cta:'查看同系列地貌场景包 →'
     }
   ];
   function renderPacksCatalog(){
     var wrap = document.getElementById('packs-wrap');
-    var thBox = document.getElementById('packs-themes');
     var gBox = document.getElementById('packs-grid');
     var scBar = document.getElementById('packs-scope-bar');
-    var subEl = document.getElementById('packs-sub-desc');
-    if(!wrap || !thBox || !gBox) return;
+    if(!wrap || !gBox) return;
     var showCatalog = (libView === 'packs' && !activePackId);
     wrap.hidden = !showCatalog;
-    document.getElementById('sec-bar').hidden = false;
     document.getElementById('lib-grid').hidden = showCatalog;
     if(!showCatalog) return;
 
-    var scopeMeta = {
-      scene: { desc:'按真实场景主题策展的 8K 实扫合集（含 3D 模型、PBR 贴图与透贴），支持整包加购或通过 MCP 一键同步至引擎' },
-      themed: { desc:'东方古建与传统彩塑数字典藏专题，毫米级 8K 16-bit 实扫，支持按具体项目签约商业授权' },
-      using: { desc:'标杆游戏工作室与影视动画团队正在使用 PBRMAX 8K 实扫管线构建虚拟世界' }
-    };
-    if(subEl) subEl.textContent = (scopeMeta[packScope] || scopeMeta.scene).desc;
     if(scBar){
       scBar.innerHTML = [
         ['scene', '场景包 (' + SCENE_PACKS.length + ')'],
@@ -2035,7 +2102,6 @@ function navTo(page, params) {
       scBar.querySelectorAll('[data-pscope]').forEach(function(b){
         b.onclick = function(){
           packScope = b.getAttribute('data-pscope');
-          packTheme = '全部';
           syncBreadcrumb(0);
         };
       });
@@ -2044,15 +2110,15 @@ function navTo(page, params) {
     var kw = (st.q || '').trim().toLowerCase();
 
     if(packScope === 'themed'){
-      thBox.hidden = true;
       var aList = THEMED_ARCHIVES.filter(function(a){
         return !kw || (a.title + ' ' + a.desc).toLowerCase().indexOf(kw) !== -1;
       });
       gBox.innerHTML = aList.map(function(a){
+        var aImg = liveIpThumb(a.ipId) || a.img;
         return '<article class="pack-card" data-ar-open="' + a.id + '" tabindex="0" role="button">' +
           '<div class="pack-media" style="background:radial-gradient(circle at 50% 42%,#24201C,#09090B 78%)">' +
-            '<img src="' + a.img + '" alt="' + a.title + '" loading="lazy" style="' + (a.isCover ? 'object-fit:cover' : 'object-fit:contain;padding:12px') + '" />' +
-            '<span class="pack-cnt-pill">' + a.count + ' 件</span>' +
+            '<img src="' + aImg + '" alt="' + a.title + '" loading="lazy" style="' + (a.isCover ? 'object-fit:cover' : 'object-fit:contain;padding:12px') + '" />' +
+            '<span class="pack-cnt-pill">' + archiveCount(a) + ' 件</span>' +
           '</div>' +
           '<div class="pack-body">' +
             '<div class="pack-title">' + a.title + '</div>' +
@@ -2070,7 +2136,6 @@ function navTo(page, params) {
     }
 
     if(packScope === 'using'){
-      thBox.hidden = true;
       var uList = USING_SHOWCASES.filter(function(u){
         return !kw || (u.title + ' ' + u.sub + ' ' + u.desc).toLowerCase().indexOf(kw) !== -1;
       });
@@ -2094,30 +2159,20 @@ function navTo(page, params) {
       return;
     }
 
-    thBox.hidden = false;
-    thBox.innerHTML = PACK_THEMES.map(function(t){
-      var cnt = t === '全部' ? SCENE_PACKS.length : SCENE_PACKS.filter(function(p){ return p.theme === t; }).length;
-      return '<button type="button" class="pt-pill' + (packTheme === t ? ' active' : '') + '" data-ptheme="' + t + '">' + t + ' <span style="opacity:.65;font-family:var(--mono);font-size:11px">' + cnt + '</span></button>';
-    }).join('');
-    thBox.querySelectorAll('[data-ptheme]').forEach(function(b){
-      b.onclick = function(){ packTheme = b.getAttribute('data-ptheme'); renderPacksCatalog(); };
-    });
-
     var list = SCENE_PACKS.filter(function(p){
-      if(packTheme !== '全部' && p.theme !== packTheme) return false;
       if(kw && (p.title + ' ' + p.id + ' ' + p.theme + ' ' + p.desc).toLowerCase().indexOf(kw) === -1) return false;
       return true;
     });
     if(!list.length){
-      gBox.innerHTML = '<div class="empty-bridge" style="grid-column:1/-1"><div style="font-size:15px;font-weight:600">当前筛选下暂无匹配场景包</div><button type="button" class="btn-ghost" id="reset-packs-btn">查看全部 15 个场景包</button></div>';
+      gBox.innerHTML = '<div class="empty-bridge" style="grid-column:1/-1"><div style="font-size:15px;font-weight:600">当前搜索下暂无匹配场景包</div><button type="button" class="btn-ghost" id="reset-packs-btn">查看全部 ' + SCENE_PACKS.length + ' 个场景包</button></div>';
       var rb = document.getElementById('reset-packs-btn');
-      if(rb) rb.onclick = function(){ packTheme = '全部'; st.q = ''; document.getElementById('lib-q').value = ''; renderPacksCatalog(); };
+      if(rb) rb.onclick = function(){ st.q = ''; document.getElementById('lib-q').value = ''; renderPacksCatalog(); };
       return;
     }
     gBox.innerHTML = list.map(function(p){
       return '<article class="pack-card" data-pack-open="' + p.id + '" tabindex="0" role="button">' +
         '<div class="pack-media">' +
-          '<img src="' + p.cover + '" alt="' + p.title + '" loading="lazy" />' +
+          '<img src="' + (p.card || p.cover) + '" alt="' + p.title + '" loading="lazy" />' +
           '<span class="pack-cnt-pill">' + p.total + ' 件资产</span>' +
         '</div>' +
         '<div class="pack-body">' +
@@ -2190,18 +2245,88 @@ function navTo(page, params) {
     var center = REAL_MAP.MDCNT9X0L301 || REAL_MAP.MDCNTFXW2501 || items[0];
     var left = REAL_MAP.MDCNTH6LEW64 || items[1] || center;
     var right = REAL_MAP.MDCNTFMJIN01 || items[2] || center;
-    return [left, center, right];
+    return [left, center, right].map(withLiveIpCover);
   }
-  function openSceneLightbox(src, cap){
+  function withLiveIpCover(it){                // same item, but with the scraped 2400 px cover when we have one
+    if(!it) return it;
+    var hi = liveIpCover(it.id);
+    return hi ? Object.assign({}, it, { image: hi }) : it;
+  }
+  // Full-screen picture viewer: the picture only, a close key, and the set's other pictures as a strip pinned above
+  // the bottom edge. The picture sits centred between the key and the strip and does not follow it: the wheel zooms
+  // about the pointer (1× = fitted), a press-and-drag pans it once it is larger than that area.
+  // openSceneLightbox(src, cap, list): list is the whole set to page through; without it the one picture is shown.
+  var sceneLbList=[], sceneLbIdx=0;
+  var sceneLb={ s:1, tx:0, ty:0, box:null, drag:null };      // zoom and offset of the picture's centre; box = its fitted geometry
+  function sceneLbClamp(){
+    var b=sceneLb.box; if(!b) return;
+    var mx=Math.max(0,b.w*sceneLb.s/2-b.bw/2), my=Math.max(0,b.h*sceneLb.s/2-b.bh/2);
+    sceneLb.tx=Math.max(-mx,Math.min(mx,sceneLb.tx));
+    sceneLb.ty=Math.max(-my,Math.min(my,sceneLb.ty));
+  }
+  function sceneLbApply(){
+    var img=document.getElementById('scene-lb-img'), stage=document.getElementById('scene-lb-stage');
+    if(!img) return;
+    sceneLbClamp();
+    img.style.transform='translate('+sceneLb.tx+'px,'+sceneLb.ty+'px) scale('+sceneLb.s+')';
+    if(stage) stage.classList.toggle('is-zoomed',sceneLb.s>1.001);
+  }
+  // fits the picture to the area between the close key and the strip; keep=true keeps the zoom (a resize)
+  function sceneLbLayout(keep){
+    var lb=document.getElementById('scene-lb'), img=document.getElementById('scene-lb-img'), th=document.getElementById('scene-lb-thumbs');
+    if(!lb||!img||!img.naturalWidth||!img.naturalHeight) return;
+    var W=lb.clientWidth, H=lb.clientHeight; if(!W||!H) return;
+    var padT=72, padB=th&&!th.hidden?40+th.offsetHeight+26:40, padX=48;
+    var bw=Math.max(40,W-padX*2), bh=Math.max(40,H-padT-padB);
+    var k=Math.min(bw/img.naturalWidth,bh/img.naturalHeight,1), w=img.naturalWidth*k, h=img.naturalHeight*k;
+    img.style.width=w+'px'; img.style.height=h+'px';
+    img.style.left=((W-w)/2)+'px'; img.style.top=(padT+(bh-h)/2)+'px';
+    sceneLb.box={ w:w, h:h, bw:bw, bh:bh, cx:W/2, cy:padT+bh/2 };
+    if(!keep){ sceneLb.s=1; sceneLb.tx=0; sceneLb.ty=0; }
+    sceneLbApply();
+  }
+  // zooms to s2 while the viewport point (mx,my) keeps covering the same point of the picture
+  function sceneLbZoomAt(mx,my,s2){
+    var b=sceneLb.box; if(!b) return;
+    s2=Math.max(1,Math.min(6,s2));
+    var r=s2/sceneLb.s;
+    sceneLb.tx=mx-b.cx-(mx-b.cx-sceneLb.tx)*r;
+    sceneLb.ty=my-b.cy-(my-b.cy-sceneLb.ty)*r;
+    sceneLb.s=s2;
+    sceneLbApply();
+  }
+  function sceneLbShow(i){
+    var lb=document.getElementById('scene-lb'), img=document.getElementById('scene-lb-img');
+    if(!lb||!img||!sceneLbList.length) return;
+    sceneLbIdx=((i%sceneLbList.length)+sceneLbList.length)%sceneLbList.length;
+    sceneLb.s=1; sceneLb.tx=0; sceneLb.ty=0;                // every picture opens fitted
+    sceneLbApply();
+    img.src=sceneLbList[sceneLbIdx];
+    lb.querySelectorAll('#scene-lb-thumbs button').forEach(function(b,n){ b.classList.toggle('is-active',n===sceneLbIdx); });
+    if(img.complete&&img.naturalWidth){ img.classList.remove('is-loading'); sceneLbLayout(false); }   // already in memory
+    else img.classList.add('is-loading');                   // otherwise its onload fits it and shows it
+  }
+  function openSceneLightbox(src, cap, list){
     var lb=document.getElementById('scene-lb');
     if(!lb) return;
-    document.getElementById('scene-lb-img').src=src;
-    document.getElementById('scene-lb-cap').textContent=cap||'';
-    lb.classList.add('open');
+    sceneLbList=(list&&list.length)?list.slice():[src];
+    var thumbs=document.getElementById('scene-lb-thumbs');
+    if(thumbs){
+      thumbs.innerHTML=sceneLbList.map(function(s,n){
+        return '<button type="button" data-lb-i="'+n+'" aria-label="第 '+(n+1)+' 张"><img src="'+s+'" alt="" loading="lazy" /></button>';
+      }).join('');
+      thumbs.querySelectorAll('[data-lb-i]').forEach(function(b){ b.onclick=function(){ sceneLbShow(Number(b.getAttribute('data-lb-i'))||0); }; });
+      thumbs.hidden=sceneLbList.length<2;
+    }
+    lb.classList.add('open');                                // first, so the strip can be measured
+    sceneLbShow(Math.max(0,sceneLbList.indexOf(src)));
+    try { window.parent.postMessage({ type: 'pbrmax-lightbox-state', open: true }, '*'); } catch (_) {}   // the shell hides its bar and dock
   }
   function closeSceneLightbox(){
     var lb=document.getElementById('scene-lb');
-    if(lb) lb.classList.remove('open');
+    if(!lb || !lb.classList.contains('open')) return;
+    lb.classList.remove('open');
+    try { window.parent.postMessage({ type: 'pbrmax-lightbox-state', open: false }, '*'); } catch (_) {}
   }
   function hasCriteria(){
     return Boolean(st.q.trim() || st.catId || st.assetType || st.freeOnly || st.scanOnly || st.presaleOnly || st.ownedOnly || st.sort!=='default');
@@ -2236,13 +2361,15 @@ function navTo(page, params) {
         });
       }
       var arItems=getArchiveItems(ar);
+      // side figures of the trio: cut-outs only, a cover with a baked background would show as a box
+      var arSides=arItems.filter(function(it,i){ return i>0 && ((LIVE.ip[it.id]||{}).alpha !== false); });
       heroEl.hidden=false;
       heroEl.innerHTML=
         '<div class="ch-card ch-split">'+
           '<div class="ch-media heritage-media">'+
             '<div class="h-trio">'+
-              '<img class="h-l" src="'+(arItems[1]?arItems[1].image:ar.img)+'" alt="" />'+
-              '<img class="h-r" src="'+(arItems[2]?arItems[2].image:ar.img)+'" alt="" />'+
+              '<img class="h-l" src="'+(withLiveIpCover(arSides[0]||arItems[1])||{image:ar.img}).image+'" alt="" />'+
+              '<img class="h-r" src="'+(withLiveIpCover(arSides[1]||arItems[2])||{image:ar.img}).image+'" alt="" />'+
               '<img class="h-c" src="'+ar.img+'" alt="'+ar.title+'" />'+
             '</div>'+
             '<span class="ch-media-cap">MICRON-LEVEL PHOTOGRAMMETRY · THEMED ARCHIVE</span>'+
@@ -2252,7 +2379,7 @@ function navTo(page, params) {
             '<h1 class="ch-h1">'+ar.title+'</h1>'+
             '<p class="ch-desc">'+ar.desc+'</p>'+
             '<div class="ch-specs">'+
-              '<span class="ch-spec">完整 '+ar.count+' 件藏品</span>'+
+              '<span class="ch-spec">完整 '+archiveCount(ar)+' 件藏品</span>'+
               '<span class="ch-spec">8K 16-bit</span>'+
               '<span class="ch-spec">ZTOOL + LOD0–5</span>'+
               '<span class="ch-spec">项目级商业授权</span>'+
@@ -2267,7 +2394,7 @@ function navTo(page, params) {
       heroEl.querySelector('#ch-ar-inquire').onclick=function(){
         if(window.PBRMAX_CHECKOUT){
           window.PBRMAX_CHECKOUT.openIpInquiry({
-            id:'archive-'+ar.id, name:ar.title+' · '+ar.count+' 件专题典藏',
+            id:'archive-'+ar.id, name:ar.title+' · '+archiveCount(ar)+' 件专题典藏',
             image:ar.img, typeZh:'专题资产库', priceTier:'ip', spec:'8K 16-bit · ZTOOL + LOD'
           });
         }
@@ -2287,31 +2414,45 @@ function navTo(page, params) {
       var pItems=getPackItems(pk);
       var unownedP=pItems.filter(function(it){ return !isItemOwned(it) && getPriceTier(it)!=='ip'; });
       heroEl.hidden=false;
+      // the picture set steps through: the cover first, then the official renders that are not the cover
+      var packPics=[pk.cover].concat((pk.album||[]).filter(function(src){ return src && src!==pk.cover; }));
+      var packPic=0;
       heroEl.innerHTML=
-        '<div class="ch-card ch-split">'+
-          '<div class="ch-media alley-media" id="ch-pack-zoom">'+
+        '<div class="hall-hero">'+
+          '<div class="hall-media" id="ch-pack-zoom">'+
             '<img src="'+pk.cover+'" alt="'+pk.title+'" />'+
-            '<button type="button" class="ch-zoom-btn" id="ch-pack-zoom-btn">查看大图 ↗</button>'+
+            (packPics.length>1 ?
+              '<button type="button" class="hall-nav is-prev" id="ch-pack-prev" aria-label="上一张"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"></path></svg></button>'+
+              '<button type="button" class="hall-nav is-next" id="ch-pack-next" aria-label="下一张"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"></path></svg></button>' : '')+
           '</div>'+
-          '<div class="ch-body">'+
-            '<div class="ch-kicker-row"><span class="ch-kicker">场景包 · '+pk.theme+' · '+pk.id+'</span></div>'+
+          '<div class="ch-body hall-info">'+
+            '<button type="button" class="hall-mcp" id="ch-pack-mcp" title="MCP · 同步整个场景包给 Agent" aria-label="MCP · 同步整个场景包给 Agent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"></circle><polyline points="9.2 9.4 12.1 12 9.2 14.6"></polyline><line x1="13" y1="14.6" x2="15.8" y2="14.6"></line></svg></button>'+
+            '<div class="hall-kicker">场景包 · '+pk.theme+' · '+pk.id+'</div>'+
             '<h1 class="ch-h1">'+pk.title+'</h1>'+
             '<p class="ch-desc">'+pk.desc+'</p>'+
-            '<div class="ch-specs">'+
-              '<span class="ch-spec">完整 '+pk.total+' 件资产</span>'+
-              '<span class="ch-spec">'+pk.breakdown+'</span>'+
-              '<span class="ch-spec">8K PBR · UE5 / Blender / Unity</span>'+
-            '</div>'+
+            '<p class="hall-count">'+pk.total+' 件资产 · '+pk.breakdown+'</p>'+
             '<div class="ch-acts">'+
-              '<button type="button" class="ch-btn-p" id="ch-pack-cart">'+(unownedP.length?('整包加入购物车 · '+unownedP.length+' 件样本'):'本包样本已全部拥有')+'</button>'+
-              '<button type="button" class="ch-btn-s" id="ch-pack-mcp">MCP · 同步整个场景包给 Agent</button>'+
+              '<button type="button" class="ch-btn-p" id="ch-pack-cart">'+(unownedP.length?'整包加入购物车':'本包资产已全部拥有')+'</button>'+
             '</div>'+
           '</div>'+
         '</div>';
-      var openLbP=function(){ openSceneLightbox(pk.cover, pk.title+' · '+pk.id+'（完整 '+pk.total+' 件资产 · '+pk.renders+' 张渲染图）'); };
-      heroEl.querySelector('#ch-pack-zoom').onclick=openLbP;
+      var packImg=heroEl.querySelector('#ch-pack-zoom img');
+      var showPackPic=function(step){
+        packPic=((packPic+step)%packPics.length+packPics.length)%packPics.length;
+        packImg.classList.add('is-loading');                  // the next picture fades in once it has arrived
+        packImg.onload=packImg.onerror=function(){ packImg.classList.remove('is-loading'); };
+        packImg.src=packPics[packPic];
+      };
+      // a click anywhere on the picture opens it full-screen; the arrows only step
+      heroEl.querySelector('#ch-pack-zoom').onclick=function(e){
+        if(e.target.closest('.hall-nav')) return;
+        openSceneLightbox(packPics[packPic],'',packPics);
+      };
+      var packPrev=heroEl.querySelector('#ch-pack-prev'), packNext=heroEl.querySelector('#ch-pack-next');
+      if(packPrev) packPrev.onclick=function(){ showPackPic(-1); };
+      if(packNext) packNext.onclick=function(){ showPackPic(1); };
       heroEl.querySelector('#ch-pack-cart').onclick=function(){
-        if(!unownedP.length){ toast('该场景包收录样本已全部在你的资产库中'); return; }
+        if(!unownedP.length){ toast('本包资产已全部在你的资产库中'); return; }
         if(window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.addBatchToCart){
           window.PBRMAX_CHECKOUT.addBatchToCart(unownedP.map(toCheckoutPayload));
         }
@@ -2320,18 +2461,12 @@ function navTo(page, params) {
 
       if(ptBar){
         ptBar.hidden=false;
-        var counts={ all:pItems.length, m:0, s:0, d:0 };
-        pItems.forEach(function(it){
-          var t=String(it.type||'').toLowerCase();
-          if(t==='3d assets') counts.m++;
-          else if(t==='decals') counts.d++;
-          else counts.s++;
-        });
+        // these keys only filter what is listed; the panel above states the pack's real figures, so no counts here
         var pills=[
-          ['','全部 ('+counts.all+')'],
-          ['3d assets','3D模型 ('+counts.m+')'],
-          ['materials','贴图 ('+counts.s+')'],
-          ['decals','透贴 ('+counts.d+')']
+          ['','全部'],
+          ['3d assets','3D 模型'],
+          ['materials','贴图'],
+          ['decals','透贴']
         ];
         ptBar.innerHTML=pills.map(function(x){
           return '<button type="button" class="pack-type-btn'+(packAssetType===x[0]?' active':'')+'" data-pk-type="'+x[0]+'">'+x[1]+'</button>';
@@ -2369,7 +2504,7 @@ function navTo(page, params) {
       heroEl.innerHTML=
         '<div class="ch-card ch-split">'+
           '<div class="ch-media alley-media" id="ch-alley-zoom">'+
-            '<img src="assets/SC70m841.png" alt="斑驳巷陌完整场景渲染" />'+
+            '<img src="' + (livePackImg('SC70m841') || 'assets/SC70m841.png') + '" alt="斑驳巷陌完整场景渲染" />'+
             '<button type="button" class="ch-zoom-btn" id="ch-zoom-btn">查看大图 ↗</button>'+
           '</div>'+
           '<div class="ch-body">'+
@@ -2384,7 +2519,7 @@ function navTo(page, params) {
             '</div>'+
           '</div>'+
         '</div>';
-      var openLb=function(){ openSceneLightbox('assets/SC70m841.png','斑驳巷陌 · UE5 8K 实景扫描场景渲染（完整包 54 件资产组装）'); };
+      var openLb=function(){ openSceneLightbox(livePackImg('SC70m841') || 'assets/SC70m841.png','斑驳巷陌 · UE5 8K 实景扫描场景渲染（完整包 54 件资产组装）'); };
       heroEl.querySelector('#ch-alley-zoom').onclick=openLb;
       heroEl.querySelector('#ch-alley-mcp').onclick=function(){ openPackMcpModal(findPack('SC70m841')); };
       heroEl.querySelector('#ch-alley-full').onclick=function(){ setLibView('packs'); };
@@ -2413,7 +2548,7 @@ function navTo(page, params) {
             '<div class="ch-kicker-row"><span class="ch-kicker">IP 典藏 · 东方文物精扫</span></div>'+
             '<h1 class="ch-h1">'+info.title+'</h1>'+
             '<p class="ch-desc">'+info.desc+'</p>'+
-            '<div class="ch-specs">'+info.specs.map(function(s){ return '<span class="ch-spec">'+s+'</span>'; }).join('')+'</div>'+
+            '<div class="ch-specs">'+heritageSpecs().map(function(s){ return '<span class="ch-spec">'+s+'</span>'; }).join('')+'</div>'+
             '<div class="ch-acts">'+
               '<button type="button" class="ch-btn-p" id="ch-ip-inquire">预约 IP 项目授权报价 →</button>'+
               '<button type="button" class="ch-btn-s" id="ch-ip-lic-tog">'+(heritageLicOpen?'收起授权说明':'授权范围说明')+'</button>'+
@@ -2424,7 +2559,7 @@ function navTo(page, params) {
       heroEl.querySelector('#ch-ip-inquire').onclick=function(){
         if(window.PBRMAX_CHECKOUT){
           window.PBRMAX_CHECKOUT.openIpInquiry({
-            id:'pack-heritage-21', name:'古寺彩塑 · 21 件 IP 典藏合集',
+            id:'pack-heritage-21', name:'古寺彩塑 · '+heritageCount()+' 件 IP 典藏合集',
             image:trio[1].image, typeZh:'IP 资产包', priceTier:'ip', spec:'8K 16-bit · ZTOOL + LOD'
           });
         }
@@ -2492,64 +2627,60 @@ function navTo(page, params) {
   var heroIdx = 0;
   var heroPaused = false;
   var heroTimer = null;
+  var heroDipping = false;
+  var HERO_DIP_OUT_MS = 240;  // fade-to-black time, matches .hero-car.is-dipping .hero-dip
+  var HERO_ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3" height="10" rx="1"></rect><rect x="9" y="3" width="3" height="10" rx="1"></rect></svg>';
+  var HERO_ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.5 3.3v9.4a.8.8 0 0 0 1.2.7l7.3-4.7a.8.8 0 0 0 0-1.4L6.7 2.6a.8.8 0 0 0-1.2.7z"></path></svg>';
 
+  function heroSlides(){
+    var slides = HERO_PACK_IDS.map(findPack).filter(Boolean);
+    return slides.length ? slides : SCENE_PACKS.slice(0, 5);
+  }
+
+  // Fab-style featured strip: one auto-rotating pack (label / title / description / one button, pause only)
+  // plus four flat rail cards (thumbnail, label, title). Slides change through a dip to black.
   function renderHeroCarousel(){
     var strip = document.getElementById('features');
     if(!strip) return;
-    var slides = HERO_PACK_IDS.map(findPack).filter(Boolean);
-    if(!slides.length) slides = SCENE_PACKS.slice(0, 5);
+    var slides = heroSlides();
     var cur = slides[heroIdx % slides.length];
 
     var railItems = [
-      { key:'all_packs', kicker:'SCENE PACKS', title:'全部场景包 (15)', sub:'按主题快速整包搭景', img:'assets/SC70m841.png' },
-      { key:'heritage', kicker:'IP 典藏', title:'古寺彩塑 · 21 件', sub:'东方文物 8K 精扫典藏', img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNTFXW2501.png' },
-      { key:'themed', kicker:'专题资产库', title:'铁佛寺 · 善业洞 · 佛光寺', sub:'4 大古建彩塑专题档案', img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.jpg' },
-      { key:'using', kicker:'他们在用', title:'明末 · 逆水寒 · 灵笼', sub:'3A 游戏与影视动画案例', img:'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUO501.jpg' }
+      { key:'all_packs', kicker:'场景包', title:'全部场景包', img: livePackImg('SC70m841', 'card') || 'assets/SC70m841.png' },
+      { key:'heritage', kicker:'IP 典藏', title:'古寺彩塑', contain:true, img: liveIpThumb('MDCNT9X0L301') || (LIVE_PROMO_BANNERS[0] || {}).image || 'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNTFXW2501.png' },
+      { key:'themed', kicker:'专题资产库', title:'铁佛寺 · 善业洞 · 佛光寺', img: livePackImg('SCv1sfn5', 'card') || 'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUOU01.webp' },
+      { key:'using', kicker:'他们在用', title:'明末 · 逆水寒 · 灵笼', img: livePackImg('SCx53s9i', 'card') || 'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNSUQUO501.webp' }
     ];
 
     strip.innerHTML =
       '<div class="hero-car" id="hero-car">' +
-        '<div class="hero-slide-bg"><img src="' + cur.cover + '" alt="' + cur.title + '" /></div>' +
+        '<div class="hero-slide-bg"><img src="' + (cur.hero || cur.cover) + '" alt="' + cur.title + '" /></div>' +
         '<div class="hero-slide-scrim"></div>' +
-        '<button type="button" class="hero-arrow prev" id="hero-prev" aria-label="上一个场景包">‹</button>' +
-        '<button type="button" class="hero-arrow next" id="hero-next" aria-label="下一个场景包">›</button>' +
+        '<div class="hero-dip"></div>' +
         '<div class="hero-slide-body">' +
-          '<div class="hero-kicker"><span>场景包</span><span>·</span><span>' + cur.total + ' 件资产</span></div>' +
-          '<h2 class="hero-h1">' + cur.title + '</h2>' +
-          '<p class="hero-desc">' + cur.desc + '</p>' +
-          '<div class="hero-acts">' +
-            '<button type="button" class="hero-cta-p" id="hero-open-cur">立即探索</button>' +
-            '<button type="button" class="hero-cta-s" id="hero-open-all">全部 15 个场景包 →</button>' +
+          '<div class="hero-text">' +
+            '<div class="hero-kicker">场景包</div>' +
+            '<div class="hero-copy"></div>' +
           '</div>' +
+          '<button type="button" class="hero-cta-p" id="hero-open-cur">立即探索</button>' +
         '</div>' +
-        '<div class="hero-ctrl-br">' +
-          '<div class="hero-dots">' + slides.map(function(s, i){
-            return '<button type="button" class="hero-dot' + (i === (heroIdx % slides.length) ? ' active' : '') + '" data-hdot="' + i + '" aria-label="切换至 ' + s.title + '"></button>';
-          }).join('') + '</div>' +
-          '<button type="button" class="hero-pause" id="hero-pause" title="' + (heroPaused ? '恢复轮播' : '暂停轮播') + '">' + (heroPaused ? '▶' : '❚❚') + '</button>' +
-        '</div>' +
+        '<button type="button" class="hero-pause" id="hero-pause" title="暂停轮播" aria-label="暂停轮播"></button>' +
       '</div>' +
-      '<div class="hero-rail" aria-label="运营专题推荐">' +
+      '<div class="hero-rail" aria-label="快捷入口">' +
         railItems.map(function(r){
           return '<button type="button" class="rail-card" data-rail="' + r.key + '">' +
-            '<span class="rail-thumb"><img src="' + r.img + '" alt="' + r.title + '" /></span>' +
+            '<span class="rail-thumb' + (r.contain ? ' is-contain' : '') + '"><img src="' + r.img + '" alt="" /></span>' +
             '<span class="rail-meta">' +
               '<span class="rail-k">' + r.kicker + '</span>' +
               '<span class="rail-t">' + r.title + '</span>' +
-              '<span class="rail-sub">' + r.sub + '</span>' +
             '</span>' +
           '</button>';
         }).join('') +
       '</div>';
 
-    strip.querySelector('#hero-prev').onclick = function(){ heroIdx = (heroIdx - 1 + slides.length) % slides.length; renderHeroCarousel(); resetHeroTimer(); };
-    strip.querySelector('#hero-next').onclick = function(){ heroIdx = (heroIdx + 1) % slides.length; renderHeroCarousel(); resetHeroTimer(); };
-    strip.querySelector('#hero-pause').onclick = function(){ heroPaused = !heroPaused; renderHeroCarousel(); resetHeroTimer(); };
-    strip.querySelector('#hero-open-cur').onclick = function(){ openScenePack(cur.id, 'assets'); };
-    strip.querySelector('#hero-open-all').onclick = function(){ setLibView('packs', { scope: 'scene' }); };
-    strip.querySelectorAll('[data-hdot]').forEach(function(d){
-      d.onclick = function(){ heroIdx = Number(d.getAttribute('data-hdot')); renderHeroCarousel(); resetHeroTimer(); };
-    });
+    // fills the slide and warms the next cover
+    applyHeroSlide(strip.querySelector('#hero-car'));
+
     strip.querySelectorAll('[data-rail]').forEach(function(btn){
       btn.onclick = function(){
         var k = btn.getAttribute('data-rail');
@@ -2559,18 +2690,143 @@ function navTo(page, params) {
         else if(k === 'using') setLibView('packs', { scope: 'using' });
       };
     });
+
+    // toggling pause only swaps the icon, so the slide image is not re-created on click
+    var pauseBtn = strip.querySelector('#hero-pause');
+    var syncPause = function(){
+      pauseBtn.innerHTML = heroPaused ? HERO_ICON_PLAY : HERO_ICON_PAUSE;
+      pauseBtn.title = heroPaused ? '恢复轮播' : '暂停轮播';
+      pauseBtn.setAttribute('aria-label', pauseBtn.title);
+    };
+    syncPause();
+    pauseBtn.onclick = function(){ heroPaused = !heroPaused; syncPause(); resetHeroTimer(); };
+  }
+  // the current slide's title + description as one block, so they can fade as a unit
+  function heroCopyItem(cur){
+    var item = document.createElement('div'); item.className = 'hero-copy-i';
+    var h = document.createElement('h2'); h.className = 'hero-h1'; h.textContent = cur.title;
+    var p = document.createElement('p'); p.className = 'hero-desc'; p.textContent = cur.desc;
+    item.appendChild(h); item.appendChild(p);
+    return item;
+  }
+  // puts the current slide's picture and text into the (already built) hero and warms the next cover;
+  // with animate the text cross-fades in place — it is never blank or darkened
+  function applyHeroSlide(car, animate){
+    var slides = heroSlides();
+    var idx = heroIdx % slides.length;
+    var cur = slides[idx];
+    if(!car || !cur) return;
+    var img = car.querySelector('.hero-slide-bg img');
+    var src = cur.hero || cur.cover;
+    if(img.getAttribute('src') !== src) img.src = src;
+    img.alt = cur.title;
+    var box = car.querySelector('.hero-copy');
+    if(box){
+      var old = box.firstElementChild;
+      var item = heroCopyItem(cur);
+      if(animate && old){
+        item.style.opacity = '0';
+        box.appendChild(item);
+        void item.offsetWidth;            // commit the transparent start so the transition runs
+        // both directions are driven inline: a block that faded in carries opacity:1 inline, which would
+        // beat a class rule when its own turn to fade out comes
+        item.style.opacity = '1';
+        old.style.opacity = '0';
+        old.style.transform = 'translateY(-8px)';
+        setTimeout(function(){ if(old.isConnected) old.remove(); }, 380);
+      } else {
+        box.innerHTML = '';
+        box.appendChild(item);
+      }
+    }
+    car.querySelector('#hero-open-cur').onclick = function(){ openScenePack(cur.id, 'assets'); };
+    var next = slides[(idx + 1) % slides.length];
+    if(next){ var warm = new Image(); warm.src = next.hero || next.cover; }
+  }
+  // dip to black towards the next slide (the timer's only move: there are no arrows or dots)
+  function heroGo(step){
+    var slides = heroSlides();
+    var car = document.getElementById('hero-car');
+    if(!car || !slides.length || heroDipping) return;
+    heroIdx = ((heroIdx + step) % slides.length + slides.length) % slides.length;
+    var img = car.querySelector('.hero-slide-bg img');
+    var prevSrc = img.getAttribute('src');
+    heroDipping = true;
+    car.classList.add('is-dipping');
+    setTimeout(function(){
+      if(!car.isConnected){ heroDipping = false; return; }
+      applyHeroSlide(car, true);
+      var reveal = function(){
+        img.onload = img.onerror = null;
+        if(!heroDipping) return;
+        heroDipping = false;
+        setTimeout(function(){ car.classList.remove('is-dipping'); }, 40);
+      };
+      if(img.getAttribute('src') === prevSrc || (img.complete && img.naturalWidth)) reveal();
+      else { img.onload = reveal; img.onerror = reveal; setTimeout(reveal, 1800); }
+    }, HERO_DIP_OUT_MS);
   }
   function resetHeroTimer(){
     if(heroTimer){ clearInterval(heroTimer); heroTimer = null; }
     if(!heroPaused){
       heroTimer = setInterval(function(){
         var strip = document.getElementById('features');
-        if(strip && !strip.hidden){
-          heroIdx = (heroIdx + 1) % HERO_PACK_IDS.length;
-          renderHeroCarousel();
-        }
+        if(strip && !strip.hidden) heroGo(1);
       }, 6500);
     }
+  }
+
+  // What is already in the cart shows its button filled; read once per render.
+  function cartIdList(){
+    return (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.getCart ? window.PBRMAX_CHECKOUT.getCart() : [])
+      .map(function (x) { return x.id; });
+  }
+
+  // One asset card, shared by the grid and the 限时免费 shelf: picture only at rest; on hover the name, its price
+  // and add-to-cart at the top right. No tier or type labels — the user asked for the card to stay clean.
+  function createAssetCard(it, cartIds){
+    var card = document.createElement('article');
+    card.className = 'card ui-tile';
+
+    var dp = getDisplayPrice(it);
+    var owned = (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.isOwned(it.id)) || (!window.PBRMAX_CHECKOUT && (it.owner === 'me' || OWNED_REAL_IDS[it.id]));
+    var priceStr = owned ? '已拥有' : dp.text;
+    // add-to-cart from the card: not for what the account already owns, and IP pieces are sold by inquiry
+    var canCart = !owned && !dp.isIp && Boolean(window.PBRMAX_CHECKOUT);
+    var inCart = canCart && cartIds.indexOf(it.id) !== -1;
+    card.innerHTML =
+      '<div class="c-stage' + (it.alpha ? ' is-alpha' : '') + '">' +
+        '<img class="c-still" loading="lazy" src="' + it.image + '" alt="' + it.title + '"/>' +
+        (canCart
+          ? '<div class="c-top"><button type="button" class="c-cart' + (inCart ? ' in-cart' : '') + '" aria-label="' + (inCart ? '已在购物车' : '加入购物车') + '" title="' + (inCart ? '已在购物车' : '加入购物车') + '">' +
+              '<svg class="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>' +
+                '<path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>' +
+              '</svg>' +
+              '<svg class="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>' +
+            '</button></div>'
+          : '') +
+      '</div>' +
+      '<div class="c-foot">' +
+        '<div class="c-name">' + it.title + '</div>' +
+        '<div class="c-price' + (owned || dp.isIp ? ' owned' : '') + '">' + priceStr + '</div>' +
+      '</div>';
+
+    card.tabIndex=0;
+    card.setAttribute('role','button');
+    card.setAttribute('aria-label',it.title+' '+priceStr);
+    card.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
+    card.onclick = function () { openDetail(it.id); };
+    var cartBtn = canCart ? card.querySelector('.c-cart') : null;
+    if (cartBtn) cartBtn.onclick = function (e) {
+      e.stopPropagation();                                   // the card itself opens the detail
+      if (window.PBRMAX_CHECKOUT.addToCart(toCheckoutPayload(it))) {
+        cartBtn.classList.add('in-cart');
+        cartBtn.title = '已在购物车';
+        cartBtn.setAttribute('aria-label', '已在购物车');
+      }
+    };
+    return card;
   }
 
   function renderDailyShelf(){
@@ -2578,46 +2834,21 @@ function navTo(page, params) {
     if(!shelf) return;
     var items = REAL_LIST.filter(curated.daily.test);
     if(!items.length){ shelf.hidden = true; return; }
-    var isEnt = getAccountType() === 'enterprise';
     var list = items.slice(0, 12);
     shelf.innerHTML =
       '<div class="ds-head">' +
-        '<div class="ds-head-l">' +
-          '<button type="button" class="ds-title" id="ds-go-all"><span>限时免费</span><span style="color:#8A8A96;font-weight:400">›</span></button>' +
-        '</div>' +
-        '<div class="ds-nav">' +
-          '<button type="button" class="ds-arr" id="ds-prev" aria-label="向左浏览">‹</button>' +
-          '<button type="button" class="ds-arr" id="ds-next" aria-label="向右浏览">›</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="ds-track" id="ds-track">' +
-        list.map(function(it){
-          var owned = isItemOwned(it);
-          var origPts = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getAssetPrice(getPriceTier(it), isEnt ? 'enterprise' : 'personal') : 20;
-          var priceHtml = owned
-            ? '<span class="ds-price-now owned">已领取</span>'
-            : (isEnt
-                ? '<span class="ds-price-now">' + origPts + ' 积分</span>'
-                : '<span class="ds-price-now">免费</span><span class="ds-price-orig">' + origPts + ' 积分</span>');
-          return '<article class="ds-card" data-ds-open="' + it.id + '" tabindex="0" role="button">' +
-            '<div class="ds-stage' + (it.alpha ? ' is-a' : '') + '">' +
-              '<img src="' + it.image + '" alt="' + it.title + '" loading="lazy" />' +
-            '</div>' +
-            '<div class="ds-body">' +
-              '<div class="ds-name">' + it.title + '</div>' +
-              '<div class="ds-price">' + priceHtml + '</div>' +
-            '</div>' +
-          '</article>';
-        }).join('') +
+        '<h2 class="ds-title"><span>限时免费</span><span class="ds-count">' + items.length + ' 件</span></h2>' +
+        '<button type="button" class="ds-more" id="ds-go-all"><span>查看更多</span><span>›</span></button>' +
       '</div>';
+    // the shelf shows the grid's own cards, so a hovered one reads exactly like an asset below
+    var track = document.createElement('div');
+    track.className = 'ds-track';
+    track.id = 'ds-track';
+    var cartIds = cartIdList();
+    list.forEach(function(it){ track.appendChild(createAssetCard(it, cartIds)); });
+    shelf.appendChild(track);
 
     shelf.querySelector('#ds-go-all').onclick = function(){ switchCollection('daily'); };
-    var track = shelf.querySelector('#ds-track');
-    shelf.querySelector('#ds-prev').onclick = function(){ track.scrollBy({ left: -Math.max(420, track.clientWidth * 0.78), behavior: 'smooth' }); };
-    shelf.querySelector('#ds-next').onclick = function(){ track.scrollBy({ left: Math.max(420, track.clientWidth * 0.78), behavior: 'smooth' }); };
-    shelf.querySelectorAll('[data-ds-open]').forEach(function(c){
-      c.onclick = function(){ openDetail(c.getAttribute('data-ds-open')); };
-    });
   }
 
   function prepareFeatures(){
@@ -2628,7 +2859,42 @@ function navTo(page, params) {
     document.getElementById('pmcp-ov').addEventListener('click',function(e){ if(e.target.id==='pmcp-ov') closePackMcpModal(); });
     setInterval(tickDailyCountdowns, 1000);
     document.getElementById('scene-lb-close').onclick=closeSceneLightbox;
-    document.getElementById('scene-lb').addEventListener('click',function(e){ if(e.target.id==='scene-lb') closeSceneLightbox(); });
+    // the viewer's own pointer and wheel behaviour; a click on the black area outside the picture closes it
+    (function(){
+      var lb=document.getElementById('scene-lb'), stage=document.getElementById('scene-lb-stage'), img=document.getElementById('scene-lb-img');
+      if(!lb||!stage||!img) return;
+      img.onload=function(){ img.classList.remove('is-loading'); if(lb.classList.contains('open')) sceneLbLayout(false); };
+      img.onerror=function(){ img.classList.remove('is-loading'); };
+      lb.addEventListener('wheel',function(e){
+        var dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?lb.clientHeight:1);
+        sceneLbZoomAt(e.clientX,e.clientY,sceneLb.s*Math.exp(-dy*(e.ctrlKey?0.01:0.0018)));
+        e.preventDefault();                                   // and the page behind stays where it is
+      },{passive:false});
+      stage.addEventListener('pointerdown',function(e){
+        if(e.pointerType==='mouse'&&e.button!==0) return;
+        sceneLb.drag={ id:e.pointerId, x0:e.clientX, y0:e.clientY, tx0:sceneLb.tx, ty0:sceneLb.ty, moved:false };
+        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+        stage.classList.toggle('is-dragging',sceneLb.s>1.001);
+      });
+      stage.addEventListener('pointermove',function(e){
+        var d=sceneLb.drag; if(!d||e.pointerId!==d.id) return;
+        var dx=e.clientX-d.x0, dy=e.clientY-d.y0;
+        if(Math.abs(dx)>4||Math.abs(dy)>4) d.moved=true;
+        sceneLb.tx=d.tx0+dx; sceneLb.ty=d.ty0+dy; sceneLbApply();
+      });
+      function end(e){
+        var d=sceneLb.drag; if(!d||e.pointerId!==d.id) return;
+        sceneLb.drag=null; stage.classList.remove('is-dragging');
+        if(d.moved) return;
+        var r=img.getBoundingClientRect();                    // a press without a drag, off the picture: back to the page
+        if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) closeSceneLightbox();
+      }
+      stage.addEventListener('pointerup',end);
+      stage.addEventListener('pointercancel',function(e){ if(sceneLb.drag&&e.pointerId===sceneLb.drag.id){ sceneLb.drag=null; stage.classList.remove('is-dragging'); } });
+      var refit=function(){ if(lb.classList.contains('open')) sceneLbLayout(true); };
+      window.addEventListener('resize',refit);
+      if(window.ResizeObserver) new ResizeObserver(refit).observe(lb);
+    })();
     function returnStepBack(){
       if(libView==='archive' && activeArchiveId){
         setLibView('packs', { scope: 'themed' });
@@ -2683,7 +2949,6 @@ function navTo(page, params) {
   function syncFeatures(){
     const nonAssets = libView !== 'assets';
     const hide = nonAssets || hasCriteria() || !!collection;
-    document.getElementById('demo-links').hidden=hide;
     document.getElementById('clear-lib').hidden=nonAssets || !hasCriteria();
     document.getElementById('features').hidden=hide;
     var dsEl = document.getElementById('daily-shelf');
@@ -2744,6 +3009,7 @@ function navTo(page, params) {
       return list;
     }
     var all = REAL_LIST.length ? REAL_LIST.slice() : window.PBRMAX_STORE.list({ has3d: '3d' });
+    if(collection === 'heritage') all = all.concat(liveIpItems());   // IP 典藏 lists every real IP piece
     if(collection) all=all.filter(curated[collection].test);
     return all;
   }
@@ -2784,7 +3050,22 @@ function navTo(page, params) {
     return all;
   }
 
+  // Two rows take turns above the grid. The big heading names the plain asset grid — 「全部资产」 plus its count,
+  // or whatever the filter narrows it to. The sticky path row is navigation and stands only where there is a path
+  // to walk back (packs, themed archives, collections): over the plain grid it only repeated the heading, and the
+  // user asked to drop it there (2026-12-21).
+  function syncGridHead(title, count){
+    var head = document.getElementById('grid-head');
+    if(!head) return;
+    head.hidden = !title;
+    if(!title) return;
+    document.getElementById('grid-title').textContent = title;
+    document.getElementById('grid-cnt').textContent = count + ' 件';
+  }
+
   function syncBreadcrumb(count) {
+    var secBar = document.getElementById('sec-bar');
+    if(secBar) secBar.hidden = (libView === 'assets' && !collection);
     var rootSep = document.getElementById('crumb-root-sep');
     var midEl = document.getElementById('crumb-mid');
     var midSep = document.getElementById('crumb-mid-sep');
@@ -2807,22 +3088,25 @@ function navTo(page, params) {
       }[packScope] || ['场景包', SCENE_PACKS.length + ' 个'];
       setTail(scMap[0], scMap[1]);
       syncFeatures();
+      syncGridHead('', 0);
       return;
     }
     if(libView === 'packs' && activePackId){
       var pk = findPack(activePackId);
       if(midEl){ midEl.textContent = (packBackTarget === 'using' ? '他们在用' : '场景包'); midEl.hidden = false; }
       if(midSep) midSep.hidden = false;
-      setTail(pk ? pk.title : '场景包详情', count + ' 件');
+      setTail(pk ? pk.title : '场景包详情', (pk ? pk.total : count) + ' 件');   // the pack's real size, as the archive branch below does — not the number of listed stand-ins
       syncFeatures();
+      syncGridHead('', 0);
       return;
     }
     if(libView === 'archive' && activeArchiveId){
       var ar = findArchive(activeArchiveId);
       if(midEl){ midEl.textContent = '专题资产库'; midEl.hidden = false; }
       if(midSep) midSep.hidden = false;
-      setTail(ar ? ar.title : '专题资产库', (ar ? ar.count : count) + ' 件');
+      setTail(ar ? ar.title : '专题资产库', (ar ? archiveCount(ar) : count) + ' 件');
       syncFeatures();
+      syncGridHead('', 0);
       return;
     }
     var parts = [];
@@ -2839,15 +3123,61 @@ function navTo(page, params) {
     if (st.q && st.q.trim()) parts.push('“' + st.q.trim() + '”');
     setTail(parts.join(' · '), count + ' 件');
     syncFeatures();
+    syncGridHead(libView === 'assets' && !collection ? (parts.length ? parts.join(' · ') : '全部资产') : '', count);
   }
 
+  var gridSentinelIO = null;
+  // How many columns a picture needs: the cell of k columns is about k : 1, so a picture goes to the cell whose
+  // shape is nearest its own (cut-offs are the geometric means of 1, 2.05 and 3.1).
+  function gridSpan(ratio){ return !(ratio > 0) || ratio < 1.43 ? 1 : ratio < 2.52 ? 2 : 3; }
+  var gridRO = null;
+  // Gives the grid its one row height (the column width), caps and applies the spans, and closes the gap a dense
+  // flow can leave at a row's end by widening that row's last card. Runs after every render and on resize.
+  function layoutGrid(){
+    var grid = document.getElementById('lib-grid');
+    if (!grid) return;
+    var cards = Array.from(grid.querySelectorAll('.card'));
+    // 1. one column each for a moment, so the tracks read back are the grid's own: a card still carrying a span
+    //    wider than the new column count would otherwise force an extra track and squash the real ones
+    cards.forEach(function (card) {
+      card.style.gridColumn = '';
+      card.style.setProperty('--span', 1);
+    });
+    var cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean);
+    if (!cols.length) return;                                   // not laid out yet (hidden)
+    var n = cols.length, tileH = cols[0];
+    if (grid.style.getPropertyValue('--tile-h') !== tileH) grid.style.setProperty('--tile-h', tileH);
+    if (!gridRO && window.ResizeObserver) {
+      gridRO = new ResizeObserver(function () { layoutGrid(); });
+      gridRO.observe(grid);
+    }
+    // 2. the real spans, never wider than the grid
+    cards.forEach(function (card) { card.style.setProperty('--span', Math.min(card._span || 1, n)); });
+    var key = n + '|' + tileH + '|' + cards.length;
+    if (layoutGrid.lastKey === key) return;
+    layoutGrid.lastKey = key;
+    var rows = {};
+    cards.forEach(function (card) {
+      var top = Math.round(card.getBoundingClientRect().top);
+      (rows[top] || (rows[top] = [])).push(card);
+    });
+    // The dense flow itself fills a row whenever any later card fits. A row that is still short gets its last card
+    // widened — except the last row, which may simply end early (and usually grows when the next page loads).
+    Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }).slice(0, -1).forEach(function (top) {
+      var row = rows[top].sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; });
+      var last = row[row.length - 1];
+      var used = row.reduce(function (s, c) { return s + Math.min(c._span || 1, n); }, 0);
+      if (used < n) last.style.gridColumn = 'span ' + (Math.min(last._span || 1, n) + (n - used));
+    });
+  }
   function renderGrid() {
     if(libView === 'packs' && !activePackId){
       syncBreadcrumb(0);
       return;
     }
     const queryKey=JSON.stringify([libView,activePackId,activeArchiveId,packAssetType,collection,st.q,st.catId,st.assetType,st.freeOnly,st.scanOnly,st.presaleOnly,st.ownedOnly,st.sort]);
-    if(renderGrid.lastKey!==queryKey){
+    var sameQuery=renderGrid.lastKey===queryKey;
+    if(!sameQuery){
       document.querySelector('.lib-main').scrollTop=0;
       renderGrid.lastKey=queryKey;
       st.pageSize=48;
@@ -2856,9 +3186,15 @@ function navTo(page, params) {
     detailItems=items;
     syncBreadcrumb(items.length);
     var grid = document.getElementById('lib-grid');
-    grid.innerHTML = '';
+    // same query and only the page grew → keep the cards already drawn and append the new ones (no flicker, scroll kept)
+    var growOnly=sameQuery && renderGrid.lastCount<Math.min(st.pageSize,items.length) &&
+      items.slice(0,renderGrid.lastCount).every(function(it,i){ return renderGrid.lastIds[i]===it.id; });
+    if(gridSentinelIO){ gridSentinelIO.disconnect(); gridSentinelIO=null; }
+    if(!growOnly) grid.innerHTML='';
+    else { var oldSentinel=grid.querySelector('.grid-sentinel'); if(oldSentinel) oldSentinel.remove(); }
 
     if (!items.length) {
+      renderGrid.lastCount=0; renderGrid.lastIds=[];
       grid.innerHTML = '<div class="empty-bridge">' +
         '<div style="font-size:15px;font-weight:600">当前筛选下暂无匹配资产</div>' +
         '<div style="display:flex;gap:8px">' +
@@ -2879,50 +3215,35 @@ function navTo(page, params) {
     }
 
     var visible = items.slice(0, st.pageSize);
-    visible.forEach(function (it) {
-      var card = document.createElement('article');
-      card.className = 'card';
-      var ratio = Math.max(0.62, Math.min(2.2, Number(it.ratio) || getAssetScale(it).ratio || 1.0));
-      // Justified equal-height row sizing proportional to asset's real preview_ratio
-      card.style.flexGrow = String(ratio);
-      card.style.flexBasis = Math.round(ratio * 212) + 'px';
-      card.style.minWidth = Math.max(150, Math.round(ratio * 168)) + 'px';
-      card.style.maxWidth = Math.round(ratio * 360) + 'px';
-
-      var isScan = it.stage === 'scan';
-      var dp = getDisplayPrice(it);
-      var owned = (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.isOwned(it.id)) || (!window.PBRMAX_CHECKOUT && (it.owner === 'me' || OWNED_REAL_IDS[it.id]));
-      var priceStr = owned ? '已拥有' : dp.text;
-      var topBadge = dp.isIp ? 'IP 重器' : (it.isPresale ? '预售' : (dp.isFree ? '今日限免' : 'PBRMAX 扫描级'));
-      var typeBadge = it.typeZh || '3D模型';
-      card.innerHTML =
-        '<div class="c-stage' + (it.alpha ? ' is-alpha' : '') + '">' +
-          '<img class="c-still" loading="lazy" src="' + it.image + '" alt="' + it.title + '"/>' +
-          '<div class="c-top"><span class="tier ' + (isScan ? 'scan' : 'ai3d') + '">' + topBadge + '</span><span class="rot-tag">' + typeBadge + '</span></div>' +
-        '</div>' +
-        '<div class="c-foot">' +
-          '<div style="min-width:0"><div class="c-name">' + it.title + '</div><div class="c-spec">' + (it.typeZh || '3D模型') + '</div></div>' +
-          '<div class="c-price' + (owned || dp.isIp ? ' owned' : '') + '">' + priceStr + '</div>' +
-        '</div>';
-
-      card.tabIndex=0;
-      card.setAttribute('role','button');
-      card.setAttribute('aria-label',it.title+' '+typeBadge+' '+priceStr);
-      card.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
-      card.onclick = function () { openDetail(it.id); };
+    var cartIds = cartIdList();
+    visible.slice(growOnly ? renderGrid.lastCount : 0).forEach(function (it) {
+      var card = createAssetCard(it, cartIds);
+      card._span = gridSpan(it.ratio);
       grid.appendChild(card);
     });
 
+    renderGrid.lastCount = visible.length;
+    renderGrid.lastIds = visible.map(function (it) { return it.id; });
+
+    // infinite scroll: the next page loads by itself when the end of the grid nears the viewport — there is no button
     if (items.length > visible.length) {
-      var moreWrap = document.createElement('div');
-      moreWrap.className = 'load-more-wrap';
-      moreWrap.innerHTML = '<button type="button" class="btn-ghost" id="load-more-btn">加载更多真实资产（已显示 ' + visible.length + ' / ' + items.length + ' 件）</button>';
-      grid.appendChild(moreWrap);
-      document.getElementById('load-more-btn').onclick = function () {
-        st.pageSize += 48;
-        renderGrid();
-      };
+      var sentinel = document.createElement('div');
+      sentinel.className = 'grid-sentinel';
+      sentinel.setAttribute('aria-hidden', 'true');
+      grid.appendChild(sentinel);
+      if (window.IntersectionObserver) {
+        gridSentinelIO = new IntersectionObserver(function (entries) {
+          if (!entries.some(function (e) { return e.isIntersecting; })) return;
+          gridSentinelIO.disconnect();
+          gridSentinelIO = null;
+          st.pageSize += 48;
+          renderGrid();
+        }, { root: document.querySelector('.lib-main'), rootMargin: '0px 0px 480px 0px' });
+        gridSentinelIO.observe(sentinel);
+      }
     }
+    layoutGrid.lastKey = null;          // the cards are new elements: give them their spans even at an unchanged size
+    layoutGrid();
   }
 
   function syncFilterUI() {
@@ -3598,7 +3919,7 @@ function navTo(page, params) {
         stage.innerHTML = '<canvas class="dv-gl"></canvas>';
         st.viewer = window.PBRMAX_VIEWER.mount(stage.querySelector('canvas'), { mesh: it.mesh, channel: st.ch, wire: st.wire });
       } else if (it.image) {
-        stage.innerHTML = '<div class="dv-img-stage"><img src="'+it.image+'" alt="'+it.title+'" tabindex="0" role="button"/></div><span id="dv-img-caption">静态预览 · 点击放大</span>';
+        stage.innerHTML = '<div class="dv-img-stage"><img src="'+(liveIpCover(it.id)||it.image)+'" alt="'+it.title+'" tabindex="0" role="button"/></div><span id="dv-img-caption">静态预览 · 点击放大</span>';
         const img=stage.querySelector('img');
         img.onclick=()=>{
           const zoomed=img.parentElement.classList.toggle('zoom');
@@ -3636,8 +3957,6 @@ function navTo(page, params) {
   function init() {
     if (!window.PBRMAX_STORE) return;
     buildRealCatalog();
-    document.getElementById('demo-rock').onclick=()=>openDetail('ast-004');
-    document.getElementById('demo-peach').onclick=()=>openDetail('ast-013');
     renderCategoryTree();
     renderTypeFilter();
 
@@ -3745,6 +4064,11 @@ function navTo(page, params) {
       var m = document.getElementById('dv-menu'); if (m) m.classList.remove('open');
     });
     document.addEventListener('keydown', function (e) {
+      // the picture viewer pages with the arrow keys (it shows no arrows of its own)
+      if((e.key==='ArrowLeft'||e.key==='ArrowRight') && document.getElementById('scene-lb').classList.contains('open')){
+        sceneLbShow(sceneLbIdx+(e.key==='ArrowRight'?1:-1));
+        return;
+      }
       if (e.key === 'Escape') {
         if(document.getElementById('pmcp-ov').classList.contains('open')) closePackMcpModal();
         else if(document.getElementById('scene-lb').classList.contains('open')) closeSceneLightbox();
@@ -3760,7 +4084,7 @@ function navTo(page, params) {
       if (!libMainEl) return;
       var stTop = libMainEl.scrollTop;
       libMainEl.classList.toggle('is-scrolled', stTop > 4);
-      if (secBarEl) {
+      if (secBarEl && !secBarEl.hidden) {
         var mainRect = libMainEl.getBoundingClientRect();
         var secRect = secBarEl.getBoundingClientRect();
         libMainEl.classList.toggle('is-sec-stuck', stTop > 4 && (secRect.top - mainRect.top) <= 62);
@@ -3793,6 +4117,11 @@ function navTo(page, params) {
     window.addEventListener('message', function (e) {
       var d = e.data || {};
       if (d.type === 'pbrmax-toggle-filter') setFilterOpen(!st.filterOpen);
+      // keys the shell forwards while the full-screen viewer is open and focus is outside this page
+      if (d.type === 'pbrmax-lightbox-key') {
+        if (d.key === 'Escape') closeSceneLightbox();
+        else sceneLbShow(sceneLbIdx + (d.key === 'ArrowRight' ? 1 : -1));
+      }
     });
   }
 

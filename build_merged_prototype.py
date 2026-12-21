@@ -13,6 +13,7 @@ Builds a merged 5-page PBRMAX prototype HTML that:
      bottom-workspace split-screen, where the bottom half toggles cleanly between
      'Agent 对话' and '节点画布' with 1:1 synchronized workflow state.
 """
+import hashlib
 import json
 import re
 import subprocess
@@ -142,7 +143,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Tier Cards */
 .tier-card {
-  border-radius: 14px; border: 1px solid var(--b-def); background: var(--surface); padding: 24px;
+  border-radius: 12px; border: 1px solid var(--b-def); background: var(--surface); padding: 24px;
   display: flex; flex-direction: column; gap: 14px; position: relative;
 }
 .tier-card.featured {
@@ -161,7 +162,7 @@ a { color: inherit; text-decoration: none; }
 .tier-list li { font-size: 13px; color: var(--t2); display: flex; gap: 8px; align-items: flex-start; }
 .tier-list li::before { content: "✓"; color: var(--amber); font-size: 12px; margin-top: 2px; }
 .perk-strip {
-  margin-top: 16px; padding: 14px 18px; border-radius: 10px; border: 1px solid var(--b-sub); background: var(--elevated);
+  margin-top: 16px; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--b-sub); background: var(--elevated);
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--t2);
 }
 
@@ -204,7 +205,7 @@ a { color: inherit; text-decoration: none; }
 
 /* FAQ */
 .faq-list { display: flex; flex-direction: column; gap: 8px; max-width: 820px; }
-.faq-item { border-radius: 10px; border: 1px solid var(--b-sub); background: var(--surface); overflow: hidden; }
+.faq-item { border-radius: 12px; border: 1px solid var(--b-sub); background: var(--surface); overflow: hidden; }
 .faq-q {
   width: 100%; padding: 15px 18px; display: flex; align-items: center; justify-content: space-between;
   font-size: 14px; font-weight: 500; color: var(--t1); text-align: left;
@@ -214,7 +215,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Bottom CTA */
 .cta-box {
-  margin: 56px 0 72px; padding: 40px 32px; border-radius: 16px;
+  margin: 56px 0 72px; padding: 40px 32px; border-radius: 12px;
   border: 1px solid rgba(232,194,122,0.32);
   background: radial-gradient(ellipse 70% 90% at 85% 20%, rgba(232,194,122,0.12), #121212 65%);
   display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
@@ -892,13 +893,13 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
 }
 .ag-title { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.025em; color: #EDEDED; }
 .ag-composer-shell {
-  width: 100%; border-radius: 16px; border: 1px solid #242424; background: #101010;
+  width: 100%; border-radius: 12px; border: 1px solid #242424; background: #101010;
   box-shadow: 0 16px 40px -20px rgba(0,0,0,0.75); overflow: hidden;
   transition: border-color 150ms ease;
 }
 .ag-composer-shell:focus-within { border-color: #3A3A3A; }
 .ag-composer-top {
-  background: #151515; border-bottom: 1px solid #1F1F1F; border-radius: 15px 15px 12px 12px;
+  background: #151515; border-bottom: 1px solid #1F1F1F; border-radius: 12px;
   padding: 16px 18px 12px;
 }
 .ag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -945,13 +946,13 @@ AGENT_STYLE_CSS = """<style id="pbrmax-agent-styles">
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px;
 }
 .ag-new-card {
-  border-radius: 14px; border: 1px solid #222222; background: #141414;
+  border-radius: 12px; border: 1px solid #222222; background: #141414;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   min-height: 176px; color: #A1A1A1; font-size: 13px; transition: all 150ms ease;
 }
 .ag-new-card:hover { border-color: #3A3A3A; background: #191919; color: #EDEDED; }
 .ag-proj-card {
-  border-radius: 14px; border: 1px solid #222222; background: #141414; padding: 8px;
+  border-radius: 12px; border: 1px solid #222222; background: #141414; padding: 8px;
   display: flex; flex-direction: column; gap: 8px; text-align: left; transition: all 150ms ease;
 }
 .ag-proj-card:hover { border-color: #3A3A3A; background: #191919; }
@@ -2240,6 +2241,22 @@ function AgentRefImgModal(props) {
 }
 /* === END PBRMAX WORKSHOP AGENT INTEGRATION === */
 """
+
+
+def bust_local_assets(html: str) -> str:
+    """Version every local script and style by a hash of its own content.
+
+    The pages carry fixed numbers (catalog.js?v=2, ui_tokens.css?v=1 ...). A browser may reuse such a copy for
+    hours after a rebuild — a preview tab kept running old scripts and old image paths that way — so each build
+    stamps the real content instead: the URL changes exactly when the file does.
+    """
+    def repl(m: "re.Match") -> str:
+        path = ROOT / m.group(1)
+        if not path.is_file():
+            return m.group(0)
+        return f"{m.group(1)}?v={hashlib.sha1(path.read_bytes()).hexdigest()[:10]}"
+
+    return re.sub(r"([A-Za-z0-9_\-./]+\.(?:js|css))\?v=[0-9a-zA-Z]+", repl, html)
 
 
 def main():
@@ -4812,6 +4829,16 @@ function inPort(n) {
                 head_tags += '\n<script src="pbrmax_real_catalog.js?v=2"></script>'
             if idx_f in (0, 1, 6):
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
+            # Shared UI kit (tokens distilled from Google Flow + components). Linked last so it follows each
+            # frame's own <style> and the :root aliases in the token file win. Pages that already link it are left
+            # alone — the test looks for the link tag, not the bare file name, which a comment may also mention.
+            if 'href="pbrmax_ui_tokens.css' not in f["content"]:
+                head_tags += '\n<link rel="stylesheet" href="pbrmax_ui_tokens.css?v=1" />'
+                head_tags += '\n<link rel="stylesheet" href="pbrmax_ui_components.css?v=1" />'
+            # 心灵宫殿 (atlas) names its colours the other way round — --surface is the page and --elevated a card —
+            # so the kit's aliases are re-pointed for that frame only, after the kit itself.
+            if f.get("name") == "atlas":
+                head_tags += '\n<style id="ui-kit-page-aliases">:root{--surface:var(--ui-bg);--elevated:var(--ui-surface)}</style>'
             f["content"] = f["content"].replace("</head>", head_tags + "\n</head>", 1)
         if "</body>" in f["content"]:
             tags = f"\n<script>\n{credits_js}\n</script>\n<script>\n{checkout_js}\n</script>"
@@ -4857,6 +4884,7 @@ function inPort(n) {
     out_html = shell_tpl.replace("__PBRMAX_DATA_JSON__", new_json, 1)
     language = (ROOT/'pbrmax_language.js').read_text(encoding='utf-8')
     out_html = out_html.replace('__LANGUAGE_JS__', language, 1)
+    out_html = bust_local_assets(out_html)
     OUT.write_text(out_html, encoding="utf-8")
     print(f"Wrote merged Flowith-shell prototype: {OUT} ({OUT.stat().st_size:,} bytes)")
 

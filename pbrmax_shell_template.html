@@ -264,6 +264,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   transition: right 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .float-dock.drawer-shifted { right: calc(min(100%, 460px) + 16px); }
+/* while a page shows its full-screen picture viewer (it reports 'pbrmax-lightbox-state'), the shell steps aside */
+.is-lightbox .app-topbar, .is-lightbox .float-dock { display: none !important; }
 .fd-btn {
   position: relative; width: 34px; height: 34px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
@@ -418,7 +420,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* Token Cards */
 .mcp-tok-list { display: flex; flex-direction: column; gap: 10px; }
 .mcp-tok-card {
-  padding: 14px 16px; border-radius: 11px;
+  padding: 14px 16px; border-radius: 12px;
   border: 1px solid #26262C; background: #151518;
   display: flex; flex-direction: column; gap: 10px;
   transition: border-color 130ms;
@@ -531,7 +533,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: #E6E6EE;
 }
 .mcp-sim-card {
-  padding: 14px 16px; border-radius: 11px; border: 1px solid #282830; background: #151518;
+  padding: 14px 16px; border-radius: 12px; border: 1px solid #282830; background: #151518;
   display: flex; flex-direction: column; gap: 10px;
 }
 .mcp-sim-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -546,7 +548,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* Tab 3: Approvals & Audit Log */
 .mcp-appr-list { display: flex; flex-direction: column; gap: 8px; }
 .mcp-appr-card {
-  padding: 13px 15px; border-radius: 10px;
+  padding: 13px 15px; border-radius: 12px;
   border: 1px solid rgba(250,227,25,0.28); background: #181713;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
@@ -795,6 +797,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 (function(){
   __LANGUAGE_JS__
   document.head.append(document.querySelector('#original-head').content);
+  // Shared UI kit (tokens distilled from Google Flow + components) — appended after the shell's own <style>
+  // so the :root aliases in the token file win here too
+  ['pbrmax_ui_tokens.css?v=1', 'pbrmax_ui_components.css?v=1'].forEach(function (href) {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.append(link);
+  });
   document.body.append(document.querySelector('#original-body').content);
   var data = __PBRMAX_DATA_JSON__;
   var iframe = document.getElementById('irise-prototype-frame');
@@ -970,6 +980,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     detailViewOpen = false;
     filterDrawerOpen = frame.name === 'discover';
     setUserMenuOpen(false);
+    // a full-screen picture viewer never survives a page change
+    document.documentElement.classList.remove('is-lightbox');
     // Show floating utility capsule ONLY on Tab 1 (资产库 / discover)
     var dockEl = document.getElementById('float-dock');
     if (dockEl) dockEl.style.display = frame.name === 'discover' ? 'flex' : 'none';
@@ -1026,6 +1038,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     if(message.type === 'pbrmax-filter-state') {
       filterDrawerOpen = Boolean(message.open);
       syncDockPosition();
+      return;
+    }
+    // a page's full-screen picture viewer: step aside (topbar + dock) so the picture owns the window
+    if(message.type === 'pbrmax-lightbox-state') {
+      document.documentElement.classList.toggle('is-lightbox', Boolean(message.open));
       return;
     }
     if(message.type === 'pbrmax-rail-collapse') {
@@ -1162,6 +1179,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') setUserMenuOpen(false);
+  });
+  // While a page's full-screen viewer is open, keys pressed with focus outside the page are forwarded to it
+  // (with focus inside the page it receives its own keydown and this never fires).
+  document.addEventListener('keydown', function (e) {
+    if (!document.documentElement.classList.contains('is-lightbox')) return;
+    if (e.key !== 'Escape' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    try { iframe.contentWindow.postMessage({ type: 'pbrmax-lightbox-key', key: e.key }, '*'); } catch (_) {}
+    e.preventDefault();
   });
 
   // Wire yellow credit pill & dropdown credits buttons -> open credits modal inside active frame
