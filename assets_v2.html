@@ -319,6 +319,14 @@ input, select { font: inherit; color: inherit; }
 .c-cart .i-check { display: none; }
 .c-cart.in-cart .i-cart { display: none; }
 .c-cart.in-cart .i-check { display: block; }
+/* the one label a card carries — 预售 — and only while hovered, like the rest of its information */
+.c-flag {
+  position: absolute; top: 11px; left: 12px; z-index: 4; pointer-events: none;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.02em; color: var(--ui-text-4);
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.55));
+  opacity: 0; transition: opacity 160ms ease;
+}
+.card:hover .c-flag, .card.rotating .c-flag, .card:focus-within .c-flag { opacity: 1; }
 
 .c-foot {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
@@ -1834,13 +1842,24 @@ function navTo(page, params) {
     }
   ];
   // Official scene-pack media scraped from www.pbrmax.cn (pbrmax_live_media.js); it replaces the single-asset stand-ins above.
-  var LIVE = window.PBRMAX_LIVE_MEDIA || { packs: {}, banners: [], ip: {} };
+  var LIVE = window.PBRMAX_LIVE_MEDIA || { packs: {}, banners: [], ip: {}, members: {} };
   SCENE_PACKS.forEach(function(p){
     var m = LIVE.packs[p.id];
     if(!m || !m.cover) return;
     p.cover = m.cover;                       // official cover render: detail hall + lightbox
     p.card = m.card || m.cover;              // lighter copy for the catalog cards and rail
     p.album = (m.album || []).slice();       // official scene renders
+    // the pack's size follows its real member list, so the figures on the card, in the hall and in the MCP modal are counted, not typed in
+    var uids = m.members || [];
+    if(uids.length){
+      var n = { '3D Assets': 0, 'Surface': 0, 'Decals': 0 }, parts = [];
+      uids.forEach(function(uid){ var t = (LIVE.members[uid] || {}).type; if(t in n) n[t]++; });
+      if(n['3D Assets']) parts.push('3D 模型 ' + n['3D Assets']);
+      if(n.Surface) parts.push('贴图 ' + n.Surface);
+      if(n.Decals) parts.push('透贴 ' + n.Decals);
+      p.total = uids.length;
+      p.breakdown = parts.join(' · ');
+    }
   });
   function livePackImg(id, kind){
     var p = findPack(id);
@@ -1861,9 +1880,34 @@ function navTo(page, params) {
     else if(b.image) LIVE_PROMO_BANNERS.push(b);
   });
   function findPack(id){ return SCENE_PACKS.find(function(p){ return p.id === id; }) || null; }
+  // The real members of a scene pack, from the live scrape (pbrmax_live_media.js: build_pack_members.py).
+  var MEMBER_TYPE = { '3D Assets': ['3D Assets', '3D模型'], 'Decals': ['Decals', '透贴'], 'Surface': ['Materials', '贴图'] };
+  function liveMemberItem(uid, m){
+    var t = MEMBER_TYPE[m.type] || MEMBER_TYPE['3D Assets'], is3d = t[0] === '3D Assets';
+    return {
+      id: uid, title: m.name, en: '', type: t[0], typeZh: t[1], l1: null, l2: null, l3: null,
+      categoryPath: String((m.category || [])[0] || '').replace(/-/g, ' / '), cats: [], stage: 'scan', source: 'scan', owner: 'platform',
+      priceTier: is3d ? '' : 'texture', resolution: '8K PBR', polyCount: is3d ? 'FBX · 多档精度' : (t[1] + ' · 通道完整'),
+      topology: is3d ? 'FBX · 多档精度' : (t[1] + ' · 通道完整'), levels: is3d ? ['LOD0'] : [], maps: [],
+      image: m.cover, ratio: m.ratio || 1.0, alpha: m.alpha !== false, isFreeSample: Boolean(m.isFree), isPresale: false,
+      tags: [], isRealSample: true
+    };
+  }
+  var LIVE_MEMBER_CACHE = Object.create(null);
   function getPackItems(pk){
     if(!pk) return [];
-    var items = REAL_LIST.filter(pk.test);
+    // the pack's real members, each registered in REAL_MAP once so cards, the detail view and the pager resolve them like any other asset
+    var uids = ((LIVE.packs || {})[pk.id] || {}).members || [], items = [];
+    uids.forEach(function(uid){
+      var m = (LIVE.members || {})[uid];
+      if(!m || !m.cover) return;
+      if(!LIVE_MEMBER_CACHE[uid] && !REAL_MAP[uid]) LIVE_MEMBER_CACHE[uid] = REAL_MAP[uid] = liveMemberItem(uid, m);
+      var it = LIVE_MEMBER_CACHE[uid] || REAL_MAP[uid];
+      if(it && items.indexOf(it) === -1) items.push(it);
+    });
+    if(items.length) return items;
+    // no member list for this pack: the single-asset stand-ins of the first version
+    items = REAL_LIST.filter(pk.test);
     if(items.length < 6) items = items.concat(REAL_LIST.slice(0, 12)).filter(function(v,i,a){ return a.indexOf(v)===i; });
     return items.slice(0, 28);
   }
@@ -2797,6 +2841,7 @@ function navTo(page, params) {
     card.innerHTML =
       '<div class="c-stage' + (it.alpha ? ' is-alpha' : '') + '">' +
         '<img class="c-still" loading="lazy" src="' + it.image + '" alt="' + it.title + '"/>' +
+        (it.isPresale ? '<span class="c-flag">预售</span>' : '') +
         (canCart
           ? '<div class="c-top"><button type="button" class="c-cart' + (inCart ? ' in-cart' : '') + '" aria-label="' + (inCart ? '已在购物车' : '加入购物车') + '" title="' + (inCart ? '已在购物车' : '加入购物车') + '">' +
               '<svg class="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -2814,7 +2859,7 @@ function navTo(page, params) {
 
     card.tabIndex=0;
     card.setAttribute('role','button');
-    card.setAttribute('aria-label',it.title+' '+priceStr);
+    card.setAttribute('aria-label',it.title+(it.isPresale?' 预售':'')+' '+priceStr);
     card.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
     card.onclick = function () { openDetail(it.id); };
     var cartBtn = canCart ? card.querySelector('.c-cart') : null;
