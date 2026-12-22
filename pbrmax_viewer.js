@@ -333,6 +333,10 @@
         }
       },
       setSplitX: function (x) { st.splitX = x; },
+      setView: function (yaw, pitch) {
+        if (typeof yaw === 'number') st.yaw = yaw;
+        if (typeof pitch === 'number') st.pitch = Math.max(-1.05, Math.min(1.05, pitch));
+      },
       dispose: function () {
         st.disposed = true;
         cancelAnimationFrame(st.raf);

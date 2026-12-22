@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 /* === PERSISTENT GLOBAL HORIZONTAL TOP NAVBAR === */
 .app-topbar {
-  height: 54px; width: 100%; flex-shrink: 0;
+  height: 56px; width: 100%; flex-shrink: 0;
   background: var(--bg);
   border-bottom: 1px solid var(--b-sub);
   padding: 0 20px;
@@ -46,7 +46,103 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   user-select: none;
   position: relative;
   z-index: 80;
+  transform: translateZ(0); backface-visibility: hidden;
+  transition: background-color 220ms ease, border-color 220ms ease, color 200ms ease;
 }
+/* =========================================================
+   FLOWITH-GRADE ULTRA-CLEAN TOPBAR FOR MIND PALACE (atlas-immersive)
+   Zero nested boxes, centered borderless typography nav, 3-item right edge
+   ========================================================= */
+body.atlas-immersive .app-topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+body.atlas-immersive .brand-logo { height: 22px; }
+body.atlas-immersive .top-nav-item svg { display: none; }
+body.atlas-immersive .top-nav-item.active::after { display: none; }
+body.atlas-immersive .top-nav { gap: 24px; }
+body.atlas-immersive .top-nav-item {
+  padding: 0 4px; font-size: 13.5px; font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
+}
+body.atlas-immersive .top-nav-item:hover,
+body.atlas-immersive .top-nav-item.active { color: #FFFFFF; font-weight: 600; }
+@media (min-width: 860px) {
+  body.atlas-immersive .top-nav {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    height: auto;
+  }
+}
+/* Clean 3-item right side: Bare Globe · Bare Avatar · 1 Refined Pill (hide redundant MCP square box) */
+body.atlas-immersive .topbar-right { gap: 12px; }
+body.atlas-immersive .top-mcp-btn { display: none; }
+body.atlas-immersive [data-language] {
+  width: 32px; height: 32px; padding: 0; border-radius: 50%;
+  border: none !important; background: transparent !important; box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.78);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 150ms ease, color 150ms ease;
+}
+body.atlas-immersive [data-language] span { display: none; }
+body.atlas-immersive [data-language] svg { width: 18px; height: 18px; }
+body.atlas-immersive [data-language]:hover {
+  background: rgba(255, 255, 255, 0.10) !important; color: #FFFFFF;
+}
+body.atlas-immersive .user-trigger {
+  padding: 0; height: 32px; width: 32px; border-radius: 50%;
+  border: none !important; background: transparent !important; box-shadow: none !important;
+  justify-content: center;
+}
+body.atlas-immersive .user-meta,
+body.atlas-immersive .user-chev { display: none; }
+body.atlas-immersive .user-av {
+  width: 30px; height: 30px; font-size: 12px; font-weight: 600;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+body.atlas-immersive .top-cr-pill {
+  height: 32px; padding: 0 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF; font-family: var(--mono); font-size: 12px; font-weight: 600;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+body.atlas-immersive .top-cr-pill:hover {
+  background: rgba(255, 255, 255, 0.20); border-color: rgba(255, 255, 255, 0.30);
+}
+
+/* Stage 2: scrolling down over dark hero -> translucent dark scrim (no backdrop-filter toggle flash!) */
+body.atlas-immersive.topbar-scrim .app-topbar {
+  background-color: rgba(8, 10, 15, 0.82);
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Stage 3: Flowith-grade pure white topbar when white gallery / pin view reaches top */
+body.topbar-light .app-topbar {
+  background-color: #FFFFFF;
+  border-bottom-color: rgba(17, 19, 24, 0.06);
+  color: #111318;
+}
+body.topbar-light .top-brand { color: #0B0C0E; }
+body.topbar-light .brand-logo {
+  filter: invert(1) contrast(2.2) brightness(1.08);
+  mix-blend-mode: multiply;
+}
+body.topbar-light .top-nav-item { color: #6E7585; }
+body.topbar-light .top-nav-item:hover,
+body.topbar-light .top-nav-item.active { color: #0B0C0E; }
+body.topbar-light .top-nav-item.active::after { background: #0B0C0E; }
+body.topbar-light [data-language] { color: #2D3139; }
+body.topbar-light [data-language]:hover { background: rgba(17, 19, 24, 0.06) !important; color: #000000; }
+body.topbar-light .user-av {
+  background: #181A20; border-color: transparent; color: #FFFFFF;
+}
+body.topbar-light .top-cr-pill {
+  background: #0B0C0E; border-color: #0B0C0E; color: #FFFFFF;
+  backdrop-filter: none;
+}
+body.topbar-light .top-cr-pill:hover { background: #23262E; border-color: #23262E; }
 
 .topbar-left {
   display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0;
@@ -966,6 +1062,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       if (aliases['discover'] !== undefined) frame = data.frames[aliases['discover']];
     }
     currentFrameName = frame.name;
+    document.body.classList.toggle('atlas-immersive', frame.name === 'atlas');
+    document.body.classList.remove('topbar-light', 'topbar-scrim');
     cartDrawerOpen = false;
     detailViewOpen = false;
     filterDrawerOpen = frame.name === 'discover';
@@ -1001,6 +1099,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   window.addEventListener('message',function(event) {
     if(event.source !== iframe.contentWindow) return;
     var message = event.data || {};
+    if(message.type === 'pbrmax-topbar-theme') {
+      var mode = message.mode || (message.light ? 'light' : 'transparent');
+      document.body.classList.toggle('topbar-light', mode === 'light');
+      document.body.classList.toggle('topbar-scrim', mode === 'scrim');
+      return;
+    }
     if(message.type === 'pbrmax-credits-updated') {
       updateRailCredits(message.balance, message.accountType);
       return;
