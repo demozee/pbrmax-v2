@@ -5199,6 +5199,9 @@ function inPort(n) {
     assert "__PBRMAX_DATA_JSON__" in shell_tpl, "Shell template missing __PBRMAX_DATA_JSON__ placeholder"
     new_json = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     out_html = shell_tpl.replace("__PBRMAX_DATA_JSON__", new_json, 1)
+    pq_html = (ROOT / "pbrmax_points_quota_v2.html").read_text(encoding="utf-8")
+    pq_json = json.dumps(pq_html, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    out_html = out_html.replace("__POINTS_QUOTA_HTML_JSON__", pq_json, 1)
     language = (ROOT/'pbrmax_language.js').read_text(encoding='utf-8')
     out_html = out_html.replace('__LANGUAGE_JS__', language, 1)
     out_html = bust_local_assets(out_html)

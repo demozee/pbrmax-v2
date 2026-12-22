@@ -40,7 +40,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .app-topbar {
   height: 54px; width: 100%; flex-shrink: 0;
   background: var(--bg);
-    padding: 0 20px;
+  padding: 0 20px 0 14px;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   user-select: none;
   position: relative;
@@ -53,12 +53,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 .top-brand {
   display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-  padding: 4px 2px; border-radius: 6px;
+  padding: 0; margin-left: -8px; border-radius: 6px;
   font-weight: 700; font-size: 14.5px; letter-spacing: 0.05em; color: var(--t1);
   transition: opacity 140ms;
 }
 .top-brand:hover { opacity: 0.88; }
-.brand-logo { height: 26px; width: auto; display: block; mix-blend-mode: lighten; }
+.brand-logo { height: 46px; width: auto; display: block; mix-blend-mode: lighten; }
 
 .top-nav {
   display: flex; align-items: center; gap: 6px; height: 100%;
@@ -344,6 +344,46 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
  body .app-topbar{padding:0 8px;gap:5px}
 }
 @media(max-width:360px){body .top-cr-pill{display:none}}
+
+/* =========================================================
+   POINTS QUOTA V2 CENTERED MODAL (from pbrmax_points_quota_v2.html)
+   ========================================================= */
+.pq-ov {
+  position: fixed; inset: 0; z-index: 96;
+  background: rgba(0, 0, 0, 0.56);
+  display: none; align-items: center; justify-content: center;
+  padding: 28px 36px;
+}
+.pq-ov.open { display: flex; }
+@keyframes pqModalIn {
+  from { opacity: 0; transform: scale(0.985) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.pq-modal {
+  position: relative;
+  width: min(1240px, 94vw);
+  height: min(88vh, 840px);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #111214;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  animation: pqModalIn 180ms cubic-bezier(.22,1,.36,1);
+}
+.pq-close {
+  position: absolute; top: 16px; right: 18px; z-index: 12;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(34, 36, 40, 0.88); color: #C2C5CB;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 140ms, color 140ms;
+}
+.pq-close:hover { background: #34373D; color: #FFFFFF; }
+.pq-frame {
+  width: 100%; height: 100%; border: 0; display: block; background: #0E0F10;
+}
+@media (max-width: 760px) {
+  .pq-ov { padding: 0; }
+  .pq-modal { width: 100vw; height: 100dvh; border-radius: 0; }
+}
 
 /* =========================================================
    MCP DEVELOPER ACCESS & ASSET PROTECTION MODAL
@@ -735,6 +775,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     </div>
   </main>
 
+  <!-- POINTS QUOTA V2 CENTERED MODAL -->
+  <div class="pq-ov" id="pq-modal-ov" role="dialog" aria-modal="true" aria-label="PBRMAX 积分方案">
+    <div class="pq-modal">
+      <button type="button" class="pq-close" id="pq-close-btn" aria-label="关闭积分方案"><svg width="17" height="17" aria-hidden="true" data-iconoir="xmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <iframe class="pq-frame" id="pq-frame" name="pbrmax-points-modal" title="PBRMAX 积分方案"></iframe>
+    </div>
+  </div>
+
   <!-- MCP DEVELOPER ACCESS & ASSET PROTECTION MODAL -->
   <div class="mcp-ov" id="mcp-modal-ov" role="dialog" aria-modal="true" aria-labelledby="mcp-modal-title">
     <div class="mcp-modal">
@@ -1013,6 +1061,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       return;
     }
     // a page's full-screen picture viewer: step aside (topbar + dock) so the picture owns the window
+    if(message.type === 'pbrmax-close-points-modal') {
+      closeCreditsModal();
+      return;
+    }
+    if(message.type === 'pbrmax-open-credits-modal') {
+      openCreditsModal(message.tab || 'topup');
+      return;
+    }
     if(message.type === 'pbrmax-lightbox-state') {
       document.documentElement.classList.toggle('is-lightbox', Boolean(message.open));
       return;
@@ -1237,13 +1293,52 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     e.preventDefault();
   });
 
-  // Wire yellow credit pill & dropdown credits buttons -> open credits modal inside active frame
-  function openCreditsModal(tab) {
-    setUserMenuOpen(false);
+  // Wire yellow credit pill -> open Points Quota V2 centered modal (pbrmax_points_quota_v2.html)
+  var POINTS_QUOTA_HTML = __POINTS_QUOTA_HTML_JSON__;
+  var pqLoaded = false;
+  var pqOv = document.getElementById('pq-modal-ov');
+  var pqFrame = document.getElementById('pq-frame');
+  function syncPointsModalState(tab) {
+    if (!pqFrame || !pqFrame.contentWindow) return;
+    var st = readCreditsState();
+    var lang = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0 ? 'en' : 'zh';
+    var mapTab = tab === 'enterprise' ? 'enterprise' : (tab === 'ledger' || tab === 'history' ? 'ledger' : 'topup');
     try {
-      iframe.contentWindow.postMessage({ type: 'pbrmax-open-credits-modal', tab: tab || 'topup' }, '*');
+      pqFrame.contentWindow.postMessage({
+        type: 'pbrmax-points-init',
+        tab: mapTab,
+        lang: lang,
+        balance: Number(st.balance || 2000)
+      }, '*');
     } catch (_) {}
   }
+  function openCreditsModal(tab) {
+    setUserMenuOpen(false);
+    if (!pqOv || !pqFrame) return;
+    if (!pqLoaded) {
+      pqLoaded = true;
+      pqFrame.onload = function () { syncPointsModalState(tab); };
+      pqFrame.srcdoc = POINTS_QUOTA_HTML;
+    } else {
+      syncPointsModalState(tab);
+    }
+    pqOv.classList.add('open');
+  }
+  function closeCreditsModal() {
+    if (pqOv) pqOv.classList.remove('open');
+  }
+  if (pqOv) {
+    pqOv.addEventListener('click', function (e) {
+      if (e.target === pqOv) closeCreditsModal();
+    });
+  }
+  var pqCloseBtn = document.getElementById('pq-close-btn');
+  if (pqCloseBtn) pqCloseBtn.addEventListener('click', closeCreditsModal);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pqOv && pqOv.classList.contains('open')) {
+      closeCreditsModal();
+    }
+  });
   document.getElementById('rail-cr-pill').addEventListener('click', function () {
     openCreditsModal('topup');
   });
