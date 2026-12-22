@@ -411,7 +411,7 @@ button { background: none; border: none; cursor: pointer; }
     <button type="button" class="ma-batch-ghost" id="ma-sel-clear">取消选择</button>
     <button type="button" class="ma-batch-ghost" id="ma-sel-dl">批量下载</button>
     <button type="button" class="ma-batch-primary" id="ma-sel-mcp">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+      <svg width="14" height="14" aria-hidden="true" data-iconoir="link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 11.9976C14 9.5059 11.683 7 8.85714 7C8.52241 7 7.41904 7.00001 7.14286 7.00001C4.30254 7.00001 2 9.23752 2 11.9976C2 14.376 3.70973 16.3664 6 16.8714C6.36756 16.9525 6.75006 16.9952 7.14286 16.9952" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M10 11.9976C10 14.4893 12.317 16.9952 15.1429 16.9952C15.4776 16.9952 16.581 16.9952 16.8571 16.9952C19.6975 16.9952 22 14.7577 22 11.9976C22 9.6192 20.2903 7.62884 18 7.12383C17.6324 7.04278 17.2499 6.99999 16.8571 6.99999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>发送给 Agent (MCP)</span>
     </button>
   </div>
@@ -821,10 +821,15 @@ function openWorkshopWith(assetOrId) {
     });
   }
 
+  function healSampleImg(src) {
+    if (!src || typeof src !== 'string') return '';
+    return /^pbrmax_asset_samples\/images\/.+\.jpe?g$/i.test(src) ? src.replace(/\.jpe?g$/i, '.webp') : src;
+  }
   function thumbHtml(it, big) {
-    if (it.image) {
+    var src = healSampleImg(it.image);
+    if (src) {
       var flt = (it.finishFilter && it.finishFilter !== 'none') ? ';filter:' + it.finishFilter : '';
-      return '<img src="' + it.image + '" alt="' + it.title + '" style="width:100%;height:100%;object-fit:contain;display:block' + flt + '"/>';
+      return '<img src="' + src + '" alt="' + it.title + '" onerror="if(!this.dataset.fb&&/\\.jpe?g$/i.test(this.src)){this.dataset.fb=1;this.src=this.src.replace(/\\.jpe?g$/i,\'.webp\');}" style="width:100%;height:100%;object-fit:contain;display:block' + flt + '"/>';
     }
     var pal = it.palette || ['#A6A096', '#565048', '#1C1B18'];
     var sz = big ? '60px' : '24px';
@@ -838,8 +843,21 @@ function openWorkshopWith(assetOrId) {
     var pSub = document.getElementById('ma-page-sub');
     if (pTitle) pTitle.textContent = isEnt ? '企业资产中心' : '个人中心';
     if (pSub) pSub.textContent = isEnt
-      ? (((crState.enterpriseProfile && crState.enterpriseProfile.company) || '企业空间') + ' · 统一管理灵感、企业资产、工坊画布与授权证书')
-      : (((crState && crState.personalProfile && crState.personalProfile.name) || '林蔚') + ' · 管理你的灵感、我的资产、工坊画布与授权证书');
+      ? (((crState.enterpriseProfile && crState.enterpriseProfile.company) || '企业空间') + ' · 统一管理灵感、企业资产、工坊画布与项目授权证书')
+      : (((crState && crState.personalProfile && crState.personalProfile.name) || '林蔚') + ' · 管理你的灵感、我的资产与工坊画布');
+
+    var certTabBtn = document.querySelector('#ma-tabs [data-tab="certs"]');
+    var certKpiBtn = document.querySelector('.kpi-grid [data-kpi-tab="certs"]');
+    var kpiGridEl = document.querySelector('.kpi-grid');
+    if (certTabBtn) certTabBtn.hidden = !isEnt;
+    if (certKpiBtn) certKpiBtn.hidden = !isEnt;
+    if (kpiGridEl) kpiGridEl.style.gridTemplateColumns = isEnt ? '' : 'repeat(3, minmax(0, 1fr))';
+    if (!isEnt && st.tab === 'certs') {
+      st.tab = '3d';
+      document.querySelectorAll('#ma-tabs [data-tab]').forEach(function (t) {
+        t.classList.toggle('active', t.getAttribute('data-tab') === '3d');
+      });
+    }
 
     var creatorBtn = document.getElementById('ma-creator-btn');
     if (creatorBtn) creatorBtn.style.display = isEnt ? 'none' : '';
@@ -891,25 +909,24 @@ function openWorkshopWith(assetOrId) {
         return hay.indexOf(st.q.toLowerCase()) !== -1;
       });
       if (!filteredCerts.length) {
-        box.innerHTML = '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">暂无授权证书。在资产库购买或领取每日限免后，授权证书将自动归档在此。</div>';
+        box.innerHTML = '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">暂无企业授权证书。在企业空间采购资产后，可在此绑定具体项目并下载电子授权证书。</div>';
       } else {
         box.innerHTML = '<div class="list-wrap">' +
-          '<div class="list-head"><span>授权证书与主体</span><span>授权类型</span><span class="col-spec">包含资产与签发时间</span><span style="text-align:right">操作</span></div>' +
+          '<div class="list-head no-chk"><span>授权证书与项目</span><span>授权类型</span><span class="col-spec">包含资产与签发时间</span><span style="text-align:right">操作</span></div>' +
           filteredCerts.map(function (c) {
-            var isEnt = c.licenseType === 'enterprise';
             var isClean = c.provenance !== 'ai_assisted';
-            return '<div class="list-row" style="cursor:default">' +
+            return '<div class="list-row no-chk" style="cursor:default">' +
               '<div class="row-main">' +
                 '<div style="min-width:0">' +
                   '<div class="row-title" style="font-family:var(--mono)">' + c.id + ' <span class="badge ' + (isClean ? 'scan' : 'ai3d') + '" style="margin-left:6px;font-family:var(--sans)">' + (isClean ? 'CLEAN-IP' : 'AI 辅助') + '</span></div>' +
-                  '<div class="row-meta">' + c.holderName + ' · ' + c.projectName + '</div>' +
+                  '<div class="row-meta">' + c.holderName + ' · 授权项目：' + c.projectName + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div><span class="badge ' + (isEnt ? 'scan' : 'ai3d') + '">' + (isEnt ? '企业商用授权' : '个人项目授权') + '</span></div>' +
+              '<div><span class="badge scan">企业商用授权</span></div>' +
               '<div class="col-spec" style="font-size:12px;color:var(--t2)">' + c.items.map(function (i) { return i.name; }).join('、') + '<div style="font-family:var(--mono);font-size:11px;color:var(--t3);margin-top:2px">' + c.issuedAt + ' · <span style="color:#FAE319">' + c.totalPaid + ' 积分</span></div></div>' +
               '<div class="row-acts">' +
-                (!isEnt ? '<button type="button" class="act-btn" data-cert-up="' + c.id + '">补差价升企业</button>' : '') +
-                '<button type="button" class="act-btn ws" data-cert-view="' + c.id + '">查看 / 下载</button>' +
+                '<button type="button" class="act-btn" data-cert-proj="' + c.id + '">绑定项目</button>' +
+                '<button type="button" class="act-btn ws" data-cert-view="' + c.id + '">下载证书</button>' +
               '</div>' +
             '</div>';
           }).join('') +
@@ -920,10 +937,13 @@ function openWorkshopWith(assetOrId) {
             if (found && window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.openCertificateModal(found, false);
           };
         });
-        box.querySelectorAll('[data-cert-up]').forEach(function (b) {
+        box.querySelectorAll('[data-cert-proj]').forEach(function (b) {
           b.onclick = function () {
-            if (window.PBRMAX_CHECKOUT) {
-              window.PBRMAX_CHECKOUT.upgradeCertificate(b.getAttribute('data-cert-up'));
+            var cid = b.getAttribute('data-cert-proj');
+            var found = certs.find(function (x) { return x.id === cid; });
+            var nextProj = window.prompt('输入该授权证书绑定的具体商用项目名称：', (found && found.projectName) || '');
+            if (nextProj && nextProj.trim() && window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.updateCertificateProject) {
+              window.PBRMAX_CHECKOUT.updateCertificateProject(cid, nextProj.trim());
               render();
             }
           };

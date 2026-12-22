@@ -277,6 +277,20 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   display: none; align-items: center; justify-content: center; line-height: 1;
 }
 .fd-badge.show { display: inline-flex; }
+.fd-btn.cart-bump { animation: fdCartBump 340ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes fdCartBump {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.24); color: #FFFFFF; background: #2D2D2D; }
+  72% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+.fly-cart-orb {
+  position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+  width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 12px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.65);
+  will-change: transform, opacity;
+}
 .fd-pop {
   position: absolute; inset: 0; z-index: 50;
   background: rgba(0,0,0,0.58);
@@ -294,6 +308,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   display: flex; flex-direction: column;
   animation: fdSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.fd-drawer.no-anim { animation: none !important; }
 .fd-pop-hd {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 16px 20px; }
@@ -302,12 +317,21 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   display: flex; flex-direction: column; gap: 8px;
 }
 .fd-pop-item {
-  width: 100%; padding: 12px 14px; border-radius: 8px; text-align: left;
+  width: 100%; padding: 8px 10px; border-radius: 10px; text-align: left;
   background: #161616;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  font-size: 13px; color: #EFEFEF; transition: border-color 120ms, background 120ms;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 13px; color: #EFEFEF; transition: background 120ms;
 }
-.fd-pop-item:hover { background: #1E1E1E; border-color: #484848; color: #FFFFFF; }
+.fd-pop-item:hover { background: #1E1E1E; color: #FFFFFF; }
+.fd-pop-thumb {
+  width: 48px; height: 48px; border-radius: 8px; flex-shrink: 0;
+  background: #0F0F0F; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.fd-pop-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: block; }
+.fd-pop-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.fd-pop-title { font-size: 13.5px; font-weight: 500; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-pop-sub { font-size: 11.5px; color: #8A8A8A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 @media(max-width:760px){
  body .user-meta,body .user-chev,body .top-nav-item svg{display:none}
@@ -594,46 +618,27 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
       <nav class="top-nav" aria-label="主导航">
         <button type="button" class="top-nav-item" data-nav="atlas" title="心灵宫殿 · 概念图与长成 3D">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
-            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
-            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
-          </svg>
+          <svg aria-hidden="true" data-iconoir="view-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20.4V14.6C14 14.2686 14.2686 14 14.6 14H20.4C20.7314 14 21 14.2686 21 14.6V20.4C21 20.7314 20.7314 21 20.4 21H14.6C14.2686 21 14 20.7314 14 20.4Z" stroke="currentColor" stroke-width="1.5"/> <path d="M3 20.4V14.6C3 14.2686 3.26863 14 3.6 14H9.4C9.73137 14 10 14.2686 10 14.6V20.4C10 20.7314 9.73137 21 9.4 21H3.6C3.26863 21 3 20.7314 3 20.4Z" stroke="currentColor" stroke-width="1.5"/> <path d="M14 9.4V3.6C14 3.26863 14.2686 3 14.6 3H20.4C20.7314 3 21 3.26863 21 3.6V9.4C21 9.73137 20.7314 10 20.4 10H14.6C14.2686 10 14 9.73137 14 9.4Z" stroke="currentColor" stroke-width="1.5"/> <path d="M3 9.4V3.6C3 3.26863 3.26863 3 3.6 3H9.4C9.73137 3 10 3.26863 10 3.6V9.4C10 9.73137 9.73137 10 9.4 10H3.6C3.26863 10 3 9.73137 3 9.4Z" stroke="currentColor" stroke-width="1.5"/></svg>
           <span>心灵宫殿</span>
         </button>
         <button type="button" class="top-nav-item" data-nav="discover" title="资产库 · 8K 3D 现成资产">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-            <line x1="12" y1="22.08" x2="12" y2="12"></line>
-          </svg>
+          <svg aria-hidden="true" data-iconoir="cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.35304L21 16.647C21 16.8649 20.8819 17.0656 20.6914 17.1715L12.2914 21.8381C12.1102 21.9388 11.8898 21.9388 11.7086 21.8381L3.30861 17.1715C3.11814 17.0656 3 16.8649 3 16.647L2.99998 7.35304C2.99998 7.13514 3.11812 6.93437 3.3086 6.82855L11.7086 2.16188C11.8898 2.06121 12.1102 2.06121 12.2914 2.16188L20.6914 6.82855C20.8818 6.93437 21 7.13514 21 7.35304Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M3.52844 7.29357L11.7086 11.8381C11.8898 11.9388 12.1102 11.9388 12.2914 11.8381L20.5 7.27777" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 21L12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>资产库</span>
         </button>
         <button type="button" class="top-nav-item" data-nav="generate" title="工坊 · 节点画布与精细生成">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="6" cy="6" r="3"></circle>
-            <circle cx="18" cy="18" r="3"></circle>
-            <circle cx="18" cy="6" r="3"></circle>
-            <path d="M9 6h6"></path>
-            <path d="M6 9v3a6 6 0 0 0 6 6h3"></path>
-          </svg>
+          <svg aria-hidden="true" data-iconoir="git-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7C18.1046 7 19 6.10457 19 5C19 3.89543 18.1046 3 17 3C15.8954 3 15 3.89543 15 5C15 6.10457 15.8954 7 17 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 7C8.10457 7 9 6.10457 9 5C9 3.89543 8.10457 3 7 3C5.89543 3 5 3.89543 5 5C5 6.10457 5.89543 7 7 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 21C8.10457 21 9 20.1046 9 19C9 17.8954 8.10457 17 7 17C5.89543 17 5 17.8954 5 19C5 20.1046 5.89543 21 7 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 7V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M17 7V8C17 10.5 15 11 15 11L9 13C9 13 7 13.5 7 16V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>工坊</span>
         </button>
       </nav>
     </div>
 
     <div class="topbar-right">
-      <button type="button" data-language translate="no" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><span>EN</span></button>
+      <button type="button" data-language translate="no" aria-label="Switch to English"><svg aria-hidden="true" data-iconoir="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M2.5 12.5L8 14.5L7 18L8 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M17 20.5L16.5 18L14 17V13.5L17 12.5L21.5 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M19 5.5L18.5 7L15 7.5V10.5L17.5 9.5H19.5L21.5 10.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M2.5 10.5L5 8.5L7.5 8L9.5 5L8.5 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span>EN</span></button>
       <button type="button" class="top-cr-pill" id="rail-cr-pill" title="查看积分充值与企业年框">
         <span class="cr-num" id="rail-cr-val">2,000</span>
       </button>
       <button type="button" class="top-mcp-btn" id="top-mcp-btn" data-nav="mcp" data-active-nav="mcp" title="PBRMAX MCP · 连接 Codex / Claude / Cursor / 引擎" aria-label="PBRMAX MCP 接入">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="8.6"></circle>
-          <polyline points="9.2 9.4 12.1 12 9.2 14.6"></polyline>
-          <line x1="13" y1="14.6" x2="15.8" y2="14.6"></line>
-        </svg>
+        <svg aria-hidden="true" data-iconoir="terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
 
       <div class="user-menu-wrap" id="user-menu-wrap">
@@ -643,9 +648,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
             <span class="user-name" id="rail-user-name">林蔚</span>
             <span class="user-acct-tag" id="rail-acct-tag">个人</span>
           </span>
-          <svg class="user-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
+          <svg class="user-chev" aria-hidden="true" data-iconoir="nav-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
         <div class="user-dropdown" id="user-dropdown" role="menu" aria-label="用户信息菜单">
@@ -661,22 +664,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
           <button type="button" class="ud-item" data-nav="dashboard" role="menuitem">
             <span class="ud-item-l">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7" rx="1.2"></rect>
-                <rect x="14" y="3" width="7" height="7" rx="1.2"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1.2"></rect>
-                <rect x="14" y="14" width="7" height="7" rx="1.2"></rect>
-              </svg>
+              <svg aria-hidden="true" data-iconoir="user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V19C5 15.134 8.13401 12 12 12V12C15.866 12 19 15.134 19 19V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>个人中心</span>
             </span>
           </button>
 
           <button type="button" class="ud-item" id="ud-mcp-btn" role="menuitem">
             <span class="ud-item-l">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="4 17 10 11 4 5"></polyline>
-                <line x1="12" y1="19" x2="20" y2="19"></line>
-              </svg>
+              <svg aria-hidden="true" data-iconoir="code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6L10 18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M6.5 8.5L3 12L6.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M17.5 8.5L21 12L17.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>开发者与 MCP 接入</span>
             </span>
             <span class="ud-pill">MCP</span>
@@ -684,11 +679,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
           <button type="button" class="ud-item" id="rail-acct-toggle" role="menuitem">
             <span class="ud-item-l">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="8.5" cy="7" r="4"></circle>
-                <polyline points="17 11 19 13 23 9"></polyline>
-              </svg>
+              <svg aria-hidden="true" data-iconoir="data-transfer-both" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20V4M17 4L20 7M17 4L14 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 4V20M7 20L10 17M7 20L4 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span id="ud-acct-toggle-label">切换至企业空间</span>
             </span>
             <span class="ud-pill" id="ud-acct-toggle-pill">企业</span>
@@ -700,19 +691,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
             <button type="button" class="ud-item" data-nav="creator_studio" role="menuitem">
               <span class="ud-item-l">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 20h9"></path>
-                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                </svg>
+                <svg aria-hidden="true" data-iconoir="edit-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.3632 5.65156L15.8431 4.17157C16.6242 3.39052 17.8905 3.39052 18.6716 4.17157L20.0858 5.58579C20.8668 6.36683 20.8668 7.63316 20.0858 8.41421L18.6058 9.8942M14.3632 5.65156L4.74749 15.2672C4.41542 15.5993 4.21079 16.0376 4.16947 16.5054L3.92738 19.2459C3.87261 19.8659 4.39148 20.3848 5.0115 20.33L7.75191 20.0879C8.21972 20.0466 8.65806 19.8419 8.99013 19.5099L18.6058 9.8942M14.3632 5.65156L18.6058 9.8942" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>创作者工作室</span>
               </span>
             </button>
 
             <button type="button" class="ud-item" data-nav="creator_program" role="menuitem">
               <span class="ud-item-l">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                </svg>
+                <svg aria-hidden="true" data-iconoir="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.58737 8.23597L11.1849 3.00376C11.5183 2.33208 12.4817 2.33208 12.8151 3.00376L15.4126 8.23597L21.2215 9.08017C21.9668 9.18848 22.2638 10.0994 21.7243 10.6219L17.5217 14.6918L18.5135 20.4414C18.6409 21.1798 17.8614 21.7428 17.1945 21.3941L12 18.678L6.80547 21.3941C6.1386 21.7428 5.35909 21.1798 5.48645 20.4414L6.47825 14.6918L2.27575 10.6219C1.73617 10.0994 2.03322 9.18848 2.77852 9.08017L8.58737 8.23597Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>创作者分成计划</span>
               </span>
             </button>
@@ -727,27 +713,17 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       <iframe id="irise-prototype-frame" title="PBRMAX Workspace" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
       <div class="float-dock" id="float-dock" aria-label="快捷工具">
         <button type="button" class="fd-btn" id="fd-cart-btn" title="购物车">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
+          <svg width="17" height="17" aria-hidden="true" data-iconoir="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 22C20.3284 22 21 21.3284 21 20.5C21 19.6716 20.3284 19 19.5 19C18.6716 19 18 19.6716 18 20.5C18 21.3284 18.6716 22 19.5 22Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M9.5 22C10.3284 22 11 21.3284 11 20.5C11 19.6716 10.3284 19 9.5 19C8.67157 19 8 19.6716 8 20.5C8 21.3284 8.67157 22 9.5 22Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M5 4H22L20 15H7L5 4ZM5 4C4.83333 3.33333 4 2 2 2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M20 15H7H5.23077C3.44646 15 2.5 15.7812 2.5 17C2.5 18.2188 3.44646 19 5.23077 19H19.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="fd-badge" id="fd-cart-badge">0</span>
         </button>
         <button type="button" class="fd-btn" id="fd-history-btn" title="浏览记录">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polyline points="12 7 12 12 15.5 14"></polyline>
-          </svg>
+          <svg width="17" height="17" aria-hidden="true" data-iconoir="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
       <div class="fd-pop" id="fd-history-pop" role="dialog" aria-modal="true" aria-label="浏览记录">
         <div class="fd-drawer">
           <div class="fd-pop-hd">
-            <div>
-              <div style="font-size:15px;font-weight:600;color:#FFFFFF">浏览记录</div>
-              <div style="font-size:11.5px;color:#7A7A7A;margin-top:2px">最近查看的 3D 资产、画布与项目</div>
-            </div>
+            <div style="font-size:15px;font-weight:600;color:#FFFFFF">浏览记录</div>
             <div style="display:flex;align-items:center;gap:8px">
               <button type="button" id="fd-history-clear" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:11.5px">清空</button>
               <button type="button" id="fd-history-close" style="width:28px;height:28px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:15px">×</button>
@@ -793,14 +769,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 (function(){
   __LANGUAGE_JS__
   document.head.append(document.querySelector('#original-head').content);
-  // Shared UI kit (tokens distilled from Google Flow + components) — appended after the shell's own <style>
+  // Shared UI tokens (dark greyscale) — appended after the shell's own <style>
   // so the :root aliases in the token file win here too
-  ['pbrmax_ui_tokens.css?v=1', 'pbrmax_ui_components.css?v=1'].forEach(function (href) {
+  (function () {
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = href;
+    link.href = 'pbrmax_ui_tokens.css?v=1';
     document.head.append(link);
-  });
+  })();
   document.body.append(document.querySelector('#original-body').content);
   var data = __PBRMAX_DATA_JSON__;
   var iframe = document.getElementById('irise-prototype-frame');
@@ -1071,6 +1047,44 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       }
       return;
     }
+    if(message.type === 'pbrmax-fly-to-cart') {
+      var cartBtnEl = document.getElementById('fd-cart-btn');
+      if (cartBtnEl && iframe) {
+        var ifr = iframe.getBoundingClientRect();
+        var cr = cartBtnEl.getBoundingClientRect();
+        var sx = ifr.left + Number(message.x || 0);
+        var sy = ifr.top + Number(message.y || 0);
+        var ex = cr.left + cr.width / 2;
+        var ey = cr.top + cr.height / 2;
+        var cx = (sx + ex) / 2;
+        var cy = Math.min(sy, ey) - Math.max(64, Math.min(140, Math.abs(ex - sx) * 0.22));
+        var orb = document.createElement('span');
+        orb.className = 'fly-cart-orb';
+        document.body.appendChild(orb);
+        var dur = 500;
+        var t0 = performance.now();
+        function stepFly(now) {
+          var p = Math.min(1, (now - t0) / dur);
+          var t = 1 - Math.pow(1 - p, 2.4);
+          var u = 1 - t;
+          var x = u * u * sx + 2 * u * t * cx + t * t * ex;
+          var y = u * u * sy + 2 * u * t * cy + t * t * ey;
+          var sc = 1 - 0.42 * t;
+          orb.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+          orb.style.opacity = p > 0.85 ? String(Math.max(0, 1 - (p - 0.85) / 0.15)) : '1';
+          if (p < 1) {
+            requestAnimationFrame(stepFly);
+          } else {
+            orb.remove();
+            cartBtnEl.classList.remove('cart-bump');
+            void cartBtnEl.offsetWidth;
+            cartBtnEl.classList.add('cart-bump');
+          }
+        }
+        requestAnimationFrame(stepFly);
+      }
+      return;
+    }
     if(message.name !== 'irise-prototype-export:navigate' && message.name !== 'navigate' && message.type !== 'navigate') return;
     var payload = message.data || {};
     var page = payload.targetPage || payload.targetPageId || payload.page;
@@ -1084,33 +1098,68 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   // Dynamic Recent Items (persisted in localStorage['pbrmax.recent.v1'])
   var RECENT_KEY = 'pbrmax.recent.v1';
   var DEFAULT_RECENT = [
-    { title: '风化砂岩巨石 · 8K 实扫', page: 'discover', assetId: 'ast-004', icon: '◇' },
-    { title: '鲜切水蜜桃 · 8K 实扫', page: 'discover', assetId: 'ast-013', icon: '◇' },
-    { title: '遗迹石柱 · 节点画布', page: 'generate', assetId: '', icon: '○' },
-    { title: '唐代雨后废墟 · 项目', page: 'dashboard', assetId: '', icon: '▢' }
+    { title: '风化砂岩巨石', type: '3D模型', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', page: 'discover', assetId: 'ast-004' },
+    { title: '鲜切水蜜桃', type: '3D模型', image: 'assets/peach/Peach.jpg', page: 'discover', assetId: 'ast-013' }
   ];
+  function healRecentImg(src) {
+    if (!src || typeof src !== 'string') return '';
+    return /^pbrmax_asset_samples\/images\/.+\.jpe?g$/i.test(src) ? src.replace(/\.jpe?g$/i, '.webp') : src;
+  }
+  function resolveRecentThumb(it) {
+    if (it.image) return healRecentImg(it.image);
+    if (!it.assetId) return '';
+    try {
+      var cw = iframe && iframe.contentWindow;
+      var cat = cw && cw.PBRMAX_REAL_CATALOG;
+      if (Array.isArray(cat)) {
+        for (var i = 0; i < cat.length; i++) {
+          if (cat[i].id === it.assetId && cat[i].image) return healRecentImg(cat[i].image);
+        }
+      }
+      var live = cw && cw.PBRMAX_LIVE_MEDIA && cw.PBRMAX_LIVE_MEDIA.members;
+      if (live && live[it.assetId] && live[it.assetId].cover) return live[it.assetId].cover;
+    } catch (_) {}
+    if (it.assetId === 'ast-004') return 'assets/rock/8bit_T_Rock_Albedo_1K.png';
+    if (it.assetId === 'ast-013') return 'assets/peach/Peach.jpg';
+    return '';
+  }
+  function normalizeRecentItem(it) {
+    var rawTitle = String((it && it.title) || '');
+    var type = (it && it.type) || '';
+    var m = rawTitle.match(/^(.+?)\s*·\s*(3D模型|3D 资产|贴图|透贴|材质|灵感四视图|四视图|8K.*)$/);
+    if (m) {
+      rawTitle = m[1].trim();
+      if (!type && !/^8K/.test(m[2])) type = m[2].replace('四视图', '灵感四视图');
+    }
+    if (!type) type = it.page === 'atlas' ? '灵感' : '3D模型';
+    return {
+      title: rawTitle,
+      type: type,
+      image: resolveRecentThumb(it),
+      page: (it && it.page) || 'discover',
+      assetId: (it && it.assetId) || ''
+    };
+  }
   function loadRecent() {
     try {
       var raw = localStorage.getItem(RECENT_KEY);
       if (raw) {
         var arr = JSON.parse(raw);
-        if (Array.isArray(arr) && arr.length) return arr;
+        if (Array.isArray(arr) && arr.length) {
+          return arr.filter(function (x) { return x && x.assetId; }).map(normalizeRecentItem);
+        }
       }
     } catch (_) {}
     return DEFAULT_RECENT.slice();
   }
   function pushRecent(item) {
     if (!item || !item.title) return;
+    var norm = normalizeRecentItem(item);
     var list = loadRecent().filter(function (x) {
-      return !(x.assetId && item.assetId && x.assetId === item.assetId) && x.title !== item.title;
+      return !(x.assetId && norm.assetId && x.assetId === norm.assetId) && x.title !== norm.title;
     });
-    list.unshift({
-      title: item.title,
-      page: item.page || 'discover',
-      assetId: item.assetId || '',
-      icon: item.icon || (item.page === 'atlas' ? '◈' : (item.page === 'generate' ? '○' : '◇'))
-    });
-    list = list.slice(0, 5);
+    list.unshift(norm);
+    list = list.slice(0, 12);
     try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (_) {}
     renderRecent();
   }
@@ -1126,12 +1175,15 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'fd-pop-item';
-          var tagTxt = it.page === 'generate' ? '工坊' : (it.page === 'dashboard' ? '项目' : (it.page === 'atlas' ? '心灵宫殿' : '3D 资产'));
-          b.innerHTML = '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
-            '<span style="color:#7A7A7A;font-size:13px;flex-shrink:0">' + (it.icon || '◇') + '</span>' +
-            '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + it.title + '</span>' +
-            '</div>' +
-            '<span style="font-size:11px;color:#7A7A7A;padding:2px 7px;border-radius:4px;border:1px solid #262626;flex-shrink:0">' + tagTxt + '</span>';
+          var thumb = it.image
+            ? '<img src="' + it.image + '" alt="' + it.title + '" onerror="this.style.display=\'none\'" />'
+            : '<span style="color:#666;font-size:11px">3D</span>';
+          b.innerHTML =
+            '<div class="fd-pop-thumb">' + thumb + '</div>' +
+            '<div class="fd-pop-meta">' +
+              '<div class="fd-pop-title">' + it.title + '</div>' +
+              '<div class="fd-pop-sub">' + it.type + '</div>' +
+            '</div>';
           b.onclick = function () {
             document.getElementById('fd-history-pop').classList.remove('open');
             document.getElementById('fd-history-btn').classList.remove('active');
@@ -1212,7 +1264,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
   // Wire right-edge Floating Utility Dock: 购物车 / 浏览记录
   document.getElementById('fd-cart-btn').addEventListener('click', function () {
-    document.getElementById('fd-history-pop').classList.remove('open');
+    var hPop = document.getElementById('fd-history-pop');
+    var wasHistoryOpen = hPop.classList.contains('open');
+    hPop.classList.remove('open');
     if (cartDrawerOpen) {
       cartDrawerOpen = false;
       try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart' }, '*'); } catch (_) {}
@@ -1220,17 +1274,20 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     } else {
       cartDrawerOpen = true;
       syncDockPosition();
-      try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-cart' }, '*'); } catch (_) {}
+      try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-cart', instant: wasHistoryOpen }, '*'); } catch (_) {}
     }
   });
   document.getElementById('fd-history-btn').addEventListener('click', function (e) {
     e.stopPropagation();
+    var wasCartOpen = cartDrawerOpen;
     if (cartDrawerOpen) {
       cartDrawerOpen = false;
       try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart' }, '*'); } catch (_) {}
     }
     var pop = document.getElementById('fd-history-pop');
+    var drawer = pop.querySelector('.fd-drawer');
     var open = !pop.classList.contains('open');
+    if (drawer) drawer.classList.toggle('no-anim', Boolean(open && wasCartOpen));
     pop.classList.toggle('open', open);
     syncDockPosition();
     if (open) renderRecent();

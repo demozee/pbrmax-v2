@@ -5137,11 +5137,11 @@ function inPort(n) {
                 head_tags += '\n<script src="pbrmax_real_catalog.js?v=2"></script>'
             if idx_f in (0, 1, 6):
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
-            # Shared UI kit (tokens distilled from Google Flow + components). Linked last so it follows each
-            # frame's own <style> and the :root aliases in the token file win. Pages that already link it are left
-            # alone — the test looks for the link tag, not the bare file name, which a comment may also mention.
+            # Shared UI tokens (dark greyscale). Linked last so it follows each frame's own <style> and the :root
+            # aliases in the token file win. Only link pbrmax_ui_components.css on frames that actually use .ui-* classes.
             if 'href="pbrmax_ui_tokens.css' not in f["content"]:
                 head_tags += '\n<link rel="stylesheet" href="pbrmax_ui_tokens.css?v=1" />'
+            if 'href="pbrmax_ui_components.css' not in f["content"] and re.search(r'\bui-(?:tile|card|btn|input|chip|divider|scrim)\b', f["content"]):
                 head_tags += '\n<link rel="stylesheet" href="pbrmax_ui_components.css?v=1" />'
             # 心灵宫殿 (atlas) names its colours the other way round — --surface is the page and --elevated a card —
             # so the kit's aliases are re-pointed for that frame only, after the kit itself.
@@ -5204,6 +5204,58 @@ function inPort(n) {
     out_html = bust_local_assets(out_html)
     OUT.write_text(out_html, encoding="utf-8")
     print(f"Wrote merged Flowith-shell prototype: {OUT} ({OUT.stat().st_size:,} bytes)")
+
+    # Keep standalone mcp/index.html strictly synced from canonical mcp_v2.html so the two never drift.
+    sync_standalone_mcp()
+
+
+def sync_standalone_mcp():
+    src_path = ROOT / "mcp_v2.html"
+    dst_path = ROOT / "mcp" / "index.html"
+    if not src_path.exists() or not dst_path.parent.exists():
+        return
+    src = src_path.read_text(encoding="utf-8")
+    solo_css = """
+/* Standalone preview header (only injected in mcp/index.html) */
+.mcp-solo-bar {
+  position: sticky; top: 0; z-index: 60; height: 54px; padding: 0 24px;
+  background: rgba(11,11,13,0.92); backdrop-filter: blur(14px);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.mcp-solo-l { display: inline-flex; align-items: center; gap: 12px; }
+.mcp-solo-l img { height: 22px; width: auto; display: block; }
+.mcp-solo-tag {
+  font-family: var(--mono); font-size: 11px; color: var(--t2);
+  padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.mcp-solo-r { display: inline-flex; align-items: center; gap: 8px; }
+.mcp-solo-link {
+  height: 30px; padding: 0 11px; border-radius: 8px;
+  font-size: 12.5px; color: var(--t2); text-decoration: none;
+  display: inline-flex; align-items: center; transition: background 140ms, color 140ms;
+}
+.mcp-solo-link:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+"""
+    solo_bar = """  <header class="mcp-solo-bar" aria-label="PBRMAX MCP 独立预览导航">
+    <div class="mcp-solo-l">
+      <a href="../pbrmax-workshop-merged.html" style="display:inline-flex;align-items:center"><img src="../assets/pbrmax-logo.png" alt="PBRMAX" /></a>
+      <span class="mcp-solo-tag">MCP · 独立原型项目</span>
+    </div>
+    <div class="mcp-solo-r">
+      <a class="mcp-solo-link" href="../pbrmax-workshop-merged.html#discover">资产库</a>
+      <a class="mcp-solo-link" href="../pbrmax-workshop-merged.html#dashboard">个人中心</a>
+      <a class="mcp-solo-link" href="../pbrmax-workshop-merged.html#mcp">在主站中打开 ↗</a>
+    </div>
+  </header>
+  <main class="mcp-page">"""
+    out = src.replace("</style>", solo_css + "</style>", 1)
+    out = out.replace('<body>\n<main class="mcp-page">', '<body>\n' + solo_bar, 1)
+    # Prefix relative asset & shell links with ../ (skip already-prefixed ones)
+    out = re.sub(r"""(["'])((?:assets|pbrmax_asset_samples)/)""", r"\1../\2", out)
+    out = out.replace("'pbrmax-workshop-merged.html#'", "'../pbrmax-workshop-merged.html#'")
+    dst_path.write_text(out, encoding="utf-8")
+    print(f"Synced standalone MCP page: {dst_path} ({dst_path.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

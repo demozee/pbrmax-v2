@@ -20,10 +20,10 @@
 
   var DEFAULT_OWNED = {
     personal: [
-      { id: 'ast-013', name: '鲜切水蜜桃', image: 'assets/peach/turntable/frame_00.jpg', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 36.8K 面', typeZh: '3D 模型', certId: 'PBRMAX-PER-2026-0038', ownedAt: '2026-12-09 11:05', licenseType: 'personal', projectName: '个人项目授权（1 席位）' }
+      { id: 'ast-013', name: '鲜切水蜜桃', image: 'assets/peach/Peach.jpg', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 36.8K 面', typeZh: '3D模型', certId: '', ownedAt: '2026-12-09 11:05', licenseType: 'personal', projectName: '个人非商业用途' }
     ],
     enterprise: [
-      { id: 'ast-004', name: '风化砂岩巨石', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '8K PBR · 13.8K 面', typeZh: '3D 模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟 · UE5' }
+      { id: 'ast-004', name: '风化砂岩巨石', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '8K PBR · 13.8K 面', typeZh: '3D模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟 · UE5' }
     ]
   };
 
@@ -39,25 +39,29 @@
       items: [{ id: 'ast-004', name: '风化砂岩巨石', priceTier: 's', paid: 100, tierLabel: 'PBRMAX 扫描级' }],
       totalPaid: 100,
       hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-    },
-    {
-      id: 'PBRMAX-PER-2026-0038',
-      issuedAt: '2026-12-09 11:05',
-      licenseType: 'personal',
-      provenance: 'clean_ip',
-      holderName: '林蔚',
-      contact: '138****8821',
-      projectName: '个人项目授权（1 席位）',
-      items: [{ id: 'ast-013', name: '鲜切水蜜桃', priceTier: 's', paid: 10, tierLabel: 'PBRMAX 扫描级' }],
-      totalPaid: 10,
-      hash: '7c9e6679742540de944be07fc1f90ae7c2d08f4e2a1f88e334a092a31c908b12'
     }
   ];
+
+  function healSampleImg(src) {
+    if (!src || typeof src !== 'string') return src || '';
+    if (/^pbrmax_asset_samples\/images\/.+\.jpe?g$/i.test(src)) {
+      return src.replace(/\.jpe?g$/i, '.webp');
+    }
+    return src;
+  }
+  function healItemList(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function (it) {
+      if (!it || !it.image) return it;
+      var fixed = healSampleImg(it.image);
+      return fixed !== it.image ? Object.assign({}, it, { image: fixed }) : it;
+    });
+  }
 
   function loadCart(acct) {
     try {
       var arr = JSON.parse(localStorage.getItem(cartKey(acct)) || '[]');
-      return Array.isArray(arr) ? arr : [];
+      return healItemList(arr);
     } catch (_) { return []; }
   }
   function saveCart(arr, acct) {
@@ -74,7 +78,7 @@
         return init;
       }
       var arr = JSON.parse(raw);
-      return Array.isArray(arr) ? arr : [];
+      return healItemList(arr);
     } catch (_) { return (DEFAULT_OWNED[mode] || []).slice(); }
   }
   function saveOwned(arr, acct) {
@@ -130,9 +134,9 @@
         all = Array.isArray(arr) ? arr : DEFAULT_CERTS.slice();
       }
     } catch (_) { all = DEFAULT_CERTS.slice(); }
-    if (includeAll) return all;
-    var mode = activeAcct();
-    return all.filter(function (c) { return (c.licenseType || 'personal') === mode; });
+    if (includeAll) return all.filter(function (c) { return c.licenseType === 'enterprise'; });
+    if (activeAcct() !== 'enterprise') return [];
+    return all.filter(function (c) { return c.licenseType === 'enterprise'; });
   }
   function saveCerts(arr) {
     try { localStorage.setItem(CERT_KEY, JSON.stringify(arr)); } catch (_) {}
@@ -200,15 +204,17 @@
       '.pco-ov.center{justify-content:center;align-items:center;padding:20px;}',
       '@keyframes pcoSlideIn{from{transform:translateX(100%);}to{transform:translateX(0);}}',
       '.pco-drawer{width:100%;max-width:460px;height:100%;background:#0F0F0F;border-left:1px solid #262626;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,0.85);animation:pcoSlideIn 220ms cubic-bezier(0.22,1,0.36,1);}',
+      '.pco-drawer.no-anim{animation:none !important;}',
       '.pco-head{padding:16px 20px;border-bottom:1px solid #262626;display:flex;align-items:center;justify-content:space-between;gap:10px;}',
       '.pco-body{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px;}',
-      '.pco-foot{padding:16px 20px;border-top:1px solid #262626;background:#0F0F0F;display:flex;flex-direction:column;gap:10px;}',
+      '.pco-foot{padding:18px 20px 20px;border-top:1px solid #262626;background:#0F0F0F;display:flex;flex-direction:column;gap:12px;}',
       '.pco-card{padding:12px 14px;border-radius:8px;border:1px solid #262626;background:#161616;}',
       '.pco-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
       '.pco-btn{height:36px;padding:0 14px;border-radius:6px;border:1px solid #363636;background:#262626;color:#FFFFFF;font-size:12.5px;font-weight:500;cursor:pointer;transition:all 120ms;}',
       '.pco-btn:hover{background:#363636;border-color:#484848;}',
       '.pco-btn.primary{background:#FFFFFF;color:#000000;border-color:#FFFFFF;font-weight:600;}',
       '.pco-btn.primary:hover{background:#EFEFEF;}',
+      '.pco-btn.pay-lg{height:48px;border-radius:10px;font-size:14.5px;font-weight:600;letter-spacing:0.01em;}',
       '.pco-btn.sm{height:28px;padding:0 10px;font-size:11.5px;}',
       '.pco-in{width:100%;height:34px;padding:0 10px;border-radius:6px;border:1px solid #363636;background:#0F0F0F;color:#FFFFFF;font-size:12.5px;outline:none;}',
       '.pco-in:focus{border-color:#FFFFFF;}',
@@ -244,16 +250,17 @@
     if (el) el.remove();
   }
 
-  function openCart(preserveDirect) {
+  function openCart(preserveDirect, instant) {
     ensureStyles();
     if (!preserveDirect) directBuyItem = null;
     var oldOv = document.getElementById('pbrmax-co-drawer-ov');
+    var alreadyOpen = Boolean(oldOv);
     if (oldOv) oldOv.remove();
     var ov = document.createElement('div');
     ov.id = 'pbrmax-co-drawer-ov';
     ov.className = 'pco-ov';
     ov.addEventListener('click', function (e) { if (e.target === ov) closeDrawer(); });
-    ov.innerHTML = '<div class="pco-drawer" id="pbrmax-co-drawer"></div>';
+    ov.innerHTML = '<div class="pco-drawer' + ((instant || alreadyOpen) ? ' no-anim' : '') + '" id="pbrmax-co-drawer"></div>';
     document.body.appendChild(ov);
     notifyDrawer(true);
     renderDrawer();
@@ -302,147 +309,65 @@
     var nextTier = (!isEnt && !isDirect) ? window.PBRMAX_CREDITS.getNextVolumeTier(cart.length) : null;
 
     var headerHtml = '<div class="pco-head">' +
-      '<div>' +
-        '<div style="font-size:15px;font-weight:600">' + (isDirect ? (isEnt ? '企业单品快速结算' : '个人单品快速结算') : (isEnt ? '企业采购清单与结算' : '采购清单与结算')) + '</div>' +
-        '<div style="font-size:11.5px;color:#7A7A7A;margin-top:2px">' + (isDirect ? '仅结算当前单品，不影响购物车内其他待选资产' : (isEnt ? '企业商用授权 · 仅扣减积分（按充值包开票）' : '个人项目授权 · 仅扣减积分（按充值包开票）')) + '</div>' +
+      '<div style="font-size:15px;font-weight:600;color:#FFFFFF">' + (isDirect ? '确认结算' : '购物车') + (cart.length ? (' <span style="font-family:Geist Mono,monospace;font-size:12.5px;color:#7A7A7A;font-weight:500">' + cart.length + '</span>') : '') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        (!isDirect && cart.length ? '<button type="button" id="pco-clear" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:11.5px;cursor:pointer">清空</button>' : '') +
+        '<button type="button" id="pco-close" aria-label="关闭" style="width:28px;height:28px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:15px;cursor:pointer">×</button>' +
       '</div>' +
-      '<button type="button" class="pco-btn sm" id="pco-close">×</button>' +
     '</div>';
 
     var bodyHtml = '';
     if (!cart.length) {
-      bodyHtml = '<div style="padding:48px 16px;text-align:center;color:#7A7A7A;font-size:13px">' +
-        '<div style="font-size:15px;color:#C6C6C6;margin-bottom:8px">购物车暂无资产</div>' +
-        '<div>' + (isEnt
-          ? '在资产库挑选 3D 模型或贴图材质加入企业采购清单，结算时绑定授权项目并自动签发《企业项目商用授权证书》。'
-          : '在资产库挑选 3D 模型或贴图材质加入清单，按标价直接扣积分结算；优惠统一收口于充值包加赠（最高 +20%）。') + '</div>' +
-      '</div>';
+      bodyHtml = '<div style="padding:64px 16px;text-align:center;color:#7A7A7A;font-size:13px">购物车暂无资产</div>';
     } else {
-      if (!isEnt) {
-        bodyHtml += '<div class="pco-card" style="font-size:12px;color:#C6C6C6;line-height:1.55">' +
-          '<div class="pco-row"><strong style="color:#FFFFFF">个人项目授权 · 积分直扣</strong><button type="button" class="pco-btn sm" id="pco-open-topup">充值最高赠 20% →</button></div>' +
-          '<div style="margin-top:4px;color:#7A7A7A">消费优先消耗活动赠送积分 · 购物车不叠加阶梯折 · 已购资产永久可下载</div>' +
-        '</div>';
-      } else {
-        bodyHtml += '<div class="pco-card" style="font-size:12px;color:#C6C6C6;line-height:1.55">' +
-          '<div class="pco-row"><strong style="color:#FFFFFF">企业商用授权（10× 个人价）</strong><button type="button" class="pco-btn sm" id="pco-open-ent-plans">企业定制方案 →</button></div>' +
-          '<div style="margin-top:4px;color:#7A7A7A">公司全员不限席位共享 · 购买必选授权项目 · 自动签发《企业项目商用授权证书》</div>' +
-        '</div>';
-      }
-
-      // Items list
       bodyHtml += '<div style="display:flex;flex-direction:column;gap:8px">' + calc.items.map(function (it) {
-        return '<div class="pco-card" style="padding:10px 12px">' +
-          '<div class="pco-row">' +
-            '<div style="min-width:0">' +
-              '<div style="font-size:13px;font-weight:500;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + it.name + ' <span style="font-family:Geist Mono,monospace;font-size:10.5px;color:#7A7A7A;font-weight:400">' + it.id + '</span></div>' +
-              '<div style="font-size:11px;color:#7A7A7A;margin-top:2px">' + it.tierLabel + ' · ' + (window.PBRMAX_CREDITS.ASSET_PRICES[it.priceTier] ? window.PBRMAX_CREDITS.ASSET_PRICES[it.priceTier].label : '3D 标准件') + (it.isDailyFree && !isEnt ? ' · 今日限免' : '') + '</div>' +
+        var imgSrc = healSampleImg(it.image || '');
+        var thumb = imgSrc
+          ? '<img src="' + imgSrc + '" alt="' + it.name + '" style="width:100%;height:100%;object-fit:contain;padding:3px;display:block" onerror="this.style.display=\'none\'"/>'
+          : '<span style="color:#666;font-size:11px">3D</span>';
+        var typeSub = (it.typeZh || '3D模型') + (it.isDailyFree && !isEnt ? ' · 限免' : '');
+        return '<div class="pco-card" style="padding:8px 10px;border:0;border-radius:10px">' +
+          '<div class="pco-row" style="gap:12px">' +
+            '<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">' +
+              '<div style="width:48px;height:48px;border-radius:8px;background:#0F0F0F;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center">' + thumb + '</div>' +
+              '<div style="min-width:0;flex:1">' +
+                '<div style="font-size:13.5px;font-weight:500;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + it.name + '</div>' +
+                '<div style="font-size:11.5px;color:#8A8A8A;margin-top:2px">' + typeSub + '</div>' +
+              '</div>' +
             '</div>' +
             '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0">' +
-              '<span class="pco-y">' + (it.unitPrice === 0 ? '限免 0 积分' : (it.unitPrice + ' 积分')) + '</span>' +
-              (!isDirect ? '<button type="button" class="pco-btn sm" data-pco-rm="' + it.id + '" title="移除">移除</button>' : '') +
+              (it.unitPrice === 0 ? '<span style="font-size:12px;color:#A1A1A1;font-weight:500">限免</span>' : ('<span class="pco-y">' + it.unitPrice + ' 积分</span>')) +
+              (!isDirect ? '<button type="button" data-pco-rm="' + it.id + '" title="移除" aria-label="移除" style="width:26px;height:26px;border-radius:6px;color:#7A7A7A;font-size:15px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer">×</button>' : '') +
             '</div>' +
           '</div>' +
         '</div>';
       }).join('') + '</div>';
-
-      // Embedded Painless Verification Form ("授权证书抬头")
-      if (!isEnt) {
-        var isIntl = st.region === 'intl';
-        bodyHtml += '<div class="pco-card" style="display:flex;flex-direction:column;gap:9px">' +
-          '<div class="pco-row">' +
-            '<strong style="font-size:12.5px;color:#FFFFFF">《个人正版授权书》抬头信息</strong>' +
-            '<div class="pco-seg">' +
-              '<button type="button" class="' + (!isIntl ? 'active' : '') + '" data-pco-reg="cn">国内版</button>' +
-              '<button type="button" class="' + (isIntl ? 'active' : '') + '" data-pco-reg="intl">国际版</button>' +
-            '</div>' +
-          '</div>' +
-          '<div style="font-size:11.5px;color:#7A7A7A;line-height:1.5">付款后即刻签发具有法律效力的个人电子授权书（限个人或 ≤5 人且年营收 ＜100 万团队，1 席位）。</div>' +
-          '<input class="pco-in" id="pco-p-name" placeholder="真实姓名（将印制在授权证书抬头）" value="' + (st.personalProfile.name || '') + '" />' +
-          (isIntl
-            ? '<input class="pco-in" id="pco-p-contact" type="email" placeholder="接收电子授权书的邮箱（Email）" value="' + (st.personalProfile.email || '') + '" />'
-            : '<input class="pco-in" id="pco-p-contact" type="tel" placeholder="绑定手机号（用于电子授权书核验与下载）" value="' + (st.personalProfile.phone || '') + '" />') +
-        '</div>';
-      } else {
-        var ep = st.enterpriseProfile || {};
-        var projs = Array.isArray(ep.projects) && ep.projects.length ? ep.projects : ['唐代雨后废墟 · UE5'];
-        bodyHtml += '<div class="pco-card" style="display:flex;flex-direction:column;gap:9px">' +
-          '<div class="pco-row">' +
-            '<strong style="font-size:12.5px;color:#FFFFFF">《企业项目合规证书》主体与项目</strong>' +
-            '<span style="font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid ' + (ep.verified ? '#484848' : '#363636') + ';color:' + (ep.verified ? '#FFFFFF' : '#C6C6C6') + '">' + (ep.verified ? '✓ 企业已核验' : '待验证企业') + '</span>' +
-          '</div>' +
-          '<div style="display:flex;gap:6px">' +
-            '<input class="pco-in" id="pco-e-co" placeholder="公司全称（需企业资质核验）" value="' + (ep.company || '') + '" />' +
-            '<button type="button" class="pco-btn sm" id="pco-e-verify" style="flex-shrink:0;height:34px">' + (ep.verified ? '已验证' : '核验企业') + '</button>' +
-          '</div>' +
-          '<div style="display:flex;gap:6px">' +
-            '<select class="pco-in" id="pco-e-proj">' +
-              projs.map(function (p) { return '<option value="' + p + '"' + (p === ep.activeProject ? ' selected' : '') + '>' + p + '</option>'; }).join('') +
-            '</select>' +
-            '<button type="button" class="pco-btn sm" id="pco-e-add-proj" style="flex-shrink:0;height:34px">+ 新项目</button>' +
-          '</div>' +
-          '<div style="font-size:11px;color:#7A7A7A">企业授权绑定至所选项目，同一资产用于新项目需另行授权；已购资产永久可下载。</div>' +
-        '</div>';
-      }
     }
 
     var shortFall = Math.max(0, calc.finalTotal - st.balance);
+    var remainBal = Math.max(0, st.balance - calc.finalTotal);
+    var freeCnt = calc.items.filter(function (x) { return x.unitPrice === 0; }).length;
     var footHtml = '';
     if (cart.length) {
       footHtml = '<div class="pco-foot">' +
-        '<div style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#C6C6C6">' +
-          '<div class="pco-row"><span>资产小计（' + cart.length + ' 件）</span><span style="font-family:Geist Mono,monospace">' + calc.subtotal.toLocaleString('en-US') + ' 积分</span></div>' +
-          (calc.saved > 0 ? '<div class="pco-row"><span>个人阶梯折扣（' + Math.round(calc.rate * 100) + ' 折）</span><span class="pco-y">-' + calc.saved.toLocaleString('en-US') + ' 积分</span></div>' : '') +
-          '<div class="pco-row"><span>本次扣减（可用 ' + st.balance.toLocaleString('en-US') + ' 积分）</span><span class="pco-y">' + calc.finalTotal.toLocaleString('en-US') + ' 积分</span></div>' +
-          '<div style="font-size:11px;color:#7A7A7A">资产采购仅扣减积分，不单独开具发票；报销发票请按积分包充值记录申请。</div>' +
+        '<div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#A1A1A1">' +
+          '<div class="pco-row"><span>当前余额</span><span style="font-family:Geist Mono,monospace;color:#C6C6C6">' + st.balance.toLocaleString('en-US') + ' 积分</span></div>' +
+          '<div class="pco-row"><span>本次扣减（共 ' + cart.length + ' 件' + (freeCnt ? (' · 含限免 ' + freeCnt + ' 件') : '') + '）</span><span class="pco-y">' + (calc.finalTotal > 0 ? ('-' + calc.finalTotal.toLocaleString('en-US')) : '0') + ' 积分</span></div>' +
+          '<div class="pco-row"><span style="color:#FFFFFF;font-weight:500">支付后余额</span><span style="font-family:Geist Mono,monospace;font-weight:600;color:' + (shortFall > 0 ? '#FE6E6E' : '#FFFFFF') + '">' + (shortFall > 0 ? ('还差 ' + shortFall.toLocaleString('en-US') + ' 积分') : (remainBal.toLocaleString('en-US') + ' 积分')) + '</span></div>' +
         '</div>' +
         (shortFall > 0
-          ? '<button type="button" class="pco-btn primary" id="pco-go-topup">积分不足（还差 ' + shortFall + ' 积分），立即充值积分包</button>'
-          : '<button type="button" class="pco-btn primary" id="pco-pay-now">确认扣减 ' + calc.finalTotal.toLocaleString('en-US') + ' 积分并签发授权证书</button>') +
-        '<div style="display:flex;gap:8px">' +
-          (isEnt ? '<button type="button" class="pco-btn sm" id="pco-export-quote" style="flex:1">导出企业采购报价单</button>' : '') +
-          (!isDirect ? '<button type="button" class="pco-btn sm" id="pco-clear"' + (!isEnt ? ' style="flex:1"' : '') + '>清空清单</button>' : '') +
-        '</div>' +
+          ? '<button type="button" class="pco-btn primary pay-lg" id="pco-go-topup">积分不足（还差 ' + shortFall.toLocaleString('en-US') + ' 积分），去充值</button>'
+          : '<button type="button" class="pco-btn primary pay-lg" id="pco-pay-now">' + (calc.finalTotal === 0 ? '免费领取' : ('确认支付 ' + calc.finalTotal.toLocaleString('en-US') + ' 积分')) + '</button>') +
+        (isEnt ? '<button type="button" class="pco-btn sm" id="pco-export-quote" style="width:100%">导出采购清单</button>' : '') +
       '</div>';
     }
 
     box.innerHTML = headerHtml + '<div class="pco-body">' + bodyHtml + '</div>' + footHtml;
 
     box.querySelector('#pco-close').onclick = closeDrawer;
-    box.querySelectorAll('[data-pco-reg]').forEach(function (b) {
-      b.onclick = function () {
-        window.PBRMAX_CREDITS.setRegion(b.getAttribute('data-pco-reg'));
-        renderDrawer();
-      };
-    });
     box.querySelectorAll('[data-pco-rm]').forEach(function (b) {
       b.onclick = function () { removeFromCart(b.getAttribute('data-pco-rm')); };
     });
-    var entPlanBtn = box.querySelector('#pco-open-ent-plans');
-    if (entPlanBtn) entPlanBtn.onclick = function () { window.PBRMAX_CREDITS.openModal('enterprise'); };
-    var topupBtn = box.querySelector('#pco-open-topup');
-    if (topupBtn) topupBtn.onclick = function () { window.PBRMAX_CREDITS.openModal('topup'); };
-
-    var verBtn = box.querySelector('#pco-e-verify');
-    if (verBtn) {
-      verBtn.onclick = function () {
-        if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.openEnterpriseVerify) {
-          window.PBRMAX_CREDITS.openEnterpriseVerify();
-        }
-      };
-    }
-    var addProjBtn = box.querySelector('#pco-e-add-proj');
-    if (addProjBtn) {
-      addProjBtn.onclick = function () {
-        var np = window.prompt('输入新登记的授权项目名称（如：明代古建街区 · UE5）');
-        if (!np || !np.trim()) return;
-        var ep = window.PBRMAX_CREDITS.getState().enterpriseProfile;
-        var list = (ep.projects || []).slice();
-        if (list.indexOf(np.trim()) === -1) list.unshift(np.trim());
-        window.PBRMAX_CREDITS.updateEnterpriseProfile({ projects: list, activeProject: np.trim() });
-        renderDrawer();
-      };
-    }
     var topupBtn = box.querySelector('#pco-go-topup');
     if (topupBtn) {
       topupBtn.onclick = function () {
@@ -459,78 +384,65 @@
         var lines = cart.map(function (it, idx) {
           var ep = window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, 'enterprise') || 0;
           entTotal += ep;
-          return (idx + 1) + '. ' + it.name + '（' + it.tierLabel + '） — 企业商用授权 ' + ep + ' 积分';
+          return (idx + 1) + '. ' + it.name + ' — 企业商用授权 ' + ep + ' 积分';
         });
-        var content = 'PBRMAX 企业采购积分清单\n生成时间：' + nowStr() + '\n----------------------------------------\n' +
+        var content = 'PBRMAX 企业采购清单\n生成时间：' + nowStr() + '\n----------------------------------------\n' +
           lines.join('\n') + '\n----------------------------------------\n' +
-          '所需积分合计：' + entTotal + ' 积分\n' +
-          '开票与报销说明：单次资产采购仅扣减积分，不单独开具发票；企业采购积分充值包或签署年框时，统一按实付现金开具增值税发票用于财务报销。\n' +
-          '企业年框权益：如项目采购体量较大，可预约 PBRMAX 商务团队获取专属年度框架与对公合同。\n' +
-          '授权说明：不限企业席位，绑定授权项目，全套签发 Clean-IP《企业商用合规证书》。\n';
+          '所需积分合计：' + entTotal + ' 积分\n';
         try {
           var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
           var a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = 'PBRMAX-企业采购报价单-' + Date.now() + '.txt';
+          a.download = 'PBRMAX-企业采购清单-' + Date.now() + '.txt';
           a.click();
         } catch (_) {}
-        toast('已导出《企业采购报价单》，可直接发给采购/主美审批');
+        toast('已导出企业采购清单');
       };
     }
 
     var payBtn = box.querySelector('#pco-pay-now');
     if (payBtn) {
       payBtn.onclick = function () {
-        var holderName = '';
-        var contact = '';
-        var projectName = '';
-        if (!isEnt) {
-          holderName = (box.querySelector('#pco-p-name').value || '').trim();
-          contact = (box.querySelector('#pco-p-contact').value || '').trim();
-          if (!holderName || !contact) {
-            toast(st.region === 'intl' ? '请填写真实姓名与邮箱以签发授权书' : '请填写真实姓名与手机号以签发授权书');
-            return;
-          }
-          var patch = { name: holderName, verified: true };
-          if (st.region === 'intl') patch.email = contact; else patch.phone = contact;
-          window.PBRMAX_CREDITS.updatePersonalProfile(patch);
-          projectName = '个人项目授权（1 席位）';
-        } else {
-          holderName = (box.querySelector('#pco-e-co').value || '').trim();
-          projectName = box.querySelector('#pco-e-proj').value || '未命名项目';
-          if (!holderName) { toast('请填写并核验公司全称'); return; }
-          window.PBRMAX_CREDITS.updateEnterpriseProfile({ company: holderName, verified: true, activeProject: projectName });
-          contact = st.enterpriseProfile.creditCode || '已通过企业资质核验';
-        }
-        var ok = window.PBRMAX_CREDITS.spend(calc.finalTotal, (isEnt ? '企业项目采购：' : '个人资产采购：') + cart[0].name + (cart.length > 1 ? (' 等 ' + cart.length + ' 件') : ''));
+        var ok = window.PBRMAX_CREDITS.spend(calc.finalTotal, (isEnt ? '企业采购：' : '个人采购：') + cart[0].name + (cart.length > 1 ? (' 等 ' + cart.length + ' 件') : ''));
         if (!ok) return;
 
-        var hasAi = cart.some(function (x) { return x.provenance === 'ai_assisted'; });
-        var cert = {
-          id: (isEnt ? 'PBRMAX-CIP-' : 'PBRMAX-PER-') + '2026-' + String(Math.floor(1000 + Math.random() * 9000)),
-          issuedAt: nowStr(),
-          licenseType: isEnt ? 'enterprise' : 'personal',
-          provenance: hasAi ? 'ai_assisted' : 'clean_ip',
-          holderName: holderName,
-          contact: contact,
-          projectName: projectName,
-          items: calc.items.map(function (it) {
-            return { id: it.id, name: it.name, priceTier: it.priceTier, paid: Math.round(it.unitPrice * calc.rate), tierLabel: it.tierLabel };
-          }),
-          totalPaid: calc.finalTotal,
-          hash: fakeHash(holderName + projectName + Date.now())
-        };
-        var certs = loadCerts(true);
-        certs.unshift(cert);
-        saveCerts(certs);
-        recordOwnedItems(calc.items, cert);
+        if (isEnt) {
+          var ep = st.enterpriseProfile || {};
+          var holderName = ep.company || '深空互动娱乐有限公司';
+          var projectName = ep.activeProject || '唐代雨后废墟 · UE5';
+          var hasAi = cart.some(function (x) { return x.provenance === 'ai_assisted'; });
+          var cert = {
+            id: 'PBRMAX-CIP-2026-' + String(Math.floor(1000 + Math.random() * 9000)),
+            issuedAt: nowStr(),
+            licenseType: 'enterprise',
+            provenance: hasAi ? 'ai_assisted' : 'clean_ip',
+            holderName: holderName,
+            contact: ep.creditCode || '已通过企业资质核验',
+            projectName: projectName,
+            items: calc.items.map(function (it) {
+              return { id: it.id, name: it.name, priceTier: it.priceTier, paid: Math.round(it.unitPrice * calc.rate), tierLabel: it.tierLabel };
+            }),
+            totalPaid: calc.finalTotal,
+            hash: fakeHash(holderName + projectName + Date.now())
+          };
+          var certs = loadCerts(true);
+          certs.unshift(cert);
+          saveCerts(certs);
+          recordOwnedItems(calc.items, cert);
+        } else {
+          // 个人版无授权证书，仅用于个人非商业项目
+          recordOwnedItems(calc.items, { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
+        }
+
         if (!isDirect) saveCart([]);
         else {
           var remaining = loadCart().filter(function (x) { return x.id !== directBuyItem.id; });
           saveCart(remaining);
         }
         closeDrawer();
-        openCertificateModal(cert, true);
+        toast(isEnt
+          ? ('已购入 ' + calc.items.length + ' 件企业资产，可在「企业资产中心 · 授权证书」绑定项目并下载证书')
+          : ('已购入 ' + calc.items.length + ' 件资产（个人非商业用途），可在「我的资产」下载'));
       };
     }
   }
@@ -557,13 +469,13 @@
           '<div class="pco-row">' +
             '<div>' +
               '<div style="font-size:11px;color:#7A7A7A;letter-spacing:0.06em">PBRMAX OFFICIAL COMMERCIAL LICENSE</div>' +
-              '<div style="font-size:17px;font-weight:600;margin-top:3px">' + (isEnt ? '企业商用正版授权证书' : '个人项目正版电子授权书') + '</div>' +
+              '<div style="font-size:17px;font-weight:600;margin-top:3px">企业商用正版授权证书</div>' +
             '</div>' +
             '<span style="font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid #484848;background:#262626;color:#FFFFFF;font-weight:600">' + (isClean ? 'CLEAN-IP · 0% GenAI' : 'AI 辅助生成授权') + '</span>' +
           '</div>' +
           '<div>' +
             '<div class="pco-cert-kv"><span style="color:#7A7A7A">被授权主体</span><span style="color:#FFFFFF;font-weight:500">' + cert.holderName + '（' + cert.contact + '）</span></div>' +
-            '<div class="pco-cert-kv"><span style="color:#7A7A7A">授权范围</span><span style="color:#FFFFFF">' + cert.projectName + (isEnt ? ' · 企业全员不限席位' : ' · 限个人或 ≤5 人且年收 ＜100 万团队') + '</span></div>' +
+            '<div class="pco-cert-kv"><span style="color:#7A7A7A">授权项目</span><span style="color:#FFFFFF">' + cert.projectName + ' · 企业全员不限席位</span></div>' +
             '<div class="pco-cert-kv"><span style="color:#7A7A7A">授权资产</span><span style="color:#C6C6C6">' + cert.items.map(function (i) { return i.name + '（' + i.tierLabel + '）'; }).join('、') + '</span></div>' +
             '<div class="pco-cert-kv"><span style="color:#7A7A7A">签发时间</span><span style="font-family:Geist Mono,monospace;color:#C6C6C6">' + cert.issuedAt + '</span></div>' +
             '<div class="pco-cert-kv"><span style="color:#7A7A7A">消耗积分</span><span class="pco-y">' + cert.totalPaid + ' 积分</span></div>' +
@@ -666,30 +578,14 @@
 
   function claimDailyFreeAsset(asset) {
     if (!asset) return;
-    var st = window.PBRMAX_CREDITS.getState();
     window.PBRMAX_CREDITS.claimDailyFree(asset.id);
-    var cert = {
-      id: 'PBRMAX-FREE-2026-' + String(Math.floor(1000 + Math.random() * 9000)),
-      issuedAt: nowStr(),
-      licenseType: 'personal',
-      provenance: 'clean_ip',
-      holderName: (st.personalProfile && st.personalProfile.name) || '林蔚',
-      contact: (st.personalProfile && st.personalProfile.phone) || '138****8821',
-      projectName: '每日限免 · 个人项目授权（企业可补差价升级）',
-      items: [{ id: asset.id, name: asset.name, image: asset.image || '', priceTier: asset.priceTier || 'l1', paid: 0, tierLabel: asset.tierLabel || 'PBRMAX 扫描级' }],
-      totalPaid: 0,
-      hash: fakeHash(asset.id + Date.now())
-    };
-    var certs = loadCerts(true);
-    certs.unshift(cert);
-    saveCerts(certs);
-    recordOwnedItems([asset], cert);
-    openCertificateModal(cert, true);
+    recordOwnedItems([asset], { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
+    toast('已免费领取「' + asset.name + '」（个人非商业用途），可在「我的资产」下载');
   }
 
   window.addEventListener('message', function (e) {
     var d = e.data || {};
-    if (d.type === 'pbrmax-open-cart') openCart();
+    if (d.type === 'pbrmax-open-cart') openCart(false, Boolean(d.instant));
     else if (d.type === 'pbrmax-close-cart') closeDrawer();
     else if (d.type === 'pbrmax-set-account-type') {
       directBuyItem = null;
@@ -746,31 +642,26 @@
       return 0;
     }
     toClaim.forEach(function (a) { window.PBRMAX_CREDITS.claimDailyFree(a.id); });
-    var cert = {
-      id: 'PBRMAX-FREE-2026-' + String(Math.floor(1000 + Math.random() * 9000)),
-      issuedAt: nowStr(),
-      licenseType: 'personal',
-      provenance: 'clean_ip',
-      holderName: (st.personalProfile && st.personalProfile.name) || '林蔚',
-      contact: (st.personalProfile && st.personalProfile.phone) || '138****8821',
-      projectName: '今日限免合集 · 个人项目授权（共 ' + toClaim.length + ' 件）',
-      items: toClaim.map(function (a) {
-        return { id: a.id, name: a.name, image: a.image || '', priceTier: a.priceTier || 'l1', paid: 0, tierLabel: a.tierLabel || 'PBRMAX 扫描级' };
-      }),
-      totalPaid: 0,
-      hash: fakeHash('batch-free-' + Date.now())
-    };
-    var certs = loadCerts(true);
-    certs.unshift(cert);
-    saveCerts(certs);
-    recordOwnedItems(toClaim, cert);
-    openCertificateModal(cert, true);
+    recordOwnedItems(toClaim, { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
+    toast('已免费领取 ' + toClaim.length + ' 件限免资产（个人非商业用途），可在「我的资产」下载');
     return toClaim.length;
+  }
+
+  function updateCertificateProject(certId, projectName) {
+    if (!certId || !projectName || !projectName.trim()) return null;
+    var certs = loadCerts(true);
+    var target = certs.find(function (c) { return c.id === certId; });
+    if (!target) return null;
+    target.projectName = projectName.trim();
+    saveCerts(certs);
+    toast('已更新授权项目为「' + target.projectName + '」');
+    return target;
   }
 
   window.PBRMAX_CHECKOUT = {
     getCart: loadCart,
     getOwnedItems: loadOwned,
+    updateCertificateProject: updateCertificateProject,
     isOwned: isOwned,
     addToCart: addToCart,
     addBatchToCart: addBatchToCart,
