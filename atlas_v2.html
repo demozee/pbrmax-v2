@@ -3141,8 +3141,9 @@ function navTo(page, params) {
 
     var rotY = 0;
     function frame(now) {
-      // Skip 42,000-star CPU/Canvas rendering completely whenever the Hero is hidden behind the white gallery (including snapped top at exploreTop-56!) or Pin View/Studio!
+      // Skip 42,000-star CPU/Canvas rendering completely during Hero<->Gallery glide or whenever Hero is covered!
       var heroCovered = document.hidden ||
+        isHeroGliding ||
         document.body.classList.contains('pin-view-open') ||
         document.body.classList.contains('studio-open') ||
         (cachedExploreTop > 0 && window.scrollY >= cachedExploreTop - 64);
@@ -4851,6 +4852,7 @@ function navTo(page, params) {
   }
 
   var cachedExploreTop = 0;
+  var isHeroGliding = false;
   function refreshExploreTop() {
     var ex = document.getElementById('mp-explore');
     cachedExploreTop = ex ? Math.max(0, ex.offsetTop) : 0;
@@ -4860,9 +4862,39 @@ function navTo(page, params) {
     return cachedExploreTop || refreshExploreTop();
   }
 
+  function glideScrollTo(targetY, durationMs) {
+    var startY = window.scrollY;
+    var dist = targetY - startY;
+    if (Math.abs(dist) < 2) { window.scrollTo(0, targetY); return; }
+    var dur = durationMs || 420;
+    var t0 = performance.now();
+    isHeroGliding = true;
+    // Temporarily absorb trackpad inertia ONLY during the 420ms glide so macOS momentum never aborts it mid-way!
+    var absorbWheel = function (ev) { ev.preventDefault(); };
+    window.addEventListener('wheel', absorbWheel, { passive: false });
+    function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      // Smooth quintic ease-out (fast decisive start, velvety zero-bounce landing)
+      var ease = 1 - Math.pow(1 - p, 4);
+      window.scrollTo(0, Math.round(startY + dist * ease));
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        window.scrollTo(0, targetY);
+        // Keep inertia shield for a brief 140ms tail, then remove completely so #mp-explore has ZERO non-passive listeners!
+        setTimeout(function () {
+          window.removeEventListener('wheel', absorbWheel, { passive: false });
+          isHeroGliding = false;
+        }, 140);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
   function scrollToFeed(instant) {
     var exTop = Math.max(0, getExploreTop() - 56);
-    window.scrollTo({ top: exTop, behavior: instant ? 'instant' : 'smooth' });
+    if (instant) window.scrollTo({ top: exTop, behavior: 'instant' });
+    else glideScrollTo(exTop, 420);
   }
 
   function syncDockUI() {
@@ -4878,19 +4910,19 @@ function navTo(page, params) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     refreshExploreTop();
 
-    // Attach 1-flick snap ONLY on #mp-hero (NOT window!) so #mp-explore has ZERO non-passive wheel listeners -> 120Hz native GPU scrolling!
-    var snapLockUntil = 0;
+    // Attach 1-flick snap ONLY on #mp-hero so #mp-explore has ZERO permanent non-passive wheel listeners -> 120Hz native scrolling!
     var heroEl = document.getElementById('mp-hero');
     if (heroEl) {
       heroEl.addEventListener('wheel', function (e) {
-        if (document.body.classList.contains('studio-open') || document.body.classList.contains('pin-view-open')) return;
-        var now = performance.now();
-        if (now < snapLockUntil) { e.preventDefault(); return; }
-        if (window.scrollY <= 36 && e.deltaY > 12) {
+        if (isHeroGliding || document.body.classList.contains('studio-open') || document.body.classList.contains('pin-view-open')) return;
+        var y = window.scrollY;
+        var exSnapTop = Math.max(0, getExploreTop() - 56);
+        if (y <= 40 && e.deltaY > 10) {
           e.preventDefault();
-          snapLockUntil = now + 680;
-          var exSnapTop = Math.max(0, getExploreTop() - 56);
-          window.scrollTo({ top: exSnapTop, behavior: 'smooth' });
+          glideScrollTo(exSnapTop, 420);
+        } else if (y > 4 && y < exSnapTop && e.deltaY < -10) {
+          e.preventDefault();
+          glideScrollTo(0, 380);
         }
       }, { passive: false });
     }
