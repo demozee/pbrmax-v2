@@ -1847,16 +1847,17 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 #studio .s-dot{width:13px;height:13px;border-radius:50%;background:var(--tone);border:1px solid rgba(0,0,0,0.10)}
 
 /* Bare right arrow (matches outer Flow pill) */
-#studio .s-go-arrow{
+#studio .s-generate{
   width:38px; height:38px; border-radius:50%; border:none; flex-shrink:0; padding:0;
   background:transparent; color:#6E7585;
   display:inline-flex; align-items:center; justify-content:center;
 }
-#studio .s-go-arrow:hover{background:#F2F4F7;color:#0B0C0E}
-#studio .s-flow-pill.has-val .s-go-arrow,
-#studio .s-work-pill.has-val .s-go-arrow{color:#0B0C0E}
-#studio .s-flow-pill.has-val .s-go-arrow:hover,
-#studio .s-work-pill.has-val .s-go-arrow:hover{background:#0B0C0E;color:#FFFFFF}
+#studio .s-generate svg{width:20px;height:20px}
+#studio .s-generate:hover{background:#F2F4F7;color:#0B0C0E}
+#studio .s-flow-pill.has-val .s-generate,
+#studio .s-work-pill.has-val .s-generate{background:#0B0C0E;color:#FFFFFF}
+#studio .s-flow-pill.has-val .s-generate:hover,
+#studio .s-work-pill.has-val .s-generate:hover{background:#23262E;color:#FFFFFF}
 
 /* Flat Cosmos-style filter matrix inside Start Screen */
 #studio .s-tag-matrix{
@@ -4828,7 +4829,7 @@ function navTo(page, params) {
     const key=window.PBRMAX_STORE.scopedKey('pbrmax.atlas.studio.v2');
     const $=s=>panel.querySelector(s);
     const esc=escapeAtlasText;
-    const icons={plus:'M12 5v14M5 12h14',back:'M19 12H4m7-7-7 7 7 7',arrow:'M5 12h14m-6-6 6 6-6 6',lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3',unlock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0',close:'M6 6l12 12M6 18 18 6',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',send:'M12 19V5m-6 6 6-6 6 6',save:'M12 16V4m-5 5 5-5 5 5M4 20h16',image:'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z M8.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M20 15l-4.5-4.5L7 19'};
+    const icons={spark:'M10 4c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8ZM19 2v6m-3-3h6',plus:'M12 5v14M5 12h14',back:'M19 12H4m7-7-7 7 7 7',arrow:'M5 12h14m-6-6 6 6-6 6',lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3',unlock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0',close:'M6 6l12 12M6 18 18 6',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',send:'M12 19V5m-6 6 6-6 6 6',save:'M12 16V4m-5 5 5-5 5 5M4 20h16',image:'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z M8.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M20 15l-4.5-4.5L7 19'};
     const icon=k=>'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
     const btn=(cmd,html,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-do="'+cmd+'" '+attrs+'>'+html+'</button>';
     const selected=on=>'aria-pressed="'+on+'"';
@@ -4889,7 +4890,7 @@ function navTo(page, params) {
         '<div class="s-head-left">'+
           (starting
             ? '<strong class="s-page-title" id="studio-modal-title">创作资产</strong>'
-            : btn('new',icon('back'),'s-close-btn','aria-label="返回新建" title="返回新建"')+'<strong class="s-page-title" id="studio-modal-title">'+esc(curItem?.title||'创作资产')+'</strong><span class="s-head-sub">V'+(index+1)+' · '+esc(curFinish)+'</span>')+
+            : btn('new',icon('back'),'s-close-btn','aria-label="返回新建" title="返回新建"')+'<strong class="s-page-title" id="studio-modal-title">'+esc(curItem?.title||'创作资产')+'</strong><span class="s-head-sub">V'+(index+1)+' · '+esc(curFinish)+(curItem?.isPreview?' · <span>示意预览</span>':'')+'</span>')+
         '</div>'+
         '<div class="s-right">'+
           (starting
@@ -4998,7 +4999,7 @@ function navTo(page, params) {
       const field=bodyEl.querySelector('.s-start-input');
       if(field){
         const hasChips=Boolean(reference || dimensions.some(k=>worldTags[k]));
-        field.placeholder=reference?'想做哪些调整？如「换成松石绿」…':(hasChips?'继续补充描述…':'描述一件 3D 物品，或拖入参考图…');
+        field.placeholder=reference?'想做哪些调整？如「换成松石绿」…':(hasChips?'继续补充描述…':'描述想生成的物品，参考图可选');
         if(field.value!==text) field.value=text;
       }
       if(pill){
@@ -5025,7 +5026,7 @@ function navTo(page, params) {
             '<span class="s-inline-chips" style="display:contents"></span>'+
             '<input type="text" class="s-start-input" aria-label="创作描述" maxlength="260" autocomplete="off">'+
           '</div>'+
-          '<button class="s-go-arrow" type="submit" aria-label="生成" title="生成">'+icon('arrow')+'</button>'+
+          '<button class="s-generate" type="submit" aria-label="生成" title="生成">'+icon('spark')+'</button>'+
         '</form>'+
         '<div class="s-tags-slot"></div><div class="s-start-help" role="status"></div>'+
         '</div></main>';
@@ -5078,7 +5079,7 @@ function navTo(page, params) {
       void subWrap.offsetWidth;
       subWrap.classList.add('open');
     }
-    function showLibrary(query=''){
+    function showLibrary(){
       activeSubKind=0;
       subPanel.className='s-sub-panel';
       subPanel.innerHTML='<div class="s-between"><strong>引用图库素材</strong><div class="s-row">'+
@@ -5100,12 +5101,15 @@ function navTo(page, params) {
           btn('shape:'+esc(a.id),picture(a.id)+'<span>'+esc(a.title)+'</span>','s-pick',selected(active===a.id))).join('') ||
           '<p class="s-none">没有匹配的参考，试试其他关键词。</p>';
       }
-      field.value=query;field.oninput=list;list();openSub();
+      field.oninput=list;list();openSub();
       setTimeout(()=>{if(subWrap.classList.contains('open'))field.focus({preventScroll:true})},210);
     }
 
     try {
       const data=JSON.parse(localStorage.getItem(key));
+      for(const v of data?.versions || []){
+        if(v.id.startsWith('prompt-') && v.prompt) promptPreview(v.prompt,v.id);
+      }
       if(data?.versions?.[data.index] && data.versions.every(v=>byId(v.id)&&finishes[v.finish])){
         previous=data;versions=data.versions;index=data.index;locked=data.locked;text=data.text||'';
       }
@@ -5195,7 +5199,7 @@ function navTo(page, params) {
               plusDropdownHtml(true)+
               btn('pick:1','','s-chip s-chip-mat','title="更换材质外观"')+
               '<input maxlength="260" aria-label="创作指令" autocomplete="off" placeholder="继续调整，如「换成松石绿」「改成银灰色」…">'+
-              '<button type="submit" class="s-go-arrow" aria-label="生成变体" title="生成变体">'+icon('arrow')+'</button>'+
+              '<button type="submit" class="s-generate" aria-label="生成变体" title="生成变体">'+icon('spark')+'</button>'+
             '</form>'+
           '</div>'+
         '</div>';
@@ -5213,31 +5217,39 @@ function navTo(page, params) {
       if(locked[1] && finish!==current().finish) return notice('材质已锁定，请先解锁');
       if(id===current().id && finish===current().finish) return notice('已是当前方案');
       inherit(byId(id));
-      versions.push({id,finish,parent:index,note});
+      versions.push({id,finish,parent:index,note,prompt:current().prompt});
       index=versions.length-1;angle=0;
       draw();persist();
+    }
+    // Local prototype only. Keep the prompt with the version, not a copy of the rendered canvases.
+    function promptPreview(prompt,id='prompt-'+crypto.randomUUID()){
+      const renderStyle=[[/瓶|罐|vase|jar/i,'vessel'],[/阀|valve/i,'steamValve'],
+        [/柱|column/i,'romanColumn'],[/石狮|lion/i,'stoneLion'],[/箱|盒|box/i,'industrial']]
+        .find(([pattern])=>pattern.test(prompt))?.[1] || 'generic';
+      const title=Array.from(prompt.replace(/[<>&"']/g,'')).slice(0,24).join('') || '创作资产';
+      const asset={id,title,prompt,renderStyle,isPreview:true};
+      localAssets.set(id,asset);
+      return asset;
     }
     function generate(){
       const q=text.trim();
       const alias={lamp:'scene-lamp',mug:'scene-mug',chair:'scene-chair',kettle:'scene-kettle',camera:'object-camera',院门:'landmark-gate',亭:'landmark-pavilion',礼拜堂:'landmark-chapel',钟楼:'landmark-clocktower',泵房:'landmark-pump',水塔:'landmark-watertower',科考站:'landmark-outpost',通信塔:'landmark-relay',砂岩:'landmark-rockarch',玄武岩:'landmark-basalt',台灯:'scene-lamp',杯:'scene-mug',水壶:'scene-kettle',相机:'object-camera',椅:'scene-chair',背包:'scene-backpack',耳机:'scene-headphones',风扇:'scene-fan',闹钟:'object-alarm-clock'};
-      const match=catalog.find(a=>q.includes(a.title) || (a.encyclopedia?.nameEn && q.toLowerCase().includes(a.encyclopedia.nameEn.toLowerCase()))) || byId(alias[Object.keys(alias).find(k=>q.toLowerCase().includes(k))]);
+      const match=catalog.find(a=>q.includes(a.title) || (a.encyclopedia?.nameEn && q.toLowerCase().includes(a.encyclopedia.nameEn.toLowerCase()))) || byId(alias[Object.keys(alias).find(k=>q.toLowerCase().includes(k))]) ||
+        (starting && q && catalog.find(a=>a.title.includes(q) || a.encyclopedia?.nameEn?.toLowerCase().split(' ').includes(q.toLowerCase())));
       const f=finishes.findIndex(row=>new RegExp(row[3],'i').test(q));
       if(starting){
-        const base=reference||match;
-        if(!base){
-          $('.s-start-help').textContent='请选择图库造型或上传参考图，描述会保留。';
-          if(q)showLibrary(window.PBRMAX_STORE.search(q).some(inAtlas)?q:'');
+        if(!q && !reference){
+          $('.s-start-help').textContent='请先描述想生成的物品。';
+          $('.s-start-input').focus();
           return;
         }
+        const base=reference || match || promptPreview(q);
         inherit(base);
-        versions=[{id:base.id,finish:0,parent:-1,note:base.isLocalRef?'本地参考图':'造型参考'}];
-        versions[0].overrides={...overrides};
-        if(f>0)versions.push({id:base.id,finish:f,parent:0,note:q});
+        versions=[{id:base.id,finish:0,parent:-1,note:base.isLocalRef?'本地参考图':q||'造型参考',prompt:q,overrides:{...overrides}}];
+        if(f>0)versions.push({...versions[0],finish:f,parent:0});
         index=versions.length-1;starting=false;locked=[false,false];angle=0;four=false;
-        const unsupported=q&&!match&&!reference&&f<0;
-        text=unsupported?q:'';
+        text='';
         draw();persist();
-        if(unsupported)notice('已载入参考造型。当前仅可模拟预设外观，描述已保留。');
         return;
       }
       if(q && !match && f<0) return notice('模拟模式支持图库物品和预设颜色，如「换成松石绿」');
@@ -5267,7 +5279,7 @@ function navTo(page, params) {
           reason:'内容触发平台安全规范，暂不支持公开至心灵宫殿，已为你转为「仅自己可见」并保存在「我的资产」。'
         };
       }
-      const isUnmodifiedBase = !base?.isLocalRef && v.finish===0 && (!v.note || v.note==='造型参考' || v.note==='原始参考' || v.note==='原始外观' || v.note===base?.title);
+      const isUnmodifiedBase = !base?.isLocalRef && !base?.isPreview && v.finish===0;
       if(isUnmodifiedBase){
         return {
           ok:false,
@@ -5287,6 +5299,7 @@ function navTo(page, params) {
       window.PBRMAX_STORE.upsert({
         id:id,
         title:customTitle,
+        prompt:v.prompt||'',
         stage:'concept',
         source:'ai',
         category:base.category||'prop',
@@ -5354,7 +5367,7 @@ function navTo(page, params) {
         });
         if(getAccountType()!==window.PBRMAX_STORE.space || !panel.classList.contains('open'))return;
         const draftId=upsertStudioAsset(v,asset,finish,false);
-        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'),JSON.stringify({assetId:draftId,referenceId:v.id,mode:'four_view',from:'atlas_studio',worldTags,
+        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'),JSON.stringify({assetId:draftId,referenceId:asset.isPreview?null:v.id,prompt:v.prompt||'',mode:'four_view',from:'atlas_studio',worldTags,
           studioSheet:sheet.toDataURL('image/jpeg',.93),scanMatName:finish[0],scanLightName:'正面、左侧、右侧、背面'}));
         persist();
         navTo('generate',{assetId:draftId});

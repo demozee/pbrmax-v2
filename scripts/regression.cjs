@@ -55,11 +55,21 @@ async function studio(ctx) {
     await p.waitForTimeout(1100);
     await f.locator('#related-create').click();
     assert.equal(await f.locator('.s-start-input').inputValue(),'门');
-    await f.locator('.s-go-arrow').click();
+    await f.locator('.s-generate').click();
+    await f.locator('.s-view img[alt*="院门"]').waitFor();
+    assert.equal(await f.locator('.s-sub-wrap.open').count(),0);
+    await f.locator('[data-do=new]').click();
+    await f.locator('.s-start-input').fill('月光下的星际花瓶');
+    await f.locator('.s-start-input').press('Enter');
+    await f.locator('.s-view img[alt*="星际花瓶"]').waitFor();
+    assert.equal(await f.locator('.s-sub-wrap.open').count(),0);
+    await f.locator('[data-do=new]').click();
+    await f.locator('.s-plus-btn').click();
+    await f.locator('.s-plus-item[data-do="pick:0"]').click();
     await f.locator('[data-do="shape:landmark-gate"]').waitFor();
     await f.locator('[data-do=close][aria-label="关闭图库"]').click();
     await f.locator('.s-start-input').fill('松石绿朱漆院门');
-    await f.locator('.s-go-arrow').click();
+    await f.locator('.s-generate').click();
   }
   await toggle();await create();
   await f.locator('#studio [data-do=save]').click();

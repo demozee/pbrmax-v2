@@ -1249,7 +1249,7 @@
     '灵感、想法或者随便什么':'Search for inspiration or ideas',
     '切换至企业空间继续':'Continue in business workspace','切换至个人空间继续':'Continue in personal workspace',
     '下载导出清单':'Download export manifest','导出所选清单':'Export selected list','下载清单':'Download manifest',
-    '请选择图库造型或上传参考图，描述会保留。':'Choose a reference or upload an image. Your description will be kept.',
+    '请先描述想生成的物品。':'Describe the object you want to create.','描述想生成的物品，参考图可选':'Describe an object, optionally add a reference','示意预览':'Illustrative preview',
     '用搜索词生成':'Create from search','未找到与「':'No exact match for “','」完全匹配的资产，以下是相关灵感':'”. Here are related ideas.',
     '可以用搜索词生成新资产，也可以换个词试试。':'Create an asset from your search or try another term.'
   });
@@ -1267,7 +1267,7 @@
     '未找到与「':'「','」完全匹配的资产，以下是相关灵感':'」と完全に一致する素材はありません。関連するアイデアです。',
     '切换至企业空间继续':'法人スペースで続ける','切换至个人空间继续':'個人スペースで続ける',
     '下载导出清单':'設定一覧をダウンロード','导出所选清单':'選択項目を書き出す','下载清单':'一覧をダウンロード',
-    '请选择图库造型或上传参考图，描述会保留。':'説明を残したまま、参考画像を選択またはアップロードできます。',
+    '请先描述想生成的物品。':'作りたいものを入力してください。','描述想生成的物品，参考图可选':'作りたいものを入力（参考画像は任意）','示意预览':'イメージプレビュー',
     '用搜索词生成':'検索語から生成','可以用搜索词生成新资产，也可以换个词试试。':'検索語から新しい素材を生成するか、別の言葉で検索してください。',
     '搜索':'検索','以图搜图':'画像で検索','最近搜索':'検索履歴','最近浏览':'閲覧履歴','浏览记录':'閲覧履歴','购物车':'カート',
     '清空':'クリア','清空搜索和筛选':'検索と絞り込みをクリア','清空搜索与筛选':'検索と絞り込みをクリア','清空搜索':'検索をクリア',
