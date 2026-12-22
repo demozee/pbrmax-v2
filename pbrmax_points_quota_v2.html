@@ -70,13 +70,21 @@ html.is-embed .pm-tabbar {margin:22px auto 26px}
 .pm-tab {font-size:15px;font-weight:500;padding:5px 1px 13px;line-height:22px}
 .pm-tab.active:after {left:calc(50% - 20px);width:40px}
 
-/* Restrained satin-graphite card fill (inspired by original v2 soft 195deg wash)
-   paired with crisp top-lit/bottom-faded gradient border + traveling top rim light */
+/* Restrained satin-graphite card fill + seamless 1px rotating perimeter light
+   via @property --rim-angle + conic-gradient on border-box (exact 1px width, hugs all 4 rounded corners) */
+@property --rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes pmsRimOrbit {
+  to { --rim-angle: 360deg; }
+}
 .pms-cards-grid,.pms-ent-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.pms-card.blue  {--rim-top:rgba(255,255,255,.20);--rim-bot:rgba(255,255,255,.10);--rim-top-h:rgba(255,255,255,.38);--rim-bot-h:rgba(255,255,255,.18);--rim-hi:rgba(255,255,255,.42);--accent:#9CC4F8;--title-c:#F5F7FA;--fill-a:rgba(100,152,224,.11);--fill-b:rgba(100,152,224,.02);--fill-a-h:rgba(100,152,224,.17);--glow-h:rgba(100,152,224,.16)}
-.pms-card.jade  {--rim-top:rgba(92,162,242,.48);--rim-bot:rgba(255,255,255,.11);--rim-top-h:rgba(130,188,255,.82);--rim-bot-h:rgba(92,162,242,.24);--rim-hi:rgba(150,204,255,.92);--accent:#78B4FA;--title-c:#FFFFFF;--fill-a:rgba(74,143,226,.14);--fill-b:rgba(74,143,226,.025);--fill-a-h:rgba(74,143,226,.22);--glow-h:rgba(74,143,226,.28)}
-.pms-card.gold  {--rim-top:rgba(74,218,196,.56);--rim-bot:rgba(74,143,226,.18);--rim-top-h:rgba(116,238,218,.88);--rim-bot-h:rgba(74,143,226,.36);--rim-hi:rgba(168,248,236,.96);--accent:#6EE7D2;--title-c:#D8F7F2;--fill-a:rgba(46,216,184,.14);--fill-b:rgba(74,143,226,.06);--fill-a-h:rgba(46,216,184,.22);--glow-h:rgba(56,204,188,.32)}
-.pms-card.berry {--rim-top:rgba(235,104,78,.64);--rim-bot:rgba(225,82,65,.20);--rim-top-h:rgba(255,148,108,.92);--rim-bot-h:rgba(225,82,65,.40);--rim-hi:rgba(255,214,132,.96);--accent:#F6886E;--title-c:#FFC0B0;--fill-a:rgba(225,82,65,.16);--fill-b:rgba(248,224,67,.06);--fill-a-h:rgba(225,82,65,.24);--glow-h:rgba(225,82,65,.38)}
+.pms-card.blue  {--rim-base:rgba(255,255,255,.12);--rim-base-h:rgba(255,255,255,.24);--rim-beam:rgba(255,255,255,.30);--accent:#9CC4F8;--title-c:#F5F7FA;--fill-a:rgba(100,152,224,.11);--fill-b:rgba(100,152,224,.02);--fill-a-h:rgba(100,152,224,.17);--glow-h:rgba(100,152,224,.16)}
+.pms-card.jade  {--rim-base:rgba(74,143,226,.22);--rim-base-h:rgba(116,178,248,.42);--rim-beam:rgba(160,210,255,.92);--accent:#78B4FA;--title-c:#FFFFFF;--fill-a:rgba(74,143,226,.14);--fill-b:rgba(74,143,226,.025);--fill-a-h:rgba(74,143,226,.22);--glow-h:rgba(74,143,226,.28)}
+.pms-card.gold  {--rim-base:rgba(74,218,196,.24);--rim-base-h:rgba(110,234,214,.46);--rim-beam:rgba(156,248,232,.96);--accent:#6EE7D2;--title-c:#D8F7F2;--fill-a:rgba(46,216,184,.14);--fill-b:rgba(74,143,226,.06);--fill-a-h:rgba(46,216,184,.22);--glow-h:rgba(56,204,188,.32)}
+.pms-card.berry {--rim-base:rgba(225,82,65,.28);--rim-base-h:rgba(248,128,108,.52);--rim-beam:rgba(255,212,138,.98);--accent:#F6886E;--title-c:#FFC0B0;--fill-a:rgba(225,82,65,.16);--fill-b:rgba(248,224,67,.06);--fill-a-h:rgba(225,82,65,.24);--glow-h:rgba(225,82,65,.38)}
 
 .pms-card,.pms-ent-card {
   isolation:isolate;position:relative;border-radius:16px;overflow:hidden;
@@ -86,40 +94,22 @@ html.is-embed .pm-tabbar {margin:22px auto 26px}
   background:
     linear-gradient(195deg,var(--fill-a,rgba(255,255,255,.06)) 0%,var(--fill-b,rgba(255,255,255,.015)) 48%,transparent 74%) padding-box,
     linear-gradient(205.75deg,#252a32,#191b1e 68%,#17191c) padding-box,
-    linear-gradient(180deg,var(--rim-top,rgba(255,255,255,.18)) 0%,var(--rim-bot,rgba(255,255,255,.10)) 75%) border-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.32);
+    conic-gradient(from var(--rim-angle),var(--rim-base,rgba(255,255,255,.12)) 0deg,var(--rim-base,rgba(255,255,255,.12)) 280deg,var(--rim-beam,rgba(255,255,255,.45)) 328deg,var(--rim-base,rgba(255,255,255,.12)) 360deg) border-box;
+  box-shadow:0 10px 28px rgba(0,0,0,.32);
   transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;
 }
+.pms-card.jade {animation:pmsRimOrbit 9.5s linear infinite}
 .pms-card.gold {
-  box-shadow:inset 0 1px 0 rgba(110,231,210,.20),0 18px 44px -26px rgba(56,196,214,.30);
+  animation:pmsRimOrbit 6.5s linear infinite;
+  box-shadow:0 18px 44px -26px rgba(56,196,214,.30);
 }
 .pms-card.berry {
-  box-shadow:inset 0 1px 0 rgba(248,200,96,.22),0 20px 50px -26px rgba(225,82,65,.38);
+  animation:pmsRimOrbit 4.8s linear infinite;
+  box-shadow:0 20px 50px -26px rgba(225,82,65,.38);
 }
-/* Crisp luminous top-edge rim highlight */
-.pms-card::before,.pms-ent-card::before {
-  content:"";position:absolute;left:8%;right:8%;top:0;height:1px;z-index:3;pointer-events:none;
-  background:linear-gradient(90deg,transparent,var(--rim-hi,rgba(255,255,255,.4)) 50%,transparent);
-  opacity:.85;transition:opacity .24s ease,left .24s ease,right .24s ease;
-}
-/* Keep container empty/quiet (no blobby orbs, pure satin gradient fill) */
 .pms-aurora {display:none}
-/* Traveling specular light along top border on upper tiers */
-.pms-card.jade::after,.pms-card.gold::after,.pms-card.berry::after {
-  content:"";position:absolute;top:0;left:0;width:44%;height:1.5px;z-index:4;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.9) 50%,transparent);
-}
-.pms-card.jade::after {opacity:.45;animation:pmsRimTravel 9.5s ease-in-out infinite}
-.pms-card.gold::after {opacity:.78;animation:pmsRimTravel 6.8s ease-in-out infinite}
-.pms-card.berry::after {width:52%;opacity:.95;animation:pmsRimTravel 5s ease-in-out infinite}
-@keyframes pmsRimTravel {
-  0% {transform:translateX(-110%);opacity:0}
-  20% {opacity:.92}
-  80% {opacity:.92}
-  100% {transform:translateX(320%);opacity:0}
-}
 @media (prefers-reduced-motion:reduce) {
-  .pms-card::after {animation:none!important}
+  .pms-card,.pms-ent-card {animation:none!important}
 }
 .pms-card-head {display:flex;align-items:center;gap:9px;min-height:28px}
 .pms-card-tier {font-size:20px;line-height:26px;letter-spacing:-.02em;font-weight:600;color:var(--title-c,#F5F5F5)}
@@ -158,10 +148,9 @@ html.is-embed .pm-tabbar {margin:22px auto 26px}
     background:
       linear-gradient(195deg,var(--fill-a-h,rgba(255,255,255,.10)) 0%,var(--fill-b,rgba(255,255,255,.02)) 52%,transparent 78%) padding-box,
       linear-gradient(205.75deg,#2b313a,#1e2024 68%,#1a1c20) padding-box,
-      linear-gradient(180deg,var(--rim-top-h,rgba(255,255,255,.38)) 0%,var(--rim-bot-h,rgba(255,255,255,.18)) 75%) border-box;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 46px -14px var(--glow-h,rgba(255,255,255,.14)),0 14px 36px rgba(0,0,0,.45);
+      conic-gradient(from var(--rim-angle),var(--rim-base-h,rgba(255,255,255,.26)) 0deg,var(--rim-base-h,rgba(255,255,255,.26)) 270deg,var(--rim-beam,rgba(255,255,255,.85)) 324deg,var(--rim-base-h,rgba(255,255,255,.26)) 360deg) border-box;
+    box-shadow:0 18px 46px -14px var(--glow-h,rgba(255,255,255,.14)),0 14px 36px rgba(0,0,0,.45);
   }
-  .pms-card:hover::before,.pms-ent-card:hover::before {opacity:1;left:2%;right:2%}
 }
 .pms-buy-btn:active,.pms-custom-cta:active {transform:scale(.98);background:#FFFFFF}
 .pms-specs {display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.09);font-size:12.5px;color:rgba(255,255,255,.55)}
@@ -200,8 +189,8 @@ details[open] summary::after {transform:rotate(225deg)}
 
 /* Services and account */
 .pms-ent-grid {grid-template-columns:repeat(2,minmax(0,1fr));max-width:1000px;margin:auto;gap:24px}
-.pms-ent-card.marine {--rim-top:rgba(74,218,196,.52);--rim-bot:rgba(74,143,226,.18);--rim-top-h:rgba(116,238,218,.86);--rim-bot-h:rgba(74,143,226,.34);--rim-hi:rgba(168,248,236,.92);--accent:#6EE7D2;--fill-a:rgba(46,216,184,.12);--fill-b:rgba(74,143,226,.05);--fill-a-h:rgba(46,216,184,.20);--glow-h:rgba(56,204,188,.30)}
-.pms-ent-card.steel {--rim-top:rgba(235,104,78,.56);--rim-bot:rgba(225,82,65,.20);--rim-top-h:rgba(255,148,108,.88);--rim-bot-h:rgba(225,82,65,.38);--rim-hi:rgba(255,214,132,.92);--accent:#F6886E;--fill-a:rgba(225,82,65,.14);--fill-b:rgba(248,224,67,.05);--fill-a-h:rgba(225,82,65,.22);--glow-h:rgba(225,82,65,.34)}
+.pms-ent-card.marine {--rim-base:rgba(74,218,196,.24);--rim-base-h:rgba(110,234,214,.46);--rim-beam:rgba(156,248,232,.96);--accent:#6EE7D2;--fill-a:rgba(46,216,184,.12);--fill-b:rgba(74,143,226,.05);--fill-a-h:rgba(46,216,184,.20);--glow-h:rgba(56,204,188,.30);animation:pmsRimOrbit 8s linear infinite}
+.pms-ent-card.steel {--rim-base:rgba(225,82,65,.28);--rim-base-h:rgba(248,128,108,.52);--rim-beam:rgba(255,212,138,.98);--accent:#F6886E;--fill-a:rgba(225,82,65,.14);--fill-b:rgba(248,224,67,.05);--fill-a-h:rgba(225,82,65,.22);--glow-h:rgba(225,82,65,.34);animation:pmsRimOrbit 7s linear infinite}
 .pms-ent-card {padding:34px}
 .pms-ent-card h3 {font-size:23px;font-weight:600;color:#FFFFFF}
 .pms-ent-sub {font-size:13.5px;color:rgba(255,255,255,.55);margin:6px 0 0}

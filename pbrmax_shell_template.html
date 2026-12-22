@@ -45,7 +45,87 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   user-select: none;
   position: relative;
   z-index: 80;
+  transform: translateZ(0); backface-visibility: hidden;
+  transition: background-color 220ms ease, border-color 220ms ease, color 200ms ease;
 }
+/* Mind Palace (atlas): keep all existing topbar elements & layout, only float transparently over hero and switch to white on gallery/pin view */
+body.atlas-immersive .app-topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: transparent;
+  border-bottom-color: transparent;
+}
+body.atlas-immersive.topbar-scrim .app-topbar {
+  background-color: rgba(8, 10, 15, 0.82);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+body.topbar-light .app-topbar {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid rgba(17, 19, 24, 0.06);
+  color: #111318;
+}
+body.topbar-light .top-brand { color: #0B0C0E; }
+body.topbar-light .brand-logo {
+  filter: invert(1) contrast(2.2) brightness(1.08);
+  mix-blend-mode: multiply;
+}
+body.topbar-light .top-nav-item { color: rgba(17, 19, 24, 0.58); }
+body.topbar-light .top-nav-item:hover,
+body.topbar-light .top-nav-item.active { color: rgba(11, 12, 14, 0.96); }
+body.topbar-light .top-nav-item.active::after { background: rgba(11, 12, 14, 0.96); }
+body.topbar-light [data-language] {
+  background: rgba(17, 19, 24, 0.04) !important;
+  border-color: rgba(17, 19, 24, 0.12) !important;
+  color: #181A20 !important;
+}
+body.topbar-light [data-language]:hover {
+  background: rgba(17, 19, 24, 0.08) !important;
+  border-color: rgba(17, 19, 24, 0.22) !important;
+  color: #000000 !important;
+}
+body.topbar-light .top-cr-pill {
+  background: #0B0C0E;
+  border-color: #0B0C0E;
+  color: var(--yellow);
+}
+body.topbar-light .top-cr-pill:hover {
+  background: #23262E;
+  border-color: #23262E;
+}
+body.topbar-light .top-mcp-btn {
+  background: rgba(17, 19, 24, 0.04);
+  border-color: rgba(17, 19, 24, 0.12);
+  box-shadow: none;
+  color: #181A20;
+}
+body.topbar-light .top-mcp-btn:hover {
+  background: rgba(17, 19, 24, 0.08);
+  border-color: rgba(17, 19, 24, 0.24);
+  color: #000000;
+}
+body.topbar-light .top-mcp-btn::after {
+  border-color: #FFFFFF;
+}
+body.topbar-light .user-trigger {
+  background: rgba(17, 19, 24, 0.04);
+  border-color: rgba(17, 19, 24, 0.12);
+}
+body.topbar-light .user-trigger:hover,
+body.topbar-light .user-trigger.open {
+  background: rgba(17, 19, 24, 0.08);
+  border-color: rgba(17, 19, 24, 0.22);
+}
+body.topbar-light .user-av {
+  background: #181A20;
+  border-color: transparent;
+  color: #FFFFFF;
+}
+body.topbar-light .user-name { color: rgba(17, 19, 24, 0.94); }
+body.topbar-light .user-acct-tag {
+  background: rgba(17, 19, 24, 0.06);
+  border-color: rgba(17, 19, 24, 0.12);
+  color: rgba(17, 19, 24, 0.62);
+}
+body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
 
 .topbar-left {
   display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0;
@@ -996,6 +1076,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       if (aliases['discover'] !== undefined) frame = data.frames[aliases['discover']];
     }
     currentFrameName = frame.name;
+    document.body.classList.toggle('atlas-immersive', frame.name === 'atlas');
+    document.body.classList.remove('topbar-light', 'topbar-scrim');
     cartDrawerOpen = false;
     detailViewOpen = false;
     filterDrawerOpen = frame.name === 'discover';
@@ -1033,6 +1115,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   window.addEventListener('message',function(event) {
     if(event.source !== iframe.contentWindow) return;
     var message = event.data || {};
+    if(message.type === 'pbrmax-topbar-theme') {
+      var mode = message.mode || (message.light ? 'light' : 'transparent');
+      document.body.classList.toggle('topbar-light', mode === 'light');
+      document.body.classList.toggle('topbar-scrim', mode === 'scrim');
+      return;
+    }
     if(message.type === 'pbrmax-credits-updated') {
       updateRailCredits(message.balance, message.accountType);
       return;
