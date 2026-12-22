@@ -1563,8 +1563,7 @@ function navTo(page, params) {
   function getAccountType() {
     return window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getState().accountType : 'personal';
   }
-  function getDisplayPrice(it) {
-    var mode = getAccountType();
+  function getDisplayPrice(it,mode=getAccountType()) {
     var pTier = getPriceTier(it);
     if (pTier === 'ip') return { amount: null, text: '单独咨询', isIp: true, isFree: false };
     if (isDailyFree(it) && mode === 'personal') return { amount: 0, text: '限免 0 积分', isIp: false, isFree: true };
@@ -1614,72 +1613,7 @@ function navTo(page, params) {
     'ast-015': { ratio: 1.64, dims: '2.2×1.1m' }
   };
   function getAssetScale(it) {
-    if (ASSET_SCALE[it.id]) return ASSET_SCALE[it.id];
-    var h = 0, s = String(it.id || it.title || '');
-    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-    var presets = [
-      { ratio: 1.46, dims: '1.8×1.2m' },
-      { ratio: 0.82, dims: '0.9×1.3m' },
-      { ratio: 1.14, dims: '1.2×1.0m' }
-    ];
-    return presets[Math.abs(h) % presets.length];
-  }
-
-  function paintThumb(canvas, item, ratio) {
-    var w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
-    var bg = ctx.createRadialGradient(w * 0.5, h * 0.44, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
-    bg.addColorStop(0, '#232323'); bg.addColorStop(0.68, '#101010'); bg.addColorStop(1, '#050505');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-
-    // Subtle studio ground shadow proportional to asset width
-    var floorY = h * 0.80;
-    var shRx = w * 0.34;
-    var sh = ctx.createRadialGradient(w * 0.5, floorY, 2, w * 0.5, floorY, shRx);
-    sh.addColorStop(0, 'rgba(0,0,0,0.75)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = sh;
-    ctx.beginPath(); ctx.ellipse(w * 0.5, floorY, shRx, h * 0.065, 0, 0, Math.PI * 2); ctx.fill();
-
-    var pal = item.palette || ['#B5ADA0', '#5E584F', '#1B1A18'];
-    var cx = w * 0.5, cy = h * 0.49;
-    var rx = w * (ratio > 1.3 ? 0.36 : (ratio < 0.88 ? 0.28 : 0.31));
-    var ry = h * (ratio > 1.3 ? 0.26 : (ratio < 0.88 ? 0.36 : 0.31));
-    var g = ctx.createRadialGradient(cx - rx * 0.34, cy - ry * 0.34, Math.min(rx, ry) * 0.08, cx, cy, Math.max(rx, ry) * 1.25);
-    g.addColorStop(0, pal[0]); g.addColorStop(0.56, pal[1]); g.addColorStop(1, pal[2]);
-    ctx.fillStyle = g;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    if (ratio > 1.32) {
-      // Wide landscape 3D asset silhouette (wall / barricade / wide rock / dragon spout)
-      ctx.beginPath();
-      ctx.moveTo(-rx, ry * 0.82);
-      ctx.lineTo(-rx * 0.92, -ry * 0.58);
-      ctx.lineTo(-rx * 0.28, -ry * 0.92);
-      ctx.lineTo(rx * 0.44, -ry * 0.72);
-      ctx.lineTo(rx, -ry * 0.12);
-      ctx.lineTo(rx * 0.94, ry * 0.82);
-      ctx.closePath(); ctx.fill();
-    } else if (ratio < 0.88) {
-      // Tall portrait 3D asset silhouette (column / stone lantern / basalt spire)
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.92, ry);
-      ctx.lineTo(-rx * 0.62, ry * 0.65);
-      ctx.lineTo(-rx * 0.56, -ry * 0.55);
-      ctx.lineTo(-rx * 0.96, -ry * 0.72);
-      ctx.lineTo(0, -ry);
-      ctx.lineTo(rx * 0.96, -ry * 0.72);
-      ctx.lineTo(rx * 0.56, -ry * 0.55);
-      ctx.lineTo(rx * 0.62, ry * 0.65);
-      ctx.lineTo(rx * 0.92, ry);
-      ctx.closePath(); ctx.fill();
-    } else {
-      // Balanced sculptural form (cauldron / capital / vessel)
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1.1; ctx.stroke();
-    ctx.restore();
+    return ASSET_SCALE[it.id] || {dims:'暂无尺寸数据'};
   }
 
   function renderCategoryTree() {
@@ -2877,12 +2811,16 @@ function navTo(page, params) {
 
   // One asset card, shared by the grid and the 限时免费 shelf: picture only at rest; on hover the name, its price
   // and add-to-cart at the top right. No tier or type labels — the user asked for the card to stay clean.
-  function createAssetCard(it, cartIds){
+  function cardContext(){
+    return {mode:getAccountType(),cartIds:cartIdList(),
+      ownedIds:new Set((window.PBRMAX_CHECKOUT?.getOwnedItems()||[]).map(x=>x.id))};
+  }
+  function createAssetCard(it, {mode,cartIds,ownedIds}){
     var card = document.createElement('article');
     card.className = 'card ui-tile';
 
-    var dp = getDisplayPrice(it);
-    var owned = (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.isOwned(it.id)) || (!window.PBRMAX_CHECKOUT && (it.owner === 'me' || OWNED_REAL_IDS[it.id]));
+    var dp = getDisplayPrice(it,mode);
+    var owned = window.PBRMAX_CHECKOUT ? ownedIds.has(it.id) : it.owner==='me'||OWNED_REAL_IDS[it.id];
     var priceStr = owned ? '已拥有' : (dp.isFree ? '限免' : dp.text);
     // add-to-cart from the card: available for all unowned assets including IP inquiry pieces
     var canCart = !owned && Boolean(window.PBRMAX_CHECKOUT);
@@ -2949,8 +2887,8 @@ function navTo(page, params) {
     var track = document.createElement('div');
     track.className = 'ds-track';
     track.id = 'ds-track';
-    var cartIds = cartIdList();
-    list.forEach(function(it){ track.appendChild(createAssetCard(it, cartIds)); });
+    var context = cardContext();
+    list.forEach(function(it){ track.appendChild(createAssetCard(it, context)); });
     shelf.appendChild(track);
   }
 
@@ -3243,7 +3181,10 @@ function navTo(page, params) {
     if (st.freeOnly) all = all.filter(curated.daily.test);
     if (st.scanOnly) all = all.filter(function (x) { return x.stage === 'scan' && x.resolution?.startsWith('8K'); });
     if (st.presaleOnly) all = all.filter(function (x) { return Boolean(x.isPresale); });
-    if (st.ownedOnly) all = all.filter(function (x) { return (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.isOwned(x.id)) || (!window.PBRMAX_CHECKOUT && (x.owner === 'me' || OWNED_REAL_IDS[x.id])); });
+    if(st.ownedOnly){
+      const owned=cardContext().ownedIds;
+      all=all.filter(x=>window.PBRMAX_CHECKOUT?owned.has(x.id):x.owner==='me'||OWNED_REAL_IDS[x.id]);
+    }
     if (st.sort === 'popular') {
       all = all.slice().sort(function (a, b) {
         var sa = (a.priceTier === 'l2' ? 30 : a.priceTier === 'l1' ? 20 : 10) + ((String(a.id).charCodeAt(0) || 0) % 19);
@@ -3442,9 +3383,9 @@ function navTo(page, params) {
     }
 
     var visible = items.slice(0, st.pageSize);
-    var cartIds = cartIdList();
+    var context = cardContext();
     visible.slice(growOnly ? renderGrid.lastCount : 0).forEach(function (it) {
-      var card = createAssetCard(it, cartIds);
+      var card = createAssetCard(it, context);
       card._span = gridSpan(it.ratio);
       grid.appendChild(card);
     });
@@ -3871,6 +3812,7 @@ function navTo(page, params) {
     };
   }
 
+  let previewLicense=null;
   function renderDetailRight(it) {
     var isScan = it.stage === 'scan';
     var cost = it.owner === 'me' ? 0 : (it.priceCredits || (isScan ? 150 : 20));
@@ -3948,11 +3890,12 @@ function navTo(page, params) {
         '<button type="button" class="exp-save-btn" id="exp-save-default">存为我的默认预设</button>' +
       '</div>';
 
-    var acctMode = getAccountType();
+    const acctMode=previewLicense||getAccountType();
+    const previewing=acctMode!==getAccountType();
     var isEnt = acctMode === 'enterprise';
-    var dp = getDisplayPrice(it);
+    var dp = getDisplayPrice(it,acctMode);
     var pTier = getPriceTier(it);
-    var isOwned = (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.isOwned(it.id)) || (!window.PBRMAX_CHECKOUT && (it.owner === 'me' || OWNED_REAL_IDS[it.id]));
+    var isOwned = !previewing && (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.isOwned(it.id)) || (!window.PBRMAX_CHECKOUT && (it.owner === 'me' || OWNED_REAL_IDS[it.id]));
     var pPersonalAmt = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getAssetPrice(pTier, 'personal') : (dp.amount || 10);
     var pEnterpriseAmt = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getAssetPrice(pTier, 'enterprise') : ((dp.amount || 10) * 10);
     var isPersFree = !dp.isIp && isDailyFree(it);
@@ -3973,8 +3916,8 @@ function navTo(page, params) {
           '<svg width="18" height="18" aria-hidden="true" data-iconoir="shopping-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2609 9.69589L20.6455 18.6959C20.8319 19.9074 19.8945 21 18.6688 21H5.33122C4.10545 21 3.16809 19.9074 3.35448 18.6959L4.73909 9.69589C4.8892 8.72022 5.7287 8 6.71584 8H17.2842C18.2713 8 19.1108 8.72022 19.2609 9.69589Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 5C14 3.89543 13.1046 3 12 3C10.8954 3 10 3.89543 10 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         '</button>';
     } else if (isOwned) {
-      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-buy-btn">一键下载 · ~' + estMB + ' MB</button>' +
-        '<button type="button" class="dv-drop" id="dv-drop-btn" title="发送到引擎">▾</button>';
+      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-buy-btn">下载导出清单</button>' +
+        '<button type="button" class="dv-drop" id="dv-drop-btn" title="导出引擎配置">▾</button>';
     } else if (dp.isFree && !isEnt) {
       primaryActionHtml = '<button type="button" class="dv-buy" id="dv-free-claim-btn">免费领取</button>';
     } else {
@@ -3996,7 +3939,7 @@ function navTo(page, params) {
         ? '<div class="dv-owned-bar">' +
             '<div class="dv-owned-bar-l">' +
               '<span class="dv-owned-bar-t">' + (isEnt ? '企业商用授权 · 已入库' : '个人非商业授权 · 已入库') + '</span>' +
-              '<span class="dv-owned-bar-s">' + (isEnt ? '支持具体商用项目交付，可下载电子授权证书' : '已购资产永久可下载，支持多引擎预设导出') + '</span>' +
+              '<span class="dv-owned-bar-s">' + (isEnt ? '支持具体商用项目交付，可下载电子授权证书' : '已入库，可下载多引擎导出清单') + '</span>' +
             '</div>' +
             (isEnt ? '<button type="button" class="dv-cert-link" id="open-cert-btn">查看证书 ↗</button>' : '') +
           '</div>'
@@ -4152,21 +4095,30 @@ function navTo(page, params) {
     var footPriceHtml = dp.isIp
       ? '<strong class="dv-price-num neutral">单独咨询</strong><span class="dv-price-inline">按具体项目单独签约</span>'
       : (isOwned
-        ? '<strong class="dv-price-num owned">已拥有</strong><span class="dv-price-inline">永久可下载 · 支持多引擎导出</span>'
+        ? '<strong class="dv-price-num owned">已拥有</strong><span class="dv-price-inline">导出设置与资产信息 · JSON</span>'
         : (dp.isFree && !isEnt
           ? '<strong class="dv-price-num neutral">限免</strong><span class="dv-price-inline">今日限免 · 个人非商业使用</span>'
           : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? '企业商用授权 · 含授权证书' : '个人非商业使用') + '</span>'));
+    if(previewing && !dp.isIp){
+      primaryActionHtml='<button type="button" class="dv-buy" id="dv-switch-space">切换至'+(isEnt?'企业':'个人')+'空间继续</button>';
+    }
     document.getElementById('dv-actions').innerHTML=
       '<div class="dv-price-row">' + footPriceHtml + '</div>' +
       '<div class="dv-btn-row">' +
           primaryActionHtml +
           '<div class="dv-menu" id="dv-menu">' +
-            '<button type="button" data-eng="dl"><span>下载本地压缩包</span><span style="color:var(--t3)">~' + estMB + ' MB</span></button>' +
-            '<button type="button" data-eng="UE5"><span>发送到 Unreal Engine 5</span><span style="color:var(--t3)">Bridge</span></button>' +
-            '<button type="button" data-eng="Blender"><span>发送到 Blender</span><span style="color:var(--t3)">Addon</span></button>' +
-            '<button type="button" data-eng="Unity"><span>发送到 Unity</span><span style="color:var(--t3)">HDRP</span></button>' +
+            '<button type="button" data-eng="dl"><span>下载导出清单</span><span style="color:var(--t3)">JSON</span></button>' +
+            '<button type="button" data-eng="UE5"><span>Unreal Engine 5 配置</span><span style="color:var(--t3)">Bridge</span></button>' +
+            '<button type="button" data-eng="Blender"><span>Blender 配置</span><span style="color:var(--t3)">Addon</span></button>' +
+            '<button type="button" data-eng="Unity"><span>Unity 配置</span><span style="color:var(--t3)">HDRP</span></button>' +
           '</div>' +
         '</div>';
+
+    const switchSpace=document.getElementById('dv-switch-space');
+    if(switchSpace)switchSpace.onclick=()=>{
+      window.pendingLicenseAsset=it.id;
+      window.PBRMAX_CREDITS.setAccountType(acctMode);
+    };
 
     // Wire Copy Asset ID
     var copyIdBtn = document.getElementById('dv-copy-id');
@@ -4211,16 +4163,17 @@ function navTo(page, params) {
         e.stopPropagation();
         var nextLic = b.getAttribute('data-lic');
         if (licSec) licSec.classList.remove('open');
-        if (window.PBRMAX_CREDITS) {
-          window.PBRMAX_CREDITS.setAccountType(nextLic);
-        } else {
-          renderGrid();
-          renderDetailRight(it);
-        }
+        previewLicense=nextLic;
+        renderDetailRight(it);
       };
     });
     var certPreviewBtn = document.getElementById('open-cert-btn');
-    if (certPreviewBtn) certPreviewBtn.onclick = function () { openCertModal(it); };
+    if (certPreviewBtn) certPreviewBtn.onclick = function () {
+      const api=window.PBRMAX_CHECKOUT;
+      const cert=isOwned && api?.getCertificates().find(c=>c.items.some(item=>item.id===it.id));
+      if(cert)api.openCertificateModal(cert,false);
+      else openCertModal(it);
+    };
     var termsBtn = document.getElementById('dv-terms-btn');
     if (termsBtn) termsBtn.onclick = function () { openCertModal(it); };
 
@@ -4371,8 +4324,8 @@ function navTo(page, params) {
     }
     function doDownload(eng) {
       var cfg = exportForAsset(getActiveExportConfig(exportSt),it);
-      var specTag = cfg.name + ' · ' + cfg.res + ' ' + cfg.fmt;
-      toast(eng === 'dl' ? ('已按「' + specTag + '」打包下载 ' + it.title) : ('已按「' + specTag + '」发送至 ' + eng));
+      window.PBRMAX_EXPORT.manifest([it],cfg,eng==='dl'?null:eng);
+      toast('已请求下载导出清单（不含模型文件）');
     }
     var ipBtn = document.getElementById('dv-ip-btn');
     if (ipBtn) ipBtn.onclick = function () { if (window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.openIpInquiry(buildCheckoutPayload()); };
@@ -4423,7 +4376,7 @@ function navTo(page, params) {
     var wsBtn = document.getElementById('dv-ws-btn');
     if (wsBtn) wsBtn.onclick = function () {
       try {
-        localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
+        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
           assetId: it.id,
           from: 'asset_library',
           mode: 'single_reference',
@@ -4456,25 +4409,26 @@ function navTo(page, params) {
         '<div class="cert-row"><span class="cert-k">资产名称</span><span class="cert-v">' + it.title + '</span></div>' +
         '<div class="cert-row"><span class="cert-k">资产定级</span><span class="cert-v">' + (it.stage === 'scan' ? 'PBRMAX 扫描级' : (isClean ? '原创资产' : 'AI 生成')) + '</span></div>' +
         '<div class="cert-row"><span class="cert-k">AI 成分声明</span><span class="cert-v">' + (isClean ? '0% GenAI · 实景扫描 / 人工原创' : '含 AI 生成成分（已独立标注）') + '</span></div>' +
-        '<div class="cert-row"><span class="cert-k">授权范围</span><span class="cert-v">' + (getAccountType()==='enterprise'?'企业商用授权 · 绑定项目':'个人项目授权 · 1 席位') + '</span></div>' +
+        '<div class="cert-row"><span class="cert-k">授权范围</span><span class="cert-v">' + ((previewLicense||getAccountType())==='enterprise'?'企业商用授权 · 绑定项目':'个人项目授权 · 1 席位') + '</span></div>' +
         '<div class="cert-row"><span class="cert-k">绑定项目</span><span class="cert-v">样本 · 以订单为准</span></div>' +
         '<div class="cert-row"><span class="cert-k">资产数字指纹</span><span class="cert-v">' + hash + '</span></div>' +
       '</div>' +
       '<div style="display:flex;justify-content:flex-end;gap:8px">' +
         '<button type="button" class="btn-ghost" id="cert-close-btn">关闭</button>' +
-        '<button type="button" class="btn-white" id="cert-dl-btn">导出合规证书 (.PDF / .JSON)</button>' +
+        '<button type="button" class="btn-white" id="cert-dl-btn">下载证书样本 · JSON</button>' +
       '</div>';
     document.getElementById('cert-ov').classList.add('open');
     document.getElementById('cert-close-btn').onclick = function () { document.getElementById('cert-ov').classList.remove('open'); };
     document.getElementById('cert-dl-btn').onclick = function () {
       document.getElementById('cert-ov').classList.remove('open');
-      toast('已导出《资产合规证书》' + certNo + '.pdf');
+      window.PBRMAX_EXPORT.json('PBRMAX-sample-'+certNo,{sample:true,assetId:it.id,title:it.title,license:previewLicense||getAccountType(),description:'授权样本，不作为购买凭证'});
     };
   }
 
   function openDetail(id) {
     var it = REAL_MAP[id] || window.PBRMAX_STORE.get(id);
     if (!it) return;
+    previewLicense=null;
     st.activeId = id; st.ch = 0; st.wire = false;
     document.getElementById('dv-rbody').scrollTop=0;
     document.getElementById('dv-size-pill').hidden=!ASSET_SCALE[id];
@@ -4597,17 +4551,6 @@ function navTo(page, params) {
     if (gridBackBtn) gridBackBtn.onclick = returnToOriginDetail;
 
     prepareFeatures();
-
-    if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.subscribe) {
-      window.PBRMAX_CREDITS.subscribe(function () {
-        renderGrid();
-        renderCollectionHero();
-        if (st.activeId) {
-          var cur = REAL_MAP[st.activeId] || window.PBRMAX_STORE.get(st.activeId);
-          if (cur) renderDetailRight(cur);
-        }
-      });
-    }
 
     window.addEventListener('pbrmax:owned-changed', function () {
       renderGrid();

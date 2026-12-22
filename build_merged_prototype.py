@@ -2728,7 +2728,7 @@ def main():
     gen = data["frames"][2]["content"]
 
     # Bump canvas storage key so users immediately get the new 3-stage layout without stale localStorage
-    gen = gen.replace("'pbrmax.generate.canvas.v2'", "'pbrmax.generate.canvas.v3'")
+    gen = gen.replace("'pbrmax.generate.canvas.v2'", "window.PBRMAX_STORE.scopedKey('pbrmax.generate.canvas.v3')")
 
     # 2.0 Inject dedicated Agent CSS into <head> so all styles render crisply
     assert "</head>" in gen, "Could not find </head> in generate frame"
@@ -4463,9 +4463,9 @@ function inPort(n) {
     };
     (0, react.useEffect)(function() {
         try {
-            var rawHand = localStorage.getItem('pbrmax.handoff.v1');
+            var rawHand = sessionStorage.getItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'));
             if (!rawHand) return;
-            localStorage.removeItem('pbrmax.handoff.v1');
+            sessionStorage.removeItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'));
             var h = JSON.parse(rawHand);
             var aid = h && h.assetId;
             var item = aid && window.PBRMAX_STORE ? window.PBRMAX_STORE.get(aid) : null;
@@ -5130,12 +5130,12 @@ function inPort(n) {
     credits_js = (ROOT / "pbrmax_credits.js").read_text(encoding="utf-8")
     checkout_js = (ROOT / "pbrmax_checkout.js").read_text(encoding="utf-8")
 
-    for idx_f, f in enumerate(data["frames"]):
+    for f in data["frames"]:
         if "</head>" in f["content"]:
             head_tags = f"\n<script>\n{store_js}\n</script>\n<script>\n{export_js}\n</script>"
-            if idx_f in (1, 3, 6):
+            if f["name"] in ("discover","dashboard","atlas"):
                 head_tags += '\n<script src="pbrmax_real_catalog.js?v=2"></script>'
-            if idx_f in (0, 1, 6):
+            if f["name"] in ("home","discover","atlas"):
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
             # Shared UI tokens (dark greyscale). Linked last so it follows each frame's own <style> and the :root
             # aliases in the token file win. Only link pbrmax_ui_components.css on frames that actually use .ui-* classes.
@@ -5193,6 +5193,21 @@ function inPort(n) {
         raise SystemExit(1)
     print("WP-10 Banned-Term Gate: PASSED (0 hits across all frames)")
 
+    # Intern byte-identical script tags after palette processing and the glossary gate.
+    # Each frame still executes its own copy. Distinct themed versions stay distinct.
+    scripts = []
+    def intern(match):
+        tag = match.group(0)
+        if tag not in scripts:
+            scripts.append(tag)
+        return f"<!--pbr-shared:{scripts.index(tag)}-->"
+    for frame in data["frames"]:
+        original = frame["content"]
+        frame["content"] = re.sub(r"<script>\s*/\* PBRMAX .*?</script>", intern, original, flags=re.S)
+        restored = re.sub(r"<!--pbr-shared:(\d+)-->", lambda m: scripts[int(m[1])], frame["content"])
+        assert restored == original, frame["name"]
+    data["sharedScripts"] = scripts
+
     # Re-serialize into Flowith-style persistent Left-Right Global Shell
     shell_tpl, shell_stats = unify_palette((ROOT / "pbrmax_shell_template.html").read_text(encoding="utf-8"))
     print(f"Palette → kit in the shell: {shell_stats['text']} text, {shell_stats['surface']} surface, {shell_stats['line']} line")
@@ -5205,6 +5220,10 @@ function inPort(n) {
     language = (ROOT/'pbrmax_language.js').read_text(encoding='utf-8')
     out_html = out_html.replace('__LANGUAGE_JS__', language, 1)
     out_html = bust_local_assets(out_html)
+    for label, content in [("shell",shell_tpl),("points",pq_html),("language",language)]:
+        for term in BANNED:
+            if term in content:
+                raise SystemExit(f"WP-10: {label} contains {term}")
     OUT.write_text(out_html, encoding="utf-8")
     print(f"Wrote merged Flowith-shell prototype: {OUT} ({OUT.stat().st_size:,} bytes)")
 
@@ -5226,7 +5245,7 @@ def sync_standalone_mcp():
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
 .mcp-solo-l { display: inline-flex; align-items: center; gap: 12px; }
-.mcp-solo-l img { height: 22px; width: auto; display: block; }
+.mcp-solo-l img { filter:invert(1); height: 16px; width: auto; display: block; }
 .mcp-solo-tag {
   font-family: var(--mono); font-size: 11px; color: var(--t2);
   padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.06);
@@ -5242,7 +5261,7 @@ def sync_standalone_mcp():
 """
     solo_bar = """  <header class="mcp-solo-bar" aria-label="PBRMAX MCP 独立预览导航">
     <div class="mcp-solo-l">
-      <a href="../pbrmax-workshop-merged.html" style="display:inline-flex;align-items:center"><img src="../assets/pbrmax-logo.png" alt="PBRMAX" /></a>
+      <a href="../pbrmax-workshop-merged.html" style="display:inline-flex;align-items:center"><img src="../assets/pbrmax-wordmark.svg" alt="PBRMAX" /></a>
       <span class="mcp-solo-tag">MCP · 独立原型项目</span>
     </div>
     <div class="mcp-solo-r">

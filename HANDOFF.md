@@ -25,7 +25,7 @@
 
 ## 2. 架构与构建机制（`build_merged_prototype.py`）
 
-`build_merged_prototype.py` 将外层 Shell、各业务子页、积分弹窗页及公共 JS 打包为单一可独立运行的 `pbrmax-workshop-merged.html`（约 4.0 MB），同时同步生成独立入口 `mcp/index.html`：
+`build_merged_prototype.py` 将外层 Shell、各业务子页、积分弹窗页及公共 JS 打包为主入口 `pbrmax-workshop-merged.html`（约 3.05 MB，部署需保留相对路径引用的脚本、样式与资源），同时同步生成独立入口 `mcp/index.html`：
 
 1. **Shell 模板**：`pbrmax_shell_template.html`
    - 提供持久化全局顶部导航栏（`54px`）、右侧悬浮购物车/浏览记录胶囊（仅在 `#discover` 显示）、全局积分充值居中弹窗（`#pq-modal-ov`，内嵌 `<iframe id="pq-frame">`）、用户账号下拉菜单、以及子页路由与 `postMessage` 通信中枢。
@@ -58,7 +58,7 @@
 | `pbrmax_credits.js` | 全局积分账本、账户类型（个人/企业）、资产价格计算（`PBRMAX_CREDITS.getAssetPrice(tier, mode)`） |
 | `pbrmax_viewer.js` | 轻量 3D 预览器（含 `setView(yaw, pitch)` 供新版心灵宫殿调用） |
 | `pbrmax_real_catalog.js` / `pbrmax_live_media.js` | 真实 PBRMAX 资产目录数据与实景媒体映射 |
-| `pbrmax_language.js` / `pbrmax_store.js` / `pbrmax_export.js` | 中英切换、本地状态持久化、导出预设 |
+| `pbrmax_language.js` / `pbrmax_store.js` / `pbrmax_export.js` | 简中、英文、日文切换（部分日文文案仍待补齐）、分空间存储、导出预设与清单 |
 | `assets/` | 本地静态资源：`live/`（含 `ip_heritage_scene.webp` 等官网实景图）、`everyday-cutouts/`、`landmarks/`、`peach/`、`rock/`、`pbrmax-logo.png` |
 | `pbrmax-workshop-merged.html` | **构建产物（勿手改）** |
 | `mcp/index.html` | **构建产物（勿手改）** |
@@ -68,7 +68,7 @@
 ## 4. 各模块当前完成状态
 
 ### 4.1 全局顶栏（`pbrmax_shell_template.html`）
-- **高度与排版**：固定 `54px` 高度，左侧放大版 PBRMAX Logo（`height: 46px; margin-left: -8px`，与资产库左侧筛选列及右侧 `30px` 胶囊视觉对齐），导航项：`心灵宫殿` / `资产库` / `工坊`；右侧：`EN` 语言切换、`积分余额` 金色胶囊、`>_` MCP 入口按钮、`林 林蔚 个人` 账号下拉胶囊。
+- 顶栏高 54px。左侧使用 `assets/pbrmax-wordmark.svg` 文字标，桌面高度 16px，三项纯文字导航 14px。右侧保留语言菜单、积分、MCP 和账户入口。
 - **心灵宫殿专属透明→纯白切换**：
   - 仅在 `#atlas` 激活 `body.atlas-immersive`：首屏顶栏 `position: fixed` 无背景色、无底边线，所有现有控件直接浮于星空之上。
   - 下滑离开首屏前过渡为暗色半透（`topbar-scrim`）；进入白色画廊或 Pin 详情页时收到 `pbrmax-topbar-theme` 自动切换 `body.topbar-light` 纯白顶栏，所有现有控件均已适配浅色高对比样式（使用 `rgba(17,19,24,...)` 避开构建脚本暗色替换）。
@@ -163,3 +163,16 @@
 2. 打开 `http://localhost:8766/pbrmax-workshop-merged.html#atlas`：确认首屏顶栏透明悬浮 → 下滑进入白色画廊后顶栏变纯白且全部导航/胶囊文字清晰 → 点击卡片打开 Pin 详情页 → 点击「引用创作」打开 `#studio` 弹窗，控制台 `0` 报错。
 3. 切到「资产库」（`#discover`）：确认顶栏恢复深色常规态 → 筛选栏展开/收起对齐 → 点开任意含档案资产（如 `释迦殿彩塑`）确认详情弹窗、档案折叠、授权下拉、全屏灯箱、返回原详情均单次点击生效。
 4. 点击顶栏右上角积分胶囊：确认 V2 居中弹窗弹出，4 档卡片 `1px` 环绕流光描边顺滑，切换企业/工作室 Tab 正常。
+
+
+## 9. 本地修补与回归检查
+
+- 合并页的 sharedScripts 保存经主题和文案处理后的公共脚本。构建时逐页验证替换可以无损还原，运行时按路由装配。发布时记得同时纳入文字标 SVG 和 scripts/regression.cjs。
+- 创作、草稿、画布以及搜索记录分个人与企业空间存储。旧版无归属数据留在原键，只有明确公开的旧作品作为公共参考展示。若需迁移私密旧数据，先确认归属并备份。工坊交接使用分空间的 sessionStorage，仅当前标签页消费。
+- 保存及转入工坊默认私密，个人用户可单独发布。授权下拉只预览价格，用户确认切换才更换付款空间。企业项目重新绑定沿用原有规则，同步更新证书和资产记录。
+- 本地合并页在 localhost 或 127.0.0.1 进行模拟充值，确认后仅修改本地账本。非本机预览保留现有外部付款入口。开票为演示记录。资产导出清单是 JSON 配置，不含模型或贴图。跨标签页结算使用浏览器 Web Locks 和提交前校验，实际商用仍需服务端校验、事务和重复请求保护。
+- 测试需本机 Chrome 与可由 Node 解析的 playwright 包。启动本地服务后执行下方命令，端口可按实际情况更换。测试使用独立浏览器上下文，不使用日常浏览器中的钱包或草稿。
+
+```bash
+node scripts/regression.cjs http://127.0.0.1:8786/pbrmax-workshop-merged.html
+```

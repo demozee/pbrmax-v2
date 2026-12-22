@@ -409,7 +409,7 @@ button { background: none; border: none; cursor: pointer; }
     <span class="ma-batch-cnt">已选 <b id="ma-sel-cnt">0</b> 件 3D</span>
     <span class="ma-batch-div"></span>
     <button type="button" class="ma-batch-ghost" id="ma-sel-clear">取消选择</button>
-    <button type="button" class="ma-batch-ghost" id="ma-sel-dl">批量下载</button>
+    <button type="button" class="ma-batch-ghost" id="ma-sel-dl">导出所选清单</button>
     <button type="button" class="ma-batch-primary" id="ma-sel-mcp">
       <svg width="14" height="14" aria-hidden="true" data-iconoir="link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 11.9976C14 9.5059 11.683 7 8.85714 7C8.52241 7 7.41904 7.00001 7.14286 7.00001C4.30254 7.00001 2 9.23752 2 11.9976C2 14.376 3.70973 16.3664 6 16.8714C6.36756 16.9525 6.75006 16.9952 7.14286 16.9952" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M10 11.9976C10 14.4893 12.317 16.9952 15.1429 16.9952C15.4776 16.9952 16.581 16.9952 16.8571 16.9952C19.6975 16.9952 22 14.7577 22 11.9976C22 9.6192 20.2903 7.62884 18 7.12383C17.6324 7.04278 17.2499 6.99999 16.8571 6.99999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>发送给 Agent (MCP)</span>
@@ -442,7 +442,7 @@ function openWorkshopWith(assetOrId) {
   var image = typeof assetOrId === 'object' && assetOrId ? (assetOrId.image || '') : '';
   if (id) {
     try {
-      localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
+      sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
         assetId: id,
         title: title,
         image: image,
@@ -671,7 +671,7 @@ function openWorkshopWith(assetOrId) {
         var pr = list.find(function (x) { return x.id === el.getAttribute('data-ws-open'); });
         if (!pr) return;
         try {
-          localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
+          sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
             assetId: pr.assetId || '',
             title: pr.name,
             projectId: pr.id,
@@ -784,13 +784,13 @@ function openWorkshopWith(assetOrId) {
     }
     // 3. Saved Mind Palace studio draft if present
     try {
-      var stRaw = localStorage.getItem('pbrmax.atlas.studio.test.v1');
+      var stRaw = localStorage.getItem(window.PBRMAX_STORE.scopedKey('pbrmax.atlas.studio.v2'));
       if (stRaw) {
         var sd = JSON.parse(stRaw);
         if (sd && (sd.prompt || (Array.isArray(sd.versions) && sd.versions.length))) {
-          var draftId = 'atlas-draft-1';
+          var draftId = sd.versions?.[sd.index]?.draftId || 'atlas-draft-1';
           if (!map[draftId]) {
-            var lastV = Array.isArray(sd.versions) && sd.versions.length ? sd.versions[sd.versions.length - 1] : null;
+            var lastV = Array.isArray(sd.versions) && sd.versions.length ? sd.versions[sd.index??(sd.versions.length - 1)] : null;
             var draftItem = {
               id: draftId,
               title: (sd.prompt && sd.prompt.trim()) ? sd.prompt.trim().slice(0, 20) : ((lastV && lastV.name) || '心灵宫殿四视图草稿'),
@@ -983,7 +983,7 @@ function openWorkshopWith(assetOrId) {
             '<div class="col-spec" style="font-family:var(--mono);font-size:12px;color:var(--t2)">' + specText + '</div>' +
             '<div class="row-acts">' +
               (is3d
-                ? ('<button type="button" class="act-btn ws" data-mcp-one="' + it.id + '">发给 Agent</button><button type="button" class="act-btn" data-dl="' + it.id + '">下载</button>')
+                ? ('<button type="button" class="act-btn ws" data-mcp-one="' + it.id + '">发给 Agent</button><button type="button" class="act-btn" data-dl="' + it.id + '">下载清单</button>')
                 : ('<button type="button" class="act-btn ws" data-ws="' + it.id + '">去工坊生 3D →</button>' + (it.isBookmark ? '<button type="button" class="act-btn" data-unbm="' + it.id + '">取消收藏</button>' : ''))) +
             '</div>' +
           '</div>';
@@ -1054,7 +1054,7 @@ function openWorkshopWith(assetOrId) {
         if (e.target.closest('[data-dl]')) {
           e.stopPropagation();
           var cfg = window.PBRMAX_EXPORT ? window.PBRMAX_EXPORT.getActive() : { name: '通用标准', res: '4K', fmt: 'PNG' };
-          toast('已按全局规范「' + cfg.name + ' · ' + cfg.res + ' ' + cfg.fmt + '」开始下载 ' + (found ? found.title : ''));
+          if(found)window.PBRMAX_EXPORT.manifest([found],cfg);
           return;
         }
         var targetPage = (found && found.stage === 'concept') ? 'atlas' : 'discover';
@@ -1093,7 +1093,8 @@ function openWorkshopWith(assetOrId) {
   document.getElementById('ma-sel-clear').onclick = function () { selected3dIds.clear(); render(); };
   document.getElementById('ma-sel-dl').onclick = function () {
     var cfg = window.PBRMAX_EXPORT ? window.PBRMAX_EXPORT.getActive() : { name: '通用标准', res: '4K', fmt: 'PNG' };
-    toast('已打包下载 ' + selected3dIds.size + ' 件 3D 资产（' + cfg.name + ' · ' + cfg.res + '）');
+    const chosen=collectUnifiedAssets().filter(item=>selected3dIds.has(item.id));
+    if(chosen.length)window.PBRMAX_EXPORT.manifest(chosen,cfg);
   };
   document.getElementById('ma-sel-mcp').onclick = function () {
     var chosen = collectUnifiedAssets().filter(function (x) { return selected3dIds.has(x.id); });

@@ -66,7 +66,7 @@
     } catch (_) { return []; }
   }
   function saveCart(arr, acct) {
-    try { localStorage.setItem(cartKey(acct), JSON.stringify(arr)); } catch (_) {}
+    localStorage.setItem(cartKey(acct), JSON.stringify(arr));
     notifyCart(arr.length);
   }
   function loadOwned(acct) {
@@ -84,7 +84,7 @@
   }
   function saveOwned(arr, acct) {
     var mode = acct || activeAcct();
-    try { localStorage.setItem(ownedKey(mode), JSON.stringify(arr)); } catch (_) {}
+    localStorage.setItem(ownedKey(mode), JSON.stringify(arr));
     try { window.dispatchEvent(new CustomEvent('pbrmax:owned-changed', { detail: { accountType: mode, items: arr } })); } catch (_) {}
   }
   function recordOwnedItems(items, cert) {
@@ -140,7 +140,7 @@
     return all.filter(function (c) { return c.licenseType === 'enterprise'; });
   }
   function saveCerts(arr) {
-    try { localStorage.setItem(CERT_KEY, JSON.stringify(arr)); } catch (_) {}
+    localStorage.setItem(CERT_KEY, JSON.stringify(arr));
   }
 
   function nowStr() {
@@ -164,7 +164,7 @@
   }
 
   function addToCart(item) {
-    if (!item || !item.id) return false;
+    if (!item || !item.id || isOwned(item.id)) return false;
     var cart = loadCart();
     if (cart.some(function (x) { return x.id === item.id; })) {
       toast('「' + item.name + '」已在购物车中');
@@ -298,10 +298,12 @@
       subtotal += (unit || 0);
       return Object.assign({}, it, { unitPrice: unit || 0 });
     });
-    var rate = isEnt ? 1.0 : window.PBRMAX_CREDITS.getVolumeDiscount(items.length);
-    var finalTotal = Math.round(subtotal * rate);
-    var saved = subtotal - finalTotal;
-    return { items: pricedItems, subtotal: subtotal, rate: rate, finalTotal: finalTotal, saved: saved };
+    return {items:pricedItems,finalTotal:subtotal};
+  }
+
+  function quoteKey(items, state) {
+    return JSON.stringify([state.accountType,state.enterpriseProfile?.activeProject,state.balance,
+      items.map(x=>[x.id,x.priceTier,x.unitPrice])]);
   }
 
   function renderDrawer() {
@@ -418,7 +420,7 @@
     var topupBtn = box.querySelector('#pco-go-topup');
     if (topupBtn) {
       topupBtn.onclick = function () {
-        window.PBRMAX_CREDITS.openModal('topup', '当前订单需要 ' + calc.finalTotal + ' 积分，充值后永久有效，最高多送 20%');
+        window.PBRMAX_CREDITS.openModal('topup');
       };
     }
     var clearBtn = box.querySelector('#pco-clear');
@@ -466,50 +468,88 @@
 
     var payBtn = box.querySelector('#pco-pay-now');
     if (payBtn) {
-      payBtn.onclick = function () {
-        var ok = window.PBRMAX_CREDITS.spend(calc.finalTotal, (isEnt ? '企业采购：' : '个人采购：') + payItems[0].name + (payItems.length > 1 ? (' 等 ' + payItems.length + ' 件') : ''));
-        if (!ok) return;
-
-        if (isEnt) {
-          var ep = st.enterpriseProfile || {};
-          var holderName = ep.company || '深空互动娱乐有限公司';
-          var projectName = ep.activeProject || '唐代雨后废墟 · UE5';
-          var hasAi = payItems.some(function (x) { return x.provenance === 'ai_assisted'; });
-          var cert = {
-            id: 'PBRMAX-CIP-2026-' + String(Math.floor(1000 + Math.random() * 9000)),
-            issuedAt: nowStr(),
-            licenseType: 'enterprise',
-            provenance: hasAi ? 'ai_assisted' : 'clean_ip',
-            holderName: holderName,
-            contact: ep.creditCode || '已通过企业资质核验',
-            projectName: projectName,
-            items: calc.items.map(function (it) {
-              return { id: it.id, name: it.name, priceTier: it.priceTier, paid: Math.round(it.unitPrice * calc.rate), tierLabel: it.tierLabel };
-            }),
-            totalPaid: calc.finalTotal,
-            hash: fakeHash(holderName + projectName + Date.now())
-          };
-          var certs = loadCerts(true);
-          certs.unshift(cert);
-          saveCerts(certs);
-          recordOwnedItems(calc.items, cert);
-        } else {
-          // 个人版无授权证书，仅用于个人非商业项目
-          recordOwnedItems(calc.items, { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
+      const quoted=quoteKey(calc.items,st);
+      payBtn.onclick = async function () {
+        if(payBtn.disabled)return;
+        payBtn.disabled=true;
+        try {
+          if(navigator.locks) await navigator.locks.request('pbrmax.checkout',commit);
+          else commit();
+        } catch (_) {
+          toast('未能保存订单，请检查本地存储和积分明细');
+        } finally { payBtn.disabled=false; }
+      };
+      function commit(){
+        if(!payBtn.isConnected)return;
+        const latest=window.PBRMAX_CREDITS.getState();
+        if(latest.accountType!==st.accountType){
+          closeDrawer();toast('空间已切换，请重新确认订单');return;
         }
+        const cartNow=loadCart();
+        const current=isDirect?[directBuyItem]:cartNow.filter(x=>x.priceTier!=='ip');
+        if(!current.length || !current[0] || quoteKey(calcTotals(current,latest).items,latest)!==quoted){
+          renderDrawer();toast('订单或余额已变更，请重新确认');return;
+        }
+        const owned=new Set(loadOwned().map(x=>x.id));
+        if(current.some(x=>owned.has(x.id))){
+          saveCart(cartNow.filter(x=>!owned.has(x.id)));
+          closeDrawer();toast('已拥有该资产，无需重复购买');return;
+        }
+        // Roll back the local demo if a later storage write fails.
+        const before=['pbrmax.credits.v2',ownedKey(),CERT_KEY,cartKey()].map(k=>[k,localStorage.getItem(k)]);
+        try {
+          var ok = window.PBRMAX_CREDITS.spend(calc.finalTotal, (isEnt ? '企业采购：' : '个人采购：') + payItems[0].name + (payItems.length > 1 ? (' 等 ' + payItems.length + ' 件') : ''));
+          if (!ok) return;
 
-        if (!isDirect) {
-          // 仅清空已支付的积分项，保留待咨询的 IP 资产
-          saveCart(inqItems);
-        } else {
-          var remaining = loadCart().filter(function (x) { return x.id !== directBuyItem.id; });
-          saveCart(remaining);
+          if (isEnt) {
+            var ep = latest.enterpriseProfile || {};
+            var holderName = ep.company || '深空互动娱乐有限公司';
+            var projectName = ep.activeProject || '唐代雨后废墟 · UE5';
+            var hasAi = payItems.some(function (x) { return x.provenance === 'ai_assisted'; });
+            var cert = {
+              id: 'PBRMAX-CIP-' + crypto.randomUUID().slice(0,12).toUpperCase(),
+              issuedAt: nowStr(),
+              licenseType: 'enterprise',
+              provenance: hasAi ? 'ai_assisted' : 'clean_ip',
+              holderName: holderName,
+              contact: ep.creditCode || '已通过企业资质核验',
+              projectName: projectName,
+              items: calc.items.map(function (it) {
+                return { id: it.id, name: it.name, priceTier: it.priceTier, paid: it.unitPrice, tierLabel: it.tierLabel };
+              }),
+              totalPaid: calc.finalTotal,
+              hash: fakeHash(holderName + projectName + Date.now())
+            };
+            var certs = loadCerts(true);
+            certs.unshift(cert);
+            saveCerts(certs);
+            recordOwnedItems(calc.items, cert);
+          } else {
+            // 个人版无授权证书，仅用于个人非商业项目
+            recordOwnedItems(calc.items, { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
+          }
+
+          if (!isDirect) {
+            // 仅清空已支付的积分项，保留待咨询的 IP 资产
+            saveCart(cartNow.filter(x=>x.priceTier==='ip'));
+          } else {
+            var remaining = loadCart().filter(function (x) { return x.id !== directBuyItem.id; });
+            saveCart(remaining);
+          }
+        } catch (error) {
+          for(const [key,old] of before.reverse()){
+            if(old===null)localStorage.removeItem(key);
+            else localStorage.setItem(key,old);
+          }
+          window.PBRMAX_CREDITS.refresh();
+          window.dispatchEvent(new CustomEvent('pbrmax:owned-changed'));
+          throw error;
         }
         closeDrawer();
         toast(isEnt
           ? ('已购入 ' + calc.items.length + ' 件企业资产，可在「企业资产中心 · 授权证书」绑定项目并下载证书')
-          : ('已购入 ' + calc.items.length + ' 件资产（个人非商业用途），可在「我的资产」下载'));
-      };
+          : ('已购入 ' + calc.items.length + ' 件资产（个人非商业用途），可在「我的资产」查看'));
+      }
     }
   }
 
@@ -549,7 +589,7 @@
           '</div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<button type="button" class="pco-btn primary" id="pco-go-assets" style="flex:1">前往「我的资产」下载与管理 →</button>' +
+          '<button type="button" class="pco-btn primary" id="pco-go-assets" style="flex:1">前往「我的资产」查看与管理 →</button>' +
           '<button type="button" class="pco-btn" id="pco-dl-cert">下载证书</button>' +
           '<button type="button" class="pco-btn" id="pco-go-certs">查看证书库</button>' +
         '</div>' +
@@ -625,37 +665,11 @@
     };
   }
 
-  function upgradeCertificate(certId) {
-    var certs = loadCerts(true);
-    var target = certs.find(function (c) { return c.id === certId; });
-    if (!target || target.licenseType === 'enterprise') return;
-    var diff = 0;
-    target.items.forEach(function (it) {
-      var entP = window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, 'enterprise') || 200;
-      var perP = it.paid || (window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, 'personal') || 50);
-      diff += Math.max(0, entP - perP);
-    });
-    var st = window.PBRMAX_CREDITS.getState();
-    var ok = window.PBRMAX_CREDITS.spend(diff, '个人升级企业商用授权补差价：' + target.items[0].name);
-    if (!ok) return;
-    target.licenseType = 'enterprise';
-    target.holderName = st.enterpriseProfile.company || '深空互动娱乐有限公司';
-    target.contact = st.enterpriseProfile.creditCode || '已通过企业资质核验';
-    target.projectName = st.enterpriseProfile.activeProject || '唐代雨后废墟 · UE5';
-    target.totalPaid = (target.totalPaid || 0) + diff;
-    target.id = target.id.replace('PBRMAX-PER-', 'PBRMAX-CIP-');
-    target.issuedAt = nowStr();
-    saveCerts(certs);
-    recordOwnedItems(target.items, target);
-    openCertificateModal(target, true);
-    return target;
-  }
-
   function claimDailyFreeAsset(asset) {
-    if (!asset) return;
+    if (!asset || activeAcct()!=='personal' || isOwned(asset.id)) return;
     window.PBRMAX_CREDITS.claimDailyFree(asset.id);
     recordOwnedItems([asset], { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
-    toast('已免费领取「' + asset.name + '」（个人非商业用途），可在「我的资产」下载');
+    toast('已免费领取「' + asset.name + '」（个人非商业用途），可在「我的资产」查看');
   }
 
   window.addEventListener('message', function (e) {
@@ -718,20 +732,36 @@
     }
     toClaim.forEach(function (a) { window.PBRMAX_CREDITS.claimDailyFree(a.id); });
     recordOwnedItems(toClaim, { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
-    toast('已免费领取 ' + toClaim.length + ' 件限免资产（个人非商业用途），可在「我的资产」下载');
+    toast('已免费领取 ' + toClaim.length + ' 件限免资产（个人非商业用途），可在「我的资产」查看');
     return toClaim.length;
   }
 
   function updateCertificateProject(certId, projectName) {
-    if (!certId || !projectName || !projectName.trim()) return null;
+    if (activeAcct() !== 'enterprise' || !certId || !projectName || !projectName.trim()) return null;
     var certs = loadCerts(true);
     var target = certs.find(function (c) { return c.id === certId; });
     if (!target) return null;
     target.projectName = projectName.trim();
     saveCerts(certs);
+    const assets=loadOwned('enterprise');
+    for(const asset of assets)if(asset.certId===certId)asset.projectName=target.projectName;
+    saveOwned(assets,'enterprise');
     toast('已更新授权项目为「' + target.projectName + '」');
     return target;
   }
+
+  // Storage events only fire in other tabs. Invalidate stale checkout views there.
+  window.addEventListener('storage',function(e){
+    if(e.key===ownedKey()){
+      window.dispatchEvent(new CustomEvent('pbrmax:owned-changed'));
+      if(directBuyItem && isOwned(directBuyItem.id))closeDrawer();
+    }
+    if(e.key===cartKey() || e.key===ownedKey())renderDrawer();
+  });
+  window.PBRMAX_CREDITS.subscribe(function(st){
+    if(st.accountType!==window.PBRMAX_STORE.space){closeDrawer();closeModal();}
+    else renderDrawer();
+  });
 
   window.PBRMAX_CHECKOUT = {
     getCart: loadCart,
@@ -746,7 +776,6 @@
     openIpInquiry: openIpInquiry,
     getCertificates: loadCerts,
     openCertificateModal: openCertificateModal,
-    upgradeCertificate: upgradeCertificate,
     claimDailyFreeAsset: claimDailyFreeAsset,
     claimDailyFreeBatch: claimDailyFreeBatch
   };

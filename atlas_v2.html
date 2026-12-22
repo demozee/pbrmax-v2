@@ -1309,7 +1309,7 @@ body:not(.in-hero) .mp-dock-create-btn:hover { background: #23262E; }
   margin-top: 2px;
 }
 .empty-relax-btn {
-  height: 30px; padding: 0 12px; border-radius: 999px;
+  min-height: 30px; overflow-wrap:anywhere; padding: 0 12px; border-radius: 999px;
   border: 1px solid #3C3C44; background: #1B1B1F; color: #E2E2E8;
   font-size: 12px; transition: all 130ms;
 }
@@ -1359,7 +1359,30 @@ body:not(.in-hero) .mp-dock-create-btn:hover { background: #23262E; }
 .mp-feed-stat { font-size: 12.5px; color: var(--t3); }
 .mp-feed-stat strong { color: var(--t1); font-weight: 600; }
 
-/* Auto-generate search suggestion banner */
+/* Keep related results in view and offer creation alongside the search feedback. */
+.mp-search-note:not([hidden]) {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+  gap:2px 16px; margin:-6px 0 20px; text-align:center;
+  font-size:14px; line-height:1.6; color:rgba(17,19,24,.64);
+}
+.mp-search-note bdi { color:rgba(17,19,24,.94); font-weight:500; }
+.mp-search-note button {
+  display:inline-flex; align-items:center; gap:5px; min-height:36px;
+  padding:0; background:none; border:0; color:rgba(17,19,24,.96);
+  font:inherit; font-weight:600; cursor:pointer;
+}
+.mp-search-note button span { text-decoration:underline; text-underline-offset:4px; text-decoration-color:rgba(17,19,24,.32); }
+.mp-search-note button:is(:hover,:focus-visible) span { text-decoration-color:currentColor; }
+.mp-search-note button:focus-visible { outline:2px solid currentColor; outline-offset:4px; border-radius:4px; }
+@media (prefers-reduced-motion:no-preference) {
+  .mp-search-note svg { transition:transform 160ms ease; }
+  .mp-search-note button:hover svg { transform:translateX(3px); }
+}
+@media(max-width:600px) {
+  .mp-search-note:not([hidden]) { flex-direction:column; margin-bottom:14px; font-size:13px; }
+}
+
+/* Empty results */
 .mp-gen-callout {
   display: none; margin-bottom: 18px; padding: 14px 18px; border-radius: 10px;
   border: 1px solid var(--b-def); background: var(--elevated);
@@ -1400,114 +1423,6 @@ body:not(.in-hero) .mp-dock-create-btn:hover { background: #23262E; }
 .pin-cutout { width: 100%; height: 100%; object-fit: contain; display: block; }
 
 .pin-profile:focus-visible { outline: 2px solid #E8E8E8; outline-offset: -2px; }
-
-/* =========================================================
-   MODAL 1: 4-VIEW GENERATOR STUDIO (Prompt + Ref + Scan Look)
-   ========================================================= */
-.modal-ov {
-  position: fixed; inset: 0; z-index: 90;
-  background: rgba(0,0,0,0.78); backdrop-filter: blur(8px);
-  display: none; align-items: center; justify-content: center; padding: 20px;
-}
-.modal-ov.open { display: flex; }
-.gen-modal {
-  width: 100%; max-width: 860px; max-height: 90vh; overflow-y: auto;
-  border-radius: 14px; border: 1px solid #363636; background: #0F0F0F;
-  box-shadow: 0 32px 90px rgba(0,0,0,0.92);
-  display: flex; flex-direction: column;
-}
-.gm-head {
-  padding: 18px 22px; border-bottom: 1px solid var(--b-sub);
-  display: flex; align-items: center; justify-content: space-between;
-}
-.gm-title { font-size: 16px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; gap: 10px; }
-.gm-sub-badge {
-  font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 4px;
-  background: #262626; border: 1px solid #363636; color: #EFEFEF; font-weight: 500;
-}
-.gm-close {
-  width: 30px; height: 30px; border-radius: 6px; color: var(--t2);
-  display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
-}
-.gm-close:hover { background: var(--hover); color: #FFFFFF; }
-
-.gm-body {
-  padding: 20px 22px; display: flex; flex-direction: column; gap: 18px;
-}
-.gm-sec-lbl {
-  font-size: 12px; font-weight: 600; color: #EFEFEF; margin-bottom: 8px;
-  display: flex; align-items: center; justify-content: space-between;
-}
-.gm-sec-hint { font-weight: 400; color: var(--t3); font-size: 11.5px; }
-
-.gm-textarea {
-  width: 100%; min-height: 76px; padding: 12px 14px; border-radius: 9px;
-  border: 1px solid #363636; background: #161616; color: #FFFFFF;
-  font-size: 13.5px; line-height: 1.55; resize: vertical; outline: none;
-}
-.gm-textarea:focus { border-color: #FFFFFF; }
-
-/* Reference Image Row (Upload or Pick from Library) */
-.ref-grid { display: grid; grid-template-columns: 190px 1fr; gap: 12px; }
-@media (max-width: 680px) { .ref-grid { grid-template-columns: 1fr; } }
-.ref-upload {
-  height: 92px; border-radius: 9px; border: 1px dashed #484848; background: #161616;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-  cursor: pointer; color: var(--t2); font-size: 12px; position: relative; overflow: hidden;
-  transition: border-color 140ms;
-}
-.ref-upload:hover { border-color: #FFFFFF; color: #FFFFFF; }
-.ref-upload img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ref-lib {
-  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; align-items: center;
-}
-.ref-lib-item {
-  width: 76px; flex-shrink: 0; border-radius: 8px; overflow: hidden;
-  border: 1px solid #262626; background: #161616; padding: 4px;
-  display: flex; flex-direction: column; gap: 4px; text-align: center;
-  transition: border-color 130ms;
-}
-.ref-lib-item:hover { border-color: #484848; }
-.ref-lib-item.active { border-color: #FFFFFF; background: #262626; }
-.ref-lib-thumb { width: 100%; height: 54px; border-radius: 5px; overflow: hidden; background: #0A0A0A; }
-.ref-lib-thumb img, .ref-lib-thumb canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ref-lib-name { font-size: 10.5px; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* PBRMAX Scan Texture / Lighting / Render Stack */
-.scan-box {
-  padding: 14px 16px; border-radius: 10px; border: 1px solid #262626; background: #161616;
-  display: flex; flex-direction: column; gap: 12px;
-}
-.scan-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.scan-k { width: 72px; flex-shrink: 0; font-size: 12px; color: var(--t3); }
-.scan-opts { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
-.scan-opt {
-  height: 30px; padding: 0 10px; border-radius: 6px;
-  border: 1px solid #363636; background: #0F0F0F;
-  color: var(--t2); font-size: 12px; display: inline-flex; align-items: center; gap: 6px;
-  transition: all 130ms;
-}
-.scan-opt:hover { border-color: #484848; color: #FFFFFF; }
-.scan-opt.active { background: #FFFFFF; border-color: #FFFFFF; color: #000000; font-weight: 600; }
-.sw-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
-
-/* 4-View Output Guarantee Strip */
-.out-spec {
-  padding: 12px 14px; border-radius: 9px; border: 1px solid #262626; background: #0A0A0A;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-}
-.out-quads { display: flex; gap: 6px; }
-.out-q {
-  font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 5px;
-  background: #161616; border: 1px solid #363636; color: #EFEFEF;
-}
-
-.gm-foot {
-  padding: 14px 22px; border-top: 1px solid var(--b-sub); background: #0A0A0A;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-}
-.gm-cost { font-size: 12.5px; color: var(--t2); }
-.gm-cost strong { font-family: var(--mono); color: var(--yellow); font-size: 14px; }
 
 /* =========================================================
    MODAL 2: FULL-SCREEN 4-VIEW INSPECTOR & GROW-INTO-3D VIEW
@@ -2044,7 +1959,8 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 
 #feed-gen-callout.show{flex-direction:column;justify-content:center;padding:10vh 20px;border:0;background:none;text-align:center;gap:12px}
 #feed-gen-callout strong{font-size:20px;color:#0B0C0E;overflow-wrap:anywhere}
-#feed-gen-callout p{color:#6E7585;font-size:13px}
+#feed-gen-callout p{color:rgba(17,19,24,.64);font-size:14px;margin:0}
+#empty-relax:empty{display:none}
 #feed-gen-callout button{padding:10px 18px;border-radius:24px}
 #feed-gen-callout .s-clear{color:#5A6272}
 @media(max-width:760px){
@@ -2593,7 +2509,7 @@ body.studio-open .mp-dock-wrap { opacity: 0 !important; pointer-events: none !im
 
       <!-- Centered Hero Flow Pill (stays anchored in place inside Hero, fades cleanly on scroll) -->
       <div class="mp-composer-core" id="mp-composer-core">
-        <h1 class="mp-headline" id="mp-headline">
+        <h1 class="mp-headline" id="mp-headline" translate="no">
           <span class="mp-hl-line" data-hl-part="1">从灵感出发</span>
           <span class="mp-hl-line"><span data-hl-part="2">创作</span><span class="mp-inline-thumb" aria-hidden="true">🪨</span><span data-hl-part="3">真实的 3D 世界</span></span>
         </h1>
@@ -2682,7 +2598,13 @@ body.studio-open .mp-dock-wrap { opacity: 0 !important; pointer-events: none !im
     </div>
 
     <div class="mp-feed-wrap">
-      <div class="mp-gen-callout" id="feed-gen-callout" role="status"><strong id="empty-title"></strong><p id="empty-tip"></p><div class="empty-relax" id="empty-relax"></div><div><button type="button" class="btn-white" id="empty-create">✦ 按当前条件创作资产</button><button type="button" class="s-clear" id="empty-clear">清空搜索和筛选</button></div></div>
+      <div class="mp-search-note" id="related-note" hidden>
+        <span role="status" aria-atomic="true">未找到与「<bdi id="related-query" translate="no"></bdi>」完全匹配的资产，以下是相关灵感</span>
+        <button type="button" id="related-create"><span>用搜索词生成</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="mp-gen-callout" id="feed-gen-callout" role="status"><strong id="empty-title"></strong><p id="empty-tip"></p><div class="empty-relax" id="empty-relax"></div><div><button type="button" class="btn-white" id="empty-create">创建新资产</button><button type="button" class="s-clear" id="empty-clear">清空搜索和筛选</button></div></div>
 
       <div class="mp-gallery-layout" id="mp-gallery-layout">
         <div class="mp-masonry" id="mp-masonry"></div>
@@ -2723,93 +2645,6 @@ body.studio-open .mp-dock-wrap { opacity: 0 !important; pointer-events: none !im
        ========================================================= -->
   <div class="mp-asset-ov" id="mp-asset-ov" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="mp-asset-modal" id="mp-asset-modal"></div>
-  </div>
-
-  <!-- =========================================================
-       MODAL 1: 4-VIEW GENERATOR STUDIO
-       ========================================================= -->
-  <div class="modal-ov" id="gen-ov" role="dialog" aria-modal="true">
-    <div class="gen-modal">
-      <div class="gm-head">
-        <div class="gm-title">
-          <span>创作资产 · 生成四视图</span>
-          <span class="gm-sub-badge">PBRMAX 四视图引擎</span>
-        </div>
-        <button type="button" class="gm-close" id="gm-close">✕</button>
-      </div>
-
-      <div class="gm-body">
-        <div>
-          <div class="gm-sec-lbl">
-            <span>1. 文字描述 Prompt</span>
-            <span class="gm-sec-hint">描述造型、结构、材质与细节</span>
-          </div>
-          <textarea id="gm-prompt" class="gm-textarea" placeholder="例如：宋代破损青瓷长颈瓶，瓶身带细密冰裂开片纹，口沿局部微残，表面半哑光釉面..."></textarea>
-        </div>
-
-        <div>
-          <div class="gm-sec-lbl">
-            <span>2. 参考图（上传本地图 或 引用图库已有图）</span>
-            <span class="gm-sec-hint" id="gm-ref-status">未选择参考图（可选）</span>
-          </div>
-          <div class="ref-grid">
-            <label class="ref-upload" id="gm-upload-box">
-              <input id="gm-file" type="file" accept="image/*" style="display:none" />
-              <span style="font-size:18px">+</span>
-              <span>上传本地参考图</span>
-            </label>
-            <div class="ref-lib" id="gm-ref-lib"></div>
-          </div>
-        </div>
-
-        <div>
-          <div class="gm-sec-lbl">
-            <span>3. 世界观与质感条件（已自动带入当前筛选）</span>
-            <span class="gm-sec-hint">与图库筛选联动，点击即可微调生成条件</span>
-          </div>
-          <div class="scan-box">
-            <div class="scan-row">
-              <span class="scan-k">品类</span>
-              <div class="scan-opts" id="gm-wb-era"></div>
-            </div>
-            <div class="scan-row">
-              <span class="scan-k">风格</span>
-              <div class="scan-opts" id="gm-wb-biome"></div>
-            </div>
-            <div class="scan-row">
-              <span class="scan-k">材质</span>
-              <div class="scan-opts" id="gm-wb-patina"></div>
-            </div>
-            <div class="scan-row">
-              <span class="scan-k">成色</span>
-              <div class="scan-opts" id="gm-wb-scale"></div>
-            </div>
-
-          </div>
-        </div>
-
-        <div class="out-spec">
-          <div>
-            <div style="font-size:12.5px;font-weight:600;color:#FFFFFF">固定输出：一致转面四视图</div>
-            <div style="font-size:11.5px;color:var(--t3);margin-top:2px">同一主体几何与材质跨视角对齐，可直接送入工坊或一键长成 3D</div>
-          </div>
-          <div class="out-quads">
-            <span class="out-q">正面 FRONT</span>
-            <span class="out-q">左侧 LEFT</span>
-            <span class="out-q">右侧 RIGHT</span>
-            <span class="out-q">背面 BACK</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gm-foot">
-        <div class="gm-cost">本次生成四视图消耗 <strong>13 积分</strong>（重新生成首次免费 · 失败不扣积分）</div>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn-mono" id="gm-cancel">取消</button>
-          <button type="button" class="btn-white" id="gm-submit">立即生成四视图 →</button>
-        </div>
-      </div>
-    </div>
   </div>
 
   <div class="toast" id="mp-toast"></div>
@@ -3513,21 +3348,6 @@ function navTo(page, params) {
     ctx.restore();
   }
 
-  function paintFourViewSheet(canvas, item, compact) {
-    var w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#080808'; ctx.fillRect(0, 0, w, h);
-    var gap = compact ? 2 : 4;
-    var cw = (w - gap) / 2, ch = (h - gap) / 2;
-    drawSingleView(ctx, 0, 0, cw, ch, item, 0, compact);
-    drawSingleView(ctx, cw + gap, 0, cw, ch, item, 1, compact);
-    drawSingleView(ctx, 0, ch + gap, cw, ch, item, 2, compact);
-    drawSingleView(ctx, cw + gap, ch + gap, cw, ch, item, 3, compact);
-    // Clean divider crosshair
-    ctx.fillStyle = '#262626';
-    ctx.fillRect(cw, 0, gap, h);
-    ctx.fillRect(0, ch, w, gap);
-  }
-
   function paintSingleCardView(canvas, item, viewIdx, hideLabel) {
     var w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
     drawSingleView(ctx, 0, 0, w, h, item, viewIdx || 0, false, Boolean(hideLabel));
@@ -3566,158 +3386,6 @@ function navTo(page, params) {
     if (rl) rl.onclick = function () { st.refAssetId = ''; syncHeroChips(); };
   }
 
-  function openGenerator(prefillPrompt) {
-    if (prefillPrompt !== undefined) document.getElementById('gm-prompt').value = prefillPrompt;
-    else {
-      var hv = document.getElementById('hero-in').value.trim();
-      if (hv && !document.getElementById('gm-prompt').value.trim()) document.getElementById('gm-prompt').value = hv;
-    }
-    renderGenModalControls();
-    document.getElementById('gen-ov').classList.add('open');
-  }
-  function closeGenerator() {
-    document.getElementById('gen-ov').classList.remove('open');
-  }
-
-  function renderGenModalControls() {
-    // Upload box preview
-    var upBox = document.getElementById('gm-upload-box');
-    var existingImg = upBox.querySelector('img');
-    if (existingImg) existingImg.remove();
-    if (st.refUploadUrl) {
-      var im = document.createElement('img');
-      im.src = st.refUploadUrl;
-      upBox.appendChild(im);
-    }
-
-    // Reference library picker
-    var lib = document.getElementById('gm-ref-lib');
-    lib.innerHTML = '';
-    var items = atlasItems().slice(0, 8);
-    items.forEach(function (it) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ref-lib-item' + (st.refAssetId === it.id ? ' active' : '');
-      btn.innerHTML = '<div class="ref-lib-thumb">' +
-        (it.image ? '<img src="' + it.image + '"/>' : '<canvas width="76" height="54"></canvas>') +
-        '</div><span class="ref-lib-name">' + escapeAtlasText(it.title) + '</span>';
-      if (!it.image) drawSingleView(btn.querySelector('canvas').getContext('2d'), 0, 0, 76, 54, it, 0, true);
-      btn.onclick = function () {
-        st.refAssetId = st.refAssetId === it.id ? '' : it.id;
-        renderGenModalControls(); syncHeroChips();
-      };
-      lib.appendChild(btn);
-    });
-
-    var refTxt = [];
-    if (st.refUploadUrl) refTxt.push('本地图：' + (st.refUploadName || '已上传'));
-    if (st.refAssetId) {
-      var ri = window.PBRMAX_STORE.get(st.refAssetId);
-      if (ri) refTxt.push('引用：' + ri.title);
-    }
-    document.getElementById('gm-ref-status').textContent = refTxt.length ? refTxt.join(' + ') : '未选择参考图（可选）';
-
-    // Section 3: Worldbuilding & Patina conditions (bi-directionally synced with Explore filter bar)
-    [
-      { dim: 'era', elId: 'gm-wb-era' },
-      { dim: 'biome', elId: 'gm-wb-biome' },
-      { dim: 'patina', elId: 'gm-wb-patina' },
-      { dim: 'scale', elId: 'gm-wb-scale' },
-
-    ].forEach(function (row) {
-      var el = document.getElementById(row.elId);
-      if (!el) return;
-      el.innerHTML = '';
-      var cfg = WB_OPTIONS[row.dim];
-      cfg.opts.forEach(function (o) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'scan-opt' + ((st[cfg.stateKey] || '') === o.v ? ' active' : '');
-        if (o.hex) {
-          b.innerHTML = '<span class="sw-dot" style="background:' + o.hex + '"></span><span>' + o.n + '</span>';
-        } else {
-          b.textContent = o.n;
-        }
-        b.onclick = function () {
-          st[cfg.stateKey] = o.v;
-          renderGenModalControls();
-          renderWorldDropdowns();
-          renderFeed();
-        };
-        el.appendChild(b);
-      });
-    });
-  }
-
-  function runGenerateFourView(promptText) {
-    var p = (promptText || '').trim();
-    if (!p) {
-      toast('请先输入想生成的四视图描述');
-      return;
-    }
-    if (window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(13, '心灵宫殿 · 生成四视图：' + p.slice(0, 14))) {
-      return;
-    }
-
-    var mat = getMat(), light = getLight(), rend = getRender();
-    var wbTags = [];
-    st.wbCat.forEach(function (v) { wbTags.push(getWbLabel('category', v)); });
-    st.wbStyle.forEach(function (v) { wbTags.push(getWbLabel('style', v)); });
-    st.wbMat.forEach(function (v) { wbTags.push(getWbLabel('material', v)); });
-    st.wbCond.forEach(function (v) { wbTags.push(getWbLabel('condition', v)); });
-
-    var matLabel = st.wbMat.length ? getWbLabel('material', st.wbMat[0]) : '';
-    var style = 'generic';
-    if (/狮|兽|雕|像/.test(p)) style = 'stoneLion';
-    else if (/瓶|瓷|罐|壶/.test(p)) style = 'celadonVase';
-    else if (/箱|柜|机|电/.test(p)) style = 'junctionBox';
-    else if (/阀|管|轮|机械/.test(p)) style = 'steamValve';
-    else if (/柱|建|墙|石碑/.test(p)) style = 'romanColumn';
-
-    var refItem = st.refAssetId ? window.PBRMAX_STORE.get(st.refAssetId) : null;
-    if (refItem && style === 'generic' && refItem.renderStyle) style = refItem.renderStyle;
-
-    var newId = 'mp4v-' + Date.now();
-    var created = window.PBRMAX_STORE.upsert({
-      id: newId,
-      worldTags: galleryTags(),
-      title: p.slice(0, 18),
-      stage: 'concept',
-      source: 'ai',
-      category: st.wbStyle[0] || (refItem ? refItem.category : 'oriental'),
-      renderStyle: style,
-      palette: mat.palette,
-      image: st.refUploadUrl || (refItem ? refItem.image : ''),
-      refUploadUrl: st.refUploadUrl || '',
-      scanMatName: wbTags.length ? wbTags.join(' · ') : matLabel,
-      scanLight: light.id,
-      scanLightName: light.name,
-      scanRender: rend.id,
-      scanRenderName: rend.name,
-      prompt: p,
-      refTitle: st.refUploadName || (refItem ? refItem.title : '无'),
-      isNew4V: true,
-      owner: 'me',
-      createdAt: Date.now(),
-      tags: { style: ['四视图'].concat(wbTags.slice(0, 2)), material: matLabel ? [matLabel] : [], detail: [light.name, '正面/左侧/右侧/背面'] }
-    });
-
-    closeGenerator();
-    searchControls.resetVisual();
-    st.q = document.getElementById('feed-q').value = document.getElementById('hero-in').value = '';
-    try {
-      window.parent.postMessage({ type: 'pbrmax-recent-add', item: { title: created.title + ' · 四视图', page: 'atlas', assetId: created.id, icon: '◈' } }, '*');
-    } catch (_) {}
-    renderFeed();
-    try {
-      window.parent.postMessage({ type: 'pbrmax-workspace-add', item: { title: created.title + ' · 四视图', page: 'atlas', assetId: created.id, icon: '◈' } }, '*');
-    } catch (_) {}
-    openInspector(created.id, true);
-  }
-
-  /* =========================================================
-     4. PINTEREST MASONRY WATERFALL RENDERING
-     ========================================================= */
   function renderAllCanvases() {
     renderFeed();
     if (st.activeId) renderInspectorStage();
@@ -3813,6 +3481,11 @@ function navTo(page, params) {
     st.smartChips = [];
   }
 
+  function hasExactTitle(items, query) {
+    const key = query.toLowerCase();
+    return items.some(it => [it.title,it.encyclopedia?.nameEn].some(name=>name?.trim().toLowerCase()===key));
+  }
+
   function applySmartQuery(raw) {
     clearSmartExtractedFacets();
     var s = String(raw || '').trim();
@@ -3822,10 +3495,7 @@ function navTo(page, params) {
       return;
     }
     // If exact item title matches directly (e.g. clicking "朱漆院门"), keep direct title search cleanly
-    var directHit = atlasItems().some(function (it) {
-      return (it.title || '').toLowerCase() === s.toLowerCase();
-    });
-    if (directHit) {
+    if (hasExactTitle(atlasItems(), s)) {
       st.q = s;
       return;
     }
@@ -3940,13 +3610,18 @@ function navTo(page, params) {
     });
   }
 
+  function queryPreview(query) {
+    const chars = Array.from(query);
+    return chars.length > 18 ? chars.slice(0, 18).join('') + '…' : query;
+  }
+
   function renderZeroRelaxation() {
     var box = document.getElementById('empty-relax');
     if (!box) return;
     var candidates = [];
-    if (st.q) {
+    if (st.q && hasActiveFacets()) {
       var withoutQ = atlasItems().filter(function (it) { return matchesWorldFilters(it); }).length;
-      if (withoutQ > 0) candidates.push({ dim: 'q', val: '', text: '去掉关键词「' + st.q + '」查看 ' + withoutQ + ' 件相近资产' });
+      if (withoutQ > 0) candidates.push({ dim: 'q', val: '', text: '去掉关键词，查看 ' + withoutQ + ' 件资产' });
     }
     [
       { dim: 'color', val: st.wbColor, lbl: st.wbColor ? ('色系:' + getWbLabel('color', st.wbColor)) : '' },
@@ -4132,12 +3807,20 @@ function navTo(page, params) {
     syncDockUI();
     if (typeof renderRadialPalace === 'function') renderRadialPalace();
 
+    const query = (st.rawQuery || st.q).trim();
+    const note = document.getElementById('related-note');
+    note.hidden = !query || !!visualQuery || !items.length || hasExactTitle(items, query);
+    if (!note.hidden) {
+      document.getElementById('related-query').textContent = queryPreview(query);
+    }
+
     document.getElementById('feed-gen-callout').classList.toggle('show', !items.length);
 
     if (!items.length) {
-      var activeLabel = st.rawQuery || st.q.trim();
+      const activeLabel = queryPreview(query);
       document.getElementById('empty-title').textContent = activeLabel ? '没有找到「'+activeLabel+'」' : '当前组合下暂无匹配资产';
-      document.getElementById('empty-tip').textContent = '你可以一键放宽单个条件查看相近参考，或直接按当前条件生成四视图。';
+      document.getElementById('empty-tip').textContent = activeLabel ? '可以用搜索词生成新资产，也可以换个词试试。' : '试试放宽筛选条件，或创建新资产。';
+      document.getElementById('empty-create').textContent = activeLabel ? '用搜索词生成' : '创建新资产';
       renderZeroRelaxation();
     }
     var grid = feedGrid;
@@ -4459,7 +4142,7 @@ function navTo(page, params) {
     };
     body.querySelector('#mp-pv-ws').onclick = function () {
       try {
-        localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
+        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
           assetId: it.id, from: 'mind_palace', worldTags: getWorldTags(it),
           mode: it.referenceViews ? 'single_reference' : 'four_view',
           title: it.title, views: ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK']
@@ -4553,29 +4236,6 @@ function navTo(page, params) {
     renderPinView(wasOpen);
     if (!wasOpen) pv.scrollTop = 0;
     syncInspectorSelection();
-  }
-
-  function playFocusFlipAnimation(fromRect) {
-    var fc = document.getElementById('mp-focus-card');
-    if (!fc || !fromRect || !fromRect.width) return;
-    // Temporarily settle at final center to measure target rect accurately
-    fc.style.transition = 'none';
-    fc.style.transform = 'translate(-50%, -50%) scale(1)';
-    var toRect = fc.getBoundingClientRect();
-    if (!toRect.width || !toRect.height) { fc.style.transition = ''; fc.style.transform = ''; return; }
-    var dx = (fromRect.left + fromRect.width * 0.5) - (toRect.left + toRect.width * 0.5);
-    var dy = (fromRect.top + fromRect.height * 0.5) - (toRect.top + toRect.height * 0.5);
-    var sx = Math.max(0.18, fromRect.width / toRect.width);
-    var sy = Math.max(0.18, fromRect.height / toRect.height);
-    fc.style.transform = 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px)) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
-    fc.style.opacity = '0.78';
-    void fc.offsetWidth; // force reflow
-    fc.style.transition = 'transform 420ms cubic-bezier(.18,.9,.24,1), opacity 240ms ease';
-    fc.style.transform = 'translate(-50%, -50%) scale(1)';
-    fc.style.opacity = '1';
-    setTimeout(function () {
-      if (fc) { fc.style.transition = ''; fc.style.transform = ''; fc.style.opacity = ''; }
-    }, 450);
   }
 
   function renderInspectorStage() {
@@ -4796,61 +4456,6 @@ function navTo(page, params) {
     appendBatch();
   }
 
-  function renderInspectorRight() {
-    var it = window.PBRMAX_STORE.get(st.activeId);
-    if (!it) return;
-    var rb = document.getElementById('iv-rbody');
-    rb.innerHTML = renderObjectProfile(it);
-    rb.querySelectorAll('[data-filter-key]').forEach(function (button) {
-      button.onclick = function () { filterFromInspector(it, button.dataset.filterKey, button.dataset.filterVal); };
-    });
-    var ivBmBtn = document.getElementById('iv-bm-btn');
-    if (ivBmBtn) ivBmBtn.onclick = function () { toggleBookmark(it); };
-    document.getElementById('iv-actions').innerHTML =
-        '<button type="button" class="iv-btn-primary" id="iv-to-ws">去工坊创建 3D 资产 →</button>' +
-
-        (it.referenceViews ?
-          ('<a class="iv-btn-sec" href="' + it.referenceArchive + '" download>下载四视图包 (ZIP)</a>') :
-          '<button type="button" class="iv-btn-sec" id="iv-dl-4v" style="border-color:transparent;background:transparent;color:var(--t2)">下载四视图</button>');
-
-    renderRelated(rb, it);
-
-    document.getElementById('iv-to-ws').onclick = function () {
-      try {
-        localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
-          assetId: it.id,
-          from: 'mind_palace',worldTags:getWorldTags(it),
-          mode: it.referenceViews ? 'single_reference' : 'four_view',
-          title: it.title,
-          views: ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK'],
-          scanMatName: it.scanMatName || 'PBRMAX 8K 实扫',
-          scanLightName: it.referenceViews ? '物品参考光' : '无烘焙影棚光'
-        }));
-      } catch (_) {}
-      navTo('generate', { assetId: it.id });
-    };
-    var legacyDownload = document.getElementById('iv-dl-4v');
-    if (legacyDownload) legacyDownload.onclick = function () {
-      toast('已打包下载「' + it.title + '」四视图（4×PNG）');
-    };
-  }
-
-  /* =========================================================
-     6. EVENT WIRING & BOOT
-     ========================================================= */
-  function handleFileUpload(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function (ev) {
-      st.refUploadUrl = ev.target.result;
-      st.refUploadName = file.name.slice(0, 14);
-      syncHeroChips();
-      if (document.getElementById('gen-ov').classList.contains('open')) renderGenModalControls();
-      toast('已加载本地参考图：' + st.refUploadName);
-    };
-    reader.readAsDataURL(file);
-  }
-
   var cachedExploreTop = 0;
   var isHeroGliding = false;
   function refreshExploreTop() {
@@ -4987,7 +4592,7 @@ function navTo(page, params) {
   }
 
   function wireSearch() {
-    const historyKey='pbrmax.atlas.search.v1';
+    const historyKey=window.PBRMAX_STORE.scopedKey('pbrmax.atlas.search.v1');
     const lens=document.getElementById('image-lens');
     const status=document.getElementById('lens-status');
     const file=document.getElementById('lens-file');
@@ -5220,7 +4825,7 @@ function navTo(page, params) {
       ['旧黄铜','#947044','sepia(.82) saturate(1.6) brightness(.78)','铜|复古|旧|金色|gold|brass|bronze'],
       ['石墨黑','#393939','grayscale(1) brightness(.41)','黑|石墨|black|graphite']
     ];
-    const key='pbrmax.atlas.studio.test.v1';
+    const key=window.PBRMAX_STORE.scopedKey('pbrmax.atlas.studio.v2');
     const $=s=>panel.querySelector(s);
     const esc=escapeAtlasText;
     const icons={plus:'M12 5v14M5 12h14',back:'M19 12H4m7-7-7 7 7 7',arrow:'M5 12h14m-6-6 6 6-6 6',lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3',unlock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0',close:'M6 6l12 12M6 18 18 6',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',send:'M12 19V5m-6 6 6-6 6 6',save:'M12 16V4m-5 5 5-5 5 5M4 20h16',image:'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z M8.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M20 15l-4.5-4.5L7 19'};
@@ -5232,10 +4837,10 @@ function navTo(page, params) {
       catch(_){ return 'personal'; }
     };
     let angle=0, four=false, text='', timer, saving=false;
-    let publishPublic=getAccountType()!=='enterprise', publishTouched=false;
     let versions=[{id:'scene-lamp',finish:0,parent:-1,note:'原始参考'}],index=0;
     let locked=[false,false];
     let starting=true,reference=null,previous=null,returnTo;
+    let searchReturnY = null;
     let worldTags={};
     // Track explicit choices (including clearing a tag) separately from reference defaults.
     let overrides={};
@@ -5280,7 +4885,6 @@ function navTo(page, params) {
       const hk=starting?('start:'+Boolean(previous)):('work:'+(isEnt?'ent':'per')+':'+(curItem?.title||'')+':'+index+':'+curFinish);
       if(lastHeadKey===hk) return;
       lastHeadKey=hk;
-      const saveLabel=isEnt?'保存':'发布';
       headEl.innerHTML=
         '<div class="s-head-left">'+
           (starting
@@ -5290,7 +4894,7 @@ function navTo(page, params) {
         '<div class="s-right">'+
           (starting
             ? (previous?btn('resume','继续上次','s-save-btn'):'')
-            : btn('save',saveLabel,'s-save-btn')+btn('send','去工坊创建 3D '+icon('arrow'),'s-primary'))+
+            : btn('save','保存','s-save-btn')+(isEnt?'':btn('publish','发布','s-save-btn'))+btn('send','去工坊创建 3D '+icon('arrow'),'s-primary'))+
           btn('back',icon('close'),'s-close-btn','aria-label="关闭弹窗" title="关闭"')+'</div>';
     }
     function attachLocalImageFile(file){
@@ -5456,8 +5060,6 @@ function navTo(page, params) {
     }
     function begin(query='',id,shouldFocus=true){
       closeSub();
-      publishPublic=getAccountType()!=='enterprise';
-      publishTouched=false;
       // Keep creation tags completely clean until explicitly chosen by the user (referencing an image never copies its tags).
       overrides={};
       worldTags={};
@@ -5476,7 +5078,7 @@ function navTo(page, params) {
       void subWrap.offsetWidth;
       subWrap.classList.add('open');
     }
-    function showLibrary(){
+    function showLibrary(query=''){
       activeSubKind=0;
       subPanel.className='s-sub-panel';
       subPanel.innerHTML='<div class="s-between"><strong>引用图库素材</strong><div class="s-row">'+
@@ -5498,7 +5100,7 @@ function navTo(page, params) {
           btn('shape:'+esc(a.id),picture(a.id)+'<span>'+esc(a.title)+'</span>','s-pick',selected(active===a.id))).join('') ||
           '<p class="s-none">没有匹配的参考，试试其他关键词。</p>';
       }
-      field.oninput=list;list();openSub();
+      field.value=query;field.oninput=list;list();openSub();
       setTimeout(()=>{if(subWrap.classList.contains('open'))field.focus({preventScroll:true})},210);
     }
 
@@ -5623,7 +5225,8 @@ function navTo(page, params) {
       if(starting){
         const base=reference||match;
         if(!base){
-          $('.s-start-help').textContent=q?'本地预览支持图库造型或上传本地参考图。请引用图库素材或上传一张本地图片。':'请输入物品描述、引用图库素材或上传本地图片。';
+          $('.s-start-help').textContent='请选择图库造型或上传参考图，描述会保留。';
+          if(q)showLibrary(window.PBRMAX_STORE.search(q).some(inAtlas)?q:'');
           return;
         }
         inherit(base);
@@ -5631,7 +5234,7 @@ function navTo(page, params) {
         versions[0].overrides={...overrides};
         if(f>0)versions.push({id:base.id,finish:f,parent:0,note:q});
         index=versions.length-1;starting=false;locked=[false,false];angle=0;four=false;
-        const unsupported=q&&!match&&f<0;
+        const unsupported=q&&!match&&!reference&&f<0;
         text=unsupported?q:'';
         draw();persist();
         if(unsupported)notice('已载入参考造型。当前仅可模拟预设外观，描述已保留。');
@@ -5675,7 +5278,10 @@ function navTo(page, params) {
       return { ok:true, code:'pass', reason:'' };
     }
     function upsertStudioAsset(v, base, finish, isPublic){
-      const id='mp-4v-'+Date.now();
+      const prior=v.draftId && window.PBRMAX_STORE.get(v.draftId);
+      // A private edit of a published work must not withdraw the public version.
+      const id=prior?.owner==='me' && !prior.isPublic ? prior.id : 'mp-4v-'+crypto.randomUUID();
+      v.draftId=id;
       const customTitle=v.finish>0?(finish[0]+' · '+base.title):base.title;
       const refs=base.referenceViews?base.referenceViews.slice():viewsFor(base);
       window.PBRMAX_STORE.upsert({
@@ -5705,14 +5311,14 @@ function navTo(page, params) {
       });
       return id;
     }
-    function publishToMindPalace(){
+    function saveStudio(publish){
       persist();
       const v=current(), base=byId(v.id), finish=finishes[v.finish];
       if(!base) return notice('保存失败，请重试',true);
-      if(getAccountType()==='enterprise'){
+      if(!publish || getAccountType()==='enterprise'){
         upsertStudioAsset(v, base, finish, false);
         close();
-        toast('已保存至企业「我的资产」（仅内部私密可见）');
+        toast('已私密保存至「我的资产」');
         return;
       }
       const review=runSilentReview(v, base);
@@ -5736,15 +5342,6 @@ function navTo(page, params) {
       saving=true;
       const v=current(),asset=byId(v.id),finish=finishes[v.finish];
       try {
-        const allowPublic = getAccountType()!=='enterprise' && publishPublic;
-        if(allowPublic){
-          const review=runSilentReview(v, asset);
-          upsertStudioAsset(v, asset, finish, review.ok);
-          if(review.ok){ renderFeed(); }
-          else { toast('已转为私密草稿保存至「我的资产」，继续前往工坊'); }
-        } else {
-          upsertStudioAsset(v, asset, finish, false);
-        }
         const sheet=document.createElement('canvas');
         sheet.width=sheet.height=1024;
         const ctx=sheet.getContext('2d');
@@ -5755,10 +5352,12 @@ function navTo(page, params) {
           const scale=500/Math.max(img.width,img.height),w=scale*img.width,h=scale*img.height;
           ctx.drawImage(img,(i%2)*512+(512-w)/2,Math.floor(i/2)*512+(512-h)/2,w,h);
         });
-        localStorage.setItem('pbrmax.handoff.v1',JSON.stringify({assetId:v.id,mode:'four_view',from:'atlas_studio',worldTags,
+        if(getAccountType()!==window.PBRMAX_STORE.space || !panel.classList.contains('open'))return;
+        const draftId=upsertStudioAsset(v,asset,finish,false);
+        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'),JSON.stringify({assetId:draftId,referenceId:v.id,mode:'four_view',from:'atlas_studio',worldTags,
           studioSheet:sheet.toDataURL('image/jpeg',.93),scanMatName:finish[0],scanLightName:'正面、左侧、右侧、背面'}));
         persist();
-        navTo('generate',{assetId:v.id});
+        navTo('generate',{assetId:draftId});
       } catch(_){notice('四视图未能载入，请重试或检查浏览器存储空间',true)}
       finally {saving=false}
     }
@@ -5771,6 +5370,10 @@ function navTo(page, params) {
       document.body.classList.remove('studio-open');
       document.body.style.overflow='';
       returnTo?.focus({preventScroll:true});
+      if (searchReturnY !== null) {
+        window.scrollTo({top:searchReturnY, behavior:'instant'});
+        searchReturnY = null;
+      }
     }
     function open(query='',id){
       returnTo=document.activeElement;
@@ -5820,7 +5423,11 @@ function navTo(page, params) {
         case 'remove':reference=null;return drawStart(false);
         case 'example':
           reference=byId(arg);inherit(reference);text=target.textContent.trim();return drawStart(false);
-        case 'save':return publishToMindPalace();
+        case 'save':
+        case 'publish':
+          try { saveStudio(cmd==='publish'); }
+          catch (_) { notice('保存失败，请检查浏览器存储空间',true); }
+          return;
         case 'lock':
           locked[arg]=!locked[arg];persist();
           const lockBtn=subPanel.querySelector('.s-sub-lock');
@@ -5865,7 +5472,12 @@ function navTo(page, params) {
     const fabCreate=document.getElementById('mp-create-fab');
     if(fabCreate) fabCreate.onclick=createFromGallery;
     document.getElementById('iv-rbody').addEventListener('click',e=>{if(e.target.closest('#studio-ref'))open('',st.activeId)});
-    document.getElementById('empty-create').onclick=createFromGallery;
+    function createFromSearch() {
+      searchReturnY = Math.max(window.scrollY, getExploreTop() - 54);
+      open(st.rawQuery || st.q);
+    }
+    document.getElementById('related-create').onclick=createFromSearch;
+    document.getElementById('empty-create').onclick=createFromSearch;
     document.getElementById('empty-clear').onclick=()=>{
       searchControls.resetVisual();
       st.q=document.getElementById('feed-q').value=document.getElementById('hero-in').value='';
@@ -5873,9 +5485,6 @@ function navTo(page, params) {
     };
     if(window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.subscribe){
       window.PBRMAX_CREDITS.subscribe(()=>{
-        if(!publishTouched){
-          publishPublic=getAccountType()!=='enterprise';
-        }
         if(isOpen()){
           renderHead();
           if(!starting && bodyEl.querySelector('.s-main')) syncWorkInPlace();
@@ -5922,7 +5531,8 @@ function navTo(page, params) {
       var rawText = partEl.dataset.fullText || partEl.textContent || '';
       partEl.dataset.fullText = rawText;
       partEl.innerHTML = '';
-      Array.from(rawText).forEach(function (ch) {
+      const line = window.pbrLanguage?.translate(rawText) || rawText;
+      Array.from(line).forEach(function (ch) {
         var sp = document.createElement('span');
         sp.className = 'mp-hl-ch';
         sp.textContent = ch;
@@ -6111,51 +5721,6 @@ function navTo(page, params) {
     return basePills.map(function (p) { return { label: p.label, append: p.key }; });
   }
 
-  function computeOrbitPositions(W, H, count, ring, focusMode) {
-    var cx = W * 0.5;
-    var cy = focusMode ? H * 0.46 : H * 0.5;
-    var padX = ring === 'inner' ? 76 : 64;
-    var padY = ring === 'inner' ? 78 : 66;
-    var topMin = focusMode ? 74 : 58;
-    var botMax = focusMode ? (H - 120) : (H - 70);
-
-    var rx, ry, angles;
-    if (focusMode) {
-      rx = Math.min(W * 0.37, Math.max(210, W * 0.33));
-      ry = Math.min(H * 0.31, Math.max(175, H * 0.28));
-      angles = [];
-      for (var fi = 0; fi < count; fi++) {
-        angles.push(-Math.PI * 0.78 + (fi / Math.max(1, count)) * Math.PI * 2);
-      }
-    } else if (ring === 'inner') {
-      rx = Math.min(W * 0.34, Math.max(305, W * 0.31));
-      ry = Math.min(H * 0.32, Math.max(198, H * 0.29));
-      // Balanced around center composer (avoid directly colliding with wide composer sides)
-      var presets = {
-        1: [-90],
-        2: [-152, -28],
-        3: [-152, -90, -28],
-        4: [-154, -26, 26, 154],
-        5: [-154, -90, -26, 30, 150],
-        6: [-156, -90, -24, 24, 90, 156]
-      };
-      angles = (presets[count] || [-156, -90, -24, 24, 90, 156]).map(function (deg) { return deg * Math.PI / 180; });
-    } else {
-      rx = Math.min(W * 0.445, Math.max(410, W * 0.42));
-      ry = Math.min(H * 0.405, Math.max(255, H * 0.38));
-      var outDegs = [-174, -124, -56, -6, 12, 56, 124, 168];
-      angles = outDegs.slice(0, count).map(function (deg) { return deg * Math.PI / 180; });
-    }
-
-    return angles.map(function (a) {
-      var x = cx + Math.cos(a) * rx;
-      var y = cy + Math.sin(a) * ry;
-      x = Math.max(padX, Math.min(W - padX, x));
-      y = Math.max(topMin, Math.min(botMax, y));
-      return { x: Math.round(x), y: Math.round(y), cx: cx, cy: cy };
-    });
-  }
-
   function renderRadialPalace() {
     var cardsEl = document.getElementById('mp-orbit-cards');
     var svgEl = document.getElementById('mp-orbit-svg');
@@ -6183,431 +5748,20 @@ function navTo(page, params) {
     }
     return;
   }
-  function _legacyRenderRadialPalaceUnused() {
-    var arena = document.getElementById('mp-palace-arena');
-    var cardsEl = document.getElementById('mp-orbit-cards');
-    var svgEl = document.getElementById('mp-orbit-svg');
-    var chipsEl = document.getElementById('mp-live-chips');
-    var replyEl = document.getElementById('mp-smart-reply');
-    var assocEl = document.getElementById('mp-assoc-row');
-    var trailEl = document.getElementById('mp-trail');
-    var focusEl = document.getElementById('mp-focus-card');
-    var cueEl = document.getElementById('mp-all-cue');
-    if (!arena || !cardsEl || !window.PBRMAX_STORE) return;
-
-    var W = arena.clientWidth || window.innerWidth;
-    var H = arena.clientHeight || window.innerHeight;
-    var focusItem = st.radialFocusId ? window.PBRMAX_STORE.get(st.radialFocusId) : null;
-    var heroIn = document.getElementById('hero-in');
-
-    // 1. Update Smart Chips & Reply (State ①) or Breadcrumb + Focus Card (State ②)
-    var res = getRadialResults();
-    var isIdle = Boolean(res.isIdle && !focusItem);
-    // Capture the exact screen rect of the inline [🪨] icon BEFORE hiding the headline!
-    if (wasRadialIdle && !isIdle) captureInlineThumbRect();
-    var enteringSearchFromIdle = Boolean(wasRadialIdle && !isIdle && !focusItem);
-    var enteringIdleFromSearch = Boolean(!wasRadialIdle && isIdle);
-    wasRadialIdle = isIdle;
-    document.body.classList.toggle('radial-idle', isIdle);
-    sphereState.active = !isIdle;
-    if (!isIdle) triggerSpherePulse();
-    if (enteringSearchFromIdle) playHeadlineScrambleExit(res);
-    if (isIdle) {
-      setTimeout(captureInlineThumbRect, 60);
-      if (enteringIdleFromSearch) playHeadlineTypewriter();
-    }
-
-    if (focusItem) {
-      if (heroIn) heroIn.placeholder = '围绕「' + focusItem.title + '」继续联想，或输入新想法…';
-      // Breadcrumb trail
-      var rootLabel = (st.rawQuery || '').trim() || '全部灵感';
-      trailEl.innerHTML =
-        '<button type="button" class="mp-trail-back" id="mp-trail-exit">← 返回灵感</button>' +
-        '<button type="button" class="mp-trail-crumb" data-trail-root="1">' + escapeAtlasText(rootLabel) + '</button>' +
-        st.radialTrail.map(function (id, idx) {
-          var it = window.PBRMAX_STORE.get(id);
-          if (!it) return '';
-          var isCur = idx === st.radialTrail.length - 1;
-          return '<span class="mp-trail-sep">›</span><button type="button" class="mp-trail-crumb' + (isCur ? ' cur' : '') + '" data-trail-id="' + escapeAtlasText(id) + '">' + escapeAtlasText(it.title) + '</button>';
-        }).join('');
-      trailEl.querySelector('#mp-trail-exit').onclick = closeInspector;
-      trailEl.querySelector('[data-trail-root]').onclick = closeInspector;
-      trailEl.querySelectorAll('[data-trail-id]').forEach(function (b) {
-        b.onclick = function () { openInspector(b.dataset.trailId, true); };
-      });
-
-      // Center Focus Minimal Detail Stage (Direction 1: Big 4-View Visual + Compact Action Bar, Zero Wikipedia Bloat)
-      var fViews = focusItem.referenceViews;
-      var fHasPhoto = Boolean((fViews && fViews.length) || focusItem.image);
-      var fAng = st.focusCardAngle % 4;
-      var fSrc = fViews ? fViews[fAng] : (focusItem.image || '');
-      var fTags = getWorldTags(focusItem);
-      var fTagList = [getWbLabel('style', fTags.style), getWbLabel('material', fTags.material), getWbLabel('condition', fTags.condition)].filter(Boolean);
-      var fSaved = isBookmarked(focusItem.id);
-
-      var stageInner = '';
-      if (st.focusQuad && fViews && fViews.length === 4) {
-        stageInner = '<div class="mp-fc-quad">' +
-          fViews.map(function (src, qi) {
-            return '<button type="button" class="mp-fc-qcell" data-q-ang="' + qi + '">' +
-              '<img src="' + escapeAtlasText(src) + '" alt="' + VIEWS[qi].cn + '"' + (focusItem.finishFilter && focusItem.finishFilter !== 'none' ? ' style="filter:' + escapeAtlasText(focusItem.finishFilter) + '"' : '') + ' />' +
-              '<span>' + VIEWS[qi].cn + '</span></button>';
-          }).join('') + '</div>';
-      } else if (fHasPhoto) {
-        stageInner = '<img src="' + escapeAtlasText(fSrc) + '" alt="' + escapeAtlasText(focusItem.title) + '"' + (focusItem.finishFilter && focusItem.finishFilter !== 'none' ? ' style="filter:' + escapeAtlasText(focusItem.finishFilter) + '"' : '') + ' />';
-      } else {
-        stageInner = '<canvas id="mp-fc-cv" width="420" height="320"></canvas>';
-      }
-
-      focusEl.innerHTML =
-        '<div class="mp-fc-stage">' +
-          stageInner +
-          '<span class="mp-focus-ang">' + (st.focusQuad ? '四视图 2×2' : VIEWS[fAng].cn) + '</span>' +
-          '<div class="mp-fc-top-acts">' +
-            (fViews && fViews.length === 4 ? '<button type="button" class="mp-fc-chip-btn' + (st.focusQuad ? ' active' : '') + '" id="mp-fc-quad-btn">四视图</button>' : '') +
-            '<button type="button" class="mp-fc-close" id="mp-fc-close" aria-label="关闭详情">✕</button>' +
-          '</div>' +
-          (!st.focusQuad ? '<button type="button" class="mp-focus-step mp-focus-prev" id="mp-fc-prev" aria-label="上一角度">‹</button><button type="button" class="mp-focus-step mp-focus-next" id="mp-fc-next" aria-label="下一角度">›</button>' : '') +
-        '</div>' +
-        '<div class="mp-fc-bar">' +
-          '<div class="mp-fc-meta">' +
-            '<div class="mp-fc-name">' + escapeAtlasText(focusItem.title) + '</div>' +
-            (fTagList.length ? '<div class="mp-fc-tags">' + fTagList.map(function (tg) { return '<button type="button" class="mp-fc-tag" data-fc-tag="' + escapeAtlasText(tg) + '">' + escapeAtlasText(tg) + '</button>'; }).join('') + '</div>' : '') +
-          '</div>' +
-          '<div class="mp-fc-acts">' +
-            '<button type="button" class="mp-fc-icon' + (fSaved ? ' saved' : '') + '" id="mp-fc-bm" title="' + (fSaved ? '取消收藏' : '收藏') + '">' + bmSvg(fSaved) + '</button>' +
-            (focusItem.referenceArchive
-              ? '<a class="mp-fc-icon" href="' + escapeAtlasText(focusItem.referenceArchive) + '" download title="下载四视图包">下载</a>'
-              : '<button type="button" class="mp-fc-icon" id="mp-fc-dl">下载</button>') +
-            '<button type="button" class="mp-fc-icon" id="mp-fc-remix">引用创作</button>' +
-            '<button type="button" class="mp-fc-primary" id="mp-fc-ws">去工坊创建 3D →</button>' +
-          '</div>' +
-        '</div>';
-
-      if (!fHasPhoto && !st.focusQuad) {
-        var fcv = focusEl.querySelector('#mp-fc-cv');
-        if (fcv) paintSingleCardView(fcv, focusItem, fAng, true);
-      }
-      focusEl.querySelector('#mp-fc-close').onclick = function (e) { e.stopPropagation(); closeInspector(); };
-      var quadBtn = focusEl.querySelector('#mp-fc-quad-btn');
-      if (quadBtn) quadBtn.onclick = function (e) { e.stopPropagation(); st.focusQuad = !st.focusQuad; renderRadialPalace(); };
-      focusEl.querySelectorAll('[data-q-ang]').forEach(function (qb) {
-        qb.onclick = function (e) { e.stopPropagation(); st.focusCardAngle = Number(qb.dataset.qAng); st.focusQuad = false; renderRadialPalace(); };
-      });
-      var pBtn = focusEl.querySelector('#mp-fc-prev'), nBtn = focusEl.querySelector('#mp-fc-next');
-      if (pBtn) pBtn.onclick = function (e) { e.stopPropagation(); st.focusCardAngle = (st.focusCardAngle + 3) % 4; renderRadialPalace(); };
-      if (nBtn) nBtn.onclick = function (e) { e.stopPropagation(); st.focusCardAngle = (st.focusCardAngle + 1) % 4; renderRadialPalace(); };
-      var fcBm = focusEl.querySelector('#mp-fc-bm');
-      if (fcBm) fcBm.onclick = function (e) {
-        e.stopPropagation();
-        var sNow = toggleBookmark(focusItem);
-        fcBm.classList.toggle('saved', sNow);
-        fcBm.innerHTML = bmSvg(sNow);
-      };
-      var fcDl = focusEl.querySelector('#mp-fc-dl');
-      if (fcDl) fcDl.onclick = function (e) { e.stopPropagation(); toast('已打包下载「' + focusItem.title + '」四视图'); };
-      focusEl.querySelector('#mp-fc-remix').onclick = function (e) { e.stopPropagation(); if (openStudioModal) openStudioModal('', focusItem.id); };
-      focusEl.querySelector('#mp-fc-ws').onclick = function (e) {
-        e.stopPropagation();
-        try {
-          localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
-            assetId: focusItem.id, from: 'mind_palace', worldTags: getWorldTags(focusItem),
-            mode: focusItem.referenceViews ? 'single_reference' : 'four_view',
-            title: focusItem.title, views: ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK']
-          }));
-        } catch (_) {}
-        navTo('generate', { assetId: focusItem.id });
-      };
-      focusEl.querySelectorAll('[data-fc-tag]').forEach(function (tb) {
-        tb.onclick = function (e) { e.stopPropagation(); searchControls.submit(tb.dataset.fcTag, true); };
-      });
-    } else {
-      if (heroIn && !visualQuery) heroIn.placeholder = '灵感、想法或者随便什么';
-      // Live recognized chips
-      var liveChips = [];
-      st.wbStyle.forEach(function (v) { liveChips.push({ dim: 'style', val: v, k: '风格', v: getWbLabel('style', v) }); });
-      st.wbMat.forEach(function (v) { liveChips.push({ dim: 'material', val: v, k: '材质', v: getWbLabel('material', v) }); });
-      st.wbCond.forEach(function (v) { liveChips.push({ dim: 'condition', val: v, k: '成色', v: getWbLabel('condition', v) }); });
-      st.wbCat.forEach(function (v) { liveChips.push({ dim: 'category', val: v, k: '品类', v: getWbLabel('category', v) }); });
-      if (st.wbColor) liveChips.push({ dim: 'color', val: st.wbColor, k: '色系', v: getWbLabel('color', st.wbColor) });
-
-      chipsEl.innerHTML = liveChips.map(function (c) {
-        return '<button type="button" class="mp-lchip" data-rm-live-dim="' + c.dim + '" data-rm-live-val="' + c.val + '">' +
-          '<span class="lk">' + c.k + '</span><span>' + escapeAtlasText(c.v) + '</span><span style="opacity:.6">×</span></button>';
-      }).join('');
-      chipsEl.classList.toggle('show', liveChips.length > 0);
-      chipsEl.querySelectorAll('[data-rm-live-dim]').forEach(function (b) {
-        b.onclick = function () { removeFilterToken(b.dataset.rmLiveDim, b.dataset.rmLiveVal); };
-      });
-
-      // Keep reply completely hidden unless 0 matches (pure minimalist search pill)
-      var raw = (st.rawQuery || '').trim();
-      var showEmpty = Boolean((raw || hasActiveFacets()) && res.exactCount === 0);
-      replyEl.classList.toggle('show-empty', showEmpty);
-      if (showEmpty) {
-        replyEl.innerHTML = '<span>暂无「<strong>' + escapeAtlasText(raw || '当前条件') + '</strong>」的现成参考</span>' +
-          '<button type="button" class="mp-gen-inline" id="mp-reply-gen">✦ 生成四视图 →</button>';
-        var rg = replyEl.querySelector('#mp-reply-gen');
-        if (rg) rg.onclick = function () { if (openStudioModal) openStudioModal(raw || st.q || ''); };
-      } else {
-        replyEl.innerHTML = '';
-      }
-    }
-
-    // 2. Association Chips
-    var assocs = buildSmartAssociations(res);
-    assocEl.innerHTML = assocs.map(function (a, i) {
-      return '<button type="button" class="mp-achip' + (a.accent ? ' accent' : '') + '" data-assoc-idx="' + i + '">' + escapeAtlasText(a.label) + '</button>';
-    }).join('');
-    assocEl.querySelectorAll('[data-assoc-idx]').forEach(function (b) {
-      b.onclick = function () {
-        var item = assocs[Number(b.dataset.assocIdx)];
-        if (!item) return;
-        if (item.action === 'studio_focus') {
-          if (openStudioModal) openStudioModal('', st.radialFocusId);
-          return;
-        }
-        var nextQ = item.append ? (((st.rawQuery || '').trim() + ' ' + item.append).trim()) : item.q;
-        searchControls.submit(nextQ, true);
-      };
-    });
-
-    // 3. Bottom "View All" Cue
-    if (cueEl) {
-      cueEl.textContent = isIdle
-        ? ('探索全部 ' + atlasItems().length + ' 件 ↓')
-        : ('查看全部 ' + res.totalCount + ' 件匹配瀑布流 ↓');
-    }
-
-    // In Idle State: keep orbit layer and SVG completely clear so the giant 3D particle sphere shines undisturbed
-    if (isIdle) {
-      svgEl.innerHTML = '';
-      cardsEl.innerHTML = '';
-      return;
-    }
-
-    // 4. Compute & Render Structured Larger Cards Around Centered Composer / Focus Stage
-    var orbitSpecs = [];
-    if (focusItem) {
-      // Symmetrical 3-left + 3-right related cards flanking the centered minimal detail stage (zero overlap!)
-      var fCardSz = Math.max(106, Math.min(134, Math.floor(Math.min(W * 0.10, (H - 180) * 0.27))));
-      var stageHalfW = Math.min(280, (W - 44) * 0.5);
-      var leftX = Math.max(fCardSz * 0.5 + 24, (W * 0.5 - stageHalfW) * 0.5);
-      var rightX = Math.min(W - fCardSz * 0.5 - 24, W - leftX);
-      var canShowFlanks = (W * 0.5 - stageHalfW) >= fCardSz + 28;
-      if (canShowFlanks) {
-        var rels = getRelatedAssets(focusItem, 6);
-        var ys = [H * 0.23, H * 0.46, H * 0.69];
-        var fSlots = [
-          { x: leftX,  y: ys[0] }, { x: rightX, y: ys[0] },
-          { x: leftX - 18, y: ys[1] }, { x: rightX + 18, y: ys[1] },
-          { x: leftX,  y: ys[2] }, { x: rightX, y: ys[2] }
-        ];
-        rels.slice(0, fSlots.length).forEach(function (it, i) {
-          orbitSpecs.push({
-            item: it, ring: 'inner',
-            x: Math.round(Math.max(fCardSz * 0.5 + 16, Math.min(W - fCardSz * 0.5 - 16, fSlots[i].x))),
-            y: Math.round(fSlots[i].y),
-            size: fCardSz
-          });
-        });
-      }
-    } else {
-      // #1 Closest Match -> Hero centered directly ABOVE the pill (morphing out of the inline [🪨] icon!)
-      // Other fuzzy/associative results -> Spherical orbs arranged along two curved arcs on Left & Right flanks
-      var combined = res.inner.concat(res.outer).filter(function (it, idx, arr) {
-        return arr.findIndex(function (x) { return x.id === it.id; }) === idx;
-      });
-      var cx0 = W * 0.5, cy0 = H * 0.5;
-      var pillW = Math.min(540, W - 40);
-
-      // Slot 0: #1 Closest Match Hero centered right above the white pill (commanding centerpiece, clears 54px floating topbar)
-      var maxHeroH = Math.max(176, cy0 - 30 - 54 - 36);
-      var heroSz = Math.max(184, Math.min(268, Math.floor(Math.min(W * 0.215, maxHeroH))));
-      var heroY = Math.max(54 + 16 + heroSz * 0.5, cy0 - 30 - 20 - heroSz * 0.5);
-      if (combined.length > 0) {
-        orbitSpecs.push({
-          item: combined[0],
-          ring: 'hero-top',
-          x: Math.round(cx0),
-          y: Math.round(heroY),
-          size: heroSz,
-          morphFromInline: enteringSearchFromIdle
-        });
-      }
-
-      // Flanking spherical arcs matching the giant 3D particle sphere's left & right curvature
-      var inOrbSz = Math.max(100, Math.min(126, Math.floor(Math.min(W * 0.092, H * 0.165))));
-      var outOrbSz = Math.max(80, Math.min(100, Math.floor(inOrbSz * 0.78)));
-      var rIn = Math.max(pillW * 0.5 + inOrbSz * 0.5 + 34, Math.min(W * 0.31, Math.min(W, H) * 0.43));
-      var rOut = Math.min(W * 0.445, rIn + inOrbSz * 0.5 + outOrbSz * 0.5 + Math.max(24, W * 0.028));
-      var ryIn = Math.min(H * 0.36, rIn * 0.86);
-      var ryOut = Math.min(H * 0.41, rOut * 0.82);
-
-      // Organic subtly-asymmetric Left & Right spherical arcs (avoids rigid PPT mirror look while following the sphere silhouette)
-      var arcSlots = [];
-      var leftInSpec = [
-        { deg: -31, rMul: 0.99, szMul: 1.04 },
-        { deg: 3,   rMul: 1.00, szMul: 1.00 },
-        { deg: 34,  rMul: 0.98, szMul: 0.96 }
-      ];
-      var rightInSpec = [
-        { deg: -26, rMul: 1.01, szMul: 1.00 },
-        { deg: 7,   rMul: 0.99, szMul: 1.04 },
-        { deg: 37,  rMul: 1.00, szMul: 0.96 }
-      ];
-      for (var ai = 0; ai < 3; ai++) {
-        var ls = leftInSpec[ai], rs = rightInSpec[ai];
-        var lRad = ls.deg * Math.PI / 180, rRad = rs.deg * Math.PI / 180;
-        arcSlots.push({ x: cx0 - Math.cos(lRad) * rIn * ls.rMul, y: cy0 + Math.sin(lRad) * ryIn, size: Math.round(inOrbSz * ls.szMul), ring: 'inner' });
-        arcSlots.push({ x: cx0 + Math.cos(rRad) * rIn * rs.rMul, y: cy0 + Math.sin(rRad) * ryIn, size: Math.round(inOrbSz * rs.szMul), ring: 'inner' });
-      }
-      if (W >= 1040 && (cx0 - rOut) > outOrbSz * 0.5 + 10) {
-        var leftOutSpec = [{ deg: -18, rMul: 0.99, szMul: 1.04 }, { deg: 25, rMul: 1.01, szMul: 0.94 }];
-        var rightOutSpec = [{ deg: -23, rMul: 1.00, szMul: 0.96 }, { deg: 19, rMul: 0.99, szMul: 1.02 }];
-        for (var oi = 0; oi < 2; oi++) {
-          var lo = leftOutSpec[oi], ro = rightOutSpec[oi];
-          var loRad = lo.deg * Math.PI / 180, roRad = ro.deg * Math.PI / 180;
-          arcSlots.push({ x: cx0 - Math.cos(loRad) * rOut * lo.rMul, y: cy0 + Math.sin(loRad) * ryOut, size: Math.round(outOrbSz * lo.szMul), ring: 'outer' });
-          arcSlots.push({ x: cx0 + Math.cos(roRad) * rOut * ro.rMul, y: cy0 + Math.sin(roRad) * ryOut, size: Math.round(outOrbSz * ro.szMul), ring: 'outer' });
-        }
-      }
-
-      combined.slice(1, 1 + arcSlots.length).forEach(function (it, i) {
-        var s = arcSlots[i];
-        var pad = s.size * 0.5 + 16;
-        orbitSpecs.push({
-          item: it,
-          ring: s.ring,
-          x: Math.round(Math.max(pad, Math.min(W - pad, s.x))),
-          y: Math.round(Math.max(pad, Math.min(H - pad - 34, s.y))),
-          size: s.size
-        });
-      });
-    }
-
-    // Zero spiderweb lines — let clean spatial depth & scale hierarchy speak for itself
-    svgEl.innerHTML = '';
-
-    cardsEl.innerHTML = '';
-    orbitSpecs.forEach(function (sp, idx) {
-      var it = sp.item;
-      var card = document.createElement('div');
-      card.className = 'mp-orb ' + sp.ring;
-      card.setAttribute('role', 'button');
-      card.tabIndex = 0;
-      card.style.left = sp.x + 'px';
-      card.style.top = sp.y + 'px';
-      card.style.width = sp.size + 'px';
-      card.style.height = sp.size + 'px';
-      card.style.zIndex = sp.ring === 'hero-top' ? '6' : (sp.ring === 'inner' ? '5' : '4');
-      // Staggered weightless levitation phase (pure calm floating, zero rotation)
-      card.style.setProperty('--float-dur', (5.0 + (idx % 4) * 0.75).toFixed(2) + 's');
-      card.style.setProperty('--float-del', (-((idx * 1.15) % 5.5)).toFixed(2) + 's');
-      card.setAttribute('aria-label', '查看' + it.title);
-
-      var views = it.referenceViews;
-      var hasPhoto = Boolean((views && views.length) || it.image);
-      var coverSrc = views ? views[0] : (it.image || '');
-      var tags = getWorldTags(it);
-      var metaParts = [getWbLabel('style', tags.style), getWbLabel('material', tags.material), getWbLabel('condition', tags.condition)].filter(Boolean);
-      var bmSaved = isBookmarked(it.id);
-
-      card.innerHTML =
-        (hasPhoto
-          ? '<img src="' + escapeAtlasText(coverSrc) + '" alt="' + escapeAtlasText(it.title) + '"' + (it.finishFilter && it.finishFilter !== 'none' ? ' style="filter:' + escapeAtlasText(it.finishFilter) + '"' : '') + ' />'
-          : '<canvas width="200" height="200"></canvas>') +
-        '<button type="button" class="mp-orb-bm' + (bmSaved ? ' saved' : '') + '" aria-label="收藏灵感" aria-pressed="' + (bmSaved ? 'true' : 'false') + '" title="' + (bmSaved ? '取消收藏' : '收藏') + '">' + bmSvg(bmSaved) + '</button>' +
-        '<div class="mp-orb-info">' +
-          '<div class="mp-orb-title">' + escapeAtlasText(it.title) + '</div>' +
-          (metaParts.length ? '<div class="mp-orb-sub">' + escapeAtlasText(metaParts.slice(0, 2).join(' · ')) + '</div>' : '') +
-        '</div>';
-
-      if (!hasPhoto) {
-        paintSingleCardView(card.querySelector('canvas'), it, 0, true);
-      }
-
-      var bmBtn = card.querySelector('.mp-orb-bm');
-      if (bmBtn) {
-        bmBtn.onclick = function (e) {
-          e.stopPropagation();
-          var savedNow = toggleBookmark(it);
-          bmBtn.classList.toggle('saved', savedNow);
-          bmBtn.setAttribute('aria-pressed', savedNow ? 'true' : 'false');
-          bmBtn.title = savedNow ? '取消收藏' : '收藏';
-          bmBtn.innerHTML = bmSvg(savedNow);
-        };
-      }
-
-      // Calm floating state only — no auto-rotation on hover (click opens full 4-view detail stage)
-      card.onclick = function (e) {
-        e.stopPropagation();
-        openInspector(it.id, true, card.getBoundingClientRect());
-      };
-      cardsEl.appendChild(card);
-
-      // FLIP morph animation: #1 closest match bursts dramatically out of the small inline [🪨] icon into the large centerpiece!
-      if (sp.morphFromInline && cachedInlineThumbRect) {
-        var toR = card.getBoundingClientRect();
-        if (toR.width > 0) {
-          var fdx = (cachedInlineThumbRect.left + cachedInlineThumbRect.width * 0.5) - (toR.left + toR.width * 0.5);
-          var fdy = (cachedInlineThumbRect.top + cachedInlineThumbRect.height * 0.5) - (toR.top + toR.height * 0.5);
-          var fsc = Math.max(0.14, (cachedInlineThumbRect.width / toR.width) * 0.92);
-          card.style.animation = 'none';
-          card.style.transition = 'none';
-          card.style.borderRadius = '12px';
-          card.style.transform = 'translate(calc(-50% + ' + fdx.toFixed(1) + 'px), calc(-50% + ' + fdy.toFixed(1) + 'px)) scale(' + fsc.toFixed(3) + ')';
-          card.style.opacity = '0.92';
-          void card.offsetWidth;
-          card.style.transition = 'transform 740ms cubic-bezier(.16,1.08,.28,1), border-radius 680ms cubic-bezier(.22,1,.36,1), opacity 280ms ease, box-shadow 560ms ease';
-          card.style.borderRadius = '';
-          card.style.transform = 'translate(-50%, -50%) scale(1)';
-          card.style.opacity = '1';
-          setTimeout(function () {
-            if (card) {
-              card.style.transition = '';
-              card.style.transform = '';
-              card.style.opacity = '';
-              card.style.borderRadius = '';
-              card.style.animation = '';
-            }
-          }, 780);
-        }
-      } else if (enteringSearchFromIdle && sp.ring !== 'hero-top') {
-        // Staggered outward bloom for flanking Liquid Glass orbs after the #1 hero starts growing
-        var bloomDelay = (sp.ring === 'inner' ? 130 : 230) + (idx % 6) * 38;
-        card.style.animation = 'none';
-        card.style.transition = 'none';
-        card.style.opacity = '0';
-        card.style.transform = 'translate(-50%, -50%) scale(0.62)';
-        void card.offsetWidth;
-        setTimeout(function () {
-          if (!card || !card.isConnected) return;
-          card.style.transition = 'transform 560ms cubic-bezier(.18,1.04,.3,1), opacity 380ms ease';
-          card.style.opacity = '';
-          card.style.transform = 'translate(-50%, -50%) scale(1)';
-          setTimeout(function () {
-            if (card) { card.style.transition = ''; card.style.transform = ''; card.style.animation = ''; }
-          }, 600);
-        }, bloomDelay);
-      }
-    });
-  }
-
   /* =========================================================
      COSMOS-INSPIRED GALLERY BOTTOM SEARCH DOCK & TAG/VISUAL POPOVER
      ========================================================= */
   var cosmosMode = 'closed'; // 'closed' | 'tags' | 'visual'
   var recentViewedIds = [];
   try {
-    var savedRv = JSON.parse(localStorage.getItem('pbrmax.atlas.recentViewed.v1') || '[]');
+    var savedRv = JSON.parse(localStorage.getItem(window.PBRMAX_STORE.scopedKey('pbrmax.atlas.recentViewed.v1')) || '[]');
     if (Array.isArray(savedRv)) recentViewedIds = savedRv.slice(0, 6);
   } catch (_) {}
 
   function recordRecentlyViewed(id) {
     if (!id) return;
     recentViewedIds = [id].concat(recentViewedIds.filter(function (x) { return x !== id; })).slice(0, 6);
-    try { localStorage.setItem('pbrmax.atlas.recentViewed.v1', JSON.stringify(recentViewedIds)); } catch (_) {}
+    try { localStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.atlas.recentViewed.v1'), JSON.stringify(recentViewedIds)); } catch (_) {}
   }
 
   function countActiveTags() {
@@ -6788,7 +5942,7 @@ function navTo(page, params) {
     if (clrRv) {
       clrRv.onclick = function () {
         recentViewedIds = [];
-        try { localStorage.removeItem('pbrmax.atlas.recentViewed.v1'); } catch (_) {}
+        try { localStorage.removeItem(window.PBRMAX_STORE.scopedKey('pbrmax.atlas.recentViewed.v1')); } catch (_) {}
         renderCosmosPopover();
       };
     }
@@ -6864,6 +6018,7 @@ function navTo(page, params) {
     syncHeroChips();
     renderFeed();
     playHeadlineTypewriter();
+    window.addEventListener('pbr-language-change', playHeadlineTypewriter);
     var filtersBar = document.querySelector('.mp-sticky');
     if (window.ResizeObserver && filtersBar) {
       new ResizeObserver(function () {
@@ -6876,7 +6031,6 @@ function navTo(page, params) {
       document.getElementById('mp-hero').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
-    document.getElementById('gm-file').addEventListener('change', function (e) { handleFileUpload(e.target.files[0]); });
 
     // Waterfall sticky bar controls + 4D Worldbuilding Custom Pill Dropdowns
     renderWorldDropdowns();
@@ -6946,14 +6100,6 @@ function navTo(page, params) {
     window.addEventListener('resize', function () { refreshExploreTop(); scheduleScrollSync(); }, { passive: true });
     initCosmosSearchDock();
 
-    // Generator modal actions
-    document.getElementById('gm-close').onclick = closeGenerator;
-    document.getElementById('gm-cancel').onclick = closeGenerator;
-    document.getElementById('gen-ov').addEventListener('click', function (e) { if (e.target.id === 'gen-ov') closeGenerator(); });
-    document.getElementById('gm-submit').onclick = function () {
-      runGenerateFourView(document.getElementById('gm-prompt').value);
-    };
-
     // Pinterest Pin Detail View & Modal actions
     var pvClose = document.getElementById('mp-pv-close');
     if (pvClose) pvClose.onclick = closeInspector;
@@ -6966,7 +6112,7 @@ function navTo(page, params) {
     document.getElementById('iv-back').onclick = function () { closeInspector(); };
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        closeCosmosPopover(); closeAllWbDropdowns(); closeGenerator(); closeInspector();
+        closeCosmosPopover(); closeAllWbDropdowns(); closeInspector();
       }
     });
 
@@ -6980,11 +6126,11 @@ function navTo(page, params) {
     }
     startStudio(['a','b','c'].includes(qp.studio));
     if (qp.q) {
-      st.q = qp.q;
-      document.getElementById('hero-in').value = qp.q;
-      document.getElementById('feed-q').value = qp.q;
+      applySmartQuery(qp.q);
+      document.getElementById('hero-in').value = st.rawQuery;
+      document.getElementById('feed-q').value = st.rawQuery;
       renderFeed();
-      scrollToFeed();
+      if(!qp.restoreY)scrollToFeed();
     }
   }
 

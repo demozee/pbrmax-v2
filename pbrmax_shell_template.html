@@ -40,7 +40,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .app-topbar {
   height: 54px; width: 100%; flex-shrink: 0;
   background: var(--bg);
-  padding: 0 20px 0 14px;
+  padding: 0 20px;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   user-select: none;
   position: relative;
@@ -65,22 +65,38 @@ body.topbar-light .app-topbar {
 }
 body.topbar-light .top-brand { color: #0B0C0E; }
 body.topbar-light .brand-logo {
-  filter: invert(1) contrast(2.2) brightness(1.08);
-  mix-blend-mode: multiply;
+  filter: none;
 }
 body.topbar-light .top-nav-item { color: rgba(17, 19, 24, 0.58); }
 body.topbar-light .top-nav-item:hover,
 body.topbar-light .top-nav-item.active { color: rgba(11, 12, 14, 0.96); }
 body.topbar-light .top-nav-item.active::after { background: rgba(11, 12, 14, 0.96); }
-body.topbar-light [data-language] {
-  background: rgba(17, 19, 24, 0.04) !important;
-  border-color: rgba(17, 19, 24, 0.12) !important;
-  color: #181A20 !important;
+/* Compact globe and language menu */
+.language-picker { position:relative; flex:none; }
+.language-trigger {
+  display:grid; place-items:center; width:34px; height:34px; padding:0;
+  border-radius:50%; color:white; transition:background 140ms;
 }
-body.topbar-light [data-language]:hover {
-  background: rgba(17, 19, 24, 0.08) !important;
-  border-color: rgba(17, 19, 24, 0.22) !important;
-  color: #000000 !important;
+.language-trigger:is(:hover,[aria-expanded="true"]) { background:rgba(255,255,255,.13); }
+.topbar-light .language-trigger { color:rgba(17,19,24,.94); }
+.topbar-light .language-trigger:is(:hover,[aria-expanded="true"]) { background:rgba(17,19,24,.07); }
+.language-menu {
+  position:absolute; top:calc(100% + 8px); right:0; width:208px;
+  background:white; color:rgba(17,19,24,.88); border:1px solid rgba(17,19,24,.09);
+  border-radius:16px; padding:6px; box-shadow:0 8px 32px rgba(0,0,0,.13);
+}
+.language-menu button {
+  width:100%; height:36px; padding:0 12px; display:flex; align-items:center;
+  justify-content:space-between; border-radius:10px; font-size:14px; font-weight:400;
+}
+.language-menu button:is(:hover,:focus-visible) { background:rgba(17,19,24,.05); }
+.language-menu button[aria-checked="true"]::after {
+  content:""; width:5px; height:9px; border:solid rgb(0,135,193);
+  border-width:0 1.6px 1.6px 0; transform:translateY(-1px) rotate(45deg);
+}
+@media(max-width:530px) {
+  .language-menu { right:auto; left:50%; transform:translateX(-50%); width:174px; }
+  .language-trigger { width:30px; height:30px; }
 }
 body.topbar-light .top-cr-pill {
   background: #0B0C0E;
@@ -91,70 +107,31 @@ body.topbar-light .top-cr-pill:hover {
   background: #23262E;
   border-color: #23262E;
 }
-body.topbar-light .top-mcp-btn {
-  background: rgba(17, 19, 24, 0.04);
-  border-color: rgba(17, 19, 24, 0.12);
-  box-shadow: none;
-  color: #181A20;
-}
-body.topbar-light .top-mcp-btn:hover {
-  background: rgba(17, 19, 24, 0.08);
-  border-color: rgba(17, 19, 24, 0.24);
-  color: #000000;
-}
-body.topbar-light .top-mcp-btn::after {
-  border-color: #FFFFFF;
-}
-body.topbar-light .user-trigger {
-  background: rgba(17, 19, 24, 0.04);
-  border-color: rgba(17, 19, 24, 0.12);
-}
-body.topbar-light .user-trigger:hover,
-body.topbar-light .user-trigger.open {
-  background: rgba(17, 19, 24, 0.08);
-  border-color: rgba(17, 19, 24, 0.22);
-}
-body.topbar-light .user-av {
-  background: #181A20;
-  border-color: transparent;
-  color: #FFFFFF;
-}
-body.topbar-light .user-name { color: rgba(17, 19, 24, 0.94); }
-body.topbar-light .user-acct-tag {
-  background: rgba(17, 19, 24, 0.06);
-  border-color: rgba(17, 19, 24, 0.12);
-  color: rgba(17, 19, 24, 0.62);
-}
-body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
-
 .topbar-left {
   display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0;
 }
 
 .top-brand {
-  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-  padding: 0; margin-left: -8px; border-radius: 6px;
+  display: inline-flex; align-items: center; min-width: 0;
+  padding: 0; border-radius: 6px;
   font-weight: 700; font-size: 14.5px; letter-spacing: 0.05em; color: var(--t1);
   transition: opacity 140ms;
 }
 .top-brand:hover { opacity: 0.88; }
-.brand-logo { height: 46px; width: auto; display: block; mix-blend-mode: lighten; }
+.brand-logo { height: 16px; width: auto; max-width: 100%; object-fit: contain; display: block; filter: invert(1); }
 
 .top-nav {
   display: flex; align-items: center; gap: 6px; height: 100%;
 }
 .top-nav-item {
   position: relative; height: 100%; padding: 0 14px;
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 13.5px; font-weight: 500; color: var(--t2);
+  display: inline-flex; align-items: center;
+  font-size: 14px; font-weight: 500; color: var(--t2);
   transition: color 140ms;
   white-space: nowrap;
 }
-.top-nav-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.72; transition: opacity 140ms; }
 .top-nav-item:hover { color: var(--t1); }
-.top-nav-item:hover svg { opacity: 1; }
 .top-nav-item.active { color: var(--t1); font-weight: 600; }
-.top-nav-item.active svg { opacity: 1; }
 .top-nav-item.active::after {
   content: "";
   position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px;
@@ -165,12 +142,10 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
 .topbar-right {
   display: flex; align-items: center; gap: 10px; flex-shrink: 0;
 }
-@media (max-width: 760px) {
+@media (max-width: 980px) {
   .app-topbar { padding: 0 12px; gap: 10px; }
   .topbar-left { gap: 14px; }
-  .top-nav-item { padding: 0 9px; font-size: 12.5px; }
-  .user-meta { display: none; }
-  .user-trigger { padding: 3px 6px 3px 4px; }
+  .top-nav-item { padding: 0 9px; }
 }
 
 /* Yellow strictly reserved for credits display */
@@ -183,69 +158,26 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
 }
 .top-cr-pill:hover { background: rgba(250,227,25,0.18); border-color: rgba(250,227,25,0.55); }
 
-/* Codex-style MCP Icon Button next to Credits in Top-Right */
-.top-mcp-btn {
-  position: relative;
-  width: 32px; height: 32px; flex-shrink: 0;
-  border-radius: 9px;
-  background: #141417;
-  border: 1px solid #303038;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-  color: #EAEAF0;
-  display: inline-flex; align-items: center; justify-content: center;
-  transition: background 140ms, border-color 140ms, color 140ms, transform 140ms;
+/* Header actions share a single baseline and circular hit areas. */
+.top-mcp-btn, .user-trigger {
+  display:grid; place-items:center; flex:none; width:34px; height:34px;
+  padding:0; border-radius:50%; color:white; transition:background 140ms;
 }
-.top-mcp-btn svg { width: 18px; height: 18px; display: block; }
-.top-mcp-btn:hover {
-  background: #202026;
-  border-color: #545460;
-  color: #FFFFFF;
-}
-.top-mcp-btn.active {
-  background: #FFFFFF;
-  border-color: #FFFFFF;
-  color: #09090B;
-}
-.top-mcp-btn::after {
-  content: "";
-  position: absolute; top: -2px; right: -2px;
-  width: 7px; height: 7px; border-radius: 50%;
-  background: #86EFAC;
-  border: 1.5px solid #000000;
-}
-
-.user-menu-wrap { position: relative; }
+.top-mcp-btn:is(:hover,.active) { background:rgba(255,255,255,.13); }
+.topbar-light .top-mcp-btn { color:rgba(17,19,24,.94); }
+.topbar-light .top-mcp-btn:is(:hover,.active) { background:rgba(17,19,24,.07); }
+.user-menu-wrap { position:relative; }
 .user-trigger {
-  height: 34px; padding: 3px 10px 3px 4px; border-radius: 999px;
-  border: 1px solid var(--b-sub); background: var(--surface);
-  display: inline-flex; align-items: center; gap: 8px;
-  transition: background 120ms, border-color 120ms;
+  width:30px; height:30px; background:rgb(48,49,53);
+  font-size:13px; font-weight:600; line-height:1;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
 }
-.user-trigger:hover, .user-trigger.open {
-  background: var(--elevated); border-color: var(--b-def);
+.user-trigger:is(:hover,.open) { background:rgb(69,70,75); }
+.topbar-light .user-trigger { background:rgb(24,25,29); }
+.topbar-light .user-trigger:is(:hover,.open) { background:rgb(54,55,59); }
+@media(max-width:530px) {
+  .top-mcp-btn { width:30px; height:30px; }
 }
-.user-av {
-  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
-  background: var(--hover); border: 1px solid var(--b-def);
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 11.5px; font-weight: 600; color: var(--t1);
-}
-.user-meta {
-  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
-}
-.user-name {
-  font-size: 12.5px; font-weight: 500; color: var(--t1);
-  max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.user-acct-tag {
-  font-size: 10px; color: var(--t2); padding: 1px 6px; border-radius: 999px;
-  background: var(--elevated); border: 1px solid var(--b-sub); line-height: 1.4;
-}
-.user-chev {
-  width: 13px; height: 13px; color: var(--t3); flex-shrink: 0;
-  transition: transform 160ms ease, color 120ms;
-}
-.user-trigger.open .user-chev { transform: rotate(180deg); color: var(--t1); }
 
 /* User Info Dropdown Panel */
 .user-dropdown {
@@ -413,15 +345,22 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
 .fd-pop-title { font-size: 13.5px; font-weight: 500; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fd-pop-sub { font-size: 11.5px; color: #8A8A8A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-@media(max-width:760px){
- body .user-meta,body .user-chev,body .top-nav-item svg{display:none}
- body .user-trigger{padding:3px}
- body .brand-logo{height:18px}
+@media(max-width:840px){
  body .topbar-left,body .topbar-right{gap:6px}
  body .top-nav{gap:0}
  body .top-nav-item{padding:0 5px;white-space:nowrap}
  body .top-cr-pill{font-size:10px;padding:0 5px;gap:2px}
  body .app-topbar{padding:0 8px;gap:5px}
+}
+@media(max-width:460px){
+  html:not(:lang(en)) .app-topbar .top-nav-item { font-size:14px; padding-inline:4px; }
+  html:not(:lang(en)) .top-nav-item.active::after { left:4px; right:4px; }
+}
+@media(max-width:370px){
+  body .app-topbar { padding-inline:4px; gap:3px; }
+  body .topbar-left, body .topbar-right { gap:3px; }
+  html:not(:lang(en)) .app-topbar .top-nav-item { padding-inline:3px; letter-spacing:-.5px; }
+  .language-trigger { width:26px; }
 }
 @media(max-width:360px){body .top-cr-pill{display:none}}
 
@@ -733,50 +672,55 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
   <header class="app-topbar" id="app-topbar" aria-label="全局导航">
     <div class="topbar-left">
       <button type="button" class="top-brand" data-nav="home" title="PBRMAX 首页">
-        <img class="brand-logo" src="assets/pbrmax-logo.png" alt="PBRMAX" />
+        <img class="brand-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" />
       </button>
 
       <nav class="top-nav" aria-label="主导航">
         <button type="button" class="top-nav-item" data-nav="atlas" title="心灵宫殿 · 概念图与长成 3D">
-          <svg aria-hidden="true" data-iconoir="view-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 20.4V14.6C14 14.2686 14.2686 14 14.6 14H20.4C20.7314 14 21 14.2686 21 14.6V20.4C21 20.7314 20.7314 21 20.4 21H14.6C14.2686 21 14 20.7314 14 20.4Z" stroke="currentColor" stroke-width="1.5"/> <path d="M3 20.4V14.6C3 14.2686 3.26863 14 3.6 14H9.4C9.73137 14 10 14.2686 10 14.6V20.4C10 20.7314 9.73137 21 9.4 21H3.6C3.26863 21 3 20.7314 3 20.4Z" stroke="currentColor" stroke-width="1.5"/> <path d="M14 9.4V3.6C14 3.26863 14.2686 3 14.6 3H20.4C20.7314 3 21 3.26863 21 3.6V9.4C21 9.73137 20.7314 10 20.4 10H14.6C14.2686 10 14 9.73137 14 9.4Z" stroke="currentColor" stroke-width="1.5"/> <path d="M3 9.4V3.6C3 3.26863 3.26863 3 3.6 3H9.4C9.73137 3 10 3.26863 10 3.6V9.4C10 9.73137 9.73137 10 9.4 10H3.6C3.26863 10 3 9.73137 3 9.4Z" stroke="currentColor" stroke-width="1.5"/></svg>
           <span>心灵宫殿</span>
         </button>
         <button type="button" class="top-nav-item" data-nav="discover" title="资产库 · 8K 3D 现成资产">
-          <svg aria-hidden="true" data-iconoir="cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.35304L21 16.647C21 16.8649 20.8819 17.0656 20.6914 17.1715L12.2914 21.8381C12.1102 21.9388 11.8898 21.9388 11.7086 21.8381L3.30861 17.1715C3.11814 17.0656 3 16.8649 3 16.647L2.99998 7.35304C2.99998 7.13514 3.11812 6.93437 3.3086 6.82855L11.7086 2.16188C11.8898 2.06121 12.1102 2.06121 12.2914 2.16188L20.6914 6.82855C20.8818 6.93437 21 7.13514 21 7.35304Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M3.52844 7.29357L11.7086 11.8381C11.8898 11.9388 12.1102 11.9388 12.2914 11.8381L20.5 7.27777" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 21L12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>资产库</span>
         </button>
         <button type="button" class="top-nav-item" data-nav="generate" title="工坊 · 节点画布与精细生成">
-          <svg aria-hidden="true" data-iconoir="git-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7C18.1046 7 19 6.10457 19 5C19 3.89543 18.1046 3 17 3C15.8954 3 15 3.89543 15 5C15 6.10457 15.8954 7 17 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 7C8.10457 7 9 6.10457 9 5C9 3.89543 8.10457 3 7 3C5.89543 3 5 3.89543 5 5C5 6.10457 5.89543 7 7 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 21C8.10457 21 9 20.1046 9 19C9 17.8954 8.10457 17 7 17C5.89543 17 5 17.8954 5 19C5 20.1046 5.89543 21 7 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 7V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M17 7V8C17 10.5 15 11 15 11L9 13C9 13 7 13.5 7 16V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>工坊</span>
         </button>
       </nav>
     </div>
 
     <div class="topbar-right">
-      <button type="button" data-language translate="no" aria-label="Switch to English"><svg aria-hidden="true" data-iconoir="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M2.5 12.5L8 14.5L7 18L8 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M17 20.5L16.5 18L14 17V13.5L17 12.5L21.5 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M19 5.5L18.5 7L15 7.5V10.5L17.5 9.5H19.5L21.5 10.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M2.5 10.5L5 8.5L7.5 8L9.5 5L8.5 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span>EN</span></button>
+      <div class="language-picker" translate="no">
+        <button type="button" class="language-trigger" id="language-trigger" aria-label="选择语言" aria-haspopup="menu" aria-controls="language-menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
+          </svg>
+        </button>
+        <div id="language-menu" class="language-menu" role="menu" aria-labelledby="language-trigger" hidden>
+          <button type="button" role="menuitemradio" tabindex="-1" lang="zh-CN" data-locale="zh">简体中文</button>
+          <button type="button" role="menuitemradio" tabindex="-1" lang="en" data-locale="en">English</button>
+          <button type="button" role="menuitemradio" tabindex="-1" lang="ja" data-locale="ja">日本語</button>
+        </div>
+      </div>
       <button type="button" class="top-cr-pill" id="rail-cr-pill" title="查看积分充值与企业年框">
-        <span class="cr-num" id="rail-cr-val">2,000</span>
+        <span class="cr-num" id="rail-cr-val">1,090</span>
       </button>
       <button type="button" class="top-mcp-btn" id="top-mcp-btn" data-nav="mcp" data-active-nav="mcp" title="PBRMAX MCP · 连接 Codex / Claude / Cursor / 引擎" aria-label="PBRMAX MCP 接入">
-        <svg aria-hidden="true" data-iconoir="terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 5.5 2.5 10 7 14.5M13 5.5 17.5 10 13 14.5"/>
+        </svg>
       </button>
 
       <div class="user-menu-wrap" id="user-menu-wrap">
-        <button type="button" class="user-trigger" id="user-menu-btn" aria-haspopup="true" aria-expanded="false" title="账号与个人信息">
-          <span class="user-av" id="rail-user-av">林</span>
-          <span class="user-meta">
-            <span class="user-name" id="rail-user-name">林蔚</span>
-            <span class="user-acct-tag" id="rail-acct-tag">个人</span>
-          </span>
-          <svg class="user-chev" aria-hidden="true" data-iconoir="nav-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <button type="button" class="user-trigger" id="user-menu-btn" aria-label="账号与个人信息" aria-controls="user-dropdown" aria-haspopup="menu" aria-expanded="false" title="账号与个人信息">
+          <span id="rail-user-av" translate="no" aria-hidden="true">林</span>
         </button>
 
         <div class="user-dropdown" id="user-dropdown" role="menu" aria-label="用户信息菜单">
           <div class="ud-head">
             <div class="ud-head-row">
-              <span class="ud-av-lg" id="ud-av-lg">林</span>
+              <span class="ud-av-lg" id="ud-av-lg" translate="no">林</span>
               <div class="ud-info">
-                <div class="ud-name" id="ud-user-name">林蔚</div>
+                <div class="ud-name" id="ud-user-name" translate="no">林蔚</div>
                 <div class="ud-sub" id="rail-acct-badge">个人空间</div>
               </div>
             </div>
@@ -895,7 +839,6 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
 </template>
 <script>
 (function(){
-  __LANGUAGE_JS__
   document.head.append(document.querySelector('#original-head').content);
   // Shared UI tokens (dark greyscale) — appended after the shell's own <style>
   // so the :root aliases in the token file win here too
@@ -906,6 +849,7 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
     document.head.append(link);
   })();
   document.body.append(document.querySelector('#original-body').content);
+  __LANGUAGE_JS__
   var data = __PBRMAX_DATA_JSON__;
   var iframe = document.getElementById('irise-prototype-frame');
   var aliases = Object.create(null);
@@ -925,7 +869,7 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
         if (typeof parsed.balance === 'number') return parsed;
       }
     } catch (_) {}
-    return { balance: 2000, accountType: 'personal', personalProfile: { name: '林蔚' }, enterpriseProfile: { company: '深空互动娱乐有限公司' } };
+    return iframe?.contentWindow?.PBRMAX_CREDITS?.getState() || { balance: 1090, accountType: 'personal', personalProfile: { name: '林蔚' }, enterpriseProfile: { company: '深空互动娱乐有限公司' } };
   }
   function updateRailCredits(val, acctType) {
     var st = readCreditsState();
@@ -938,32 +882,25 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
     var mode = acctType || st.accountType || 'personal';
     var av = document.getElementById('rail-user-av');
     var avLg = document.getElementById('ud-av-lg');
-    var nm = document.getElementById('rail-user-name');
     var udNm = document.getElementById('ud-user-name');
-    var tag = document.getElementById('rail-acct-tag');
     var bg = document.getElementById('rail-acct-badge');
     var swLbl = document.getElementById('ud-acct-toggle-label');
     var swPill = document.getElementById('ud-acct-toggle-pill');
 
     if (mode === 'enterprise') {
       var coFull = (st.enterpriseProfile && st.enterpriseProfile.company) || '企业账号';
-      var coShort = coFull.slice(0, 6);
       if (av) av.textContent = '企';
       if (avLg) avLg.textContent = '企';
-      if (nm) nm.textContent = coShort;
       if (udNm) udNm.textContent = coFull;
-      if (tag) tag.textContent = '企业';
       if (bg) bg.textContent = '企业账号 · 商用项目授权';
       if (swLbl) swLbl.textContent = '切换至个人空间';
       if (swPill) swPill.textContent = '个人';
     } else {
-      var pName = (st.personalProfile && st.personalProfile.name) || '林蔚';
-      var pInit = pName.slice(0, 1);
+      var pName = String(st.personalProfile?.name || '').trim() || '林蔚';
+      var pInit = Array.from(pName)[0].replace(/[a-z]/, c => c.toUpperCase());
       if (av) av.textContent = pInit;
       if (avLg) avLg.textContent = pInit;
-      if (nm) nm.textContent = pName;
       if (udNm) udNm.textContent = pName;
-      if (tag) tag.textContent = '个人';
       if (bg) bg.textContent = '个人空间';
       if (swLbl) swLbl.textContent = '切换至企业空间';
       if (swPill) swPill.textContent = '企业';
@@ -1068,13 +1005,22 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
     document.getElementById('fd-cart-btn').classList.toggle('active', cartDrawerOpen);
     document.getElementById('fd-history-btn').classList.toggle('active', hOpen);
   }
-  var currentFrameName = 'atlas';
-  function render(index,params) {
+  var currentFrameName = '';
+  var activeSpace = readCreditsState().accountType;
+  function routeSnapshot(){
+    const doc=iframe.contentDocument;
+    const query=doc?.querySelector('#lib-q,#cosmos-in')?.value;
+    const scroll=doc?.querySelector('.lib-main')?.scrollTop ?? iframe.contentWindow.scrollY;
+    return {page:currentFrameName,params:{...history.state?.params,...(query!==undefined?{q:query}:{})},scroll,space:activeSpace};
+  }
+  function render(index,params,restore=false,scroll=0) {
     var frame = data.frames[index];
     if(!frame) return;
     if ((frame.name === 'creator_studio' || frame.name === 'creator_program') && readCreditsState().accountType === 'enterprise') {
       if (aliases['discover'] !== undefined) frame = data.frames[aliases['discover']];
     }
+    const push=!restore && currentFrameName && currentFrameName!==frame.name;
+    if(push)history.replaceState(routeSnapshot(),'',location.href);
     currentFrameName = frame.name;
     document.body.classList.toggle('atlas-immersive', frame.name === 'atlas');
     document.body.classList.remove('topbar-light', 'topbar-scrim');
@@ -1091,15 +1037,25 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
     if (hPop) hPop.classList.remove('open');
     syncDockPosition();
     setActiveNav(frame.name);
-    try { history.replaceState(null, '', '#' + frame.name); } catch (_) {}
+    history[push?'pushState':'replaceState']({page:frame.name,params,scroll,space:activeSpace},'', '#'+frame.name);
+    if(restore && frame.name==='atlas' && scroll)params={...params,restoreY:scroll};
     var args = JSON.stringify([frame.name,params || {}]).replace(/</g,'\\u003c');
     var baseHref = '';
     try { baseHref = new URL('./', window.location.href).href; } catch (_) {}
     var baseTag = baseHref ? ('<base href="' + baseHref.replace(/"/g, '&quot;') + '">') : '';
     var script = baseTag + '<script>(' + installNavigation.toString() + ').apply(null,' + args + ');<\/script>' + SHELL_EMBED_CSS;
-    var html = frame.content || '';
+    // Restore shared script bodies only for the requested page.
+    var html = frame.content.replace(/<!--pbr-shared:(\d+)-->/g,(_,id)=>data.sharedScripts[id]);
     if(/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i,function(head) { return head + script; });
     else html = script + html;
+    iframe.onload = scroll ? function(){
+      const w=iframe.contentWindow;
+      w.requestAnimationFrame(()=>{
+        const list=w.document.querySelector('.lib-main');
+        if(list)list.scrollTop=scroll;
+        else w.scrollTo(0,scroll);
+      });
+    } : null;
     iframe.srcdoc = html;
     var FRAME_TITLES = { home: '首页', discover: '资产库', atlas: '心灵宫殿', generate: '工坊', dashboard: '个人中心', mcp: 'MCP 接入', creator_studio: '创作者工作室', creator_program: '创作者计划' };
     document.title = 'PBRMAX · ' + (FRAME_TITLES[frame.name] || frame.name);
@@ -1113,8 +1069,12 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
   }
 
   window.addEventListener('message',function(event) {
-    if(event.source !== iframe.contentWindow) return;
     var message = event.data || {};
+    if(pqFrame && event.source===pqFrame.contentWindow){
+      if(message.type==='pbrmax-close-points-modal')closeCreditsModal();
+      return;
+    }
+    if(event.source !== iframe.contentWindow) return;
     if(message.type === 'pbrmax-topbar-theme') {
       var mode = message.mode || (message.light ? 'light' : 'transparent');
       document.body.classList.toggle('topbar-light', mode === 'light');
@@ -1122,7 +1082,17 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
       return;
     }
     if(message.type === 'pbrmax-credits-updated') {
-      updateRailCredits(message.balance, message.accountType);
+      const current=readCreditsState();
+      updateRailCredits(current.balance,current.accountType);
+      if(activeSpace!==current.accountType){
+        activeSpace=current.accountType;
+        closeCreditsModal();
+        updateRailCartCount(undefined,activeSpace);
+        const detail=currentFrameName==='discover'?iframe.contentWindow.pendingLicenseAsset:null;
+        render(aliases[currentFrameName],detail?{assetId:detail}:{},true);
+      } else if(pqOv?.classList.contains('open')){
+        syncPointsModalState();
+      }
       return;
     }
     if(message.type === 'pbrmax-cart-updated') {
@@ -1146,11 +1116,6 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
     if(message.type === 'pbrmax-filter-state') {
       filterDrawerOpen = Boolean(message.open);
       syncDockPosition();
-      return;
-    }
-    // a page's full-screen picture viewer: step aside (topbar + dock) so the picture owns the window
-    if(message.type === 'pbrmax-close-points-modal') {
-      closeCreditsModal();
       return;
     }
     if(message.type === 'pbrmax-open-credits-modal') {
@@ -1240,7 +1205,7 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
   });
 
   // Dynamic Recent Items (persisted in localStorage['pbrmax.recent.v1'])
-  var RECENT_KEY = 'pbrmax.recent.v1';
+  function recentKey(){return 'pbrmax.recent.v1.'+activeSpace;}
   var DEFAULT_RECENT = [
     { title: '风化砂岩巨石', type: '3D模型', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', page: 'discover', assetId: 'ast-004' },
     { title: '鲜切水蜜桃', type: '3D模型', image: 'assets/peach/Peach.jpg', page: 'discover', assetId: 'ast-013' }
@@ -1286,7 +1251,7 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
   }
   function loadRecent() {
     try {
-      var raw = localStorage.getItem(RECENT_KEY);
+      var raw = localStorage.getItem(recentKey());
       if (raw) {
         var arr = JSON.parse(raw);
         if (Array.isArray(arr) && arr.length) {
@@ -1304,7 +1269,7 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
     });
     list.unshift(norm);
     list = list.slice(0, 12);
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (_) {}
+    try { localStorage.setItem(recentKey(), JSON.stringify(list)); } catch (_) {}
     renderRecent();
   }
   function renderRecent() {
@@ -1389,14 +1354,16 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
   function syncPointsModalState(tab) {
     if (!pqFrame || !pqFrame.contentWindow) return;
     var st = readCreditsState();
-    var lang = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0 ? 'en' : 'zh';
+    var lang=window.pbrLanguage.code;
     var mapTab = tab === 'enterprise' ? 'enterprise' : (tab === 'ledger' || tab === 'history' ? 'ledger' : 'topup');
     try {
       pqFrame.contentWindow.postMessage({
         type: 'pbrmax-points-init',
-        tab: mapTab,
+        tab: tab ? mapTab : null,
         lang: lang,
-        balance: Number(st.balance || 2000)
+        accountType:st.accountType,region:st.region,
+        balance:st.balance,purchased:st.purchasedCredits,bonus:st.bonusCredits,
+        ledger:st.ledger||[]
       }, '*');
     } catch (_) {}
   }
@@ -1437,12 +1404,13 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
 
   // Wire Account Type toggle inside user dropdown (个人账号 <-> 企业账号)
   document.getElementById('rail-acct-toggle').addEventListener('click', function () {
+    setUserMenuOpen(false);
     var st = readCreditsState();
     var next = st.accountType === 'enterprise' ? 'personal' : 'enterprise';
     try {
       iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: next }, '*');
     } catch (_) {}
-    setTimeout(function () { updateRailCredits(undefined, next); updateRailCartCount(undefined, next); }, 100);
+
   });
 
   // Wire right-edge Floating Utility Dock: 购物车 / 浏览记录
@@ -1480,7 +1448,7 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
     syncDockPosition();
   });
   document.getElementById('fd-history-clear').addEventListener('click', function () {
-    try { localStorage.setItem(RECENT_KEY, '[]'); } catch (_) {}
+    try { localStorage.setItem(recentKey(), '[]'); } catch (_) {}
     var popList = document.getElementById('fd-history-list');
     if (popList) popList.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#7A7A7A;font-size:13px">已清空浏览记录</div>';
   });
@@ -2097,7 +2065,17 @@ body.topbar-light .user-chev { color: rgba(17, 19, 24, 0.56); }
     firstParams.studio = studio;
     document.body.classList.add('studio-preview');
   }
-  render(initIdx, firstParams);
+  function restoreRoute(){
+    const name=normalize(location.hash.slice(1)||'atlas');
+    const state=history.state;
+    const saved=state?.space===activeSpace && state.page===name ? state : null;
+    render(aliases[name]??aliases.atlas,saved?.params||{},true,saved?.scroll||0);
+  }
+  window.addEventListener('popstate',restoreRoute);
+  window.addEventListener('hashchange',()=>{
+    if(normalize(location.hash.slice(1))!==currentFrameName)restoreRoute();
+  });
+  render(initIdx, firstParams,true);
 })();
 </script>
 </body>
