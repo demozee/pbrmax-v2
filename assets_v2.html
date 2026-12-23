@@ -2660,6 +2660,7 @@ function navTo(page, params) {
   var heroIdx = 0;
   var heroPaused = false;
   var heroTimer = null;
+  var heroDipTimer = null;
   var heroDipping = false;
   var HERO_DIP_OUT_MS = 240;  // fade-to-black time, matches .hero-car.is-dipping .hero-dip
 
@@ -2737,7 +2738,7 @@ function navTo(page, params) {
     return item;
   }
   // puts the current slide's picture and text into the (already built) hero and warms the next cover;
-  // with animate the text cross-fades in place — it is never blank or darkened
+  // strictly keeps a single .hero-copy-i node so background-tab timer throttling can never stack text
   function applyHeroSlide(car, animate){
     var slides = heroSlides();
     var idx = heroIdx % slides.length;
@@ -2749,59 +2750,75 @@ function navTo(page, params) {
     img.alt = cur.title;
     var box = car.querySelector('.hero-copy');
     if(box){
-      var old = box.firstElementChild;
       var item = heroCopyItem(cur);
-      if(animate && old){
+      if(animate && !document.hidden){
         item.style.opacity = '0';
-        box.appendChild(item);
-        void item.offsetWidth;            // commit the transparent start so the transition runs
-        // both directions are driven inline: a block that faded in carries opacity:1 inline, which would
-        // beat a class rule when its own turn to fade out comes
+        item.style.transform = 'translateY(4px)';
+        box.replaceChildren(item);
+        void item.offsetWidth;
         item.style.opacity = '1';
-        old.style.opacity = '0';
-        old.style.transform = 'translateY(-8px)';
-        setTimeout(function(){ if(old.isConnected) old.remove(); }, 380);
+        item.style.transform = 'none';
       } else {
-        box.innerHTML = '';
-        box.appendChild(item);
+        box.replaceChildren(item);
       }
     }
     car.querySelector('#hero-open-cur').onclick = function(){ openScenePack(cur.id, 'assets'); };
     var next = slides[(idx + 1) % slides.length];
     if(next){ var warm = new Image(); warm.src = next.hero || next.cover; }
   }
+  function clearHeroTimers(){
+    if(heroTimer){ clearTimeout(heroTimer); heroTimer = null; }
+    if(heroDipTimer){ clearTimeout(heroDipTimer); heroDipTimer = null; }
+  }
   // dip to black towards the next slide (the timer's only move: there are no arrows or dots)
   function heroGo(step){
     var slides = heroSlides();
     var car = document.getElementById('hero-car');
-    if(!car || !slides.length || heroDipping) return;
+    if(!car || !slides.length || heroDipping || document.hidden) return;
     heroIdx = ((heroIdx + step) % slides.length + slides.length) % slides.length;
     var img = car.querySelector('.hero-slide-bg img');
     var prevSrc = img.getAttribute('src');
     heroDipping = true;
     car.classList.add('is-dipping');
-    setTimeout(function(){
+    if(heroDipTimer){ clearTimeout(heroDipTimer); heroDipTimer = null; }
+    heroDipTimer = setTimeout(function(){
+      heroDipTimer = null;
       if(!car.isConnected){ heroDipping = false; return; }
       applyHeroSlide(car, true);
       var reveal = function(){
         img.onload = img.onerror = null;
         if(!heroDipping) return;
         heroDipping = false;
-        setTimeout(function(){ car.classList.remove('is-dipping'); }, 40);
+        setTimeout(function(){
+          car.classList.remove('is-dipping');
+          resetHeroTimer();
+        }, 40);
       };
       if(img.getAttribute('src') === prevSrc || (img.complete && img.naturalWidth)) reveal();
       else { img.onload = reveal; img.onerror = reveal; setTimeout(reveal, 1800); }
     }, HERO_DIP_OUT_MS);
   }
   function resetHeroTimer(){
-    if(heroTimer){ clearInterval(heroTimer); heroTimer = null; }
-    if(!heroPaused){
-      heroTimer = setInterval(function(){
+    clearHeroTimers();
+    if(!heroPaused && !document.hidden){
+      heroTimer = setTimeout(function(){
+        heroTimer = null;
         var strip = document.getElementById('features');
-        if(strip && !strip.hidden) heroGo(1);
+        if(strip && !strip.hidden && !document.hidden) heroGo(1);
+        else resetHeroTimer();
       }, 6500);
     }
   }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){
+      clearHeroTimers();
+      heroDipping = false;
+      var car = document.getElementById('hero-car');
+      if(car) car.classList.remove('is-dipping');
+    } else {
+      resetHeroTimer();
+    }
+  });
 
   // What is already in the cart shows its button filled; read once per render.
   function cartIdList(){
