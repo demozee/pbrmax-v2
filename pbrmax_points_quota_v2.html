@@ -32,6 +32,8 @@ html.is-embed .pms-header {display:none!important}
 html.is-embed .pms-main {padding:28px 34px 48px}
 html.is-embed .pms-page-title {font-size:clamp(30px,2.8vw,40px)}
 html.is-embed .pm-tabbar {margin:22px auto 26px}
+.pms-embed-lang {display:none;position:absolute;top:24px;left:34px;z-index:8}
+html.is-embed .pms-embed-lang {display:inline-flex}
 
 /* Site header */
 .pms-header,.pms-hd-left,.pms-nav,.pms-search,.pms-hd-right,.pms-quota-pill,.pms-dl-btn {display:flex;align-items:center}
@@ -124,14 +126,18 @@ html.is-embed .pm-tabbar {margin:22px auto 26px}
 .pms-cny-unit {font-size:12px;color:rgba(255,255,255,.52)}
 .pms-cr-bar {
   background:rgba(3,6,10,.34);border:1px solid rgba(255,255,255,.07);
-  border-radius:10px;padding:0 12px;min-height:42px;
-  display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;
+  border-radius:10px;padding:0 11px;min-height:42px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden;
 }
-.pms-cr-left {display:inline-flex;align-items:baseline;gap:4px}
-.pms-cr-num {font-size:16px;font-weight:600;letter-spacing:-.02em;color:#F8F9FA;font-variant-numeric:tabular-nums}
-.pms-cr-unit {font-size:12px;color:rgba(255,255,255,.72)}
-.pms-cr-strike {margin-left:4px;color:rgba(255,255,255,.42);font-size:12px}
-.pms-bonus-pill {color:var(--accent);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.pms-cr-left {display:inline-flex;align-items:baseline;gap:4px;min-width:0}
+.pms-cr-num {font-size:15.5px;font-weight:600;letter-spacing:-.02em;color:#F8F9FA;font-variant-numeric:tabular-nums}
+.pms-cr-unit {font-size:11.5px;color:rgba(255,255,255,.72)}
+.pms-cr-strike {margin-left:3px;color:rgba(255,255,255,.42);font-size:11.5px}
+.pms-bonus-pill {color:var(--accent);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;flex-shrink:0}
+html[lang="en"] .pms-cr-bar, html[lang="ja"] .pms-cr-bar {padding:0 10px;gap:4px}
+html[lang="en"] .pms-cr-num, html[lang="ja"] .pms-cr-num {font-size:14.5px}
+html[lang="en"] .pms-cr-unit, html[lang="en"] .pms-cr-strike, html[lang="ja"] .pms-cr-unit, html[lang="ja"] .pms-cr-strike {font-size:11px}
+html[lang="en"] .pms-bonus-pill, html[lang="ja"] .pms-bonus-pill {font-size:11.5px}
 .pms-buy-btn,.pms-custom-cta {
   position:relative;height:40px;border-radius:9px;background:#F2F3F5;color:#0B0C0E;font-size:13.5px;font-weight:600;
   transition:background-color .16s ease,box-shadow .18s ease,transform .16s cubic-bezier(.22,1,.36,1);
@@ -171,10 +177,91 @@ html.is-embed .pm-tabbar {margin:22px auto 26px}
 .pms-custom-eq {white-space:nowrap;color:var(--mint);font-weight:500}
 .pms-custom-eq small {color:var(--text-3);margin-left:7px;font-size:12px}
 .pms-custom-eq.error {color:#ffb596;font-size:13px}
-.pms-upsell {display:none;align-items:center;justify-content:flex-end;gap:18px;font-size:13px;margin-top:16px;color:#c0c5ca}
-.pms-upsell.show {display:flex}
-.pms-upsell-btn {color:var(--mint);white-space:nowrap}
-.pms-upsell-btn:hover {text-decoration:underline}
+
+/* Cross-currency Checkout Payment Sheet */
+.pay-ov {
+  position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;padding:24px;
+  background:rgba(0,0,0,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.pay-ov.open {display:flex}
+.pay-card {
+  width:100%;max-width:520px;max-height:min(90vh,700px);overflow-y:auto;
+  border-radius:18px;background:#141414;border:1px solid rgba(255,255,255,.11);
+  box-shadow:0 28px 80px rgba(0,0,0,.82);padding:24px 26px 22px;
+  display:flex;flex-direction:column;gap:18px;
+}
+.pay-hd {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pay-title {font-size:17px;font-weight:600;color:#FFFFFF;letter-spacing:-.01em}
+.pay-close {
+  width:32px;height:32px;border-radius:999px;color:#9A9A9A;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.pay-close:hover {background:rgba(255,255,255,.08);color:#FFFFFF}
+.pay-summary {
+  padding:14px 16px;border-radius:12px;background:#1A1A1A;border:1px solid rgba(255,255,255,.07);
+  display:flex;flex-direction:column;gap:10px;
+}
+.pay-sum-top {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pay-sum-name {font-size:15px;font-weight:600;color:#FFFFFF}
+.pay-sum-code {
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#9A9FA8;
+  padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+}
+.pay-sum-rows {display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#A6AAB2;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+.pay-sum-row {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pay-sum-row strong {color:#F5F5F5;font-weight:600;font-variant-numeric:tabular-nums}
+.pay-sum-row.total strong {color:var(--mint);font-size:15px}
+.pay-sec-lbl {font-size:12px;font-weight:600;color:#D0D0D0;display:flex;align-items:center;justify-content:space-between}
+.pay-sec-lbl span.sub {font-weight:400;color:#7D828A;font-size:11px}
+.pay-methods {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:480px){.pay-methods{grid-template-columns:1fr}}
+.pay-method {
+  position:relative;text-align:left;padding:13px 14px;border-radius:12px;
+  background:#191919;border:1px solid rgba(255,255,255,.10);
+  display:flex;flex-direction:column;gap:6px;
+}
+.pay-method:hover:not(:disabled) {background:#202020;border-color:rgba(255,255,255,.22)}
+.pay-method.active {
+  background:rgba(51,205,150,.08);border-color:rgba(51,205,150,.55);
+  box-shadow:0 0 0 1px rgba(51,205,150,.22);
+}
+.pay-method:disabled {
+  opacity:.46;cursor:not-allowed;background:#151515;border-color:rgba(255,255,255,.06);
+}
+.pay-m-top {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pay-m-name {font-size:13px;font-weight:600;color:#FFFFFF}
+.pay-m-badge {
+  font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;
+  background:rgba(255,255,255,.08);color:#B8BDC6;white-space:nowrap;
+}
+.pay-method.active .pay-m-badge {background:rgba(51,205,150,.18);color:var(--mint)}
+.pay-method:disabled .pay-m-badge {background:rgba(255,181,150,.14);color:#ffb596}
+.pay-m-amt {font-size:20px;font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pay-m-sub {font-size:11.5px;color:#8A8F98;line-height:1.4}
+.pay-fx-note {
+  padding:9px 12px;border-radius:10px;background:rgba(116,230,200,.06);border:1px solid rgba(116,230,200,.20);
+  font-size:11.5px;line-height:1.6;color:#BDE8DC;
+}
+.pay-auth-row {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:11.5px;color:#8A8F98;
+}
+.pay-auth-ok {color:var(--mint);font-weight:500}
+.pay-ft {display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:2px}
+.pay-cancel {
+  height:40px;padding:0 16px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
+  color:#D0D0D0;font-size:13px;font-weight:500;
+}
+.pay-cancel:hover {background:rgba(255,255,255,.11);color:#FFFFFF}
+.pay-confirm {
+  height:40px;padding:0 22px;border-radius:999px;
+  background:linear-gradient(96deg,#1B7F69 0%,#1A6EA8 100%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 14px rgba(10,32,46,.34);
+  color:#FFFFFF;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;
+}
+.pay-confirm:hover {filter:brightness(1.08);transform:translateY(-1px)}
 .pms-notes {margin:44px 0 0}
 .pms-notes h2 {font-size:19px;font-weight:550;margin-bottom:13px}
 .pms-notes details {border-bottom:1px solid var(--line)}
@@ -338,7 +425,7 @@ details[open] summary::after {transform:rotate(225deg)}
       </div>
       <button type="button" class="pms-dl-btn" id="hd-dl-btn"><svg width="16" height="16" aria-hidden="true" data-iconoir="download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20L18 20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 4V16M12 16L15.5 12.5M12 16L8.5 12.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hd-dl-txt">下载桌面端</span></button>
       <button type="button" class="pms-quota-pill" id="hd-bal-pill" title="查看积分明细">
-        <svg width="17" height="17" aria-hidden="true" data-iconoir="wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20H5C3.89543 20 3 19.1046 3 18V9C3 7.89543 3.89543 7 5 7H19C20.1046 7 21 7.89543 21 9V18C21 19.1046 20.1046 20 19 20Z" stroke="currentColor" /> <path d="M16.5 14C16.2239 14 16 13.7761 16 13.5C16 13.2239 16.2239 13 16.5 13C16.7761 13 17 13.2239 17 13.5C17 13.7761 16.7761 14 16.5 14Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M18 7V5.60322C18 4.28916 16.7544 3.33217 15.4847 3.67075L4.48467 6.60409C3.60917 6.83756 3 7.63046 3 8.53656V9" stroke="currentColor" /></svg>
+        <svg width="16" height="16" aria-hidden="true" viewBox="240 245 690 725" fill="currentColor"><path d="M498 257 814 477C754 590 648 819 672 875C718 885 792 777 839 661L918 690C871 817 779 970 672 960C500 945 617 675 703 503L574 413C556 602 520 818 400 818C324 818 266 773 253 685L338 678C346 718 366 732 402 732C454 732 489 419 498 257Z"/></svg>
         <span id="hd-bal">1,950</span>
         <span id="hd-bal-unit">积分</span>
       </button>
@@ -347,10 +434,14 @@ details[open] summary::after {transform:rotate(225deg)}
   </header>
 
   <!-- MAIN POINTS-QUOTA PAGE -->
-  <main class="pms-main">
+  <main class="pms-main" style="position:relative">
+    <div class="pms-lang-sw pms-embed-lang" role="group" aria-label="币种与语言切换">
+      <button type="button" class="pms-lang-btn active" data-lang="zh">中 · ¥</button>
+      <button type="button" class="pms-lang-btn" data-lang="en">EN · $</button>
+    </div>
     <div class="intro">
       <h1 class="pms-page-title" id="main-title">积分方案</h1>
-      <p class="pms-page-sub" id="main-sub">1 积分 = ¥1<i></i>积分永久有效<i></i>限时最高加赠 <b>20%</b></p>
+      <p class="pms-page-sub" id="main-sub">1 积分 = ¥1<i></i>积分永久有效<i></i>固定充值包最高加赠 <b>20%</b></p>
     </div>
     <div class="pm-tabbar" role="tablist" aria-label="积分方案">
       <button class="pm-tab active" role="tab" id="tab-topup" data-tab="topup" aria-controls="panel-topup" aria-selected="true">积分充值包</button>
@@ -363,35 +454,31 @@ details[open] summary::after {transform:rotate(225deg)}
         <div class="pms-custom-main">
           <div class="pms-custom-info">
             <h3><label for="custom-in" id="custom-title">自定义金额</label></h3>
-            <p id="custom-help">可充 ¥10 至 ¥50,000，按上方档位加赠积分。</p>
+            <p id="custom-help">可充 ¥10 – ¥10,000，按需充值，不参与加赠活动。</p>
           </div>
           <div class="pms-custom-inwrap">
             <span class="pms-custom-yen" id="custom-curr">¥</span>
-            <input id="custom-in" class="pms-custom-in" type="text" inputmode="numeric" aria-describedby="custom-help custom-eq" placeholder="输入整数金额" autocomplete="off" />
+            <input id="custom-in" class="pms-custom-in" type="text" inputmode="numeric" aria-describedby="custom-help custom-eq" placeholder="输入正整数金额" autocomplete="off" />
             <output class="pms-custom-eq" id="custom-eq" for="custom-in"></output>
           </div>
           <button type="button" class="pms-custom-cta" id="custom-buy-btn">立即购买</button>
         </div>
-        <div class="pms-upsell" id="custom-upsell">
-          <span id="upsell-text"></span>
-          <button type="button" class="pms-upsell-btn" id="upsell-go"></button>
-        </div>
       </div>
-      <p class="notice" id="notice-line"><svg width="15" height="15" aria-hidden="true" data-iconoir="info-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.5V16.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 7.51L12.01 7.49889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="notice-txt">充值后不支持退款或提现，可按实付金额开票。</span></p>
+      <p class="notice" id="notice-line"><svg width="15" height="15" aria-hidden="true" data-iconoir="info-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.5V16.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 7.51L12.01 7.49889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="notice-txt">已认证账号可不限次购买 · 充值后不支持退款、提现或转赠 · 如需开票请联系工作人员按实付金额办理。</span></p>
       <section class="pms-notes" id="faq-section">
         <h2 id="faq-title">常见问题</h2>
         <details>
-          <summary id="faq-q1">赠送积分和折扣怎么算？</summary>
-          <p id="faq-a1a">单次充值满 ¥100、¥1,000、¥5,000、¥10,000，分别加赠 5%、10%、15%、20%。不满 ¥100 不赠分，赠分不足 1 分的部分舍去。</p>
-          <p id="faq-a1b">折扣按实付金额除以到账积分折算。例如，充值 ¥1,000 到账 1,100 积分，相当于约 9.1 折。购物车不再叠加阶梯折扣。</p>
+          <summary id="faq-q1">固定充值包加赠与自定义金额有什么区别？</summary>
+          <p id="faq-a1a">4 个固定充值包（¥100 / $18、¥1,000 / $180、¥5,000 / $900、¥10,000 / $1,800）分别加赠 5%、10%、15%、20% 积分，折合 9.5 折至 8.3 折；购物车不叠加阶梯折扣。</p>
+          <p id="faq-a1b">自定义金额仅作原价按需补差，不赠分（0 赠分）：国内 ¥10 起充（1 积分 = ¥1），国际 $10 起充按汇率折算并向下取整。支付页支持手动切换币种（按实时汇率精确至分/美分；折合不足 $10 时不可切换美元支付）。</p>
         </details>
         <details>
-          <summary id="faq-q2">积分和已购资产有有效期吗？</summary>
-          <p id="faq-a2">充值积分和赠送积分都永久有效。购买资产时优先扣除赠送积分，已购资产可永久下载。</p>
+          <summary id="faq-q2">积分有效期、扣费顺序与海外抵扣规则？</summary>
+          <p id="faq-a2">充值及加赠积分永久有效（官方赛事/活动赠分有效期以具体活动为准）；消费时优先扣除赠送积分；已购资产永久可下载。海外用积分部分抵扣补差时，剩余法币应付金额不得低于 $1.00 USD（积分充足时支持 0 元全额抵扣）。</p>
         </details>
         <details>
-          <summary id="faq-q3">如何申请发票？</summary>
-          <p id="faq-a3">在「<button type="button" id="to-ledger">积分明细与开票</button>」中找到充值记录，点击「申请开票」。增值税电子发票按充值实付金额开具，赠分和单次资产购买不单独开票。</p>
+          <summary id="faq-q3">购买资格与开票说明？</summary>
+          <p id="faq-a3">已认证的个人、企业及工作室账号均可不限次购买（未认证账号需先完成认证）；充值后不支持退款、提现或转赠。本版本暂不接自助开票，可在「<button type="button" id="to-ledger">积分明细与开票</button>」查看实付记录并联系工作人员协助按实付金额开票，赠分与积分消费部分不重复开票。</p>
         </details>
       </section>
     </section>
@@ -444,42 +531,81 @@ details[open] summary::after {transform:rotate(225deg)}
     </section>
   </main>
 
+  <div class="pay-ov" id="pay-ov" role="dialog" aria-modal="true" aria-label="订单确认与支付">
+    <div class="pay-card" id="pay-card"></div>
+  </div>
   <div class="pms-toast" id="toast" role="status"></div>
 
 <script>
 (function () {
-  // USD pricing uses +15% international uplift over ¥7.2 FX: $16 / $160 / $800 / $1,600 ($1 = 6.25 base credits)
+  // Final dual-currency independent integer pricing (2026-12-23 spec)
+  var CONFIG = {
+    fxCnyPerUsd: 7.20,          // Real-time FX used ONLY when user manually switches currency on payment sheet
+    usdToCreditsRate: 100 / 18, // Base credits per $1 USD (matches $18 = 100 base credits, floored to integer)
+    usdPayMin: 10,              // Minimum USD threshold on payment page ($10)
+    custom: {
+      CNY: { min: 10, max: 10000 },
+      USD: { min: 10, max: 2000 }
+    }
+  };
+
   var PACKS = [
-    { id: 'p100',   name: '体验包',   nameEn: 'Starter',  desc: '偶尔添购几件素材',     descEn: 'Occasional asset top-ups',        cny: 100,   usd: 16,   base: 100,   bonus: 5,    total: 105,   pct: 5,  discount: '约 9.5 折', discountEn: '~5% off' },
-    { id: 'p1000',  name: '常用包',   nameEn: 'Pro',      desc: '日常创作，按需补充',   descEn: 'Best for regular creators',       cny: 1000,  usd: 160,  base: 1000,  bonus: 100,  total: 1100,  pct: 10, discount: '约 9.1 折', discountEn: '~9% off', featured: true },
-    { id: 'p5000',  name: '工作室包', nameEn: 'Studio',   desc: '多项目素材储备',       descEn: 'Multi-project studio reserve',    cny: 5000,  usd: 800,  base: 5000,  bonus: 750,  total: 5750,  pct: 15, discount: '约 8.7 折', discountEn: '~13% off' },
-    { id: 'p10000', name: '项目包',   nameEn: 'Project',  desc: '集中采购整套场景资产', descEn: 'Full-scene bulk procurement',     cny: 10000, usd: 1600, base: 10000, bonus: 2000, total: 12000, pct: 20, discount: '约 8.3 折', discountEn: '~17% off' }
+    { id: 'p100',   name: '体验包',   nameEn: 'Starter',  desc: '偶尔添购几件素材',     descEn: 'Occasional asset top-ups',     cny: 100,   usd: 18,   base: 100,   bonus: 5,    total: 105,   pct: 5,  discount: '约 9.5 折', discountEn: '~5% off' },
+    { id: 'p1000',  name: '常用包',   nameEn: 'Pro',      desc: '日常创作，按需补充',   descEn: 'Best for regular creators',    cny: 1000,  usd: 180,  base: 1000,  bonus: 100,  total: 1100,  pct: 10, discount: '约 9.1 折', discountEn: '~9% off', featured: true },
+    { id: 'p5000',  name: '工作室包', nameEn: 'Studio',   desc: '多项目素材储备',       descEn: 'Multi-project studio reserve', cny: 5000,  usd: 900,  base: 5000,  bonus: 750,  total: 5750,  pct: 15, discount: '约 8.7 折', discountEn: '~13% off' },
+    { id: 'p10000', name: '项目包',   nameEn: 'Project',  desc: '集中采购整套场景资产', descEn: 'Full-scene bulk procurement',  cny: 10000, usd: 1800, base: 10000, bonus: 2000, total: 12000, pct: 20, discount: '约 8.3 折', discountEn: '~17% off' }
   ];
 
-  function calcCustomTier(v, lang) {
-    if (lang === 'en') {
-      var base = Math.floor(v * 6.25);
-      var pct = 0;
-      if (v >= 1600) pct = 20;
-      else if (v >= 800) pct = 15;
-      else if (v >= 160) pct = 10;
-      else if (v >= 16) pct = 5;
-      var bonus = Math.floor(base * pct / 100);
-      return { base: base, pct: pct, bonus: bonus, total: base + bonus };
+  // Custom top-up is strictly 0% bonus (floor to integer for USD)
+  function calcCustomOrder(v, currency) {
+    var base = currency === 'USD' ? Math.floor(v * CONFIG.usdToCreditsRate) : v;
+    return { base: base, pct: 0, bonus: 0, total: base };
+  }
+
+  // Simulated server-side authoritative resolution: accepts ONLY packId OR integer customAmount + currency
+  function resolveServerOrder(req) {
+    var origCurrency = req.currency === 'USD' ? 'USD' : 'CNY';
+    if (req.packId) {
+      var pk = PACKS.find(function (x) { return x.id === req.packId; });
+      if (!pk) return null;
+      return {
+        kind: 'pack',
+        packId: pk.id,
+        name: pk.name,
+        nameEn: pk.nameEn,
+        origCurrency: origCurrency,
+        origAmount: origCurrency === 'USD' ? pk.usd : pk.cny,
+        base: pk.base,
+        bonus: pk.bonus,
+        total: pk.total,
+        pct: pk.pct
+      };
     }
-    var pct = 0;
-    if (v >= 10000) pct = 20;
-    else if (v >= 5000) pct = 15;
-    else if (v >= 1000) pct = 10;
-    else if (v >= 100) pct = 5;
-    var bonus = Math.floor(v * pct / 100);
-    return { base: v, pct: pct, bonus: bonus, total: v + bonus };
+    var lim = CONFIG.custom[origCurrency];
+    var v = Math.floor(Number(req.customAmount) || 0);
+    if (!Number.isFinite(v) || v < lim.min || v > lim.max) return null;
+    var calc = calcCustomOrder(v, origCurrency);
+    return {
+      kind: 'custom',
+      packId: null,
+      name: '自定义金额充值',
+      nameEn: 'Custom Amount Top-up',
+      origCurrency: origCurrency,
+      origAmount: v,
+      base: calc.base,
+      bonus: 0,
+      total: calc.total,
+      pct: 0
+    };
   }
 
   var state = {
     lang: 'zh',
-    purchased:0,bonus:0,ledger:[],upsellPack:null,accountType:'personal',usd:false
+    purchased: 0, bonus: 0, ledger: [], accountType: 'personal', usd: false,
+    activeOrder: null, payCurrency: 'CNY'
   };
+  const fmt = n => n.toLocaleString('en-US');
+  const el = id => document.getElementById(id);
   const wallet=()=>window.parent.document.getElementById('irise-prototype-frame')?.contentWindow.PBRMAX_CREDITS;
   const isLocal=['localhost','127.0.0.1','[::1]'].includes(location.hostname||parent.location.hostname);
   function toast(msg) {
@@ -568,7 +694,7 @@ details[open] summary::after {transform:rotate(225deg)}
             <span class="pms-cr-num">${fmt(pk.total)}</span><span class="pms-cr-unit">${isEn ? 'Credits' : state.lang==='ja'?'クレジット':'积分'}</span>
             <s class="pms-cr-strike">${fmt(pk.base)}</s>
           </span>
-          <span class="pms-bonus-pill">${isEn ? '+' + fmt(pk.bonus) + ' bonus' : state.lang==='ja'?'ボーナス +'+fmt(pk.bonus):'赠 +' + fmt(pk.bonus)}</span>
+          <span class="pms-bonus-pill">${isEn ? '+' + fmt(pk.bonus) : state.lang==='ja' ? '+' + fmt(pk.bonus) : '赠 +' + fmt(pk.bonus)}</span>
         </div>
         <button type="button" class="pms-buy-btn" aria-label="${isEn ? ('Buy ' + name + ' for ' + sym + price) : ('立即购买' + name + '，实付' + price + '元')}" data-buy="${pk.id}">${isEn ? 'Buy Now' : state.lang==='ja'?'購入する':'立即购买'}</button>
         <div class="pms-specs">
@@ -580,15 +706,8 @@ details[open] summary::after {transform:rotate(225deg)}
 
     grid.querySelectorAll('[data-buy]').forEach(function (btn) {
       btn.onclick = function () {
-        var pk = PACKS.find(function (x) { return x.id === btn.getAttribute('data-buy'); });
-        if (pk) goPbrMaxCheckout({
-          name: isEn ? pk.nameEn : pk.name,
-          amount: state.usd ? pk.usd : pk.cny,
-          currency: state.usd ? 'USD' : 'CNY',
-          base: pk.base,
-          bonus: pk.bonus,
-          total: pk.total
-        });
+        var packId = btn.getAttribute('data-buy');
+        openPaymentSheet({ packId: packId, currency: state.usd ? 'USD' : 'CNY' });
       };
     });
   }
@@ -597,6 +716,13 @@ details[open] summary::after {transform:rotate(225deg)}
     const node=document.createElement('span');
     node.textContent=value;
     return node.innerHTML;
+  }
+  function fmtMoney(val, forceDecimals) {
+    var num = Number(val) || 0;
+    if (forceDecimals || !Number.isInteger(num)) {
+      return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    return num.toLocaleString('en-US');
   }
   function renderLedger() {
     var isEn = state.lang === 'en';
@@ -607,13 +733,13 @@ details[open] summary::after {transform:rotate(225deg)}
       var sym = r.usd?'$':'¥';
       var invHtml = paid > 0
         ? (r.invoiced
-          ? '<span class="pms-inv-done">' + (isEn ? 'Requested' : state.lang==='ja'?'申請済み':'已申请开票') + '</span>'
-          : '<button type="button" class="pms-inv-btn" data-inv="' + r.id + '">' + (isEn ? 'Request Invoice' : state.lang==='ja'?'領収書を申請':'申请开票') + '</button>')
+          ? '<span class="pms-inv-done">' + (isEn ? 'Support Notified' : state.lang==='ja'?'受付済み':'已登记人工开票') + '</span>'
+          : '<button type="button" class="pms-inv-btn" data-inv="' + r.id + '">' + (isEn ? 'Contact Support' : state.lang==='ja'?'サポートへ依頼':'联系客服开票') + '</button>')
         : '<span class="pms-inv-done">—</span>';
       return '<tr>' +
         '<td style="color:#8A929E;font-family:var(--mono);font-size:12px">' + escapeText(r.time) + '</td>' +
         '<td style="color:#F5F5F5">' + escapeText(isEn && r.titleEn ? r.titleEn : r.title) + '</td>' +
-        '<td style="font-family:var(--mono)">' + (paid > 0 ? (sym + paid.toLocaleString('en-US')) : '—') + '</td>' +
+        '<td style="font-family:var(--mono)">' + (paid > 0 ? (sym + fmtMoney(paid, false) + (r.usd ? ' USD' : '')) : '—') + '</td>' +
         '<td style="font-family:var(--mono);font-weight:600;color:' + (pos ? '#74e6c8' : '#C4C5D9') + '">' + (pos ? '+' : '') + r.delta.toLocaleString('en-US') + (isEn ? ' Credits' : state.lang==='ja'?' クレジット':' 积分') + '</td>' +
         '<td style="font-family:var(--mono)">' + r.balance.toLocaleString('en-US') + '</td>' +
         '<td style="text-align:right">' + invHtml + '</td>' +
@@ -625,35 +751,156 @@ details[open] summary::after {transform:rotate(225deg)}
         var row = state.ledger.find(function (x) { return x.id === btn.getAttribute('data-inv'); });
         if (!row) return;
         const api=wallet();
-        if(!api || api.getState().accountType!==state.accountType)return;
-        if(api.requestInvoice(row.id))toast(isEn?'Demo invoice requested':state.lang==='ja'?'領収書の申請を記録しました（デモ）':'已记录开票申请（演示）');
+        if(api && api.getState().accountType===state.accountType){
+          if(api.requestInvoice(row.id)) toast(isEn ? 'Order logged · Support will assist with invoicing for your paid amount' : '已登记人工开票 · 工作人员将按实付金额协助办理（赠分不重复开票）');
+        } else {
+          row.invoiced = true;
+          renderLedger();
+          toast(isEn ? 'Order logged · Support will assist with invoicing for your paid amount' : '已登记人工开票 · 工作人员将按实付金额协助办理（赠分不重复开票）');
+        }
       };
     });
   }
 
-  function goPbrMaxCheckout(order) {
-    var isEn = state.lang === 'en';
-    var sym = order.currency === 'USD' ? '$' : '¥';
-    if(isLocal && window.parent!==window){
-      const api=wallet();
-      if(!api || api.getState().accountType!==state.accountType)return;
-      const confirmText=isEn?'Simulate top-up (no payment)':state.lang==='ja'?'チャージをシミュレート（請求なし）':'模拟充值，不会实际付款';
-      if(!window.confirm(confirmText+' · '+sym+fmt(order.amount)+' → +'+fmt(order.total)))return;
-      if(api.getState().accountType!==state.accountType)return;
-      api.topup(order.total,order.name+' · '+confirmText,state.usd?0:order.amount,order.bonus,state.usd?order.amount:0);
-      window.parent.postMessage({type:'pbrmax-close-points-modal'},'*');
-      return;
-    }
-    var url = 'https://www.pbrmax.cn/points-quota?tab=artist&lang=' + encodeURIComponent(state.lang) +
-      '&currency=' + encodeURIComponent(order.currency || 'CNY') +
-      '&amount=' + encodeURIComponent(order.amount) +
-      '&credits=' + encodeURIComponent(order.total) +
-      '&bonus=' + encodeURIComponent(order.bonus);
-    toast(isEn
-      ? ('Redirecting to PBRMAX checkout: ' + sym + fmt(order.amount) + ' → ' + fmt(order.total) + ' Credits')
-      : ('正在跳转至 PBRMAX 付款页：' + sym + fmt(order.amount) + ' → ' + fmt(order.total) + ' 积分'));
-    window.open(url, '_blank', 'noopener');
+  function closePaymentSheet() {
+    var ov = el('pay-ov');
+    if (ov) ov.classList.remove('open');
+    state.activeOrder = null;
   }
+
+  function computePayQuote(order, payCur) {
+    var isCross = payCur !== order.origCurrency;
+    var amount;
+    if (!isCross) {
+      amount = order.origAmount; // Exact integer — 100% identical to product card
+    } else if (payCur === 'USD') {
+      amount = Math.round((order.origAmount / CONFIG.fxCnyPerUsd) * 100) / 100;
+    } else {
+      amount = Math.round((order.origAmount * CONFIG.fxCnyPerUsd) * 100) / 100;
+    }
+    var usdDisabled = (payCur === 'USD') && isCross && (amount < CONFIG.usdPayMin);
+    return { currency: payCur, amount: amount, isCross: isCross, disabled: usdDisabled };
+  }
+
+  function renderPaymentSheet() {
+    var order = state.activeOrder;
+    var card = el('pay-card');
+    if (!order || !card) return;
+    var isEn = state.lang === 'en';
+    var qCny = computePayQuote(order, 'CNY');
+    var qUsd = computePayQuote(order, 'USD');
+    if (state.payCurrency === 'USD' && qUsd.disabled) state.payCurrency = 'CNY';
+    var activeQ = state.payCurrency === 'USD' ? qUsd : qCny;
+    var titleTxt = isEn ? order.nameEn : order.name;
+    var reqCode = order.packId
+      ? ('packId: ' + order.packId)
+      : ('amount: ' + (order.origCurrency === 'USD' ? '$' : '¥') + fmt(order.origAmount));
+    var cnyStr = '¥' + fmtMoney(qCny.amount, qCny.isCross);
+    var usdStr = '$' + fmtMoney(qUsd.amount, qUsd.isCross);
+    var activeAmtStr = activeQ.currency === 'USD' ? (usdStr + ' USD') : cnyStr;
+
+    card.innerHTML =
+      '<div class="pay-hd">' +
+        '<h3 class="pay-title">' + (isEn ? 'Confirm & Pay' : '订单确认与支付') + '</h3>' +
+        '<button type="button" class="pay-close" id="pay-close" aria-label="' + (isEn ? 'Close' : '关闭') + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button>' +
+      '</div>' +
+      '<div class="pay-summary">' +
+        '<div class="pay-sum-top">' +
+          '<span class="pay-sum-name">' + escapeText(titleTxt) + '</span>' +
+          '<span class="pay-sum-code">' + escapeText(reqCode) + '</span>' +
+        '</div>' +
+        '<div class="pay-sum-rows">' +
+          (order.bonus > 0 ? '<div class="pay-sum-row"><span>' + (isEn ? 'Base Credits' : '基础积分') + '</span><strong>' + fmt(order.base) + (isEn ? ' Credits' : ' 积分') + '</strong></div>' : '') +
+          (order.bonus > 0 ? '<div class="pay-sum-row"><span>' + (isEn ? 'Bonus Credits' : '活动加赠') + '</span><strong>+' + fmt(order.bonus) + ' (+' + order.pct + '%)</strong></div>' : '') +
+          '<div class="pay-sum-row total"><span>' + (isEn ? 'Total Credited' : '实际到账') + '</span><strong>' + fmt(order.total) + (isEn ? ' Credits' : ' 积分') + '</strong></div>' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="pay-sec-lbl"><span>' + (isEn ? 'Payment Currency & Method' : '支付币种与方式') + '</span><span class="sub">' + (isEn ? 'Default matches page currency' : '默认与页面币种一致 · 支持跨币种切换') + '</span></div>' +
+        '<div class="pay-methods">' +
+          '<button type="button" class="pay-method' + (state.payCurrency === 'CNY' ? ' active' : '') + '" data-pay-cur="CNY">' +
+            '<div class="pay-m-top"><span class="pay-m-name">' + (isEn ? 'CNY · Alipay / WeChat' : '人民币 · 微信 / 支付宝') + '</span><span class="pay-m-badge">' + (order.origCurrency === 'CNY' ? (isEn ? 'Default' : '默认整数') : (isEn ? 'FX Rate' : '汇率折算')) + '</span></div>' +
+            '<div class="pay-m-amt">' + cnyStr + '</div>' +
+            '<div class="pay-m-sub">' + (qCny.isCross ? (isEn ? 'Converted at 1 USD = ¥' + CONFIG.fxCnyPerUsd.toFixed(2) : '按实时汇率 1 USD = ¥' + CONFIG.fxCnyPerUsd.toFixed(2) + ' 折算至分') : (isEn ? 'Exact integer CNY · 0 decimals' : '实付整数人民币 · 无小数点')) + '</div>' +
+          '</button>' +
+          '<button type="button" class="pay-method' + (state.payCurrency === 'USD' ? ' active' : '') + '"' + (qUsd.disabled ? ' disabled' : '') + ' data-pay-cur="USD">' +
+            '<div class="pay-m-top"><span class="pay-m-name">' + (isEn ? 'USD · Stripe / Card' : '美元 · Stripe / 国际卡') + '</span><span class="pay-m-badge">' + (qUsd.disabled ? (isEn ? 'Min $10 USD' : '满 $10 可用') : (order.origCurrency === 'USD' ? (isEn ? 'Default' : '默认整数') : (isEn ? 'FX Rate' : '汇率折算'))) + '</span></div>' +
+            '<div class="pay-m-amt">' + usdStr + '</div>' +
+            '<div class="pay-m-sub">' + (qUsd.disabled ? (isEn ? 'Order below $10 USD threshold' : '当前订单折合不足 $10，不可切美元支付') : (qUsd.isCross ? (isEn ? 'Converted at 1 USD = ¥' + CONFIG.fxCnyPerUsd.toFixed(2) : '按实时汇率 1 USD = ¥' + CONFIG.fxCnyPerUsd.toFixed(2) + ' 折算至美分') : (isEn ? 'Exact integer USD · 0 decimals' : '实付整数美元 · 无小数点'))) + '</div>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      (activeQ.isCross
+        ? '<div class="pay-fx-note">' + (isEn
+            ? ('Cross-currency active: a new ' + activeQ.currency + ' payment order (' + activeAmtStr + ') will be created and recorded for reconciliation & invoicing.')
+            : ('已切换为跨币种支付：将按 ' + activeAmtStr + ' 重新拉起三方支付单，订单表如实记录最终实付币种与金额，用于对账与人工开票。')) + '</div>'
+        : '') +
+      '<div class="pay-auth-row">' +
+        '<span class="pay-auth-ok">✓ ' + (isEn ? 'Verified account · Unlimited top-ups' : '已认证账号 · 支持不限次购买') + '</span>' +
+        '<span>' + (isEn ? 'Server-verified credits' : '积分由服务端按配置核算') + '</span>' +
+      '</div>' +
+      '<div class="pay-ft">' +
+        '<button type="button" class="pay-cancel" id="pay-cancel">' + (isEn ? 'Cancel' : '取消') + '</button>' +
+        '<button type="button" class="pay-confirm" id="pay-confirm">' + (isEn ? ('Pay ' + activeAmtStr) : ('确认支付 ' + activeAmtStr)) + '</button>' +
+      '</div>';
+
+    el('pay-close').onclick = closePaymentSheet;
+    el('pay-cancel').onclick = closePaymentSheet;
+    card.querySelectorAll('[data-pay-cur]').forEach(function (b) {
+      b.onclick = function () {
+        if (b.disabled) return;
+        state.payCurrency = b.getAttribute('data-pay-cur');
+        renderPaymentSheet();
+      };
+    });
+    el('pay-confirm').onclick = function () {
+      var paidCur = activeQ.currency;
+      var paidAmt = activeQ.amount;
+      var cnyPaid = paidCur === 'CNY' ? paidAmt : 0;
+      var usdPaid = paidCur === 'USD' ? paidAmt : 0;
+      var orderLabel = (isEn ? order.nameEn : order.name) + (activeQ.isCross ? (isEn ? ' (FX Switch)' : '（跨币种支付）') : '');
+      var api = (window.parent !== window) ? wallet() : null;
+      if (api && api.getState().accountType === state.accountType) {
+        api.topup(order.total, orderLabel, cnyPaid, order.bonus, usdPaid);
+        closePaymentSheet();
+        window.parent.postMessage({ type: 'pbrmax-close-points-modal' }, '*');
+      } else {
+        state.purchased += order.base;
+        state.bonus += order.bonus;
+        var now = new Date();
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        var ts = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+        state.ledger.unshift({
+          id: 'lg-' + Date.now(),
+          time: ts,
+          title: orderLabel,
+          titleEn: order.nameEn + (activeQ.isCross ? ' (FX Switch)' : ''),
+          delta: order.total,
+          cny: cnyPaid,
+          usd: usdPaid,
+          invoiced: false,
+          balance: state.purchased + state.bonus
+        });
+        renderBalances();
+        renderLedger();
+        closePaymentSheet();
+        toast(isEn
+          ? ('Top-up succeeded: Paid ' + activeAmtStr + ' → +' + fmt(order.total) + ' Credits')
+          : ('充值成功：实付 ' + activeAmtStr + ' → 到账 +' + fmt(order.total) + ' 积分'));
+      }
+    };
+  }
+
+  function openPaymentSheet(req) {
+    var order = resolveServerOrder(req);
+    if (!order) return;
+    state.activeOrder = order;
+    state.payCurrency = order.origCurrency;
+    renderPaymentSheet();
+    el('pay-ov').classList.add('open');
+  }
+
+  el('pay-ov').onclick = function (e) { if (e.target === this) closePaymentSheet(); };
 
   function applyLang(lang) {
     state.lang = ['en','ja'].includes(lang)?lang:'zh';
@@ -677,8 +924,8 @@ details[open] summary::after {transform:rotate(225deg)}
     // Hero & Tabs
     el('main-title').textContent = isEn ? 'Credit Plans' : '积分方案';
     el('main-sub').innerHTML = isEn
-      ? 'USD Pricing (+15% Intl.)<i></i>Credits never expire<i></i>Up to <b>20%</b> bonus'
-      : '1 积分 = ¥1<i></i>积分永久有效<i></i>限时最高加赠 <b>20%</b>';
+      ? 'Fixed integer USD pricing<i></i>Credits never expire<i></i>Up to <b>20%</b> bonus on packs'
+      : '1 积分 = ¥1<i></i>积分永久有效<i></i>固定充值包最高加赠 <b>20%</b>';
     el('tab-topup').textContent = isEn ? 'Credit Packs' : '积分充值包';
     el('tab-enterprise').textContent = isEn ? 'Enterprise / Studio' : '企业 / 工作室';
     el('tab-ledger').textContent = isEn ? 'History & Invoices' : '积分明细与开票';
@@ -686,32 +933,32 @@ details[open] summary::after {transform:rotate(225deg)}
     // Custom Amount & Notice
     el('custom-title').textContent = isEn ? 'Custom Amount' : '自定义金额';
     el('custom-help').textContent = isEn
-      ? 'Top up $2 to $8,000 USD ($1 = 6.25 credits) with automatic tier bonuses.'
-      : '可充 ¥10 至 ¥50,000，按上方档位加赠积分。';
+      ? 'Top up $10 – $2,000 USD on demand. Bonus credits apply to fixed packs only.'
+      : '可充 ¥10 – ¥10,000，按需充值，不参与加赠活动。';
     el('custom-curr').textContent = state.usd ? '$' : '¥';
-    el('custom-in').placeholder = isEn ? 'Enter integer amount' : '输入整数金额';
+    el('custom-in').placeholder = isEn ? 'Positive integer only' : '输入正整数金额';
     el('custom-buy-btn').textContent = isEn ? 'Buy Now' : state.lang==='ja'?'購入する':'立即购买';
     el('notice-txt').textContent = isEn
-      ? 'Credits are non-refundable and non-withdrawable. Invoices are issued by payment record.'
-      : '充值后不支持退款或提现，可按实付金额开票。';
+      ? 'Verified accounts enjoy unlimited top-ups · Non-refundable & non-transferable · Contact support for paid-amount invoicing.'
+      : '已认证账号可不限次购买 · 充值后不支持退款、提现或转赠 · 如需开票请联系工作人员按实付金额办理。';
 
     // FAQ
     el('faq-title').textContent = isEn ? 'FAQ' : '常见问题';
-    el('faq-q1').textContent = isEn ? 'How are bonus credits and discounts calculated?' : '赠送积分和折扣怎么算？';
+    el('faq-q1').textContent = isEn ? 'How do fixed packs differ from custom top-ups?' : '固定充值包加赠与自定义金额有什么区别？';
     el('faq-a1a').textContent = isEn
-      ? 'Single top-ups reaching $16, $160, $800, or $1,600 earn +5%, +10%, +15%, and +20% bonus credits respectively (rounded down to whole credits). Amounts under $16 earn no bonus.'
-      : '单次充值满 ¥100、¥1,000、¥5,000、¥10,000，分别加赠 5%、10%、15%、20%。不满 ¥100 不赠分，赠分不足 1 分的部分舍去。';
+      ? 'The 4 fixed packs ($18 / $180 / $900 / $1,800 USD, or ¥100 / ¥1,000 / ¥5,000 / ¥10,000 CNY) earn +5%, +10%, +15%, and +20% bonus credits (~5%–17% effective savings). No extra cart discounts apply.'
+      : '4 个固定充值包（¥100 / $18、¥1,000 / $180、¥5,000 / $900、¥10,000 / $1,800）分别加赠 5%、10%、15%、20% 积分，折合 9.5 折至 8.3 折；购物车不叠加阶梯折扣。';
     el('faq-a1b').textContent = isEn
-      ? 'USD pricing includes a 15% international adjustment ($1 = 6.25 base credits). For example, $160 grants 1,100 credits (~9% effective savings). No additional cart discounts apply.'
-      : '折扣按实付金额除以到账积分折算。例如，充值 ¥1,000 到账 1,100 积分，相当于约 9.1 折。购物车不再叠加阶梯折扣。';
-    el('faq-q2').textContent = isEn ? 'Do credits or purchased assets expire?' : '积分和已购资产有有效期吗？';
+      ? 'Custom amounts carry 0% bonus ($10 USD min, converted and floored to whole credits; ¥10 CNY min at 1 credit = ¥1). You may switch currencies on the payment page at the live FX rate (2 decimals; USD requires $10 min).'
+      : '自定义金额仅作原价按需补差，不赠分（0 赠分）：国内 ¥10 起充（1 积分 = ¥1），国际 $10 起充按汇率折算并向下取整。支付页支持手动切换币种（按实时汇率精确至分/美分；折合不足 $10 时不可切换美元支付）。';
+    el('faq-q2').textContent = isEn ? 'Validity, deduction order, and partial-credit rules?' : '积分有效期、扣费顺序与海外抵扣规则？';
     el('faq-a2').textContent = isEn
-      ? 'Both purchased and bonus credits never expire. Bonus credits are consumed first. Purchased assets remain downloadable permanently.'
-      : '充值积分和赠送积分都永久有效。购买资产时优先扣除赠送积分，已购资产可永久下载。';
-    el('faq-q3').textContent = isEn ? 'How do I request an invoice?' : '如何申请发票？';
+      ? 'Purchased and pack-bonus credits never expire (event/campaign bonuses follow event terms). Bonus credits are deducted first. Purchased assets stay downloadable permanently. For overseas partial-credit checkout, remaining fiat must be at least $1.00 USD (or $0 when fully covered by credits).'
+      : '充值及加赠积分永久有效（官方赛事/活动赠分有效期以具体活动为准）；消费时优先扣除赠送积分；已购资产永久可下载。海外用积分部分抵扣补差时，剩余法币应付金额不得低于 $1.00 USD（积分充足时支持 0 元全额抵扣）。';
+    el('faq-q3').textContent = isEn ? 'Eligibility and invoicing policy?' : '购买资格与开票说明？';
     el('faq-a3').innerHTML = isEn
-      ? 'Open "<button type="button" id="to-ledger">History & Invoices</button>" and click "Request Invoice" on any payment record. Invoices are issued for top-up payments only.'
-      : '在「<button type="button" id="to-ledger">积分明细与开票</button>」中找到充值记录，点击「申请开票」。增值税电子发票按充值实付金额开具，赠分和单次资产购买不单独开票。';
+      ? 'Verified personal, enterprise, and studio accounts may top up without limit. Credits are non-refundable, non-withdrawable, and non-transferable. Self-service invoicing is not enabled in this release — view records in "<button type="button" id="to-ledger">History & Invoices</button>" and contact support to invoice the actual paid amount (bonus and credit spends are not invoiced separately).'
+      : '已认证的个人、企业及工作室账号均可不限次购买（未认证账号需先完成认证）；充值后不支持退款、提现或转赠。本版本暂不接自助开票，可在「<button type="button" id="to-ledger">积分明细与开票</button>」查看实付记录并联系工作人员协助按实付金额开票，赠分与积分消费部分不重复开票。';
     el('to-ledger').onclick = openLedgerShortcut;
 
     // Enterprise / Studio
@@ -740,27 +987,27 @@ details[open] summary::after {transform:rotate(225deg)}
     el('th-inv').textContent = isEn ? 'Invoice' : '发票';
 
     if(isEn && !state.usd){
-      el('main-sub').textContent='1 credit = ¥1 · Credits never expire · Up to 20% bonus';
-      el('custom-help').textContent='Top up ¥10 to ¥50,000 with automatic tier bonuses.';
-      el('faq-a1a').textContent='Top up ¥100 / ¥1,000 / ¥5,000 / ¥10,000 to receive 5% / 10% / 15% / 20% extra credits.';
-      el('faq-a1b').textContent='Bonuses are rounded down. A ¥1,000 top-up gives you 1,100 credits.';
+      el('main-sub').textContent='1 credit = ¥1 · Credits never expire · Up to 20% bonus on fixed packs';
+      el('custom-help').textContent='Top up ¥10 – ¥10,000 CNY on demand. Bonus credits apply to fixed packs only.';
+      el('faq-a1a').textContent='Fixed packs (¥100 / ¥1,000 / ¥5,000 / ¥10,000) receive +5% / +10% / +15% / +20% bonus credits.';
+      el('faq-a1b').textContent='Custom amounts do not include bonus credits (¥10 min, 1 credit = ¥1). Cross-currency payment converts at live FX (min $10 USD).';
     }
     if(!isEn && state.usd){
-      el('main-sub').textContent='USD · $1 = 6.25 积分';
-      el('custom-help').textContent='USD $2 – $8,000';
-      el('faq-a1a').textContent='USD $16 / $160 / $800 / $1,600 → +5% / +10% / +15% / +20%';
-      el('faq-a1b').textContent='$160 → 1,100 积分';
+      el('main-sub').innerHTML='美元独立整数定价<i></i>积分永久有效<i></i>固定充值包最高加赠 <b>20%</b>';
+      el('custom-help').textContent='可充 $10 – $2,000 USD，按汇率折算向下取整，不参与加赠活动。';
+      el('faq-a1a').textContent='美元固定包 $18 / $180 / $900 / $1,800 对应加赠 5% / 10% / 15% / 20%。';
+      el('faq-a1b').textContent='自定义美元充值 $10 起充，0 赠分并向下取整。';
     }
     if(state.lang==='ja'){
       const labels={'main-title':'クレジットプラン','tab-topup':'チャージ','tab-enterprise':'法人・スタジオ','tab-ledger':'履歴・領収書','custom-title':'金額指定','custom-buy-btn':'購入する','th-time':'日時','th-desc':'内容','th-paid':'支払額','th-delta':'増減','th-bal':'残高','th-inv':'領収書','faq-title':'よくある質問'};
       for(const [id,label] of Object.entries(labels))el(id).textContent=label;
-      el('faq-q1').textContent='ボーナスの計算方法は？';
-      el('faq-a1a').textContent=(state.usd?'USD 16 / 160 / 800 / 1,600':'CNY 100 / 1,000 / 5,000 / 10,000')+' → +5% / +10% / +15% / +20%';
-      el('faq-a1b').textContent='ボーナスの小数点以下は切り捨てられます。';
+      el('faq-q1').textContent='固定パックと金額指定の違いは？';
+      el('faq-a1a').textContent=(state.usd?'USD 18 / 180 / 900 / 1,800':'CNY 100 / 1,000 / 5,000 / 10,000')+' → +5% / +10% / +15% / +20% ボーナス';
+      el('faq-a1b').textContent='金額指定チャージはボーナスなし（0%）、USD換算時は切り捨てとなります。';
       el('faq-q2').textContent='有効期限はありますか？';
       el('faq-a2').textContent='有効期限はありません。ボーナスから先に使用されます。';
       el('faq-q3').textContent='領収書を申請するには？';
-      el('faq-a3').textContent='履歴から対象の購入を選び、領収書を申請してください。';
+      el('faq-a3').textContent='履歴から対象の購入を選び、サポートへ領収書発行をご依頼ください。';
       el('ent-t1').textContent='法人ライセンス';
       el('ent-t2').textContent='カスタムスキャン';
       el('ent-s1').textContent='案件数や素材数に応じた商用ライセンス';
@@ -768,24 +1015,21 @@ details[open] summary::after {transform:rotate(225deg)}
       el('ent-l1').innerHTML='<li>案件単位・年間契約に対応</li><li>商用ライセンス証明書を発行</li><li>専任担当者がサポート</li>';
       el('ent-l2').innerHTML='<li>高精度スキャンと8K PBR素材</li><li>共同制作に対応</li><li>秘密保持契約に対応</li>';
       el('ent-b1').textContent=el('ent-b2').textContent='お問い合わせ';
-      el('custom-in').placeholder='整数を入力';
-      el('main-sub').textContent=(state.usd?'USD $1 = 6.25':'CNY ¥1 = 1')+' クレジット · 最大20％ボーナス';
-      el('custom-help').textContent=state.usd?'USD $2 – $8,000':'CNY ¥10 – ¥50,000';
-      el('notice-txt').textContent='チャージ後の返金・換金はできません。領収書は履歴から申請できます。';
+      el('custom-in').placeholder='正の整数を入力';
+      el('main-sub').textContent=(state.usd?'USD 固定整数価格':'CNY ¥1 = 1 クレジット')+' · 固定パック最大20％ボーナス';
+      el('custom-help').textContent=state.usd?'USD $10 – $2,000（ボーナスなし）':'CNY ¥10 – ¥10,000（ボーナスなし）';
+      el('notice-txt').textContent='チャージ後の返金・換金はできません。領収書はサポートまでお問い合わせください。';
     }
     // Reset custom input preview cleanly on currency switch
     cin.value = '';
     ceq.textContent = '';
     ceq.classList.remove('error');
-    upsell.classList.remove('show');
-    state.upsellPack = null;
 
     renderPacks();
     renderLedger();
+    if (state.activeOrder) renderPaymentSheet();
   }
 
-  const fmt = n => n.toLocaleString('en-US');
-  const el = id => document.getElementById(id);
   const tabs = Array.from(document.querySelectorAll('.pm-tab'));
   function switchTab(tab) {
     // Preserve the viewport even when the new panel is shorter than the old one.
@@ -818,108 +1062,63 @@ details[open] summary::after {transform:rotate(225deg)}
   }
   el('hd-bal-pill').onclick = el('to-ledger').onclick = openLedgerShortcut;
   document.querySelectorAll('[data-lang]').forEach(function (b) {
-    b.onclick = function () { applyLang(b.getAttribute('data-lang')); };
+    b.onclick = function () {
+      var nextLang = b.getAttribute('data-lang');
+      state.usd = (nextLang === 'en');
+      applyLang(nextLang);
+    };
   });
   el('ent-art-1').innerHTML = '<div class="pms-aurora" aria-hidden="true"><span class="pms-orb pms-orb-a"></span><span class="pms-orb pms-orb-b"></span></div>';
   el('ent-art-2').innerHTML = '<div class="pms-aurora" aria-hidden="true"><span class="pms-orb pms-orb-a"></span><span class="pms-orb pms-orb-b"></span></div>';
 
-  // Wire custom amount input + smart upsell
+  // Wire custom amount input (strictly positive integer, 0% bonus, no upsell prompt)
   var cin = document.getElementById('custom-in');
   var ceq = document.getElementById('custom-eq');
-  var upsell = document.getElementById('custom-upsell');
-  var upsellTxt = document.getElementById('upsell-text');
   cin.addEventListener('input', function () {
     const isEn = state.lang === 'en';
-    const minV = state.usd ? 2 : 10;
-    const maxV = state.usd ? 8000 : 50000;
+    const cur = state.usd ? 'USD' : 'CNY';
+    const lim = CONFIG.custom[cur];
+    const cleaned = cin.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    if (cin.value !== cleaned) cin.value = cleaned;
     const digits = cin.value;
     const v = Number(digits);
-    const invalid = !/^[0-9]+$/.test(digits) || v < minV || v > maxV;
+    const invalid = !/^[1-9][0-9]*$/.test(digits) || v < lim.min || v > lim.max;
     cin.setAttribute('aria-invalid', String(invalid && !!digits));
     ceq.classList.toggle('error', invalid && !!digits);
     if (invalid) {
-      ceq.textContent = digits ? ((isEn?'Integer only · ':'整数 · ')+el('custom-curr').textContent+minV+' – '+fmt(maxV)) : '';
-      upsell.classList.remove('show');
-      state.upsellPack = null;
+      ceq.textContent = digits ? ((isEn ? 'Integer · ' : '正整数 · ') + el('custom-curr').textContent + lim.min + ' – ' + fmt(lim.max)) : '';
       return;
     }
-    var calc = calcCustomTier(v,state.usd?'en':'zh');
+    var calc = calcCustomOrder(v, cur);
     ceq.innerHTML = isEn
-      ? ('Get ' + fmt(calc.total) + ' Credits' + (calc.bonus ? '<small>+' + fmt(calc.bonus) + ' bonus</small>' : ''))
-      : ('到账 ' + fmt(calc.total) + ' 积分' + (calc.bonus ? '<small>含赠 ' + fmt(calc.bonus) + '</small>' : ''));
-    var hit = null;
-    if (state.usd) {
-      if (v >= 13 && v < 16) hit = PACKS[0];
-      else if (v >= 130 && v < 160) hit = PACKS[1];
-      else if (v >= 680 && v < 800) hit = PACKS[2];
-      else if (v >= 1360 && v < 1600) hit = PACKS[3];
-    } else {
-      if (v >= 80 && v < 100) hit = PACKS[0];
-      else if (v >= 800 && v < 1000) hit = PACKS[1];
-      else if (v >= 4200 && v < 5000) hit = PACKS[2];
-      else if (v >= 8500 && v < 10000) hit = PACKS[3];
-    }
-    state.upsellPack = hit;
-    if (hit) {
-      var targetAmt = state.usd ? hit.usd : hit.cny;
-      var diff = targetAmt - v;
-      upsellTxt.textContent = isEn
-        ? ('Add ' + el('custom-curr').textContent + fmt(diff) + ' to earn ' + fmt(hit.bonus) + ' bonus credits (' + hit.pct + '%).')
-        : ('多充 ' + el('custom-curr').textContent + fmt(diff) + '，可获赠 ' + fmt(hit.bonus) + ' 积分（' + hit.pct + '%）。');
-      el('upsell-go').textContent = isEn
-        ? ('Buy ' + el('custom-curr').textContent + fmt(targetAmt) + ' ' + hit.nameEn + ' →')
-        : ('购买 ' + el('custom-curr').textContent + fmt(targetAmt) + ' ' + hit.name + ' →');
-      upsell.classList.add('show');
-    } else {
-      upsell.classList.remove('show');
-    }
+      ? ('Get ' + fmt(calc.total) + ' Credits')
+      : ('到账 ' + fmt(calc.total) + ' 积分');
   });
-  document.getElementById('upsell-go').onclick = function () {
-    if (!state.upsellPack) return;
-    var isEn = state.lang === 'en';
-    var pk = state.upsellPack;
-    goPbrMaxCheckout({
-      name: isEn ? pk.nameEn : pk.name,
-      amount: state.usd ? pk.usd : pk.cny,
-      currency: state.usd ? 'USD' : 'CNY',
-      base: pk.base,
-      bonus: pk.bonus,
-      total: pk.total
-    });
-  };
   document.getElementById('custom-buy-btn').onclick = function () {
     var isEn = state.lang === 'en';
-    var minV = state.usd ? 2 : 10;
-    var maxV = state.usd ? 8000 : 50000;
+    var cur = state.usd ? 'USD' : 'CNY';
+    var lim = CONFIG.custom[cur];
     var v = Number(cin.value);
-    if (!/^[0-9]+$/.test(cin.value) || v < minV || v > maxV) {
-      toast((isEn?'Integer only · ':'整数 · ')+el('custom-curr').textContent+minV+' – '+fmt(maxV));
+    if (!/^[1-9][0-9]*$/.test(cin.value) || v < lim.min || v > lim.max) {
+      toast((isEn ? 'Positive integer only · ' : '请输入正整数 · ') + el('custom-curr').textContent + lim.min + ' – ' + fmt(lim.max));
       cin.focus();
       return;
     }
-    var calc = calcCustomTier(v,state.usd?'en':'zh');
-    goPbrMaxCheckout({
-      name: isEn ? 'Custom Amount' : ('自定义金额充值' + (calc.pct > 0 ? ('（享 +' + calc.pct + '%）') : '')),
-      amount: v,
-      currency: state.usd ? 'USD' : 'CNY',
-      base: calc.base,
-      bonus: calc.bonus,
-      total: calc.total
-    });
+    openPaymentSheet({ customAmount: v, currency: cur });
   };
 
-  // Reject malformed amounts instead of turning e.g. 10.5 into 105.
+  // Reject non-digit inputs cleanly
   cin.addEventListener('beforeinput', e => {
     if (e.data && /[^0-9]/.test(e.data) && !e.isComposing) {
       e.preventDefault();
-      toast(state.lang === 'en' ? 'Integer amount only' : '请输入整数金额');
+      toast(state.lang === 'en' ? 'Positive integer only' : '请输入正整数金额');
     }
   });
   cin.addEventListener('paste', e => {
     const pasted = e.clipboardData.getData('text').trim();
-    if (!/^[0-9]+$/.test(pasted)) {
+    if (!/^[1-9][0-9]*$/.test(pasted)) {
       e.preventDefault();
-      toast(state.lang === 'en' ? 'Integer amount only' : '请输入整数金额');
+      toast(state.lang === 'en' ? 'Positive integer only' : '请输入正整数金额');
     }
   });
   // Wire enterprise inquiry buttons
@@ -939,7 +1138,7 @@ details[open] summary::after {transform:rotate(225deg)}
     var d = e.data || {};
     if (e.source===window.parent && d.type === 'pbrmax-points-init') {
       state.accountType=d.accountType;
-      state.usd=d.region==='intl';
+      state.usd=(d.lang === 'en') || (d.region === 'intl');
       state.purchased=d.purchased??d.balance??0;
       state.bonus=d.bonus??0;
       state.ledger=d.ledger||[];
@@ -951,8 +1150,14 @@ details[open] summary::after {transform:rotate(225deg)}
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && document.documentElement.classList.contains('is-embed')) {
-      try { window.parent.postMessage({ type: 'pbrmax-close-points-modal' }, '*'); } catch (_) {}
+    if (e.key === 'Escape') {
+      if (el('pay-ov') && el('pay-ov').classList.contains('open')) {
+        closePaymentSheet();
+        return;
+      }
+      if (document.documentElement.classList.contains('is-embed')) {
+        try { window.parent.postMessage({ type: 'pbrmax-close-points-modal' }, '*'); } catch (_) {}
+      }
     }
   });
 

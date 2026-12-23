@@ -230,6 +230,13 @@
     return true;
   }
 
+  function formatMoneyAmt(val) {
+    var num = Number(val) || 0;
+    return Number.isInteger(num)
+      ? num.toLocaleString('en-US')
+      : num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   function topup(amount, title, cnyPaid, bonusAmt, usdPaid) {
     var amt = Math.max(0, Math.round(Number(amount) || 0));
     var bonus = Math.max(0, Math.round(Number(bonusAmt) || 0));
@@ -238,8 +245,11 @@
     st.purchasedCredits += principal;
     st.bonusCredits += bonus;
     st.balance = st.purchasedCredits + st.bonusCredits;
-    var note = cnyPaid
-      ? ('实付 ¥' + Number(cnyPaid).toLocaleString('en-US') + (bonus > 0 ? (' · 含赠 ' + bonus.toLocaleString('en-US') + ' 积分') : '') + ' · 永久有效 · 可开票')
+    var paidLabel = usdPaid
+      ? ('实付 $' + formatMoneyAmt(usdPaid) + ' USD')
+      : (cnyPaid ? ('实付 ¥' + formatMoneyAmt(cnyPaid)) : '');
+    var note = paidLabel
+      ? (paidLabel + (bonus > 0 ? (' · 含赠 ' + bonus.toLocaleString('en-US') + ' 积分') : '') + ' · 永久有效 · 联系客服按实付开票')
       : '永久有效';
     st.ledger.unshift({
       id: 'lg-' + Date.now(),
@@ -254,7 +264,7 @@
     });
     st.ledger = st.ledger.slice(0, 40);
     saveState(st);
-    showMiniToast('已到账 +' + amt.toLocaleString('en-US') + ' 积分（可在明细中按充值记录申请开票）');
+    showMiniToast('充值成功 · 到账 +' + amt.toLocaleString('en-US') + ' 积分（如需开票请联系工作人员按实付金额办理）');
   }
 
   function requestInvoice(ledgerId) {
