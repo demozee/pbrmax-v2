@@ -4143,10 +4143,17 @@ function navTo(page, params) {
     };
     body.querySelector('#mp-pv-ws').onclick = function () {
       try {
+        var firstImg = (it.referenceViews && it.referenceViews[0]) || it.image || '';
         sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
-          assetId: it.id, from: 'mind_palace', worldTags: getWorldTags(it),
-          mode: it.referenceViews ? 'single_reference' : 'four_view',
-          title: it.title, views: ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK']
+          assetId: it.id,
+          assetKind: it.referenceViews ? 'four_view' : 'concept_2d',
+          from: 'mind_palace',
+          worldTags: getWorldTags(it),
+          mode: it.referenceViews ? 'four_view' : 'single_reference',
+          title: it.title,
+          image: firstImg,
+          referenceViews: it.referenceViews || null,
+          views: ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK']
         }));
       } catch (_) {}
       navTo('generate', { assetId: it.id });
@@ -5367,7 +5374,7 @@ function navTo(page, params) {
         });
         if(getAccountType()!==window.PBRMAX_STORE.space || !panel.classList.contains('open'))return;
         const draftId=upsertStudioAsset(v,asset,finish,false);
-        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'),JSON.stringify({assetId:draftId,referenceId:asset.isPreview?null:v.id,prompt:v.prompt||'',mode:'four_view',from:'atlas_studio',worldTags,
+        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'),JSON.stringify({assetId:draftId,assetKind:'four_view',referenceId:asset.isPreview?null:v.id,prompt:v.prompt||'',title:v.title||asset.title||'',mode:'four_view',from:'atlas_studio',worldTags,
           studioSheet:sheet.toDataURL('image/jpeg',.93),scanMatName:finish[0],scanLightName:'正面、左侧、右侧、背面'}));
         persist();
         navTo('generate',{assetId:draftId});
