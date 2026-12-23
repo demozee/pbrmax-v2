@@ -5042,6 +5042,11 @@ function inPort(n) {
     data["frames"][1]["aliases"] = ["discover", "assets", "library", "page-2"]
     data["frames"][1]["content"] = assets_v2_html
 
+    # Replace Frame 2 (generate -> 「工坊」 dynamic multi-paradigm workshop) with workshop_v2.html
+    workshop_v2_html = (ROOT / "workshop_v2.html").read_text(encoding="utf-8")
+    data["frames"][2]["name"] = "generate"
+    data["frames"][2]["content"] = workshop_v2_html
+
     # Replace Frame 3 (dashboard -> 「我的资产」 management & data hub) with my_assets_v2.html
     my_assets_v2_html = (ROOT / "my_assets_v2.html").read_text(encoding="utf-8")
     data["frames"][3]["name"] = "dashboard"
@@ -5071,8 +5076,8 @@ function inPort(n) {
         "content": mcp_v2_html
     })
 
-    # Unify TopNav in remaining React frames (generate, creator_studio) -> 资产库 | 图谱 | 工坊 | 我的资产
-    for fi in (2, 4):
+    # Unify TopNav in remaining React frame (creator_studio) -> 资产库 | 图谱 | 工坊 | 我的资产
+    for fi in (4,):
         fc = data["frames"][fi]["content"]
         fc = fc.replace("返回资产库", "返回")
         for fn_name in ("jsxDEV", "_jsxDEV"):
@@ -5133,9 +5138,9 @@ function inPort(n) {
     for f in data["frames"]:
         if "</head>" in f["content"]:
             head_tags = f"\n<script>\n{store_js}\n</script>\n<script>\n{export_js}\n</script>"
-            if f["name"] in ("discover","dashboard","atlas"):
+            if f["name"] in ("discover","dashboard","atlas","generate"):
                 head_tags += '\n<script src="pbrmax_real_catalog.js?v=2"></script>'
-            if f["name"] in ("home","discover","atlas"):
+            if f["name"] in ("home","discover","atlas","generate"):
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
             # Shared UI tokens (dark greyscale). Linked last so it follows each frame's own <style> and the :root
             # aliases in the token file win. Only link pbrmax_ui_components.css on frames that actually use .ui-* classes.
@@ -5155,7 +5160,7 @@ function inPort(n) {
     # the first version's palette → the grayscale kit, on the pages that still carried it (the two React frames and
     # the creator program with its gold; the dashboard and the shell with blue-tinted near-blacks)
     for f in data["frames"]:
-        if f["name"] in ("generate", "creator_studio", "creator_program", "dashboard"):
+        if f["name"] in ("creator_studio", "creator_program", "dashboard"):
             f["content"], stats = unify_palette(f["content"])
             print(f"Palette → kit in '{f['name']}': {stats['text']} text, {stats['surface']} surface, "
                   f"{stats['line']} line, {stats['token']} stated token values")

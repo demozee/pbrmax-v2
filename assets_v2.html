@@ -5172,10 +5172,15 @@ function navTo(page, params) {
       try {
         sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
           assetId: it.id,
+          assetKind: 'scan_3d',
           from: 'asset_library',
-          mode: 'single_reference',
+          mode: 'scan_modify',
           title: it.title,
           image: it.image || '',
+          priceTier: it.priceTier || 'm',
+          isFree: Boolean(it.isFree),
+          polyCount: it.polyCount || '',
+          maps: it.maps || ['Albedo', 'Normal', 'Roughness', 'AO'],
           scanMatName: it.resolution || '8K PBR 实扫',
           scanLightName: '无烘焙光照',
           ts: Date.now()
