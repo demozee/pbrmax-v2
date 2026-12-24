@@ -45,8 +45,8 @@
 
   function healSampleImg(src) {
     if (!src || typeof src !== 'string') return src || '';
-    if (/^pbrmax_asset_samples\/images\/.+\.jpe?g$/i.test(src)) {
-      return src.replace(/\.jpe?g$/i, '.webp');
+    if (/^pbrmax_asset_samples\/images\/.+\.(?:webp|jpe?g)$/i.test(src)) {
+      return src.replace(/\.(?:webp|jpe?g)$/i, '.png');
     }
     return src;
   }
@@ -198,10 +198,10 @@
     var s = document.createElement('style');
     s.id = 'pbrmax-co-styles';
     s.textContent = [
-      '.pco-ov{position:fixed;inset:0;z-index:99985;background:rgba(0,0,0,0.58);display:flex;justify-content:flex-end;font-family:"PingFang SC","Geist","Microsoft YaHei",system-ui,sans-serif;color:#FFFFFF;}',
-      '.pco-ov.center{justify-content:center;align-items:center;padding:20px;}',
-      '@keyframes pcoSlideIn{from{transform:translateX(100%);}to{transform:translateX(0);}}',
-      '.pco-drawer{width:100%;max-width:460px;height:100%;background:#0F0F0F;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,0.85);animation:pcoSlideIn 220ms cubic-bezier(0.22,1,0.36,1);}',
+      '.pco-ov{position:fixed;inset:0;z-index:99985;background:rgba(0,0,0,0.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;justify-content:flex-end;font-family:"PingFang SC","Geist","Microsoft YaHei",system-ui,sans-serif;color:#FFFFFF;}',
+      '.pco-ov.center{justify-content:center;align-items:center;padding:24px;}',
+      '@keyframes pcoSlideIn{from{transform:translate3d(100%,0,0);}to{transform:translate3d(0,0,0);}}',
+      '.pco-drawer{width:100%;max-width:460px;height:100%;background:#0F0F0F;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,0.85);transform:translate3d(0,0,0);will-change:transform;contain:layout paint;animation:pcoSlideIn 220ms cubic-bezier(0.22,1,0.36,1);}',
       '.pco-drawer.no-anim{animation:none !important;}',
       '.pco-head{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;}',
       '.pco-body{flex:1;overflow-y:auto;padding:8px 20px 18px;display:flex;flex-direction:column;gap:14px;}',
@@ -211,14 +211,38 @@
       '.pco-btn{height:36px;padding:0 14px;border-radius:6px;border:1px solid #363636;background:#262626;color:#FFFFFF;font-size:12.5px;font-weight:500;cursor:pointer;transition:all 120ms;}',
       '.pco-btn:hover{background:#363636;border-color:#484848;}',
       '@keyframes pcoPillSweep{0%{transform:translateX(-125%) skewX(-22deg);opacity:0}20%{opacity:.9}80%{opacity:.9}100%{transform:translateX(260%) skewX(-22deg);opacity:0}}',
-      '.pco-btn.primary{position:relative;overflow:hidden;isolation:isolate;background:#F4F5F7;color:#080A0C;border:none;border-radius:999px;font-weight:600;transition:background 180ms,box-shadow 220ms,transform 180ms;}',
-      '.pco-btn.primary::after{content:"";position:absolute;inset:-4px 0;width:46%;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(51,205,150,0.36) 35%,rgba(47,177,255,0.42) 65%,transparent 100%);transform:translateX(-130%) skewX(-22deg);opacity:0;}',
-      '.pco-btn.primary:hover{background:#FFFFFF;box-shadow:0 8px 24px rgba(47,177,255,0.22),0 0 0 1px rgba(51,205,150,0.28);transform:translateY(-1px);}',
+      '.pco-btn.primary{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(96deg,#1B7F69 0%,#1A6EA8 100%);color:#FFFFFF;border:none;border-radius:999px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,0.18),0 4px 14px rgba(10,32,46,0.34);transition:background 180ms,box-shadow 220ms,transform 180ms;}',
+      '.pco-btn.primary::after{content:"";position:absolute;inset:-4px 0;width:44%;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.22) 50%,transparent 100%);transform:translateX(-130%) skewX(-22deg);opacity:0;}',
+      '.pco-btn.primary:hover{background:linear-gradient(96deg,#21947B 0%,#2080C0 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.26),0 8px 22px rgba(26,110,168,0.30);transform:translateY(-1px);}',
       '.pco-btn.primary:hover::after{animation:pcoPillSweep 0.78s cubic-bezier(.22,1,.36,1) forwards;}',
-      '.pco-btn.pay-lg{height:48px;border-radius:999px;font-size:14.5px;font-weight:600;letter-spacing:0.01em;}',
+      '.pco-btn.pay-lg{height:42px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:0.01em;}',
       '.pco-btn.sm{height:28px;padding:0 10px;font-size:11.5px;}',
-      '.pco-in{width:100%;height:34px;padding:0 10px;border-radius:6px;border:1px solid #363636;background:#0F0F0F;color:#FFFFFF;font-size:12.5px;outline:none;}',
-      '.pco-in:focus{border-color:#FFFFFF;}',
+      '.pco-in{width:100%;height:40px;padding:0 13px;border-radius:10px;border:1px solid rgba(255,255,255,0.10);background:#0E0E0E;color:#FFFFFF;font-size:13px;outline:none;transition:border-color 140ms ease;}',
+      '.pco-in:focus{border-color:rgba(51,205,150,0.55);}',
+      '.pco-in::placeholder{color:#5E5E5E;}',
+      '.pco-dlg{width:100%;max-width:560px;max-height:min(88vh,720px);overflow-y:auto;border-radius:18px;border:1px solid rgba(255,255,255,0.10);background:#141414;box-shadow:0 28px 80px rgba(0,0,0,0.78);padding:26px 28px 24px;display:flex;flex-direction:column;gap:18px;}',
+      '.pco-dlg-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;}',
+      '.pco-dlg-title{margin:0;font-size:17px;font-weight:600;color:#FFFFFF;letter-spacing:-0.01em;}',
+      '.pco-dlg-x{width:32px;height:32px;border-radius:999px;border:0;background:transparent;color:#9A9A9A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background 130ms,color 130ms;}',
+      '.pco-dlg-x:hover{background:rgba(255,255,255,0.08);color:#FFFFFF;}',
+      '.pco-dlg-asset{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:#1A1A1A;border:1px solid rgba(255,255,255,0.06);}',
+      '.pco-dlg-thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;background:#0E0E0E;flex-shrink:0;display:flex;align-items:center;justify-content:center;}',
+      '.pco-dlg-thumb img{width:100%;height:100%;object-fit:contain;padding:3px;display:block;}',
+      '.pco-dlg-ameta{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;}',
+      '.pco-dlg-aname{font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-dlg-asub{font-size:12px;color:#848484;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-dlg-desc{margin:-4px 0 0;font-size:12.5px;color:#969696;line-height:1.65;}',
+      '.pco-dlg-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}',
+      '@media(max-width:540px){.pco-dlg-grid2{grid-template-columns:1fr;}}',
+      '.pco-dlg-fld{display:flex;flex-direction:column;gap:7px;}',
+      '.pco-dlg-lbl{font-size:12px;font-weight:600;color:#D0D0D0;display:flex;align-items:center;justify-content:space-between;}',
+      '.pco-dlg-lbl span.opt{font-weight:400;color:#737373;font-size:11px;}',
+      '.pco-dlg-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px;}',
+      '.pco-dlg-hint{font-size:11.5px;color:#737373;}',
+      '.pco-dlg-btns{display:flex;align-items:center;gap:10px;}',
+      '.pco-dlg-cancel{height:38px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);color:#D0D0D0;font-size:13px;font-weight:500;cursor:pointer;transition:background 130ms,color 130ms;}',
+      '.pco-dlg-cancel:hover{background:rgba(255,255,255,0.11);color:#FFFFFF;}',
+      '.pco-dlg-sub{height:38px;padding:0 22px;border-radius:999px;font-size:13px;}',
       '.pco-tabs{display:flex;gap:6px;padding:0 20px 10px;}',
       '.pco-tab{flex:1;height:34px;border-radius:8px;border:0;background:#161616;color:#A1A1A1;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background 130ms,color 130ms;}',
       '.pco-tab:hover{background:#1E1E1E;color:#FFFFFF;}',
@@ -228,8 +252,8 @@
       '.pco-seg button{height:24px;padding:0 10px;border-radius:4px;font-size:11.5px;color:#C6C6C6;border:none;background:none;cursor:pointer;}',
       '.pco-seg button.active{background:#FFFFFF;color:#000000;font-weight:600;}',
       '.pco-y{color:#FAE319;font-family:"Geist Mono",ui-monospace,monospace;font-weight:600;}',
-      '.pco-modal{width:100%;max-width:600px;max-height:90vh;overflow:auto;border-radius:12px;border:1px solid #363636;background:#0F0F0F;box-shadow:0 30px 90px rgba(0,0,0,0.9);}',
-      '.pco-cert-box{padding:20px;border-radius:8px;border:1px solid #363636;background:#161616;display:flex;flex-direction:column;gap:12px;}',
+      '.pco-modal{width:100%;max-width:600px;max-height:90vh;overflow:auto;border-radius:14px;border:1px solid #363636;background:#141414;box-shadow:0 30px 90px rgba(0,0,0,0.9);}',
+      '.pco-cert-box{padding:20px;border-radius:10px;border:1px solid #363636;background:#1A1A1A;display:flex;flex-direction:column;gap:12px;}',
       '.pco-cert-kv{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:12px;padding:7px 0;border-bottom:1px solid #262626;}',
       '.pco-cert-kv:last-child{border-bottom:none;}'
     ].join('');
@@ -244,11 +268,11 @@
     } catch (_) {}
   }
 
-  function closeDrawer() {
+  function closeDrawer(silent) {
     directBuyItem = null;
     var el = document.getElementById('pbrmax-co-drawer-ov');
     if (el) el.remove();
-    notifyDrawer(false);
+    if (!silent) notifyDrawer(false);
   }
 
   function closeModal() {
@@ -256,19 +280,23 @@
     if (el) el.remove();
   }
 
-  function openCart(preserveDirect, instant) {
+  function openCart(preserveDirect, instant, silent) {
     ensureStyles();
     if (!preserveDirect) directBuyItem = null;
-    var oldOv = document.getElementById('pbrmax-co-drawer-ov');
-    var alreadyOpen = Boolean(oldOv);
-    if (oldOv) oldOv.remove();
-    var ov = document.createElement('div');
-    ov.id = 'pbrmax-co-drawer-ov';
-    ov.className = 'pco-ov';
-    ov.addEventListener('click', function (e) { if (e.target === ov) closeDrawer(); });
-    ov.innerHTML = '<div class="pco-drawer' + ((instant || alreadyOpen) ? ' no-anim' : '') + '" id="pbrmax-co-drawer"></div>';
-    document.body.appendChild(ov);
-    notifyDrawer(true);
+    var ov = document.getElementById('pbrmax-co-drawer-ov');
+    var alreadyOpen = Boolean(ov);
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'pbrmax-co-drawer-ov';
+      ov.className = 'pco-ov';
+      ov.addEventListener('click', function (e) { if (e.target === ov) closeDrawer(); });
+      ov.innerHTML = '<div class="pco-drawer' + (instant ? ' no-anim' : '') + '" id="pbrmax-co-drawer"></div>';
+      document.body.appendChild(ov);
+    } else {
+      var dr = ov.querySelector('.pco-drawer');
+      if (dr) dr.classList.toggle('no-anim', Boolean(instant || alreadyOpen));
+    }
+    if (!silent) notifyDrawer(true);
     renderDrawer();
   }
 
@@ -635,26 +663,53 @@
       ? (list.slice(0, 2).map(function (x) { return x.name; }).join('、') + ' 等 ' + list.length + ' 件')
       : (list[0] ? list[0].name : '大型实扫重器');
     var st = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getState() : { enterpriseProfile: {}, personalProfile: {} };
+    var firstItem = list[0] || {};
+    var thumbSrc = healSampleImg(firstItem.image || '');
+    var subMeta = list.length > 1
+      ? ('共 ' + list.length + ' 件 IP 典藏 · ' + list.map(function (x) { return x.name; }).slice(0, 3).join('、'))
+      : ([firstItem.id ? ('ID:' + firstItem.id) : '', firstItem.spec || '8K 16-bit 原始扫描 · 专属合规证书'].filter(Boolean).join(' · '));
     var ov = document.createElement('div');
     ov.id = 'pbrmax-co-modal-ov';
     ov.className = 'pco-ov center';
     ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
-    ov.innerHTML = '<div class="pco-modal" style="max-width:500px">' +
-      '<div class="pco-head">' +
-        '<div><div style="font-size:15px;font-weight:600">IP 重器 · 项目授权咨询</div><div style="font-size:11.5px;color:#7A7A7A;margin-top:2px">' + summaryLabel + '</div></div>' +
-        '<button type="button" class="pco-btn sm" id="pco-ip-close">×</button>' +
+    ov.innerHTML = '<div class="pco-dlg">' +
+      '<div class="pco-dlg-hd">' +
+        '<h3 class="pco-dlg-title">IP 典藏 · 项目授权咨询</h3>' +
+        '<button type="button" class="pco-dlg-x" id="pco-ip-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button>' +
       '</div>' +
-      '<div style="padding:18px 20px;display:flex;flex-direction:column;gap:10px">' +
-        '<div style="font-size:12px;color:#C6C6C6;line-height:1.6">彩塑、佛像、整栋古建筑等 IP 级重器采用按项目单独签约授权，提供全精度原始扫描数据与专属合规证书。</div>' +
-        (list.length > 1 ? ('<div style="padding:10px 12px;border-radius:8px;background:#161616;font-size:12px;color:#E5E5E5;line-height:1.6">已选清单（' + list.length + ' 件）：' + list.map(function (x) { return x.name; }).join('、') + '</div>') : '') +
-        '<input class="pco-in" id="pco-ip-co" placeholder="公司名称 / 工作室" value="' + ((st.enterpriseProfile && st.enterpriseProfile.company) || '') + '" />' +
-        '<input class="pco-in" id="pco-ip-proj" placeholder="使用项目名称与上线周期" value="' + ((st.enterpriseProfile && st.enterpriseProfile.activeProject) || '') + '" />' +
-        '<input class="pco-in" id="pco-ip-phone" placeholder="联系手机号 / 微信" value="' + ((st.personalProfile && st.personalProfile.phone) || '') + '" />' +
-        '<button type="button" class="pco-btn primary pay-lg" id="pco-ip-sub" style="margin-top:4px">提交项目授权咨询</button>' +
+      '<div class="pco-dlg-asset">' +
+        '<div class="pco-dlg-thumb">' + (thumbSrc ? ('<img src="' + thumbSrc + '" alt="" onerror="this.style.display=\'none\'" />') : '<span style="color:#666;font-size:11px">IP</span>') + '</div>' +
+        '<div class="pco-dlg-ameta">' +
+          '<div class="pco-dlg-aname">' + summaryLabel + '</div>' +
+          '<div class="pco-dlg-asub">' + subMeta + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<p class="pco-dlg-desc">彩塑、佛像与整栋古建等 IP 级资产采用按项目单独签约授权，交付全精度原始扫描数据与专属合规证书。</p>' +
+      '<div class="pco-dlg-grid2">' +
+        '<div class="pco-dlg-fld">' +
+          '<div class="pco-dlg-lbl"><span>公司 / 工作室</span></div>' +
+          '<input class="pco-in" id="pco-ip-co" placeholder="例如：深空互动娱乐" value="' + ((st.enterpriseProfile && st.enterpriseProfile.company) || '') + '" />' +
+        '</div>' +
+        '<div class="pco-dlg-fld">' +
+          '<div class="pco-dlg-lbl"><span>联系方式</span><span class="opt">手机 / 微信</span></div>' +
+          '<input class="pco-in" id="pco-ip-phone" placeholder="便于商务快速对接" value="' + ((st.personalProfile && st.personalProfile.phone) || '') + '" />' +
+        '</div>' +
+      '</div>' +
+      '<div class="pco-dlg-fld">' +
+        '<div class="pco-dlg-lbl"><span>使用项目与周期</span><span class="opt">选填</span></div>' +
+        '<input class="pco-in" id="pco-ip-proj" placeholder="例如：唐代雨后废墟 · UE5 / 预计 2027 Q2 上线" value="' + ((st.enterpriseProfile && st.enterpriseProfile.activeProject) || '') + '" />' +
+      '</div>' +
+      '<div class="pco-dlg-ft">' +
+        '<span class="pco-dlg-hint">提交后 15 分钟内由专属商务对接报价</span>' +
+        '<div class="pco-dlg-btns">' +
+          '<button type="button" class="pco-dlg-cancel" id="pco-ip-cancel">取消</button>' +
+          '<button type="button" class="pco-btn primary pco-dlg-sub" id="pco-ip-sub">提交咨询</button>' +
+        '</div>' +
       '</div>' +
     '</div>';
     document.body.appendChild(ov);
     ov.querySelector('#pco-ip-close').onclick = closeModal;
+    ov.querySelector('#pco-ip-cancel').onclick = closeModal;
     ov.querySelector('#pco-ip-sub').onclick = function () {
       if (fromCart && list.length) {
         var ids = list.map(function (x) { return x.id; });
@@ -674,8 +729,8 @@
 
   window.addEventListener('message', function (e) {
     var d = e.data || {};
-    if (d.type === 'pbrmax-open-cart') openCart(false, Boolean(d.instant));
-    else if (d.type === 'pbrmax-close-cart') closeDrawer();
+    if (d.type === 'pbrmax-open-cart') openCart(false, Boolean(d.instant), Boolean(d.silent));
+    else if (d.type === 'pbrmax-close-cart') closeDrawer(Boolean(d.silent));
     else if (d.type === 'pbrmax-set-account-type') {
       directBuyItem = null;
       setTimeout(function () {
@@ -772,6 +827,7 @@
     addBatchToCart: addBatchToCart,
     removeFromCart: removeFromCart,
     openCart: openCart,
+    closeDrawer: closeDrawer,
     buyNow: buyNow,
     openIpInquiry: openIpInquiry,
     getCertificates: loadCerts,
