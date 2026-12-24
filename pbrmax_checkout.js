@@ -177,6 +177,8 @@
       image: item.image || '',
       typeZh: item.typeZh || '3D模型',
       priceTier: item.priceTier || 'l2',
+      fixedPrice: typeof item.fixedPrice === 'number' ? item.fixedPrice : null,
+      noCertificate: Boolean(item.noCertificate),
       tierLabel: item.tierLabel || 'PBRMAX 扫描级',
       provenance: item.tier === 'gen' ? 'ai_assisted' : 'clean_ip',
       spec: item.spec || '8K PBR',
@@ -310,6 +312,8 @@
       image: item.image || '',
       typeZh: item.typeZh || '3D 模型',
       priceTier: item.priceTier || 'l2',
+      fixedPrice: typeof item.fixedPrice === 'number' ? item.fixedPrice : null,
+      noCertificate: Boolean(item.noCertificate),
       tierLabel: item.tierLabel || 'PBRMAX 扫描级',
       provenance: item.tier === 'gen' ? 'ai_assisted' : 'clean_ip',
       spec: item.spec || '8K PBR',
@@ -322,8 +326,10 @@
     var isEnt = st.accountType === 'enterprise';
     var subtotal = 0;
     var pricedItems = items.map(function (it) {
-      var unit = window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, st.accountType);
-      if (it.isDailyFree && !isEnt) unit = 0;
+      var unit = typeof it.fixedPrice === 'number'
+        ? it.fixedPrice
+        : window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, st.accountType);
+      if (it.isDailyFree && !isEnt && typeof it.fixedPrice !== 'number') unit = 0;
       subtotal += (unit || 0);
       return Object.assign({}, it, { unitPrice: unit || 0 });
     });
@@ -374,10 +380,14 @@
       var thumb = imgSrc
         ? '<img src="' + imgSrc + '" alt="' + it.name + '" style="width:100%;height:100%;object-fit:contain;padding:3px;display:block" onerror="this.style.display=\'none\'"/>'
         : '<span style="color:#666;font-size:11px">3D</span>';
-      var typeSub = isInq ? (it.typeZh || 'IP 典藏') : ((it.typeZh || '3D模型') + (it.isDailyFree && !isEnt ? ' · 限免' : ''));
+      var typeSub = isInq
+        ? (it.typeZh || 'IP 典藏')
+        : (it.noCertificate
+          ? ((it.typeZh || '3D模型') + ' · 含 AI · 无授权证书')
+          : ((it.typeZh || '3D模型') + (it.isDailyFree && !isEnt ? ' · 限免' : '')));
       var priceTag = isInq
         ? '<span style="font-size:12px;color:#A1A1A1;font-weight:500">单独咨询</span>'
-        : (it.unitPrice === 0 ? '<span style="font-size:12px;color:#A1A1A1;font-weight:500">限免</span>' : ('<span class="pco-y">' + it.unitPrice + ' 积分</span>'));
+        : (it.unitPrice === 0 ? '<span style="font-size:12px;color:#A1A1A1;font-weight:500">' + (it.noCertificate ? '免费' : '限免') + '</span>' : ('<span class="pco-y">' + it.unitPrice + ' 积分</span>'));
       return '<div class="pco-card" style="padding:8px 10px;border:0;border-radius:10px">' +
         '<div class="pco-row" style="gap:12px">' +
           '<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">' +
@@ -477,9 +487,11 @@
       quoteBtn.onclick = function () {
         var entTotal = 0;
         var lines = payItems.map(function (it, idx) {
-          var ep = window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, 'enterprise') || 0;
+          var ep = typeof it.fixedPrice === 'number'
+            ? it.fixedPrice
+            : (window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, 'enterprise') || 0);
           entTotal += ep;
-          return (idx + 1) + '. ' + it.name + ' — 企业商用授权 ' + ep + ' 积分';
+          return (idx + 1) + '. ' + it.name + (it.noCertificate ? ' — 含 AI 统一单价（无授权证书） ' : ' — 企业商用授权 ') + ep + ' 积分';
         });
         var content = 'PBRMAX 企业采购清单\n生成时间：' + nowStr() + '\n----------------------------------------\n' +
           lines.join('\n') + '\n----------------------------------------\n' +
@@ -530,32 +542,39 @@
           var ok = window.PBRMAX_CREDITS.spend(calc.finalTotal, (isEnt ? '企业采购：' : '个人采购：') + payItems[0].name + (payItems.length > 1 ? (' 等 ' + payItems.length + ' 件') : ''));
           if (!ok) return;
 
-          if (isEnt) {
+          var certEligible = calc.items.filter(function (x) { return !x.noCertificate; });
+          var noCertItems = calc.items.filter(function (x) { return Boolean(x.noCertificate); });
+
+          if (isEnt && certEligible.length) {
             var ep = latest.enterpriseProfile || {};
             var holderName = ep.company || '深空互动娱乐有限公司';
             var projectName = ep.activeProject || '唐代雨后废墟 · UE5';
-            var hasAi = payItems.some(function (x) { return x.provenance === 'ai_assisted'; });
+            var certPaid = certEligible.reduce(function (s, x) { return s + (x.unitPrice || 0); }, 0);
             var cert = {
               id: 'PBRMAX-CIP-' + crypto.randomUUID().slice(0,12).toUpperCase(),
               issuedAt: nowStr(),
               licenseType: 'enterprise',
-              provenance: hasAi ? 'ai_assisted' : 'clean_ip',
+              provenance: 'clean_ip',
               holderName: holderName,
               contact: ep.creditCode || '已通过企业资质核验',
               projectName: projectName,
-              items: calc.items.map(function (it) {
+              items: certEligible.map(function (it) {
                 return { id: it.id, name: it.name, priceTier: it.priceTier, paid: it.unitPrice, tierLabel: it.tierLabel };
               }),
-              totalPaid: calc.finalTotal,
+              totalPaid: certPaid,
               hash: fakeHash(holderName + projectName + Date.now())
             };
             var certs = loadCerts(true);
             certs.unshift(cert);
             saveCerts(certs);
-            recordOwnedItems(calc.items, cert);
-          } else {
+            recordOwnedItems(certEligible, cert);
+          } else if (!isEnt && certEligible.length) {
             // 个人版无授权证书，仅用于个人非商业项目
-            recordOwnedItems(calc.items, { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
+            recordOwnedItems(certEligible, { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
+          }
+          if (noCertItems.length) {
+            // 含 AI 资产：按现状提供，不签发项目授权证书
+            recordOwnedItems(noCertItems, { id: '', issuedAt: nowStr(), licenseType: 'ai_as_is', projectName: '含 AI · 按现状使用（无授权证书）' });
           }
 
           if (!isDirect) {
@@ -575,9 +594,12 @@
           throw error;
         }
         closeDrawer();
-        toast(isEnt
-          ? ('已购入 ' + calc.items.length + ' 件企业资产，可在「企业资产中心 · 授权证书」绑定项目并下载证书')
-          : ('已购入 ' + calc.items.length + ' 件资产（个人非商业用途），可在「我的资产」查看'));
+        var allNoCert = calc.items.every(function (x) { return Boolean(x.noCertificate); });
+        toast(allNoCert
+          ? ('已获取 ' + calc.items.length + ' 件含 AI 资产（按现状使用，不签发授权证书），可在「我的资产」查看')
+          : (isEnt
+            ? ('已购入 ' + calc.items.length + ' 件资产，合规授权资产可在「企业资产中心 · 授权证书」绑定项目并下载证书')
+            : ('已购入 ' + calc.items.length + ' 件资产（个人非商业用途），可在「我的资产」查看')));
       }
     }
   }

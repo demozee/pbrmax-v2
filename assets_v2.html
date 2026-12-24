@@ -258,6 +258,21 @@ input, select { font: inherit; color: inherit; }
   .mkt-wall { opacity: 0.42; width: 78%; }
 }
 
+/* Clean AI Asset Usage Notice Card (Replaces License Dropdown for AI Assets) */
+.dv-ai-usage {
+  border-radius: 12px; background: rgba(255, 255, 255, 0.04); padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.dv-ai-usage-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dv-ai-usage-t { font-size: 13px; font-weight: 600; color: #FFFFFF; }
+.dv-ai-usage-tag {
+  height: 20px; padding: 0 7px; border-radius: 5px;
+  background: rgba(26, 22, 16, 0.9); color: #E2C687;
+  font-size: 10.5px; font-weight: 600; display: inline-flex; align-items: center;
+}
+.dv-ai-usage-list { display: flex; flex-direction: column; gap: 7px; font-size: 12px; line-height: 1.55; color: #A6A6B2; }
+.dv-ai-usage-row strong { color: #E4E4EE; font-weight: 600; }
+
 /* Market Card Binary AI Disclosure Tag & Creator Row */
 .c-origin {
   position: absolute; top: 10px; left: 10px; z-index: 4;
@@ -2722,8 +2737,9 @@ function navTo(page, params) {
   }
   function getDisplayPrice(it,mode=getAccountType()) {
     if (it && it.isMarket) {
+      var isAiMkt = it.originTier !== 'human';
       var pAmt = Number(it.pricePersonal || 0);
-      var eAmt = Number(it.priceEnterprise || 0);
+      var eAmt = isAiMkt ? pAmt : Number(it.priceEnterprise || 0);
       var amtM = mode === 'enterprise' ? eAmt : pAmt;
       if (amtM <= 0) return { amount: 0, text: '免费', isIp: false, isFree: true, isMarketFree: true };
       return { amount: amtM, text: amtM + ' 积分', isIp: false, isFree: false, isMarketFree: false };
@@ -3468,16 +3484,21 @@ function navTo(page, params) {
     if (it && it.isMarket) {
       var isHuman = it.originTier === 'human';
       var tLbl = isHuman ? '不含 AI' : '含 AI';
+      var curMode = getAccountType();
+      var pAmt = Number(it.pricePersonal || 0);
+      var eAmt = isHuman ? Number(it.priceEnterprise || pAmt * 5) : pAmt;
       return {
         id: it.id,
         name: it.title,
         image: it.image || '',
         typeZh: it.typeZh || '3D 模型',
-        priceTier: it.pricePersonal <= 15 ? 's' : (it.pricePersonal <= 35 ? 'm' : 'l'),
+        priceTier: pAmt <= 15 ? 's' : (pAmt <= 35 ? 'm' : 'l'),
+        fixedPrice: isHuman ? (curMode === 'enterprise' ? eAmt : pAmt) : pAmt,
+        noCertificate: !isHuman,
         tier: isHuman ? 'creator' : 'gen',
         tierLabel: tLbl,
         spec: (it.resolution || '4K PBR') + (it.qa && it.qa.polys ? (' · ' + it.qa.polys) : ''),
-        isDailyFree: Number(it.pricePersonal || 0) === 0
+        isDailyFree: pAmt === 0
       };
     }
     var isScan = it.stage === 'scan';
@@ -5758,7 +5779,7 @@ function navTo(page, params) {
             '</select>' +
           '</div>' +
           '<div class="corr-fld">' +
-            '<div class="corr-lbl"><span>个人售价（积分，0 为免费）</span></div>' +
+            '<div class="corr-lbl"><span>' + ((isWS || localOrigin !== 'human') ? '统一售价（积分，0 为免费）' : '个人售价（积分，0 为免费）') + '</span></div>' +
             '<input type="number" min="0" max="500" step="1" class="corr-in" id="pub-price" value="' + (isWS ? (wsPick.originTier === 'ai_generated' ? '0' : '15') : '20') + '" />' +
           '</div>' +
         '</div>' +
@@ -5818,7 +5839,7 @@ function navTo(page, params) {
           ratio: 1.0,
           resolution: '4K PBR',
           pricePersonal: priceVal,
-          priceEnterprise: priceVal > 0 ? priceVal * 5 : 0,
+          priceEnterprise: oTier === 'human' ? (priceVal > 0 ? priceVal * 5 : 0) : priceVal,
           downloads: 1,
           publishedAt: '2026-12-24',
           topoPassed: true,
@@ -6066,6 +6087,7 @@ function navTo(page, params) {
         '</button>';
     }
 
+    var isMarketAi = isMarket && it.originTier !== 'human';
     var licSectionHtml = dp.isIp
       ? '<div class="dv-lic-sec">' +
           '<div class="dv-lic-lbl">授权类型</div>' +
@@ -6074,7 +6096,21 @@ function navTo(page, params) {
             '<div class="dv-lic-opt-d">按具体项目单独签约，提供全精度原始扫描数据与专属电子合规证书。</div>' +
           '</div>' +
         '</div>'
-      : (isOwned && isEnt)
+      : isMarketAi
+        ? '<div class="dv-lic-sec">' +
+            '<div class="dv-ai-usage">' +
+              '<div class="dv-ai-usage-hd">' +
+                '<span class="dv-ai-usage-t">使用说明</span>' +
+                '<span class="dv-ai-usage-tag">含 AI</span>' +
+              '</div>' +
+              '<div class="dv-ai-usage-list">' +
+                '<div class="dv-ai-usage-row"><strong>按现状提供：</strong>获取后可用于个人学习、原型验证或商业项目二次加工，不区分个人与企业授权。</div>' +
+                '<div class="dv-ai-usage-row"><strong>无授权证书：</strong>因含生成式 AI 参与，不签发企业项目授权证书，亦不提供版权归属担保。</div>' +
+                '<div class="dv-ai-usage-row"><strong>合规自查：</strong>用于商业发行前请结合当地法规与发行平台要求自行评估并履行 AI 披露义务。</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        : (isOwned && isEnt)
         ? '<div class="dv-owned-bar">' +
             '<div class="dv-owned-bar-l">' +
               '<span class="dv-owned-bar-t">企业商用授权 · 已入库</span>' +
@@ -6146,7 +6182,7 @@ function navTo(page, params) {
     var termsLblTxt = isMarket
       ? (it.originTier === 'human'
           ? (isEnt ? '创作者项目商用协议' : '创作者个人非商业协议')
-          : 'AI 参与资产使用许可与披露说明')
+          : '含 AI 资产使用说明')
       : (dp.isIp ? 'IP 定制授权协议' : (isEnt ? '企业商用授权协议' : '标准个人非商业协议'));
     var detailsSectionHtml =
       '<div class="dv-details">' +
@@ -6155,7 +6191,7 @@ function navTo(page, params) {
           '<span class="dv-dk">物理尺寸</span><span class="dv-dv mono">' + scaleTxt + '</span>' +
           (it.resolution ? '<span class="dv-dk">贴图规格</span><span class="dv-dv mono">' + it.resolution + '</span>' : '') +
           (isMarket && it.qa && it.qa.polys ? '<span class="dv-dk">拓扑面数</span><span class="dv-dv mono">' + it.qa.polys + '</span>' : '') +
-          '<span class="dv-dk">授权条款</span><span class="dv-dv"><button type="button" class="dv-dv-link" id="dv-terms-btn">' + termsLblTxt + '</button></span>' +
+          '<span class="dv-dk">' + (isMarketAi ? '使用说明' : '授权条款') + '</span><span class="dv-dv"><button type="button" class="dv-dv-link" id="dv-terms-btn">' + termsLblTxt + '</button></span>' +
           '<span class="dv-dk">AI 生成</span><span class="dv-dv">' + aiGenTxt + '</span>' +
           '<span class="dv-dk">AI 训练</span><span class="dv-dv">不支持</span>' +
         '</div>' +
@@ -6320,10 +6356,14 @@ function navTo(page, params) {
       ? '<strong class="dv-price-num neutral">单独咨询</strong><span class="dv-price-inline">按具体项目单独签约</span>'
       : (isOwned
         ? '<strong class="dv-price-num owned">已拥有</strong><span class="dv-price-inline">' + activeCfg.name + ' · ' + activeCfg.res + ' ' + activeCfg.fmt + '</span>'
-        : (dp.isFree && (isMarket || !isEnt)
-          ? '<strong class="dv-price-num neutral">' + (isMarket ? '免费' : '限免') + '</strong><span class="dv-price-inline">' + (isMarket ? '创作者免费共享 · 市场作品' : '今日限免 · 个人非商业使用') + '</span>'
-          : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '企业商用授权 · 含授权证书') : '个人非商业使用') + '</span>'));
-    if(previewing && !dp.isIp){
+        : isMarketAi
+          ? (dp.isFree
+            ? '<strong class="dv-price-num neutral">免费</strong><span class="dv-price-inline">免费获取 · 按现状使用（无授权证书）</span>'
+            : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">统一单价 · 按现状使用（无授权证书）</span>')
+          : (dp.isFree && (isMarket || !isEnt)
+            ? '<strong class="dv-price-num neutral">' + (isMarket ? '免费' : '限免') + '</strong><span class="dv-price-inline">' + (isMarket ? '创作者免费共享 · 市场作品' : '今日限免 · 个人非商业使用') + '</span>'
+            : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '企业商用授权 · 含授权证书') : '个人非商业使用') + '</span>'));
+    if(previewing && !dp.isIp && !isMarketAi){
       primaryActionHtml='<button type="button" class="dv-buy" id="dv-switch-space">'+(isEnt && ownedInPersonal ? '切换至企业空间购买商用授权' : ('切换至'+(isEnt?'企业':'个人')+'空间继续'))+'</button>';
     }
     document.getElementById('dv-actions').innerHTML=
@@ -6704,10 +6744,11 @@ function navTo(page, params) {
     var okSvg = '<span class="cert-rico ok" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>';
     var noSvg = '<span class="cert-rico no" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>';
 
+    var isMarketAiCert = isMarket && !isMarketHuman;
     var heading = isMarket
       ? (isMarketHuman
-          ? { title: isEnt ? '创作者项目商用授权' : '创作者个人非商业授权', sub: '认证创作者声明 0% AI 原创 · 平台提供交易凭证与违规下架保障' }
-          : { title: 'AI 参与资产使用许可与披露说明', sub: '本资产含生成式 AI 成分 · 请按发行平台规范披露，不适用官方实扫 Clean-IP 赔付' })
+          ? { title: isEnt ? '创作者项目商用授权' : '创作者个人非商业授权', sub: '认证创作者声明不含 AI · 平台提供交易凭证与违规下架保障' }
+          : { title: '含 AI 资产使用说明', sub: '按现状提供 · 统一单价获取 · 不签发企业项目授权证书与版权担保' })
       : (isIp
         ? { title: 'IP 项目定制授权', sub: '文物 / 古建 IP 级重器 · 按具体项目单独签约并附带专属电子授权书' }
         : (isEnt
@@ -6765,7 +6806,8 @@ function navTo(page, params) {
           ]);
 
     var thumbUrl = it.image || it.previewUrl || '';
-    var metaHtml = (isEnt || isIp)
+    var showCertBlock = (isEnt || isIp) && !isMarketAiCert;
+    var metaHtml = showCertBlock
       ? '<div class="cert-meta-bar">' +
           '<div class="cert-mcell"><span class="cert-mk">被授权主体</span><span class="cert-mv">签约企业（以订单为准）</span></div>' +
           '<div class="cert-mcell"><span class="cert-mk">适用范围</span><span class="cert-mv">' + (isIp ? '签约项目 · 永久有效' : '绑定商用项目 · 永久有效') + '</span></div>' +
@@ -6804,9 +6846,9 @@ function navTo(page, params) {
       '</div>' +
       metaHtml +
       '<div class="cert-ft">' +
-        '<span class="cert-hint">' + (isEnt || isIp ? '下单或签约后可在企业中心下载正式 PDF 授权书' : '如需商用与正式授权书，请在右侧切换「企业商用授权」') + '</span>' +
+        '<span class="cert-hint">' + (isMarketAiCert ? '含 AI 资产仅保留订单购买记录，不签发企业项目授权证书' : (showCertBlock ? '下单或签约后可在企业中心下载正式 PDF 授权书' : '如需商用与正式授权书，请在右侧切换「企业商用授权」')) + '</span>' +
         '<div class="cert-btns">' +
-          (isEnt || isIp
+          (showCertBlock
             ? '<button type="button" class="cert-btn-sec" id="cert-close-btn">关闭</button>' +
               '<button type="button" class="cert-btn-pri" id="cert-dl-btn">下载授权书样本 (PDF)</button>'
             : '<button type="button" class="cert-btn-pri" id="cert-close-btn">我知道了</button>') +
