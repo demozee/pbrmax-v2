@@ -3514,8 +3514,8 @@ function navTo(page, params) {
   /* =========================================================
      1. PBRMAX ORIGINAL 3D STUDIO POINT-CLOUD ORB (Low-Res Bloom + Crescent Rim + Scan Sweep)
      ========================================================= */
-  var sphereState = { pulse: 0, active: false, targetDim: 1, dim: 1 };
-  function triggerSpherePulse() { sphereState.pulse = 1; }
+  var sphereState = { pulse: 0, active: false, targetDim: 1, dim: 1, awake: false, awakeLevel: 0, burst: 0 };
+  function triggerSpherePulse() { sphereState.pulse = 1; sphereState.burst = Math.min(3, sphereState.burst + 1); }
 
   function initStarfield() {
     var canvas = document.getElementById('mp-stars');
@@ -3567,6 +3567,128 @@ function navTo(page, params) {
         twPhase: Math.random() * Math.PI * 2,
         twSpeed: 0.6 + Math.random() * 1.4,
         baseA: 0.36 + Math.random() * 0.64
+      });
+    }
+
+    // Precompute 320 TRUE 3D volumetric neural star nodes (core + mid-cortex + outer shell) with true star hues & 3D Bezier curvature
+    var anchorStars = [];
+    var anchorStride = Math.max(1, Math.floor(N / 320));
+    for (var ai = 0; ai < N && anchorStars.length < 320; ai += anchorStride) {
+      var ap = orbParticles[ai];
+      var mag = Math.sqrt(ap.bx * ap.bx + ap.by * ap.by + ap.bz * ap.bz) || 1;
+      var tier = ai % 10;
+      // Rich volumetric distribution: deep core (0.34..0.68), mid cortex (0.68..0.96), outer shell (0.96..1.14)
+      var targetR = tier < 3 ? (0.34 + (tier / 3) * 0.32) : (tier < 7 ? (0.68 + ((tier - 3) / 4) * 0.28) : (0.96 + ((tier - 7) / 3) * 0.16));
+      var sc = targetR / mag;
+      // Jewel-like astrophotography star hues (warm gold, crisp pearl, ice-sky, cobalt, subtle PBRMAX cyan-mint)
+      var aCol = ap.col.slice();
+      if (ai % 11 === 0) aCol = [250, 206, 136];      // warm amber-gold
+      else if (ai % 13 === 0) aCol = [96, 232, 198];  // luminous PBRMAX mint
+      else if (ai % 7 === 0) aCol = [120, 196, 255];  // clear azure-sky
+      anchorStars.push({
+        bx: ap.bx * sc, by: ap.by * sc, bz: ap.bz * sc,
+        col: aCol,
+        sx: 0, sy: 0, nz: 0, ok: false,
+        neighbors: []
+      });
+    }
+    var synapsePairs = [];
+    for (var pa = 0; pa < anchorStars.length; pa++) {
+      for (var pb = pa + 1; pb < anchorStars.length; pb++) {
+        var ddx = anchorStars[pa].bx - anchorStars[pb].bx;
+        var ddy = anchorStars[pa].by - anchorStars[pb].by;
+        var ddz = anchorStars[pa].bz - anchorStars[pb].bz;
+        var d3 = Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz);
+        // Graceful curved arc spans (both curved shell arcs & deep interior-to-surface neural pathways)
+        if (d3 >= 0.20 && d3 <= 0.48) {
+          synapsePairs.push([pa, pb, d3]);
+          anchorStars[pa].neighbors.push(pb);
+          anchorStars[pb].neighbors.push(pa);
+        }
+      }
+    }
+    var activeLinks = [];
+    var nextLinkAt = 0;
+    var lastQuad = -1;
+    function hasActiveEdge(idxA, idxB) {
+      for (var e = 0; e < activeLinks.length; e++) {
+        var lk = activeLinks[e];
+        if ((lk.a === idxA && lk.b === idxB) || (lk.a === idxB && lk.b === idxA)) return true;
+      }
+      return false;
+    }
+    function addNeuralLink(idxA, idxB, now, awakeLvl, hopDepth) {
+      var sA = anchorStars[idxA], sB = anchorStars[idxB];
+      // Compute a true 3D Bezier control point bowed naturally along the sphere curvature + gentle organic twist
+      var mx = (sA.bx + sB.bx) * 0.5;
+      var my = (sA.by + sB.by) * 0.5;
+      var mz = (sA.bz + sB.bz) * 0.5;
+      var mLen = Math.sqrt(mx * mx + my * my + mz * mz) || 1;
+      // Tangential perpendicular vector for subtle organic 3D arc swirl (never flat straight sticks!)
+      var dx = sB.bx - sA.bx, dy = sB.by - sA.by, dz = sB.bz - sA.bz;
+      var px = dy * mz - dz * my, py = dz * mx - dx * mz, pz = dx * my - dy * mx;
+      var pLen = Math.sqrt(px * px + py * py + pz * pz) || 1;
+      var segLen = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      var archOut = (0.24 + Math.random() * 0.22) * segLen;
+      var twist = (Math.random() < 0.5 ? 1 : -1) * (0.14 + Math.random() * 0.16) * segLen;
+      var cbx = mx + (mx / mLen) * archOut + (px / pLen) * twist;
+      var cby = my + (my / mLen) * archOut + (py / pLen) * twist;
+      var cbz = mz + (mz / mLen) * archOut + (pz / pLen) * twist;
+
+      var baseDur = (3000 + Math.random() * 1200) * (1 - awakeLvl * 0.18);
+      activeLinks.push({
+        a: idxA,
+        b: idxB,
+        cbx: cbx, cby: cby, cbz: cbz,
+        born: now,
+        dur: baseDur,
+        hop: hopDepth || 0,
+        chained: false,
+        peakA: (0.36 + Math.random() * 0.12) + awakeLvl * 0.08
+      });
+    }
+    function spawnConstellationLink(now, awakeLvl, w, h) {
+      if (!synapsePairs.length) return;
+      for (var tries = 0; tries < 24; tries++) {
+        var pick = synapsePairs[(Math.random() * synapsePairs.length) | 0];
+        var sA = anchorStars[pick[0]], sB = anchorStars[pick[1]];
+        if (!sA.ok || !sB.ok) continue;
+        var mx = (sA.sx + sB.sx) * 0.5, my = (sA.sy + sB.sy) * 0.5;
+        var quad = (mx >= w * 0.5 ? 1 : 0) + (my >= h * 0.5 ? 2 : 0);
+        if (tries < 14 && quad === lastQuad) continue;
+        if (hasActiveEdge(pick[0], pick[1])) continue;
+        lastQuad = quad;
+        var flip = Math.random() < 0.5;
+        addNeuralLink(flip ? pick[1] : pick[0], flip ? pick[0] : pick[1], now, awakeLvl, 0);
+        return;
+      }
+    }
+
+    // Bind Hero search bar hover / focus / input to smoothly awaken constellation cadence
+    var heroFormEl = document.getElementById('hero-search-form');
+    var heroInEl = document.getElementById('hero-in');
+    var heroBarHovered = false, heroBarFocused = false;
+    function syncHeroAwake() {
+      sphereState.awake = Boolean(heroBarHovered || heroBarFocused || (heroInEl && heroInEl.value.trim().length > 0));
+    }
+    var lastTypeBurst = 0;
+    if (heroFormEl) {
+      heroFormEl.addEventListener('pointerenter', function () { heroBarHovered = true; syncHeroAwake(); });
+      heroFormEl.addEventListener('pointerleave', function () { heroBarHovered = false; syncHeroAwake(); });
+      heroFormEl.addEventListener('focusin', function () {
+        heroBarFocused = true; syncHeroAwake();
+        if (activeLinks.length < 4) sphereState.burst = 1;
+      });
+      heroFormEl.addEventListener('focusout', function () { heroBarFocused = false; syncHeroAwake(); });
+    }
+    if (heroInEl) {
+      heroInEl.addEventListener('input', function () {
+        syncHeroAwake();
+        var tNow = performance.now();
+        if (tNow - lastTypeBurst > 850 && activeLinks.length < 5) {
+          lastTypeBurst = tNow;
+          sphereState.burst = 1;
+        }
       });
     }
 
@@ -3626,10 +3748,11 @@ function navTo(page, params) {
 
       sphereState.targetDim = sphereState.active ? 0.30 : 1.0;
       sphereState.dim += (sphereState.targetDim - sphereState.dim) * 0.065;
+      sphereState.awakeLevel += ((sphereState.awake ? 1 : 0) - sphereState.awakeLevel) * 0.045;
       sphereState.pulse *= 0.93;
       smoothMx += (mouseX - smoothMx) * 0.035;
       smoothMy += (mouseY - smoothMy) * 0.035;
-      rotY += 0.0010 + sphereState.pulse * 0.006;
+      rotY += 0.0010 + sphereState.awakeLevel * 0.00045 + sphereState.pulse * 0.006;
 
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, w, h);
@@ -3670,9 +3793,9 @@ function navTo(page, params) {
       var cosX = Math.cos(ax), sinX = Math.sin(ax);
       var pulseBoost = 1 + sphereState.pulse * 0.032;
 
-      // Diagonal upward sweeping light wave (bottom-left -> top-right across the 3D sphere)
-      var scanPhase = (now * 0.00018) % 1.35;
-      var scanDiag = -1.45 + scanPhase * 2.25;
+      // Curved 3D spherical light wave sweeping bottom-left -> over bulging front dome -> top-right (lenticular: wide middle, tapered curved tips)
+      var scanPhase = (now * 0.00017) % 1.40;
+      var sweepAng = -1.45 + scanPhase * 2.15;
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -3703,8 +3826,14 @@ function navTo(page, params) {
         var keyDot = Math.max(0, nx * -0.62 + ny * -0.58 + nz * 0.52);
         var counterDot = Math.max(0, nx * 0.64 + ny * 0.52 + nz * 0.36);
         var fresnel = Math.pow(1 - Math.min(1, Math.abs(nz)), 2.0);
-        var diag = nx * 0.64 - ny * 0.77;
-        var scanBand = Math.exp(-Math.pow((diag - scanDiag) / 0.16, 2)) * 1.35;
+        // True 3D spherical curved glare: wraps over the curved front dome, swells wide in the middle & tapers smoothly to slim tips on both flanks
+        var sAlong = nx * 0.64 - ny * 0.77;
+        var sAcross = nx * 0.77 + ny * 0.64;
+        var arcPos = Math.atan2(sAlong, Math.max(0.08, nz + 0.32));
+        var belly = Math.max(0, 1 - sAcross * sAcross * 0.88);
+        var bandW = 0.085 + 0.175 * belly;
+        var domeVis = Math.max(0, Math.min(1, (nz + 0.22) / 0.85));
+        var scanBand = Math.exp(-Math.pow((arcPos - sweepAng) / bandW, 2)) * (0.18 + 0.82 * Math.pow(belly, 0.72)) * domeVis * 1.48;
 
         // Keep center behind headline & pill calm and dark so typography reads like print
         var centerPocket = 1 - 0.62 * Math.exp(-(Math.pow((sx - cx) / (w * 0.22), 2) + Math.pow((sy - cy) / (h * 0.19), 2)));
@@ -3730,6 +3859,168 @@ function navTo(page, params) {
           ctx.beginPath();
           ctx.arc(sx, sy, pr, 0, Math.PI * 2);
           ctx.fill();
+        }
+      }
+
+      // 2.5. 3D Curved Bezier Neural Light-Pulses (organic flowing starlight arcs + soft optical bloom + star-to-star color flow)
+      var invR = 1 / (R * pulseBoost);
+      for (var aj = 0; aj < anchorStars.length; aj++) {
+        var an = anchorStars[aj];
+        var ax0 = an.bx * R * pulseBoost, ay0 = an.by * R * pulseBoost, az0 = an.bz * R * pulseBoost;
+        var ax1 = ax0 * cosY - az0 * sinY;
+        var az1 = ax0 * sinY + az0 * cosY;
+        var ay2 = ay0 * cosX - az1 * sinX;
+        var az2 = ay0 * sinX + az1 * cosX;
+        var adep = camZ - az2;
+        if (adep <= 20) { an.ok = false; continue; }
+        var apersp = focal / adep;
+        an.sx = cx + ax1 * apersp;
+        an.sy = cy + ay2 * apersp;
+        an.nz = az2 * invR;
+        an.ok = (an.sx >= -40 && an.sx <= w + 40 && an.sy >= -40 && an.sy <= h + 40);
+      }
+      var awk = sphereState.awakeLevel;
+      var maxLinks = Math.round(3 + awk * 3); // 3 serene arcs at idle -> max 6 calm arcs when awakened (never chaotic!)
+      var spawnGap = 1750 - awk * 950;        // ~1.75s meditative idle -> ~0.80s poised awakened rhythm
+      if (sphereState.burst > 0 && activeLinks.length < maxLinks) {
+        spawnConstellationLink(now, Math.max(awk, 0.7), w, h);
+        sphereState.burst--;
+      } else if (now >= nextLinkAt && activeLinks.length < maxLinks) {
+        spawnConstellationLink(now, awk, w, h);
+        nextLinkAt = now + spawnGap * (0.75 + Math.random() * 0.55);
+      }
+      function drawStarFlare(fx, fy, rad, col, alpha) {
+        if (alpha < 0.015 || rad < 1) return;
+        var fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, rad);
+        fg.addColorStop(0, 'rgba(255,255,255,' + Math.min(0.95, alpha * 1.15).toFixed(3) + ')');
+        fg.addColorStop(0.32, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (alpha * 0.58).toFixed(3) + ')');
+        fg.addColorStop(1, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(fx, fy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (var li = activeLinks.length - 1; li >= 0; li--) {
+        var lnk = activeLinks[li];
+        var age = (now - lnk.born) / lnk.dur;
+        if (age >= 1) { activeLinks.splice(li, 1); continue; }
+        var ptA = anchorStars[lnk.a], ptB = anchorStars[lnk.b];
+        if (!ptA.ok || !ptB.ok) continue;
+
+        // Project the 3D Bezier control point through the exact same rotating 3D camera!
+        var cx0 = lnk.cbx * R * pulseBoost, cy0 = lnk.cby * R * pulseBoost, cz0 = lnk.cbz * R * pulseBoost;
+        var cx1 = cx0 * cosY - cz0 * sinY;
+        var cz1 = cx0 * sinY + cz0 * cosY;
+        var cy2 = cy0 * cosX - cz1 * sinX;
+        var cz2 = cy0 * sinX + cz1 * cosX;
+        var cdep = camZ - cz2;
+        if (cdep <= 20) continue;
+        var cpersp = focal / cdep;
+        var csx = cx + cx1 * cpersp;
+        var csy = cy + cy2 * cpersp;
+
+        var avgNz = (ptA.nz + ptB.nz) * 0.5;
+        var depthVis = Math.max(0.24, Math.min(1.0, (avgNz + 1.15) / 2.05));
+        var pocket = 1 - 0.56 * Math.exp(-(Math.pow((csx - cx) / (w * 0.22), 2) + Math.pow((csy - cy) / (h * 0.19), 2)));
+
+        // Smooth traveling comet pulse along the 3D Bezier curve: head glides 0->1 (age 0..0.68), tail reels smoothly behind (age 0.18..1.0)
+        var uHead = Math.min(1, age / 0.68);
+        var headT = uHead < 0.5 ? (2 * uHead * uHead) : (1 - Math.pow(-2 * uHead + 2, 2) * 0.5);
+        var uTail = Math.max(0, (age - 0.16) / 0.84);
+        var tailT = uTail * uTail * (3 - 2 * uTail);
+        var env = age < 0.12 ? (age / 0.12) : (age > 0.78 ? (1 - (age - 0.78) / 0.22) : 1);
+        var baseA = lnk.peakA * env * depthVis * pocket * sphereState.dim;
+        if (baseA < 0.012) continue;
+
+        // Gentle single-step neural echo (max 1 graceful continuation, never chaotic web!)
+        if (!lnk.chained && age >= 0.66 && lnk.hop < 1 && activeLinks.length < maxLinks) {
+          lnk.chained = true;
+          var hopChance = 0.22 + awk * 0.14;
+          if (Math.random() < hopChance && ptB.neighbors.length) {
+            var nextC = ptB.neighbors[(Math.random() * ptB.neighbors.length) | 0];
+            if (nextC !== lnk.a && anchorStars[nextC].ok && !hasActiveEdge(lnk.b, nextC)) {
+              addNeuralLink(lnk.b, nextC, now, awk, lnk.hop + 1);
+            }
+          }
+        }
+
+        var cA = ptA.col, cB = ptB.col;
+        // 1) Whisper-faint atmospheric memory arc along full Bezier (just enough to suggest the curved 3D pathway)
+        var memA = baseA * 0.16 * Math.sin(age * Math.PI);
+        if (memA > 0.008) {
+          var mGrad = ctx.createLinearGradient(ptA.sx, ptA.sy, ptB.sx, ptB.sy);
+          mGrad.addColorStop(0, 'rgba(' + cA[0] + ',' + cA[1] + ',' + cA[2] + ',' + (memA * 0.6).toFixed(3) + ')');
+          mGrad.addColorStop(0.5, 'rgba(' + Math.round((cA[0] + cB[0]) * 0.5) + ',' + Math.round((cA[1] + cB[1]) * 0.5) + ',' + Math.round((cA[2] + cB[2]) * 0.5) + ',' + memA.toFixed(3) + ')');
+          mGrad.addColorStop(1, 'rgba(' + cB[0] + ',' + cB[1] + ',' + cB[2] + ',' + (memA * 0.6).toFixed(3) + ')');
+          ctx.strokeStyle = mGrad;
+          ctx.lineWidth = 0.45 + depthVis * 0.35;
+          ctx.beginPath();
+          ctx.moveTo(ptA.sx, ptA.sy);
+          ctx.quadraticCurveTo(csx, csy, ptB.sx, ptB.sy);
+          ctx.stroke();
+        }
+
+        // 2) Flowing luminous energy filament segment [tailT -> headT] with two-pass optical glow (soft bloom + crisp core)
+        if (headT - tailT > 0.015) {
+          var steps = 12;
+          var segPts = [];
+          for (var s = 0; s <= steps; s++) {
+            var tt = tailT + (headT - tailT) * (s / steps);
+            var mt = 1 - tt;
+            segPts.push([
+              mt * mt * ptA.sx + 2 * mt * tt * csx + tt * tt * ptB.sx,
+              mt * mt * ptA.sy + 2 * mt * tt * csy + tt * tt * ptB.sy
+            ]);
+          }
+          var p0 = segPts[0], pEnd = segPts[steps];
+          var r0 = Math.round(cA[0] + (cB[0] - cA[0]) * tailT);
+          var g0 = Math.round(cA[1] + (cB[1] - cA[1]) * tailT);
+          var b0 = Math.round(cA[2] + (cB[2] - cA[2]) * tailT);
+          var r1 = Math.round(cA[0] + (cB[0] - cA[0]) * headT);
+          var g1 = Math.round(cA[1] + (cB[1] - cA[1]) * headT);
+          var b1 = Math.round(cA[2] + (cB[2] - cA[2]) * headT);
+
+          // Pass A: Soft atmospheric bloom aura around the curved pulse
+          var bGrad = ctx.createLinearGradient(p0[0], p0[1], pEnd[0], pEnd[1]);
+          bGrad.addColorStop(0, 'rgba(' + r0 + ',' + g0 + ',' + b0 + ',0)');
+          bGrad.addColorStop(0.55, 'rgba(' + Math.round((r0 + r1) * 0.5) + ',' + Math.round((g0 + g1) * 0.5) + ',' + Math.round((b0 + b1) * 0.5) + ',' + (baseA * 0.24).toFixed(3) + ')');
+          bGrad.addColorStop(1, 'rgba(' + r1 + ',' + g1 + ',' + b1 + ',' + (baseA * 0.42).toFixed(3) + ')');
+          ctx.strokeStyle = bGrad;
+          ctx.lineWidth = 2.2 + depthVis * 3.4;
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]);
+          for (var sb = 1; sb <= steps; sb++) ctx.lineTo(segPts[sb][0], segPts[sb][1]);
+          ctx.stroke();
+
+          // Pass B: Razor-fine glowing photonic core tapering cleanly from transparent tail to bright leading head
+          var cGrad = ctx.createLinearGradient(p0[0], p0[1], pEnd[0], pEnd[1]);
+          cGrad.addColorStop(0, 'rgba(' + r0 + ',' + g0 + ',' + b0 + ',0)');
+          cGrad.addColorStop(0.45, 'rgba(' + Math.round((r0 + r1) * 0.5) + ',' + Math.round((g0 + g1) * 0.5) + ',' + Math.round((b0 + b1) * 0.5) + ',' + (baseA * 0.55).toFixed(3) + ')');
+          cGrad.addColorStop(0.88, 'rgba(' + r1 + ',' + g1 + ',' + b1 + ',' + Math.min(0.92, baseA * 1.15).toFixed(3) + ')');
+          cGrad.addColorStop(1, 'rgba(255,255,255,' + Math.min(0.95, baseA * 1.35).toFixed(3) + ')');
+          ctx.strokeStyle = cGrad;
+          ctx.lineWidth = 0.55 + depthVis * 0.65;
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]);
+          for (var sc2 = 1; sc2 <= steps; sc2++) ctx.lineTo(segPts[sc2][0], segPts[sc2][1]);
+          ctx.stroke();
+
+          // Soft photon head halo riding smoothly along the 3D curve
+          if (age < 0.74) {
+            drawStarFlare(pEnd[0], pEnd[1], 3.2 + depthVis * 4.5, [r1, g1, b1], baseA * 0.95);
+          }
+        }
+
+        // 3) Soft star-node micro-flares on launch (Star A) and synaptic arrival (Star B)
+        if (age < 0.34) {
+          var launchEnv = Math.sin((age / 0.34) * Math.PI);
+          drawStarFlare(ptA.sx, ptA.sy, 4.5 + depthVis * 5.5, cA, baseA * launchEnv * 0.95);
+        }
+        if (age > 0.58) {
+          var arrEnv = Math.sin(((age - 0.58) / 0.42) * Math.PI);
+          drawStarFlare(ptB.sx, ptB.sy, 5.2 + depthVis * 6.8, cB, baseA * arrEnv * 1.15);
         }
       }
 
