@@ -182,9 +182,22 @@ input, select { font: inherit; color: inherit; }
 }
 .mkt-bar[hidden] { display: none; }
 .mkt-banner-dots {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  position: absolute; inset: -80px; z-index: 0; pointer-events: none;
   background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-  background-size: 22px 22px; opacity: 0.72;
+  background-size: 20px 20px; opacity: 0.7;
+  transform: rotate(-7deg); transform-origin: center center;
+}
+/* Subtle tilted halftone screen layered OVER the 3D wall (below left text) to give editorial print separation from cards below */
+.mkt-halftone-over {
+  position: absolute; inset: -90px; z-index: 2; pointer-events: none;
+  background-image:
+    radial-gradient(rgba(5, 5, 7, 0.56) 1.45px, transparent 1.45px),
+    radial-gradient(rgba(255, 255, 255, 0.12) 0.9px, transparent 0.9px);
+  background-size: 6px 6px, 12px 12px;
+  background-position: 0 0, 3px 3px;
+  transform: rotate(-18deg); transform-origin: center center;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,0.92) 60%, #000 100%);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,0.92) 60%, #000 100%);
 }
 /* Tilted 2-row staggered background-free 3D showcase wall (mirrors .ch-daily-wall geometry without tile backgrounds) */
 .mkt-wall {
@@ -2314,6 +2327,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
             <div class="mkt-wall-cell"><img src="assets/everyday-cutouts/camera/front.png" alt="" /></div>
           </div>
         </div>
+        <div class="mkt-halftone-over" aria-hidden="true"></div>
         <div class="mkt-banner-scrim" aria-hidden="true"></div>
         <div class="mkt-banner-body">
           <div class="mkt-banner-text">
