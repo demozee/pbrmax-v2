@@ -5618,14 +5618,17 @@ function navTo(page, params) {
     var dp = getDisplayPrice(it,acctMode);
     var pTier = getPriceTier(it);
     var isOwned = !previewing && (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.isOwned(it.id)) || (!window.PBRMAX_CHECKOUT && (it.owner === 'me' || OWNED_REAL_IDS[it.id]));
+    var ownedInPersonal = getAccountType() === 'personal' && ((window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.isOwned(it.id)) || (!window.PBRMAX_CHECKOUT && (it.owner === 'me' || OWNED_REAL_IDS[it.id])));
     var pPersonalAmt = isMarket ? Number(it.pricePersonal || 0) : (window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getAssetPrice(pTier, 'personal') : (dp.amount || 10));
     var pEnterpriseAmt = isMarket ? Number(it.priceEnterprise || 0) : (window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getAssetPrice(pTier, 'enterprise') : ((dp.amount || 10) * 10));
     var isPersFree = isMarket ? (pPersonalAmt <= 0) : (!dp.isIp && isDailyFree(it));
-    var persPriceTxt = isPersFree ? (isMarket ? '免费' : '限免') : (pPersonalAmt + ' 积分');
+    var persPriceTxt = ownedInPersonal ? '已入库' : (isPersFree ? (isMarket ? '免费' : '限免') : (pPersonalAmt + ' 积分'));
     var entPriceTxt = (isMarket && pEnterpriseAmt <= 0) ? '免费' : (pEnterpriseAmt + ' 积分');
-    var priceRangeTxt = isPersFree
-      ? ((isMarket && pEnterpriseAmt <= 0) ? '个人与企业均免费' : ('个人' + (isMarket ? '免费' : '限免') + ' · 企业 ' + entPriceTxt))
-      : ('个人 ' + persPriceTxt + ' · 企业 ' + entPriceTxt);
+    var priceRangeTxt = ownedInPersonal
+      ? (isEnt ? ('需切换至企业空间 · ' + entPriceTxt) : ('商用可升级企业授权 · ' + entPriceTxt))
+      : (isPersFree
+        ? ((isMarket && pEnterpriseAmt <= 0) ? '个人与企业均免费' : ('个人' + (isMarket ? '免费' : '限免') + ' · 企业 ' + entPriceTxt))
+        : ('个人 ' + persPriceTxt + ' · 企业 ' + entPriceTxt));
     var catSegs = resolveCategorySegments(it);
     var catPathHtml = catSegs.length
       ? '<div class="dv-cat-path">' + catSegs.map(function (seg, idx) {
@@ -5660,19 +5663,19 @@ function navTo(page, params) {
             '<div class="dv-lic-opt-d">按具体项目单独签约，提供全精度原始扫描数据与专属电子合规证书。</div>' +
           '</div>' +
         '</div>'
-      : isOwned
+      : (isOwned && isEnt)
         ? '<div class="dv-owned-bar">' +
             '<div class="dv-owned-bar-l">' +
-              '<span class="dv-owned-bar-t">' + (isEnt ? '企业商用授权 · 已入库' : '个人非商业授权 · 已入库') + '</span>' +
-              '<span class="dv-owned-bar-s">' + (isEnt ? '支持具体商用项目交付，可下载电子授权证书' : '已入库，可下载多引擎导出清单') + '</span>' +
+              '<span class="dv-owned-bar-t">企业商用授权 · 已入库</span>' +
+              '<span class="dv-owned-bar-s">支持具体商用项目交付，可随时下载电子授权证书</span>' +
             '</div>' +
-            (isEnt ? '<button type="button" class="dv-cert-link" id="open-cert-btn">查看证书 ↗</button>' : '') +
+            '<button type="button" class="dv-cert-link" id="open-cert-btn">查看证书 ↗</button>' +
           '</div>'
         : '<div class="dv-lic-sec" id="dv-lic-sec">' +
             '<div class="dv-lic-lbl">授权类型</div>' +
             '<button type="button" class="dv-lic-trigger" id="dv-lic-trigger" aria-haspopup="listbox" aria-expanded="false">' +
               '<span class="dv-lic-t-main">' +
-                '<span class="dv-lic-cur">' + (isEnt ? '企业商用授权' : '个人非商业授权') + '</span>' +
+                '<span class="dv-lic-cur">' + (isEnt ? '企业商用授权' : (ownedInPersonal ? '个人非商业授权 · 已入库' : '个人非商业授权')) + '</span>' +
                 '<span class="dv-lic-range">(' + priceRangeTxt + ')</span>' +
               '</span>' +
               '<span class="dv-lic-chev"><svg width="16" height="16" aria-hidden="true" data-iconoir="nav-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
@@ -5683,7 +5686,7 @@ function navTo(page, params) {
                 '<span class="dv-lic-opt-b">' +
                   '<span class="dv-lic-opt-t">个人非商业授权</span>' +
                   '<span class="dv-lic-opt-d">仅限个人学习、作品集等非商业项目使用，不提供授权证书。</span>' +
-                  '<span class="dv-lic-opt-p' + (isPersFree ? ' free' : '') + '">' + persPriceTxt + '</span>' +
+                  '<span class="dv-lic-opt-p' + (isPersFree || ownedInPersonal ? ' free' : '') + '">' + persPriceTxt + '</span>' +
                 '</span>' +
               '</button>' +
               '<button type="button" class="dv-lic-opt' + (isEnt ? ' active' : '') + '" data-lic="enterprise" role="option" aria-selected="' + isEnt + '">' +
@@ -5909,7 +5912,7 @@ function navTo(page, params) {
           ? '<strong class="dv-price-num neutral">' + (isMarket ? '免费' : '限免') + '</strong><span class="dv-price-inline">' + (isMarket ? '创作者免费共享 · 市场作品' : '今日限免 · 个人非商业使用') + '</span>'
           : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '企业商用授权 · 含授权证书') : '个人非商业使用') + '</span>'));
     if(previewing && !dp.isIp){
-      primaryActionHtml='<button type="button" class="dv-buy" id="dv-switch-space">切换至'+(isEnt?'企业':'个人')+'空间继续</button>';
+      primaryActionHtml='<button type="button" class="dv-buy" id="dv-switch-space">'+(isEnt && ownedInPersonal ? '切换至企业空间购买商用授权' : ('切换至'+(isEnt?'企业':'个人')+'空间继续'))+'</button>';
     }
     document.getElementById('dv-actions').innerHTML=
       '<div class="dv-price-row">' + footPriceHtml + '</div>' +
