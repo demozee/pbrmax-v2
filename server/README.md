@@ -1,38 +1,45 @@
-# 图像生成接口：概念图与四视图
+# 生成接口：概念图、多视图与 3D 模型
 
-本文说明 `server/` 下的图像生成接口：对外开放的路由、发往上游的请求、提示词怎么拼、日志、各项限制和已知问题，以及心灵宫殿怎么用它。约定与 [image-generation-api.md](image-generation-api.md) 里的 Inception 代理保持一致。
+本文说明 `server/` 下的生成接口：对外开放的路由、发往上游的请求、提示词怎么拼、日志、各项限制和已知问题，以及心灵宫殿和工坊怎么用它。约定与 [image-generation-api.md](image-generation-api.md) 里的 Inception 代理保持一致。
 
-- 对应代码：本仓库 `server/index.mjs`、`server/prompt.mjs`、`server/log.mjs`、`server/prompt-config.json`，2026-12-17。
-- 状态：心灵宫殿「创作资产」已接到这些接口，目前只在本地联调（见第 11 节）。2026-12-17 换到新的中转站和模型之后，一组完整的四视图在真实链路上跑通了（第 12 节）。样例和记录在 `test/samples/`。
+- 对应代码：本仓库 `server/index.mjs`、`server/prompt.mjs`、`server/log.mjs`、`server/prompt-config.json`、`server/model3d.mjs`，2026-12-21。
+- 状态：心灵宫殿「创作资产」已接到这些接口，目前只在本地联调（见第 12 节）。2026-12-17 换到新的中转站和模型之后，一组完整的四视图在真实链路上跑通了（第 13 节）。样例和记录在 `test/samples/`。
+- 3D 这条路由从工坊到模型文件都通了，但出模型的是一个占位符，真正的模型还没有接（第 6 节、第 15 节第 1 条）。
 
 ## 1. 概述
 
-调用方只传用户描述、4 维标签和可选的参考图。接口在服务端拼上 PBRMAX 预提示词，再交给图像模型。模型名和 key 都留在服务端。
+图片这边，调用方只传用户描述、4 维标签和可选的参考图。接口在服务端拼上 PBRMAX 预提示词，再交给图像模型。模型名和 key 都留在服务端。3D 这边，调用方传几张图和一句描述，接口交给出模型的那一方（现在是占位符），把模型存成文件。
 
 | 路由 | 作用 |
 |---|---|
-| `GET /` | 原型页面。页面、接口和生成图在同一个地址上，本机和局域网都用它 |
+| `GET /` | 原型页面。页面、接口和生成文件在同一个地址上，本机和局域网都用它 |
 | `POST /api/genconcept` | 生成一张概念图 |
-| `POST /api/genfour/step` | 四视图生成中的一步：正面、左侧、右侧或背面 |
-| `GET /generated/<文件名>` | 取回某次生成的图片 |
+| `POST /api/genfour/step` | 一组视图生成中的一步：正面、左侧、右侧、背面、顶部或底部 |
+| `GET /generated/<文件名>` | 取回某次生成的图片或模型 |
+| `POST /api/gen3d` | 提交一个 3D 生成任务，立刻返回任务编号 |
+| `GET /api/gen3d/<任务编号>` | 问任务怎么样了：进行到哪一步，或者模型好了没有 |
+| `DELETE /api/gen3d/<任务编号>` | 取消任务 |
 
 ```
-浏览器（本机或局域网）          本服务 :5500                 中转站
+浏览器（本机或局域网）          本服务 :5500                 中转站 / 出模型的一方
 ──────────────────             ─────────────────            ─────────────────────
 GET  /                        原型页面
 POST /api/genconcept     ──▶  校验、限流、拼装提示词  ──▶  Gemini  generateContent
 POST /api/genfour/step   ──▶                                  每个请求一次调用
-GET  /generated/…        ──▶  读回存下的图片
+GET  /generated/…        ──▶  读回存下的图片或模型
+POST /api/gen3d          ──▶  校验、限流，建一个任务   ──▶  model3d.mjs（现在是占位符）
+GET  /api/gen3d/…        ──▶  任务进行到哪一步、结果     （真正的模型接在这里）
 ```
 
-- 两个 POST 路由都是同步的：请求一直挂到图片生成完才返回。
-- **四视图由调用方一步一步推进。** 先出正面；再用正面出左侧；再用正面和左侧出右侧；最后用三张出背面。每出一张就能给用户看，调用方随时可以不再发起下一步。服务端不保存“这一次四视图”的状态，每一步由调用方把前面已出的视图地址传回来。
+- 图片的两个 POST 路由都是同步的：请求一直挂到图片生成完才返回。
+- **一组视图由调用方一步一步推进。** 先出正面；再用正面出左侧；再用正面和左侧出右侧；最后用三张出背面。每出一张就能给用户看，调用方随时可以不再发起下一步。服务端不保存“这一次”的状态，每一步由调用方把前面已出的视图地址传回来。
+- **这一次出哪几个视图由调用方选。** 六个视图（正面、左侧、右侧、背面、顶部、底部）里任选，正面必须有；默认是前四个。请求里用 `steps` 说明（第 5 节）。
 - **调用方放弃时，服务也放弃。** 页面关掉或用户按停止，服务立刻断开对模型的请求。中转站对这一次怎么计费，取决于中转站。
+- **3D 是任务，不是同步请求。** 出一个模型要几十秒到几分钟，所以 `POST /api/gen3d` 只做校验和建任务，马上返回任务编号；页面每隔一两秒问一次，不要了就取消（第 6 节）。
 - 静态文件只提供页面用到的几样，见 4.6。
-
 ## 2. 运行与配置
 
-需要 Node 20.12 或更高版本，没有 npm 依赖。
+需要 Node 20.12 或更高版本，没有 npm 依赖。读 PNG、写 GLB 也都是自己写的，不引第三方包。
 
 ```bash
 cd server
@@ -51,18 +58,24 @@ node index.mjs            # 监听 http://<本机>:5500
 | `GEMINI_TIMEOUT_MS` | `180000` | 单次上游调用超时 |
 | `PROMPT_CONFIG` | `prompt-config.json` | 提示词配置文件，相对 `server/` 目录 |
 | `IMAGE_DIR` | `generated` | 生成图片的存放目录，相对 `server/` 目录。已加入 `.gitignore` |
-| `GENCONCEPT_RATE_MAX` | `12` | 时间窗口内每个客户端 IP 的最多调用次数，两个 POST 路由共用 |
+| `GENCONCEPT_RATE_MAX` | `12` | 时间窗口内每个客户端 IP 的最多调用次数，图片的两个 POST 路由共用（3D 另算） |
 | `GENCONCEPT_RATE_WINDOW_MS` | `120000` | 限流的时间窗口 |
 | `LOG_DIR` | `logs` | 日志目录，相对 `server/` 目录。留空就不写文件，只输出到控制台。已加入 `.gitignore` |
 | `LOG_LEVEL` | `info` | 记到哪一级：`debug`、`info`、`warn`、`error` |
 | `LOG_MAX_BYTES` | `10485760` | 一个日志文件超过多少字节就滚动 |
 | `LOG_KEEP` | `5` | 滚动后保留几份旧的 |
+| `MODEL3D_PROVIDER` | `placeholder` | 3D 路由用哪一方出模型。现在只有占位符（第 6 节） |
+| `MODEL3D_TIMEOUT_MS` | `600000` | 一个 3D 任务最多等多久，超过了任务以 `model timeout` 失败 |
+| `MODEL3D_PLACEHOLDER_DELAY_MS` | `3000` | 占位符出模型装用多久，分几个阶段报进度。`0` 是立刻出 |
+| `GEN3D_RATE_MAX` | `6` | 3D 路由的限流：时间窗口内每个客户端 IP 最多提交几个任务 |
+| `GEN3D_RATE_WINDOW_MS` | `600000` | 3D 限流的时间窗口 |
+| `GEN3D_KEEP_MS` | `1800000` | 结束的任务在内存里记多久，之后再来问就是 404。模型文件不受影响 |
 
 ### 中转站地址
 
 中转站一般给出一个以 `/v1` 结尾的地址，那是给 OpenAI 格式用的。这个服务说的是 Gemini 格式，请求发到`<地址>/v1beta/models/<模型>:generateContent`，所以 `GEMINI_BASE_URL` 只需要主机部分。填成带 `/v1` 的也可以，服务会把它去掉：`https://new-us.suxi.ai/v1` 和 `https://new-us.suxi.ai` 是同一个意思。启动日志的 `gateway:` 一行写着实际用的地址。
 
-2026-12-17 换过一次。之前用的是 `https://new.suxi.ai` 和 `gemini-3.1-flash-image-preview`：那台中转站后来连不上，而且收不下 8 KB 以上的请求体（第 14 节第 2 条）。
+2026-12-17 换过一次。之前用的是 `https://new.suxi.ai` 和 `gemini-3.1-flash-image-preview`：那台中转站后来连不上，而且收不下 8 KB 以上的请求体（第 15 节第 3 条）。
 
 ### 中转站要经过代理才连得上时
 
@@ -80,21 +93,22 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 
 与 Inception 代理相同：
 
-- **鉴权**：没有。能连到这个端口的机器都能调用，用的是这台机器 `.env` 里的 key。
+- **鉴权**：没有。能连到这个端口的机器都能调用，用的是这台机器 `.env` 里的 key。3D 的任务编号猜不到，但知道编号就能问它、取消它。
 - **跨域**：所有响应都带 `Access-Control-Allow-Origin: *`，`OPTIONS` 返回 204。
 - **请求**：`Content-Type: application/json`。
 - **出错时的返回**：`{"error": "…", "detail": "…"}`（`detail` 可选）。`detail` 里的 URL、IPv4 地址、域名会被替换成 `[url]`、`[host]`，最长 300 个字符。
 - **请求体上限**：25 MB。超过上限返回 413 `{"error":"payload too large"}` 并关闭连接。JSON 不合法返回 400 `{"error":"invalid JSON body"}`。
-- **限流**：两个 POST 路由共用一个计数。超了返回 429 `too many generation requests — retry in ~2min`。一组四视图算 4 次调用。
+- **限流**：图片的两个 POST 路由共用一个计数。超了返回 429 `too many generation requests — retry in ~2min`。一组四视图算 4 次调用，六个视图算 6 次。3D 路由另有自己的计数，超了返回 429 `too many 3D requests — retry in ~10min`（第 6 节）。
 
 这里是自己的做法：
 
 - **每个请求有一个编号。** 响应头 `X-Request-Id` 带着它，页面出错时也显示它，日志里和这个请求有关的每一行都带着它。出问题时拿它去日志里找。
 - **调用方在收到任何回应之前就断开的，记作 499。** 这是日志里的状态码，不会发给任何人。回应已经开始送出、传到一半被掐断的（比如页面下载到一半关掉了），保留原来的状态码并标上 `aborted`。
+- **3D 的任务结束时才写一行。** 问任务怎么样的请求（成功的）不写进 `access.log`，页面每一两秒问一次，写下来全是重复；任务结束时写一行 `JOB …`，带它一共用了多久、结果如何（7.2 节）。
 
 ## 4. `POST /api/genconcept`
 
-心灵宫殿的页面从 2026-12-18 起不再调用这个接口：页面只出四视图，变体也是四视图（5.5 节）。接口保留，给别的调用方用。
+心灵宫殿的页面从 2026-12-18 起不再调用这个接口：页面只出一组组视图，变体也是（5.5 节）。接口保留，给别的调用方用。
 
 ### 4.1 请求体
 
@@ -177,7 +191,7 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 
 | 字段 | 说明 |
 |---|---|
-| `image` | data URL，可以直接放进 `<img src>`。类型取上游返回的 `mimeType`：单张概念图是 JPEG；四视图是带透明通道的 PNG |
+| `image` | data URL，可以直接放进 `<img src>`。类型取上游返回的 `mimeType`：单张概念图是 JPEG；视图是带透明通道的 PNG |
 | `image_url` | 同一张图存到服务端后的读取路径，放在同一台主机上。没存成时是 `null`，这时只有 `image` |
 | `prompt_version` | 这次用的配置版本 |
 | `assembled_prompt` | 实际发给上游的完整提示词 |
@@ -188,7 +202,8 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 
 取回某次生成的图片，`HEAD` 也可以。
 
-- 只认本服务自己写出的文件：`gen-<uuid>.png`、`.jpg` 或 `.webp`。别的路径一律 404，没有目录列表。
+- 只认本服务自己写出的文件：`gen-<uuid>.png`、`.jpg`、`.webp`，或 3D 模型 `.glb`。别的路径一律 404，没有目录列表。
+- 模型带 `Content-Disposition: attachment`，在浏览器里点链接就是下载；图片不带，页面要把它们画到 canvas 上。
 - 文件名不会重复使用，所以带 `Cache-Control: public, max-age=31536000, immutable`。
 - 带 `Access-Control-Allow-Origin: *`，因为页面会把这些图画到 canvas 上再导出。
 
@@ -209,27 +224,34 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 - 响应带 `Last-Modified`。浏览器带着 `If-Modified-Since` 再来时，文件没变就回 304。
 - `server/` 要留在仓库里，上一级就是原型文件。挪出去后页面打不开，接口不受影响。
 
-## 5. 四视图：`POST /api/genfour/step`
+## 5. 一组视图：`POST /api/genfour/step`
 
-四视图指同一个物体的正面、左侧、右侧、背面，顺序固定。一组四视图是四次调用，每次出一张。
+一组视图指同一个物体的几个正交视图。能出的有六个：正面、左侧、右侧、背面、顶部、底部，先后顺序固定，每出一个调用一次。
 
-| 步骤 | 这一步要带上的视图 | 带几张参考图 |
+**这一次出哪几个由调用方选。** `steps` 是视图名的数组，六个里任选，必须含正面，因为其他视图都是用正面生成的。不带 `steps` 时是默认的四个：正面、左侧、右侧、背面。2026-12-21 之前这里固定只能出这四个，路由名里的 “four” 就是这么来的；路由没有改名，免得已经接上的调用方都要改。
+
+| 步骤 | 最多带上的视图 | 带几张参考图 |
 |---|---|---|
 | `front` | 无。就是一张概念图，只是相机正对物体 | 0 |
 | `left` | `front` | 1 |
 | `right` | `front`、`left` | 2 |
 | `back` | `front`、`left`、`right` | 3 |
+| `top` | `front`、`left`、`right` | 3 |
+| `bottom` | `front`、`left`、`right` | 3 |
 
-哪一步要哪几张由配置的 `four_view.views` 决定，上表是现在的配置。
+每一步最多带哪几张由配置的 `four_view.views` 决定，上表是现在的配置。**实际带的是其中这一次要出的那几个。** 只出正面和背面时，背面只带正面；只出正面和右侧时，右侧只带正面。配置里针对某一张参考图写的话（右侧的「和左侧相反」，顶部、底部的「侧面参考图说明进深」）也只在带上那张图时才出现在提示词里。
+
+顶部和底部的朝向按制图的习惯：相机从拍正面的位置升到正上方再向下拍，所以**顶部视图里正面朝向画面的下边**，背面朝向上边；底部视图相反，正面朝向画面的上边。这两个视图里，正面视图中靠左的那一边仍在画面左边。
 
 ### 5.1 请求体
 
 ```json
 {
   "step": "left",
+  "steps": ["front", "left", "right", "back", "top", "bottom"],
   "prompt": "宋代破损青瓷长颈瓶，瓶身带细密冰裂开片纹",
   "tags": { "material": "ceramic", "condition": "weathered" },
-  "views": { "front": "/generated/gen-….jpg" },
+  "views": { "front": "/generated/gen-….png" },
   "refs": ["data:image/png;base64,…"],
   "ref_mode": "shape",
   "image_size": "1K"
@@ -238,14 +260,16 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
-| `step` | 是 | `front`、`left`、`right`、`back` 之一 |
+| `step` | 是 | `front`、`left`、`right`、`back`、`top`、`bottom` 之一，并且是这一次要出的视图之一 |
+| `steps` | 否 | 这一次要出的视图，见上。不带时是默认的四个，再加上 `step` 自己 |
 | `views` | 出正面以外的视图时必填 | 这一步要用到的前序视图。键是视图名，值是它的 `image_url` |
 | `prompt`、`tags`、`refs`、`ref_mode` | 否 | 与 4.1 相同。`refs` 和 `nothing to generate` 的规则只在 `step` 是 `front` 时生效 |
-| `base` | 否 | 变体用的「原本的四视图」。带上它，四步的每一步都会收到这四张图和 `prompt`，见 5.5 |
+| `base` | 否 | 变体用的「原本的视图」，见 5.5 |
 
 - `step` 是 `front` 时，就是一张概念图的请求，只是相机改成正对物体。`prompt`、`tags`、`refs` 的用法和 `/api/genconcept` 完全一样。
-- 后面三步的提示词不重复用户的描述，只描述要看哪个角度。物体是什么完全由参考图决定，这样各个视图之间才一致。`tags` 会带上，用来统一材质和成色；`prompt` 会收下但不使用（带 `base` 的变体除外，见 5.5）。
+- 正面以外各步的提示词不重复用户的描述，只描述要看哪个角度。物体是什么完全由参考图决定，这样各个视图之间才一致。`tags` 会带上，用来统一材质和成色；`prompt` 会收下但不使用（带 `base` 的变体除外，见 5.5）。
 - `views` 里的每一张都必须是本服务生成的图片，并且文件还在。别的图片不行。
+- `steps` 里重复的视图名会被去掉，写的顺序也无所谓：视图只能按上表的先后出，服务端会排好。
 
 ### 5.2 校验顺序与错误
 
@@ -253,10 +277,15 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 
 | 顺序 | 状态 | `error` | 条件 |
 |---|---|---|---|
-| 4 | 400 | `invalid step (front\|left\|right\|back)` | `step` 缺失，或不是这四个之一 |
-| 5 | 400 | `view "front" is needed for step left: pass the address of a view this service generated` | 这一步要用的视图没传，不是本服务生成的图片，或者文件已经不在 |
-| 6 | 400 | `refs are only used for the front view` | 出其他视图时带了 `refs` |
-| 7–19 | | 同 4.2 的第 4–19 步 | `nothing to generate` 只在 `step` 是 `front` 时检查 |
+| 4 | 400 | `invalid step (front\|left\|right\|back\|top\|bottom)` | `step` 缺失，或不是这六个之一 |
+| 5 | 400 | `steps must be an array of view names` | `steps` 不是数组 |
+| 6 | 400 | `invalid step in steps (front\|left\|right\|back\|top\|bottom)` | `steps` 里有不认识的视图名 |
+| 7 | 400 | `steps must include the front view: every other view is made from it` | `steps` 里没有正面 |
+| 8 | 400 | `step "left" is not one of the steps of this run (front, back)` | `step` 不在 `steps` 里 |
+| — | | 变体的几项检查（5.5 的表） | 带了 `base` 才有 |
+| 9–21 | | 同 4.2 的第 4–16 步 | `refs are only used for the front view` 也在其中；`nothing to generate` 只在 `step` 是 `front` 时检查 |
+| 22 | 400 | `view "front" is needed for step left: pass the address of a view this service generated` | 这一步要用的视图没传，不是本服务生成的图片，或者文件已经不在 |
+| 23–25 | | 同 4.2 的第 17–19 步 | 客户端地址、限流、key |
 
 ### 5.3 返回
 
@@ -274,11 +303,11 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 背面 → 带上正面、左侧、右侧
 ```
 
-页面就是这样做的（见 11.2）。客户端 `pbrmax_gen.js` 的 `generateFourViews` 接受一个 `views` 参数，跳过里面已有的步骤。
+页面就是这样做的（见 12.2）。客户端 `pbrmax_gen.js` 的 `generateFourViews` 接受 `hooks.steps`（这一次要出的视图）和 `hooks.views`（上一次已经出的），跳过里面已有的步骤。
 
-### 5.5 变体：用原本的四视图加一句改动，出一组新的四视图
+### 5.5 变体：用原本的视图加一句改动，出一组新的
 
-请求体多带一个 `base`。四步都带 `base`，也四步都带 `prompt`：
+请求体多带一个 `base`。每一步都带 `base`，也每一步都带 `prompt`：
 
 ```json
 {
@@ -294,56 +323,244 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 }
 ```
 
-- `base` 是物体**现在**的四视图，四张都要有。每一张可以是本服务生成的图片地址（文件要还在），也可以是图片本身的 data URL（图库的图片就这样传）。data URL 的大小限制和 `refs` 一样。
-- 带了 `base` 的每一步，模型收到的图依次是：这四张（正面、左侧、右侧、背面），然后是本次已出的新视图，最后是 `prompt`。`views` 的规则不变。
-- 模型拿到的指令是：新正面 = 现在的正面加上这句改动；新的侧面和背面 = 现在那个角度的那一张加上同样的改动，新正面就是改动的样子。提示词见 7.2。
+- `base` 是物体**现在**的视图，这一次要出的每一个都得有：默认四个，带了 `steps` 就按它。每一张可以是本服务生成的图片地址（文件要还在），也可以是图片本身的 data URL（图库的图片就这样传）。data URL 的大小限制和 `refs` 一样。
+- 原来有几个视图，变体就出几个：四个视图的创作，变体是四个新视图；六个的，是六个。
+- 带了 `base` 的每一步，模型收到的图依次是：现在的这几个视图（按出的顺序），然后是本次已出的新视图，最后是 `prompt`。`views` 的规则不变。
+- 模型拿到的指令是：新正面 = 现在的正面加上这句改动；新的其他视图 = 现在那个角度的那一张加上同样的改动，新正面就是改动的样子。提示词里会说出现在有几个视图（“the four CURRENT views”“the six CURRENT views”）。提示词见 8.2。
 - 返回与 5.3 相同。
 
 | 状态 | `error` | 条件 |
 |---|---|---|
-| 400 | `base must be an object with front, left, right and back` | `base` 不是对象 |
+| 400 | `base must be an object with a picture for each of front, left, right, back` | `base` 不是对象。括号里列的是这一次的视图 |
 | 400 | `base.left is needed: pass the address of a view this service generated, or the image as a data URL` | 缺某个视图，或者不是字符串 |
 | 400 | `base.back: not an image this service generated; pass the address of one, or the image as a data URL` | 地址像本服务生成的，但文件已经不在 |
 | 400 | `base.back: invalid base64 image data (png, jpeg or webp)` | 既不是生成的地址，也不是 data URL |
-| 413 | `base.back: image too large (max ~7.5MB)`、`the four views are too large (max ~20MB total)` | 超过大小限制 |
-| 400 | `refs cannot go together with base: a variant is made from its four views` | 同时带了 `base` 和 `refs` |
+| 413 | `base.back: image too large (max ~7.5MB)`、`the views are too large (max ~20MB total)` | 超过大小限制 |
+| 400 | `refs cannot go together with base: a variant is made from its views` | 同时带了 `base` 和 `refs` |
 | 400 | `a variant needs a prompt: say what to change` | 带了 `base` 却没有 `prompt` |
+| 400 | `a variant is made from at least two views: with one picture, start a new run with it as the reference` | `steps` 里只有正面 |
 
-这些都发生在限流之前，不占名额。实测见 12.4 节。
+这些都发生在限流之前，不占名额。实测见 13.4 节（那次是四个视图）。
 
+## 6. 3D 模型：`POST /api/gen3d`
 
-## 6. 日志
+**出模型的那一方现在是一个占位符。** 这条路由、任务、页面上的显示和下载都通了，但真正接哪一个模型还没有定。`server/model3d.mjs` 里的 `placeholder` 按送进来的图拼出一个方块样的替身，为的是整条路在没有模型的时候也能走一遍。它不是模型，出来的东西也不像模型。接真正的模型要改哪里，见 6.5。
 
-### 6.1 写在哪
+### 6.1 怎么工作
+
+```
+POST /api/gen3d            校验 → 限流 → 建任务，马上回答 202 和任务编号
+      │
+      │  服务在后台出模型，边出边记进行到哪一步
+      │
+GET  /api/gen3d/<编号>     页面每一两秒问一次：running（到哪一步、百分之几）、done、failed、cancelled
+DELETE /api/gen3d/<编号>   不要了：任务马上变成 cancelled，模型不再往下做
+```
+
+- 任务只记在服务的内存里，服务重启就没了；已经出来的文件还在。
+- **和图片路由不一样：任务一旦提交就会做完，除非被取消。** 页面按「停止」时会取消，离开工坊页面时也会。只是不再来问（直接关掉浏览器、断网）的话，任务会做完，文件留在 `generated/` 里。
+- 结束的任务在内存里记 `GEN3D_KEEP_MS`（默认 30 分钟），之后再来问就是 404 `no such job`。
+
+### 6.2 请求体
+
+```json
+{
+  "prompt": "宋代破损青瓷长颈瓶，瓶身带细密冰裂开片纹",
+  "tags": { "material": "ceramic", "condition": "weathered" },
+  "views": {
+    "front": "/generated/gen-….png",
+    "left": "/generated/gen-….png",
+    "right": "/generated/gen-….png",
+    "back": "/generated/gen-….png"
+  },
+  "images": ["data:image/png;base64,…"],
+  "format": "glb"
+}
+```
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `prompt` | 否 | 描述，最长 1024 个字符，原样交给模型 |
+| `tags` | 否 | 4 维标签，与 4.1 相同 |
+| `views` | 否 | **有名字的视图。** 键是 `front`、`left`、`right`、`back`、`top`、`bottom` 之一，值是一张图（见下）。心灵宫殿出的视图就这样传 |
+| `images` | 否 | **没有名字的图片**，最多 5 张：一张参考图、一张上传的图 |
+| `format` | 否 | 默认 `glb`。占位符只会出 `glb` |
+
+`prompt`、`tags`、`views`、`images` 至少要有一个。
+
+**一张图怎么给。** 三种都行：
+
+1. 本服务生成的图片的地址：`/generated/gen-<uuid>.png`。文件要还在。
+2. 图库图片的地址：`/assets/…` 或 `/pbrmax_asset_samples/…` 下的 png、jpeg、webp。只能是这两个目录里的图片，也就是页面自己能取到的那些。
+3. 图片本身的 data URL（png、jpeg、webp）。大小限制和 `refs` 一样：单张 base64 不超过 10 MB，合计不超过 20 MB。
+
+前两种由服务自己读文件，请求很小；第三种是图跟着请求走。页面尽量用前两种（`PBRMAX_GEN.pictureAddress()`），只有服务读不到的图才转成 data URL。
+
+### 6.3 校验顺序与错误
+
+都发生在建任务之前，不占限流的名额。下表以 `views` 为例，`images` 的每一条把 `views.front` 换成 `images[0]`：
+
+| 顺序 | 状态 | `error` | 条件 |
+|---|---|---|---|
+| 1–7 | | 同 4.2 的第 1–7 步 | 请求体太大、不是 JSON、不是对象、`prompt`、`tags` |
+| 8 | 400 | `views must be an object with a picture for each view` | `views` 是数组或别的类型 |
+| 9 | 400 | `unknown view "side": front, left, right, back, top, bottom` | `views` 的键不是六个视图名之一 |
+| 10 | 400 | `views.front is needed: pass the address of an image this service generated or of a picture of the library, or the image as a data URL` | 图的值不是字符串，或是空的 |
+| 11 | 400 | `views.front: not an image this service generated; pass the address of one, or the image as a data URL` | 地址像生成的，但文件不在 |
+| 12 | 400 | `views.front: not a picture of the library (png, jpeg or webp); pass the address of one, or the image as a data URL` | `/assets/…` 下没有这个图片 |
+| 13 | 400 | `views.front: invalid picture (png, jpeg or webp as a data URL, the address of an image this service generated, or of a picture of the library)` | 以上都不是 |
+| 14 | 413 | `views.front: image too large (max ~7.5MB)` | 一张 data URL 太大 |
+| 15 | 400 | `images must be an array of pictures` | `images` 不是数组 |
+| 16 | 400 | `too many images (max 5)` | 超过 5 张 |
+| 17 | 400 | `nothing to generate (need prompt, views or images)` | 四样都没有 |
+| 18 | 413 | `the pictures are too large (max ~20MB total)` | data URL 合计超过 20 MB |
+| 19 | 400 | `invalid format (glb)` | `format` 不是模型能出的 |
+| 20 | 400 | `unable to determine client IP` | 拿不到客户端地址 |
+| 21 | 429 | `too many 3D requests — retry in ~10min` | 同一客户端 IP 十分钟内提交超过 6 个任务 |
+
+`views` 里的每一张查完才轮到 `images`。
+
+### 6.4 返回
+
+提交成功（202）：
+
+```json
+{
+  "job": {
+    "id": "m3d-3f2a9c1e-7b2d-4e6a-9f10-8ab3c4d5e6f7",
+    "status": "running",
+    "stage": "queued",
+    "progress": 0,
+    "created_at": 1766100000000,
+    "updated_at": 1766100000001,
+    "provider": "placeholder",
+    "result": null,
+    "error": null
+  }
+}
+```
+
+之后用 `GET /api/gen3d/<编号>` 问，每次都是同样的样子（200）：
+
+| `status` | 意思 | `stage` | 其他 |
+|---|---|---|---|
+| `running` | 在做 | `queued`、`shape`（理解形状、搭模型）、`texture`（铺材质） | `progress` 0–99，只增不减 |
+| `done` | 模型好了 | `done` | `progress` 100，`result` 见下 |
+| `failed` | 没出模型 | `failed` | `error`：`{ "error": "…", "detail": "…" }` |
+| `cancelled` | 被取消 | `cancelled` | `result`、`error` 都是 `null` |
+
+`result`（图库一套四视图的马克杯，2026-12-21，占位符）：
+
+```json
+{
+  "model_url": "/generated/gen-3f2a9c1e-….glb",
+  "format": "glb",
+  "mime_type": "model/gltf-binary",
+  "bytes": 242132,
+  "stats": { "vertices": 6880, "triangles": 3440, "size": [1, 0.88, 0.74], "carved_from": ["front", "left", "right", "back"], "voxels": 2943 },
+  "notes": [],
+  "provider": "placeholder",
+  "usage": null,
+  "latency_ms": 3046
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `model_url` | 模型在服务上的读取路径，`GET` 就是文件。客户端 `pbrmax_gen.js` 把它补成完整的地址 |
+| `format`、`mime_type`、`bytes` | 文件的格式、类型、大小 |
+| `stats` | 出模型的一方给的统计，原样透传。占位符给的是顶点数、面数、三边的长度、用了哪几个视图、体素数 |
+| `notes` | 出模型的一方想说的话，原样透传。占位符用它说明哪些图读不了、视图之间对不上 |
+| `provider` | 是谁出的模型：`placeholder` |
+| `usage` | 模型收了多少，原样透传；不知道时是 `null` |
+| `latency_ms` | 从提交到模型存好，一共多久 |
+
+`failed` 时的 `error`：
+
+| `error` | 条件 | `detail` |
+|---|---|---|
+| `model timeout` | 超过 `MODEL3D_TIMEOUT_MS` 没出模型。晚来的结果不收 | `no model within 600000 ms` |
+| `model network error [<错误码>]` | 连不上出模型的服务 | 无 |
+| `model HTTP <状态码>` | 出模型的服务回了错误 | 它回的话（抹掉地址，最长 300 个字符） |
+| 模型自己给的 `error` | 模型答了，但不是能用的模型 | 模型给的 `detail` |
+| `model not saved` | 模型出来了，服务没把它写进 `generated/` | 无 |
+
+页面读 GLB 不用任何库：`pbrmax_model.js` 自己读位置、法线、UV、材质的颜色和 albedo 贴图、节点的平移旋转缩放，交给共享的 `PBRMAX_VIEWER.mountModel()` 画。**不读的**：动画、蒙皮、稀疏访问器（sparse）、放在模型文件外面的贴图（这样的部分用材质的颜色画），以及粗糙度、法线、AO 贴图。接真正的模型时，它的 GLB 用到这些的话，要在这里补。
+
+### 6.5 接真正的模型
+
+改 `server/model3d.mjs`，别的都不用动：
+
+```js
+const PROVIDERS = {
+  placeholder,
+  // 加一项，名字写进 .env 的 MODEL3D_PROVIDER
+  myModel: {
+    formats: ['glb'],
+    async generate(input, { signal, report }) {
+      // input:  { prompt, tags, pictures: [{ view, mimeType, data }], format }
+      //         view 是 front、left…，没名字的图是 null；data 是 base64
+      //         tags 是 normalizeTags 之后的样子：[[维度, [取值]], …]
+      // signal: 调用方取消、或者超时会 abort：停下来，抛 new ModelError('caller', 'stopped')
+      // report: report('shape' | 'texture', 0 到 100) 报进度
+      // 返回:  { bytes: Buffer, mimeType, extension, stats, usage }
+      // 失败: 抛 new ModelError(kind, message, detail)，kind 是 'http'、'network'、'timeout' 或 'model'
+    }
+  }
+};
+```
+
+- 服务这边已经做好的：校验、限流、任务、超时（`MODEL3D_TIMEOUT_MS`）、取消、存文件、日志、给页面取文件。模型那一方只要“给图和描述，还一个模型的字节”。
+- 超时和取消都走 `signal`。那一方不理会 `signal` 也可以：时间到了任务照样按超时失败，晚到的结果不收。
+- 页面那边不用改，除非模型的 GLB 里有 6.4 说的没读的东西。
+
+### 6.6 占位符做了什么
+
+`placeholder` 把送进来的图当成正交视图：抠出每张图里不透明的部分当轮廓，求它们的交集得到一个体素模型，再拼成网格。所以它出得了“看得出是那个物体”的方块模型，仅此而已。
+
+- 只认 **PNG、并且有透明背景** 的图。心灵宫殿出的视图和图库的四视图都是；JPEG、没有透明通道的图读不了，会记在 `notes` 里。
+- 有名字的视图按名字摆；没名字的图里第一张能抠的当作正面。只有正面时，进深按一个圆盘的形状收圆；只有顶面、底面时，高度同样收圆。
+- 各个视图对不上（交集几乎为空）时，丢掉最不要紧的视图再试，并在 `notes` 里说明。
+- 一张能抠的图都没有时，按描述的哈希出一个圆角的方块，换一句描述，方块的高矮胖瘦就不一样。
+- 材质只有一个颜色（图里不透明像素的平均色），没有贴图。一个模型 0.1–1 MB，三千到三万个顶点。
+- 出一个只要几毫秒到一百多毫秒。它故意按 `MODEL3D_PLACEHOLDER_DELAY_MS`（默认 3 秒）分成几个阶段报进度，好让页面上的等待和停止能试；设成 0 就立刻出。
+
+## 7. 日志
+
+### 7.1 写在哪
 
 | 位置 | 内容 |
 |---|---|
 | 控制台 | 每个事件一行，给人读 |
-| `server/logs/access.log` | 每个 HTTP 请求一行，JSON |
+| `server/logs/access.log` | 每个 HTTP 请求一行，JSON；3D 任务结束时也有一行 |
 | `server/logs/app.log` | 其他事件：启动、配置热更新、上游失败、崩溃，JSON |
 
 文件里每行是一个 JSON 对象，字段是 `time`、`level`、`message` 加上事件自己的字段。`LOG_DIR` 留空时不写文件。
 
 一个文件超过 `LOG_MAX_BYTES` 就滚动：`access.log` 变成 `access.log.1`，依次后移，保留最新的 `LOG_KEEP` 份。
 
-### 6.2 每个请求记了什么
+3D 的任务在 `access.log` 里有两行：提交那一行（`202 POST /api/gen3d`）和结束那一行（`JOB /api/gen3d/<编号>`）。中间页面来问任务怎么样的请求不写。
+
+### 7.2 每个请求记了什么
 
 | 字段 | 说明 |
 |---|---|
 | `requestId` | 请求编号，与响应头 `X-Request-Id` 相同 |
 | `message`、`status`、`durationMs`、`ip` | 方法与路径、状态码、耗时、客户端地址 |
-| `route` | `genconcept` 或 `genfour/step`。静态文件和图片没有这一项 |
-| `step`、`views` | 四视图的哪一步、带上了哪些视图 |
-| `base` | 变体请求带了几张「现在的视图」，现在是 4。不是变体就没有这一项 |
+| `route` | `genconcept`、`genfour/step` 或 `gen3d`。静态文件和图片没有这一项 |
+| `step`、`steps`、`views` | 一组视图的哪一步、这一次要出哪几个、这一步带上了哪些。3D 请求里 `views` 是带上的有名字的视图 |
+| `base` | 变体请求带了几张「现在的视图」。不是变体就没有这一项 |
+| `job`、`provider` | 3D 任务的编号、是谁出的模型。提交和结束两行都有 |
 | `prompt`、`tags`、`refs` | 描述的前 80 个字符、标签、参考图张数 |
 | `promptVersion`、`imageBytes`、`inputTokens`、`imageTokens`、`saved` | 出图结果：配置版本、图片大小、输入和图片 token、有没有存成文件 |
+| `images`、`modelBytes`、`vertices`、`triangles` | 3D：没名字的图片有几张；模型文件多大、多少个顶点、多少个面 |
 | `upstreamStatus`、`upstreamMs`、`upstreamKind` | 中转站回了什么状态、等了多久、是哪一类失败：`http`、`timeout`、`network`、`caller` |
 | `error`、`detail` | 失败时的原因 |
 | `aborted` | 回应已经开始送出时调用方断开了。只有这样的请求才有这一项 |
 
 不记 key，不记请求体，不记图片数据。
 
-### 6.3 长什么样
+### 7.3 长什么样
 
 启动时的几行，原样取自服务自己的日志。它记下用的是哪个中转站和哪个模型：
 
@@ -367,22 +584,38 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 {"time":"2026-12-17T05:43:48.064Z","level":"info","message":"POST /api/genfour/step","requestId":"r2","status":502,"durationMs":3,"ip":"127.0.0.1","route":"genfour/step","step":"left","views":["front"],"promptVersion":"2026-12-17.1","upstreamStatus":500,"upstreamMs":2,"error":"Gemini HTTP 500","detail":"<html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body><center><h1>500 Internal Server Error</h1></center><hr><center>openresty</center></body></html>","upstreamKind":"http"}
 ```
 
+一次 3D 生成，取自界面流程测试的日志：提交那一行，任务结束时那一行。中间页面来问过几次，没有记。
+
+```
+2026-12-21T09:22:13.652Z 202 POST /api/gen3d 127.0.0.1 1ms [ru] route=gen3d prompt=宋代破损青瓷长颈瓶，瓶身带细密冰裂开片纹 views=["front","left","right","back"] images=0 job=m3d-7f405678-… provider=placeholder
+2026-12-21T09:22:16.688Z 200 JOB /api/gen3d/m3d-7f405678-… 127.0.0.1 3036ms [ru] route=gen3d job=m3d-7f405678-… provider=placeholder views=["front","left","right","back"] images=0 modelBytes=849748 vertices=24240 triangles=12120
+```
+
+结束那一行的状态码按结果来：做成了是 200，被取消是 499，失败时是对应的状态（504 超时、502 模型那边出错、500 没存下来），并带 `upstreamKind`、`error`、`detail`。
+
 `app.log` 里，服务连不上中转站时的那一行：
 
 ```json
 {"time":"2026-12-17T05:42:21.416Z","level":"warn","message":"gateway did not answer","requestId":"r1","route":"genfour/step","step":"front","kind":"network","status":502,"upstreamMs":5,"error":"Gemini network error [ECONNREFUSED]","hint":"The service could not reach the gateway. Check the network. When the gateway is only reachable through a proxy, start the service with NODE_USE_ENV_PROXY=1 and HTTPS_PROXY set (see the README)."}
 ```
 
+`app.log` 里，3D 任务超时时的那一行：
+
+```json
+{"time":"…","level":"warn","message":"3d model not made","requestId":"ru","job":"m3d-…","provider":"placeholder","kind":"timeout","status":504,"error":"model timeout","detail":"no model within 600000 ms","hint":"The model gave nothing within 600000 ms. Raise MODEL3D_TIMEOUT_MS, or send fewer or smaller pictures."}
+```
+
 - 中转站没给出图时，`app.log` 里多一行 `gateway did not answer`，带上原因和中转站的原话 `detail`。`hint` 是针对这类失败的建议：连不上时提代理，超时时提 `GEMINI_TIMEOUT_MS`，中转站自己报错时看 `detail`。
+- 3D 任务失败时，`app.log` 里多一行 `3d model not made`，同样是原因和建议：超时时提 `MODEL3D_TIMEOUT_MS`。
 - 调用方在收到回应之前断开的请求，状态码是 `499`，`upstreamKind` 是 `caller`，不算中转站的失败。回应已经发出、传到一半被掐断的，保留原状态码并带 `aborted: true`。
 
-### 6.4 崩溃和停止
+### 7.4 崩溃和停止
 
 - 没有被路由处理掉的异常、没有处理的 Promise 拒绝：写进 `app.log` 之后进程以状态码 1 退出。Node 本来也会这样做，只是现在留下了记录。
 - 收到 `SIGINT` 或 `SIGTERM`：记一行 `stopping`，然后退出。
 - 日志目录建不出来、或者写不进去：在控制台说一次，服务照常运行。
 
-### 6.5 查一次失败
+### 7.5 查一次失败
 
 页面上看到「…（请求编号 r7）」时：
 
@@ -390,9 +623,15 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node index.mjs
 grep '"requestId":"r7"' server/logs/access.log server/logs/app.log
 ```
 
-## 7. 提示词拼装
+3D 任务页面上显示的是任务编号去掉 `m3d-` 之后的前 12 位（「任务 7f405678-fca」）。拿它到日志里找：
 
-### 7.1 概念图
+```bash
+grep '"job":"m3d-7f405678-fca' server/logs/access.log server/logs/app.log
+```
+
+## 8. 提示词拼装
+
+### 8.1 概念图
 
 ```
 [基础规范] + [用户描述] + [标签映射词] + [参考图约束]
@@ -411,27 +650,30 @@ grep '"requestId":"r7"' server/logs/access.log server/logs/app.log
 - **段的顺序**由配置的 `order` 决定，可以调整后对比出图效果。
 - 标签映射词在服务端，前端只传标签值，所以调词不用重新发页面。
 
-### 7.2 四视图
+### 8.2 一组视图
 
 | 步骤 | 拼法 |
 |---|---|
 | 正面（`step: front`） | 与概念图相同，只把「主体」那条规则换成 `four_view.framing` 加 `four_view.front_camera`：正对物体的正面，而不是四分之三视角 |
-| 左侧、右侧、背面 | `[视角描述] + [与参考图对齐] + [取景、背景、灯光、材质、禁止项] + [标签映射词]`。视角描述是配置里的 `four_view.synthesis`，填入参考图的名称和这一步的 `description` |
+| 左侧、右侧、背面、顶部、底部 | `[视角描述] + [与参考图对齐] + [取景、背景、灯光、材质、禁止项] + [标签映射词]`。视角描述是配置里的 `four_view.synthesis`，填入**这一步实际带上的**参考图的名称和这一步的 `description`；配置里针对某一张参考图写的 `with` 那句话，带上了那张图才填进去 |
 
 左、右的含义和图库自己的四视图一致：**「左侧」是从正面画面的左边看过去**，物体的正面朝向画面右边；「右侧」相反。每一步都以前一张正面参考图为基准，说明相机往哪边移了 90 度、物体的正面朝向画面哪一边。背面说明「正面参考图里靠左的部分，现在在画面右边」。
 
 2026-12-17 之前写的是「物体自身的左侧面正对相机」，那是另一种约定，出来的左右和图库相反，当天改掉了。图库的约定是这样量的：相机、椅子、吸尘器、手柄这几套四视图里，`left.png` 亮的那一端（正面）都在右边。
 
-四视图也是**透明背景的抠图**，和图库的四视图一样（图库那几套图片的 46%–79% 是透明的）。所以四视图不用基础规范里的背景和灯光，而用自己的两条：物体周围全部透明，没有地面、渐变、阴影；灯光里去掉了「正下方留一圈接触阴影」，因为抠图不该带影子。单张概念图不变，仍是深灰背景和带一圈接触阴影的灯光。
+顶部和底部是 2026-12-21 加的，朝向按制图的习惯写：相机从拍正面的位置升到正上方再向下拍，所以顶部视图里正面朝向画面的下边、背面朝向上边；底部视图相反，正面朝向画面的上边。两个视图里，正面视图中靠左的那一边仍在画面左边。顶部、底部各带正面、左侧、右侧三张参考图，不带背面。
+
+这些视图也是**透明背景的抠图**，和图库的四视图一样（图库那几套图片的 46%–79% 是透明的）。所以它们不用基础规范里的背景和灯光，而用自己的两条：物体周围全部透明，没有地面、渐变、阴影；灯光里去掉了「正下方留一圈接触阴影」，因为抠图不该带影子。单张概念图不变，仍是深灰背景和带一圈接触阴影的灯光。
 
 **变体**（带 `base` 的请求，5.5 节）不用上面两段，用自己的两段模板：
 
-- 正面：`priority` → 变体指令（四张当前视图的叫法、改动、「新正面是现在的正面加上这个改动」）→ 取景和正面相机规则 → 四视图的背景和灯光 → 材质 → 禁止项 → 标签行。
-- 侧面和背面：变体指令（四张当前视图、本次已出的新视图、改动、「新左侧是现在的左侧加上同样的改动」）→ `match_references` → 四视图的取景、背景和灯光 → 材质 → 禁止项 → 标签行。
+- 正面：`priority` → 变体指令（当前有几个视图、它们的叫法、改动、「新正面是现在的正面加上这个改动」）→ 取景和正面相机规则 → 视图的背景和灯光 → 材质 → 禁止项 → 标签行。
+- 正面以外：变体指令（当前视图的个数和叫法、本次已出的新视图、改动、「新左侧是现在的左侧加上同样的改动」）→ `match_references` → 视图的取景、背景和灯光 → 材质 → 禁止项 → 标签行。
+- 几个视图写在 `{count}` 里，填英文数词：四个时是 “the four CURRENT views”，和 2026-12-18 实测的那句逐字相同；六个是 “the six CURRENT views”。
 
 用户的描述按原样填进模板，所以其中的 `$` 不会被当成替换规则。变体不带「造型参考」那一段：物体还是原来那个，不是照着参考图另做一个。
 
-### 7.3 配置文件 `prompt-config.json`
+### 8.3 配置文件 `prompt-config.json`
 
 | 字段 | 说明 |
 |---|---|
@@ -441,15 +683,15 @@ grep '"requestId":"r7"' server/logs/access.log server/logs/app.log
 | `tag_rules.precedence` | 标签段开头的那句说明 |
 | `tags` | 每个维度一段。`lead` 是行首的词；`values` 里每个取值有 `label`（前端显示的中文名）和 `text`（拼进提示词的映射词） |
 | `reference` | 每个 `ref_mode` 一段约束文字。`shape` 必填 |
-| `four_view.names` | 四个视图在提示词里的叫法 |
+| `four_view.names` | 六个视图在提示词里的叫法 |
 | `four_view.framing`、`front_camera` | 正面视图的取景规则和相机规则 |
-| `four_view.background`、`lighting` | 四视图的背景和灯光：透明背景的抠图，不带任何阴影。单张概念图不用这两条，用 `base_rules` 里的 |
-| `four_view.match_references` | 侧面和背面「与参考图同样大小、同样位置」的那句 |
-| `four_view.synthesis` | 侧面和背面的视角描述模板，必须含 `{labels}` 和 `{description}` |
-| `four_view.views` | 每个后续视图一段：`refs` 列出它之前已出的视图（只能列在它之前生成的），`description` 是这一步的角度描述 |
-| `four_view.variant.short`、`none` | 变体提示词里四个视图的短叫法，以及一张新视图都还没出时填的词 |
-| `four_view.variant.front` | 变体正面的指令模板，必须含 `{labels}`（四张当前视图的叫法）和 `{prompt}`（改动） |
-| `four_view.variant.view` | 变体侧面和背面的指令模板，必须含 `{labels}`、`{made}`（本次已出的新视图）、`{prompt}`、`{view}`（这一步的视图） |
+| `four_view.background`、`lighting` | 视图的背景和灯光：透明背景的抠图，不带任何阴影。单张概念图不用这两条，用 `base_rules` 里的 |
+| `four_view.match_references` | 正面以外的视图「与参考图同样大小、同样位置」的那句 |
+| `four_view.synthesis` | 正面以外视图的视角描述模板，必须含 `{labels}` 和 `{description}` |
+| `four_view.views` | 正面以外每个视图一段，五个都要有：`refs` 列出它最多可以带的视图（只能是在它之前生成的），`description` 是这一步的角度描述，`with` 是带上某一张参考图时才加的一句话（键必须在 `refs` 里，可以没有） |
+| `four_view.variant.short`、`none` | 变体提示词里六个视图的短叫法，以及一张新视图都还没出时填的词 |
+| `four_view.variant.front` | 变体正面的指令模板，必须含 `{labels}`（当前视图的叫法）、`{count}`（几个，英文数词）和 `{prompt}`（改动） |
+| `four_view.variant.view` | 变体正面以外视图的指令模板，必须含 `{labels}`、`{count}`、`{made}`（本次已出的新视图）、`{prompt}`、`{view}`（这一步的视图） |
 
 `tags` 里一个维度的写法：
 
@@ -464,13 +706,13 @@ grep '"requestId":"r7"' server/logs/access.log server/logs/app.log
 
 启动时配置不合法，进程直接退出，错误里指出是哪个字段。
 
-### 7.4 热更新
+### 8.4 热更新
 
 - 每次请求时检查文件有没有变化。改完保存，下一次请求就用新配置，不用重启。日志记 `prompt-config reloaded: version …`。
 - 改坏的文件不会被采用：继续用上一份合法配置，日志记 `prompt-config not reloaded…`。修好再保存即可。
 - 每次调优都改一下 `version`，测试报告才能对上是哪一版出的图。回滚就是把文件改回去。
 
-## 8. 上游请求
+## 9. 上游请求
 
 ```
 POST {GEMINI_BASE_URL}/v1beta/models/{GEMINI_MODEL}:generateContent
@@ -489,25 +731,32 @@ Content-Type: application/json
 }
 ```
 
-- 每张参考图一个 `inlineData`，按 `refs` 的顺序排在 `text` 前面。四视图的后续步骤里，前序视图也是这样带上的，正面永远排第一。
+- 每张参考图一个 `inlineData`，按 `refs` 的顺序排在 `text` 前面。一组视图里正面以后的各步，前序视图也是这样带上的，正面永远排第一。
 - `aspect_ratio` 为 `auto` 时不发 `aspectRatio`。
 - 取响应里第一个带图片的 part。字段名驼峰（`inlineData`）和下划线（`inline_data`）两种写法都认，中转站两种都返回过。
 - 没有图片时在日志里记一行 `gateway answered without a picture` 和响应的前 400 个字符（已抹掉地址）。
 
-## 9. 限制汇总
+3D 路由不直接发请求。它调 `model3d.mjs` 里的那一方（6.5 节）；现在那一方是占位符，不向任何地方发请求。
+
+## 10. 限制汇总
 
 | 项 | 值 |
 |---|---|
 | 请求体上限 | 25 MB |
 | `prompt` 长度 | 1024 个字符 |
-| 参考图数量 | 最多 5 张（只在概念图和四视图的正面这一步）。变体的 `base` 固定 4 张，每一步都带 |
+| 一组视图 | 1 到 6 个，正面必须有；默认 4 个 |
+| 参考图数量 | 最多 5 张（只在概念图和一组视图的正面这一步）。变体的 `base` 是这一次的每个视图，每一步都带 |
 | 单张图的 base64 上限 | 10 MB（约 7.5 MB 的图片） |
 | 参考图合计 | base64 不超过 20 MB |
-| 四视图的后续步骤 | 带的参考图不超过 3 张，由配置决定 |
-| 限流 | 每个客户端 IP 两分钟 12 次，两个路由共用 |
-| 单次调用超时 | 180 秒 |
+| 正面以外的各步 | 带的参考图不超过 3 张，由配置决定，而且只带这一次要出的 |
+| 图片的限流 | 每个客户端 IP 两分钟 12 次，两个图片路由共用 |
+| 图片的单次调用超时 | 180 秒 |
+| 3D 的图片 | 有名字的视图最多 6 张，没名字的最多 5 张 |
+| 3D 的限流 | 每个客户端 IP 十分钟 6 个任务 |
+| 3D 任务的时限 | 600 秒 |
+| 3D 任务的格式 | `glb` |
 
-## 10. 调用示例
+## 11. 调用示例
 
 ```bash
 BASE=http://127.0.0.1:5500
@@ -525,40 +774,63 @@ RIGHT=$(curl -s $BASE/api/genfour/step -H 'Content-Type: application/json' \
   -d "$(jq -n --arg f "$FRONT" --arg l "$LEFT" '{step:"right",views:{front:$f,left:$l}}')" | jq -r .image_url)
 BACK=$(curl -s $BASE/api/genfour/step -H 'Content-Type: application/json' \
   -d "$(jq -n --arg f "$FRONT" --arg l "$LEFT" --arg r "$RIGHT" '{step:"back",views:{front:$f,left:$l,right:$r}}')" | jq -r .image_url)
+
+# 六个视图：上面四条请求每条都多带一个 steps:$SIX，再用其中三张出顶部和底部
+SIX='["front","left","right","back","top","bottom"]'
+TOP=$(curl -s $BASE/api/genfour/step -H 'Content-Type: application/json' \
+  -d "$(jq -n --argjson s "$SIX" --arg f "$FRONT" --arg l "$LEFT" --arg r "$RIGHT" '{step:"top",steps:$s,views:{front:$f,left:$l,right:$r}}')" | jq -r .image_url)
+BOTTOM=$(curl -s $BASE/api/genfour/step -H 'Content-Type: application/json' \
+  -d "$(jq -n --argjson s "$SIX" --arg f "$FRONT" --arg l "$LEFT" --arg r "$RIGHT" '{step:"bottom",steps:$s,views:{front:$f,left:$l,right:$r}}')" | jq -r .image_url)
+
+# 3D 模型：提交，然后问它怎么样了；不要了就取消
+JOB=$(curl -s $BASE/api/gen3d -H 'Content-Type: application/json' \
+  -d "{\"prompt\":\"宋代破损青瓷长颈瓶\",\"views\":{\"front\":\"$FRONT\"}}" | jq -r .job.id)
+curl -s $BASE/api/gen3d/$JOB | jq '.job.status, .job.stage, .job.progress, .job.result.model_url'
+curl -s -X DELETE $BASE/api/gen3d/$JOB | jq .job.status
 ```
 
 在页面或 Node 里用客户端 `pbrmax_gen.js`：
 
 ```js
-// 每出一张调一次 onView，随时可以中止。views 是上一次已经出的，传回去就从缺的那一步继续
+// 每出一张调一次 onView，随时可以中止。views 是上一次已经出的，传回去就从缺的那一步继续。
+// steps 是这一次要出的视图；不带就是 front、left、right、back
 const views = await PBRMAX_GEN.generateFourViews(
   { prompt: "宋代破损青瓷长颈瓶", tags: { material: "ceramic" } },
-  { onView: (step, data) => show(step, data.image_url), signal: controller.signal, views: madeSoFar }
+  { steps: ["front", "left", "right", "back", "top", "bottom"], onView: (step, data) => show(step, data.image_url), signal: controller.signal, views: madeSoFar }
 );
-// views.front.image_url, views.left.image_url, views.right.image_url, views.back.image_url
+// views.front.image_url, views.left.image_url, views.right.image_url, views.back.image_url, views.top.image_url, views.bottom.image_url
+
+// 3D：模型好了才返回，onStage 听得到每一步。中止 signal 时任务也被取消。
+// views 的值和 images 里的图：服务读得到的用地址（PBRMAX_GEN.pictureAddress(src)），读不到的用 data URL
+const model = await PBRMAX_GEN.generate3D(
+  { prompt: "宋代破损青瓷长颈瓶", views: { front: views.front.image_url, left: views.left.image_url, right: views.right.image_url, back: views.back.image_url } },
+  { onStage: (job) => show(job.stage, job.progress), signal: controller.signal }
+);
+// model.model_url, model.format, model.bytes, model.stats
 ```
 
-## 11. 本地联调：心灵宫殿「创作资产」
+## 12. 本地联调：心灵宫殿「创作资产」与工坊「生成 3D」
 
-心灵宫殿的「创作资产」已接到这些接口，目前只在本地联调：没有鉴权，也不扣积分。
+心灵宫殿的「创作资产」和工坊的「生成 3D」已接到这些接口，目前只在本地联调。接口没有鉴权；页面上标的积分照扣，但那只是原型里的数字。
 
-### 11.1 怎么跑
+### 12.1 怎么跑
 
 ```bash
 cd server && node index.mjs        # server/.env 里填好 GEMINI_API_KEY
 ```
 
-启动后会打印可以打开的地址，例如：
+启动后会打印可以打开的地址，例如（`3d model` 一行说出模型的是哪一方，现在是占位符）：
 
 ```
 listening on port 5500
   this machine:   http://127.0.0.1:5500/
   on the LAN:     http://10.10.10.21:5500/  (en0)
   gateway:        https://new-us.suxi.ai  (model gemini-nano-banana-3)
+  3d model:       placeholder  (formats glb)
   logs:           /…/server/logs
 ```
 
-浏览器打开「this machine」那个地址。不需要别的服务器，也不要双击 HTML 文件打开，原因见 11.4。
+浏览器打开「this machine」那个地址。不需要别的服务器，也不要双击 HTML 文件打开，原因见 12.4。
 
 页面这样找接口，依次是：
 
@@ -568,37 +840,38 @@ listening on port 5500
 
 所以页面从别的服务器打开时（比如同机上的另一个静态服务器），要在地址后加 `?api=`。忘了加，页面会提示。
 
-注意 https 页面不能调用 http 的接口，本机地址除外。部署在 GitHub Pages 上的那份副本因此连不到局域网里的这个服务，要用 11.3 打印的地址打开。
+注意 https 页面不能调用 http 的接口，本机地址除外。部署在 GitHub Pages 上的那份副本因此连不到局域网里的这个服务，要用 12.3 打印的地址打开。
 
-### 11.2 页面里的行为
+### 12.2 页面里的行为
 
-开始页只生成四视图。2026-12-18 之前描述框下面有「单张概念图 / 四视图」的切换，当天去掉了：四视图是图库资产的样子，单张概念图不是。
+开始页只生成一组视图。2026-12-18 之前描述框下面有「单张概念图 / 四视图」的切换，当天去掉了：一组视图是图库资产的样子，单张概念图不是。2026-12-21 起这一组里有哪几个视图可以选。
 
 | 操作 | 结果 |
 |---|---|
-| 四视图，点「生成四视图」 | 选中的创作条件作为标签一起发。引用的图库素材或上传的本地图片作为造型参考，只随正面那一步发。先出正面，再左侧、右侧、背面。面板上四个格子，出一格显示一格，当前在生成的格子标着「生成中」。格子随窗口尽量放大，标题、状态和按钮在格子右边，窗口窄时在格子下面。点已经出来的视图可以放大到整个窗口，放大之后见下一行 |
-| 四视图，点「测试一遍」 | **不调用接口，不产生费用。** 用这个浏览器里最近一次真实生成的那组四视图，把同样的流程再走一遍，节奏和真实生成一样：第一张要等一分钟，之后每张再等一分钟，一组四分钟上下，可以停止。没输入描述时，用那组视图原来的描述。结果标着「测试 · 缓存视图」。这个浏览器里还没有生成过四视图时，按钮是灰的 |
+| 选要生成哪些视图 | 描述框下面六个开关：正面、左侧、右侧、背面、顶部、底部。正面始终选着（其他视图都用它生成），其余随意；默认是前四个。按钮跟着变：「生成四视图」「生成五视图」「生成六视图」……只留正面是「生成单张视图」。选过的浏览器会记住；和默认不一样时右边有「恢复默认」 |
+| 点「生成 N 视图」 | 选中的创作条件作为标签一起发。引用的图库素材或上传的本地图片作为造型参考，只随正面那一步发。先出正面，再按顺序出选好的其余视图。面板上一格一个视图，四个及以前排两列，五个、六个排三列，出一格显示一格，当前在生成的格子标着「生成中」。格子随窗口尽量放大，标题、状态和按钮在格子右边，窗口窄时在格子下面。点已经出来的视图可以放大到整个窗口，放大之后见下一行 |
+| 点「测试一遍」 | **不调用接口，不产生费用。** 用这个浏览器里最近一次真实生成的那一组视图（它有几个就重放几个），把同样的流程再走一遍，节奏和真实生成一样：第一张要等一分钟，之后每张再等一分钟，四个视图四分钟上下，可以停止。没输入描述时，用那组视图原来的描述。结果标着「测试 · 缓存视图」。这个浏览器里还没有生成过一组视图时，按钮是灰的 |
 | 生成期间点「停止，保留已生成的」 | 立刻断开当前这一步，不再往下走。已经出来的视图保留 |
 | 某一步失败 | 面板留下，说出原因和请求编号，已出的视图还在。两个选择：「重试，接着生成剩下的 N 张」从失败的那一步继续，前面的不重做；「保留已生成的」把已出的留下 |
 | 只选图库素材，不写描述 | 和以前一样，立刻免费预览这件素材，不调接口 |
-| 生成后写修改意见，点「生成变体」 | **出一组新的四视图。** 模型的输入是当前这组四视图加上这句描述：新正面是现在的正面加上改动，新的侧面和背面是现在那个角度的那一张加上同样的改动。四张依次出来，面板和开始页一样。出齐后是当前创作下的一个新版本（V2、V3…），名称和创作条件都沿用原来的。一组约 4.5 分钟 |
-| 「发布到心灵宫殿」 | 成为「我的资产」里的资产。四视图的资产在信息流里可以像图库素材一样轮转四个角度 |
-| 当前创作只有一张图时点「生成变体」 | 没有四视图可以给模型，就把这一张当作造型参考，走开始页那条路出一组新的四视图 |
+| 生成后写修改意见，点「生成变体」 | **出一组新的视图，个数和原来一样。** 模型的输入是当前这一组视图加上这句描述：新正面是现在的正面加上改动，其余视图是现在那个角度的那一张加上同样的改动。依次出来，面板和开始页一样。出齐后是当前创作下的一个新版本（V2、V3…），名称和创作条件都沿用原来的。四个视图的一组约 4.5 分钟 |
+| 「发布到心灵宫殿」 | 成为「我的资产」里的资产。带视图的资产在信息流和详情页里可以像图库素材一样轮转各个角度 |
+| 当前创作只有一张图时点「生成变体」 | 没有一组视图可以给模型，就把这一张当作造型参考，走开始页那条路出一组新的视图 |
 | 不写描述直接点「生成变体」 | 不调用接口：把预设的材质外观换到下一种（本地滤镜），加一个版本。这是原型原有的模拟功能 |
 | 变体中途停止或失败 | 停止：已出的那几张各是一个版本。失败：可以「重试，接着生成剩下的」；一张都没出来时按钮是「返回」，回到工作视图，什么都没变 |
-| 「去工坊创建 3D」 | 四视图合成一张 2×2 的图交给工坊；只有一张图的版本作为一张参考图交给工坊。工坊之后的步骤仍然是模拟 |
+| 「去工坊创建 3D」 | 每一个视图的地址和当时的描述一起交给工坊，工坊用它们去出模型；另外把四个视图拼成一张 2×2、六个拼成 3×2 的缩略图。只有一张图的版本作为一张参考图交过去。到了工坊点「生成 3D」就是真的了，见 12.5 |
 
 - **只发明确选中的创作条件。** 图库素材自带的标签不会带入，否则「引用台灯的造型、描述一个青瓷瓶」会被强制成金属。
-- **图存在服务端，页面只记地址。** `localStorage` 里只有地址，不受它约 5 MB 上限的影响。四视图的图是带透明通道的 PNG，每张 1.7–2.2 MB。
-- **四视图出齐是一个版本**，可以切换角度、查看四视图。**中途停止时，出来的每一张各是一个版本**（标题带「· 左侧」这样的后缀），发布时保存当前这一张。
-- **一张约一分钟，一组四视图要四分钟上下。** 生成期间除了停止、放大已经出来的视图，只能关闭面板，关闭就是放弃这一次。
+- **图存在服务端，页面只记地址。** `localStorage` 里只有地址，不受它约 5 MB 上限的影响。视图的图是带透明通道的 PNG，每张 1.7–2.2 MB。
+- **一组视图出齐是一个版本**，可以切换角度、看全部视图（四个是 2×2，六个是 3×2）。**中途停止时，出来的每一张各是一个版本**（标题带「· 左侧」这样的后缀），发布时保存当前这一张。
+- **一张约一分钟，四个视图四分钟上下，六个约六分钟。** 生成期间除了停止、放大已经出来的视图，只能关闭面板，关闭就是放弃这一次。
 - **放大之后还能继续放大看细节。** 滚轮向上滚，围绕鼠标所在的位置放大，最多到适应窗口时的 8 倍；往下滚缩小，最小回到适应窗口。放大到比窗口大之后，按住拖动可以移动着看。放大时下方有「适应窗口」按钮，点它回到初始大小。
 - **关闭放大视图**：点图片旁边的空白，或按 Esc。刚才是拖动出来的那一下点击不算；放大着的时候点图片本身也不关闭，免得看细节时误触。没放大时点哪里都能关。
 - **触控板**：两指滑动和捏合同样会缩放，因为它们在浏览器里也是滚轮事件；单指拖动是移动。这部分只用模拟的事件测过，没有在真的鼠标和触控板上试过。
-- **出齐以后，工作视图里的大图也能放大。** 四视图的 2×2 格子里点一下是切换到那个角度，不是放大。
+- **出齐以后，工作视图里的大图也能放大。** 全部视图的格子里点一下是切换到那个角度，不是放大。
 - 生成中途停止的那一步，服务端已经发给中转站了，会不会计费取决于中转站。
 
-### 11.3 局域网访问
+### 12.3 局域网访问
 
 服务监听所有网卡。把启动时打印的「on the LAN」地址发给同一局域网里的同事，他们用浏览器打开就能用，不用带任何参数：页面会去找它自己所在地址上的接口。
 
@@ -607,26 +880,51 @@ listening on port 5500
 - **没有鉴权。** 能连到这个端口的任何人都能用这台机器的 key 生成图片。只放在内部网络里，不要映射到公网。
 - Inception 代理默认也用 5500 端口。同一台机器上两个都跑时，用 `PORT` 给其中一个换端口，页面地址跟着变。
 
-### 11.4 直接打开 HTML 文件时的限制
+### 12.4 直接打开 HTML 文件时的限制
 
 浏览器不允许 `file://` 页面读取另一张本地图片的像素。所以双击打开原型时，只写描述能正常生成；引用图库素材再生成会失败，页面会提示改用服务打印的地址打开。
 
-### 11.5 涉及的文件
+### 12.5 工坊：「生成 3D」
+
+从心灵宫殿点「去工坊创建 3D」，或者在工坊的画布上放进一张图片，生成节点上的「生成 3D」就走真的接口（`POST /api/gen3d`）。2026-12-21 之前工坊里的每一步生成都是模拟的。
+
+| 操作 | 结果 |
+|---|---|
+| 画布上有图片时点「生成 3D」 | 把画布上的图片交给接口：心灵宫殿交过来的视图**按名字**一张一张交（`views`），别的图片当作没名字的图（`images`），当时的描述也一起交。节点上和视口里显示服务端报的进度（「正在理解形状… 4%」「正在搭建模型… 48%」「正在铺上材质… 94%」），百分比是服务端的，不是页面猜的；做的时候按钮不能点 |
+| 模型好了 | 视口里出现模型，先播一遍「长成 3D」：线框，灰白模，表面由下而上刷出来，四秒多，然后自己慢慢转一圈。可以拖动旋转、滚轮缩放、切换 PBR 通道和线框；视口左下角写着面数。输出节点里是它的小预览。模型按它最长的一边缩放到固定大小、居中，所以不管原来是多大，都不会超出视口 |
+| 生成期间点「停止，不要这个模型了」 | 页面停止等待，并让服务端取消任务（`DELETE`）。模型不出了，回到原来的结果 |
+| 失败（接口没启动、任务超时……） | 生成节点的状态行用黄字说明原因，带任务编号，例如「等了太久，模型没有生成出来。请再试一次。（任务 7f405678-fca）」，同时弹一条提示。原因留在节点上，直到下一次生成。可以再点「生成 3D」 |
+| 点「查看结果」 | 全屏看模型。右边列着面数、文件格式和大小、是谁出的模型（现在是「生成接口 · 占位模型（真正的模型还没有接）」）。没有「对比对象」，因为模型不是从两个资产混出来的 |
+| 点「下载」 | 下载服务端存的那个文件（`gen-<uuid>.glb`）。格式只有模型出的那一种 |
+| 模型好了之后 | 「我的资产」里多一件 AI 生成的 3D 资产，记着模型文件的地址 |
+
+- **画布上只有两个图库资产、没有图片时，还是原来的模拟。** 那是把两种材质混成一个的演示，不是从图出模型，这条接口做不了。在对话（Agent）里发一句话也还是模拟的，原因相同；有模型正在生成时对话会提示先等它完成。
+- **占位符出的不是真模型。** 它按视图的轮廓抠出一个方块样的东西，看得出大致的形状，仅此而已（6.6 节）。结果面板和生成完成时的提示里都写着「占位模型」。
+- **页面关掉再打开，正在做的任务找不回来。** 离开工坊页面时任务被取消；就算没取消（浏览器直接关掉），任务在服务端做完，页面也不会自动去找回它，文件在 `generated/` 里。
+- **要 WebGL。** 浏览器不给 WebGL 时模型画不出来，视口里只有背景，别的不受影响。
+
+### 12.6 涉及的文件
 
 | 文件 | 作用 |
 |---|---|
-| `pbrmax_gen.js` | 页面里唯一和接口通信的脚本。只封装了四视图（含变体），没有单张概念图的调用 |
-| `atlas_v2.html` | 「创作资产」工作台。`generateFour` 出四视图：开始页的新创作、工作视图里的变体（`makeVariant`）和「测试一遍」都走它。`generated` 记着本次创作的生成图 |
-| `build_merged_prototype.py` | 把 `pbrmax_gen.js` 注入心灵宫殿页面 |
+| `pbrmax_gen.js` | 页面里唯一和接口通信的脚本：一组视图（含变体）和 3D 任务。没有单张概念图的调用 |
+| `atlas_v2.html` | 「创作资产」工作台。`generateFour` 出一组视图（几个由开始页的开关定）：开始页的新创作、工作视图里的变体（`makeVariant`）和「测试一遍」都走它。`generated` 记着本次创作的生成图，`send` 把视图和描述交给工坊 |
+| `build_merged_prototype.py` | 把 `pbrmax_gen.js` 注入心灵宫殿和工坊两页，`pbrmax_viewer.js`、`pbrmax_model.js` 注入工坊；工坊页里「生成 3D」的那一段代码也在这里 |
+| `pbrmax_model.js` | 读 GLB 模型文件（位置、法线、UV、材质、贴图），给共享的查看器画 |
+| `pbrmax_viewer.js` | 共享的 WebGL 查看器。`mountModel()` 画接口出的模型 |
 | `pbrmax-workshop-merged.html` | 构建产物，浏览器打开的是它 |
-| `server/index.mjs` | 提供页面、接口和生成图 |
+| `server/index.mjs` | 提供页面、接口、生成图和 3D 任务 |
+| `server/model3d.mjs` | 3D 路由背后出模型的那一方，现在是占位符。接真正的模型改这里 |
+| `server/png.mjs`、`server/glb.mjs` | 占位符用来读 PNG、写 GLB 的 |
 | `server/log.mjs` | 日志 |
 
-改了前三个文件里的任何一个，都要重新构建：`python3 build_merged_prototype.py`。改了 `server/` 下的文件，重启服务即可。
+改了页面那几个文件（`atlas_v2.html`、`pbrmax_gen.js`、`pbrmax_model.js`、`pbrmax_viewer.js`、`build_merged_prototype.py`）里的任何一个，都要重新构建：`python3 build_merged_prototype.py`。改了 `server/` 下的文件，重启服务即可。
 
-## 12. 逐步生成四视图的耗时与消耗
+## 13. 逐步生成四视图的耗时与消耗
 
-### 12.1 实测（2026-12-17，`new-us.suxi.ai`，`gemini-nano-banana-3`）
+这里只有四个视图的数字。顶部、底部两个视图，以及五个、六个视图的一组，是 2026-12-21 加的，之后只对着测试用的假网关试过流程，没有在真实模型上跑过。
+
+### 13.1 实测（2026-12-17，`new-us.suxi.ai`，`gemini-nano-banana-3`）
 
 跑了一组，描述是「宋代破损青瓷长颈瓶，瓶身带细密冰裂开片纹」，标签是日用、古风、陶瓷、风化。四张都出来了，图在 `test/samples/four-view-measure/`。
 
@@ -647,7 +945,7 @@ listening on port 5500
 - 四个视图里物体的大小和位置很一致：宽占画面 41.4%–41.6%，高占 81.2%–81.4%，中心离画面中心不超过 1.1%。没有过曝。
 - 背景不是纯色，是上暗下亮的渐变：上部两角约 `#11`–`#16`，在要求的 `#111111`–`#1A1A1A` 之内；下部两角约 `#2D`–`#32`，比要求亮一倍。四张都如此。
 
-这一组是用 2026-12-17.1 版提示词出的，那一版的左右和图库相反（7.2 节），所以它的左侧、右侧两张方向是反的；耗时和消耗不受影响。改掉之后，用一辆红车头、蓝车斗的玩具卡车核对过方向：左侧那张红色全在右边，右侧那张红色全在左边，和图库一致。同一辆卡车后来在 2026-12-17.3 版上又出了一组完整的四视图，这一版把四视图改成了透明背景的抠图：
+这一组是用 2026-12-17.1 版提示词出的，那一版的左右和图库相反（8.2 节），所以它的左侧、右侧两张方向是反的；耗时和消耗不受影响。改掉之后，用一辆红车头、蓝车斗的玩具卡车核对过方向：左侧那张红色全在右边，右侧那张红色全在左边，和图库一致。同一辆卡车后来在 2026-12-17.3 版上又出了一组完整的四视图，这一版把四视图改成了透明背景的抠图：
 
 | 步骤 | 带几张参考图 | 耗时 | 输入 token | 图片 token |
 |---|---|---|---|---|
@@ -659,9 +957,9 @@ listening on port 5500
 
 四张都是 1024×1024 的 PNG，图片的 75%–79% 是透明的，半透明的像素只有 0.2–0.3%，也就是没有阴影残留。四张图在 `test/samples/four-view-orientation/`。
 
-只跑过这两组，耗时和消耗还不算稳定。换中转站之前，同样这三组描述都只出了正面，左侧被旧中转站挡了回来；那三张正面图留在 12.3 节的 `four-view-compare/`。
+只跑过这两组，耗时和消耗还不算稳定。换中转站之前，同样这三组描述都只出了正面，左侧被旧中转站挡了回来；那三张正面图留在 13.3 节的 `four-view-compare/`。
 
-### 12.2 怎么测
+### 13.2 怎么测
 
 `test/measure-four-view.mjs` 对几组描述各生成一组四视图，记录每一步的耗时和 token，把图片存下来。结果写到 `test/samples/four-view-measure/`：`measure.md` 是表格，`measure.json` 是原始数据。中途失败的那一组也会报告已经出来的那几张。
 
@@ -672,16 +970,16 @@ node server/test/measure-four-view.mjs                       # 三组都跑
 node server/test/measure-four-view.mjs --only 1 --api http://127.0.0.1:5500
 ```
 
-### 12.3 曾经有过的另一种方式
+### 13.3 曾经有过的另一种方式
 
 2026-12-17 上午做过另一种方式：让模型一次画一张 2×2 拼图，再切成四张。当天下午按决定去掉了，页面、接口和它用的切图依赖都已删除。它的实测结果留在 `test/samples/four-view-compare/`（`compare.md`、`compare.json`、`run.log` 和图片）：
 
 - 三组都成功，每次 26.6–32.5 秒，图片 token 1680 个，输入 600 个上下，估算 $0.051。
 - 切出来的四个视图里，物体的大小和位置：青瓷长颈瓶很一致（宽度差 0%），蒸汽阀门的左侧视图明显比其他视图窄，木壳收音机的背面视图明显比其他视图宽。是物体本来如此还是模型没画一致，没有下结论。
 
-### 12.4 变体的实测（2026-12-18）
+### 13.4 变体的实测（2026-12-18）
 
-拿 12.1 节那辆玩具卡车（红车头、蓝车斗）的四视图当作「原本的四视图」，提示词是「车斗改成绿色」。这次 `base` 四张是用 data URL 传的。页面上，本服务生成的视图直接传地址，请求体小得多。
+拿 13.1 节那辆玩具卡车（红车头、蓝车斗）的四视图当作「原本的四视图」，提示词是「车斗改成绿色」。这次 `base` 四张是用 data URL 传的。页面上，本服务生成的视图直接传地址，请求体小得多。
 
 | 步骤 | 带几张图 | 耗时 | 输入 token |
 |---|---|---|---|
@@ -702,54 +1000,68 @@ node server/test/measure-four-view.mjs --only 1 --api http://127.0.0.1:5500
 | 右侧 | 27.1% → 0.0% | 0% → 25.8% | 20.3% → 20.2% | 63807 → 63828 |
 | 背面 | 52.6% → 0.0% | 0% → 50.0% | 0.3% → 0.3% | 62014 → 62006 |
 
-蓝色都没有了，绿色占了原来的位置，车头没动，物体的大小和位置几乎逐像素一致。四张图和 `record.json` 在 `test/samples/four-view-variant/`。只跑过这一组，别的改动没有试过（第 14 节第 3 条）。
+蓝色都没有了，绿色占了原来的位置，车头没动，物体的大小和位置几乎逐像素一致。四张图和 `record.json` 在 `test/samples/four-view-variant/`。只跑过这一组，别的改动没有试过（第 15 节第 4 条）。
 
 
-## 13. 测试
+## 14. 测试
 
 ```bash
-node --test server/test/                                   # 接口和日志，不需要 key 和浏览器
+node --test server/test/                                   # 接口、日志、占位符和页面脚本，不需要 key 和浏览器
 node server/test/studio-flow.mjs                           # 心灵宫殿的界面流程，需要 Chrome
-API_PORT=5500 STATIC=api node server/test/studio-flow.mjs  # 同一个流程，按 11.3 的局域网方式打开页面
+API_PORT=5500 STATIC=api node server/test/studio-flow.mjs  # 同一个流程，按 12.3 的局域网方式打开页面
 ```
 
 **接口测试**起真实的服务进程，上游指向一个假的 Gemini 网关（`test/mock-gemini.mjs`）。不需要 key，不产生费用。
 
 - 覆盖概念图：成功路径和发往上游的请求体、参考图的顺序和类型、`auto` 不发 `aspectRatio`、4.2 节的每种校验错误、25 MB 以上的请求体、图片存盘和取回、配置热更新和中途改坏、缺 key、限流、中转站的五种失败、畸形路径不会让进程退出。
-- 覆盖四视图：正面用的是正对相机的规则；每一步带的前序视图是哪几张、什么顺序；拼不出来的步骤在到达模型之前被拒；调用方放弃时服务也放弃请求。
+- 覆盖一组视图（默认的四个）：正面用的是正对相机的规则；每一步带的前序视图是哪几张、什么顺序；拼不出来的步骤在到达模型之前被拒；调用方放弃时服务也放弃请求。
 - 覆盖变体：每一步都带原本的四视图和描述，正面之后还带本次已出的新视图；图库的图片以 data URL 传入；缺描述、和 `refs` 同带、缺视图、地址不对，都在到达模型之前被拒。
+- 覆盖任选的一组视图：六个视图各带哪几张；只出其中几个时，后一步只带这一次出了的，提示词里也不提没带的那个视图；`steps` 的每种不合规；变体按原来的个数出（六个、两个），只有正面时拒绝。
+- 覆盖 3D 路由（`gen3d.test.mjs`）：只给描述、给图库的视图地址、给生成的图片地址、给 data URL，各出一次；6.3 节的每种校验错误；任务被取消、超时、模型存不下来；3D 自己的限流，不和图片的共用；日志里提交一行、结束一行，中间的询问不写，没有 key 也没有图片数据；任务过了一阵被忘掉，文件还在；指定的那一方出不了模型时服务不启动。
+- 占位符和它用到的读写（`model3d.test.mjs`）：PNG 的每种通道布局和行过滤都读得对，和心灵宫殿页面里记下的图库图片边界逐个对上；抠出来的网格是封闭的、面朝外、居中的；视图对不上时怎么办；GLB 写出来读回去是一样的。
+- 页面那头的两个脚本（`page-client.test.mjs`）：`pbrmax_gen.js` 怎么提交、问、停止时取消（连任务编号都还没拿到时也不漏），失败时怎么说；`pbrmax_model.js` 怎么读节点、材质、嵌在文件里的贴图、镜子和缩放，读不了的怎么说。
 - 覆盖日志：每个请求在 `access.log` 里有一行，带编号、状态、步骤、token；中转站失败在 `app.log` 里有一行带建议；499；日志里没有 key 也没有图片数据。日志模块另有单元测试：控制台与文件的内容、按大小滚动、按级别过滤、目录建不出来时不停服。
 - 覆盖页面和静态文件：页面原样返回、没变的文件回 304，4.6 节说不提供的路径逐个都是 404；资产库的 792 张缩略图逐个都能取到，内容与磁盘上的文件一致。
 - 有一条检查中转站地址以 `/v1` 结尾时也能用：请求发到的是主机根路径下的 `/v1beta/models/<模型>:generateContent`。
 
-**界面流程测试**用无头 Chrome 把 11.2 里的每一步走一遍，外加资产库的 48 张卡片缩略图全部显示：四视图（出齐四张、调整成四视图变体、图库资产和单张创作的变体、变体停止和失败后返回、发布、详情页里轮转、重新打开后还在、交给工坊、出一张显示一张、格子大小、生成中和出齐后放大视图（滚轮围绕鼠标位置放大、退回适应窗口、拖动、放大时点图片不关闭）、停止后保留、测试一遍、某一步失败后重试、带参考图时参考图只随正面那一步发），另外检查四种失败（内容被拒绝、中转站用自己的 500 页面拒收、接口没启动、页面不是从接口服务打开又没带 `?api=`）和 11.4 的限制。「测试一遍」检查的是：没生成过四视图时按钮是灰的；有了之后一个请求都不发，重放的是同一组四张图，四次等待每次要的都是一分钟（测试里把这一分钟缩短了，不然要等四分钟）；单张概念图下不提供；中途停止保留已经显示的那一张。它用同一个假网关，返回的是 `test/samples/` 里真实的样例图，所以负载的大小和格式与真实出图一致。要先构建；加 `--shots <目录>` 会把截图存下来。`CHROME=/路径/chrome` 可以指定浏览器。
+**界面流程测试**用无头 Chrome 把 12.2 里的每一步走一遍，外加资产库的 48 张卡片缩略图全部显示：四视图（出齐四张、调整成四视图变体、图库资产和单张创作的变体、变体停止和失败后返回、发布、详情页里轮转、重新打开后还在、交给工坊、出一张显示一张、格子大小、生成中和出齐后放大视图（滚轮围绕鼠标位置放大、退回适应窗口、拖动、放大时点图片不关闭）、停止后保留、测试一遍、某一步失败后重试、带参考图时参考图只随正面那一步发），选哪几个视图（默认四个、最多六个、记住选择、只留正面）、六个视图的一组和它的变体、两个视图的一组和它的变体、六个视图的「测试一遍」，另外检查四种失败（内容被拒绝、中转站用自己的 500 页面拒收、接口没启动、页面不是从接口服务打开又没带 `?api=`）和 12.4 的限制。「测试一遍」检查的是：没生成过四视图时按钮是灰的；有了之后一个请求都不发，重放的是同一组四张图，四次等待每次要的都是一分钟（测试里把这一分钟缩短了，不然要等四分钟）；单张概念图下不提供；中途停止保留已经显示的那一张。它用同一个假网关，返回的是 `test/samples/` 里真实的样例图，所以负载的大小和格式与真实出图一致。
 
-默认的跑法把页面放在另一个小服务器上、地址带 `?api=`。加上 `API_PORT=5500 STATIC=api` 就完全按 11.1 和 11.3 的方式跑：页面由接口服务自己提供，用这台机器的局域网地址打开，不带参数。
+**工坊的流程**也在同一个脚本里，从心灵宫殿交过去之后走 12.5 的每一步：生成节点交出去的是按名字的视图和当时的描述；进度是服务端报的，做的时候不能点第二次；模型画在视口里和输出节点里（无头 Chrome 里有 WebGL，画得出来），长成 3D——这一条是读回画布上的像素确认的：视口里模型占一成多，左右居中，上下都不碰边；下载的链接指向模型文件；结果面板里写着面数、格式，没有「对比源资产」；停止之后服务端把任务记成 499，不出文件；接口没启动、任务超时，节点上各怎么说。要先构建；加 `--shots <目录>` 会把截图存下来。`CHROME=/路径/chrome` 可以指定浏览器。
+
+默认的跑法把页面放在另一个小服务器上、地址带 `?api=`。加上 `API_PORT=5500 STATIC=api` 就完全按 12.1 和 12.3 的方式跑：页面由接口服务自己提供，用这台机器的局域网地址打开，不带参数。
 
 **真实出图**的记录都在 `test/samples/`，每张图旁边有一个同名的 `.json`，记着请求、实际提示词、耗时和 token 用量。
 
 - `concept-sample`：一张概念图，2026-12-16，旧中转站、旧模型。1024×1024 的 JPEG，约 53 秒；输入 562 个文本 token，输出 1487 个 token，其中图片 1120 个。
-- `four-view-sheet-sample`：12.3 节那种方式画的一张四视图拼图。2048×2048，约 90 秒；输入 525 个，输出 1951 个，其中图片 1680 个。
-- `four-view-compare/`：12.3 节的实测结果（旧中转站、旧模型），以及逐步方式那三张正面图。
-- `four-view-measure/`：12.1 节那一组四视图（新中转站、新模型），四张图和 `measure.md`、`measure.json`。
-- `four-view-orientation/`：12.1 节那组透明背景的玩具卡车四视图，和 `record.json`。
-- `four-view-variant/`：12.4 节那组变体（「车斗改成绿色」），四张图和 `record.json`。
+- `four-view-sheet-sample`：13.3 节那种方式画的一张四视图拼图。2048×2048，约 90 秒；输入 525 个，输出 1951 个，其中图片 1680 个。
+- `four-view-compare/`：13.3 节的实测结果（旧中转站、旧模型），以及逐步方式那三张正面图。
+- `four-view-measure/`：13.1 节那一组四视图（新中转站、新模型），四张图和 `measure.md`、`measure.json`。
+- `four-view-orientation/`：13.1 节那组透明背景的玩具卡车四视图，和 `record.json`。
+- `four-view-variant/`：13.4 节那组变体（「车斗改成绿色」），四张图和 `record.json`。
 
 这些只说明链路通了，不代表出图质量和耗时稳定。费用没有在中转站的账单上核对过。
 
-## 14. 已知问题
+## 15. 已知问题
 
-1. **没有鉴权。** 和 Inception 代理一样，能连上就能用。现在页面也在同一个端口上，局域网里的人打开地址就能花这台机器的 key 生成图片。只放在内部网络里；对公网开放之前必须先加鉴权，或至少确认限流够用。
-2. **旧中转站收不下约 8 KB 以上的请求体（2026-12-17 实测）。** 在 `https://new.suxi.ai` 上，请求体 4 KB 能到模型，8 KB 起一律被它前面的 openresty 以 500 挡回，和图片格式、大小都无关；当天下午起整台机器也连不上它。所以服务已换到 `https://new-us.suxi.ai`：新的这个 300 KB 的请求体也收得到，一组带参考图的四视图已经跑通。换回旧的那个，带参考图的请求会重新走不通：四视图的第二步起、生成变体、引用图库素材。
-3. **变体只用一辆玩具卡车实测过一组，改动只是换颜色。** 那一组里四张视图都改到了，物体的大小和位置几乎逐像素不变（12.4 节）。加部件、改形状这类改动没有试过。新的侧面和背面是模型看着「正面是怎么变的」套上去的，改动大的时候可能和正面不完全对应。一组变体约 4.5 分钟，每张 60–75 秒，比 12.1 节那组四视图慢，原因没有查。
-4. **出图质量没有人眼把关。** 写这些代码的过程里没法看图，只用数值检查过布局、大小和背景色。四视图只跑过一组，四个视角像不像同一个物体，需要看过 `test/samples/four-view-measure/` 里的图再定。
-5. **返回里带完整提示词。** `assembled_prompt` 把预提示词交给了调用方，调优和出测试报告时需要。不想让页面拿到时，去掉这个字段。
-6. **限流与 Inception 代理不共用。** 两个是独立的进程，各数各的。
-7. **`refs` 不合规时整条请求报错。** Inception 代理是跳过不合规的参考图继续生成。这里选择报错：参考图被悄悄丢掉，会出一张不是用户想要的图，还扣了钱。
-8. **中转站只验证了一个模型。** `new-us.suxi.ai` 上只试过 `gemini-nano-banana-3`。换别的模型 ID 之前，先确认中转站支持。
-9. **日志只写在本机，没有清理总量。** 滚动只限制单个文件的份数，`access.log` 和 `app.log` 各自最多 `LOG_KEEP + 1` 份。磁盘满了之前要自己搬走。
-10. **生成的图片堆在本机磁盘上，没有清理。** 单张概念图的 JPEG 每张约 400 KB，四视图的 PNG 每张 1.7–2.2 MB，一组约 7 MB，`IMAGE_DIR` 只会变多。正式环境要换成对象存储。
-11. **图片地址跟着这台机器。** 目录被清空或换机器后，「我的资产」里已有的生成图会显示不出来。
-12. **页面不扣积分。** 概念图和四视图的积分价都没定，工作台上标的是「暂不扣积分」。
-13. **`server/` 会随仓库推到 GitHub。** 仓库根目录部署在 GitHub Pages，这个目录下的文件会原样发布。不要往仓库里放 key。`logs/` 和 `generated/` 已被 `.gitignore` 忽略。
-14. **IPv6 地址不在脱敏范围。** `detail` 只处理 URL、IPv4 地址和域名。
+1. **3D 模型是占位符。** `POST /api/gen3d` 背后不是一个模型（6.5 节、6.6 节）：出来的东西只看得出大致形状，没有贴图。接真正的模型之前，工坊的「生成 3D」只能当流程演示。
+2. **没有鉴权。** 和 Inception 代理一样，能连上就能用。现在页面也在同一个端口上，局域网里的人打开地址就能花这台机器的 key 生成图片。只放在内部网络里；对公网开放之前必须先加鉴权，或至少确认限流够用。
+3. **旧中转站收不下约 8 KB 以上的请求体（2026-12-17 实测）。** 在 `https://new.suxi.ai` 上，请求体 4 KB 能到模型，8 KB 起一律被它前面的 openresty 以 500 挡回，和图片格式、大小都无关；当天下午起整台机器也连不上它。所以服务已换到 `https://new-us.suxi.ai`：新的这个 300 KB 的请求体也收得到，一组带参考图的四视图已经跑通。换回旧的那个，带参考图的请求会重新走不通：四视图的第二步起、生成变体、引用图库素材。
+4. **变体只用一辆玩具卡车实测过一组，改动只是换颜色。** 那一组里四张视图都改到了，物体的大小和位置几乎逐像素不变（13.4 节）。加部件、改形状这类改动没有试过。新的侧面和背面是模型看着「正面是怎么变的」套上去的，改动大的时候可能和正面不完全对应。一组变体约 4.5 分钟，每张 60–75 秒，比 13.1 节那组四视图慢，原因没有查。
+5. **出图质量没有人眼把关。** 写这些代码的过程里没法看图，只用数值检查过布局、大小和背景色。四视图只跑过一组，四个视角像不像同一个物体，需要看过 `test/samples/four-view-measure/` 里的图再定。
+6. **返回里带完整提示词。** `assembled_prompt` 把预提示词交给了调用方，调优和出测试报告时需要。不想让页面拿到时，去掉这个字段。
+7. **限流与 Inception 代理不共用。** 两个是独立的进程，各数各的。
+8. **`refs` 不合规时整条请求报错。** Inception 代理是跳过不合规的参考图继续生成。这里选择报错：参考图被悄悄丢掉，会出一张不是用户想要的图，还扣了钱。
+9. **中转站只验证了一个模型。** `new-us.suxi.ai` 上只试过 `gemini-nano-banana-3`。换别的模型 ID 之前，先确认中转站支持。
+10. **日志只写在本机，没有清理总量。** 滚动只限制单个文件的份数，`access.log` 和 `app.log` 各自最多 `LOG_KEEP + 1` 份。磁盘满了之前要自己搬走。
+11. **生成的文件堆在本机磁盘上，没有清理。** 单张概念图的 JPEG 每张约 400 KB，视图的 PNG 每张 1.7–2.2 MB，一组约 7 MB；占位符出的 3D 模型每个 0.1–1 MB（真正的模型带上贴图会大得多）。`IMAGE_DIR` 只会变多。正式环境要换成对象存储。
+12. **图片地址跟着这台机器。** 目录被清空或换机器后，「我的资产」里已有的生成图会显示不出来。
+13. **页面不扣积分。** 概念图和四视图的积分价都没定，工作台上标的是「暂不扣积分」。
+14. **`server/` 会随仓库推到 GitHub。** 仓库根目录部署在 GitHub Pages，这个目录下的文件会原样发布。不要往仓库里放 key。`logs/` 和 `generated/` 已被 `.gitignore` 忽略。
+15. **IPv6 地址不在脱敏范围。** `detail` 只处理 URL、IPv4 地址和域名。
+16. **3D 任务只记在内存里。** 服务重启，正在做的和做过的任务都没了；做过的模型文件还在 `generated/`，但页面找不回它们。正式环境要换成持久化的任务队列。
+17. **工坊里不是从图片来的生成还是模拟的。** 画布上只有两个图库资产时，在对话里发一句话时，出的「模型」是原型原有的演示，不调接口。
+18. **页面刷新后找不回正在做的 3D 任务。** 离开页面时任务被取消；直接关掉浏览器的话任务会在服务端做完，但页面不会自动去找回它。
+19. **页面读 GLB 读得浅。** 动画、蒙皮、稀疏访问器、放在模型文件外面的贴图，以及粗糙度、法线、AO 贴图都不读（6.4 节），也没有金属度。占位符出的模型用不到这些；真正的模型可能会。
+20. **顶部、底部两个视图没有在真实模型上试过。** 提示词按制图的习惯写了朝向（第 5 节、8.2 节），但 2026-12-21 加上之后只对着假网关试过流程。出图的方向对不对、要不要调词，要真实跑过、看过才知道。
+21. **变体的提示词只对四个视图实测过。** 2026-12-21 起提示词里写的是视图的个数（`{count}`），四个视图时和 2026-12-18 实测的那句逐字相同；六个、两个视图的说法没有在真实模型上试过。
+22. **3D 的积分是原型里的数字。** 工坊上标着「20 积分」「5 积分」，但模型还没有，价没有定。

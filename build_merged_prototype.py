@@ -2242,6 +2242,216 @@ function AgentRefImgModal(props) {
 """
 
 
+WORKSHOP_MODEL_JS = r"""
+/* === PBRMAX WORKSHOP 3D MODEL (the generation API) ===
+   「生成 3D」 with pictures on the canvas asks the local API for a model (server/index.mjs, POST /api/gen3d)
+   and draws what comes back. Until 2026-12-21 every generation in the workshop was simulated. */
+
+// The views a model can be made from, as Mind Palace names them.
+var pbrmaxViews = ['front', 'left', 'right', 'back', 'top', 'bottom'];
+
+// What the page says while a model is being made, and whether one is. Read by the generate node and by
+// the viewport wherever they sit in the tree, so that it need not be passed down through every layer.
+var PBRMAX_3D_NOTE = (function () {
+    var text = '';
+    var running = false;
+    var listeners = [];
+    var notify = function () { listeners.slice().forEach(function (fn) { fn(); }); };
+    return {
+        text: function () { return text; },
+        running: function () { return running; },
+        set: function (next) { if (next === text) return; text = next; notify(); },
+        start: function () { running = true; text = '正在提交…'; notify(); },
+        end: function () { running = false; text = ''; notify(); },
+        fail: function (why) { running = false; text = why; notify(); },
+        subscribe: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (other) { return other !== fn; }); }; }
+    };
+})();
+function use3DNote() { return (0, react.useSyncExternalStore)(PBRMAX_3D_NOTE.subscribe, PBRMAX_3D_NOTE.text); }
+function use3DRunning() { return (0, react.useSyncExternalStore)(PBRMAX_3D_NOTE.subscribe, PBRMAX_3D_NOTE.running); }
+
+// The words of a model being made: what the service says of its job, in the order of a model's work.
+function pbrmaxStageText(job) {
+    var percent = Math.round(job.progress || 0) + '%';
+    if (job.stage === 'shape') return (job.progress < 25 ? '正在理解形状… ' : '正在搭建模型… ') + percent;
+    if (job.stage === 'texture') return '正在铺上材质… ' + percent;
+    return '排队中…';
+}
+function pbrmaxSizeText(bytes) {
+    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+// What the side panel of a result lists for a model the API made.
+function pbrmaxModelRows(model) {
+    return [
+        ['面数', model.stats && model.stats.triangles ? String(model.stats.triangles) : '—'],
+        ['文件', String(model.format || 'glb').toUpperCase() + ' · ' + pbrmaxSizeText(model.bytes || 0)],
+        ['出自', model.provider === 'placeholder' ? '生成接口 · 占位模型（真正的模型还没有接）' : '生成接口']
+    ];
+}
+
+// The service's words in the viewport while a model is being made.
+function GenNoteText(param) {
+    var note = use3DNote();
+    return note || param.fallback;
+}
+// Stops the model being made. Shown only while there is one.
+function GenNoteStop() {
+    var running = use3DRunning();
+    if (!running) return null;
+    return /*#__PURE__*/ jsxDEV("button", {
+        type: "button",
+        "data-viewport-ui": true,
+        onClick: function onClick() { if (window.__PBRMAX_3D_STOP) window.__PBRMAX_3D_STOP(); },
+        className: "pointer-events-auto h-7 rounded-[var(--radius-sm)] border border-[#363636] bg-[#161616] text-[12px] font-medium text-[#EDEDED] transition-colors hover:border-[#5A5A5A]",
+        children: "停止，不要这个模型了"
+    }, void 0, false);
+}
+
+// Draws a model the API made, as a model: WebGL, with the lighting of the shared viewer.
+//   param: { model, thumb (small, and turning by itself), rotation (degrees), zoom, channel, wire, filter, reducedMotion }
+// The canvas says how it is in its attributes: data-model-ready once drawn, data-model-grown once it has
+// grown into place, data-model-error when the file could not be read.
+var PBRMAX_CHANNELS = { pbr: 0, albedo: 1, roughness: 2, normal: 3, ao: 4 };
+function ApiModelStage(param) {
+    var model = param.model, thumb = Boolean(param.thumb);
+    var ref = (0, react.useRef)(null);
+    var mounted = (0, react.useRef)(null);
+    var latest = (0, react.useRef)(param);
+    latest.current = param;
+    (0, react.useEffect)(function () {
+        var el = ref.current;
+        if (!el || !window.PBRMAX_MODEL || !window.PBRMAX_VIEWER || !window.PBRMAX_VIEWER.mountModel) return;
+        var canvas = document.createElement('canvas');
+        canvas.className = 'absolute inset-0 h-full w-full';
+        canvas.setAttribute('data-model-stage', model.model_url);
+        el.appendChild(canvas);
+        var state = { gone: false, frame: 0 };
+        window.PBRMAX_MODEL.load(model.model_url).then(function (loaded) {
+            if (state.gone) return;
+            var viewer = state.viewer = mounted.current = window.PBRMAX_VIEWER.mountModel(canvas, {
+                parts: loaded.parts,
+                autoRotate: thumb,
+                speed: 0.014,
+                onReady: function () { canvas.setAttribute('data-model-ready', '1'); }
+            });
+            if (!viewer) { canvas.setAttribute('data-model-ready', 'none'); return; }
+            var now = latest.current;
+            viewer.setChannel(PBRMAX_CHANNELS[now.channel] || 0);
+            viewer.setWire(Boolean(now.wire));
+            viewer.setYaw((now.rotation || 0) * Math.PI / 180);
+            if (thumb || now.reducedMotion) return;
+            // The picture grows into a model: a wireframe, then a white model, then its surface swept on from below.
+            var started = performance.now(), total = 4200;
+            var tick = function () {
+                if (state.gone) return;
+                var t = Math.min(1, (performance.now() - started) / total);
+                if (t < 0.28) viewer.setProgress('wire', 0);
+                else if (t < 0.55) viewer.setProgress('clay', 0);
+                else viewer.setProgress('paint', (t - 0.55) / 0.45);
+                if (t < 1) state.frame = requestAnimationFrame(tick);
+                else {
+                    viewer.setProgress('final', 1);
+                    canvas.setAttribute('data-model-grown', '1');
+                }
+            };
+            tick();
+        }, function (err) {
+            canvas.setAttribute('data-model-error', String(err && err.message ? err.message : err));
+        });
+        return function () {
+            state.gone = true;
+            cancelAnimationFrame(state.frame);
+            if (state.viewer) state.viewer.dispose();
+            mounted.current = null;
+            if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        };
+    }, [model.model_url]);
+    (0, react.useEffect)(function () { if (mounted.current) mounted.current.setYaw((param.rotation || 0) * Math.PI / 180); }, [param.rotation, model.model_url]);
+    (0, react.useEffect)(function () { if (mounted.current) mounted.current.setChannel(PBRMAX_CHANNELS[param.channel] || 0); }, [param.channel, model.model_url]);
+    (0, react.useEffect)(function () { if (mounted.current) mounted.current.setWire(Boolean(param.wire)); }, [param.wire, model.model_url]);
+    return /*#__PURE__*/ jsxDEV("div", {
+        ref: ref,
+        className: "absolute inset-0 pointer-events-none",
+        style: { transform: 'scale(' + (param.zoom || 1) + ')', filter: param.filter || 'none' },
+        children: thumb ? null : /*#__PURE__*/ jsxDEV("div", {
+            "aria-hidden": true,
+            style: { position: 'absolute', left: '50%', bottom: '15%', width: '46%', height: '6%', transform: 'translateX(-50%)', borderRadius: '50%', background: 'rgba(0,0,0,0.55)', filter: 'blur(12px)' }
+        }, void 0, false)
+    }, void 0, false);
+}
+
+// The stage of the viewport: the model the API made where there is one; the stand-in of two materials otherwise.
+function PbrmaxStage(param) {
+    var made = param.generated;
+    if (!made) return /*#__PURE__*/ jsxDEV(ModelStage, param, void 0, false);
+    return /*#__PURE__*/ jsxDEV(react.Fragment, {
+        children: [
+            /*#__PURE__*/ jsxDEV(ModelStage, viewport_object_spread_props(viewport_object_spread({}, param), { model: null }), void 0, false),
+            /*#__PURE__*/ jsxDEV(ApiModelStage, {
+                model: made,
+                rotation: param.rotation,
+                zoom: param.zoom,
+                channel: param.channel,
+                wire: param.wire,
+                filter: ENV_LIGHT[param.env].filter,
+                reducedMotion: param.reducedMotion
+            }, void 0, false)
+        ]
+    }, void 0, true);
+}
+
+// What there is on the canvas to make a model from: a promise of { name, body } for PBRMAX_GEN.generate3D,
+// or of null when the canvas has no picture (two library assets alone keep the simulation).
+//   An image node that carries views (handed over by Mind Palace) gives them by name, each by the
+//   address the service can read itself; any other picture goes without a name, as the service can read
+//   it or read in as it is.
+function pbrmaxModelInputs(nodes) {
+    var gen = window.PBRMAX_GEN;
+    if (!gen || !gen.generate3D) return Promise.resolve(null);
+    var views = {}, unnamed = [], words = [], read = [], pictures = 0;
+    nodes.forEach(function (node) {
+        if (node.type === 'text' && node.promptText && !node.handoff) words.push(String(node.promptText));
+        if (node.type !== 'image' || !node.imageUrl) return;
+        var own = Array.isArray(node.views) && node.views.length ? node.views : null;
+        (own ? own.map(function (view) { return view.url; }) : [node.imageUrl]).forEach(function (src, at) {
+            pictures += 1;
+            if (/^data:/i.test(src)) { unnamed.push(src); return; }
+            var address = gen.pictureAddress(src);
+            if (address) {
+                if (own && own[at] && pbrmaxViews.indexOf(own[at].name) !== -1) views[own[at].name] = address;
+                else unnamed.push(address);
+                return;
+            }
+            // A picture from somewhere else: read in here, and sent as it is.
+            read.push(fetch(src).then(function (response) {
+                if (!response.ok) throw new Error('参考图读取失败');
+                return response.blob();
+            }).then(function (blob) {
+                return new Promise(function (resolve, reject) {
+                    var reader = new FileReader();
+                    reader.onload = function () { resolve(String(reader.result)); };
+                    reader.onerror = function () { reject(new Error('参考图读取失败')); };
+                    reader.readAsDataURL(blob);
+                });
+            }));
+        });
+        if (node.prompt) words.unshift(String(node.prompt));
+    });
+    if (!pictures) return Promise.resolve(null);
+    return Promise.all(read).then(function (readIn) {
+        var body = { prompt: words.join('\n').slice(0, 1000) };
+        var named = Object.keys(views);
+        var loose = unnamed.concat(readIn).slice(0, 5);
+        if (named.length) body.views = views;
+        if (loose.length) body.images = loose;
+        var head = (words[0] || '').split(/[，,。；;、\n]/)[0].trim().slice(0, 18);
+        return { name: head || '由参考图生成 3D', body: body };
+    }, function () {
+        throw new Error('参考图读取失败，请重试');
+    });
+}
+"""
+
 def main():
     raw = SRC.read_text(encoding="utf-8")
     m = re.search(r"var data = (\{.*?\});\s*\n", raw, re.S)
@@ -2957,6 +3167,8 @@ function inPort(n) {
     new_gen_body = r"""function GenerateBody(param) {
     var node = param.node, genStatus = param.genStatus, progress = param.progress, canGenerate = param.canGenerate, generateHint = param.generateHint, onGenerate = param.onGenerate, onParamChange = param.onParamChange, genModelId = param.genModelId, onSelectGenModel = param.onSelectGenModel;
     var _advSt = canvas_sliced_to_array((0, react.useState)(false), 2), advOpen = _advSt[0], setAdvOpen = _advSt[1];
+    // What is happening with a model the API is making, or why the last one was not made.
+    var note = use3DNote();
     var geo = node && typeof node.geo === 'number' ? node.geo : 50;
     var tex = node && typeof node.tex === 'number' ? node.tex : 50;
     var cat = (node && node.category) || 'stone';
@@ -3219,9 +3431,9 @@ function inPort(n) {
                         ]
                     }, "row-btn", true),
                     /*#__PURE__*/ jsxDEV("div", {
-                        style: { fontSize: 11, color: genStatus === 'done' ? '#4ADE80' : '#737373', display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+                        style: { fontSize: 11, color: genStatus === 'running' ? '#C6C6C6' : genStatus === 'done' ? '#4ADE80' : note ? '#E8C27A' : '#737373', display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
                         children: [
-                            /*#__PURE__*/ jsxDEV("span", { children: genStatus === 'running' ? 'PBRMAX AI 生成中…' : genStatus === 'done' ? '● 已完成 100%' : (generateHint || '待生成') }, void 0, false),
+                            /*#__PURE__*/ jsxDEV("span", { children: genStatus === 'running' ? (note || 'PBRMAX AI 生成中…') : genStatus === 'done' ? '● 已完成 100%' : (note || generateHint || '待生成') }, void 0, false),
                             /*#__PURE__*/ jsxDEV("span", { style: { fontFamily: 'var(--font-family-mono)', color: '#737373' }, children: res + " PBR" }, void 0, false)
                         ]
                     }, "row-stat", true)
@@ -4101,7 +4313,7 @@ function inPort(n) {
     # 2a. Inject Agent components right before function GeneratePage()
     anchor_fn = "function GeneratePage() {"
     assert anchor_fn in gen, "Could not find function GeneratePage()"
-    gen = gen.replace(anchor_fn, AGENT_COMPONENT_JS + "\n" + anchor_fn, 1)
+    gen = gen.replace(anchor_fn, AGENT_COMPONENT_JS + "\n" + WORKSHOP_MODEL_JS + "\n" + anchor_fn, 1)
 
     # 2b. Default mode -> 'agent' + add Agent state hooks right after mode state
     old_mode_state = "var _useState8 = source_sliced_to_array((0,react.useState)('canvas'), 2), mode = _useState8[0], setMode = _useState8[1];"
@@ -4123,7 +4335,8 @@ function inPort(n) {
     var _modelModal = source_sliced_to_array((0,react.useState)(false), 2), modelModalOpen = _modelModal[0], setModelModalOpen = _modelModal[1];
     var activeAgentModel = PBRMAX_AGENT_MODELS.find(function(m) { return m.id === agentModelId; }) || PBRMAX_AGENT_MODELS[1];
     var activeGenModel = PBRMAX_GEN_MODELS.find(function(m) { return m.id === genModelId; }) || PBRMAX_GEN_MODELS[0];
-    var activeModelLabel = activeAgentModel.icon + ' · ' + activeGenModel.icon;"""
+    var activeModelLabel = activeAgentModel.icon + ' · ' + activeGenModel.icon;
+    var modelRequest = (0, react.useRef)(null); // the 3D job being waited for, while there is one"""
     gen = gen.replace(old_mode_state, new_mode_state, 1)
 
     # Default left history drawer (panelOpen) to collapsed (false) on all viewports
@@ -4167,16 +4380,27 @@ function inPort(n) {
             }
             if (!item) return;
             window.__PBRMAX_ACTIVE_ASSET_ID = item.id;
-            var isFourView = h && h.mode === 'four_view';
+            // Mind Palace hands its views over by name, each with its address: two to six of them. They
+            // are shown as one picture here, and go to the 3D API one by one.
+            var named = h && h.views && !Array.isArray(h.views) && typeof h.views === 'object' ? h.views : null;
+            var viewNames = (h && Array.isArray(h.viewNames) && h.viewNames.length ? h.viewNames : Object.keys(named || {}))
+                .filter(function (k) { return named && named[k]; });
+            var isFourView = viewNames.length >= 2;
+            var VIEW_CN = { front: '正面', left: '左侧', right: '右侧', back: '背面', top: '顶部', bottom: '底部' };
+            var N_CN = { 2: '两', 3: '三', 4: '四', 5: '五', 6: '六' };
+            var viewLabels = viewNames.map(function (k) { return VIEW_CN[k] || k; });
+            var viewsText = N_CN[viewNames.length] + '视图';
             var imgNode = {
                 id: 'adv-img-' + Date.now(),
                 type: 'image',
-                title: isFourView ? ('四视图输入 · ' + item.title.slice(0, 9)) : ('参考图 · ' + item.title.slice(0, 10)),
+                title: isFourView ? (viewsText + '输入 · ' + item.title.slice(0, 9)) : ('参考图 · ' + item.title.slice(0, 10)),
                 x: 0,
                 y: 0,
                 studioPreview: h.from === 'atlas_studio',
                 imageUrl: (h.from === 'atlas_studio' && String(h.studioSheet).startsWith('data:image/jpeg;base64,') ? h.studioSheet : (h.image || item.image)) || '',
-                fileName: isFourView ? '正面 / 左侧 / 右侧 / 背面 (4-View)' : item.title
+                fileName: isFourView ? (viewLabels.join(' / ') + ' (' + viewNames.length + '-View)') : item.title,
+                views: isFourView ? viewNames.map(function (k) { return { name: k, url: named[k] }; }) : null,
+                prompt: (h && h.prompt) || ''
             };
             var tg = item.tags || {};
             var allTags = (tg.style || []).concat(tg.material || [], tg.detail || []);
@@ -4191,8 +4415,9 @@ function inPort(n) {
                 title: conditions ? '创作条件' : (isFourView ? 'PBRMAX 扫描材质与灯光' : '描述标签'),
                 x: 0,
                 y: 196,
+                handoff: true, // says what was loaded, not what to make: a model is not asked for its words
                 promptText: [conditions, isFourView
-                    ? ('四视图一致重建（正/左/右/背） · ' + (h.scanMatName || '8K 实扫') + ' · ' + (h.scanLightName || '无烘焙影棚光'))
+                    ? (viewsText + '一致重建（' + viewLabels.join('/') + '） · ' + (h.scanMatName || '8K 实扫') + ' · ' + (h.scanLightName || '无烘焙影棚光'))
                     : allTags.join(' · ')].filter(Boolean).join(' · ')
             };
             var genNode = {
@@ -4215,7 +4440,7 @@ function inPort(n) {
             setSyncedEdges({ edges: [[imgNode.id, 'gen', 0], [txtNode.id, 'gen', 2], ['gen', 'output', 0]], ts: Date.now() });
             setAgentStarted(true);
             setMode('canvas');
-            showToast(isFourView ? ('已载入四视图（正/左/右/背）+ 扫描材质节点：' + item.title) : ('已载入资产：' + item.title));
+            showToast(isFourView ? ('已载入' + viewsText + '（' + viewLabels.join('/') + '）+ 扫描材质节点：' + item.title) : ('已载入资产：' + item.title));
         } catch (_) {}
     }, []);
     var runAgentGenerate = function runAgentGenerate(customText, customAtts, presetWeights) {
@@ -4341,6 +4566,293 @@ function inPort(n) {
         });
     };"""
     gen = gen.replace(old_run_end, new_run_end, 1)
+
+    # 2c-2. Make a 3D model through the generation API. With pictures on the canvas「生成 3D」asks the
+    #       local API (server/index.mjs, POST /api/gen3d) and the result carries the model; with two
+    #       library assets alone the simulation of 2c runs as it did.
+    #       Read from the top of this block down: each patch is found in what the ones before left.
+    def patch_model(anchor, replacement, after=None, count=1):
+        nonlocal gen
+        scope = gen.index(after) if after else 0
+        at = gen.find(anchor, scope)
+        assert at >= 0, f"Could not find, for the 3D model: {anchor[:90]!r}"
+        if count == 1:
+            assert gen.find(anchor, at + 1) < 0 or after, f"Not unique, for the 3D model: {anchor[:90]!r}"
+        gen = gen[:at] + replacement + gen[at + len(anchor):]
+
+    # Pictures on the canvas are enough to make a model from: the button on the generate node turns on.
+    patch_model(
+        """    var canGenerate = Boolean(assetA && assetB) && !quotaFull && genStatus !== 'running';
+    var generateHint = !assetA || !assetB ? '需选择资产 A 与资产 B' : quotaFull ? '本月配额已用完，请升级订阅' : null;""",
+        """    // Pictures on the canvas (a reference, or views from Mind Palace) are what the API makes a model from.
+    var pictures = nodes.filter(function(n) { return n.type === 'image' && Boolean(n.imageUrl); }).length;
+    var canGenerate = (Boolean(assetA && assetB) || pictures > 0) && !quotaFull && genStatus !== 'running';
+    var generateHint = (!assetA || !assetB) && !pictures ? '选两个资产，或放入一张参考图' : quotaFull ? '本月配额已用完，请升级订阅' : null;"""
+    )
+
+    # The simulation's progress and its completion stay out of a run that waits for the API.
+    patch_model(
+        """        if (genStatus !== 'running') return;
+        var t = window.setInterval(""",
+        """        if (genStatus !== 'running' || modelRequest.current) return; // a model from the API reports its own progress
+        var t = window.setInterval("""
+    )
+    patch_model(
+        """        if (genStatus !== 'running' || progress < 100) return;
+        var s = snapRef.current;""",
+        """        if (genStatus !== 'running' || modelRequest.current || progress < 100) return;
+        var s = snapRef.current;"""
+    )
+
+    # 「生成 3D」: the API where there are pictures; the simulation (runBlend, the function it was) otherwise.
+    patch_model(
+        """    var runGenerate = function runGenerate() {
+        var _param_geo, _param_tex, _param_category;
+        if (!canGenerate || !assetA || !assetB) return;""",
+        """    var runGenerate = function runGenerate() {
+        if (genStatus === 'running') return;
+        pbrmaxModelInputs(nodes).then(function(inputs) {
+            if (inputs) runModel(inputs);
+            else runBlend();
+        }, function(err) { showToast(String(err && err.message ? err.message : '参考图读取失败，请重试')); });
+    };
+    var runBlend = function runBlend() {
+        var _param_geo, _param_tex, _param_category;
+        if (!canGenerate || !assetA || !assetB) return;"""
+    )
+    patch_model(
+        """    var runAgentGenerate = function runAgentGenerate(customText, customAtts, presetWeights) {""",
+        """    // A model from the API: asked for with the pictures on the canvas, waited for, and kept as a result.
+    // Its progress is the service's, stage by stage; it can be stopped; a failure is said on the node.
+    var runModel = function runModel(inputs) {
+        if (genStatus === 'running' || quotaFull) return;
+        var cost = (activeGenModel && activeGenModel.cost) || 60;
+        if (window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(cost, '工坊 · 生成 3D：' + inputs.name.slice(0, 14))) return;
+        var request = modelRequest.current = new AbortController();
+        var before = currentResultId ? 'done' : 'idle';
+        setProgress(0);
+        setGenStatus('running');
+        PBRMAX_3D_NOTE.start();
+        window.PBRMAX_GEN.generate3D(inputs.body, {
+            signal: request.signal,
+            intervalMs: 1500,
+            onStage: function(job) {
+                if (modelRequest.current !== request) return; // stopped, or replaced by a later run
+                setProgress(job.progress || 0);
+                PBRMAX_3D_NOTE.set(pbrmaxStageText(job));
+            }
+        }).then(function(model) {
+            if (modelRequest.current !== request) return;
+            modelRequest.current = null;
+            var made = recordGeneration({ name: inputs.name, sourceAId: null, sourceBId: null, geometryWeight: 0, textureWeight: 0, category: 'stone', template: template, variantCount: 1, model: model });
+            if (!made) {
+                PBRMAX_3D_NOTE.end();
+                setGenStatus(currentResultId ? 'done' : 'idle');
+                setProgress(currentResultId ? 100 : 0);
+                showToast('本月生成配额已用完，请升级订阅');
+                return;
+            }
+            PBRMAX_3D_NOTE.end();
+            setCurrentResultId(made.id);
+            setGenStatus('done');
+            setProgress(100);
+            showToast('模型已生成 · ' + String(model.format || 'glb').toUpperCase() + ' · ' + pbrmaxSizeText(model.bytes || 0) + (model.provider === 'placeholder' ? ' · 占位模型' : ''));
+            // It is the user's now: listed under「我的资产」as a model the AI made.
+            if (window.PBRMAX_STORE) {
+                var modelAssetId = 'ws-' + Date.now();
+                window.__PBRMAX_ACTIVE_ASSET_ID = modelAssetId;
+                window.PBRMAX_STORE.upsert({
+                    id: modelAssetId,
+                    title: inputs.name,
+                    stage: 'ai3d',
+                    source: 'ai',
+                    owner: 'me',
+                    resolution: '4K PBR',
+                    polyCount: model.stats && model.stats.triangles ? String(model.stats.triangles) + ' TRIS' : '',
+                    topology: 'Tri',
+                    prompt: inputs.body.prompt || '工坊 · 由参考图生成 3D',
+                    modelUrl: model.model_url,
+                    modelFormat: String(model.format || 'glb').toUpperCase(),
+                    modelProvider: model.provider || '',
+                    createdAt: Date.now()
+                });
+            }
+        }, function(err) {
+            if (modelRequest.current !== request) return; // stopped: that has been said already
+            modelRequest.current = null;
+            PBRMAX_3D_NOTE.fail(window.PBRMAX_GEN.describeError(err));
+            setGenStatus(before);
+            setProgress(before === 'done' ? 100 : 0);
+            showToast(window.PBRMAX_GEN.describeError(err));
+        });
+    };
+    var stopModel = function stopModel() {
+        var request = modelRequest.current;
+        if (!request) return;
+        modelRequest.current = null;
+        request.abort(); // the client tells the service to cancel the job
+        PBRMAX_3D_NOTE.end();
+        setGenStatus(currentResultId ? 'done' : 'idle');
+        setProgress(currentResultId ? 100 : 0);
+        showToast('已停止，模型没有生成。');
+    };
+    window.__PBRMAX_3D_STOP = stopModel;
+    (0, react.useEffect)(function() {
+        // Leaving the page while a model is being made cancels it: it is not made for nobody.
+        return function() { if (modelRequest.current) { modelRequest.current.abort(); modelRequest.current = null; } };
+    }, []);
+    var runAgentGenerate = function runAgentGenerate(customText, customAtts, presetWeights) {
+        if (modelRequest.current) { showToast('模型正在生成：等它完成，或者先停止'); return; }"""
+    )
+
+    # A result carries its model.
+    patch_model(
+        """        price: (_g_publishPrice = g.publishPrice) !== null && _g_publishPrice !== void 0 ? _g_publishPrice : undefined
+    };
+}""",
+        """        price: (_g_publishPrice = g.publishPrice) !== null && _g_publishPrice !== void 0 ? _g_publishPrice : undefined,
+        model: g.model || null // the 3D model the API made, when there is one
+    };
+}"""
+    )
+    patch_model(
+        """            var b = assetCatalog_getAssetById(input.sourceBId);
+            if (!a || !b) return null;""",
+        """            var b = assetCatalog_getAssetById(input.sourceBId);
+            if ((!a || !b) && !input.model) return null; // a model from the API has no source assets"""
+    )
+    patch_model(
+        """                materialId: input.textureWeight >= input.geometryWeight ? b.materialId : a.materialId,
+                sourceAId: a.id,
+                sourceBId: b.id,""",
+        """                materialId: input.model ? null : input.textureWeight >= input.geometryWeight ? b.materialId : a.materialId,
+                sourceAId: a ? a.id : null,
+                sourceBId: b ? b.id : null,"""
+    )
+    patch_model(
+        """                published: false,
+                publishPrice: null
+            };""",
+        """                published: false,
+                publishPrice: null,
+                model: input.model || null
+            };""",
+        after="recordGeneration: function recordGeneration(input) {"
+    )
+    patch_model(
+        """        shape: types_clamp01(r.geo / 100 - off)
+    };""",
+        """        shape: types_clamp01(r.geo / 100 - off),
+        model: r.model || null
+    };"""
+    )
+
+    # The small previews: a model is drawn as itself where one drawing context is worth it (the output
+    # node), and named where a list could have many (the history, the publish dialog).
+    patch_model(
+        """_param_size = param.size, size = _param_size === void 0 ? '62%' : _param_size, label = param.label;
+    var _ref;
+    var _PBR_CHANNELS_find;
+    var a = getMaterial(aMaterialId);""",
+        """_param_size = param.size, size = _param_size === void 0 ? '62%' : _param_size, label = param.label;
+    var model = param.model, live = param.live;
+    if (model) {
+        return /*#__PURE__*/ jsxDEV("div", {
+            role: "img",
+            "aria-label": "".concat(label || '生成的模型', " 预览"),
+            className: "relative h-full w-full overflow-hidden",
+            style: { borderRadius: '16%', backgroundColor: '#151517' },
+            children: live && model.model_url ? /*#__PURE__*/ jsxDEV(ApiModelStage, { model: model, thumb: true }, void 0, false) : [
+                /*#__PURE__*/ jsxDEV(Box, { size: Math.max(12, Math.round((param.size || '').toString().replace('%', '') * 0.16) || 12), "aria-hidden": true, style: { color: '#C7D7F2' } }, void 0, false),
+                /*#__PURE__*/ jsxDEV("span", { style: { fontSize: 10, letterSpacing: '0.08em', color: '#C7D7F2' }, children: "3D" }, void 0, false)
+            ]
+        }, void 0, true);
+    }
+    var _ref;
+    var _PBR_CHANNELS_find;
+    var a = getMaterial(aMaterialId);"""
+    )
+    patch_model(
+        """                        size: "70%"
+                    }), void 0, false, {""",
+        """                        size: "70%",
+                        live: true
+                    }), void 0, false, {""",
+        after="function OutputBody(param) {"
+    )
+
+    # The viewport: the model where there is one; what the service says while one is being made; a way to stop.
+    patch_model(
+        """jsxDEV(ModelStage, viewport_object_spread_props(viewport_object_spread({
+                                        model: vis
+                                    }, common), {""",
+        """jsxDEV(PbrmaxStage, viewport_object_spread_props(viewport_object_spread({
+                                        model: vis,
+                                        generated: result ? result.model : null,
+                                        reducedMotion: reducedMotion
+                                    }, common), {"""
+    )
+    patch_model(
+        """expanded && hasModel && /*#__PURE__*/ jsxDEV("div", {""",
+        """expanded && hasModel && !result.model && /*#__PURE__*/ jsxDEV("div", {"""  # no source assets to compare a model with
+    )
+    patch_model(
+        """    var poly = srcA && srcB ? Math.round((srcA.polyCount + srcB.polyCount) / 2 * 0.6) : null;""",
+        """    var poly = srcA && srcB ? Math.round((srcA.polyCount + srcB.polyCount) / 2 * 0.6) : result && result.model && result.model.stats ? result.model.stats.triangles : null;"""
+    )
+    patch_model(
+        """                                            children: "PBRMAX AI 生成中\"""",
+        """                                            children: /*#__PURE__*/ jsxDEV(GenNoteText, { fallback: 'PBRMAX AI 生成中…' }, void 0, false)"""
+    )
+    # …and the stop button after the progress bar of the same box.
+    box_at = gen.index('label: "视口生成进度"', gen.index("function ViewportArea(p) {"))
+    bar_end = gen.index("}, this)", box_at) + len("}, this)")
+    gen = gen[:bar_end] + ",\n                                /*#__PURE__*/ jsxDEV(GenNoteStop, {}, void 0, false)" + gen[bar_end:]
+
+    # The side panel of a result says what the model is, and offers it in its own format.
+    aside = "function ResultAside(param) {"
+    patch_model(
+        """                className: "flex flex-col",
+                children: [
+                    [
+                        '几何权重',
+                        String(result.geo)
+                    ],""",
+        """                className: "flex flex-col",
+                children: (result.model ? pbrmaxModelRows(result.model) : [
+                    [
+                        '几何权重',
+                        String(result.geo)
+                    ],""",
+        after=aside
+    )
+    rows_end = gen.index("].map(function(param) {", gen.index("'源资产',", gen.index(aside)))
+    gen = gen[:rows_end + 1] + ")" + gen[rows_end + 1:]
+    patch_model(
+        """                        options: FORMAT_OPTIONS,""",
+        """                        options: result.model ? FORMAT_OPTIONS.filter(function(option) { return option.value === String(result.model.format || 'GLB').toUpperCase(); }) : FORMAT_OPTIONS,""",
+        after=aside
+    )
+
+    # A model the API made is a file on the server: downloading it downloads that file.
+    patch_model(
+        """    var startDownload = function startDownload(resultId, fmt) {
+        var p = 0;""",
+        """    var startDownload = function startDownload(resultId, fmt) {
+        var made = result && result.model && result.id === resultId ? result.model : null;
+        if (made && String(made.format || '').toUpperCase() === String(fmt).toUpperCase()) {
+            try {
+                var link = document.createElement('a');
+                link.href = made.model_url;
+                link.download = "".concat(result.name, ".").concat(made.format);
+                link.rel = 'noopener';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            } catch (_) {}
+        }
+        var p = 0;"""
+    )
 
     # 2d. Update header mode switcher pills: ['agent', '对话'] first (default), ['canvas', '画布'] second
     old_mode_pills = """                                [
@@ -4804,6 +5316,7 @@ function inPort(n) {
     viewer_js = (ROOT / "pbrmax_viewer.js").read_text(encoding="utf-8")
     # Client of the local image API (server/index.mjs); Mind Palace creates concept images with it.
     gen_js = (ROOT / "pbrmax_gen.js").read_text(encoding="utf-8")
+    model_js = (ROOT / "pbrmax_model.js").read_text(encoding="utf-8")
     credits_js = (ROOT / "pbrmax_credits.js").read_text(encoding="utf-8")
     checkout_js = (ROOT / "pbrmax_checkout.js").read_text(encoding="utf-8")
 
@@ -4812,10 +5325,13 @@ function inPort(n) {
             head_tags = f"\n<script>\n{store_js}\n</script>\n<script>\n{export_js}\n</script>"
             if idx_f in (1, 3, 6):
                 head_tags += '\n<script src="pbrmax_real_catalog.js?v=2"></script>'
-            if idx_f in (0, 1, 6):
+            if idx_f in (0, 1, 2, 6):
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
-            if idx_f == 6:
+            if idx_f in (2, 6):
                 head_tags += f"\n<script>\n{gen_js}\n</script>"
+            if idx_f == 2:
+                # The workshop draws the 3D model the API answers with: the reader of the file, after the viewer.
+                head_tags += f"\n<script>\n{model_js}\n</script>"
             f["content"] = f["content"].replace("</head>", head_tags + "\n</head>", 1)
         if "</body>" in f["content"]:
             tags = f"\n<script>\n{credits_js}\n</script>\n<script>\n{checkout_js}\n</script>"

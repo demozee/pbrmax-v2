@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// PBRMAX image API, which also serves the prototype page:
+// PBRMAX generation API, which also serves the prototype page:
 //   POST /api/genconcept      one concept image
-//   POST /api/genfour/step    one view of a four-view run, step by step
-// Calls a Gemini-compatible gateway directly (by default the relay used in production);
-// no other proxy sits in between. Conventions follow image-generation-api.md in this folder.
+//   POST /api/genfour/step    one view of a multi-view run, step by step
+//   POST /api/gen3d           a 3D model, as a job: GET /api/gen3d/<id> asks how it is, DELETE cancels
+// The images are made through a Gemini-compatible gateway (by default the relay used in production);
+// no other proxy sits in between. Which model makes the 3D models is still open: a placeholder stands
+// in (model3d.mjs). Conventions follow image-generation-api.md in this folder.
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,7 +13,8 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from './log.mjs';
-import { IMAGE_SIZES, FOUR_STEPS, assembleFourFront, assembleFourView, assembleFourVariantFront, assembleFourVariantView, assemblePrompt, createConfigStore, normalizeTags } from './prompt.mjs';
+import { createModel3D, ModelError } from './model3d.mjs';
+import { IMAGE_SIZES, FOUR_STEPS, VIEW_STEPS, parsePlan, assembleFourFront, assembleFourView, assembleFourVariantFront, assembleFourVariantView, assemblePrompt, createConfigStore, normalizeTags } from './prompt.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -33,6 +36,13 @@ const RATE_WINDOW_MS = positiveInt(env.GENCONCEPT_RATE_WINDOW_MS, 120000);
 const PROMPT_CONFIG = path.resolve(HERE, env.PROMPT_CONFIG || 'prompt-config.json');
 // Generated images are kept here and served from /generated/, so pages can refer to them by URL.
 const IMAGE_DIR = path.resolve(HERE, env.IMAGE_DIR ?? 'generated');
+// The 3D route makes a job of every request, as a model takes minutes. Its rate limit is its own.
+const MODEL3D_TIMEOUT_MS = positiveInt(env.MODEL3D_TIMEOUT_MS, 600000);
+const MODEL3D_RATE_MAX = positiveInt(env.GEN3D_RATE_MAX, 6);
+const MODEL3D_RATE_WINDOW_MS = positiveInt(env.GEN3D_RATE_WINDOW_MS, 600000);
+// A job that is over is remembered this long, for a page that asks for it once more.
+const JOB_KEEP_MS = positiveInt(env.GEN3D_KEEP_MS, 1800000);
+const MAX_IMAGES = 5;
 
 // Logs are kept in this directory next to this file. An empty LOG_DIR turns file logging off.
 const logger = createLogger({
@@ -55,10 +65,18 @@ const HOST_PATTERN = /\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b|\b(?:[a-z0-9-]+\.)+[a
 // finishReason values that mean the upstream refused the content rather than failed.
 const SAFETY_FINISH = new Set(['IMAGE_SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SAFETY']);
 const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
-const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', bin: 'application/octet-stream' };
-// Only files this service wrote itself can be fetched; no other path is accepted.
-const IMAGE_FILE = /^\/generated\/(gen-[A-Za-z0-9-]+\.(?:png|jpg|webp|bin))$/;
+const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', glb: 'model/gltf-binary', bin: 'application/octet-stream' };
+// Only files this service wrote itself can be fetched; no other path is accepted. Models end up in the
+// same place as pictures.
+const IMAGE_FILE = /^\/generated\/(gen-[A-Za-z0-9-]+\.(?:png|jpg|webp|glb|bin))$/;
 
+// What to do about each way the model behind the 3D route can fail. Shown with the warning in the log.
+const MODEL_HINTS = {
+  network: 'The service could not reach the model. Check the network, and the address the model is given by (see the README).',
+  timeout: `The model gave nothing within ${MODEL3D_TIMEOUT_MS} ms. Raise MODEL3D_TIMEOUT_MS, or send fewer or smaller pictures.`,
+  http: 'The model\'s service answered with an error of its own; what it said is in "detail".',
+  model: 'The model answered, but not with a model that can be used; "detail" says what came instead.'
+};
 // What to do about each way the gateway can fail to answer. Shown with the warning in the log.
 const HINTS = {
   network: 'The service could not reach the gateway. Check the network. When the gateway is only reachable through a proxy, start the service with NODE_USE_ENV_PROXY=1 and HTTPS_PROXY set (see the README).',
@@ -159,30 +177,37 @@ function clientIp(req) {
   return mapped ? mapped[1] : raw;
 }
 
-// Sliding window per client IP.
-const hits = new Map();
-const rateLimiter = {
-  allow(ip) {
-    const now = Date.now();
-    const recent = (hits.get(ip) || []).filter((time) => now - time < RATE_WINDOW_MS);
-    if (recent.length >= RATE_MAX) {
+// Sliding window per client IP. One for the image routes, one for the 3D route.
+function makeLimiter(max, windowMs) {
+  const hits = new Map();
+  return {
+    allow(ip) {
+      const now = Date.now();
+      const recent = (hits.get(ip) || []).filter((time) => now - time < windowMs);
+      if (recent.length >= max) {
+        hits.set(ip, recent);
+        return false;
+      }
+      recent.push(now);
       hits.set(ip, recent);
-      return false;
+      return true;
+    },
+    sweep() {
+      const now = Date.now();
+      for (const [ip, times] of hits) {
+        const recent = times.filter((time) => now - time < windowMs);
+        if (recent.length) hits.set(ip, recent);
+        else hits.delete(ip);
+      }
     }
-    recent.push(now);
-    hits.set(ip, recent);
-    return true;
-  },
-  sweep() {
-    const now = Date.now();
-    for (const [ip, times] of hits) {
-      const recent = times.filter((time) => now - time < RATE_WINDOW_MS);
-      if (recent.length) hits.set(ip, recent);
-      else hits.delete(ip);
-    }
-  }
-};
-setInterval(() => rateLimiter.sweep(), RATE_WINDOW_MS).unref();
+  };
+}
+const rateLimiter = makeLimiter(RATE_MAX, RATE_WINDOW_MS);
+const modelLimiter = makeLimiter(MODEL3D_RATE_MAX, MODEL3D_RATE_WINDOW_MS);
+setInterval(() => {
+  rateLimiter.sweep();
+  modelLimiter.sweep();
+}, RATE_WINDOW_MS).unref();
 
 function parseRefs(refs) {
   if (refs === undefined || refs === null) return [];
@@ -278,9 +303,11 @@ async function saveImage(mimeType, bytes) {
 function serveImage(req, res, name) {
   fs.readFile(path.join(IMAGE_DIR, name), (err, bytes) => {
     if (err) return send(res, 404, { error: 'not found' });
-    const type = IMAGE_TYPES[name.slice(name.lastIndexOf('.') + 1)];
+    const extension = name.slice(name.lastIndexOf('.') + 1);
+    // A model is a file to be saved; a picture is shown, and drawn onto a canvas.
+    const download = extension === 'glb' ? { 'Content-Disposition': `attachment; filename="${name}"` } : {};
     // Names are unique per image, so the file never changes under its URL.
-    res.writeHead(200, { 'Content-Type': type, 'Content-Length': bytes.length, 'Cache-Control': 'public, max-age=31536000, immutable' });
+    res.writeHead(200, { 'Content-Type': IMAGE_TYPES[extension], 'Content-Length': bytes.length, 'Cache-Control': 'public, max-age=31536000, immutable', ...download });
     res.end(req.method === 'HEAD' ? undefined : bytes);
   });
 }
@@ -493,15 +520,18 @@ function generatedImage(name, step, what) {
 }
 const earlierView = (step, views, name) => generatedImage(views?.[name], step, name);
 
-// The four views a variant is made from: the object as it is now. Each is either the address of an image
+// The views a variant is made from: the object as it is now. Each is either the address of an image
 // this service generated, or the image itself as a data URL (a picture of the library, say).
+// `plan` are the views of the run; the object must have every one of them.
 // Returns null when the request is not a variant.
-function parseBase(base) {
+function parseBase(base, plan) {
   if (base === undefined || base === null) return null;
-  if (typeof base !== 'object' || Array.isArray(base)) throw new HttpError(400, 'base must be an object with front, left, right and back');
+  if (typeof base !== 'object' || Array.isArray(base)) {
+    throw new HttpError(400, `base must be an object with a picture for each of ${plan.join(', ')}`);
+  }
   const views = {};
   let total = 0;
-  for (const name of FOUR_STEPS) {
+  for (const name of plan) {
     const value = base[name];
     if (typeof value !== 'string' || !value) {
       throw new HttpError(400, `base.${name} is needed: pass the address of a view this service generated, or the image as a data URL`);
@@ -518,16 +548,18 @@ function parseBase(base) {
     if (!data) throw new HttpError(400, `base.${name}: invalid base64 image data (png, jpeg or webp)`);
     if (data.length > IMAGE_B64_LIMIT) throw new HttpError(413, `base.${name}: image too large (max ~7.5MB)`);
     total += data.length;
-    if (total > REFS_B64_LIMIT) throw new HttpError(413, 'the four views are too large (max ~20MB total)');
+    if (total > REFS_B64_LIMIT) throw new HttpError(413, 'the views are too large (max ~20MB total)');
     views[name] = { mimeType: REF_MIME[match[1]], data };
   }
   return views;
 }
 
-// One view of a four-view run. "front" is made from the description like a concept image, only with
+// One view of a multi-view run. "front" is made from the description like a concept image, only with
 // the camera facing the front. Each later view is made from the views before it, which the caller names.
-// A variant (with "base": the four views of the object as it is now, and a prompt on every step) is made
-// the same way, except that every step is given those four views and the prompt as well: the front is
+// The caller chooses which views the run makes with "steps" (the default: front, left, right and back);
+// a view is built only on the views before it that the run makes.
+// A variant (with "base": the views of the object as it is now, and a prompt on every step) is made
+// the same way, except that every step is given those views and the prompt as well: the front is
 // the current front with the change applied, each later view the current view from that side.
 async function handleFourStep(req, res) {
   const body = await readJsonBody(req, res);
@@ -537,36 +569,49 @@ async function handleFourStep(req, res) {
       throw new HttpError(400, 'invalid request body (JSON object expected)');
     }
     const config = prompts.get();
-    const steps = ['front', ...Object.keys(config.four_view.views)];
+    const names = ['front', ...Object.keys(config.four_view.views)];
     const step = body.step;
-    if (!steps.includes(step)) throw new HttpError(400, `invalid step (${steps.join('|')})`);
+    if (!names.includes(step)) throw new HttpError(400, `invalid step (${names.join('|')})`);
+    // The views this run makes. Without "steps" it is the default four, and the step that is asked for.
+    let plan = names.filter((name) => FOUR_STEPS.includes(name) || name === step);
+    if (body.steps !== undefined && body.steps !== null) {
+      try {
+        plan = parsePlan(body.steps, names);
+      } catch (err) {
+        throw new HttpError(400, err.message); // "steps must …", "invalid step in steps (…)"
+      }
+      if (!plan.includes(step)) throw new HttpError(400, `step "${step}" is not one of the steps of this run (${plan.join(', ')})`);
+    }
     const front = step === 'front';
     res.locals.step = step;
+    res.locals.steps = plan;
     // The views this step is built on are checked before the rate limit, so a bad step costs no slot.
-    const base = parseBase(body.base);
+    const base = parseBase(body.base, plan);
     if (base) {
       if (Array.isArray(body.refs) ? body.refs.length : Boolean(body.refs)) {
-        throw new HttpError(400, 'refs cannot go together with base: a variant is made from its four views');
+        throw new HttpError(400, 'refs cannot go together with base: a variant is made from its views');
       }
-      res.locals.base = FOUR_STEPS.length;
+      // With one view there is nothing to make a variant from: that picture is the reference of a new run.
+      if (plan.length < 2) throw new HttpError(400, 'a variant is made from at least two views: with one picture, start a new run with it as the reference');
+      res.locals.base = plan.length;
     }
     if (base && (typeof body.prompt !== 'string' || !body.prompt.trim())) throw new HttpError(400, 'a variant needs a prompt: say what to change');
     const request = parseGeneration(body, config, { requireInput: front || Boolean(base), allowRefs: front && !base });
     noteRequest(res, request);
-    // Which views of the run itself this step is built on.
-    const made = front ? [] : config.four_view.views[step].refs;
+    // Which views of the run itself this step is built on: the ones its configuration names, that this run makes.
+    const made = front ? [] : config.four_view.views[step].refs.filter((name) => plan.includes(name));
     const earlier = made.map((name) => earlierView(step, body.views, name));
     if (earlier.length) res.locals.views = made;
     admit(req);
     res.locals.promptVersion = config.version;
     const text = base
       ? (front
-        ? assembleFourVariantFront(config, { prompt: request.prompt, tags: request.tags })
-        : assembleFourVariantView(config, step, { prompt: request.prompt, tags: request.tags, made }))
+        ? assembleFourVariantFront(config, { prompt: request.prompt, tags: request.tags, steps: plan })
+        : assembleFourVariantView(config, step, { prompt: request.prompt, tags: request.tags, made, steps: plan }))
       : (front
         ? assembleFourFront(config, { prompt: request.prompt, tags: request.tags, refMode: request.refMode, refCount: request.images.length })
-        : assembleFourView(config, step, request.tags));
-    const baseImages = base ? FOUR_STEPS.map((name) => base[name]) : [];
+        : assembleFourView(config, step, { tags: request.tags, refs: made }));
+    const baseImages = base ? plan.map((name) => base[name]) : [];
     const result = await generate(req, res, { images: [...baseImages, ...earlier, ...request.images], text, aspectRatio: request.aspectRatio, imageSize: request.imageSize });
     noteResult(res, result);
     send(res, 200, {
@@ -583,14 +628,287 @@ async function handleFourStep(req, res) {
   }
 }
 
+// -------------------------------------------------------------------------------------------
+// 3D models. A model takes minutes, so a request is a job: POST /api/gen3d starts one and answers at
+// once, GET /api/gen3d/<id> says how it is, DELETE /api/gen3d/<id> cancels it. Which model is behind it
+// is still open (model3d.mjs); what it is asked and what it has to give back is the same for any.
+// -------------------------------------------------------------------------------------------
+
+const JOB_FILE = /^\/api\/gen3d\/(m3d-[0-9a-f-]{36})$/;
+const JOB_STAGES = new Set(['queued', 'shape', 'texture']); // what a model may report before it is done
+const MODEL_EXTENSION = /^[a-z0-9]{1,8}$/;
+const jobs = new Map(); // id → job
+
+// A picture for the 3D route, as the model gets it: { mimeType, data (base64) }. It is named by the
+// address of an image this service generated, by the address of a picture of the library that it
+// serves, or given as the image itself, as a data URL.
+function readPicture(file, kind, label) {
+  if (fs.statSync(file).size > IMAGE_B64_LIMIT * 0.75) throw new HttpError(413, `${label}: image too large (max ~7.5MB)`);
+  return { mimeType: REF_MIME[kind], data: fs.readFileSync(file).toString('base64') };
+}
+const kindOf = (extension) => (extension === 'jpg' ? 'jpeg' : extension);
+function parsePicture(value, label) {
+  if (typeof value !== 'string' || !value) {
+    throw new HttpError(400, `${label} is needed: pass the address of an image this service generated or of a picture of the library, or the image as a data URL`);
+  }
+  const generated = /^\/generated\/(gen-[A-Za-z0-9-]+\.(png|jpg|webp))$/.exec(value);
+  if (generated) {
+    const file = path.join(IMAGE_DIR, generated[1]);
+    if (!fs.existsSync(file)) throw new HttpError(400, `${label}: not an image this service generated; pass the address of one, or the image as a data URL`);
+    return readPicture(file, kindOf(generated[2]), label);
+  }
+  if (/^\/(assets|pbrmax_asset_samples)\//.test(value)) {
+    // Only what the page itself can be given: a picture out of one of the two folders it is served from.
+    const file = staticFile(value);
+    const extension = file ? path.extname(file).slice(1).toLowerCase() : '';
+    if (!file || !fs.existsSync(file) || !REF_MIME[kindOf(extension)]) {
+      throw new HttpError(400, `${label}: not a picture of the library (png, jpeg or webp); pass the address of one, or the image as a data URL`);
+    }
+    return readPicture(file, kindOf(extension), label);
+  }
+  const match = value.match(DATA_URL_PREFIX);
+  const data = match ? value.slice(match[0].length) : '';
+  if (!data) {
+    throw new HttpError(400, `${label}: invalid picture (png, jpeg or webp as a data URL, the address of an image this service generated, or of a picture of the library)`);
+  }
+  if (data.length > IMAGE_B64_LIMIT) throw new HttpError(413, `${label}: image too large (max ~7.5MB)`);
+  return { mimeType: REF_MIME[match[1]], data, sent: true };
+}
+
+// The fields of POST /api/gen3d. Throws HttpError on the first problem, always in the same order.
+function parseModelRequest(body, config) {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    throw new HttpError(400, 'invalid request body (JSON object expected)');
+  }
+  if (body.prompt !== undefined && typeof body.prompt !== 'string') throw new HttpError(400, 'prompt must be a string');
+  const prompt = (body.prompt || '').trim();
+  if (prompt.length > MAX_PROMPT_CHARS) throw new HttpError(400, `prompt too long (max ${MAX_PROMPT_CHARS} characters)`);
+  if (body.tags !== undefined && body.tags !== null && (typeof body.tags !== 'object' || Array.isArray(body.tags))) {
+    throw new HttpError(400, 'tags must be an object');
+  }
+  let tags;
+  try {
+    tags = normalizeTags(config, body.tags || {});
+  } catch (err) {
+    throw new HttpError(400, err.message); // "unknown tag …"
+  }
+
+  // Views are pictures with a name: the front, a side, the top…, as Mind Palace makes them.
+  const pictures = [];
+  if (body.views !== undefined && body.views !== null) {
+    if (typeof body.views !== 'object' || Array.isArray(body.views)) throw new HttpError(400, 'views must be an object with a picture for each view');
+    for (const [view, value] of Object.entries(body.views)) {
+      if (!VIEW_STEPS.includes(view)) throw new HttpError(400, `unknown view "${view}": ${VIEW_STEPS.join(', ')}`);
+      pictures.push({ view, ...parsePicture(value, `views.${view}`) });
+    }
+  }
+  if (body.images !== undefined && body.images !== null) {
+    if (!Array.isArray(body.images)) throw new HttpError(400, 'images must be an array of pictures');
+    if (body.images.length > MAX_IMAGES) throw new HttpError(400, `too many images (max ${MAX_IMAGES})`);
+    body.images.forEach((value, index) => pictures.push({ view: null, ...parsePicture(value, `images[${index}]`) }));
+  }
+  if (!prompt && tags.length === 0 && pictures.length === 0) throw new HttpError(400, 'nothing to generate (need prompt, views or images)');
+  const sent = pictures.filter((picture) => picture.sent).reduce((sum, picture) => sum + picture.data.length, 0);
+  if (sent > REFS_B64_LIMIT) throw new HttpError(413, 'the pictures are too large (max ~20MB total)');
+
+  const format = body.format === undefined ? model3d.formats[0] : body.format;
+  if (typeof format !== 'string' || !model3d.formats.includes(format)) throw new HttpError(400, `invalid format (${model3d.formats.join('|')})`);
+  return { prompt, tags, pictures, format };
+}
+
+// What a caller is told about a job. The request itself, with the pictures, stays in the service.
+const publicJob = (job) => ({
+  id: job.id,
+  status: job.status,
+  stage: job.stage,
+  progress: job.progress,
+  created_at: job.createdAt,
+  updated_at: job.updatedAt,
+  provider: job.provider,
+  result: job.result,
+  // Read as the errors of every route are: what went wrong, and what the model said about it.
+  error: job.error && { error: job.error.error, ...(job.error.detail ? { detail: job.error.detail } : {}) }
+});
+
+// How a failure of the job reads for a caller, with the status the routes use for the same thing.
+function modelFailure(err) {
+  if (err instanceof ModelError && err.kind !== 'internal') {
+    // Anything else the model did wrong is the model's own answer, however it is named.
+    const kind = ['timeout', 'network', 'http'].includes(err.kind) ? err.kind : 'model';
+    return { status: { timeout: 504, network: 502, http: 502 }[kind] ?? 502, kind, error: err.message, detail: sanitizeDetail(err.detail) };
+  }
+  // Not the model's: a bug here, or a disk that would not take the file. The caller is not told more.
+  return { status: 500, kind: 'internal', error: err instanceof ModelError ? err.message : 'internal error' };
+}
+const timedOut = () => ({ status: 504, kind: 'timeout', error: 'model timeout', detail: `no model within ${MODEL3D_TIMEOUT_MS} ms` });
+
+// Keeps a finished model and returns the path it is served under.
+async function saveModel(output) {
+  if (typeof output.extension !== 'string' || !MODEL_EXTENSION.test(output.extension)) throw new TypeError('a model needs a short file extension');
+  const name = `gen-${randomUUID()}.${output.extension}`;
+  try {
+    await fs.promises.writeFile(path.join(IMAGE_DIR, name), output.bytes);
+  } catch (err) {
+    logger.error('model not saved', { error: err.message });
+    throw new ModelError('internal', 'model not saved');
+  }
+  return `/generated/${name}`;
+}
+
+// The job is over: remember when, and write its line. A job gets one, as a request does, with how long
+// it took and how it ended; a cancelled job counts as 499, like a caller that walked away.
+function finishJob(job) {
+  const failed = job.error;
+  const status = job.status === 'done' ? 200 : job.status === 'cancelled' ? 499 : failed.status;
+  logger.access({
+    requestId: job.requestId,
+    method: 'JOB',
+    path: `/api/gen3d/${job.id}`,
+    status,
+    durationMs: Date.now() - job.createdAt,
+    ip: job.ip,
+    route: 'gen3d',
+    job: job.id,
+    provider: job.provider,
+    views: job.views,
+    images: job.images,
+    modelBytes: job.result?.bytes,
+    vertices: job.result?.stats?.vertices,
+    triangles: job.result?.stats?.triangles,
+    upstreamKind: failed?.kind === 'internal' ? undefined : failed?.kind,
+    error: failed?.error,
+    detail: failed?.detail
+  });
+  if (job.status === 'failed' && failed.kind !== 'internal') {
+    logger.warn('3d model not made', { requestId: job.requestId, job: job.id, provider: job.provider, kind: failed.kind, status, error: failed.error, detail: failed.detail, hint: MODEL_HINTS[failed.kind] });
+  }
+  job.finishedAt = Date.now();
+}
+
+// Makes the model, and keeps the job up to date while it is being made. Nothing here answers a request:
+// the caller asks with GET.
+async function runJob(job) {
+  const { controller } = job;
+  job.timer = setTimeout(() => controller.abort('timeout'), MODEL3D_TIMEOUT_MS);
+  try {
+    const output = await model3d.generate(
+      { prompt: job.request.prompt, tags: job.request.tags, pictures: job.request.pictures, format: job.request.format },
+      {
+        signal: controller.signal,
+        report: (stage, progress) => {
+          if (job.status !== 'running') return; // cancelled: what the model says no longer matters
+          if (JOB_STAGES.has(stage)) job.stage = stage;
+          // Progress never goes back, and never reaches 100 before the model is saved.
+          job.progress = Math.max(job.progress, Math.min(99, Math.round(Number(progress) || 0)));
+          job.updatedAt = Date.now();
+        }
+      }
+    );
+    if (job.status !== 'running') return; // cancelled just as it finished: the model is dropped
+    // A model that comes after the time is up is not waited for any more, whatever the model does with
+    // the signal.
+    if (controller.signal.aborted) throw new ModelError('timeout', 'model timeout', `no model within ${MODEL3D_TIMEOUT_MS} ms`);
+    if (!output || !Buffer.isBuffer(output.bytes) || !output.bytes.length) throw new ModelError('model', 'model gave no model');
+    const model_url = await saveModel(output);
+    if (job.status !== 'running') {
+      await fs.promises.rm(path.join(IMAGE_DIR, path.basename(model_url)), { force: true }); // cancelled while saving
+      return;
+    }
+    job.result = {
+      model_url,
+      format: output.extension,
+      mime_type: output.mimeType,
+      bytes: output.bytes.length,
+      stats: output.stats ?? null,
+      notes: output.notes ?? [],
+      provider: job.provider,
+      usage: output.usage ?? null,
+      latency_ms: Date.now() - job.createdAt
+    };
+    job.stage = 'done';
+    job.progress = 100;
+    job.status = 'done';
+  } catch (err) {
+    if (job.status !== 'running') return; // cancelled: that is how it ended
+    job.status = 'failed';
+    job.stage = 'failed';
+    // The job was not cancelled (its status says so), so an aborted signal means the time was up.
+    job.error = controller.signal.aborted ? timedOut() : modelFailure(err);
+    if (job.error.kind === 'internal') logger.error('3d job failed', { requestId: job.requestId, job: job.id, error: err.stack || String(err) });
+  } finally {
+    clearTimeout(job.timer);
+    job.controller = null;
+    finishJob(job);
+  }
+}
+
+// Cancelling is for a job that is still running; one that is over is left as it is.
+function cancelJob(job) {
+  if (job.status !== 'running') return;
+  job.status = 'cancelled';
+  job.stage = 'cancelled';
+  job.updatedAt = Date.now();
+  job.controller?.abort('cancelled'); // runJob lets go of the model and writes the line
+}
+
+// Jobs that are over are forgotten after a while; their files stay where they are.
+setInterval(() => {
+  const now = Date.now();
+  for (const [id, job] of jobs) if (job.status !== 'running' && now - job.finishedAt > JOB_KEEP_MS) jobs.delete(id);
+}, Math.min(60000, Math.max(250, JOB_KEEP_MS / 2))).unref();
+
+async function handleGen3d(req, res) {
+  const body = await readJsonBody(req, res);
+  if (body === null) return;
+  try {
+    const request = parseModelRequest(body, prompts.get());
+    // Checked before the rate limit, so a bad request costs no slot.
+    if (request.prompt) res.locals.prompt = request.prompt.slice(0, 80);
+    if (request.tags.length) res.locals.tags = Object.fromEntries(request.tags.map(([dimension, values]) => [dimension, values.join('+')]));
+    res.locals.views = request.pictures.filter((picture) => picture.view).map((picture) => picture.view);
+    res.locals.images = request.pictures.filter((picture) => !picture.view).length;
+    const ip = clientIp(req);
+    if (!ip) throw new HttpError(400, 'unable to determine client IP');
+    if (!modelLimiter.allow(ip)) throw new HttpError(429, `too many 3D requests — retry in ~${Math.ceil(MODEL3D_RATE_WINDOW_MS / 60000)}min`);
+    const job = {
+      id: `m3d-${randomUUID()}`,
+      requestId: res.locals.requestId,
+      ip,
+      status: 'running',
+      stage: 'queued',
+      progress: 0,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      finishedAt: 0,
+      provider: model3d.name,
+      views: res.locals.views,
+      images: res.locals.images,
+      request,
+      result: null,
+      error: null,
+      controller: new AbortController(),
+      timer: null
+    };
+    jobs.set(job.id, job);
+    res.locals.job = job.id;
+    res.locals.provider = job.provider;
+    runJob(job); // its failures are the job's, and are kept with it
+    send(res, 202, { job: publicJob(job) });
+  } catch (err) {
+    fail(res, err);
+  }
+}
+
 let prompts;
+let model3d;
 try {
   prompts = createConfigStore(PROMPT_CONFIG, { log: (message) => logger.info(message) });
+  model3d = createModel3D(env);
 } catch (err) {
-  logger.error('the prompt configuration cannot be used, so the service does not start', { file: PROMPT_CONFIG, error: err.message });
+  logger.error('the prompt configuration or the 3D model cannot be used, so the service does not start', { error: err.message });
   process.exit(1);
 }
-const ROUTES = { '/api/genconcept': handleGenconcept, '/api/genfour/step': handleFourStep };
+const ROUTES = { '/api/genconcept': handleGenconcept, '/api/genfour/step': handleFourStep, '/api/gen3d': handleGen3d };
 try {
   fs.mkdirSync(IMAGE_DIR, { recursive: true });
 } catch (err) {
@@ -609,6 +927,8 @@ const server = http.createServer((req, res) => {
   const record = (status, extra = {}) => {
     if (recorded) return;
     recorded = true;
+    // Asking how a job is gets no line: a page asks every other second. The job has one when it is over.
+    if (details.quiet && status < 300) return;
     const { started, ...known } = details;
     logger.access({ ...known, method: req.method, path: pathname, status, durationMs: Date.now() - started, ip, ...extra });
   };
@@ -628,7 +948,7 @@ const server = http.createServer((req, res) => {
   });
 
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, { 'Access-Control-Allow-Methods': 'POST, GET, HEAD, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
+    res.writeHead(204, { 'Access-Control-Allow-Methods': 'POST, GET, HEAD, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
     res.end();
     return;
   }
@@ -637,6 +957,20 @@ const server = http.createServer((req, res) => {
     if (image) return serveImage(req, res, image[1]);
     const file = staticFile(pathname);
     if (file) return serveStatic(req, res, file);
+  }
+  // How a 3D job is, and cancelling it.
+  const jobAddress = pathname.match(JOB_FILE);
+  if (jobAddress && ['GET', 'HEAD', 'DELETE'].includes(req.method)) {
+    const job = jobs.get(jobAddress[1]);
+    if (!job) return send(res, 404, { error: 'no such job' }); // never made, or forgotten after a while
+    if (req.method === 'DELETE') {
+      details.route = 'gen3d';
+      details.job = job.id;
+      cancelJob(job);
+    } else {
+      details.quiet = true;
+    }
+    return send(res, 200, { job: publicJob(job) });
   }
   const route = Object.hasOwn(ROUTES, pathname) ? ROUTES[pathname] : null;
   if (req.method === 'POST' && route) {
@@ -677,6 +1011,7 @@ server.listen(PORT, () => {
   }
   // What pictures will be asked from. The key itself is never written down.
   logger.info(`  gateway:        ${GEMINI_BASE_URL}  (model ${GEMINI_MODEL})`);
+  logger.info(`  3d model:       ${model3d.name}  (formats ${model3d.formats.join(', ')})`);
   if (!GEMINI_API_KEY) logger.warn('GEMINI_API_KEY is not set: every generation answers 500 until it is');
   if (logger.directory) logger.info(`  logs:           ${logger.directory}`);
 });

@@ -6,13 +6,22 @@ import fs from 'node:fs';
 // [PBRMAX base rules] + [user description] + [4D tag phrases] + [reference constraints].
 export const BLOCK_NAMES = ['base_rules', 'prompt', 'tags', 'reference'];
 export const IMAGE_SIZES = ['512', '1K', '2K', '4K'];
-export const FOUR_STEPS = ['front', 'left', 'right', 'back'];
+// Every view a run can be made of, in the order they are made: each view after the front is built on the
+// views made before it, so the order is fixed.
+export const VIEW_STEPS = ['front', 'left', 'right', 'back', 'top', 'bottom'];
+// What a run is made of when the caller does not say: the four views the library has for every asset.
+export const FOUR_STEPS = VIEW_STEPS.slice(0, 4);
+// "four", "five", …: the number of views a variant is made from, as a word in its prompt.
+const COUNT_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
 
 // The five things the base rules must constrain (product requirement).
 const REQUIRED_RULES = ['subject', 'background', 'lighting', 'material', 'forbidden'];
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
+// Fills a placeholder with the caller's text, as it is: a "$&" in it must not be read as a pattern.
+// Every occurrence is filled, not only the first.
+const put = (text, placeholder, value) => text.split(placeholder).join(value);
 
 // Checks a config object and returns a list of problems; an empty list means it is valid.
 export function validateConfig(config) {
@@ -82,33 +91,48 @@ export function validateConfig(config) {
         if (!four.synthesis.includes(placeholder)) problems.push(`four_view.synthesis must contain ${placeholder}`);
       }
     }
-    if (!isObject(four.names) || FOUR_STEPS.some((step) => !isText(four.names[step]))) {
-      problems.push(`four_view.names must give a name to each of ${FOUR_STEPS.join(', ')}`);
+    if (!isObject(four.names) || VIEW_STEPS.some((step) => !isText(four.names[step]))) {
+      problems.push(`four_view.names must give a name to each of ${VIEW_STEPS.join(', ')}`);
     }
-    if (!isObject(four.views) || Object.keys(four.views).length === 0) {
-      problems.push('four_view.views must be a non-empty object');
+    if (!isObject(four.views)) {
+      problems.push('four_view.views must be an object');
     } else {
-      // The front comes first; every later view can only be built on views that come before it.
-      const order = ['front', ...Object.keys(four.views)];
+      // The front is made from the description alone; every other view says how it is made.
+      for (const step of VIEW_STEPS.slice(1)) {
+        if (!isObject(four.views[step])) problems.push(`four_view.views.${step} must say how that view is made`);
+      }
+      // Every later view can only be built on views that come before it.
       for (const [step, view] of Object.entries(four.views)) {
-        const before = order.slice(0, order.indexOf(step));
+        if (step === 'front') {
+          problems.push('four_view.views does not need a front: the front is made from the description alone');
+          continue;
+        }
+        if (!VIEW_STEPS.includes(step)) {
+          problems.push(`four_view.views.${step} is not a view the service makes (${VIEW_STEPS.join(', ')})`);
+          continue;
+        }
+        const before = VIEW_STEPS.slice(0, VIEW_STEPS.indexOf(step));
         if (!Array.isArray(view?.refs) || !view.refs.length || view.refs.some((name) => !before.includes(name))) {
           problems.push(`four_view.views.${step}.refs must list views that are made before it`);
         }
         if (!isText(view?.description)) problems.push(`four_view.views.${step}.description must be a non-empty string`);
+        // What is said only when a certain earlier view is given: one sentence per such view.
+        if (view?.with !== undefined) {
+          const wrong = !isObject(view.with) || Object.entries(view.with).some(([name, text]) => !view.refs?.includes(name) || !isText(text));
+          if (wrong) problems.push(`four_view.views.${step}.with must give a sentence for each view it lists in refs`);
+        }
       }
     }
-    // A variant: four new views made from the four views of the object as it is now and a description
-    // of the change.
+    // A variant: new views made from the views of the object as it is now and a description of the change.
     const variant = four.variant;
     if (!isObject(variant)) {
       problems.push('four_view.variant must be an object');
     } else {
-      if (!isObject(variant.short) || FOUR_STEPS.some((step) => !isText(variant.short[step]))) {
-        problems.push(`four_view.variant.short must give a name to each of ${FOUR_STEPS.join(', ')}`);
+      if (!isObject(variant.short) || VIEW_STEPS.some((step) => !isText(variant.short[step]))) {
+        problems.push(`four_view.variant.short must give a name to each of ${VIEW_STEPS.join(', ')}`);
       }
       if (!isText(variant.none)) problems.push('four_view.variant.none must be a non-empty string');
-      for (const [key, placeholders] of [['front', ['{labels}', '{prompt}']], ['view', ['{labels}', '{made}', '{prompt}', '{view}']]]) {
+      for (const [key, placeholders] of [['front', ['{labels}', '{count}', '{prompt}']], ['view', ['{labels}', '{count}', '{made}', '{prompt}', '{view}']]]) {
         if (!isText(variant[key])) {
           problems.push(`four_view.variant.${key} must be a non-empty string`);
           continue;
@@ -200,6 +224,21 @@ export function normalizeTags(config, tags) {
   return out;
 }
 
+// The views a run is made of, from the `steps` of a request: view names that include the front. Without
+// `steps` it is the default four. Duplicates are dropped and the order of making is restored.
+// Throws when it cannot be used; the message is the API error. `names` are every step the service knows.
+export function parsePlan(steps, names) {
+  if (steps === undefined || steps === null) return names.filter((name) => FOUR_STEPS.includes(name));
+  if (!Array.isArray(steps)) throw new Error('steps must be an array of view names');
+  const wanted = new Set();
+  for (const step of steps) {
+    if (typeof step !== 'string' || !names.includes(step)) throw new Error(`invalid step in steps (${names.join('|')})`);
+    wanted.add(step);
+  }
+  if (!wanted.has('front')) throw new Error('steps must include the front view: every other view is made from it');
+  return names.filter((name) => wanted.has(name));
+}
+
 // One line per dimension for the tags of a request, e.g. "Material: ceramic, with a glaze layer…".
 function tagLines(config, tags) {
   return tags.map(([dimension, values]) => {
@@ -253,29 +292,30 @@ export function assembleFourFront(config, input) {
 // A side or the back: the same subject from another angle, built on the views made before it.
 // The user's description is left out on purpose: the references alone define the subject, so the
 // views stay consistent with each other.
-export function assembleFourView(config, step, tags = []) {
+// `refs` are the views of the run this step is given; by default every view its configuration names.
+// A run does not make every view (the caller chooses which), so a view may be given fewer references:
+// what its configuration says about a reference that is not given is left out.
+export function assembleFourView(config, step, { tags = [], refs } = {}) {
   const four = config.four_view;
   const view = four.views[step];
-  const text = four.synthesis
-    .replace('{labels}', view.refs.map((name) => four.names[name]).join(', '))
-    .replace('{description}', view.description);
+  const given = refs || view.refs;
+  const description = [view.description, ...new Set(given.map((name) => view.with?.[name]).filter(Boolean))].join(' ');
+  const text = put(put(four.synthesis, '{labels}', given.map((name) => four.names[name]).join(', ')), '{description}', description);
   return [text, four.match_references, fourViewStudio(config), tagLines(config, tags).join('\n')].filter(Boolean).join('\n\n');
 }
 
-// The four views of the object as it is now, named in one line: "the FRONT view, the LEFT view, …".
-const variantLabels = (config) => FOUR_STEPS.map((step) => `the ${config.four_view.variant.short[step]}`).join(', ');
+// The views of the object as it is now, named in one line: "the FRONT view, the LEFT view, …".
+const variantLabels = (config, steps) => steps.map((step) => `the ${config.four_view.variant.short[step]}`).join(', ');
 
 // A variant: four new views made from the four views of the object as it is now and a description of the
 // change. The front is the current front with the change applied; every later view is the current view
 // from that side with the same change applied, the new front being what shows the change.
-// The description is the caller's text, so it is put in as it is: a "$&" in it must not be read as a
-// pattern. Every occurrence is filled, not only the first.
-const put = (text, placeholder, value) => text.split(placeholder).join(value);
-
-export function assembleFourVariantFront(config, { prompt, tags = [] }) {
+// `steps` are the views of the run, so the prompt can say how many there are. The description is the
+// caller's text and goes in as it is.
+export function assembleFourVariantFront(config, { prompt, tags = [], steps = FOUR_STEPS }) {
   const rules = config.base_rules;
   const four = config.four_view;
-  const text = put(put(four.variant.front, '{labels}', variantLabels(config)), '{prompt}', prompt);
+  const text = put(put(put(four.variant.front, '{labels}', variantLabels(config, steps)), '{count}', COUNT_WORDS[steps.length]), '{prompt}', prompt);
   return [
     rules.priority,
     text,
@@ -289,10 +329,10 @@ export function assembleFourVariantFront(config, { prompt, tags = [] }) {
 }
 
 // `made` are the views of the variant made before this one, in the order they were made.
-export function assembleFourVariantView(config, step, { prompt, tags = [], made = [] }) {
+export function assembleFourVariantView(config, step, { prompt, tags = [], made = [], steps = FOUR_STEPS }) {
   const four = config.four_view;
   const madeText = made.length ? made.map((name) => `the NEW ${four.variant.short[name]}`).join(', ') : four.variant.none;
-  const text = [['{labels}', variantLabels(config)], ['{made}', madeText], ['{prompt}', prompt], ['{view}', four.variant.short[step]]]
+  const text = [['{labels}', variantLabels(config, steps)], ['{count}', COUNT_WORDS[steps.length]], ['{made}', madeText], ['{prompt}', prompt], ['{view}', four.variant.short[step]]]
     .reduce((part, [placeholder, value]) => put(part, placeholder, value), four.variant.view);
   return [text, four.match_references, fourViewStudio(config), tagLines(config, tags).join('\n')].filter(Boolean).join('\n\n');
 }

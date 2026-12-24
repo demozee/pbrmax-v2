@@ -1,4 +1,4 @@
-// End-to-end tests for POST /api/genconcept: the real server process against a fake gateway.
+// End-to-end tests for the generation routes: the real server process against a fake gateway.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -48,7 +48,8 @@ function startProxy(env) {
     baseUrl,
     output: () => output,
     async stop() {
-      if (!exited) child.kill();
+      if (exited) return; // it is gone already (it may never have started)
+      child.kill();
       await once(child, 'exit');
     }
   };
@@ -460,11 +461,11 @@ test('a variant: every step is given the four views as they are and the descript
   };
   await refused({ step: 'front', base: current }, 'a variant needs a prompt: say what to change');
   await refused({ step: 'left', base: current, views: { front: variant.front.image_url } }, 'a variant needs a prompt: say what to change');
-  await refused({ step: 'front', prompt, base: current, refs: [PNG] }, 'refs cannot go together with base: a variant is made from its four views');
+  await refused({ step: 'front', prompt, base: current, refs: [PNG] }, 'refs cannot go together with base: a variant is made from its views');
   await refused({ step: 'front', prompt, base: { front: current.front } }, 'base.left is needed: pass the address of a view this service generated, or the image as a data URL');
   await refused({ step: 'front', prompt, base: { ...current, back: '/assets/everyday-cutouts/camera/back.png' } }, 'base.back: invalid base64 image data (png, jpeg or webp)');
   await refused({ step: 'front', prompt, base: { ...current, back: `/generated/gen-${'0'.repeat(36)}.jpg` } }, 'base.back: not an image this service generated; pass the address of one, or the image as a data URL');
-  await refused({ step: 'front', prompt, base: [PNG, PNG, PNG, PNG] }, 'base must be an object with front, left, right and back');
+  await refused({ step: 'front', prompt, base: [PNG, PNG, PNG, PNG] }, 'base must be an object with a picture for each of front, left, right, back');
   assert.equal(mock.requests.length, before);
 });
 
@@ -482,9 +483,19 @@ test('four views step by step: a step that cannot be built is refused before any
     assert.equal(mock.requests.length, before, JSON.stringify(body));
   };
 
-  await refused({ prompt: '台灯' }, 'invalid step (front|left|right|back)');
-  await refused({ step: 'top', prompt: '台灯' }, 'invalid step (front|left|right|back)');
+  await refused({ prompt: '台灯' }, 'invalid step (front|left|right|back|top|bottom)');
+  await refused({ step: 'under', prompt: '台灯' }, 'invalid step (front|left|right|back|top|bottom)');
+  // The top view is asked for without saying which views the run makes: then it is made from the default
+  // four before it, none of which is there.
+  await refused({ step: 'top', prompt: '台灯' }, 'view "front" is needed for step top: pass the address of a view this service generated');
   await refused({ step: 'front' }, 'nothing to generate (need prompt, tags or refs)');
+  // Which views a run makes is said with "steps": a list of view names that has the front.
+  await refused({ step: 'front', prompt: '台灯', steps: 'front' }, 'steps must be an array of view names');
+  await refused({ step: 'front', prompt: '台灯', steps: ['front', 'side'] }, 'invalid step in steps (front|left|right|back|top|bottom)');
+  await refused({ step: 'front', prompt: '台灯', steps: [7] }, 'invalid step in steps (front|left|right|back|top|bottom)');
+  await refused({ step: 'front', prompt: '台灯', steps: ['left', 'back'] }, 'steps must include the front view: every other view is made from it');
+  await refused({ step: 'front', prompt: '台灯', steps: [] }, 'steps must include the front view: every other view is made from it');
+  await refused({ step: 'left', prompt: '台灯', views: { front: never }, steps: ['front', 'back'] }, 'step "left" is not one of the steps of this run (front, back)');
   await refused({ step: 'left' }, needed);
   await refused({ step: 'left', views: { front: 'data:image/png;base64,iVBORw0KGgo=' } }, needed);
   await refused({ step: 'left', views: { front: never } }, needed);
@@ -494,6 +505,155 @@ test('four views step by step: a step that cannot be built is refused before any
   await refused({ step: 'right', views: { front: front.image_url } }, 'view "left" is needed for step right: pass the address of a view this service generated');
   await refused({ step: 'left', views: { front: front.image_url }, refs: [PNG] }, 'refs are only used for the front view');
   await refused({ step: 'left', views: { front: front.image_url }, image_size: '8K' }, 'invalid image_size (512|1K|2K|4K)');
+});
+
+test('six views: the top and the bottom can be made too, each built on the views before it', async (t) => {
+  const base = await withKey.baseUrl;
+  t.after(() => mock.setMode('ok'));
+  mock.setMode('sample');
+  const steps = ['front', 'left', 'right', 'back', 'top', 'bottom'];
+  const views = {};
+  const run = async (body) => {
+    const { status, json } = await post(base, { ...body, steps }, STEP);
+    assert.equal(status, 200, JSON.stringify(json).slice(0, 200));
+    return json;
+  };
+  const fileOf = (view) => fs.readFileSync(path.join(images, path.basename(view.image_url)));
+  const earlier = () => Object.fromEntries(Object.entries(views).map(([name, view]) => [name, view.image_url]));
+
+  views.front = await run({ step: 'front', prompt: '一辆红车头、蓝车斗的玩具卡车' });
+  views.left = await run({ step: 'left', views: earlier() });
+  views.right = await run({ step: 'right', views: earlier() });
+  views.back = await run({ step: 'back', views: earlier() });
+  // Parts per step, text included: the text, then one part more for each reference.
+  assert.deepEqual(mock.requests.slice(-4).map((request) => request.body.contents[0].parts.length), [1, 2, 3, 4]);
+
+  views.top = await run({ step: 'top', views: earlier() });
+  let parts = mock.requests.at(-1).body.contents[0].parts;
+  assert.equal(parts.length, 4);
+  // The back view is made but is not a reference for the top: the front, the left and the right are.
+  assert.deepEqual(parts.slice(0, 3).map((part) => part.inlineData.data), [views.front, views.left, views.right].map((view) => fileOf(view).toString('base64')));
+  assert.match(parts[3].text, /in order: the FRONT view, the view from 90 degrees to the LEFT of the front, the view from 90 degrees to the RIGHT of the front\. Generate the exact same subject seen from 90 degrees ABOVE the FRONT reference/);
+  assert.match(parts[3].text, /front of the subject lies along the BOTTOM edge of the picture/);
+  assert.match(parts[3].text, /fully transparent/, 'a cut-out like every other view');
+  assert.equal(views.top.step, 'top');
+
+  views.bottom = await run({ step: 'bottom', views: earlier() });
+  parts = mock.requests.at(-1).body.contents[0].parts;
+  assert.equal(parts.length, 4);
+  assert.match(parts[3].text, /seen from 90 degrees BELOW the FRONT reference/);
+  assert.match(parts[3].text, /front of the subject lies along the TOP edge of the picture/);
+});
+
+test('a run makes only the views it names: a view is built on the views before it that the run makes', async (t) => {
+  const base = await withKey.baseUrl;
+  t.after(() => mock.setMode('ok'));
+  mock.setMode('sample');
+  const run = async (body) => {
+    const { status, json } = await post(base, body, STEP);
+    assert.equal(status, 200, JSON.stringify(json).slice(0, 200));
+    return json;
+  };
+  const text = () => mock.requests.at(-1).body.contents[0].parts.at(-1).text;
+  const pictures = () => mock.requests.at(-1).body.contents[0].parts.filter((part) => part.inlineData).length;
+
+  // Front and back: the back is made from the front alone.
+  const front = await run({ step: 'front', prompt: '一盏黄铜煤油灯', steps: ['front', 'back'] });
+  await run({ step: 'back', views: { front: front.image_url }, steps: ['front', 'back'] });
+  assert.equal(pictures(), 1);
+  assert.match(text(), /in order: the FRONT view\. Generate the exact same subject seen from 180 degrees from the FRONT reference/);
+
+  // Front and right: there is no left view to be the opposite of, and the prompt does not bring it up.
+  const second = await run({ step: 'front', prompt: '一把木柄螺丝刀', steps: ['right', 'front'] }); // the order asked for does not matter
+  await run({ step: 'right', views: { front: second.image_url }, steps: ['right', 'front'] });
+  assert.equal(pictures(), 1);
+  assert.match(text(), /points to the LEFT edge of the picture\./);
+  assert.ok(!text().includes('opposite the LEFT view'), text());
+
+  // Front and top: the top view is made from the front alone.
+  const third = await run({ step: 'front', prompt: '一只陶土花盆', steps: ['front', 'top'] });
+  await run({ step: 'top', views: { front: third.image_url }, steps: ['front', 'top'] });
+  assert.equal(pictures(), 1);
+  assert.match(text(), /in order: the FRONT view\. Generate the exact same subject seen from 90 degrees ABOVE the FRONT reference/);
+  assert.ok(!text().includes('side references show how deep'), text());
+  // A view is made in the order of making whatever order the caller writes: left comes before top.
+  const mixed = await run({ step: 'front', prompt: '一只木碗', steps: ['top', 'front', 'left'] });
+  await run({ step: 'left', views: { front: mixed.image_url }, steps: ['top', 'front', 'left'] });
+  assert.equal(pictures(), 1);
+  await run({ step: 'top', views: { front: mixed.image_url, left: mixed.image_url }, steps: ['top', 'front', 'left'] });
+  assert.equal(pictures(), 2);
+  assert.match(text(), /in order: the FRONT view, the view from 90 degrees to the LEFT of the front\. Generate/);
+
+  // Asked for without "steps", the top view is a fifth view after the default four.
+  const fourth = await run({ step: 'front', prompt: '一块手表' });
+  const left = await run({ step: 'left', views: { front: fourth.image_url } });
+  const right = await run({ step: 'right', views: { front: fourth.image_url, left: left.image_url } });
+  await run({ step: 'top', views: { front: fourth.image_url, left: left.image_url, right: right.image_url } });
+  assert.equal(pictures(), 3);
+  assert.match(text(), /in order: the FRONT view, the view from 90 degrees to the LEFT of the front, the view from 90 degrees to the RIGHT of the front\. /);
+});
+
+test('a variant of a chosen set of views is made from exactly those views', async (t) => {
+  const base = await withKey.baseUrl;
+  t.after(() => mock.setMode('ok'));
+  mock.setMode('sample');
+  const run = async (body) => {
+    const { status, json } = await post(base, body, STEP);
+    assert.equal(status, 200, JSON.stringify(json).slice(0, 200));
+    return json;
+  };
+  const prompt = '车斗改成绿色';
+  // An object with all six views.
+  const now = {};
+  const six = ['front', 'left', 'right', 'back', 'top', 'bottom'];
+  now.front = await run({ step: 'front', prompt: '一辆玩具卡车', steps: six });
+  const refsOf = (steps, name) => Object.fromEntries(steps.slice(0, steps.indexOf(name)).filter((view) => view !== 'back').map((view) => [view, now[view].image_url]));
+  for (const name of six.slice(1)) now[name] = await run({ step: name, steps: six, views: refsOf(six, name) });
+  const current = Object.fromEntries(six.map((name) => [name, now[name].image_url]));
+  const bytes = (view) => fs.readFileSync(path.join(images, path.basename(view.image_url))).toString('base64');
+
+  // Every step starts with the six views as they are, and the front is asked for as "six".
+  const variant = { front: await run({ step: 'front', prompt, base: current, steps: six }) };
+  let parts = mock.requests.at(-1).body.contents[0].parts;
+  assert.equal(parts.length, 7);
+  six.forEach((name, i) => assert.equal(parts[i].inlineData.data, bytes(now[name]), name));
+  assert.match(parts[6].text, /You are given the six CURRENT views of ONE object, in order: the FRONT view, the LEFT view, the RIGHT view, the BACK view, the TOP view, the BOTTOM view\./);
+  // A later view: the six as they are, then the new views made before it.
+  variant.left = await run({ step: 'left', prompt, base: current, steps: six, views: { front: variant.front.image_url } });
+  await run({ step: 'right', prompt, base: current, steps: six, views: { front: variant.front.image_url, left: variant.left.image_url } });
+  parts = mock.requests.at(-1).body.contents[0].parts;
+  assert.equal(parts.length, 9);
+  assert.match(parts[8].text, /First its six CURRENT views/);
+  assert.match(parts[8].text, /Then the NEW views made so far, in order: the NEW FRONT view, the NEW LEFT view\./);
+
+  // An object with two views: front and back.
+  const two = ['front', 'back'];
+  const pair = {};
+  pair.front = await run({ step: 'front', prompt: '一只陶土花盆', steps: two });
+  pair.back = await run({ step: 'back', steps: two, views: { front: pair.front.image_url } });
+  const pairNow = { front: pair.front.image_url, back: pair.back.image_url };
+  await run({ step: 'front', prompt, base: pairNow, steps: two });
+  parts = mock.requests.at(-1).body.contents[0].parts;
+  assert.equal(parts.length, 3);
+  assert.match(parts[2].text, /You are given the two CURRENT views of ONE object, in order: the FRONT view, the BACK view\./);
+  await run({ step: 'back', prompt, base: pairNow, steps: two, views: { front: pair.front.image_url } });
+  parts = mock.requests.at(-1).body.contents[0].parts;
+  assert.equal(parts.length, 4);
+  assert.match(parts[3].text, /Generate the NEW BACK view: the CURRENT BACK view with the same change applied\./);
+
+  // What is refused, before anything reaches the model.
+  const before = mock.requests.length;
+  const refused = async (body, error) => {
+    const { status, json } = await post(base, body, STEP);
+    assert.deepEqual(json, { error }, JSON.stringify(body));
+    assert.equal(status, 400);
+  };
+  // The object must have the back view that the run makes again.
+  await refused({ step: 'front', prompt, base: { front: current.front }, steps: two }, 'base.back is needed: pass the address of a view this service generated, or the image as a data URL');
+  const oneView = 'a variant is made from at least two views: with one picture, start a new run with it as the reference';
+  await refused({ step: 'front', prompt, base: { front: current.front }, steps: ['front'] }, oneView);
+  await refused({ step: 'front', prompt, base: pairNow, steps: ['front'] }, oneView);
+  assert.equal(mock.requests.length, before);
 });
 
 test('the log keeps every request, with what is worth knowing about it', async (t) => {

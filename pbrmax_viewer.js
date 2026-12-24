@@ -150,12 +150,14 @@
       bTan: gl.createBuffer(),
       bIdx: gl.createBuffer(),
       bWire: gl.createBuffer(),
-      tAlb: loadTex(gl, cfg.albedo || null, [200, 195, 188, 255]),
+      // Shown until the albedo picture has loaded: its own colour for a part of a model (mountModel).
+      tAlb: loadTex(gl, cfg.albedo || null, cfg.fallback || [200, 195, 188, 255]),
       tNorm: loadTex(gl, cfg.normal || null, [128, 128, 255, 255]),
       tRough: loadTex(gl, cfg.roughness || null, [180, 180, 180, 255]),
       tAo: loadTex(gl, cfg.ao || null, [255, 255, 255, 255])
     };
-    fetchMeshJson(cfg.url).then(function (m) {
+    // A mesh of the repository is fetched; the parts of a generated model are already read (mountModel).
+    (cfg.data ? Promise.resolve(cfg.data) : fetchMeshJson(cfg.url)).then(function (m) {
       if (gl.isContextLost && gl.isContextLost()) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, slot.bPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.pos), gl.STATIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, slot.bNorm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.norm), gl.STATIC_DRAW);
@@ -346,6 +348,119 @@
     };
   }
 
+  /* Draws a model read by pbrmax_model.js: any number of parts, each in the colour of its material or in
+     its albedo picture. Used by the workshop for the 3D model the generation API answers with.
+       opts: { parts, yaw, autoRotate (off: the page turns the model itself), speed, interactive,
+               channel, wire, scale, onReady }
+       → { setYaw, setChannel, setWire, setProgress, dispose }, or null without WebGL. onReady() is called
+         once the model has been drawn the first time. */
+  function mountModel(canvas, opts) {
+    var gl = canvas.getContext('webgl', { antialias: true, alpha: true });
+    if (!gl) return null;
+    var prog = mkPr(gl, VS, FS);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    var st = { yaw: opts.yaw || 0, channel: opts.channel || 0, wire: !!opts.wire, phase: 'final', paintY: 2, disposed: false, raf: 0, told: false };
+    var slots = (opts.parts || []).map(function (part) {
+      var tint = part.textured ? [1, 1, 1] : part.color.slice();
+      var slot = createGpuSlot(gl, { data: { pos: part.position, norm: part.normal, uv: part.uv, tan: part.tan, idx: part.indices }, albedo: part.albedo || null, fallback: tint.concat([255]).map(function (value, at) { return at === 3 ? 255 : Math.round(value * 255); }) });
+      slot.tint = tint;
+      slot.rough = part.rough;
+      return slot;
+    });
+    var uniform = function (name) { return gl.getUniformLocation(prog, name); };
+    var location = {};
+    ['uProj', 'uView', 'uModel', 'uCamPos', 'uTint', 'uHasTex', 'uRoughOverride', 'uPaintY', 'uSplitX', 'uInspect', 'uClayPass', 'uClipSide', 'uWireBias', 'uWirePass', 'uAlbedo', 'uNormal', 'uRough', 'uAo'].forEach(function (name) { location[name] = uniform(name); });
+
+    function draw() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.max(1, Math.floor((canvas.clientWidth || canvas.width || 320) * dpr));
+      var h = Math.max(1, Math.floor((canvas.clientHeight || canvas.height || 320) * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      if (st.autoRotate) st.yaw += (opts.speed || 0.006);
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(prog);
+      var proj = persp(Math.PI / 4.4, w / h, 0.1, 40);
+      var eye = [0, 0.28, 3.25];
+      gl.uniformMatrix4fv(location.uProj, false, proj);
+      gl.uniformMatrix4fv(location.uView, false, lookAt(eye, [0, -0.02, 0], [0, 1, 0]));
+      gl.uniform3fv(location.uCamPos, eye);
+      gl.uniform1f(location.uSplitX, 0.5);
+      gl.uniform1i(location.uInspect, st.channel);
+      gl.uniform1i(location.uClipSide, 0);
+      // Turned about its vertical axis only: the camera above looks a little down on it. The page turns
+      // the model the other way round from the turntables, so its angle is not the turntables' angle.
+      var sc = opts.scale || 1;
+      var cy = Math.cos(st.yaw), sy = Math.sin(st.yaw);
+      gl.uniformMatrix4fv(location.uModel, false, new Float32Array([cy * sc, 0, -sy * sc, 0, 0, sc, 0, 0, sy * sc, 0, cy * sc, 0, 0, 0, 0, 1]));
+      gl.uniform1f(location.uPaintY, st.paintY);
+      gl.uniform1i(location.uClayPass, st.phase === 'clay' ? 1 : 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
+      var wireOnly = st.phase === 'wire';
+      var all = true;
+      slots.forEach(function (slot) {
+        if (!slot.ready) { all = false; return; }
+        gl.uniform3fv(location.uTint, slot.tint);
+        gl.uniform1f(location.uHasTex, slot.cfg.albedo ? 1.0 : 0.0);
+        gl.uniform1f(location.uRoughOverride, slot.rough);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, slot.tAlb);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, slot.tNorm);
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, slot.tRough);
+        gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, slot.tAo);
+        gl.uniform1i(location.uAlbedo, 0);
+        gl.uniform1i(location.uNormal, 1);
+        gl.uniform1i(location.uRough, 2);
+        gl.uniform1i(location.uAo, 3);
+        var ba = function (name, buffer, size) {
+          var at = gl.getAttribLocation(prog, name);
+          if (at >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, 0, 0); }
+        };
+        ba('aPos', slot.bPos, 3); ba('aNorm', slot.bNorm, 3); ba('aUv', slot.bUv, 2); ba('aTan', slot.bTan, 3);
+        if (!wireOnly) {
+          gl.uniform1i(location.uWireBias, 0);
+          gl.uniform1i(location.uWirePass, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, slot.bIdx);
+          gl.drawElements(gl.TRIANGLES, slot.idxCount, gl.UNSIGNED_SHORT, 0);
+        }
+        if (wireOnly || st.wire) {
+          gl.depthFunc(gl.LEQUAL);
+          gl.uniform1i(location.uWireBias, 1);
+          gl.uniform1i(location.uWirePass, 1);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, slot.bWire);
+          gl.drawElements(gl.LINES, slot.wireCount, gl.UNSIGNED_SHORT, 0);
+          gl.depthFunc(gl.LESS);
+        }
+      });
+      if (all && !st.told && opts.onReady) { st.told = true; opts.onReady(); }
+    }
+    function loop() {
+      if (st.disposed) return;
+      draw();
+      st.raf = requestAnimationFrame(loop);
+    }
+    loop();
+    return {
+      setYaw: function (radians) { st.yaw = radians || 0; },
+      setChannel: function (ch) { st.channel = ch; },
+      setWire: function (w) { st.wire = !!w; },
+      setProgress: function (phase, t) {
+        st.phase = phase;
+        st.paintY = phase === 'paint' ? -1.15 + Math.max(0, Math.min(1, t)) * 2.35 : 2.0;
+      },
+      dispose: function () {
+        st.disposed = true;
+        cancelAnimationFrame(st.raf);
+        slots.forEach(function (slot) { [slot.bPos, slot.bNorm, slot.bUv, slot.bTan, slot.bIdx, slot.bWire].forEach(function (buffer) { gl.deleteBuffer(buffer); }); [slot.tAlb, slot.tNorm, slot.tRough, slot.tAo].forEach(function (texture) { gl.deleteTexture(texture); }); });
+      }
+    };
+  }
+
   /* Shared single-context hover previewer for waterfall cards (WP-31) */
   var hoverGL = null;
   var hoverCanvas = null;
@@ -444,6 +559,7 @@
 
   window.PBRMAX_VIEWER = {
     mount: mount,
+    mountModel: mountModel,
     startHover: startHover,
     stopHover: stopHover
   };

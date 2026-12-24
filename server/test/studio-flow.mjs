@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Drives the built prototype in headless Chrome through Mind Palace「创作资产」:
 // describe → generate → adjust → publish → reload → continue to the workshop → My Assets,
-// then the failures (content blocked, API unreachable) and what changes when the page is opened as a file.
+// then in the workshop: 生成 3D through the API, stopping it, and its failures,
+// then the failures of the studio (content blocked, API unreachable) and what changes when the page is
+// opened as a file.
 // The page is opened from another little web server, with the API address on the page URL.
 // STATIC=api instead opens the page from the API server itself, at the machine's LAN address and
 // without any parameter. API_PORT=5500 STATIC=api is exactly what server/README.md tells a user to do.
@@ -48,7 +50,7 @@ async function startServer(env) {
       }
     });
   });
-  return { url, stop: () => child.kill() };
+  return { url, output: () => output, stop: () => child.kill() };
 }
 
 // A port that was in use a moment ago and is now closed.
@@ -217,7 +219,8 @@ async function shot(name) {
 try {
   if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
   mock.setMode('sample');
-  server = await startServer({ PORT: API_PORT, GEMINI_API_KEY: TEST_KEY, GEMINI_BASE_URL: mock.url, IMAGE_DIR: path.join(tmp, 'images'), GENCONCEPT_RATE_MAX: '1000', GEMINI_MODEL: 'gemini-3.1-flash-image-preview', LOG_DIR: '' });
+  // The stand-in model takes three seconds over its stages, so that waiting for it, and stopping it, can be tried.
+  server = await startServer({ PORT: API_PORT, GEMINI_API_KEY: TEST_KEY, GEMINI_BASE_URL: mock.url, IMAGE_DIR: path.join(tmp, 'images'), GENCONCEPT_RATE_MAX: '1000', GEMINI_MODEL: 'gemini-3.1-flash-image-preview', LOG_DIR: '', MODEL3D_PLACEHOLDER_DELAY_MS: '3000' });
   // Either the API server provides the page itself (at its LAN address), or a separate web server does.
   const served = STATIC === 'api';
   const lan = served ? lanAddress() : '';
@@ -358,6 +361,138 @@ try {
     // The workshop reads the hand-off, drops it, and shows the four views as one picture.
     await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'generate' && d.querySelector('img[alt="正面 / 左侧 / 右侧 / 背面 (4-View)"]')`, 'the workshop to show the four views', 30000);
     await shot('04-workshop');
+  });
+
+  // ---- The workshop makes the 3D model through the API (since 2026-12-21; it was simulated before) ----
+  const imagesDir = path.join(tmp, 'images');
+  const modelsOnDisk = () => fs.readdirSync(imagesDir).filter((name) => name.endsWith('.glb')).length;
+  // What the generate node says and offers.
+  const generateNode = () => frame(`const button = [...d.querySelectorAll('[data-node-id="gen"] button')].find(b => /生成 3D ·|重新生成 ·|生成中…/.test(b.textContent)); if (!button) return null; const node = button.closest('[data-node-id]'); return { disabled: button.disabled, label: button.textContent.trim(), status: node.textContent.replace(/\s+/g, ' ').trim().slice(-60) }`);
+  const clickGenerate = () => frame(`[...d.querySelectorAll('[data-node-id="gen"] button')].find(b => /生成 3D ·|重新生成 ·/.test(b.textContent)).click()`);
+  const stopButton = `d.querySelector('[data-viewport-ui][type="button"]')?.textContent.includes('停止，不要这个模型了')`;
+  const jobLines = () => server.output().split('\n').filter((line) => /JOB \/api\/gen3d\/m3d-/.test(line));
+  const PNG_1X1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  // Where a model's canvas has something drawn: read back in the frame after it was drawn (a WebGL
+  // canvas keeps its picture only until the frame is over). Gives the share of pixels that are not
+  // see-through, and where they lie: [left, top, right, bottom] as parts of the canvas, 0 to 1.
+  const drawnOn = async (selector) => {
+    // (The canvas's own size is kept in `cw` and `ch`: `w` is the page.)
+    // The page's own requestAnimationFrame: the top window's callbacks run before the page's in every frame,
+    // so a read taken from there comes before the viewer has drawn.
+    await frame(`w.__drawn = null; w.requestAnimationFrame(function () { const c = d.querySelector(${JSON.stringify(selector)}); if (!c || c.getAttribute('data-model-ready') !== '1') { w.__drawn = false; return; } const gl = c.getContext('webgl'); const cw = c.width, ch = c.height, step = Math.max(1, Math.floor(cw / 90)); const px = new Uint8Array(4); let opaque = 0, samples = 0, left = 1, top = 1, right = 0, bottom = 0, brightest = 0; for (let y = step >> 1; y < ch; y += step) for (let x = step >> 1; x < cw; x += step) { gl.readPixels(x, ch - 1 - y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); samples++; if (px[3] < 40) continue; opaque++; brightest = Math.max(brightest, px[0], px[1], px[2]); left = Math.min(left, x / cw); right = Math.max(right, x / cw); top = Math.min(top, y / ch); bottom = Math.max(bottom, y / ch); } w.__drawn = { size: [cw, ch], share: opaque / samples, box: [left, top, right, bottom].map(function (v) { return +v.toFixed(2); }), brightest }; });`);
+    await until(`w.__drawn !== null`, 'the pixels of the model to be read back', 5000);
+    return frame(`return w.__drawn`);
+  };
+  // Opens the workshop with views handed over by Mind Palace, as the atlas page hands them over.
+  const openWorkshopWith = async (api, prompt) => {
+    // From the page's own address, so that the hand-off is left where the workshop reads it.
+    await chrome.send('Page.navigate', { url: pageUrl(pageOrigin + PAGE, served ? '' : api) }, sessionId);
+    await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'atlas' && w.PBRMAX_STORE`, '心灵宫殿 to load', 30000);
+    await frame(`localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({ assetId: 'handoff-' + Date.now(), mode: 'four_view', from: 'atlas_studio', worldTags: {}, title: ${JSON.stringify(prompt)}, prompt: ${JSON.stringify(prompt)}, views: { front: '/assets/everyday-cutouts/mug/front.png', left: '/assets/everyday-cutouts/mug/left.png' }, viewNames: ['front', 'left'], image: 'data:image/png;base64,${PNG_1X1}', studioSheet: '', scanMatName: '原始外观', scanLightName: '正面、左侧' }))`);
+    // …and on to the workshop by its place in the top bar, as a user goes there.
+    await chrome.send('Runtime.evaluate', { expression: `document.querySelector('.top-nav-item[data-nav="generate"]').click()` }, sessionId);
+    await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'generate' && w.PBRMAX_GEN && w.PBRMAX_MODEL`, 'the workshop to load', 30000);
+    await until(`d.querySelector('img[alt="正面 / 左侧 (2-View)"]')`, 'the workshop with the handed-over views', 30000);
+  };
+
+  await step('工坊生成 3D: the views go to the API by name, and the model it makes shows in the workshop', async () => {
+    // The generate node offers a model from the pictures alone: no library asset has to be chosen.
+    const offered = await generateNode();
+    if (!offered || offered.disabled || !offered.label.includes('生成 3D ·')) throw new Error(JSON.stringify(offered));
+    const filesBefore = modelsOnDisk();
+    const jobsBefore = jobLines().length;
+    // A download is a click on a link to the file: kept, not followed.
+    await frame(`w.__downloads = []; w.HTMLAnchorElement.prototype.click = function () { w.__downloads.push({ href: this.href, download: this.download }); };`);
+    await clickGenerate();
+
+    // While it is being made: the node and the viewport say what the service says of it, and it can be stopped.
+    await until(`d.querySelector('[data-node-id="gen"]').textContent.includes('正在')`, 'the node to say that a model is being made');
+    const starting = await generateNode();
+    // It cannot be started twice; the percentage is the service's, not a guess.
+    if (!starting.disabled || !starting.label.includes('生成中…') || !starting.status.includes('正在')) throw new Error(JSON.stringify(starting));
+    if (!(await frame(`return ${stopButton}`))) throw new Error('the model cannot be stopped while it is being made');
+    // The service was asked with the four views by name and the description, and nothing else.
+    const asked = server.output().split('\n').filter((line) => / 202 POST \/api\/gen3d /.test(line)).length;
+    if (asked !== jobsBefore + 1) throw new Error(`requests to /api/gen3d: ${asked - jobsBefore}`);
+    const request = server.output().split('\n').filter((line) => / 202 POST \/api\/gen3d /.test(line)).at(-1);
+    for (const expected of ['route=gen3d', 'provider=placeholder', 'views=["front","left","right","back"]', 'images=0', 'prompt=宋代破损青瓷长颈瓶']) {
+      if (!request.includes(expected)) throw new Error(`the request's log line is missing「${expected}」: ${request}`);
+    }
+    // The page asks the service how the job is, instead of guessing.
+    await eventually(() => jobLines().length === jobsBefore + 1, 'the job to be over on the service', 20000);
+    await until(`d.querySelector('canvas[data-model-stage][data-model-ready]')`, 'the model in the viewport', 30000);
+
+    // The result: a model the service keeps, drawn in the viewport, listed on the node, and the user's.
+    const done = await generateNode();
+    if (done.disabled || !done.label.includes('重新生成 ·') || !done.status.includes('已完成 100%')) throw new Error(JSON.stringify(done));
+    if (await frame(`return ${stopButton}`)) throw new Error('the stop button is still there');
+    const stage = await frame(`const canvas = d.querySelector('canvas[data-model-stage]'); return { ready: canvas.getAttribute('data-model-ready'), error: canvas.getAttribute('data-model-error'), url: canvas.getAttribute('data-model-stage') }`);
+    if (stage.error) throw new Error(`the model could not be read: ${stage.error}`);
+    if (!stage.url.endsWith('.glb') || !stage.url.startsWith(apiBase + '/generated/')) throw new Error(JSON.stringify(stage));
+    const job = jobLines().at(-1);
+    if (!/ 200 JOB \/api\/gen3d\//.test(job) || !/modelBytes=\d+/.test(job) || !/vertices=\d+/.test(job)) throw new Error(job);
+    if (modelsOnDisk() !== filesBefore + 1) throw new Error('the model is not on the service');
+    const model = await fetch(stage.url);
+    if (model.status !== 200 || model.headers.get('content-type') !== 'model/gltf-binary') throw new Error(`fetching the model: ${model.status} ${model.headers.get('content-type')}`);
+    const mine = await frame(`return w.PBRMAX_STORE.list({ owner: 'me' }).filter(x => x.stage === 'ai3d' && x.modelUrl).map(x => ({ title: x.title, format: x.modelFormat, url: x.modelUrl }))`);
+    if (mine.length !== 1 || mine[0].title !== '宋代破损青瓷长颈瓶' || mine[0].format !== 'GLB' || !mine[0].url.endsWith('.glb')) throw new Error(JSON.stringify(mine));
+    // The output node shows it too, and the viewport says how many faces it has.
+    await until(`d.querySelector('[data-node-id="output"] canvas[data-model-stage]')`, 'the model on the output node');
+    const footer = await frame(`return d.querySelector('[aria-label="3D 视口"]').textContent.replace(/\\s+/g, ' ')`);
+    if (!/\d+(\.\d+)?K 面/.test(footer)) throw new Error(`the viewport does not say how many faces the model has: ${footer.slice(-80)}`);
+    // The picture grows into the model: wireframe, white model, then its surface.
+    await until(`d.querySelector('canvas[data-model-stage][data-model-grown="1"]')`, 'the model to have grown into place', 15000);
+    // It is drawn, not only mounted: where the picture is not see-through lies in the middle of the canvas, and
+    // the output node's small copy has something on it too. (Checked by reading pixels back: nobody looks.)
+    const drawn = await drawnOn('[aria-label="3D 视口"] canvas[data-model-stage]');
+    if (!drawn) throw new Error('the model in the viewport was not drawn (is there WebGL?)');
+    const [drawnLeft, drawnTop, drawnRight, drawnBottom] = drawn.box;
+    // Nothing of it is cut off: it keeps clear of all four edges, however it is turned when this is read.
+    if (drawn.share < 0.1 || drawnLeft < 0.12 || drawnRight > 0.88 || drawnTop < 0.04 || drawnBottom > 0.93 || Math.abs((drawnLeft + drawnRight) / 2 - 0.5) > 0.08 || drawn.brightest < 90) {
+      throw new Error(`what is drawn in the viewport: ${JSON.stringify(drawn)}`);
+    }
+    const thumb = await drawnOn('[data-node-id="output"] canvas[data-model-stage]');
+    if (!thumb || thumb.share < 0.12 || thumb.share > 0.85) throw new Error(`what is drawn on the output node: ${JSON.stringify(thumb)}`);
+    console.log(`      model on the stage: ${Math.round(drawn.share * 100)}% of it, from x ${drawnLeft} to ${drawnRight}, y ${drawnTop} to ${drawnBottom}; brightest channel ${drawn.brightest}; on the output node ${Math.round(thumb.share * 100)}%`);
+    await shot('13-workshop-model');
+
+    // Downloading gets the file the service keeps, under the name of the result.
+    await frame(`[...d.querySelectorAll('[data-node-id="output"] button')].find(b => /下载/.test(b.textContent)).click()`);
+    const downloads = await frame(`return w.__downloads.slice()`);
+    if (downloads.length !== 1 || !downloads[0].href.endsWith('.glb') || downloads[0].download !== '宋代破损青瓷长颈瓶.glb') throw new Error(JSON.stringify(downloads));
+
+    // The result in full: what the model is, and no source asset to compare it with.
+    await frame(`d.querySelector('[aria-label="打开生成结果全屏预览"]').click()`);
+    await until(`d.querySelector('aside[aria-label="生成结果操作"]')`, 'the result in full', 10000);
+    const aside = await frame(`return { text: d.querySelector('aside[aria-label="生成结果操作"]').textContent.replace(/\\s+/g, ' '), compare: d.querySelector('[aria-label="3D 视口"]').textContent.includes('对比对象'), stages: d.querySelectorAll('canvas[data-model-stage]').length }`);
+    for (const expected of ['面数', 'GLB · ', '生成接口 · 占位模型']) {
+      if (!aside.text.includes(expected)) throw new Error(`the side panel of the result is missing「${expected}」: ${aside.text.slice(0, 300)}`);
+    }
+    if (aside.compare) throw new Error('a model made from pictures offers to compare it with source assets it does not have');
+    await shot('14-workshop-result');
+    await frame(`d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+    await until(`!d.querySelector('aside[aria-label="生成结果操作"]')`, 'back to the canvas');
+  });
+
+  await step('工坊生成 3D: a model being made can be stopped, and the service stops making it', async () => {
+    const filesBefore = modelsOnDisk();
+    const jobsBefore = jobLines().length;
+    await clickGenerate();
+    await until(`d.querySelector('[data-node-id="gen"]').textContent.includes('正在')`, 'the node to say that a model is being made');
+    await frame(`[...d.querySelectorAll('[data-viewport-ui][type="button"]')].find(b => b.textContent.includes('停止，不要这个模型了')).click()`);
+    // Back to the model there was: nothing changed for the user, and nothing is still being made.
+    const said = await text('.fixed.bottom-6');
+    const after = await generateNode();
+    if (after.disabled || !after.label.includes('重新生成 ·') || after.status.includes('正在')) throw new Error(JSON.stringify(after));
+    if (await frame(`return ${stopButton}`)) throw new Error('the stop button is still there');
+    if (!String(said).includes('已停止')) throw new Error(`stopping is not confirmed:「${said}」`);
+    // The service is told too: the job ends as cancelled, and leaves no model.
+    await eventually(() => jobLines().length === jobsBefore + 1, 'the cancelled job to be written down', 10000);
+    if (!/ 499 JOB \/api\/gen3d\//.test(jobLines().at(-1))) throw new Error(jobLines().at(-1));
+    await sleep(3600); // longer than the stand-in takes: it must not finish all the same
+    if (modelsOnDisk() !== filesBefore) throw new Error('a model was made for a job that was stopped');
+    const still = await generateNode();
+    if (!still.label.includes('重新生成 ·') || still.status.includes('正在')) throw new Error(JSON.stringify(still));
   });
 
   await step('我的资产 lists it under 2D', async () => {
@@ -656,6 +791,280 @@ try {
     if (await frame(`return typeof w.PBRMAX_GEN.generateFourDirect !== 'undefined'`)) throw new Error('the page can still ask for all four views in one image');
   });
 
+  // ---- Which views a set has is chosen on the start screen (since 2026-12-21): any of six, the front always ----
+  const SIX = ['front', 'left', 'right', 'back', 'top', 'bottom'];
+  const SIX_CN = ['正面', '左侧', '右侧', '背面', '顶部', '底部'];
+  const FOUR_ON = 'front+left+right+back+top-bottom-';
+  const SIX_ON = 'front+left+right+back+top+bottom+';
+  // What the start screen offers: which views are chosen, and what it says about them.
+  const chosen = () => frame(`const reset = d.querySelector('#studio .s-views-reset'); return {
+      pressed: [...d.querySelectorAll('#studio .s-view-chip')].map(chip => chip.dataset.view + (chip.getAttribute('aria-pressed') === 'true' ? '+' : '-')).join(''),
+      resetHidden: reset.hidden,
+      button: d.querySelector('#studio .s-compose button[type="submit"]').textContent,
+      hint: d.querySelector('#studio .s-mode-hint').textContent }`);
+  const pick = (view) => frame(`d.querySelector('#studio .s-view-chip[data-view="${view}"]').click()`);
+  const startScreen = async () => {
+    await backToPalace();
+    await until(`d.querySelector('#studio.open textarea')`, 'the start screen');
+    await frame(`d.querySelector('#studio .s-views-reset').click()`);
+  };
+
+  await step('which views to generate is chosen on the start screen: four by default, six at most', async () => {
+    await startScreen();
+    const start = await chosen();
+    if (start.pressed !== FOUR_ON || !start.resetHidden || !start.button.includes('生成四视图') || !start.hint.startsWith('正面、左侧、右侧、背面依次生成')) throw new Error(JSON.stringify(start));
+    // The front is always made: every other view is built on it.
+    await pick('front');
+    if ((await chosen()).pressed !== FOUR_ON) throw new Error('the front can be switched off');
+    const front = await frame(`const chip = d.querySelector('#studio .s-view-chip[data-view="front"]'); return { disabled: chip.getAttribute('aria-disabled'), why: chip.title }`);
+    if (front.disabled !== 'true' || !front.why) throw new Error(JSON.stringify(front));
+
+    await pick('top');
+    const five = await chosen();
+    if (five.pressed !== 'front+left+right+back+top+bottom-' || five.resetHidden || !five.button.includes('生成五视图') || !five.hint.startsWith('正面、左侧、右侧、背面、顶部依次生成')) throw new Error(JSON.stringify(five));
+    await pick('bottom');
+    const six = await chosen();
+    if (six.pressed !== SIX_ON || !six.button.includes('生成六视图') || !six.hint.startsWith('正面、左侧、右侧、背面、顶部、底部依次生成')) throw new Error(JSON.stringify(six));
+    // Any view but the front can be left out, in any combination; the button counts what is left.
+    await pick('left');
+    await pick('top');
+    const rest = await chosen();
+    if (rest.pressed !== 'front+left-right+back+top-bottom+' || !rest.button.includes('生成四视图') || !rest.hint.startsWith('正面、右侧、背面、底部依次生成')) throw new Error(JSON.stringify(rest));
+    await frame(`d.querySelector('#studio .s-views-reset').click()`);
+    const again = await chosen();
+    if (again.pressed !== FOUR_ON || !again.resetHidden) throw new Error(JSON.stringify(again));
+    await shot('09-view-chooser');
+  });
+
+  let sixId;
+  await step('six views: front, left, right, back, top and bottom, each built on the views made before it', async () => {
+    await pick('top');
+    await pick('bottom');
+    const before = mock.requests.length;
+    await type('#studio textarea', '一只青花瓷鼓凳', 'input');
+    await submit();
+    // A cell for each of the six views: three columns and two rows.
+    await until(`d.querySelectorAll('#studio .s-four-cell').length === 6`, 'the six cells');
+    const panel = await frame(`const grid = d.querySelector('#studio .s-four-grid'); const r = d.querySelector('#studio .s-four-cell').getBoundingClientRect(); return {
+        heading: d.querySelector('#studio .s-four h2').textContent, cols: grid.dataset.cols, rows: grid.dataset.rows,
+        labels: [...d.querySelectorAll('#studio .s-four-cell span')].map(span => span.textContent), w: r.width, h: r.height }`);
+    if (panel.heading !== '正在生成六视图' || panel.cols !== '3' || panel.rows !== '2') throw new Error(JSON.stringify(panel));
+    // Each cell is named after its view, in the order they are made; the one being made says so.
+    SIX_CN.forEach((name, i) => {
+      if (panel.labels[i] !== name && panel.labels[i] !== `${name} · 生成中`) throw new Error(`cell ${i} says「${panel.labels[i]}」, after「${name}」`);
+    });
+    if (panel.w < 250 || Math.abs(panel.w - panel.h) > 4) throw new Error(`a cell is ${panel.w} × ${panel.h}`);
+    await shot('10-six-in-progress');
+    await until(`${inWorkView()} && ${angleControlsShown}`, 'the six views in the work view', 30000);
+
+    // Six calls. The top and the bottom are built on the front and both sides, not on the back.
+    if (mock.requests.length !== before + 6) throw new Error(`requests for the six views: ${mock.requests.length - before}`);
+    const pictures = mock.requests.slice(before).map((request) => request.body.contents[0].parts.filter((part) => part.inlineData).length);
+    if (pictures.join() !== '0,1,2,3,3,3') throw new Error(`reference images per step: ${pictures}`);
+    const asked = (index) => mock.requests[before + index].body.contents[0].parts.at(-1).text;
+    if (!asked(4).includes('90 degrees ABOVE the FRONT reference') || !asked(4).includes('BOTTOM edge of the picture')) throw new Error(`the top view was asked for with: ${asked(4).slice(0, 160)}`);
+    if (!asked(5).includes('90 degrees BELOW the FRONT reference') || !asked(5).includes('TOP edge of the picture')) throw new Error(`the bottom view was asked for with: ${asked(5).slice(0, 160)}`);
+    // The saved creation keeps what its views are called, and only their addresses.
+    const saved = await frame(`const record = JSON.parse(localStorage.getItem('pbrmax.atlas.studio.test.v1')).generated[0]; return { id: record.id, views: record.referenceViews, names: record.viewNames, stored: localStorage.getItem('pbrmax.atlas.studio.test.v1').length }`);
+    sixId = saved.id;
+    if (saved.names.join() !== SIX.join() || saved.views.length !== 6 || new Set(saved.views).size !== 6 || !saved.views.every((src) => src.startsWith(apiBase + '/generated/'))) throw new Error(JSON.stringify(saved));
+    if (saved.stored > 7000) throw new Error(`saved creation is ${saved.stored} characters: it should hold addresses only`);
+
+    // The work view turns through six views, and grids them in three columns.
+    const shown = await frame(`return { pill: d.querySelector('#studio .s-angle-pill').textContent, button: d.querySelector('#studio .s-four-btn').textContent }`);
+    if (!shown.pill.includes('正面') || !shown.pill.includes('1/6') || !shown.button.includes('查看六视图')) throw new Error(JSON.stringify(shown));
+    for (const [i, name] of SIX_CN.slice(1).entries()) {
+      await frame(`d.querySelector('#studio .s-angle-next').click()`);
+      await until(`d.querySelector('#studio .s-angle-pill').textContent.startsWith(${JSON.stringify(name)})`, `the ${name} view when stepping`);
+      const pill = await text('#studio .s-angle-pill');
+      if (!pill.includes(`${i + 2}/6`)) throw new Error(`the pill says「${pill}」at the ${name} view`);
+    }
+    await frame(`d.querySelector('#studio [data-do="four"]').click()`);
+    await until(`d.querySelectorAll('#studio .s-view.four img').length === 6`, 'the grid of six views');
+    const grid = await frame(`const view = d.querySelector('#studio .s-view.four'); return { cols: view.style.getPropertyValue('--view-cols'), rows: view.style.getPropertyValue('--view-rows'), labels: [...d.querySelectorAll('#studio .s-view.four button span')].map(span => span.textContent) }`);
+    if (grid.cols !== '3' || grid.rows !== '2' || grid.labels.join('|') !== SIX_CN.join('|')) throw new Error(JSON.stringify(grid));
+    // A view picked in the grid becomes the one shown.
+    await frame(`d.querySelectorAll('#studio .s-view.four button')[4].click()`);
+    await until(`d.querySelector('#studio .s-angle-pill').textContent.startsWith('顶部') && d.querySelector('#studio .s-view img')?.src.includes('/generated/')`, 'the top view picked in the grid');
+    await shot('11-six-views');
+  });
+
+  await step('a variant of six views: six new views, each made from the six as they are and the description', async () => {
+    const before = mock.requests.length;
+    await type('#studio .s-compose input', '鼓凳加一圈铜箍', 'input');
+    await submit();
+    await until(`d.querySelector('#studio .s-four h2')?.textContent.includes('六视图变体')`, 'the panel of the variant');
+    await until(`${inWorkView()} && ${angleControlsShown} && d.querySelector('#studio .s-target-sub').textContent.startsWith('V2')`, 'the variant as the second version', 30000);
+    // Six calls. Every one starts with the six views as they are; after the front also the new views made
+    // already that the view is built on.
+    const variant = mock.requests.slice(before);
+    const pictures = variant.map((request) => request.body.contents[0].parts.filter((part) => part.inlineData).length);
+    if (pictures.join() !== '6,7,8,9,9,9') throw new Error(`reference images per step of the variant: ${pictures}`);
+    for (const [index, request] of variant.entries()) {
+      const text = request.body.contents[0].parts.at(-1).text;
+      if (!text.includes('with this change applied: 鼓凳加一圈铜箍.') || !text.includes('six CURRENT views')) throw new Error(`step ${index} of the variant was asked with: ${text.slice(0, 120)}`);
+    }
+    if (!variant[0].body.contents[0].parts.at(-1).text.includes('Generate its NEW FRONT view: the CURRENT FRONT view with this change applied: 鼓凳加一圈铜箍.')) throw new Error('the front of the variant is not the current front with the change applied');
+    if (!variant[5].body.contents[0].parts.at(-1).text.includes('Generate the NEW BOTTOM view: the CURRENT BOTTOM view with the same change applied.')) throw new Error('the bottom of the variant is not the current bottom with the change applied');
+    const stored = await frame(`const data = JSON.parse(localStorage.getItem('pbrmax.atlas.studio.test.v1')); const second = data.generated.find((record) => record.id === data.versions[1].id); return { views: second.referenceViews.length, names: second.viewNames, title: second.title }`);
+    if (stored.views !== 6 || stored.names.join() !== SIX.join() || stored.title !== '一只青花瓷鼓凳') throw new Error(JSON.stringify(stored));
+
+    // The workshop gets all six by name, as one picture with them all.
+    await frame(`d.querySelector('#studio [data-do="send"]').click()`);
+    await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'generate' && d.querySelector('img[alt="正面 / 左侧 / 右侧 / 背面 / 顶部 / 底部 (6-View)"]')`, 'the workshop to show the six views', 30000);
+    await shot('12-workshop-six');
+  });
+
+  await step('six views publish as one asset that turns through six views, in the feed and in the detail view', async () => {
+    await backToPalace();
+    await frame(`d.querySelector('#studio [data-do="resume"]').click()`);
+    await until(`${angleControlsShown}`, 'the saved six views');
+    // The version shown is the variant, the second one: that is what gets published.
+    sixId = await frame(`const data = JSON.parse(localStorage.getItem('pbrmax.atlas.studio.test.v1')); return data.versions[data.index].id`);
+    await frame(`d.querySelector('#studio [data-do="save"]').click()`);
+    await until(`!d.querySelector('#studio.open') && d.querySelector('#mp-masonry .pin[data-asset-id=${JSON.stringify(sixId)}]')`, 'the new pin in the feed');
+    const asset = await frame(`const a = w.PBRMAX_STORE.get(${JSON.stringify(sixId)}); return { views: a.referenceViews.length, distinct: new Set(a.referenceViews).size, names: a.viewNames }`);
+    if (asset.views !== 6 || asset.distinct !== 6 || asset.names.join() !== SIX.join()) throw new Error(JSON.stringify(asset));
+    await frame(`d.querySelector('#mp-masonry .pin[data-asset-id=${JSON.stringify(sixId)}]').click()`);
+    await until(`d.querySelector('#iv.open')`, 'the detail view');
+    for (const name of SIX_CN.slice(1).concat(['正面'])) {
+      await frame(`d.getElementById('iv-next').click()`);
+      await until(`d.querySelector('#iv .iv-direction').textContent === ${JSON.stringify(name)}`, `the ${name} view in the detail view`);
+    }
+    const shown = await frame(`return { alt: d.getElementById('iv-cutout-img')?.alt }`);
+    if (shown.alt !== '一只青花瓷鼓凳 · 正面') throw new Error(JSON.stringify(shown));
+    await frame(`d.getElementById('iv-back').click()`);
+  });
+
+  await step('a set of two views: the back is made from the front alone, and a variant of it from the two', async () => {
+    await startScreen();
+    await pick('left');
+    await pick('right');
+    const two = await chosen();
+    if (two.pressed !== 'front+left-right-back+top-bottom-' || !two.button.includes('生成两视图') || !two.hint.startsWith('正面、背面依次生成')) throw new Error(JSON.stringify(two));
+    const before = mock.requests.length;
+    await type('#studio textarea', '一块刻字的石碑', 'input');
+    await submit();
+    await until(`d.querySelectorAll('#studio .s-four-cell').length === 2`, 'the two cells');
+    // Two views sit in one row.
+    const layout = await frame(`const grid = d.querySelector('#studio .s-four-grid'); return [grid.dataset.cols, grid.dataset.rows].join('x')`);
+    if (layout !== '2x1') throw new Error(`the grid of two views is ${layout}`);
+    await until(`${inWorkView()} && ${angleControlsShown}`, 'the two views in the work view', 30000);
+    const run = mock.requests.slice(before);
+    const pictures = run.map((request) => request.body.contents[0].parts.filter((part) => part.inlineData).length);
+    if (run.length !== 2 || pictures.join() !== '0,1') throw new Error(`requests: ${run.length}, reference images per step: ${pictures}`);
+    const back = run[1].body.contents[0].parts.at(-1).text;
+    if (!back.includes('in order: the FRONT view. Generate the exact same subject seen from 180 degrees from the FRONT reference')) throw new Error(`the back view was asked for with: ${back.slice(0, 200)}`);
+    const shown = await frame(`return { pill: d.querySelector('#studio .s-angle-pill').textContent, button: d.querySelector('#studio .s-four-btn').textContent }`);
+    if (!shown.pill.includes('1/2') || !shown.button.includes('查看两视图')) throw new Error(JSON.stringify(shown));
+
+    // A variant: two new views, each made from the two as they are and the description.
+    const variantFrom = mock.requests.length;
+    await type('#studio .s-compose input', '碑座换成莲花', 'input');
+    await submit();
+    await until(`${inWorkView()} && ${angleControlsShown} && d.querySelector('#studio .s-target-sub').textContent.startsWith('V2')`, 'the variant of the two views', 30000);
+    const variant = mock.requests.slice(variantFrom);
+    const counts = variant.map((request) => request.body.contents[0].parts.filter((part) => part.inlineData).length);
+    if (counts.join() !== '2,3') throw new Error(`reference images per step of the variant: ${counts}`);
+    const naming = ['You are given the two CURRENT views of ONE object, in order: the FRONT view, the BACK view.', 'First its two CURRENT views, in order: the FRONT view, the BACK view.'];
+    for (const [index, request] of variant.entries()) {
+      const text = request.body.contents[0].parts.at(-1).text;
+      if (!text.includes(naming[index]) || !text.includes('with this change applied: 碑座换成莲花.')) throw new Error(`step ${index} of the variant was asked for with: ${text.slice(0, 160)}`);
+    }
+    if (!variant[1].body.contents[0].parts.at(-1).text.includes('Generate the NEW BACK view: the CURRENT BACK view with the same change applied.')) throw new Error('the back of the variant is not the current back with the change applied');
+
+    // The trial run shows again what the latest run made, which is two views here: two views, two waits, no call.
+    await frame(`d.querySelector('#studio [data-do="new"]').click()`);
+    await until(`d.querySelector('#studio.open textarea')`, 'the start screen');
+    await frame(`w.__trialWaits = []; w.__setTimeout = w.setTimeout; w.setTimeout = function (fn, ms) { const rest = Array.prototype.slice.call(arguments, 2); if (ms === 60000) { w.__trialWaits.push(ms); ms = 60; } return w.__setTimeout.apply(w, [fn, ms, ...rest]); }`);
+    const offered = await frame(`const button = d.querySelector('#studio .s-test-btn'); return { title: button.title, hidden: button.hidden, disabled: button.disabled }`);
+    if (offered.hidden || offered.disabled || !offered.title.includes('石碑')) throw new Error(JSON.stringify(offered));
+    const sentBefore = mock.requests.length;
+    await frame(`d.querySelector('#studio .s-test-btn').click()`);
+    await until(`d.querySelector('#studio .s-four h2')?.textContent.includes('测试')`, 'the panel of the trial run');
+    const cells = await frame(`return [...d.querySelectorAll('#studio .s-four-cell')].map(cell => cell.dataset.view)`);
+    if (cells.join() !== 'front,back') throw new Error(`the trial run shows cells for: ${cells}`);
+    await until(`${inWorkView()} && d.querySelector('#studio .s-target-sub').textContent.includes('测试 · 缓存视图')`, 'the two views of the trial run', 30000);
+    const waits = await frame(`return w.__trialWaits.slice()`);
+    if (waits.join() !== '60000,60000' || mock.requests.length !== sentBefore) throw new Error(`waits: ${waits.join() || 'none'}; requests: ${mock.requests.length - sentBefore}`);
+    await frame(`w.setTimeout = w.__setTimeout`);
+  });
+
+  await step('six views: when the second view fails, the run offers to go on with the five that are missing', async () => {
+    await startScreen();
+    await pick('top');
+    await pick('bottom');
+    const before = mock.requests.length;
+    mock.setMode('sample');
+    mock.holdAfter(before + 1);
+    await type('#studio textarea', '一只青铜香炉', 'input');
+    await submit();
+    await until(`d.querySelector('#studio .s-four-cell[data-view="front"] img')`, 'the front view in its cell');
+    await eventually(() => mock.requests.length === before + 2, 'the left view to be asked for');
+    mock.setMode('html500');
+    mock.release();
+    await until(failedInPanel, 'the failure in the panel');
+    const buttons = await panelButtons();
+    if (buttons.length !== 2 || !buttons[0].includes('剩下的 5 张') || !buttons[1].includes('保留已生成的')) throw new Error(JSON.stringify(buttons));
+    // Keeping what is made: the front alone is a creation of one view.
+    await frame(`d.querySelector('#studio [data-do="keepfour"]').click()`);
+    await until(`${inWorkView()} && d.querySelectorAll('#studio .s-history [data-do^="version:"]').length === 1`, 'the one view that was made');
+    const kept = await frame(`return { title: d.querySelector('#studio .s-target-title').textContent, angles: ${angleControlsShown} }`);
+    if (kept.title !== '一只青铜香炉' || kept.angles) throw new Error(JSON.stringify(kept));
+    mock.setMode('sample');
+  });
+
+  await step('the chosen views are remembered by the browser', async () => {
+    await frame(`d.querySelector('#studio [data-do="new"]').click()`);
+    await until(`d.querySelector('#studio.open textarea')`, 'the start screen');
+    // Still six from the run before; the front alone makes one view and the button says so.
+    const one = await chosen();
+    if (one.pressed !== SIX_ON) throw new Error(JSON.stringify(one));
+    await open(pageUrl(pageOrigin + PAGE, served ? '' : server.url));
+    await frame(`d.getElementById('dock-a-create').click()`);
+    await until(`d.querySelector('#studio.open textarea')`, 'the studio to open');
+    const kept = await chosen();
+    if (kept.pressed !== SIX_ON || !kept.button.includes('生成六视图')) throw new Error(JSON.stringify(kept));
+    // Left with the front only, the button does not count.
+    for (const view of ['left', 'right', 'back', 'top', 'bottom']) await pick(view);
+    const frontOnly = await chosen();
+    if (frontOnly.pressed !== 'front+left-right-back-top-bottom-' || !frontOnly.button.includes('生成单张视图') || !frontOnly.hint.startsWith('正面依次生成')) throw new Error(JSON.stringify(frontOnly));
+    await frame(`d.querySelector('#studio .s-views-reset').click()`);
+  });
+
+  await step('only the front: one view, in one cell as large as the panel allows', async () => {
+    await startScreen();
+    for (const view of ['left', 'right', 'back']) await pick(view);
+    const before = mock.requests.length;
+    mock.setMode('sample');
+    await type('#studio textarea', '一只陶土小猪存钱罐', 'input');
+    await submit();
+    await until(`d.querySelector('#studio .s-four-cell[data-view="front"]')`, 'the one cell');
+    const layout = await frame(`const grid = d.querySelector('#studio .s-four-grid'); const r = grid.querySelector('.s-four-cell').getBoundingClientRect(); return { cols: grid.dataset.cols, rows: grid.dataset.rows, cells: grid.children.length, w: r.width, h: r.height }`);
+    if (layout.cols !== '1' || layout.rows !== '1' || layout.cells !== 1 || layout.w < 285 || Math.abs(layout.w - layout.h) > 2) throw new Error(JSON.stringify(layout));
+    await until(`${inWorkView()} && d.querySelector('#studio .s-target-sub').textContent.includes('AI 生成')`, 'the one view', 30000);
+    if (mock.requests.length !== before + 1) throw new Error(`requests for one view: ${mock.requests.length - before}`);
+    // One view: nothing to turn, and no grid of views.
+    if (await frame(`return ${angleControlsShown}`)) throw new Error('a creation with one view offers to turn it');
+    const shown = await frame(`return { title: d.querySelector('#studio .s-target-title').textContent, versions: d.querySelectorAll('#studio .s-history [data-do^="version:"]').length }`);
+    if (shown.title !== '一只陶土小猪存钱罐' || shown.versions !== 1) throw new Error(JSON.stringify(shown));
+    // The front chip is on for good: it looks chosen, and says why.
+    // A change asked for in the work view is a new run of one view, with this one as its shape reference.
+    const variantFrom = mock.requests.length;
+    await type('#studio .s-compose input', '戴一顶草帽', 'input');
+    await submit();
+    await until(`${inWorkView()} && d.querySelectorAll('#studio .s-history [data-do^="version:"]').length === 2 && !d.querySelector('#studio .s-four')`, 'the second version', 30000);
+    const run = mock.requests.slice(variantFrom);
+    const parts = run[0]?.body.contents[0].parts;
+    if (run.length !== 1 || !parts || parts.length !== 2 || !parts[0].inlineData || !parts[1].text.includes('SHAPE reference')) throw new Error(`the new run was asked with: ${JSON.stringify(parts).slice(0, 200)}`);
+    // Back to the four for what follows.
+    await frame(`d.querySelector('#studio [data-do="new"]').click()`);
+    await until(`d.querySelector('#studio.open textarea')`, 'the start screen');
+    const front = await frame(`const chip = d.querySelector('#studio .s-view-chip[data-view="front"]'); return { pressed: chip.getAttribute('aria-pressed'), looksChosen: getComputedStyle(chip).backgroundColor, cursor: getComputedStyle(chip).cursor }`);
+    if (front.pressed !== 'true' || front.cursor !== 'default' || front.looksChosen !== 'rgb(245, 245, 245)') throw new Error(JSON.stringify(front));
+    await frame(`d.querySelector('#studio .s-views-reset').click()`);
+  });
+
   await step('four views: when a view fails, the views made stay and the run goes on from there', async () => {
     // The front comes out; the left view is turned away by the gateway's own error page.
     const before = mock.requests.length;
@@ -810,6 +1219,38 @@ try {
     const message = await text('#studio .s-four-status');
     if (!message.includes('本地服务器')) throw new Error(`message is「${message.slice(0, 160)}」`);
   });
+
+  // Only meaningful when the page does not come from the API server: there the API is the page's own address.
+  if (!served) {
+    await step('工坊生成 3D with the API not running: the node says how to start it', async () => {
+      const closed = await freePort();
+      await openWorkshopWith(`http://127.0.0.1:${closed}`, '一只木碗');
+      await clickGenerate();
+      await until(`d.querySelector('[data-node-id="gen"]').textContent.includes('连不上生成接口')`, 'the node to say that the API is not running', 15000);
+      const node = await generateNode();
+      // Nothing is still being made, and the description is there to try again.
+      if (node.disabled || !node.label.includes('生成 3D ·')) throw new Error(JSON.stringify(node));
+      if (await frame(`return ${stopButton}`)) throw new Error('the stop button is still there');
+    });
+
+    await step('工坊生成 3D: a job that fails on the service says why, and names itself', async () => {
+      // A service that gives the stand-in less time than it takes.
+      const impatient = await startServer({ PORT: '0', GEMINI_API_KEY: TEST_KEY, GEMINI_BASE_URL: mock.url, IMAGE_DIR: path.join(tmp, 'impatient'), GENCONCEPT_RATE_MAX: '1000', LOG_DIR: '', MODEL3D_PLACEHOLDER_DELAY_MS: '3000', MODEL3D_TIMEOUT_MS: '400' });
+      try {
+        await openWorkshopWith(impatient.url, '一只木碗');
+        await clickGenerate();
+        await until(`/等了太久/.test(d.querySelector('[data-node-id="gen"]').textContent)`, 'the node to say that the service ran out of time', 15000);
+        const node = await generateNode();
+        if (node.disabled || !node.label.includes('生成 3D ·') || !/任务 [0-9a-f-]+/.test(node.status)) throw new Error(JSON.stringify(node));
+        // The library pictures went in by address: the service reads them itself.
+        const request = impatient.output().split('\n').filter((line) => / 202 POST \/api\/gen3d /.test(line)).at(-1);
+        if (!request || !request.includes('views=["front","left"]') || !request.includes('prompt=一只木碗')) throw new Error(String(request));
+        if (!/ 504 JOB \/api\/gen3d\//.test(impatient.output().split('\n').filter((line) => /JOB \/api\/gen3d\//.test(line)).at(-1))) throw new Error('the job is not written down as a timeout');
+      } finally {
+        impatient.stop();
+      }
+    });
+  }
 
   await step('no script error in the page during the flow', async () => {
     if (chrome.pageErrors.length) throw new Error(chrome.pageErrors.join('\n'));

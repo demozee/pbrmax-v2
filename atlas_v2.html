@@ -792,7 +792,7 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 #studio .s-stage-box.is-four .s-angle,#studio .s-stage-box.is-four .s-angle-pill{display:none}
 #studio .s-angle[hidden],#studio .s-angle-pill[hidden],#studio .s-four-btn[hidden]{display:none}
 #studio .s-primary:disabled{opacity:.55;cursor:default}
-#studio .s-view.four{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;padding-block:4px}
+#studio .s-view.four{grid-template-columns:repeat(var(--view-cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--view-rows,2),minmax(0,1fr));gap:8px;padding-block:4px}
 #studio .s-view button{position:relative;min-height:0;background:#ffffff07;border:1px solid #28282b;border-radius:11px;padding:6px}
 #studio .s-view button:hover{border-color:#5a5a60;background:#ffffff0d}
 #studio .s-view button img{width:100%;height:100%}
@@ -906,7 +906,17 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 #studio .s-ref{display:inline-flex;background:#2c2c30;border-radius:999px;padding:3px 6px 3px 4px;margin-bottom:6px;max-width:100%;align-items:center;gap:4px}
 #studio .s-ref button{border:0;background:transparent}
 #studio .s-ref img{width:34px;height:32px}
-/* What the start screen says about generating four views: how long it takes, and about the trial run. */
+/* Which views a creation is made of: the front always, and any of the other five. The chosen ones are filled in. */
+#studio .s-views{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:4px}
+#studio .s-views-label{color:#888;font-size:12px;margin-right:4px}
+#studio .s-view-chip{padding:5px 12px;border-radius:999px;border:1px solid #3b3b40;background:#1d1d20;color:#b4b4ba;font-size:12.5px}
+#studio .s-view-chip:hover{border-color:#8a8a92;color:#fff}
+#studio .s-view-chip[aria-pressed=true]{background:#f5f5f5;border-color:#f5f5f5;color:#111}
+#studio .s-view-chip[aria-disabled=true]{cursor:default}
+#studio .s-view-chip[aria-disabled=true]:hover{background:#f5f5f5;border-color:#f5f5f5;color:#111}
+#studio .s-views-reset{padding:5px 9px;border-radius:8px;color:#8e8e93;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#studio .s-views-reset:hover{color:#fff}
+/* What the start screen says about generating the views: how long it takes, and about the trial run. */
 #studio .s-mode-hint{color:#888;font-size:12px;line-height:1.5;margin:12px 0 0;min-height:18px;text-align:center}
 #studio .s-submit-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 /* The trial run: the four-view flow with the views of an earlier run, instead of a call to the API. */
@@ -925,6 +935,12 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 /* Square, and as large as the stage: two rows of square pictures. Without container units it keeps a fixed size. */
 #studio .s-four-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,460px)}
 @supports (width:1cqh){#studio .s-four-grid{width:min(100cqw,100cqh);aspect-ratio:1/1}}
+/* Five or six views: three columns and two rows. Two views: one row. */
+#studio .s-four-grid[data-cols="1"]{grid-template-columns:minmax(0,1fr)}
+#studio .s-four-grid[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,690px)}
+@supports (width:1cqh){#studio .s-four-grid[data-cols="3"]{width:min(100cqw,150cqh);aspect-ratio:3/2}}
+#studio .s-four-grid[data-rows="1"]{grid-template-rows:minmax(0,1fr)}
+@supports (width:1cqh){#studio .s-four-grid[data-rows="1"][data-cols="2"]{width:min(100cqw,200cqh);aspect-ratio:2/1}}
 #studio .s-four-cell{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;border:1px dashed #333338;border-radius:14px;background:#111114;overflow:hidden}
 #studio .s-four-cell img{width:100%;height:100%}
 #studio .s-four-cell span{position:absolute;left:9px;bottom:7px;padding:1px 7px;border-radius:5px;background:#111b;color:#c8c8ce;font-size:11.5px}
@@ -1247,6 +1263,23 @@ function navTo(page, params) {
     { key: 'right', cn: '右侧', en: 'RIGHT' },
     { key: 'back',  cn: '背面', en: 'BACK' }
   ];
+  // A creation can also be made with a view from above and from below. They come after the four, in the order they are made.
+  var ALL_VIEWS = VIEWS.concat([
+    { key: 'top',    cn: '顶部', en: 'TOP' },
+    { key: 'bottom', cn: '底部', en: 'BOTTOM' }
+  ]);
+  var VIEW_KEYS = ALL_VIEWS.map(function (view) { return view.key; });
+  var CN_COUNT = ['', '一', '两', '三', '四', '五', '六'];
+  // How a set of views is laid out: up to four in two columns, five or six in three.
+  var viewGrid = function (count) { return { cols: count > 4 ? 3 : Math.min(count, 2), rows: count > 2 ? 2 : 1 }; };
+  var viewName = function (key) { return ALL_VIEWS.find(function (view) { return view.key === key; }) || VIEWS[0]; };
+  // The names of an asset's views, in their order: what the run that made them wrote down, or else the
+  // first views in the order they are made (the four of the library).
+  function viewNamesOf(item) {
+    var views = item.referenceViews || [];
+    if (Array.isArray(item.viewNames) && item.viewNames.length === views.length && item.viewNames.every(function (name) { return VIEW_KEYS.indexOf(name) !== -1; })) return item.viewNames;
+    return VIEW_KEYS.slice(0, Math.max(4, views.length));
+  }
 
   var SCAN_MATS = [
     { id: 'sandstone', name: '砂岩实扫风化', palette: ['#C5A072', '#7E6140', '#231C14'], rough: 0.85, grain: 0.24 },
@@ -2270,7 +2303,9 @@ function navTo(page, params) {
 
   function inAtlas(item) {
     if (item.isPublic === false) return false;
-    return item.referenceViews?.length === 4 || (item.owner === 'me' && item.isNew4V);
+    // Four views from the library, or two to six from a run; or one's own creation.
+    const views = item.referenceViews?.length || 0;
+    return (views >= 2 && views <= VIEW_KEYS.length) || (item.owner === 'me' && item.isNew4V);
   }
   function atlasItems() {
     return window.PBRMAX_STORE.list().filter(inAtlas).sort((a,b)=>
@@ -2432,7 +2467,7 @@ function navTo(page, params) {
     if (!items.length) {
       var activeLabel = st.rawQuery || st.q.trim();
       document.getElementById('empty-title').textContent = activeLabel ? '没有找到「'+activeLabel+'」' : '当前组合下暂无匹配资产';
-      document.getElementById('empty-tip').textContent = '你可以一键放宽单个条件查看相近参考，或直接按当前条件生成四视图。';
+      document.getElementById('empty-tip').textContent = '你可以一键放宽单个条件查看相近参考，或直接按当前条件生成一组视图。';
       renderZeroRelaxation();
     }
     var grid = feedGrid;
@@ -2446,6 +2481,9 @@ function navTo(page, params) {
       pin.tabIndex = 0;
       pin.setAttribute('aria-label', '查看' + it.title);
       var referenceViews = it.referenceViews;
+      // How many views this asset turns through, and what they are called.
+      const viewCount = referenceViews ? referenceViews.length : VIEWS.length;
+      const viewNames = referenceViews ? viewNamesOf(it) : VIEWS.map(function (view) { return view.key; });
       pin.setAttribute('role', 'button');
 
       var bmSaved = isBookmarked(it.id);
@@ -2486,12 +2524,12 @@ function navTo(page, params) {
       var cycleTimer = null;
 
       function showAngle(aIdx) {
-        curAng = aIdx % 4;
+        curAng = aIdx % viewCount;
 
         // Always hide corner text watermark on cards so hover stays clean
         if (cutoutImage) {
           const angle=curAng, token=++requestId;
-          const alt=it.title+' · '+VIEWS[angle].cn;
+          const alt=it.title+' · '+viewName(viewNames[angle]).cn;
           if(!styles || !cutoutImage.hasAttribute('src')){
             if(styles)cutoutImage.style.cssText=styles[angle];
             cutoutImage.src=referenceViews[angle];
@@ -2599,6 +2637,9 @@ function navTo(page, params) {
     if (!it) return;
     var stage = document.getElementById('iv-stage');
     var referenceViews = it.referenceViews;
+    // The views this asset turns through, and what they are called.
+    const viewCount = referenceViews ? referenceViews.length : VIEWS.length;
+    const viewNames = referenceViews ? viewNamesOf(it) : VIEWS.map(function (view) { return view.key; });
     stage.innerHTML =
       '<div class="iv-hero-wrap">' +
         '<div class="iv-hero-card' + (referenceViews ? ' cutout' : '') + '">' +
@@ -2609,7 +2650,7 @@ function navTo(page, params) {
         '<span class="iv-direction" role="status" aria-atomic="true"></span>' +
       '</div>';
     // A generated concept image has one view, so there is nothing to step through.
-    if(it.gen&&!it.referenceViews)stage.querySelectorAll('.iv-angle,.iv-direction').forEach(function(el){el.style.display='none'});
+    if(viewCount<2)stage.querySelectorAll('.iv-angle,.iv-direction').forEach(function(el){el.style.display='none'});
 
     if (referenceViews) {
       const frame=stage.querySelector('.iv-visual');
@@ -2625,9 +2666,9 @@ function navTo(page, params) {
     let request=0;
     async function showView(step){
       const token=++request;
-      pending=(pending+step+VIEWS.length)%VIEWS.length;
+      pending=(pending+step+viewCount)%viewCount;
       const angle=pending;
-      const direction=VIEWS[angle].cn;
+      const direction=viewName(viewNames[angle]).cn;
       if(referenceViews){
         const frame=stage.querySelector('.iv-visual');
         const img=new Image();
@@ -2816,23 +2857,34 @@ function navTo(page, params) {
     });
     var ivBmBtn = document.getElementById('iv-bm-btn');
     if (ivBmBtn) ivBmBtn.onclick = function () { toggleBookmark(it); };
+    // An asset made by a run has as many views as that run made; the button says how many.
+    const own = it.referenceViews ? it.referenceViews.length : 0;
+    const viewsWord = own > 1 ? CN_COUNT[own] + '视图' : '视图';
     document.getElementById('iv-actions').innerHTML =
         '<button type="button" class="iv-btn-primary" id="iv-to-ws">去工坊创建 3D 资产 →</button>' +
 
-        (it.referenceViews ?
+        (it.referenceViews && it.referenceArchive ?
           ('<a class="iv-btn-sec" href="' + it.referenceArchive + '" download>下载四视图包 (ZIP)</a>') :
-          '<button type="button" class="iv-btn-sec" id="iv-dl-4v" style="border-color:transparent;background:transparent;color:var(--t2)">下载四视图</button>');
+          ('<button type="button" class="iv-btn-sec" id="iv-dl-4v" style="border-color:transparent;background:transparent;color:var(--t2)">下载' + viewsWord + '</button>'));
 
     renderRelated(rb, it);
 
     document.getElementById('iv-to-ws').onclick = function () {
       try {
+        // An asset with views hands them over by name, each with its address; the workshop sends them on
+        // to the 3D API as they are.
+        const names = it.referenceViews ? viewNamesOf(it) : [];
+        const views = {};
+        names.forEach(function (name, i) { views[name] = it.referenceViews[i]; });
         localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
           assetId: it.id,
           from: 'mind_palace',worldTags:getWorldTags(it),
           mode: it.referenceViews ? 'single_reference' : 'four_view',
           title: it.title,
-          views: ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK'],
+          prompt: it.prompt || it.title,
+          views: names.length ? views : ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK'],
+          viewNames: names,
+          viewLabels: names.map(function (name) { var v = viewName(name); return v.cn + ' ' + v.en; }),
           scanMatName: it.scanMatName || 'PBRMAX 8K 实扫',
           scanLightName: it.referenceViews ? '物品参考光' : '无烘焙影棚光'
         }));
@@ -2841,7 +2893,7 @@ function navTo(page, params) {
     };
     var legacyDownload = document.getElementById('iv-dl-4v');
     if (legacyDownload) legacyDownload.onclick = function () {
-      toast('已打包下载「' + it.title + '」四视图（4×PNG）');
+      toast('已打包下载「' + it.title + '」' + viewsWord + '（' + Math.max(1, own) + '×PNG）');
     };
   }
 
@@ -3213,11 +3265,25 @@ function navTo(page, params) {
     const generated=new Map();
     const isGenerated=id=>generated.has(id);
     let busy=false, busyRequest=null;
-    // From the start screen a description always becomes four views, made one after another. There is
-    // no single-image way of generating any more: the switch between the two was removed on 2026-12-18.
-    const FOUR_HINT='正面、左侧、右侧、背面依次生成，一张约一分钟。出一张看一张，随时可以停。';
-    const FOUR_NAMES=VIEWS.map(view=>view.key);
-    const viewLabel=name=>VIEWS[FOUR_NAMES.indexOf(name)].cn;
+    // From the start screen a description always becomes a set of views, made one after another. There
+    // is no single-image way of generating any more: the switch between the two was removed on 2026-12-18.
+    // Which views a set has is chosen on the start screen: any of the six, the front always among them
+    // because every other view is made from it. The choice is remembered by the browser. Until
+    // 2026-12-21 it was fixed to front, left, right and back, which is still the default.
+    const PLAN_KEY='pbrmax.atlas.studio.views.v1';
+    const DEFAULT_PLAN=VIEW_KEYS.slice(0,4);
+    const normalizePlan=names=>VIEW_KEYS.filter(name=>name==='front'||names.includes(name));
+    function loadPlan(){
+      try{
+        const saved=JSON.parse(localStorage.getItem(PLAN_KEY));
+        if(Array.isArray(saved))return normalizePlan(saved);
+      }catch(_){}
+      return DEFAULT_PLAN.slice();
+    }
+    let plan=loadPlan();
+    const savePlan=()=>{try{localStorage.setItem(PLAN_KEY,JSON.stringify(plan))}catch(_){}};
+    const runHint=steps=>steps.map(name=>viewName(name).cn).join('、')+'依次生成，一张约一分钟。出一张看一张，随时可以停。';
+    const viewLabel=name=>viewName(name).cn;
     function inherit(asset){
       // For a generated image the tags are exactly what was asked for. Inferring more from its title
       // would turn into constraints on the next generation.
@@ -3244,7 +3310,7 @@ function navTo(page, params) {
     }
     const snapshots=new Map();
     function viewsFor(a){
-      if(isGenerated(a.id))return a.referenceViews||[a.image]; // the four views of a run, or the one view there is
+      if(isGenerated(a.id))return a.referenceViews||[a.image]; // the views of a run, or the one view there is
       if(a.referenceViews?.length===4)return a.referenceViews;
       if(!snapshots.has(a.id)) snapshots.set(a.id,VIEWS.map((_,i)=>{
         const cv=document.createElement('canvas');
@@ -3344,11 +3410,17 @@ function navTo(page, params) {
       if(upBtn) upBtn.innerHTML=icon('image')+(reference&&reference.isLocalRef?'更换本地图片':'上传本地图片');
       const tagsSlot=bodyEl.querySelector('.s-tags-slot');
       if(tagsSlot) tagsSlot.innerHTML=tagFields(worldTags,'create');
-      // What the start screen says about the four views, what the submit button says, and the trial run.
+      // Which views are made: every view can be chosen but the front, which is always made.
+      const viewsEl=bodyEl.querySelector('.s-views');
+      if(viewsEl){
+        viewsEl.querySelectorAll('.s-view-chip').forEach(chip=>chip.setAttribute('aria-pressed',String(plan.includes(chip.dataset.view))));
+        viewsEl.querySelector('.s-views-reset').hidden=plan.join()===DEFAULT_PLAN.join();
+      }
+      // What the start screen says about the views, what the submit button says, and the trial run.
       const hintEl=bodyEl.querySelector('.s-mode-hint');
       if(hintEl){
         const earlier=cachedFour();
-        hintEl.textContent=FOUR_HINT+(earlier?'「测试一遍」用之前生成的四视图走一遍流程，不调用接口，一张间隔一分钟。':'真实生成过一次四视图之后，可以用「测试一遍」不调用接口重走流程。');
+        hintEl.textContent=runHint(plan)+(earlier?'「测试一遍」用之前生成的视图走一遍流程，不调用接口，一张间隔一分钟。':'真实生成过一次之后，可以用「测试一遍」不调用接口重走流程。');
         const submitButton=bodyEl.querySelector('.s-compose button[type="submit"]');
         if(submitButton&&!busy) submitButton.innerHTML=submitLabel();
         // The trial run needs four views of an earlier run to show again; until then it is offered, but grey.
@@ -3378,6 +3450,11 @@ function navTo(page, params) {
         '<form class="s-compose">'+
         '<div class="s-ref-slot"></div>'+
         '<textarea aria-label="创作描述" maxlength="260"></textarea>'+
+        '<div class="s-views" role="group" aria-label="生成哪些视图">'+
+          '<span class="s-views-label">生成视图</span>'+
+          ALL_VIEWS.map(view=>'<button type="button" class="s-view-chip" data-view="'+view.key+'" data-do="view:'+view.key+'" aria-pressed="'+plan.includes(view.key)+'"'+(view.key==='front'?' aria-disabled="true" title="正面必有：其他视图都用它生成"':'')+'>'+view.cn+'</button>').join('')+
+          '<button type="button" class="s-views-reset" data-do="viewsdefault" hidden>恢复默认</button>'+
+        '</div>'+
         '<p class="s-mode-hint"></p>'+
         '<div class="s-between"><div class="s-start-tools">'+
         btn('pick:0','','s-quiet s-pick-ref-btn')+
@@ -3461,7 +3538,9 @@ function navTo(page, params) {
       if(!keep) timer=setTimeout(()=>noticeEl.hidden=true,warn?4200:2400);
     }
     // What a submit button says when nothing is being generated.
-    const submitLabel=()=>starting?'生成四视图 '+icon('send'):'生成变体 '+icon('send');
+    // One view is not counted; from two on the button says how many there are.
+    const countWord=n=>n===1?'单张':CN_COUNT[n];
+    const submitLabel=()=>starting?('生成'+countWord(plan.length)+'视图 '+icon('send')):'生成变体 '+icon('send');
     // While an image is being generated, the submit button says so and refuses further clicks.
     function setBusy(on){
       busy=on;
@@ -3490,9 +3569,12 @@ function navTo(page, params) {
     }
     function syncWorkInPlace(){
       const v=current(), a=byId(v.id), [name,tone]=finishes[v.finish];
-      // A generated image is a single view: no angle buttons and no four-view grid for it.
-      const single=viewsFor(a).length<2;
+      const views=viewsFor(a), names=viewNamesOf(a).map(viewName);
+      // A generated image is a single view: no angle buttons and no grid of views for it.
+      const single=views.length<2;
       if(single)four=false;
+      // The version shown before may have had more views than this one.
+      if(angle>=views.length)angle=0;
       bodyEl.querySelector('.s-target-title').textContent=a.title;
       bodyEl.querySelector('.s-target-sub').textContent='V'+(index+1)+' · '+(isGenerated(a.id)?(a.test?'测试 · 缓存视图':'AI 生成'):name);
       const stageBox=bodyEl.querySelector('.s-stage-box');
@@ -3501,12 +3583,16 @@ function navTo(page, params) {
       const viewEl=bodyEl.querySelector('.s-view');
       viewEl.className='s-view'+(four?' four':'');
       if(four){
-        viewEl.innerHTML=VIEWS.map((view,i)=>btn('angle:'+i,picture(a.id,v.finish,i)+'<span>'+view.cn+'</span>')).join('');
+        // Up to four views in two columns, five or six in three.
+        const grid=viewGrid(views.length);
+        viewEl.style.setProperty('--view-cols',grid.cols);
+        viewEl.style.setProperty('--view-rows',grid.rows);
+        viewEl.innerHTML=names.slice(0,views.length).map((view,i)=>btn('angle:'+i,picture(a.id,v.finish,i)+'<span>'+view.cn+'</span>')).join('');
       } else {
         const existingImg=viewEl.children.length===1 && viewEl.firstElementChild.tagName==='IMG' ? viewEl.firstElementChild : null;
         const nextSrc=viewsFor(a)[angle];
         if(existingImg){
-          existingImg.alt=a.title+' · '+VIEWS[angle].cn;
+          existingImg.alt=a.title+' · '+names[angle].cn;
           if(existingImg.getAttribute('src')!==nextSrc) existingImg.src=nextSrc;
           existingImg.style.filter=finishes[v.finish][2];
         } else {
@@ -3514,9 +3600,9 @@ function navTo(page, params) {
         }
       }
       const anglePill=bodyEl.querySelector('.s-angle-pill');
-      if(anglePill) anglePill.textContent=VIEWS[angle].cn+' · '+(angle+1)+'/'+VIEWS.length;
+      if(anglePill) anglePill.textContent=names[angle].cn+' · '+(angle+1)+'/'+views.length;
       const fourBtn=bodyEl.querySelector('.s-four-btn');
-      if(fourBtn) fourBtn.innerHTML=icon('grid')+(four?'返回单图':'查看四视图');
+      if(fourBtn) fourBtn.innerHTML=icon('grid')+(four?'返回单图':'查看'+CN_COUNT[views.length]+'视图');
       const history=versions.map((item,i)=>btn('version:'+i,picture(item.id,item.finish)+'V'+(i+1)+(item.parent>=0 && item.parent!==i-1?' · 从 V'+(item.parent+1):''),'',selected(i===index)+' title="'+esc(item.note)+'"')).join('');
       const histEl=bodyEl.querySelector('.s-history');
       histEl.innerHTML='<span class="s-versions-label">版本</span>'+history;
@@ -3600,10 +3686,11 @@ function navTo(page, params) {
       index=versions.length-1;angle=0;
       draw();persist();
     }
-    // The four views of the latest real four-view run this browser knows about: those of the last
-    // creation, or those of an asset published from one. A trial run shows them instead of calling the API.
+    // The views of the latest real run this browser knows about: those of the last creation, or those
+    // of an asset published from one. A trial run shows them again instead of calling the API, as many
+    // as that run made and in their order.
     function cachedFour(){
-      const isRun=rec=>Boolean(rec) && !rec.test && Array.isArray(rec.referenceViews) && rec.referenceViews.length===FOUR_NAMES.length &&
+      const isRun=rec=>Boolean(rec) && !rec.test && Array.isArray(rec.referenceViews) && rec.referenceViews.length>=2 &&
         rec.referenceViews.every(src=>typeof src==='string' && src.includes('/generated/'));
       return [...generated.values(),...window.PBRMAX_STORE.list()].filter(isRun).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0]||null;
     }
@@ -3616,8 +3703,9 @@ function navTo(page, params) {
         if(!starting)return;
         const earlier=cachedFour();
         if(!earlier){notice('还没有生成过四视图，没有可以重用的视图。先真实生成一次。',true);return}
-        const views=Object.fromEntries(FOUR_NAMES.map((name,i)=>[name,earlier.referenceViews[i]]));
-        return generateFour(q||earlier.title,{trial:{title:earlier.title,views}});
+        const steps=viewNamesOf(earlier);
+        const views=Object.fromEntries(steps.map((name,i)=>[name,earlier.referenceViews[i]]));
+        return generateFour(q||earlier.title,{trial:{title:earlier.title,views},steps});
       }
       // With a description the images are generated for real. Without one, the library preview and the
       // preset finishes below still work as before, instantly and for free.
@@ -3793,46 +3881,51 @@ function navTo(page, params) {
     });
     // A trial run waits as long between views as a real one does, so that waiting for it can be tried too.
     const TRIAL_STEP_MS=60000;
-    // A variant asked for in the work view: four new views made from the four views of the current
-    // creation and the description. Every step is given those four views and the description. A creation
-    // with one view only has no four views to go by: then that one view is the shape reference of a new
-    // four-view run, as a reference is on the start screen.
+    // A variant asked for in the work view: as many new views as the current creation has, made from
+    // them and the description. Every step is given those views and the description. A creation with one
+    // view only has no set of views to go by: then that one view is the shape reference of a new run, as
+    // a reference is on the start screen.
     async function makeVariant(q){
       const base=byId(current().id);
       if(!base){notice('当前没有可以用来做变体的创作',true);return}
       // What the variant keeps: the creation it varies, the object's name, and its creation conditions.
       const variant={source:base.id,parent:index,title:base.title,worldTags:{...worldTags}};
-      if(base.referenceViews?.length===FOUR_NAMES.length){
+      if(base.referenceViews?.length>=2){
         // Views this service made are named by their address, and it reads them itself. Any other picture
         // (one of the library, or one the service could not save) is read in here and sent as it is.
+        variant.steps=viewNamesOf(base);
         variant.base={};
-        for(const [i,name] of FOUR_NAMES.entries()){
+        for(const [i,name] of variant.steps.entries()){
           const view=base.referenceViews[i];
           variant.base[name]=/\/generated\//.test(view)?view:await imageDataUrl(view,base.genType);
         }
       }
-      return generateFour(q,{variant});
+      return generateFour(q,{variant,steps:variant.steps});
     }
-    // Four views, one call per view, each view built on the ones before it. The panel shows every view as
-    // soon as it is made. The run can be stopped at any time, and when a view fails it goes on from that
-    // view, without making the views before it again. `run` says which kind of run it is:
+    // A set of views, one call per view, each view built on the ones before it. The panel shows every
+    // view as soon as it is made. The run can be stopped at any time, and when a view fails it goes on
+    // from that view, without making the views before it again. `run.steps` are the views of the set, in
+    // the order they are made (the ones chosen on the start screen unless the run says otherwise), and
+    // `run` says which kind of run it is:
     //   {trial: {title, views}}  the views of an earlier run shown again, one after another, and no call
     //                            to the API;
     //   {variant: {…}}           a variant made in the work view (see makeVariant);
-    //   neither                  four views from a description.
+    //   neither                  views from a description.
     async function generateFour(q,run={}){
       const {trial,variant}=run;
+      const steps=run.steps&&run.steps.length?run.steps:plan;
       if(!window.PBRMAX_GEN){notice('生成接口的脚本没有加载',true);return}
       const made={};
       let options=null;
       // One cell per view; a cell fills in as soon as its view is there.
       const cell={};
-      const heading=trial?'测试：用之前的视图走一遍':variant?'正在生成四视图变体':'正在生成四视图';
+      const heading=trial?'测试：用之前的视图走一遍':variant?'正在生成'+CN_COUNT[steps.length]+'视图变体':'正在生成'+CN_COUNT[steps.length]+'视图';
+      const grid=viewGrid(steps.length);
       // The grid takes all the room there is; title, status and buttons sit beside it.
-      bodyEl.innerHTML='<main class="s-four"><div class="s-four-stage"><div class="s-four-grid">'+
-        VIEWS.map(view=>'<div class="s-four-cell" data-view="'+view.key+'" data-do="zoomfour"><span>'+view.cn+'</span></div>').join('')+
+      bodyEl.innerHTML='<main class="s-four"><div class="s-four-stage"><div class="s-four-grid" data-cols="'+grid.cols+'" data-rows="'+grid.rows+'">'+
+        steps.map(key=>'<div class="s-four-cell" data-view="'+key+'" data-do="zoomfour"><span>'+viewLabel(key)+'</span></div>').join('')+
         '</div></div><aside class="s-four-side"><h2>'+heading+'</h2><div class="s-four-status" role="status"></div><div class="s-four-actions"></div><p class="s-four-hint">点击已生成的视图可以放大看</p></aside></main>';
-      VIEWS.forEach(view=>{cell[view.key]=bodyEl.querySelector('.s-four-cell[data-view="'+view.key+'"]')});
+      steps.forEach(key=>{cell[key]=bodyEl.querySelector('.s-four-cell[data-view="'+key+'"]')});
       const statusEl=bodyEl.querySelector('.s-four-status');
       const actionsEl=bodyEl.querySelector('.s-four-actions');
       const show=(name,data)=>{
@@ -3847,16 +3940,16 @@ function navTo(page, params) {
         cell[name].classList.add('is-now');
         cell[name].querySelector('span').textContent=viewLabel(name)+' · 生成中';
       };
-      const pending=()=>FOUR_NAMES.find(name=>!made[name]);
+      const pending=()=>steps.find(name=>!made[name]);
       // A view failed: say why, and leave it to the user to go on or to keep what is there.
       const failed=err=>{
         const count=Object.keys(made).length;
         // No view is being made any more: the cells stop showing one in the making.
-        VIEWS.forEach(view=>{if(!made[view.key]){cell[view.key].classList.remove('is-now');cell[view.key].querySelector('span').textContent=view.cn}});
+        steps.forEach(key=>{if(!made[key]){cell[key].classList.remove('is-now');cell[key].querySelector('span').textContent=viewLabel(key)}});
         statusEl.textContent=window.PBRMAX_GEN.describeError(err);
         statusEl.classList.add('is-warn');
         // With nothing made there is the description to go back to, or, for a variant, the work view.
-        actionsEl.innerHTML='<button type="button" class="s-stop" data-do="retryfour">重试，接着生成剩下的 '+(FOUR_NAMES.length-count)+' 张</button>'+
+        actionsEl.innerHTML='<button type="button" class="s-stop" data-do="retryfour">重试，接着生成剩下的 '+(steps.length-count)+' 张</button>'+
           (count?'<button type="button" class="s-stop" data-do="keepfour">保留已生成的</button>':'<button type="button" class="s-stop" data-do="backfour">'+(variant?'返回':'返回修改描述')+'</button>');
       };
       // One attempt: goes on from the first view that is missing, for as far as it gets.
@@ -3872,7 +3965,7 @@ function navTo(page, params) {
           now(first);
           if(trial){
             statusEl.textContent='测试，不调用接口，一张间隔一分钟。显示的是之前生成的「'+trial.title+'」';
-            for(const name of FOUR_NAMES){
+            for(const name of steps){
               if(made[name])continue;
               await pause(TRIAL_STEP_MS,request.signal);
               show(name,{image_url:trial.views[name],test:true});
@@ -3897,7 +3990,7 @@ function navTo(page, params) {
               }
             }
             statusEl.textContent=(Object.keys(made).length?'接着生成':'正在生成')+'「'+viewLabel(first)+'」，通常需要一分钟左右';
-            await window.PBRMAX_GEN.generateFourViews(options,{signal:request.signal,views:made,onView:(name,data)=>{
+            await window.PBRMAX_GEN.generateFourViews(options,{signal:request.signal,views:made,steps,onView:(name,data)=>{
               show(name,data);
               const after=pending();
               if(after){now(after);statusEl.textContent='「'+viewLabel(name)+'」已生成，正在生成「'+viewLabel(after)+'」'}
@@ -3909,21 +4002,22 @@ function navTo(page, params) {
           // Only the latest attempt touches the busy state; an abandoned one has been replaced by now.
           if(busyRequest===request){busyRequest=null;setBusy(false);}
         }
-        // All four are there, or the stop fell exactly between two views.
-        finishFour(made,q,request.signal.aborted,{trial,variant});
+        // Every view is there, or the stop fell exactly between two views.
+        finishFour(made,q,request.signal.aborted,{trial,variant,steps});
       };
-      fourRun={made,q,resume:attempt,variant};
+      fourRun={made,q,steps,resume:attempt,variant};
       await attempt();
     }
-    // What a four-view run leaves behind: all four views as one creation or, when it was stopped, every
+    // What a run leaves behind: every view of the set as one creation or, when it was stopped, every
     // view that was made as a creation of its own. With no view at all it is back to where it was asked
     // for: the start screen, or the work view for a variant.
     // From the start screen the run becomes the creation. A variant becomes a new version of the creation
     // it varies, and keeps that creation's conditions and name. What a trial run leaves behind is marked.
     function finishFour(made,q,stopped,run={}){
       const {trial,variant}=run;
+      const steps=run.steps&&run.steps.length?run.steps:plan;
       fourRun=null;
-      const names=FOUR_NAMES.filter(name=>made[name]);
+      const names=steps.filter(name=>made[name]);
       if(!names.length){variant?draw():drawStart(false);return}
       const tags={};
       for(const k of dimensions)if(overrides[k])tags[k]=overrides[k];
@@ -3932,11 +4026,12 @@ function navTo(page, params) {
       // A version of a variant hangs under the version it was made from; one of a new creation under none.
       const parent=variant?variant.parent:-1;
       let added;
-      if(names.length===FOUR_NAMES.length){
+      if(names.length===steps.length){
         const id='gen-'+Date.now();
-        generated.set(id,{...shared,id,title,genType:genTypeOf(made.front),image:made.front.image_url||made.front.image,
-          referenceViews:FOUR_NAMES.map(name=>made[name].image_url||made[name].image),
-          promptVersion:made.front.prompt_version,fourView:'step',createdAt:Date.now()});
+        // What the views are called is kept with them: a set need not be the four.
+        generated.set(id,{...shared,id,title,genType:genTypeOf(made[names[0]]),image:made[names[0]].image_url||made[names[0]].image,
+          referenceViews:names.map(name=>made[name].image_url||made[name].image),viewNames:names,
+          promptVersion:made[names[0]].prompt_version,fourView:'step',createdAt:Date.now()});
         added=[{id,finish:0,parent,note:q.slice(0,40)}];
       }else{
         added=names.map((name,i)=>{
@@ -3952,7 +4047,7 @@ function navTo(page, params) {
       starting=false;locked=[false,false];angle=0;four=false;text='';
       index=versions.length-1;
       draw();persist();
-      if(stopped&&names.length<FOUR_NAMES.length)notice('已停止，保留了 '+names.length+' 张。它们各是一个版本，发布时保存当前这一张。');
+      if(stopped&&names.length<steps.length)notice('已停止，保留了 '+names.length+' 张。它们各是一个版本，发布时保存当前这一张。');
     }
     function runSilentReview(v, base){
       const hay=[v.note, text, base?.title].filter(Boolean).join(' ');
@@ -3980,6 +4075,7 @@ function navTo(page, params) {
         id:rec.id,title:rec.title,stage:'concept',source:'ai',owner:'me',
         isPublic:Boolean(isPublic),isNew4V:Boolean(isPublic),
         ...(rec.referenceViews?{referenceViews:rec.referenceViews}:{}),
+        ...(rec.viewNames?{viewNames:rec.viewNames}:{}),
         category:tags.category||'daily',image:rec.image,prompt:rec.prompt,worldTags:tags,
         tags:{style:['AI 概念图'],material:(tags.materials||[tags.material]).filter(Boolean),detail:['概念图']},
         gen:{promptVersion:rec.promptVersion,latencyMs:rec.latencyMs},
@@ -4058,7 +4154,7 @@ function navTo(page, params) {
           if(allowPublic&&!review.ok)toast('已转为私密草稿保存至「我的资产」，继续前往工坊');
           upsertGenerated(asset,review.ok);
           localStorage.setItem('pbrmax.handoff.v1',JSON.stringify({assetId:v.id,mode:'single_reference',from:'atlas_studio',worldTags,
-            title:asset.title,image:asset.image,scanLightName:'无烘焙影棚光'}));
+            title:asset.title,image:asset.image,prompt:handoffPrompt(),scanLightName:'无烘焙影棚光'}));
           persist();
           return navTo('generate',{assetId:v.id});
         }
@@ -4070,29 +4166,41 @@ function navTo(page, params) {
         } else {
           upsertStudioAsset(v, asset, finish, false);
         }
+        // The workshop shows the views as one picture and sends them to the 3D API one by one, by name.
+        const views=viewsFor(asset), names=viewNamesOf(asset);
+        const grid=viewGrid(views.length), cell=512;
         const sheet=document.createElement('canvas');
-        sheet.width=sheet.height=1024;
+        sheet.width=cell*grid.cols;sheet.height=cell*grid.rows;
         const ctx=sheet.getContext('2d');
-        ctx.fillStyle='#202020';ctx.fillRect(0,0,1024,1024);
+        ctx.fillStyle='#202020';ctx.fillRect(0,0,sheet.width,sheet.height);
         // crossOrigin: the sheet is read back off the canvas, which a plain cross-origin image would taint.
-        const images=await Promise.all(viewsFor(asset).map(async src=>{const img=new Image();img.crossOrigin='anonymous';img.src=src;await img.decode();return img}));
+        const images=await Promise.all(views.map(async src=>{const img=new Image();img.crossOrigin='anonymous';img.src=src;await img.decode();return img}));
         ctx.filter=finish[2];
         images.forEach((img,i)=>{
-          const scale=500/Math.max(img.width,img.height),w=scale*img.width,h=scale*img.height;
-          ctx.drawImage(img,(i%2)*512+(512-w)/2,Math.floor(i/2)*512+(512-h)/2,w,h);
+          const scale=(cell-12)/Math.max(img.width,img.height),w=scale*img.width,h=scale*img.height;
+          ctx.drawImage(img,(i%grid.cols)*cell+(cell-w)/2,Math.floor(i/grid.cols)*cell+(cell-h)/2,w,h);
         });
+        const handViews={};
+        names.forEach((name,i)=>{handViews[name]=views[i]});
         localStorage.setItem('pbrmax.handoff.v1',JSON.stringify({assetId:v.id,mode:'four_view',from:'atlas_studio',worldTags,
-          studioSheet:sheet.toDataURL('image/jpeg',.93),scanMatName:finish[0],scanLightName:'正面、左侧、右侧、背面'}));
+          title:asset.title,prompt:handoffPrompt(),views:handViews,viewNames:names,
+          studioSheet:sheet.toDataURL('image/jpeg',.93),scanMatName:finish[0],scanLightName:names.map(name=>viewName(name).cn).join('、')}));
         persist();
         navTo('generate',{assetId:v.id});
-      } catch(_){notice('四视图未能载入，请重试或检查浏览器存储空间',true)}
+      } catch(_){notice('视图未能载入，请重试或检查浏览器存储空间',true)}
       finally {saving=false}
+    }
+    // What the object was described as when it was first made: the first version's description, or else
+    // its name. A variant's own description only says what was changed, so it is not that one.
+    function handoffPrompt(){
+      const first=versions.find(item=>item.parent===-1)||versions[0];
+      return generated.get(first?.id)?.prompt||byId(current().id).title;
     }
     function isOpen(){ return panel.classList.contains('open'); }
     function close(){
       busyRequest?.abort(); // a generation still running is dropped together with the panel
       // A run that waits in its panel after a failure keeps the views it did make.
-      if(fourRun&&!busyRequest){const run=fourRun;finishFour(run.made,run.q,true,{variant:run.variant})}
+      if(fourRun&&!busyRequest){const run=fourRun;finishFour(run.made,run.q,true,{variant:run.variant,steps:run.steps})}
       persist();
       closeSub();
       closeZoom();
@@ -4162,7 +4270,10 @@ function navTo(page, params) {
         case 'version':index=+arg;overrides={...(current().overrides||overrides)};inherit(byId(current().id));angle=0;persist();break;
         case 'four':four=!four;break;
         case 'angle':angle=+arg;four=false;break;
-        case 'step':angle=(angle+(+arg)+VIEWS.length)%VIEWS.length;four=false;break;
+        // The views a creation is made of: chosen on the start screen, and remembered.
+        case 'view':plan=normalizePlan(plan.includes(arg)?plan.filter(name=>name!==arg):plan.concat(arg));savePlan();return syncStartInPlace();
+        case 'viewsdefault':plan=DEFAULT_PLAN.slice();savePlan();return syncStartInPlace();
+        case 'step':{const count=viewsFor(byId(current().id)).length;angle=(angle+(+arg)+count)%count;four=false;break}
         case 'send':return send();
         // The trial run from the start screen: the views of an earlier run, and no call to the API.
         case 'testfour':return generate(true);
@@ -4170,7 +4281,7 @@ function navTo(page, params) {
         case 'stopfour':return busyRequest?.abort();
         // A run that stopped on a failed view goes on from the first view that is missing, or is kept.
         case 'retryfour':return fourRun?.resume();
-        case 'keepfour':{const run=fourRun;return run&&finishFour(run.made,run.q,true,{variant:run.variant})}
+        case 'keepfour':{const run=fourRun;return run&&finishFour(run.made,run.q,true,{variant:run.variant,steps:run.steps})}
         // Back from a failed run: to the description, or to the work view for a variant.
         case 'backfour':{const run=fourRun;fourRun=null;return run?.variant?draw():drawStart(false)}
       }
@@ -4186,11 +4297,12 @@ function navTo(page, params) {
         else close();
         return;
       }
-      if(!starting && !four && viewsFor(byId(current().id)).length>1 && !subWrap.classList.contains('open') && (e.key==='ArrowLeft'||e.key==='ArrowRight')){
+      const turnCount=!starting&&!four?viewsFor(byId(current().id)).length:0;
+      if(turnCount>1 && !subWrap.classList.contains('open') && (e.key==='ArrowLeft'||e.key==='ArrowRight')){
         const tag=document.activeElement?.tagName;
         if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
         e.preventDefault();
-        angle=(angle+(e.key==='ArrowRight'?1:-1)+VIEWS.length)%VIEWS.length;
+        angle=(angle+(e.key==='ArrowRight'?1:-1)+turnCount)%turnCount;
         syncWorkInPlace();
       }
     },true);

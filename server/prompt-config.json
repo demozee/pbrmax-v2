@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-18.1",
+  "version": "2026-12-21.1",
   "order": ["base_rules", "prompt", "tags", "reference"],
   "base_rules": {
     "priority": "The following rules are mandatory and take precedence over everything else in this request.",
@@ -74,7 +74,9 @@
       "front": "the FRONT view",
       "left": "the view from 90 degrees to the LEFT of the front",
       "right": "the view from 90 degrees to the RIGHT of the front",
-      "back": "the view from directly behind"
+      "back": "the view from directly behind",
+      "top": "the view from directly above, looking straight down",
+      "bottom": "the view from directly below, looking straight up"
     },
     "framing": "Show exactly one single, complete, standalone object, whole and fully assembled. Place it in the center of the frame and keep the entire object inside the image with a clear margin on all four sides: nothing cropped, cut off or touching the edge.",
     "front_camera": "Use a straight-on FRONT view: the camera faces the front of the object directly, at the object's own height, and the object is not turned. This is the front frame of a turnaround sheet.",
@@ -89,18 +91,29 @@
       },
       "right": {
         "refs": ["front", "left"],
-        "description": "90 degrees to the RIGHT of the FRONT reference, as if the camera had slid to the right of where that first picture was taken while the subject stood still. The side of the subject that lies on the RIGHT in the FRONT reference now faces the camera, and the front of the subject points to the LEFT edge of the picture. This is the side opposite the LEFT view: not a repeat or a mirror of it."
+        "description": "90 degrees to the RIGHT of the FRONT reference, as if the camera had slid to the right of where that first picture was taken while the subject stood still. The side of the subject that lies on the RIGHT in the FRONT reference now faces the camera, and the front of the subject points to the LEFT edge of the picture.",
+        "with": { "left": "This is the side opposite the LEFT view: not a repeat or a mirror of it." }
       },
       "back": {
         "refs": ["front", "left", "right"],
         "description": "180 degrees from the FRONT reference, straight behind the subject, so that its BACK faces the camera. Whatever lies on the LEFT in the FRONT reference lies on the RIGHT of this picture."
+      },
+      "top": {
+        "refs": ["front", "left", "right"],
+        "description": "90 degrees ABOVE the FRONT reference, as if the camera had risen straight above where that first picture was taken while the subject stood still, and now pointed straight down at it: a TOP-DOWN view of the top of the subject, like a plan view. The front of the subject lies along the BOTTOM edge of the picture and its back along the TOP edge; the side of the subject that lies on the LEFT in the FRONT reference still lies on the LEFT of this picture. The width of the subject is its width in the FRONT reference.",
+        "with": { "left": "The side references show how deep the subject is from front to back: that depth is what runs from the bottom edge to the top edge of this picture.", "right": "The side references show how deep the subject is from front to back: that depth is what runs from the bottom edge to the top edge of this picture." }
+      },
+      "bottom": {
+        "refs": ["front", "left", "right"],
+        "description": "90 degrees BELOW the FRONT reference, as if the camera had dropped straight below where that first picture was taken while the subject stood still, and now pointed straight up at it: a view of the UNDERSIDE of the subject. The front of the subject lies along the TOP edge of the picture and its back along the BOTTOM edge; the side of the subject that lies on the LEFT in the FRONT reference still lies on the LEFT of this picture. This is the underside, the end of the subject opposite the top: not a view from above. The width of the subject is its width in the FRONT reference.",
+        "with": { "left": "The side references show how deep the subject is from front to back: that depth is what runs from the bottom edge to the top edge of this picture.", "right": "The side references show how deep the subject is from front to back: that depth is what runs from the bottom edge to the top edge of this picture." }
       }
     },
     "variant": {
-      "short": { "front": "FRONT view", "left": "LEFT view", "right": "RIGHT view", "back": "BACK view" },
+      "short": { "front": "FRONT view", "left": "LEFT view", "right": "RIGHT view", "back": "BACK view", "top": "TOP view", "bottom": "BOTTOM view" },
       "none": "none",
-      "front": "You are a multi-view product photography editor. You are given the four CURRENT views of ONE object, in order: {labels}. Generate its NEW FRONT view: the CURRENT FRONT view with this change applied: {prompt}. Keep the camera angle, the size and the position of the object as they are in the CURRENT FRONT view, and keep everything the change does not affect exactly as it is there. Output a single image.",
-      "view": "You are a multi-view product photography editor. You are given views of ONE object. First its four CURRENT views, in order: {labels}. Then the NEW views made so far, in order: {made}. The NEW FRONT view is the CURRENT FRONT view with this change applied: {prompt}. Generate the NEW {view}: the CURRENT {view} with the same change applied. Keep the camera angle, the size and the position of the object as they are in the CURRENT {view}, and keep everything the change does not affect exactly as it is there. Output a single image."
+      "front": "You are a multi-view product photography editor. You are given the {count} CURRENT views of ONE object, in order: {labels}. Generate its NEW FRONT view: the CURRENT FRONT view with this change applied: {prompt}. Keep the camera angle, the size and the position of the object as they are in the CURRENT FRONT view, and keep everything the change does not affect exactly as it is there. Output a single image.",
+      "view": "You are a multi-view product photography editor. You are given views of ONE object. First its {count} CURRENT views, in order: {labels}. Then the NEW views made so far, in order: {made}. The NEW FRONT view is the CURRENT FRONT view with this change applied: {prompt}. Generate the NEW {view}: the CURRENT {view} with the same change applied. Keep the camera angle, the size and the position of the object as they are in the CURRENT {view}, and keep everything the change does not affect exactly as it is there. Output a single image."
     }
   }
 }

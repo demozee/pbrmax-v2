@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { assembleFourFront, assembleFourVariantFront, assembleFourVariantView, assembleFourView, assemblePrompt, BLOCK_NAMES, createConfigStore, loadPromptConfig, normalizeTags, validateConfig } from '../prompt.mjs';
+import { assembleFourFront, assembleFourVariantFront, assembleFourVariantView, assembleFourView, assemblePrompt, BLOCK_NAMES, createConfigStore, loadPromptConfig, normalizeTags, parsePlan, validateConfig, VIEW_STEPS } from '../prompt.mjs';
 
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url)); // with a trailing slash
 const CONFIG = path.join(SERVER_DIR, 'prompt-config.json');
@@ -162,17 +162,26 @@ test('the four-view part of the config is checked', () => {
 
   const cases = [
     [(four) => { four.synthesis = 'no placeholders here'; }, ['four_view.synthesis must contain {labels}', 'four_view.synthesis must contain {description}']],
-    [(four) => { delete four.names.back; }, ['four_view.names must give a name to each of front, left, right, back']],
+    [(four) => { delete four.names.back; }, ['four_view.names must give a name to each of front, left, right, back, top, bottom']],
+    [(four) => { delete four.names.top; }, ['four_view.names must give a name to each of front, left, right, back, top, bottom']],
     [(four) => { four.views.left.refs = ['back']; }, ['four_view.views.left.refs must list views that are made before it']],
     [(four) => { four.views.back.refs = []; }, ['four_view.views.back.refs must list views that are made before it']],
+    [(four) => { four.views.bottom.refs = ['front', 'left', 'right', 'bottom']; }, ['four_view.views.bottom.refs must list views that are made before it']],
+    [(four) => { delete four.views.bottom; }, ['four_view.views.bottom must say how that view is made']],
+    [(four) => { four.views.front = { refs: [], description: 'x' }; }, ['four_view.views does not need a front: the front is made from the description alone']],
+    [(four) => { four.views.side = { refs: ['front'], description: 'x' }; }, ['four_view.views.side is not a view the service makes (front, left, right, back, top, bottom)']],
     [(four) => { four.views.right.description = ''; }, ['four_view.views.right.description must be a non-empty string']],
+    // What is said about a reference is said only for a reference that view can be given.
+    [(four) => { four.views.right.with = { back: 'about the back' }; }, ['four_view.views.right.with must give a sentence for each view it lists in refs']],
+    [(four) => { four.views.top.with = { left: ' ' }; }, ['four_view.views.top.with must give a sentence for each view it lists in refs']],
     [(four) => { four.background = ''; }, ['four_view.background must be a non-empty string']],
     [(four) => { four.lighting = ' '; }, ['four_view.lighting must be a non-empty string']],
     [(four) => { delete four.variant; }, ['four_view.variant must be an object']],
-    [(four) => { delete four.variant.short.left; }, ['four_view.variant.short must give a name to each of front, left, right, back']],
+    [(four) => { delete four.variant.short.left; }, ['four_view.variant.short must give a name to each of front, left, right, back, top, bottom']],
+    [(four) => { delete four.variant.short.bottom; }, ['four_view.variant.short must give a name to each of front, left, right, back, top, bottom']],
     [(four) => { four.variant.none = ''; }, ['four_view.variant.none must be a non-empty string']],
-    [(four) => { four.variant.front = 'no placeholders'; }, ['four_view.variant.front must contain {labels}', 'four_view.variant.front must contain {prompt}']],
-    [(four) => { four.variant.view = '{labels} {made} {view}'; }, ['four_view.variant.view must contain {prompt}']]
+    [(four) => { four.variant.front = 'no placeholders'; }, ['four_view.variant.front must contain {labels}', 'four_view.variant.front must contain {count}', 'four_view.variant.front must contain {prompt}']],
+    [(four) => { four.variant.view = '{labels} {made} {view}'; }, ['four_view.variant.view must contain {count}', 'four_view.variant.view must contain {prompt}']]
   ];
   for (const [breakIt, expected] of cases) {
     const copy = structuredClone(valid);
@@ -257,16 +266,98 @@ test('four views are cut-outs on a transparent background, like the four views o
 
 test('a side or the back is described by the views made before it, not by the original description', () => {
   const config = loadPromptConfig(CONFIG);
-  const text = assembleFourView(config, 'back', normalizeTags(config, { condition: 'rust' }));
+  const tags = normalizeTags(config, { condition: 'rust' });
+  const text = assembleFourView(config, 'back', { tags });
   const { back } = config.four_view.views;
   assert.ok(text.startsWith(`You are a multi-view product photography synthesizer. You are given reference images of ONE subject, in order: the FRONT view, the view from 90 degrees to the LEFT of the front, the view from 90 degrees to the RIGHT of the front. Generate the exact same subject seen from ${back.description}`));
   assert.ok(text.includes(config.four_view.match_references));
   assert.ok(text.includes(config.four_view.framing));
   assert.ok(text.includes(config.four_view.lighting));
   assert.ok(text.endsWith('Condition: rusted, with patchy orange-brown oxidation and flaking corrosion.'));
-  assert.ok(!/[{}]/.test(assembleFourView(config, 'left', [])), 'no placeholder is left in');
+  assert.ok(!/[{}]/.test(assembleFourView(config, 'left', { tags: [] })), 'no placeholder is left in');
   // The left view has only the front to go by.
-  assert.match(assembleFourView(config, 'left', []), /in order: the FRONT view\. Generate/);
+  assert.match(assembleFourView(config, 'left', { tags: [] }), /in order: the FRONT view\. Generate/);
+});
+
+test('a view is built only on the views the run makes: the prompt names the references it is given', () => {
+  const config = loadPromptConfig(CONFIG);
+  const { right, top, bottom } = config.four_view.views;
+
+  // With every reference it can use, the right view is the same text as before the view sets became
+  // configurable: the description, then what is said about the left view.
+  const all = assembleFourView(config, 'right', { refs: ['front', 'left'] });
+  assert.ok(all.includes(`${right.description} ${right.with.left}`));
+  // A run of front and right only: the left view is not given, so nothing is said about it.
+  const withoutLeft = assembleFourView(config, 'right', { refs: ['front'] });
+  assert.ok(withoutLeft.includes(`seen from ${right.description}, consistent`), 'the description ends where the sentence about the left view would follow');
+  assert.ok(!withoutLeft.includes('opposite the LEFT view'));
+  assert.match(withoutLeft, /in order: the FRONT view\. Generate the exact same subject seen from 90 degrees to the RIGHT of the FRONT reference/);
+
+  // The top view: the sides are given or not, and what they contribute is said once even when both are.
+  const topWithSides = assembleFourView(config, 'top', { refs: ['front', 'left', 'right'] });
+  assert.match(topWithSides, /in order: the FRONT view, the view from 90 degrees to the LEFT of the front, the view from 90 degrees to the RIGHT of the front\. Generate the exact same subject seen from 90 degrees ABOVE the FRONT reference/);
+  assert.equal(topWithSides.split(top.with.left).length, 2, 'what the side references show is said once');
+  const topAlone = assembleFourView(config, 'top', { refs: ['front'] });
+  assert.match(topAlone, /in order: the FRONT view\. Generate the exact same subject seen from 90 degrees ABOVE the FRONT reference/);
+  assert.ok(!topAlone.includes(top.with.left), 'no side reference is given, so none is explained');
+  for (const text of [topWithSides, topAlone, assembleFourView(config, 'bottom', { refs: ['front'] })]) assert.ok(!/[{}]/.test(text));
+
+  // Without `refs` every reference the configuration names is meant, as before.
+  assert.equal(assembleFourView(config, 'back'), assembleFourView(config, 'back', { refs: ['front', 'left', 'right'] }));
+});
+
+test('top and bottom mean what an orthographic projection means: the front stays at the bottom of the top view and at the top of the bottom view', () => {
+  const config = loadPromptConfig(CONFIG);
+  const { top, bottom } = config.four_view.views;
+  // The camera rises from where the front picture was taken and points down, then drops and points up.
+  assert.match(top.description, /90 degrees ABOVE the FRONT reference/);
+  assert.match(top.description, /front of the subject lies along the BOTTOM edge/);
+  assert.match(top.description, /LEFT in the FRONT reference still lies on the LEFT/);
+  assert.match(bottom.description, /90 degrees BELOW the FRONT reference/);
+  assert.match(bottom.description, /front of the subject lies along the TOP edge/);
+  assert.match(bottom.description, /LEFT in the FRONT reference still lies on the LEFT/);
+  for (const text of [top.description, bottom.description]) assert.ok(!/subject's (LEFT|RIGHT)/.test(text), text);
+});
+
+test('parsePlan: the views of a run, in the order they are made, with the front always among them', () => {
+  assert.deepEqual(parsePlan(undefined, VIEW_STEPS), ['front', 'left', 'right', 'back']); // the default
+  assert.deepEqual(parsePlan(null, VIEW_STEPS), ['front', 'left', 'right', 'back']);
+  // The order asked for does not matter: a view can only be built on views made before it.
+  assert.deepEqual(parsePlan(['back', 'front', 'top'], VIEW_STEPS), ['front', 'back', 'top']);
+  assert.deepEqual(parsePlan(['front', 'left', 'left'], VIEW_STEPS), ['front', 'left']);
+  assert.deepEqual(parsePlan(['front', 'left', 'right', 'back', 'top', 'bottom'], VIEW_STEPS), VIEW_STEPS);
+  assert.throws(() => parsePlan('front', VIEW_STEPS), /steps must be an array of view names/);
+  assert.throws(() => parsePlan({}, VIEW_STEPS), /steps must be an array of view names/);
+  assert.throws(() => parsePlan(['front', 'side'], VIEW_STEPS), /invalid step in steps \(front\|left\|right\|back\|top\|bottom\)/);
+  assert.throws(() => parsePlan(['front', 7], VIEW_STEPS), /invalid step in steps/);
+  assert.throws(() => parsePlan(['left', 'back'], VIEW_STEPS), /steps must include the front view: every other view is made from it/);
+  assert.throws(() => parsePlan([], VIEW_STEPS), /steps must include the front view/);
+});
+
+test('a variant of any set of views: every step is given those views as they are, and the prompt says how many', () => {
+  const config = loadPromptConfig(CONFIG);
+  const six = VIEW_STEPS;
+  const labels = (steps) => steps.map((step) => `the ${config.four_view.variant.short[step]}`).join(', ');
+  const prompt = '底座加一圈莲花';
+
+  // Six views: the count in the prompt follows the set.
+  const front = assembleFourVariantFront(config, { prompt, steps: six });
+  assert.ok(front.includes('You are given the six CURRENT views of ONE object, in order: ' + labels(six) + '.'));
+  assert.ok(!/[{}]/.test(front));
+  const bottom = assembleFourVariantView(config, 'bottom', { prompt, steps: six, made: ['front', 'left', 'right'] });
+  assert.ok(bottom.includes('First its six CURRENT views, in order: ' + labels(six) + '.'));
+  assert.ok(bottom.includes('Then the NEW views made so far, in order: the NEW FRONT view, the NEW LEFT view, the NEW RIGHT view.'));
+  assert.ok(bottom.includes('Generate the NEW BOTTOM view: the CURRENT BOTTOM view with the same change applied.'));
+
+  // Two views: only those two are named, in their order, and the back view is made from the front alone.
+  const two = ['front', 'back'];
+  assert.ok(assembleFourVariantFront(config, { prompt, steps: two }).includes('You are given the two CURRENT views of ONE object, in order: the FRONT view, the BACK view.'));
+  const back = assembleFourVariantView(config, 'back', { prompt, steps: two, made: ['front'] });
+  assert.ok(back.includes('First its two CURRENT views, in order: the FRONT view, the BACK view. Then the NEW views made so far, in order: the NEW FRONT view.'));
+  assert.ok(back.includes('Generate the NEW BACK view: the CURRENT BACK view with the same change applied.'));
+
+  // Without steps it is the four, worded as it was when the variant was measured on 2026-12-18.
+  assert.ok(assembleFourVariantFront(config, { prompt }).includes('You are given the four CURRENT views of ONE object, in order: the FRONT view, the LEFT view, the RIGHT view, the BACK view.'));
 });
 
 test('left and right mean what the library means: seen from that side of the front picture', () => {
