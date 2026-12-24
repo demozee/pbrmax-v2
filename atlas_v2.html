@@ -9356,6 +9356,25 @@ function navTo(page, params) {
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && dock.classList.contains('is-open')) setPopOpen(false);
     });
+    window.addEventListener('storage', function (e) {
+      if (!e || !e.key) return;
+      if (e.key === bmStorageKey()) {
+        var idSet = {};
+        loadBookmarks().forEach(function (id) { idSet[id] = true; });
+        document.querySelectorAll('#mp-masonry .pin[data-asset-id]').forEach(function (pin) {
+          var aid = pin.getAttribute('data-asset-id');
+          syncCardCreationBadges(aid, Boolean(idSet[aid]));
+        });
+        if (st.activeId) syncCardCreationBadges(st.activeId, Boolean(idSet[st.activeId]));
+        syncDock(false);
+      } else if (e.key === nameKey) {
+        try {
+          var fresh = localStorage.getItem(nameKey);
+          clName = (fresh && fresh.trim()) ? fresh.trim().slice(0, 20) : '创作清单';
+        } catch (_) { clName = '创作清单'; }
+        syncDock(false);
+      }
+    });
     window.__syncCreationListDock = syncDock;
     window.__sendCreationListToWorkshop = sendCreationListToWorkshop;
     window.__openCreationListPop = function () { setPopOpen(true); };
