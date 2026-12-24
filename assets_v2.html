@@ -2359,7 +2359,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
             <div class="mkt-wall-cell"><img src="assets/market-banner/art_90.png" alt="" /></div>
             <div class="mkt-wall-cell"><img src="assets/market-banner/art_93.png" alt="" /></div>
             <div class="mkt-wall-cell"><img src="assets/market-banner/art_94.png" alt="" /></div>
-            <div class="mkt-wall-cell"><img src="assets/everyday-cutouts/camera/front.png" alt="" /></div>
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_91.png" alt="" /></div>
           </div>
         </div>
         <div class="mkt-banner-scrim" aria-hidden="true"></div>
@@ -2368,7 +2368,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
             <div class="mkt-bar-top">
               <button type="button" class="mkt-back-official" id="mkt-back-official" hidden>← 返回官方库</button>
               <span class="mkt-kicker">创作者市场</span>
-              <span class="mkt-cnt" id="mkt-cnt">16 件</span>
+              <span class="mkt-cnt" id="mkt-cnt">9 件</span>
               <span class="mkt-creator-chip" id="mkt-creator-chip" hidden>
                 <span id="mkt-creator-chip-txt"></span>
                 <button type="button" id="mkt-creator-chip-x" aria-label="清除创作者筛选">×</button>
@@ -5707,9 +5707,9 @@ function navTo(page, params) {
     var selectedWorkIdx = 0;
 
     var WORKSHOP_SAMPLES = [
-      { title: '复古双槽烤面包机（工坊精修）', category: '写实道具', image: 'assets/everyday-cutouts/toaster/front.png', base: 'assets/everyday-cutouts/toaster', polys: '16.4k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成 + 人工重拓扑与材质细化）' },
-      { title: '工业安全帽（工坊直出）', category: '写实道具', image: 'assets/everyday-cutouts/safety-helmet/front.png', base: 'assets/everyday-cutouts/safety-helmet', polys: '14.8k Tris', topoPassed: true, originTier: 'ai_generated', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成）' },
-      { title: '古城石砌城门（工坊精修）', category: '建筑构件', image: 'assets/landmarks/gate/front.png', base: 'assets/landmarks/gate', polys: '34.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成 + 人工结构细化）' }
+      { title: '工业便携式泡沫灭火器（工坊版）', category: '写实道具', image: 'assets/market-banner/art_86.png', polys: '14.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成 + 人工重拓扑与材质细化）' },
+      { title: '青铜饕餮衔环兽首摆件', category: '风格化', image: 'assets/market-banner/art_94.png', polys: '26.4k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成 + 人工雕塑精修）' },
+      { title: '半透明橙色机油桶潮流道具', category: '风格化', image: 'assets/market-banner/art_85.png', polys: '36.2k Tris', topoPassed: false, originTier: 'ai_generated', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成）' }
     ];
 
     function renderPubBody() {
@@ -5797,7 +5797,7 @@ function navTo(page, params) {
 
         var oTier = isWS ? wsPick.originTier : localOrigin;
         var oLabel = oTier === 'human' ? '不含 AI' : '含 AI';
-        var baseDir = isWS ? wsPick.base : 'assets/everyday-cutouts/speaker';
+        var imgPath = isWS ? wsPick.image : 'assets/market-banner/art_91.png';
         var newItem = {
           id: 'mkt-u' + String(Date.now()).slice(-5),
           isMarket: true,
@@ -5813,15 +5813,9 @@ function navTo(page, params) {
           stage: oTier === 'human' ? 'creator' : 'workshop_ai',
           source: oTier === 'human' ? 'creator' : oTier,
           creatorId: 'cr-me',
-          image: baseDir + '/front.png',
-          views: [
-            { label: '正面', url: baseDir + '/front.png' },
-            { label: '左侧', url: baseDir + '/left.png' },
-            { label: '右侧', url: baseDir + '/right.png' },
-            { label: '背面', url: baseDir + '/back.png' }
-          ],
+          image: imgPath,
           alpha: true,
-          ratio: baseDir.indexOf('landmarks') !== -1 ? 1.0 : 1.5,
+          ratio: 1.0,
           resolution: '4K PBR',
           pricePersonal: priceVal,
           priceEnterprise: priceVal > 0 ? priceVal * 5 : 0,
@@ -6894,8 +6888,7 @@ function navTo(page, params) {
       var isTT = mode === 'turntable' && Boolean(ttCfg);
       var chBar = document.getElementById('dv-ch-bar');
       var hdriGrp = document.getElementById('dv-hdri-grp');
-      var hasMultiViews = Boolean(it.isMarket && Array.isArray(it.views) && it.views.length > 1);
-      if (chBar) chBar.style.display = (isTT || hasMultiViews) ? 'none' : 'flex';
+      if (chBar) chBar.style.display = isTT ? 'none' : 'flex';
       if (hdriGrp) hdriGrp.style.display = isTT ? 'none' : 'inline-flex';
       if (isTT) {
         var dl = document.getElementById('dv-left');
@@ -6908,37 +6901,15 @@ function navTo(page, params) {
         var detailSrc = it.origOpaque ? it.image : getAssetHiResUrl(it, 1200);
         var lbSrc = getAssetHiResUrl(it, 2000);
         var fallbackSrc = it.image;
-        var viewsBarHtml = hasMultiViews
-          ? '<div class="dv-views-bar" id="dv-views-bar">' + it.views.map(function (v, idx) {
-              return '<button type="button" class="dv-view-btn' + (idx === 0 ? ' active' : '') + '" data-view-idx="' + idx + '">' + v.label + '</button>';
-            }).join('') + '</div>'
-          : '';
-        stage.innerHTML = '<div class="dv-img-stage"><img src="'+fallbackSrc+'" alt="'+it.title+'" tabindex="0" role="button"/>' + viewsBarHtml + '</div>';
+        stage.innerHTML = '<div class="dv-img-stage"><img src="'+fallbackSrc+'" alt="'+it.title+'" tabindex="0" role="button"/></div>';
         const img=stage.querySelector('img');
-        if (hasMultiViews) {
-          var activeViewUrl = it.views[0].url;
-          stage.querySelectorAll('[data-view-idx]').forEach(function (vb) {
-            vb.onclick = function (e) {
-              e.stopPropagation();
-              var vi = Number(vb.getAttribute('data-view-idx'));
-              var vo = it.views[vi];
-              if (!vo) return;
-              activeViewUrl = vo.url;
-              img.src = vo.url;
-              stage.querySelectorAll('[data-view-idx]').forEach(function (x) { x.classList.toggle('active', x === vb); });
-            };
-          });
-          img.onclick = function () { openSceneLightbox(activeViewUrl, it.title, it.views.map(function (v) { return v.url; }), activeViewUrl); };
-          img.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); img.click(); } };
-        } else {
-          if (detailSrc && detailSrc !== fallbackSrc) {
-            var hiLoader = new Image();
-            hiLoader.onload = function () { if (img.isConnected) img.src = detailSrc; };
-            hiLoader.src = detailSrc;
-          }
-          img.onclick=()=>{ openSceneLightbox(lbSrc, it.title, null, fallbackSrc); };
-          img.onkeydown=e=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); openSceneLightbox(lbSrc, it.title, null, fallbackSrc); } };
+        if (detailSrc && detailSrc !== fallbackSrc) {
+          var hiLoader = new Image();
+          hiLoader.onload = function () { if (img.isConnected) img.src = detailSrc; };
+          hiLoader.src = detailSrc;
         }
+        img.onclick=()=>{ openSceneLightbox(lbSrc, it.title, null, fallbackSrc); };
+        img.onkeydown=e=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); openSceneLightbox(lbSrc, it.title, null, fallbackSrc); } };
       } else {
         stage.innerHTML = '<canvas class="dv-gl"></canvas>';
         st.viewer = window.PBRMAX_VIEWER.mount(stage.querySelector('canvas'), { mesh: window.PBRMAX_STORE.ROCK_MESH, channel: 0, wire: false });
