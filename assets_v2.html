@@ -1128,21 +1128,31 @@ input, select { font: inherit; color: inherit; }
 }
 .dv-buy:hover::after { animation: pbrmaxPillSweep 0.78s cubic-bezier(.22, 1, .36, 1) forwards; }
 .dv-buy:active { transform: scale(0.985); }
+.dv-buy-sz {
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  opacity: 0.78; margin-left: 6px; letter-spacing: 0;
+}
 .dv-drop {
-  width: 42px; height: 42px; border-radius: 999px;
-  background: #1A1B20; border: 1px solid rgba(255, 255, 255, 0.10); color: #EAEAF0;
-  font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  flex: 0 0 auto; height: 42px; padding: 0 20px; border-radius: 999px;
+  background: #1E1E22; border: 1px solid rgba(255, 255, 255, 0.09); color: #C2C2CC;
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
   transition: background 140ms, border-color 140ms, color 140ms;
 }
-.dv-drop:hover { background: #23252C; border-color: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+.dv-drop:hover { background: #26262C; border-color: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+.dv-drop.open { background: #2A2A30; border-color: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
 .dv-menu {
   position: absolute; right: 0; bottom: 52px; z-index: 25; width: 224px; padding: 6px;
-  border-radius: 10px; background: #1E1E1E; border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px; background: #1B1B1E; border: 1px solid rgba(255,255,255,0.09);
   box-shadow: 0 20px 50px rgba(0,0,0,0.85); display: none; flex-direction: column; gap: 2px;
 }
+.dv-menu-hd {
+  padding: 5px 10px 6px; font-size: 11px; font-weight: 500; color: #7C7C86;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06); margin-bottom: 3px;
+}
 .dv-menu.open { display: flex; }
-.dv-menu button { padding: 9px 11px; border-radius: 7px; font-size: 12.5px; text-align: left; display: flex; justify-content: space-between; color: #E5E5EA; }
-.dv-menu button:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+.dv-menu button { padding: 9px 10px; border-radius: 8px; font-size: 12.5px; text-align: left; display: flex; justify-content: space-between; align-items: center; color: #E5E5EA; transition: background 120ms, color 120ms; }
+.dv-menu button:hover { background: #26262A; color: #FFFFFF; }
 
 /* === 3-TIER PROGRESSIVE EXPORT PRESET SYSTEM === */
 .exp-bar {
@@ -5631,8 +5641,8 @@ function navTo(page, params) {
           (inCartNow ? '已加购' : '加入购物车') +
         '</button>';
     } else if (isOwned) {
-      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-buy-btn">下载导出清单</button>' +
-        '<button type="button" class="dv-drop" id="dv-drop-btn" title="导出引擎配置">▾</button>';
+      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-buy-btn"><span>下载导出清单</span><span class="dv-buy-sz">~' + estMB + ' MB</span></button>' +
+        '<button type="button" class="dv-drop" id="dv-drop-btn" aria-haspopup="menu" aria-expanded="false">导出</button>';
     } else if (dp.isFree && (isMarket || !isEnt)) {
       primaryActionHtml = '<button type="button" class="dv-buy" id="dv-free-claim-btn">免费领取</button>';
     } else {
@@ -5905,11 +5915,13 @@ function navTo(page, params) {
       '<div class="dv-price-row">' + footPriceHtml + '</div>' +
       '<div class="dv-btn-row">' +
           primaryActionHtml +
-          '<div class="dv-menu" id="dv-menu">' +
-            '<button type="button" data-eng="dl"><span>下载导出清单</span><span style="color:var(--t3)">JSON</span></button>' +
-            '<button type="button" data-eng="UE5"><span>Unreal Engine 5 配置</span><span style="color:var(--t3)">Bridge</span></button>' +
-            '<button type="button" data-eng="Blender"><span>Blender 配置</span><span style="color:var(--t3)">Addon</span></button>' +
-            '<button type="button" data-eng="Unity"><span>Unity 配置</span><span style="color:var(--t3)">HDRP</span></button>' +
+          '<div class="dv-menu" id="dv-menu" role="menu">' +
+            '<div class="dv-menu-hd">导出至 3D 软件</div>' +
+            '<button type="button" role="menuitem" data-eng="UE5"><span>Unreal Engine 5</span><span style="color:var(--t3)">Bridge</span></button>' +
+            '<button type="button" role="menuitem" data-eng="Blender"><span>Blender</span><span style="color:var(--t3)">Addon</span></button>' +
+            '<button type="button" role="menuitem" data-eng="Unity"><span>Unity</span><span style="color:var(--t3)">HDRP</span></button>' +
+            '<button type="button" role="menuitem" data-eng="Cinema 4D"><span>Cinema 4D</span><span style="color:var(--t3)">Octane / RS</span></button>' +
+            '<button type="button" role="menuitem" data-eng="Maya"><span>Maya</span><span style="color:var(--t3)">Arnold</span></button>' +
           '</div>' +
         '</div>';
 
@@ -6164,7 +6176,7 @@ function navTo(page, params) {
     function doDownload(eng) {
       var cfg = exportForAsset(getActiveExportConfig(exportSt),it);
       window.PBRMAX_EXPORT.manifest([it],cfg,eng==='dl'?null:eng);
-      toast('已请求下载导出清单（不含模型文件）');
+      toast(eng === 'dl' ? ('已请求下载导出清单（约 ' + estimateMB(cfg) + ' MB 配置 · JSON）') : ('已生成 ' + eng + ' 导出配置'));
     }
     var ipBtn = document.getElementById('dv-ip-btn');
     if (ipBtn) ipBtn.onclick = function () { if (window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.openIpInquiry(buildCheckoutPayload()); };
@@ -6224,9 +6236,19 @@ function navTo(page, params) {
     var menu = document.getElementById('dv-menu');
     var dropBtn = document.getElementById('dv-drop-btn');
     if (dropBtn && menu) {
-      dropBtn.onclick = function (e) { e.stopPropagation(); menu.classList.toggle('open'); };
+      dropBtn.onclick = function (e) {
+        e.stopPropagation();
+        var isOpen = menu.classList.toggle('open');
+        dropBtn.classList.toggle('open', isOpen);
+        dropBtn.setAttribute('aria-expanded', String(isOpen));
+      };
       menu.querySelectorAll('button').forEach(function (b) {
-        b.onclick = function () { menu.classList.remove('open'); doDownload(b.getAttribute('data-eng')); };
+        b.onclick = function () {
+          menu.classList.remove('open');
+          dropBtn.classList.remove('open');
+          dropBtn.setAttribute('aria-expanded', 'false');
+          doDownload(b.getAttribute('data-eng'));
+        };
       });
     }
     var wsBtn = document.getElementById('dv-ws-btn');
@@ -6919,6 +6941,8 @@ function navTo(page, params) {
     });
     document.addEventListener('click', function () {
       var m = document.getElementById('dv-menu'); if (m) m.classList.remove('open');
+      var db = document.getElementById('dv-drop-btn');
+      if (db) { db.classList.remove('open'); db.setAttribute('aria-expanded', 'false'); }
       var ls = document.getElementById('dv-lic-sec');
       if (ls) {
         ls.classList.remove('open');
