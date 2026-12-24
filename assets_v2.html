@@ -823,22 +823,22 @@ input, select { font: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   text-align: left; transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
-.dv-lic-trigger:hover { background: rgba(250, 227, 25, 0.03); border-color: rgba(250, 227, 25, 0.32); }
+.dv-lic-trigger:hover { background: rgba(51, 205, 150, 0.04); border-color: rgba(51, 205, 150, 0.30); }
 .dv-lic-sec.open .dv-lic-trigger {
-  background: rgba(250, 227, 25, 0.055);
-  border-color: rgba(250, 227, 25, 0.52);
-  box-shadow: 0 0 0 3px rgba(250, 227, 25, 0.06);
+  background: rgba(51, 205, 150, 0.065);
+  border-color: rgba(51, 205, 150, 0.46);
+  box-shadow: 0 0 0 3px rgba(51, 205, 150, 0.06);
 }
 .dv-lic-t-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .dv-lic-cur { font-size: 14px; font-weight: 600; color: #FFFFFF; line-height: 1.3; }
 .dv-lic-range { font-size: 12px; color: #8C8C96; font-family: var(--mono); }
 .dv-lic-chev { color: #A0A0AA; flex-shrink: 0; transition: transform 160ms ease, color 150ms ease; display: inline-flex; }
-.dv-lic-sec.open .dv-lic-chev { transform: rotate(180deg); color: rgba(250, 227, 25, 0.85); }
+.dv-lic-sec.open .dv-lic-chev { transform: rotate(180deg); color: #8DE4C7; }
 .dv-lic-pop {
-  display: none; position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 35;
+  display: none; position: fixed; left: 0; top: 0; z-index: 95;
   padding: 6px; border-radius: 12px;
-  background: #1B1B1B; border: 1px solid rgba(250, 227, 25, 0.22);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+  background: #1B1B1B; border: 1px solid rgba(51, 205, 150, 0.24);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
   flex-direction: column; gap: 4px;
 }
 .dv-lic-sec.open .dv-lic-pop { display: flex; }
@@ -847,15 +847,15 @@ input, select { font: inherit; color: inherit; }
   display: flex; align-items: flex-start; gap: 12px;
   text-align: left; transition: background 130ms;
 }
-.dv-lic-opt:hover { background: rgba(250, 227, 25, 0.04); }
-.dv-lic-opt.active { background: rgba(250, 227, 25, 0.075); }
+.dv-lic-opt:hover { background: rgba(51, 205, 150, 0.045); }
+.dv-lic-opt.active { background: rgba(51, 205, 150, 0.085); }
 .dv-lic-radio {
   width: 17px; height: 17px; border-radius: 50%; flex-shrink: 0; margin-top: 2px;
   border: 1.5px solid #5A5A64; position: relative; transition: border-color 130ms;
 }
-.dv-lic-opt.active .dv-lic-radio { border-color: rgba(250, 227, 25, 0.85); }
+.dv-lic-opt.active .dv-lic-radio { border-color: rgba(141, 228, 199, 0.85); }
 .dv-lic-opt.active .dv-lic-radio::after {
-  content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--yellow);
+  content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #8DE4C7;
 }
 .dv-lic-opt-b { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .dv-lic-opt-t { font-size: 13.5px; font-weight: 600; color: #FFFFFF; line-height: 1.3; }
@@ -4926,15 +4926,43 @@ function navTo(page, params) {
       };
     });
 
-    // Wire Fab-style License Dropdown
+    // Wire Fab-style License Dropdown (fixed popover so it always floats above #dv-actions)
     var licSec = document.getElementById('dv-lic-sec');
     var licTrigger = document.getElementById('dv-lic-trigger');
+    var licPop = document.getElementById('dv-lic-pop');
+    function positionLicPop() {
+      if (!licSec || !licTrigger || !licPop || !licSec.classList.contains('open')) return;
+      var rect = licTrigger.getBoundingClientRect();
+      licPop.style.left = rect.left + 'px';
+      licPop.style.width = rect.width + 'px';
+      licPop.style.right = 'auto';
+      var popH = licPop.offsetHeight || 220;
+      var spaceBelow = window.innerHeight - rect.bottom - 14;
+      var spaceAbove = rect.top - 14;
+      if (spaceBelow >= popH || spaceBelow >= spaceAbove) {
+        licPop.style.top = Math.max(12, Math.min(window.innerHeight - popH - 12, rect.bottom + 8)) + 'px';
+      } else {
+        licPop.style.top = Math.max(12, rect.top - popH - 8) + 'px';
+      }
+    }
     if (licSec && licTrigger) {
       licTrigger.onclick = function (e) {
         e.stopPropagation();
         var isOpen = licSec.classList.toggle('open');
         licTrigger.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) positionLicPop();
       };
+      if (!rbody.dataset.licScrollBound) {
+        rbody.dataset.licScrollBound = '1';
+        rbody.addEventListener('scroll', function () {
+          var ls = document.getElementById('dv-lic-sec');
+          if (ls && ls.classList.contains('open')) {
+            ls.classList.remove('open');
+            var lt = document.getElementById('dv-lic-trigger');
+            if (lt) lt.setAttribute('aria-expanded', 'false');
+          }
+        }, { passive: true });
+      }
     }
     rbody.querySelectorAll('[data-lic]').forEach(function (b) {
       b.onclick = function (e) {
