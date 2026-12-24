@@ -59,16 +59,11 @@ button { background: none; border: none; cursor: pointer; }
 /* Behance-Style Full-Width Top Cover Banner */
 .ma-cover {
   position: relative; width: 100%; height: 224px; overflow: hidden;
-  background: #0E1014;
+  background: #161616;
 }
 .ma-cover-img {
   width: 100%; height: 100%; object-fit: cover; object-position: center center;
-  display: block; opacity: 0.96;
-  transition: opacity 200ms ease;
-}
-.ma-cover::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(14,16,20,0) 68%, rgba(0,0,0,0.52) 100%);
+  display: block; opacity: 1;
 }
 .ma-cover-upload {
   position: absolute; top: 16px; right: 24px; z-index: 3;
@@ -532,7 +527,7 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   <main class="px-wrap">
     <!-- Behance-Style Full-Width Cover Banner -->
     <div class="ma-cover" id="ma-cover">
-      <img class="ma-cover-img" id="ma-cover-img" src="assets/profile-default-cover.jpg" alt="个人主页封面" />
+      <img class="ma-cover-img" id="ma-cover-img" src="assets/profile-default-cover.jpg?v=2" alt="个人主页封面" />
       <input type="file" id="ma-cover-file" accept="image/*" hidden />
       <button type="button" class="ma-cover-upload" id="ma-cover-btn" title="更换主页封面">更换封面</button>
     </div>
@@ -727,7 +722,7 @@ function openWorkshopWith(assetOrId) {
     company: '独立创作者',
     city: '上海 · 中国',
     website: 'pbrmax.cn/linwei',
-    cover: 'assets/profile-default-cover.jpg'
+    cover: 'assets/profile-default-cover.jpg?v=2'
   };
   function loadSelfProfile() {
     try {
@@ -735,7 +730,7 @@ function openWorkshopWith(assetOrId) {
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          if (!parsed.cover || parsed.cover === 'assets/live/banners/27_SC70m841.webp') {
+          if (!parsed.cover || parsed.cover === 'assets/live/banners/27_SC70m841.webp' || parsed.cover === 'assets/profile-default-cover.jpg') {
             parsed.cover = DEFAULT_SELF_PROF.cover;
           }
           return Object.assign({}, DEFAULT_SELF_PROF, parsed);
