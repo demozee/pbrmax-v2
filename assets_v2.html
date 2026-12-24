@@ -6100,7 +6100,25 @@ function navTo(page, params) {
   }
 
   let previewLicense=null;
+  function closeExpDrawer() {
+    if (!expDrawerOpen) return false;
+    expDrawerOpen = false;
+    var ed = document.getElementById('exp-drawer');
+    if (ed) ed.classList.remove('open');
+    var eb = document.getElementById('exp-bar-tog');
+    if (eb) {
+      eb.setAttribute('aria-expanded', 'false');
+      var erTxt = eb.querySelector('.exp-bar-r-txt');
+      if (erTxt) erTxt.textContent = '预设';
+    }
+    return true;
+  }
   function renderDetailRight(it) {
+    var rbodyEl = document.getElementById('dv-rbody');
+    var prevRbodyScroll = rbodyEl ? rbodyEl.scrollTop : 0;
+    var prevExpEl = document.getElementById('exp-drawer');
+    var prevExpScroll = prevExpEl ? prevExpEl.scrollTop : 0;
+
     var isMarket = Boolean(it && it.isMarket);
     var isScan = it.stage === 'scan';
     var cost = it.owner === 'me' ? 0 : (it.priceCredits || (isScan ? 150 : 20));
@@ -6113,7 +6131,7 @@ function navTo(page, params) {
     var allPresets = BUILTIN_PRESETS.slice();
     if (exportSt.savedCustom) allPresets.push(exportSt.savedCustom);
 
-    var draft = exportForAsset(exportSt.draft || JSON.parse(JSON.stringify(activeCfg)),it);
+    var draft = exportForAsset(JSON.parse(JSON.stringify(exportSt.draft || activeCfg)),it);
     var draftMB = estimateMB(draft);
     var ALL_MESHES = ['ZTOOL', 'HIGHPOLY', 'LOD0', 'LOD1', 'LOD2', 'LOD3', 'LOD4', 'LOD5'];
     var ALL_MAPS = ['Albedo', 'Normal', 'Roughness', 'Metallic', 'Gloss', 'Specular', 'AO', 'Cavity', 'Displacement'];
@@ -6468,7 +6486,7 @@ function navTo(page, params) {
             '<span class="exp-bar-top"><span>' + activeCfg.name + '</span><span class="exp-bar-tag">' + (activeCfg.tag || '自定义') + '</span></span>' +
             '<span class="exp-bar-sub">' + formatPresetSummary(activeCfg) + '</span>' +
           '</div>' +
-          '<span class="exp-bar-r"><span>' + (expDrawerOpen ? '收起' : '预设') + '</span><svg class="exp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15L12 9L18 15"/></svg></span>' +
+          '<span class="exp-bar-r"><span class="exp-bar-r-txt">' + (expDrawerOpen ? '收起' : '预设') + '</span><svg class="exp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15L12 9L18 15"/></svg></span>' +
         '</button>' +
       '</div>';
     if(previewing && !dp.isIp && !isMarketAi){
@@ -6494,6 +6512,11 @@ function navTo(page, params) {
       window.pendingLicenseAsset=it.id;
       window.PBRMAX_CREDITS.setAccountType(acctMode);
     };
+
+    // Preserve scroll positions across in-place re-renders so clicking options never jumps to top
+    if (rbody && prevRbodyScroll > 0) rbody.scrollTop = prevRbodyScroll;
+    var nextExpEl = document.getElementById('exp-drawer');
+    if (nextExpEl && expDrawerOpen && prevExpScroll > 0) nextExpEl.scrollTop = prevExpScroll;
 
     // Wire Copy Asset ID
     var copyIdBtn = document.getElementById('dv-copy-id');
@@ -6681,7 +6704,8 @@ function navTo(page, params) {
 
     // Wire Layer 3 Advanced Customizer Controls
     dvActions.querySelectorAll('[data-adv-mesh]').forEach(function (b) {
-      b.onclick = function () {
+      b.onclick = function (e) {
+        e.stopPropagation();
         var m = b.getAttribute('data-adv-mesh');
         var idx = draft.meshes.indexOf(m);
         if (idx >= 0) { if (draft.meshes.length > 1) draft.meshes.splice(idx, 1); }
@@ -6691,20 +6715,22 @@ function navTo(page, params) {
       };
     });
     dvActions.querySelectorAll('[data-adv-res]').forEach(function (b) {
-      b.onclick = function () { draft.res = b.getAttribute('data-adv-res'); exportSt.draft = draft; renderDetailRight(it); };
+      b.onclick = function (e) { e.stopPropagation(); draft.res = b.getAttribute('data-adv-res'); exportSt.draft = draft; renderDetailRight(it); };
     });
     dvActions.querySelectorAll('[data-adv-fmt]').forEach(function (b) {
-      b.onclick = function () {
+      b.onclick = function (e) {
+        e.stopPropagation();
         draft.fmt = b.getAttribute('data-adv-fmt');
         if (draft.fmt === 'JPG') draft.depth = '8bit';
         exportSt.draft = draft; renderDetailRight(it);
       };
     });
     dvActions.querySelectorAll('[data-adv-depth]').forEach(function (b) {
-      b.onclick = function () { draft.depth = b.getAttribute('data-adv-depth'); exportSt.draft = draft; renderDetailRight(it); };
+      b.onclick = function (e) { e.stopPropagation(); draft.depth = b.getAttribute('data-adv-depth'); exportSt.draft = draft; renderDetailRight(it); };
     });
     dvActions.querySelectorAll('[data-adv-wf]').forEach(function (b) {
-      b.onclick = function () {
+      b.onclick = function (e) {
+        e.stopPropagation();
         var wf = b.getAttribute('data-adv-wf');
         draft.workflow = wf;
         if (wf === 'mr') {
@@ -6719,10 +6745,11 @@ function navTo(page, params) {
       };
     });
     dvActions.querySelectorAll('[data-adv-norm]').forEach(function (b) {
-      b.onclick = function () { draft.normal = b.getAttribute('data-adv-norm'); exportSt.draft = draft; renderDetailRight(it); };
+      b.onclick = function (e) { e.stopPropagation(); draft.normal = b.getAttribute('data-adv-norm'); exportSt.draft = draft; renderDetailRight(it); };
     });
     dvActions.querySelectorAll('[data-adv-map]').forEach(function (b) {
-      b.onclick = function () {
+      b.onclick = function (e) {
+        e.stopPropagation();
         var mp = b.getAttribute('data-adv-map');
         var idx = draft.maps.indexOf(mp);
         if (idx >= 0) { if (draft.maps.length > 1) draft.maps.splice(idx, 1); }
@@ -6825,17 +6852,7 @@ function navTo(page, params) {
     if (dropBtn && menu) {
       dropBtn.onclick = function (e) {
         e.stopPropagation();
-        if (expDrawerOpen) {
-          expDrawerOpen = false;
-          var ed = document.getElementById('exp-drawer');
-          if (ed) ed.classList.remove('open');
-          var eb = document.getElementById('exp-bar-tog');
-          if (eb) {
-            eb.setAttribute('aria-expanded', 'false');
-            var er = eb.querySelector('.exp-bar-r');
-            if (er) er.textContent = '预设 ▴';
-          }
-        }
+        closeExpDrawer();
         var isOpen = menu.classList.toggle('open');
         dropBtn.classList.toggle('open', isOpen);
         dropBtn.setAttribute('aria-expanded', String(isOpen));
@@ -7561,17 +7578,7 @@ function navTo(page, params) {
         var aq = document.getElementById('dv-ai-q-btn');
         if (aq) aq.setAttribute('aria-expanded', 'false');
       }
-      if (expDrawerOpen) {
-        expDrawerOpen = false;
-        var ed = document.getElementById('exp-drawer');
-        if (ed) ed.classList.remove('open');
-        var eb = document.getElementById('exp-bar-tog');
-        if (eb) {
-          eb.setAttribute('aria-expanded', 'false');
-          var er = eb.querySelector('.exp-bar-r');
-          if (er) er.textContent = '预设 ▴';
-        }
-      }
+      closeExpDrawer();
     });
     document.addEventListener('keydown', function (e) {
       // the picture viewer pages with the arrow keys (it shows no arrows of its own)
@@ -7596,6 +7603,20 @@ function navTo(page, params) {
         else if(document.getElementById('pmcp-ov').classList.contains('open')) closePackMcpModal();
         else if(document.getElementById('scene-lb').classList.contains('open')) closeSceneLightbox();
         else if(document.getElementById('cert-ov').classList.contains('open')) document.getElementById('cert-ov').classList.remove('open');
+        else if (expDrawerOpen) closeExpDrawer();
+        else if (document.getElementById('dv-menu') && document.getElementById('dv-menu').classList.contains('open')) {
+          document.getElementById('dv-menu').classList.remove('open');
+          var db2 = document.getElementById('dv-drop-btn');
+          if (db2) { db2.classList.remove('open'); db2.setAttribute('aria-expanded', 'false'); }
+        } else if (document.getElementById('dv-lic-sec') && document.getElementById('dv-lic-sec').classList.contains('open')) {
+          document.getElementById('dv-lic-sec').classList.remove('open');
+          var lt2 = document.getElementById('dv-lic-trigger');
+          if (lt2) lt2.setAttribute('aria-expanded', 'false');
+        } else if (document.getElementById('dv-ai-pop') && document.getElementById('dv-ai-pop').classList.contains('open')) {
+          document.getElementById('dv-ai-pop').classList.remove('open');
+          var aq2 = document.getElementById('dv-ai-q-btn');
+          if (aq2) aq2.setAttribute('aria-expanded', 'false');
+        }
         else if(st.activeId)closeDetail();
       }
     });
