@@ -219,7 +219,7 @@ body.topbar-light .top-cr-pill:hover {
 }
 .user-unread-dot.show { display: block; }
 
-/* === GLOBAL DIRECT MESSAGE INBOX MODAL === */
+/* === BEHANCE-STYLE ONE-SHOT MESSAGE & SIMPLE INBOX MODAL === */
 .inbox-ov {
   position: fixed; inset: 0; z-index: 9400; display: none;
   align-items: center; justify-content: center; padding: 24px;
@@ -227,103 +227,112 @@ body.topbar-light .top-cr-pill:hover {
 }
 .inbox-ov.open { display: flex; }
 .inbox-dlg {
-  width: min(860px, 100%); height: min(580px, calc(100vh - 48px));
-  border-radius: 16px; background: #141414; border: 1px solid rgba(255, 255, 255, 0.10);
+  position: relative; width: min(640px, 100%); max-height: calc(100vh - 48px);
+  border-radius: 16px; background: #141416; border: 1px solid rgba(255, 255, 255, 0.10);
   box-shadow: 0 32px 84px rgba(0, 0, 0, 0.85);
   display: flex; flex-direction: column; overflow: hidden;
 }
-.inbox-hd {
-  height: 54px; padding: 0 18px 0 22px; flex-shrink: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-}
-.inbox-hd-l { display: flex; align-items: center; gap: 10px; }
-.inbox-hd-title { font-size: 15px; font-weight: 600; color: #FFFFFF; }
-.inbox-hd-sub { font-size: 12px; color: #7C7C86; }
 .inbox-close {
-  width: 30px; height: 30px; border-radius: 8px; color: #9A9AA4;
-  display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+  position: absolute; top: 16px; right: 16px; z-index: 4;
+  width: 32px; height: 32px; border-radius: 8px; color: #8A8A96;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1;
   transition: background 120ms, color 120ms;
 }
 .inbox-close:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
-.inbox-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 268px minmax(0, 1fr); }
-.inbox-list {
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
-  overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px;
-  background: #111113;
+.inbox-body {
+  padding: 28px 30px 26px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 20px;
 }
-.inbox-thread {
-  width: 100%; padding: 10px 11px; border-radius: 10px; text-align: left;
-  display: flex; align-items: center; gap: 10px; background: transparent;
-  transition: background 120ms;
+.msg-back {
+  width: fit-content; font-size: 12.5px; color: #8A8A96; padding: 0;
+  display: inline-flex; align-items: center; gap: 4px; transition: color 120ms;
 }
-.inbox-thread:hover { background: rgba(255, 255, 255, 0.04); }
-.inbox-thread.active { background: #222226; }
+.msg-back:hover { color: #FFFFFF; }
+.msg-head {
+  display: flex; align-items: center; gap: 14px; padding-right: 36px;
+}
+.msg-av {
+  width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+  background: #222228; border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #FFFFFF; font-size: 18px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.msg-title { margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.015em; }
+.msg-card {
+  border-radius: 12px; background: #101012; border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+}
+.msg-label { font-size: 13px; font-weight: 500; color: #D4D4DE; }
+.msg-textarea {
+  width: 100%; min-height: 156px; padding: 12px 14px; border-radius: 9px;
+  background: #16161A; border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF; font-family: inherit; font-size: 14px; line-height: 1.6;
+  resize: vertical; outline: none; transition: border-color 140ms;
+}
+.msg-textarea::placeholder { color: #646470; }
+.msg-textarea:focus { border-color: rgba(255, 255, 255, 0.45); }
+.msg-foot {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+}
+.msg-send-btn {
+  height: 38px; padding: 0 24px; border-radius: 999px;
+  background: #FFFFFF; color: #0A0A0A; font-size: 13.5px; font-weight: 600;
+  transition: background 130ms, opacity 130ms;
+}
+.msg-send-btn:hover:not(:disabled) { background: #EAEAEF; }
+.msg-send-btn:disabled {
+  background: #242428; color: #686874; cursor: not-allowed;
+}
+.msg-done {
+  padding: 28px 12px 14px; display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: 10px;
+}
+.msg-done-ico {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;
+}
+.msg-done-t { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: #FFFFFF; }
+.msg-done-p { margin: 0; font-size: 13px; color: #8A8A96; }
+.msg-done-acts { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.msg-sec-btn {
+  height: 36px; padding: 0 18px; border-radius: 999px;
+  background: #1C1C20; border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #D8D8E2; font-size: 13px; font-weight: 500; transition: background 120ms, color 120ms;
+}
+.msg-sec-btn:hover { background: #26262C; color: #FFFFFF; }
+
+/* Lightweight Single-Column Inbox Notice List (No Split-Pane IM) */
+.inbox-simple-hd { display: flex; flex-direction: column; gap: 3px; padding-right: 36px; }
+.inbox-simple-title { margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF; }
+.inbox-simple-sub { font-size: 12.5px; color: #7C7C88; }
+.inbox-simple-list { display: flex; flex-direction: column; gap: 10px; }
+.inbox-card {
+  padding: 14px 16px; border-radius: 12px;
+  background: #101012; border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex; align-items: flex-start; gap: 12px;
+}
 .inbox-av {
   width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
-  background: #27272D; border: 1px solid rgba(255, 255, 255, 0.10);
+  background: #222228; border: 1px solid rgba(255, 255, 255, 0.10);
   color: #FFFFFF; font-size: 13px; font-weight: 600;
   display: inline-flex; align-items: center; justify-content: center; position: relative;
 }
-.inbox-dot {
-  position: absolute; top: 0; right: 0; width: 8px; height: 8px; border-radius: 50%;
-  background: #4DD8A8; border: 1.5px solid #111113;
+.inbox-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.inbox-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.inbox-card-name { font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
+.inbox-card-tag { font-size: 11px; color: #7E7E8A; margin-left: 6px; font-weight: 400; }
+.inbox-card-time { font-family: var(--mono); font-size: 11px; color: #6E6E7A; flex-shrink: 0; }
+.inbox-card-txt { margin: 0; font-size: 13px; line-height: 1.55; color: #C4C4CE; word-break: break-word; }
+.inbox-card-acts { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.inbox-reply-btn {
+  height: 28px; padding: 0 12px; border-radius: 999px;
+  background: #1D1D22; border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #E2E2EC; font-size: 12px; font-weight: 500; transition: background 120ms, color 120ms;
 }
-.inbox-tmeta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.inbox-trow1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.inbox-tname { font-size: 13px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.inbox-ttime { font-family: var(--mono); font-size: 10.5px; color: #6E6E78; flex-shrink: 0; }
-.inbox-tsnip { font-size: 11.5px; color: #8A8A94; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.inbox-chat { display: flex; flex-direction: column; min-height: 0; background: #141414; }
-.inbox-chat-hd {
-  padding: 12px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
-}
-.inbox-chat-peer { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.inbox-chat-name { font-size: 14px; font-weight: 600; color: #FFFFFF; }
-.inbox-chat-role { font-size: 11.5px; color: #84848E; margin-top: 1px; }
-.inbox-visit-btn {
-  height: 30px; padding: 0 12px; border-radius: 999px; flex-shrink: 0;
-  background: #222226; border: 1px solid rgba(255, 255, 255, 0.10);
-  color: #D8D8E2; font-size: 12px; font-weight: 500; transition: background 120ms, color 120ms;
-}
-.inbox-visit-btn:hover { background: #2D2D34; color: #FFFFFF; }
-.inbox-msgs {
-  flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px;
-  display: flex; flex-direction: column; gap: 12px;
-}
-.inbox-msg { max-width: 78%; display: flex; flex-direction: column; gap: 4px; }
-.inbox-msg.in { align-self: flex-start; }
-.inbox-msg.out { align-self: flex-end; align-items: flex-end; }
-.inbox-bub {
-  padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.55;
-  color: #EAEAF0; background: #1E1E22; border: 1px solid rgba(255, 255, 255, 0.06);
-  word-break: break-word;
-}
-.inbox-msg.out .inbox-bub {
-  background: #27292E; border-color: rgba(255, 255, 255, 0.10); color: #FFFFFF;
-}
-.inbox-mtime { font-family: var(--mono); font-size: 10.5px; color: #686872; padding: 0 2px; }
-.inbox-comp {
-  padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, 0.07);
-  display: flex; align-items: center; gap: 10px; flex-shrink: 0; background: #121214;
-}
-.inbox-in {
-  flex: 1; min-width: 0; height: 38px; padding: 0 14px; border-radius: 999px;
-  background: #1C1C20; border: 1px solid rgba(255, 255, 255, 0.10);
-  color: #FFFFFF; font-size: 13px; outline: none;
-}
-.inbox-in:focus { border-color: rgba(255, 255, 255, 0.26); }
-.inbox-send {
-  height: 38px; padding: 0 18px; border-radius: 999px; flex-shrink: 0;
-  background: #FFFFFF; color: #0A0A0A; font-size: 13px; font-weight: 600;
-  transition: background 120ms;
-}
-.inbox-send:hover { background: #E9E9EE; }
-@media (max-width: 700px) {
-  .inbox-main { grid-template-columns: 1fr; }
-  .inbox-list { max-height: 170px; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-}
+.inbox-reply-btn:hover { background: #282830; color: #FFFFFF; }
+.inbox-visit-link { font-size: 12px; color: #8A8A96; padding: 0 4px; transition: color 120ms; }
+.inbox-visit-link:hover { color: #FFFFFF; }
 .ud-head-row {
   display: flex; align-items: center; gap: 10px; min-width: 0;
 }
@@ -989,27 +998,11 @@ body.topbar-light .top-cr-pill:hover {
     </div>
   </div>
 
-  <!-- GLOBAL DIRECT MESSAGE INBOX MODAL -->
-  <div class="inbox-ov" id="inbox-ov" role="dialog" aria-modal="true" aria-label="我的信箱">
+  <!-- BEHANCE-STYLE ONE-SHOT MESSAGE & SIMPLE INBOX MODAL -->
+  <div class="inbox-ov" id="inbox-ov" role="dialog" aria-modal="true" aria-label="发送消息">
     <div class="inbox-dlg">
-      <div class="inbox-hd">
-        <div class="inbox-hd-l">
-          <span class="inbox-hd-title">我的信箱</span>
-          <span class="inbox-hd-sub" id="inbox-hd-sub">创作者私信与项目咨询</span>
-        </div>
-        <button type="button" class="inbox-close" id="inbox-close-btn" aria-label="关闭">×</button>
-      </div>
-      <div class="inbox-main">
-        <div class="inbox-list" id="inbox-list"></div>
-        <div class="inbox-chat">
-          <div class="inbox-chat-hd" id="inbox-chat-hd"></div>
-          <div class="inbox-msgs" id="inbox-msgs"></div>
-          <form class="inbox-comp" id="inbox-form" autocomplete="off">
-            <input type="text" class="inbox-in" id="inbox-input" placeholder="输入私信内容，按 Enter 发送..." />
-            <button type="submit" class="inbox-send">发送</button>
-          </form>
-        </div>
-      </div>
+      <button type="button" class="inbox-close" id="inbox-close-btn" aria-label="关闭">×</button>
+      <div class="inbox-body" id="inbox-body"></div>
     </div>
   </div>
 </div>
@@ -1643,7 +1636,10 @@ body.topbar-light .top-cr-pill:hover {
     return '今天 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
 
-  var inboxActiveId = '';
+  var inboxViewMode = 'list'; // 'compose' | 'sent' | 'list'
+  var inboxComposeTarget = null;
+  var inboxOpenedFromList = false;
+
   function syncInboxBadges() {
     var list = loadInboxThreads();
     var totalUnread = list.reduce(function (sum, t) { return sum + (t.unread || 0); }, 0);
@@ -1657,99 +1653,161 @@ body.topbar-light .top-cr-pill:hover {
   }
 
   function renderInboxModal() {
-    var list = loadInboxThreads();
-    if (!inboxActiveId || !list.some(function (t) { return t.creatorId === inboxActiveId; })) {
-      inboxActiveId = list[0] ? list[0].creatorId : '';
-    }
-    var active = list.find(function (t) { return t.creatorId === inboxActiveId; }) || null;
-    if (active && active.unread) {
-      active.unread = 0;
-      saveInboxThreads(list);
-      syncInboxBadges();
-    }
-    var subEl = document.getElementById('inbox-hd-sub');
-    if (subEl) subEl.textContent = '共 ' + list.length + ' 个会话 · 支持创作者私信与项目咨询';
+    var body = document.getElementById('inbox-body');
+    if (!body) return;
+    var ov = document.getElementById('inbox-ov');
 
-    var listEl = document.getElementById('inbox-list');
-    if (listEl) {
-      listEl.innerHTML = list.map(function (t) {
-        var last = t.messages && t.messages.length ? t.messages[t.messages.length - 1] : null;
-        return '<button type="button" class="inbox-thread' + (t.creatorId === inboxActiveId ? ' active' : '') + '" data-thread-id="' + escInbox(t.creatorId) + '">' +
-          '<span class="inbox-av">' + escInbox(t.avatar || t.name.slice(0, 1)) + (t.unread ? '<span class="inbox-dot"></span>' : '') + '</span>' +
-          '<span class="inbox-tmeta">' +
-            '<span class="inbox-trow1"><span class="inbox-tname">' + escInbox(t.name) + '</span><span class="inbox-ttime">' + escInbox(last ? last.time : '') + '</span></span>' +
-            '<span class="inbox-tsnip">' + escInbox(last ? last.text : '开始与创作者对话…') + '</span>' +
-          '</span>' +
-        '</button>';
-      }).join('');
-      listEl.querySelectorAll('[data-thread-id]').forEach(function (btn) {
-        btn.onclick = function () {
-          inboxActiveId = btn.getAttribute('data-thread-id');
-          renderInboxModal();
-        };
-      });
-    }
-
-    var hdEl = document.getElementById('inbox-chat-hd');
-    var msgsEl = document.getElementById('inbox-msgs');
-    if (hdEl && active) {
-      hdEl.innerHTML =
-        '<div class="inbox-chat-peer">' +
-          '<span class="inbox-av">' + escInbox(active.avatar || active.name.slice(0, 1)) + '</span>' +
-          '<div><div class="inbox-chat-name">' + escInbox(active.name) + '</div><div class="inbox-chat-role">' + escInbox([active.badge, active.specialty].filter(Boolean).join(' · ')) + '</div></div>' +
+    if (inboxViewMode === 'compose' && inboxComposeTarget) {
+      var target = inboxComposeTarget;
+      var av = target.avatar || (target.name ? target.name.slice(0, 1) : '创');
+      if (ov) ov.setAttribute('aria-label', '给 ' + target.name + ' 发送消息');
+      body.innerHTML =
+        (inboxOpenedFromList ? '<button type="button" class="msg-back" id="msg-back-btn">← 返回我的信箱</button>' : '') +
+        '<div class="msg-head">' +
+          '<span class="msg-av">' + escInbox(av) + '</span>' +
+          '<h2 class="msg-title">给 ' + escInbox(target.name) + ' 发送消息</h2>' +
         '</div>' +
-        '<button type="button" class="inbox-visit-btn" id="inbox-visit-profile">查看主页 →</button>';
-      var vpBtn = document.getElementById('inbox-visit-profile');
-      if (vpBtn) {
-        vpBtn.onclick = function () {
-          closeInboxModal();
-          if (currentFrameName === 'discover' && iframe && iframe.contentWindow) {
-            try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-profile', creatorId: active.creatorId }, '*'); return; } catch (_) {}
+        '<form id="msg-compose-form" style="display:flex;flex-direction:column;gap:18px" autocomplete="off">' +
+          '<div class="msg-card">' +
+            '<label class="msg-label" for="msg-textarea">您的消息</label>' +
+            '<textarea class="msg-textarea" id="msg-textarea" rows="6" placeholder="输入想咨询的资产规格、授权或合作需求…"></textarea>' +
+          '</div>' +
+          '<div class="msg-foot">' +
+            '<button type="submit" class="msg-send-btn" id="msg-send-btn" disabled>发送</button>' +
+          '</div>' +
+        '</form>';
+
+      var backBtn = document.getElementById('msg-back-btn');
+      if (backBtn) backBtn.onclick = function () { inboxViewMode = 'list'; renderInboxModal(); };
+      var ta = document.getElementById('msg-textarea');
+      var sendBtn = document.getElementById('msg-send-btn');
+      if (ta && sendBtn) {
+        ta.addEventListener('input', function () {
+          sendBtn.disabled = !ta.value.trim();
+        });
+        setTimeout(function () { ta.focus(); }, 30);
+      }
+      var form = document.getElementById('msg-compose-form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var txt = ta ? ta.value.trim() : '';
+          if (!txt) return;
+          var list = loadInboxThreads();
+          var found = list.find(function (t) { return t.creatorId === target.id; });
+          if (!found) {
+            found = {
+              creatorId: target.id,
+              name: target.name || '创作者',
+              avatar: av,
+              badge: target.badge || '创作者',
+              specialty: target.specialty || '',
+              unread: 0,
+              messages: []
+            };
           }
-          navigateTo('discover', { mode: 'profile', creatorId: active.creatorId });
-        };
+          found.messages.push({ dir: 'out', text: txt, time: inboxNowTime() });
+          list = [found].concat(list.filter(function (t) { return t.creatorId !== found.creatorId; }));
+          saveInboxThreads(list);
+          syncInboxBadges();
+          inboxViewMode = 'sent';
+          renderInboxModal();
+        });
       }
+      return;
     }
-    if (msgsEl && active) {
-      if (!active.messages || !active.messages.length) {
-        msgsEl.innerHTML = '<div style="margin:auto;text-align:center;color:#7A7A84;font-size:12.5px">向 ' + escInbox(active.name) + ' 发送第一条私信，咨询资产规格或定制合作</div>';
-      } else {
-        msgsEl.innerHTML = active.messages.map(function (m) {
-          return '<div class="inbox-msg ' + (m.dir === 'out' ? 'out' : 'in') + '">' +
-            '<div class="inbox-bub">' + escInbox(m.text) + '</div>' +
-            '<span class="inbox-mtime">' + escInbox(m.time || '') + '</span>' +
+
+    if (inboxViewMode === 'sent' && inboxComposeTarget) {
+      var sentTo = inboxComposeTarget;
+      body.innerHTML =
+        '<div class="msg-done">' +
+          '<span class="msg-done-ico" aria-hidden="true">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+          '</span>' +
+          '<h2 class="msg-done-t">消息已发送给 ' + escInbox(sentTo.name) + '</h2>' +
+          '<p class="msg-done-p">对方收到并回复后，消息会同步保存在您的信箱中。</p>' +
+          '<div class="msg-done-acts">' +
+            '<button type="button" class="msg-sec-btn" id="msg-send-more">再发一条</button>' +
+            '<button type="button" class="msg-send-btn" id="msg-done-close">完成</button>' +
+          '</div>' +
+        '</div>';
+      var moreBtn = document.getElementById('msg-send-more');
+      if (moreBtn) moreBtn.onclick = function () { inboxViewMode = 'compose'; renderInboxModal(); };
+      var doneBtn = document.getElementById('msg-done-close');
+      if (doneBtn) doneBtn.onclick = closeInboxModal;
+      return;
+    }
+
+    // Simple single-column inbox list (no split-pane IM)
+    var list = loadInboxThreads();
+    var changed = false;
+    list.forEach(function (t) { if (t.unread) { t.unread = 0; changed = true; } });
+    if (changed) { saveInboxThreads(list); syncInboxBadges(); }
+    if (ov) ov.setAttribute('aria-label', '我的信箱');
+
+    body.innerHTML =
+      '<div class="inbox-simple-hd">' +
+        '<h2 class="inbox-simple-title">我的信箱</h2>' +
+        '<span class="inbox-simple-sub">共 ' + list.length + ' 条站内消息 · 点击回复可向对方发送一次性私信</span>' +
+      '</div>' +
+      '<div class="inbox-simple-list">' +
+        (list.length ? list.map(function (t) {
+          var last = t.messages && t.messages.length ? t.messages[t.messages.length - 1] : null;
+          var dirTag = last && last.dir === 'out' ? '我发出的' : (t.badge || '创作者');
+          return '<div class="inbox-card">' +
+            '<span class="inbox-av">' + escInbox(t.avatar || t.name.slice(0, 1)) + '</span>' +
+            '<div class="inbox-card-main">' +
+              '<div class="inbox-card-top">' +
+                '<div><span class="inbox-card-name">' + escInbox(t.name) + '</span><span class="inbox-card-tag">' + escInbox(dirTag) + '</span></div>' +
+                '<span class="inbox-card-time">' + escInbox(last ? last.time : '') + '</span>' +
+              '</div>' +
+              '<p class="inbox-card-txt">' + escInbox(last ? last.text : '暂无消息') + '</p>' +
+              '<div class="inbox-card-acts">' +
+                '<button type="button" class="inbox-reply-btn" data-reply-id="' + escInbox(t.creatorId) + '">回复消息</button>' +
+                '<button type="button" class="inbox-visit-link" data-visit-id="' + escInbox(t.creatorId) + '">查看主页 →</button>' +
+              '</div>' +
+            '</div>' +
           '</div>';
-        }).join('');
-        msgsEl.scrollTop = msgsEl.scrollHeight;
-      }
-    }
+        }).join('') : '<div style="padding:36px 12px;text-align:center;color:#7A7A86;font-size:13px">暂无站内消息</div>') +
+      '</div>';
+
+    body.querySelectorAll('[data-reply-id]').forEach(function (btn) {
+      btn.onclick = function () {
+        var cid = btn.getAttribute('data-reply-id');
+        var peer = list.find(function (x) { return x.creatorId === cid; });
+        if (!peer) return;
+        inboxComposeTarget = { id: peer.creatorId, name: peer.name, avatar: peer.avatar, badge: peer.badge, specialty: peer.specialty };
+        inboxOpenedFromList = true;
+        inboxViewMode = 'compose';
+        renderInboxModal();
+      };
+    });
+    body.querySelectorAll('[data-visit-id]').forEach(function (btn) {
+      btn.onclick = function () {
+        var cid = btn.getAttribute('data-visit-id');
+        closeInboxModal();
+        if (currentFrameName === 'discover' && iframe && iframe.contentWindow) {
+          try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-profile', creatorId: cid }, '*'); return; } catch (_) {}
+        }
+        navigateTo('discover', { mode: 'profile', creatorId: cid });
+      };
+    });
   }
 
   function openInboxModal(creator) {
     setUserMenuOpen(false);
-    var list = loadInboxThreads();
     if (creator && creator.id) {
-      var found = list.find(function (t) { return t.creatorId === creator.id; });
-      if (!found) {
-        found = {
-          creatorId: creator.id,
-          name: creator.name || '创作者',
-          avatar: creator.avatar || (creator.name ? creator.name.slice(0, 1) : '创'),
-          badge: creator.badge || '创作者',
-          specialty: creator.specialty || '',
-          unread: 0,
-          messages: []
-        };
-        list.unshift(found);
-        saveInboxThreads(list);
-      }
-      inboxActiveId = found.creatorId;
+      inboxComposeTarget = creator;
+      inboxOpenedFromList = false;
+      inboxViewMode = 'compose';
+    } else {
+      inboxComposeTarget = null;
+      inboxOpenedFromList = false;
+      inboxViewMode = 'list';
     }
     var ov = document.getElementById('inbox-ov');
     if (ov) ov.classList.add('open');
     renderInboxModal();
-    var inp = document.getElementById('inbox-input');
-    if (inp) setTimeout(function () { inp.focus(); }, 40);
   }
   function closeInboxModal() {
     var ov = document.getElementById('inbox-ov');
@@ -1763,45 +1821,6 @@ body.topbar-light .top-cr-pill:hover {
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && inboxOv && inboxOv.classList.contains('open')) closeInboxModal();
   });
-  var inboxForm = document.getElementById('inbox-form');
-  if (inboxForm) {
-    inboxForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var inp = document.getElementById('inbox-input');
-      var txt = inp ? inp.value.trim() : '';
-      if (!txt || !inboxActiveId) return;
-      var list = loadInboxThreads();
-      var target = list.find(function (t) { return t.creatorId === inboxActiveId; });
-      if (!target) return;
-      var isFirstOut = !target.messages.some(function (m) { return m.dir === 'out'; });
-      target.messages.push({ dir: 'out', text: txt, time: inboxNowTime() });
-      // Move active thread to top
-      list = [target].concat(list.filter(function (t) { return t.creatorId !== inboxActiveId; }));
-      saveInboxThreads(list);
-      inp.value = '';
-      renderInboxModal();
-      if (isFirstOut) {
-        var replyPeerId = target.creatorId;
-        var replyPeerName = target.name;
-        setTimeout(function () {
-          var cur = loadInboxThreads();
-          var peer = cur.find(function (t) { return t.creatorId === replyPeerId; });
-          if (!peer) return;
-          peer.messages.push({
-            dir: 'in',
-            text: '已收到您的私信！我是 ' + replyPeerName + '，稍后查看具体需求后第一时间回复您。',
-            time: inboxNowTime()
-          });
-          if (!inboxOv || !inboxOv.classList.contains('open') || inboxActiveId !== replyPeerId) {
-            peer.unread = (peer.unread || 0) + 1;
-          }
-          saveInboxThreads(cur);
-          syncInboxBadges();
-          if (inboxOv && inboxOv.classList.contains('open')) renderInboxModal();
-        }, 900);
-      }
-    });
-  }
 
   var udInboxBtn = document.getElementById('ud-inbox-btn');
   if (udInboxBtn) udInboxBtn.addEventListener('click', function () { openInboxModal(null); });
