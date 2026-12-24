@@ -273,25 +273,10 @@ input, select { font: inherit; color: inherit; }
 .dv-ai-usage-list { display: flex; flex-direction: column; gap: 7px; font-size: 12px; line-height: 1.55; color: #A6A6B2; }
 .dv-ai-usage-row strong { color: #E4E4EE; font-weight: 600; }
 
-.dv-gl-hint {
-  position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%); z-index: 4;
-  padding: 4px 12px; border-radius: 999px;
-  background: rgba(16, 16, 20, 0.72); color: #9A9AA6;
-  font-size: 11px; pointer-events: none; white-space: nowrap;
-}
 .dv-gl-loading {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 12.5px; color: #8A8A96; pointer-events: none; z-index: 3;
 }
-.c-3d-tag {
-  position: absolute; top: 10px; right: 10px; z-index: 3;
-  height: 20px; padding: 0 6px; border-radius: 5px;
-  background: rgba(16, 16, 20, 0.72); color: #D4D4DE;
-  font-family: var(--mono); font-size: 10px; font-weight: 600;
-  display: inline-flex; align-items: center; pointer-events: none;
-  transition: opacity 140ms;
-}
-.card:hover .c-3d-tag { opacity: 0; }
 
 /* Market Card Binary AI Disclosure Tag & Creator Row */
 .c-origin {
@@ -2403,7 +2388,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
             <div class="mkt-bar-top">
               <button type="button" class="mkt-back-official" id="mkt-back-official" hidden>← 返回官方库</button>
               <span class="mkt-kicker">创作者市场</span>
-              <span class="mkt-cnt" id="mkt-cnt">9 件</span>
+              <span class="mkt-cnt" id="mkt-cnt">7 件</span>
               <span class="mkt-creator-chip" id="mkt-creator-chip" hidden>
                 <span id="mkt-creator-chip-txt"></span>
                 <button type="button" id="mkt-creator-chip-x" aria-label="清除创作者筛选">×</button>
@@ -2604,7 +2589,8 @@ function navTo(page, params) {
     try {
       var raw = localStorage.getItem(MARKET_PUB_KEY);
       var arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (x) { return x && x.glbUrl; });
     } catch (_) { return []; }
   }
   function savePublishedMarketAssets(arr) {
@@ -5748,9 +5734,9 @@ function navTo(page, params) {
     var selectedWorkIdx = 0;
 
     var WORKSHOP_SAMPLES = [
-      { title: '工业便携式泡沫灭火器（工坊版）', category: '写实道具', image: 'assets/market-banner/art_86.png', polys: '14.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成 + 人工重拓扑与材质细化）' },
-      { title: '青铜饕餮衔环兽首摆件', category: '风格化', image: 'assets/market-banner/art_94.png', polys: '26.4k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成 + 人工雕塑精修）' },
-      { title: '半透明橙色机油桶潮流道具', category: '风格化', image: 'assets/market-banner/art_85.png', polys: '36.2k Tris', topoPassed: false, originTier: 'ai_generated', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成）' }
+      { title: '近未来黑银手提探照灯', category: '硬表面装备', image: 'assets/hero-models/thumb_03.png', glbUrl: 'assets/hero-models/hero_03_scifi_lantern.glb', polys: '23.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI' },
+      { title: '重装机甲胸像概念白模', category: '赛博科幻', image: 'assets/hero-models/thumb_06.png', glbUrl: 'assets/hero-models/hero_06_mecha_bust.glb', polys: '24.4k Tris', topoPassed: true, originTier: 'ai_generated', originLabel: '含 AI', aiPercent: '含 AI' },
+      { title: '复古双反胶片相机白模', category: '写实道具', image: 'assets/hero-models/thumb_07.png', glbUrl: 'assets/hero-models/hero_07_vintage_camera.glb', polys: '23.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI' }
     ];
 
     function renderPubBody() {
@@ -5838,13 +5824,14 @@ function navTo(page, params) {
 
         var oTier = isWS ? wsPick.originTier : localOrigin;
         var oLabel = oTier === 'human' ? '不含 AI' : '含 AI';
-        var imgPath = isWS ? wsPick.image : 'assets/market-banner/art_91.png';
+        var imgPath = isWS ? wsPick.image : 'assets/hero-models/thumb_01.png';
+        var glbPath = isWS ? wsPick.glbUrl : 'assets/hero-models/hero_01_stone_lantern.glb';
         var newItem = {
           id: 'mkt-u' + String(Date.now()).slice(-5),
           isMarket: true,
           originTier: oTier,
           originLabel: oLabel,
-          aiPercent: isWS ? wsPick.aiPercent : (oTier === 'human' ? '不含 AI（创作者声明全程人工制作）' : '含 AI（创作者声明制作流程含 AI 参与）'),
+          aiPercent: oLabel,
           title: titleVal,
           en: titleVal,
           category: catVal,
@@ -5855,6 +5842,7 @@ function navTo(page, params) {
           source: oTier === 'human' ? 'creator' : oTier,
           creatorId: 'cr-me',
           image: imgPath,
+          glbUrl: glbPath,
           alpha: true,
           ratio: 1.0,
           resolution: '4K PBR',
