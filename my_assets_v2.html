@@ -58,35 +58,28 @@ button { background: none; border: none; cursor: pointer; }
 
 /* Behance-Style Full-Width Top Cover Banner */
 .ma-cover {
-  position: relative; width: 100%; height: 210px; overflow: hidden;
-  background: linear-gradient(135deg, #16181F 0%, #101115 55%, #0D0E12 100%);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  position: relative; width: 100%; height: 224px; overflow: hidden;
+  background: #0E1014;
 }
 .ma-cover-img {
-  width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.62;
-  transition: opacity 200ms ease, transform 320ms ease;
+  width: 100%; height: 100%; object-fit: cover; object-position: center center;
+  display: block; opacity: 0.96;
+  transition: opacity 200ms ease;
 }
-.ma-cover:hover .ma-cover-img { opacity: 0.5; }
 .ma-cover::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(12,12,15,0.22) 0%, rgba(12,12,15,0.18) 52%, rgba(15,15,15,0.92) 100%);
+  background: linear-gradient(180deg, rgba(14,16,20,0) 68%, rgba(0,0,0,0.52) 100%);
 }
 .ma-cover-upload {
-  position: absolute; inset: 0; z-index: 3; margin: auto; width: fit-content; height: fit-content;
-  display: flex; flex-direction: column; align-items: center; gap: 7px;
-  padding: 12px 22px; border-radius: 12px;
-  color: rgba(255,255,255,0.78); transition: color 140ms, background 140ms;
+  position: absolute; top: 16px; right: 24px; z-index: 3;
+  height: 32px; padding: 0 14px; border-radius: 999px;
+  background: rgba(16,16,20,0.72); color: rgba(255,255,255,0.88);
+  font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 160ms ease, background 140ms, color 140ms;
 }
-.ma-cover-upload:hover { color: #FFFFFF; background: rgba(15,15,18,0.52); }
-.ma-cover-ico {
-  width: 36px; height: 36px; border-radius: 50%;
-  background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
-  display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF;
-  transition: background 140ms, transform 140ms;
-}
-.ma-cover-upload:hover .ma-cover-ico { background: rgba(255,255,255,0.24); transform: translateY(-1px); }
-.ma-cover-t { font-size: 13px; font-weight: 500; letter-spacing: 0.01em; }
-.ma-cover-sub { font-size: 11px; color: rgba(255,255,255,0.55); }
+.ma-cover:hover .ma-cover-upload, .ma-cover-upload:focus-visible { opacity: 1; }
+.ma-cover-upload:hover { background: rgba(28,28,34,0.92); color: #FFFFFF; }
 
 /* Behance-Style 2-Column Body */
 .ma-layout {
@@ -539,15 +532,9 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   <main class="px-wrap">
     <!-- Behance-Style Full-Width Cover Banner -->
     <div class="ma-cover" id="ma-cover">
-      <img class="ma-cover-img" id="ma-cover-img" src="assets/live/banners/27_SC70m841.webp" alt="个人主页封面" />
+      <img class="ma-cover-img" id="ma-cover-img" src="assets/profile-default-cover.jpg" alt="个人主页封面" />
       <input type="file" id="ma-cover-file" accept="image/*" hidden />
-      <button type="button" class="ma-cover-upload" id="ma-cover-btn" title="更换主页横幅图像">
-        <span class="ma-cover-ico" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
-        </span>
-        <span class="ma-cover-t">更换横幅图像</span>
-        <span class="ma-cover-sub">建议尺寸 2400 × 400px</span>
-      </button>
+      <button type="button" class="ma-cover-upload" id="ma-cover-btn" title="更换主页封面">更换封面</button>
     </div>
 
     <!-- Behance-Style 2-Column Layout: Left Profile Rail + Right Works & Workspace -->
@@ -740,14 +727,19 @@ function openWorkshopWith(assetOrId) {
     company: '独立创作者',
     city: '上海 · 中国',
     website: 'pbrmax.cn/linwei',
-    cover: 'assets/live/banners/27_SC70m841.webp'
+    cover: 'assets/profile-default-cover.jpg'
   };
   function loadSelfProfile() {
     try {
       var raw = localStorage.getItem(SELF_PROF_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') return Object.assign({}, DEFAULT_SELF_PROF, parsed);
+        if (parsed && typeof parsed === 'object') {
+          if (!parsed.cover || parsed.cover === 'assets/live/banners/27_SC70m841.webp') {
+            parsed.cover = DEFAULT_SELF_PROF.cover;
+          }
+          return Object.assign({}, DEFAULT_SELF_PROF, parsed);
+        }
       }
     } catch (_) {}
     return Object.assign({}, DEFAULT_SELF_PROF);
