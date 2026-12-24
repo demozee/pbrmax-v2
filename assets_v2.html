@@ -5641,7 +5641,7 @@ function navTo(page, params) {
           (inCartNow ? '已加购' : '加入购物车') +
         '</button>';
     } else if (isOwned) {
-      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-buy-btn"><span>下载导出清单</span><span class="dv-buy-sz">~' + estMB + ' MB</span></button>' +
+      primaryActionHtml = '<button type="button" class="dv-buy" id="dv-buy-btn"><span>下载资源包</span><span class="dv-buy-sz">~' + estMB + ' MB</span></button>' +
         '<button type="button" class="dv-drop" id="dv-drop-btn" aria-haspopup="menu" aria-expanded="false">导出</button>';
     } else if (dp.isFree && (isMarket || !isEnt)) {
       primaryActionHtml = '<button type="button" class="dv-buy" id="dv-free-claim-btn">免费领取</button>';
@@ -5904,7 +5904,7 @@ function navTo(page, params) {
     var footPriceHtml = dp.isIp
       ? '<strong class="dv-price-num neutral">单独咨询</strong><span class="dv-price-inline">按具体项目单独签约</span>'
       : (isOwned
-        ? '<strong class="dv-price-num owned">已拥有</strong><span class="dv-price-inline">导出设置与资产信息 · JSON</span>'
+        ? '<strong class="dv-price-num owned">已拥有</strong><span class="dv-price-inline">' + activeCfg.name + ' · ' + activeCfg.res + ' ' + activeCfg.fmt + '</span>'
         : (dp.isFree && (isMarket || !isEnt)
           ? '<strong class="dv-price-num neutral">' + (isMarket ? '免费' : '限免') + '</strong><span class="dv-price-inline">' + (isMarket ? '创作者免费共享 · 市场作品' : '今日限免 · 个人非商业使用') + '</span>'
           : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '企业商用授权 · 含授权证书') : '个人非商业使用') + '</span>'));
@@ -6176,7 +6176,7 @@ function navTo(page, params) {
     function doDownload(eng) {
       var cfg = exportForAsset(getActiveExportConfig(exportSt),it);
       window.PBRMAX_EXPORT.manifest([it],cfg,eng==='dl'?null:eng);
-      toast(eng === 'dl' ? ('已请求下载导出清单（约 ' + estimateMB(cfg) + ' MB 配置 · JSON）') : ('已生成 ' + eng + ' 导出配置'));
+      toast(eng === 'dl' ? ('已开始下载资源包 · ' + cfg.res + ' ' + cfg.fmt + '（~' + estimateMB(cfg) + ' MB）') : ('已推送至 ' + eng + '（' + cfg.res + ' ' + cfg.fmt + '）'));
     }
     var ipBtn = document.getElementById('dv-ip-btn');
     if (ipBtn) ipBtn.onclick = function () { if (window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.openIpInquiry(buildCheckoutPayload()); };
