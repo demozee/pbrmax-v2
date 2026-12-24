@@ -186,26 +186,27 @@ input, select { font: inherit; color: inherit; }
   background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
   background-size: 22px 22px; opacity: 0.72;
 }
-.mkt-collage {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+/* Tilted 2-row staggered background-free 3D showcase wall (mirrors .ch-daily-wall geometry without tile backgrounds) */
+.mkt-wall {
+  position: absolute; top: -44px; bottom: -44px; right: -26px; width: 64%; z-index: 1;
+  display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  transform: rotate(-7deg); transform-origin: center center; pointer-events: none;
 }
-.mkt-art {
-  position: absolute; display: block; height: auto; user-select: none; pointer-events: none;
-  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.62));
+.mkt-wall-row {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px;
 }
-/* Unified -16deg inward-leaning 9-asset 2-row diagonal wall with fixed px rhythm */
-.mkt-art.a89 { right: 504px; top: 10px; width: 132px; transform: scaleX(-1) rotate(14deg); opacity: 0.52; z-index: 1; }
-.mkt-art.a91 { right: 416px; top: -16px; width: 78px; transform: rotate(-16deg); opacity: 0.88; z-index: 2; }
-.mkt-art.a86 { right: 288px; top: -10px; width: 102px; transform: rotate(4deg); z-index: 2; }
-.mkt-art.a88 { right: 146px; top: 10px; width: 122px; transform: rotate(-16deg); z-index: 3; }
-.mkt-art.a85 { right: 14px; top: -18px; width: 108px; transform: rotate(2deg); z-index: 3; }
-.mkt-art.a92 { right: 404px; bottom: -20px; width: 176px; transform: rotate(-8deg); opacity: 0.68; z-index: 1; }
-.mkt-art.a90 { right: 282px; bottom: -56px; width: 112px; transform: rotate(-16deg); z-index: 3; }
-.mkt-art.a93 { right: 148px; bottom: -58px; width: 116px; transform: scaleX(-1) rotate(16deg); z-index: 3; }
-.mkt-art.a94 { right: 14px; bottom: -78px; width: 112px; transform: rotate(-16deg); z-index: 4; }
+.mkt-wall-row.is-offset { transform: translateX(48px); }
+.mkt-wall-cell {
+  aspect-ratio: 1 / 1; background: transparent; border: 0;
+  display: flex; align-items: center; justify-content: center; padding: 6px;
+}
+.mkt-wall-cell img {
+  width: 100%; height: 100%; object-fit: contain; display: block; user-select: none;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.58));
+}
 .mkt-banner-scrim {
   position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(90deg, rgba(7, 7, 9, 0.98) 0%, rgba(7, 7, 9, 0.92) 34%, rgba(7, 7, 9, 0.42) 54%, rgba(7, 7, 9, 0.0) 74%);
+  background: linear-gradient(90deg, #070709 0%, #070709 32%, rgba(7, 7, 9, 0.90) 44%, rgba(7, 7, 9, 0.30) 60%, rgba(7, 7, 9, 0.0) 76%);
 }
 .mkt-banner-body {
   position: relative; z-index: 3; flex: 1; min-width: 0; max-width: 480px;
@@ -252,9 +253,8 @@ input, select { font: inherit; color: inherit; }
 }
 .mkt-pub-btn:hover { background: #EAEAEF; }
 @media (max-width: 960px) {
-  .mkt-banner-body { padding: 22px 24px; }
-  .mkt-collage { opacity: 0.42; }
-  .mkt-art.a92 { display: none; }
+  .mkt-banner-body { padding: 26px 24px; }
+  .mkt-wall { opacity: 0.42; width: 78%; }
 }
 
 /* Market Card Origin Tag & Creator Row */
@@ -2298,16 +2298,21 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
       <section id="features" aria-label="精选场景包与运营专题"></section>
       <section class="mkt-bar" id="mkt-bar" aria-label="创作者市场" hidden>
         <div class="mkt-banner-dots" aria-hidden="true"></div>
-        <div class="mkt-collage" aria-hidden="true">
-          <img class="mkt-art a89" src="assets/market-banner/art_89.png" alt="" />
-          <img class="mkt-art a91" src="assets/market-banner/art_91.png" alt="" />
-          <img class="mkt-art a86" src="assets/market-banner/art_86.png" alt="" />
-          <img class="mkt-art a92" src="assets/market-banner/art_92.png" alt="" />
-          <img class="mkt-art a90" src="assets/market-banner/art_90.png" alt="" />
-          <img class="mkt-art a88" src="assets/market-banner/art_88.png" alt="" />
-          <img class="mkt-art a93" src="assets/market-banner/art_93.png" alt="" />
-          <img class="mkt-art a85" src="assets/market-banner/art_85.png" alt="" />
-          <img class="mkt-art a94" src="assets/market-banner/art_94.png" alt="" />
+        <div class="mkt-wall" aria-hidden="true">
+          <div class="mkt-wall-row">
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_89.png" alt="" /></div>
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_91.png" alt="" /></div>
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_86.png" alt="" /></div>
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_88.png" alt="" /></div>
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_85.png" alt="" /></div>
+          </div>
+          <div class="mkt-wall-row is-offset">
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_92.png" alt="" /></div>
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_90.png" alt="" /></div>
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_93.png" alt="" /></div>
+            <div class="mkt-wall-cell"><img src="assets/market-banner/art_94.png" alt="" /></div>
+            <div class="mkt-wall-cell"><img src="assets/everyday-cutouts/camera/front.png" alt="" /></div>
+          </div>
         </div>
         <div class="mkt-banner-scrim" aria-hidden="true"></div>
         <div class="mkt-banner-body">
