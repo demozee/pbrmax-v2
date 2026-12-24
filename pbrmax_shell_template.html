@@ -231,6 +231,11 @@ body.topbar-light .top-cr-pill:hover {
   border-radius: 16px; background: #161618; border: none;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.84);
   display: flex; flex-direction: column; overflow: hidden;
+  transition: width 160ms ease;
+}
+.inbox-dlg.wide {
+  width: min(860px, 94vw);
+  height: min(640px, calc(100vh - 48px));
 }
 .inbox-close {
   position: absolute; top: 18px; right: 18px; z-index: 4;
@@ -240,8 +245,11 @@ body.topbar-light .top-cr-pill:hover {
 }
 .inbox-close:hover { background: #26262B; color: #FFFFFF; }
 .inbox-body {
-  padding: 28px 28px 26px; overflow-y: auto;
-  display: flex; flex-direction: column; gap: 20px;
+  padding: 28px 28px 26px; overflow-y: auto; flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.inbox-dlg.wide .inbox-body {
+  padding: 26px 30px 22px; overflow: hidden;
 }
 .msg-back {
   width: fit-content; font-size: 12.5px; color: #8A8A96; padding: 0;
@@ -299,37 +307,91 @@ body.topbar-light .top-cr-pill:hover {
 }
 .msg-sec-btn:hover { background: #2E2E36; color: #FFFFFF; }
 
-/* Lightweight Single-Column Inbox Notice List (Tonal, Borderless) */
-.inbox-simple-hd { display: flex; flex-direction: column; gap: 3px; padding-right: 36px; }
-.inbox-simple-title { margin: 0; font-size: 17px; font-weight: 600; color: #FFFFFF; }
-.inbox-simple-sub { font-size: 12.5px; color: #7C7C88; }
-.inbox-simple-list { display: flex; flex-direction: column; gap: 10px; }
-.inbox-card {
-  padding: 15px 16px; border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04); border: none;
-  display: flex; align-items: flex-start; gap: 12px;
+/* Wide Single-Column Message Center (Tonal, Borderless, Paginated) */
+.inbox-simple-hd {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  padding-right: 40px; flex-wrap: wrap; flex-shrink: 0;
 }
+.inbox-hd-stack { display: flex; flex-direction: column; gap: 4px; }
+.inbox-simple-title { margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.015em; }
+.inbox-simple-sub { font-size: 12.5px; color: #7C7C88; }
+.inbox-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.inbox-flt {
+  height: 30px; padding: 0 13px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045); border: none;
+  color: #9A9AA6; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: background 120ms, color 120ms;
+}
+.inbox-flt:hover { background: rgba(255, 255, 255, 0.09); color: #E2E2EC; }
+.inbox-flt.active { background: #FFFFFF; color: #0A0A0A; font-weight: 600; }
+.inbox-flt-cnt { font-family: var(--mono); font-size: 11px; opacity: 0.72; }
+.inbox-simple-list {
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+  padding-right: 2px;
+}
+.inbox-card {
+  padding: 14px 18px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04); border: none;
+  display: flex; align-items: center; gap: 14px;
+  transition: background 120ms;
+}
+.inbox-card:hover { background: rgba(255, 255, 255, 0.06); }
 .inbox-av {
-  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
   background: rgba(255, 255, 255, 0.08); border: none;
-  color: #FFFFFF; font-size: 13px; font-weight: 600;
+  color: #FFFFFF; font-size: 13.5px; font-weight: 600;
   display: inline-flex; align-items: center; justify-content: center; position: relative;
 }
-.inbox-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.inbox-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.inbox-av.sys { background: rgba(255, 255, 255, 0.06); color: #D4D4DE; }
+.inbox-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.inbox-card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .inbox-card-name { font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
-.inbox-card-tag { font-size: 11px; color: #7E7E8A; margin-left: 6px; font-weight: 400; }
-.inbox-card-time { font-family: var(--mono); font-size: 11px; color: #6E6E7A; flex-shrink: 0; }
-.inbox-card-txt { margin: 0; font-size: 13px; line-height: 1.55; color: #C4C4CE; word-break: break-word; }
-.inbox-card-acts { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.inbox-reply-btn {
-  height: 28px; padding: 0 13px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08); border: none;
-  color: #E6E6EE; font-size: 12px; font-weight: 500; transition: background 120ms, color 120ms;
+.inbox-card-tag {
+  font-size: 11px; color: #9696A4; padding: 1px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); font-weight: 500;
 }
-.inbox-reply-btn:hover { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
-.inbox-visit-link { font-size: 12px; color: #8A8A96; padding: 0 4px; transition: color 120ms; }
+.inbox-card-time { font-family: var(--mono); font-size: 11px; color: #6E6E7A; }
+.inbox-card-txt {
+  margin: 0; font-size: 13px; line-height: 1.55; color: #C4C4CE;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.inbox-card-acts { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.inbox-reply-btn {
+  height: 30px; padding: 0 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); border: none;
+  color: #E6E6EE; font-size: 12px; font-weight: 500; white-space: nowrap;
+  transition: background 120ms, color 120ms;
+}
+.inbox-reply-btn:hover { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+.inbox-visit-link {
+  height: 30px; padding: 0 8px; font-size: 12px; color: #8A8A96; white-space: nowrap;
+  display: inline-flex; align-items: center; transition: color 120ms;
+}
 .inbox-visit-link:hover { color: #FFFFFF; }
+
+.inbox-pager {
+  flex-shrink: 0; padding-top: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.inbox-pager-info { font-family: var(--mono); font-size: 12px; color: #787884; }
+.inbox-pager-ctrl { display: flex; align-items: center; gap: 6px; }
+.inbox-pg-btn {
+  min-width: 32px; height: 32px; padding: 0 11px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05); border: none;
+  color: #C4C4CE; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms, color 120ms;
+}
+.inbox-pg-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+.inbox-pg-btn.active { background: #FFFFFF; color: #0A0A0A; font-weight: 600; font-family: var(--mono); }
+.inbox-pg-btn.num { font-family: var(--mono); padding: 0; }
+.inbox-pg-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+@media (max-width: 680px) {
+  .inbox-card { flex-direction: column; align-items: flex-start; }
+  .inbox-card-acts { width: 100%; justify-content: flex-end; }
+}
 .ud-head-row {
   display: flex; align-items: center; gap: 10px; min-width: 0;
 }
@@ -1572,19 +1634,42 @@ body.topbar-light .top-cr-pill:hover {
     navigateTo('mcp');
   });
 
-  // === GLOBAL DIRECT MESSAGE INBOX CONTROLLER ===
-  var INBOX_STORAGE_KEY = 'pbrmax.inbox.v1';
+  // === GLOBAL MESSAGES & ONE-SHOT DIRECT MESSAGE CONTROLLER ===
+  var INBOX_STORAGE_KEY = 'pbrmax.inbox.v2';
   var DEFAULT_INBOX_THREADS = [
     {
-      creatorId: 'sys-notice',
+      creatorId: 'sys-audit-01',
       name: '系统通知',
       avatar: '铃',
       isSystem: true,
-      badge: '平台通知',
+      badge: '审核动态',
       specialty: '',
       unread: 1,
       messages: [
-        { dir: 'in', text: '欢迎使用 PBRMAX 创作者市场与资产库。资产审核进度、授权变更与积分变动通知都将汇总在这里。', time: '今天 11:00' }
+        { dir: 'in', text: '您在资产库提交的档案纠错已受理，审核团队将在 24 小时内完成核验并同步更新资产规格。', time: '今天 14:20' }
+      ]
+    },
+    {
+      creatorId: 'cr-linmo',
+      name: '林墨',
+      avatar: '林',
+      badge: '创作者私信',
+      specialty: '硬表面道具 · 工业摄影器材',
+      unread: 1,
+      messages: [
+        { dir: 'in', text: '感谢领取《双摇杆复古游戏手柄》！如果项目里需要摇杆动画绑定或者定制外观贴图，随时私信我。', time: '今天 10:22' }
+      ]
+    },
+    {
+      creatorId: 'sys-credits-01',
+      name: '系统通知',
+      avatar: '铃',
+      isSystem: true,
+      badge: '积分变动',
+      specialty: '',
+      unread: 0,
+      messages: [
+        { dir: 'in', text: '您的账户已完成积分明细同步，可在顶栏积分面板随时查看充值记录与消费明细。', time: '昨天 20:15' }
       ]
     },
     {
@@ -1600,14 +1685,15 @@ body.topbar-light .top-cr-pill:hover {
       ]
     },
     {
-      creatorId: 'cr-linmo',
-      name: '林墨',
-      avatar: '林',
-      badge: '创作者私信',
-      specialty: '硬表面道具 · 工业摄影器材',
-      unread: 1,
+      creatorId: 'sys-ws-01',
+      name: '系统通知',
+      avatar: '铃',
+      isSystem: true,
+      badge: '工坊进度',
+      specialty: '',
+      unread: 0,
       messages: [
-        { dir: 'in', text: '感谢领取《双摇杆复古游戏手柄》！如果项目里需要摇杆动画绑定或者定制外观贴图，随时私信我。', time: '今天 10:22' }
+        { dir: 'in', text: '您的工坊画布《松石绿金属台灯 · 造型变体》已完成 3D 资产导出准备，可前往个人中心一键同步至 UE5 / Blender。', time: '12-23 18:10' }
       ]
     },
     {
@@ -1620,6 +1706,29 @@ body.topbar-light .top-cr-pill:hover {
       messages: [
         { dir: 'out', text: '荒原哨站瞭望塔的废土风格很棒，后面有计划出配套的铁丝网围栏吗？', time: '12-22 14:15' },
         { dir: 'in', text: '正在工坊精修一套 6 件废土营地组合件，做完重拓扑后会第一时间上架到我的主页！', time: '12-22 14:38' }
+      ]
+    },
+    {
+      creatorId: 'cr-shenyan',
+      name: '沈砚',
+      avatar: '沈',
+      badge: '创作者私信',
+      specialty: '古器物 · 写实青铜与雕塑',
+      unread: 0,
+      messages: [
+        { dir: 'in', text: '您好，新上架的《商周饕餮纹青铜爵》已补传 8K 法线与粗糙度贴图，欢迎在市场详情页查看。', time: '12-21 11:05' }
+      ]
+    },
+    {
+      creatorId: 'sys-welcome',
+      name: '系统通知',
+      avatar: '铃',
+      isSystem: true,
+      badge: '平台公告',
+      specialty: '',
+      unread: 0,
+      messages: [
+        { dir: 'in', text: 'PBRMAX 创作者市场现已上线，支持独立原创与工坊 3D 资产发布交易，欢迎前往个人中心开启创作者认证。', time: '12-20 09:30' }
       ]
     }
   ];
@@ -1648,6 +1757,9 @@ body.topbar-light .top-cr-pill:hover {
   var inboxViewMode = 'list'; // 'compose' | 'sent' | 'list'
   var inboxComposeTarget = null;
   var inboxOpenedFromList = false;
+  var inboxFilter = 'all'; // 'all' | 'sys' | 'dm'
+  var inboxPage = 1;
+  var INBOX_PAGE_SIZE = 5;
 
   function syncInboxBadges() {
     var list = loadInboxThreads();
@@ -1665,6 +1777,8 @@ body.topbar-light .top-cr-pill:hover {
     var body = document.getElementById('inbox-body');
     if (!body) return;
     var ov = document.getElementById('inbox-ov');
+    var dlg = ov ? ov.querySelector('.inbox-dlg') : null;
+    if (dlg) dlg.classList.toggle('wide', inboxViewMode === 'list');
 
     if (inboxViewMode === 'compose' && inboxComposeTarget) {
       var target = inboxComposeTarget;
@@ -1747,43 +1861,95 @@ body.topbar-light .top-cr-pill:hover {
       return;
     }
 
-    // Simple single-column inbox list (no split-pane IM)
+    // Wide single-column message center with filter pills & pagination
     var list = loadInboxThreads();
     var changed = false;
     list.forEach(function (t) { if (t.unread) { t.unread = 0; changed = true; } });
     if (changed) { saveInboxThreads(list); syncInboxBadges(); }
     if (ov) ov.setAttribute('aria-label', '我的消息');
 
+    var isSysItem = function (t) { return Boolean(t.isSystem || /^sys-/.test(String(t.creatorId || ''))); };
+    var sysCnt = list.filter(isSysItem).length;
+    var dmCnt = list.length - sysCnt;
+    var filtered = list.filter(function (t) {
+      if (inboxFilter === 'sys') return isSysItem(t);
+      if (inboxFilter === 'dm') return !isSysItem(t);
+      return true;
+    });
+    var totalPages = Math.max(1, Math.ceil(filtered.length / INBOX_PAGE_SIZE));
+    if (inboxPage > totalPages) inboxPage = totalPages;
+    if (inboxPage < 1) inboxPage = 1;
+    var startIdx = (inboxPage - 1) * INBOX_PAGE_SIZE;
+    var pageItems = filtered.slice(startIdx, startIdx + INBOX_PAGE_SIZE);
+
+    var pageNumsHtml = '';
+    for (var pi = 1; pi <= totalPages; pi++) {
+      pageNumsHtml += '<button type="button" class="inbox-pg-btn num' + (pi === inboxPage ? ' active' : '') + '" data-pg="' + pi + '">' + pi + '</button>';
+    }
+
     body.innerHTML =
       '<div class="inbox-simple-hd">' +
-        '<h2 class="inbox-simple-title">我的消息</h2>' +
-        '<span class="inbox-simple-sub">共 ' + list.length + ' 条消息 · 汇总系统通知、审核动态与创作者私信</span>' +
+        '<div class="inbox-hd-stack">' +
+          '<h2 class="inbox-simple-title">我的消息</h2>' +
+          '<span class="inbox-simple-sub">汇总系统通知、审核动态与创作者私信</span>' +
+        '</div>' +
+        '<div class="inbox-filters" role="tablist" aria-label="消息分类">' +
+          '<button type="button" class="inbox-flt' + (inboxFilter === 'all' ? ' active' : '') + '" data-iflt="all">全部 <span class="inbox-flt-cnt">' + list.length + '</span></button>' +
+          '<button type="button" class="inbox-flt' + (inboxFilter === 'sys' ? ' active' : '') + '" data-iflt="sys">系统通知 <span class="inbox-flt-cnt">' + sysCnt + '</span></button>' +
+          '<button type="button" class="inbox-flt' + (inboxFilter === 'dm' ? ' active' : '') + '" data-iflt="dm">私信 <span class="inbox-flt-cnt">' + dmCnt + '</span></button>' +
+        '</div>' +
       '</div>' +
       '<div class="inbox-simple-list">' +
-        (list.length ? list.map(function (t) {
+        (pageItems.length ? pageItems.map(function (t) {
           var last = t.messages && t.messages.length ? t.messages[t.messages.length - 1] : null;
-          var isSys = Boolean(t.isSystem || t.creatorId === 'sys-notice');
-          var dirTag = isSys ? '系统通知' : (last && last.dir === 'out' ? '我发出的' : (t.badge || '创作者私信'));
+          var isSys = isSysItem(t);
+          var dirTag = isSys ? (t.badge || '系统通知') : (last && last.dir === 'out' ? '我发出的' : (t.badge || '创作者私信'));
           var avHtml = isSys
-            ? '<span class="inbox-av" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.4c0-1.7-.6-3.3-1.8-4.5A6.1 6.1 0 0 0 12 2a6.1 6.1 0 0 0-4.2 1.9A6.4 6.4 0 0 0 6 8.4c0 5.4-2.5 7.6-2.5 7.6h17S18 13.8 18 8.4Z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></span>'
+            ? '<span class="inbox-av sys" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.4c0-1.7-.6-3.3-1.8-4.5A6.1 6.1 0 0 0 12 2a6.1 6.1 0 0 0-4.2 1.9A6.4 6.4 0 0 0 6 8.4c0 5.4-2.5 7.6-2.5 7.6h17S18 13.8 18 8.4Z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></span>'
             : '<span class="inbox-av">' + escInbox(t.avatar || t.name.slice(0, 1)) + '</span>';
           return '<div class="inbox-card">' +
             avHtml +
             '<div class="inbox-card-main">' +
               '<div class="inbox-card-top">' +
-                '<div><span class="inbox-card-name">' + escInbox(t.name) + '</span><span class="inbox-card-tag">' + escInbox(dirTag) + '</span></div>' +
+                '<span class="inbox-card-name">' + escInbox(t.name) + '</span>' +
+                '<span class="inbox-card-tag">' + escInbox(dirTag) + '</span>' +
                 '<span class="inbox-card-time">' + escInbox(last ? last.time : '') + '</span>' +
               '</div>' +
               '<p class="inbox-card-txt">' + escInbox(last ? last.text : '暂无消息') + '</p>' +
-              (isSys ? '' : ('<div class="inbox-card-acts">' +
-                '<button type="button" class="inbox-reply-btn" data-reply-id="' + escInbox(t.creatorId) + '">回复消息</button>' +
-                '<button type="button" class="inbox-visit-link" data-visit-id="' + escInbox(t.creatorId) + '">查看主页 →</button>' +
-              '</div>')) +
             '</div>' +
+            (isSys ? '' : ('<div class="inbox-card-acts">' +
+              '<button type="button" class="inbox-visit-link" data-visit-id="' + escInbox(t.creatorId) + '">主页</button>' +
+              '<button type="button" class="inbox-reply-btn" data-reply-id="' + escInbox(t.creatorId) + '">回复</button>' +
+            '</div>')) +
           '</div>';
-        }).join('') : '<div style="padding:36px 12px;text-align:center;color:#7A7A86;font-size:13px">暂无消息</div>') +
+        }).join('') : '<div style="margin:auto;padding:48px 12px;text-align:center;color:#7A7A86;font-size:13px">当前分类暂无消息</div>') +
+      '</div>' +
+      '<div class="inbox-pager">' +
+        '<span class="inbox-pager-info">共 ' + filtered.length + ' 条 · 第 ' + inboxPage + ' / ' + totalPages + ' 页</span>' +
+        '<div class="inbox-pager-ctrl">' +
+          '<button type="button" class="inbox-pg-btn" id="inbox-pg-prev"' + (inboxPage <= 1 ? ' disabled' : '') + '>上一页</button>' +
+          pageNumsHtml +
+          '<button type="button" class="inbox-pg-btn" id="inbox-pg-next"' + (inboxPage >= totalPages ? ' disabled' : '') + '>下一页</button>' +
+        '</div>' +
       '</div>';
 
+    body.querySelectorAll('[data-iflt]').forEach(function (btn) {
+      btn.onclick = function () {
+        inboxFilter = btn.getAttribute('data-iflt') || 'all';
+        inboxPage = 1;
+        renderInboxModal();
+      };
+    });
+    body.querySelectorAll('[data-pg]').forEach(function (btn) {
+      btn.onclick = function () {
+        inboxPage = Number(btn.getAttribute('data-pg')) || 1;
+        renderInboxModal();
+      };
+    });
+    var prevBtn = document.getElementById('inbox-pg-prev');
+    if (prevBtn) prevBtn.onclick = function () { if (inboxPage > 1) { inboxPage -= 1; renderInboxModal(); } };
+    var nextBtn = document.getElementById('inbox-pg-next');
+    if (nextBtn) nextBtn.onclick = function () { if (inboxPage < totalPages) { inboxPage += 1; renderInboxModal(); } };
     body.querySelectorAll('[data-reply-id]').forEach(function (btn) {
       btn.onclick = function () {
         var cid = btn.getAttribute('data-reply-id');
@@ -1816,6 +1982,8 @@ body.topbar-light .top-cr-pill:hover {
     } else {
       inboxComposeTarget = null;
       inboxOpenedFromList = false;
+      inboxFilter = 'all';
+      inboxPage = 1;
       inboxViewMode = 'list';
     }
     var ov = document.getElementById('inbox-ov');
