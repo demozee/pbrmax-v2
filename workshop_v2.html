@@ -138,13 +138,13 @@ svg { flex-shrink: 0; display: block; }
 #ws-welcome.hidden { display: none; }
 .wel-wrap { width: 100%; max-width: none; display: flex; flex-direction: column; gap: 24px; }
 .wel-head {
-  width: 100%; max-width: 760px; align-self: center; text-align: center;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-  margin-top: clamp(114px, 14.5vh, 168px); margin-bottom: 8px;
+  width: 100%; max-width: 820px; align-self: center; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  margin-top: clamp(104px, 13vh, 154px); margin-bottom: 26px;
 }
-body.in-shell .wel-head { margin-top: clamp(152px, 18.5vh, 212px); }
-.wel-h1 { margin: 0; font-size: clamp(30px, 2.8vw, 36px); font-weight: 600; letter-spacing: -0.024em; line-height: 1.2; color: #FFFFFF; }
-.wel-sub { margin: 0; font-size: 16px; color: var(--ws-t3); letter-spacing: 0.01em; }
+body.in-shell .wel-head { margin-top: clamp(138px, 16.5vh, 194px); }
+.wel-h1 { margin: 0; font-size: clamp(38px, 3.6vw, 48px); font-weight: 600; letter-spacing: -0.026em; line-height: 1.18; color: #FFFFFF; }
+.wel-sub { margin: 0; font-size: 17px; color: var(--ws-t3); letter-spacing: 0.01em; }
 
 /* Sticky top 3D Grid Stage behind pinned composer: models dissolve on scroll, grid + VI floor wave stay alive */
 .wel-sticky-veil {
@@ -167,8 +167,8 @@ body.in-shell .wel-sticky-stage { height: 344px; }
   position: sticky; top: 14px; isolation: isolate; z-index: 60;
   background: rgba(18, 18, 18, 0.90);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
-  padding: 22px 20px 14px; display: flex; flex-direction: column; gap: 8px;
+  border-radius: 22px;
+  padding: 20px 22px 14px; display: flex; flex-direction: column; gap: 10px;
   box-shadow: 0 20px 52px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: border-color 180ms ease, background 180ms ease, box-shadow 200ms ease, padding 200ms ease;
 }
@@ -183,9 +183,21 @@ body.in-shell .wel-composer { top: 64px; }
 }
 #ws-welcome.composer-stuck:not(.feed) .drop-triad { height: 54px; margin-bottom: 0; }
 #ws-welcome.composer-stuck:not(.feed) .drop-sample { width: 48px; height: 48px; }
-#ws-welcome.composer-stuck:not(.feed) .wel-prompt-row { margin-top: 0; }
+#ws-welcome.composer-stuck:not(.feed) .wel-bar { padding-top: 10px; }
 .wel-composer:has(.flow-menu.open),
 .wel-composer.menu-open { z-index: 120; }
+/* Subtle dark dot-matrix tech grid inside composer (feathered gently toward edges) */
+.wel-composer::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.115) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 10px 10px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 42%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.48) 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 84% at 50% 42%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.48) 68%, transparent 100%);
+}
+.wel-composer > * { position: relative; z-index: 1; }
+.wel-composer > .wel-bar { z-index: 6; }
 /* Crisp 1.5px mouse-following radial brand border on hover / focus / drag — zero inner gray block */
 .wel-composer::after {
   content: ""; position: absolute; inset: -1px; z-index: 4; border-radius: inherit; padding: 1.5px;
@@ -315,16 +327,20 @@ body.in-shell .wel-composer { top: 64px; }
 .att-chip-x { color: var(--ws-t3); font-size: 14px; line-height: 1; }
 .att-chip-x:hover { color: #FFFFFF; }
 .wel-ta {
-  width: 100%; min-height: 28px; max-height: 112px; resize: none; border: none; background: transparent;
-  color: #FFFFFF; font-size: 14px; line-height: 1.55; outline: none; padding: 2px 4px 0 8px;
+  width: 100%; min-height: 24px; max-height: 96px; resize: none; border: none; background: transparent;
+  color: #FFFFFF; font-size: 14.5px; line-height: 24px; outline: none; padding: 0 6px; display: block;
 }
 .wel-ta::placeholder { color: rgba(255,255,255,0.40); }
 .wel-prompt-row {
-  margin-top: 8px; padding: 0; border-top: none; display: flex; flex-direction: column; gap: 6px;
+  flex: 1; min-width: 0; display: flex; align-items: center;
 }
 
-.wel-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; border-top: none; }
-.wel-bar-l, .wel-bar-r { display: flex; align-items: center; gap: 8px; }
+.wel-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-top: 13px; margin-top: 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.wel-bar-l, .wel-bar-r { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .view-seg {
   display: inline-flex; padding: 3px; border-radius: 999px; background: #161616; border: 1px solid #262626;
 }
@@ -441,7 +457,7 @@ body.in-shell .wel-composer { top: 64px; }
    ===================================================================== */
 #ws-welcome { position: relative; padding: 0 28px 64px; }
 #ws-welcome .wel-wrap { position: relative; z-index: 1; }
-#ws-welcome:not(.feed) .wel-composer { width: 100%; max-width: 760px; align-self: center; }
+#ws-welcome:not(.feed) .wel-composer { width: 100%; max-width: 800px; align-self: center; }
 #ws-welcome .wel-composer {
   background: rgba(18, 18, 18, 0.90);
   backdrop-filter: blur(22px) saturate(135%); -webkit-backdrop-filter: blur(22px) saturate(135%);
@@ -464,10 +480,10 @@ body.in-shell .wel-composer { top: 64px; }
 .wel-h1 { text-shadow: 0 4px 32px rgba(0,0,0,0.88); }
 .wel-sub { color: rgba(255,255,255,0.58); text-shadow: 0 2px 18px rgba(0,0,0,0.88); }
 
-/* Top 2/3 3D Latent-Space Grid (with rhythmic VI brand wave) + Dark Clay Wireframe Models */
+/* Top 3/4 3D Latent-Space Grid (elevated high-angle camera + rhythmic VI wave) + Dark Clay Wireframe Models */
 .hero-latent {
   position: absolute; top: 0; left: 0; right: 0;
-  height: 67vh; min-height: 520px;
+  height: 78vh; min-height: 640px;
   overflow: hidden; pointer-events: none; z-index: 0;
   background: #000000;
 }
@@ -477,8 +493,8 @@ body.in-shell .wel-composer { top: 64px; }
 .hero-latent::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
   background:
-    radial-gradient(ellipse 40% 34% at 50% 42%, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.05) 66%, rgba(0,0,0,0) 100%),
-    linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 76%, rgba(0,0,0,0.72) 92%, #000000 100%);
+    radial-gradient(ellipse 38% 30% at 50% 42%, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.04) 66%, rgba(0,0,0,0) 100%),
+    linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0) 12%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.72) 93%, #000000 100%);
 }
 #ws-welcome.feed .hero-latent, #ws-welcome.feed .wel-head, #ws-welcome.feed .wel-rail-wrap, #ws-welcome.feed .wel-drawer { display: none !important; }
 #ws-welcome.feed .drop-triad { display: none; }
@@ -1832,11 +1848,7 @@ body.in-shell .wel-drawer { top: 76px; }
 
         <div id="wel-drop-stage"></div>
         <div id="wel-analysis"></div>
-
-        <div class="wel-prompt-row" id="wel-prompt-row">
-          <div class="wel-atts" id="wel-atts"></div>
-          <textarea id="wel-ta" class="wel-ta" rows="1" placeholder="描述你的创意，让 Agent 帮你拆解需求"></textarea>
-        </div>
+        <div class="wel-atts" id="wel-atts"></div>
 
         <div class="wel-bar">
           <div class="wel-bar-l">
@@ -1850,6 +1862,9 @@ body.in-shell .wel-drawer { top: 76px; }
                 <button type="button" id="btn-pick-scan"><span>从实扫库引用</span><small>@ 母版</small></button>
               </div>
             </div>
+          </div>
+          <div class="wel-prompt-row" id="wel-prompt-row">
+            <textarea id="wel-ta" class="wel-ta" rows="1" placeholder="描述你的创意，让 Agent 帮你拆解需求"></textarea>
           </div>
           <div class="wel-bar-r">
             <div class="pop-wrap">
@@ -3527,25 +3542,26 @@ body.in-shell .wel-drawer { top: 76px; }
     }
 
     var hero3d = null, hero3dBooted = false, hero3dFailed = false;
-    var REAL_LOOP = 60;
+    var REAL_LOOP = 110;
+    var REAL_SPEED = 1.25;
     var REAL_SLOTS = [
-      { x: -13.8, z:  9.5, s: 1.0 },
-      { x:  14.2, z: 15.5, s: 1.0 },
-      { x: -16.0, z: 21.5, s: 1.0 },
-      { x:  15.6, z: 27.5, s: 1.0 },
-      { x: -14.2, z: 33.5, s: 1.0 },
-      { x:  14.6, z: 39.5, s: 1.0 },
-      { x: -15.6, z: 45.5, s: 1.0 },
-      { x:  14.4, z: 51.5, s: 1.0 },
-      { x: -14.0, z: 57.5, s: 1.0 },
-      { x:  15.2, z:  3.5, s: 1.0 }
+      { x: -13.4, z:   9.0, s: 1.0, outer: false }, { x:  13.6, z:  20.0, s: 1.0, outer: false },
+      { x: -14.8, z:  31.0, s: 1.0, outer: false }, { x:  14.4, z:  42.0, s: 1.0, outer: false },
+      { x: -13.6, z:  53.0, s: 1.0, outer: false }, { x:  14.0, z:  64.0, s: 1.0, outer: false },
+      { x: -14.6, z:  75.0, s: 1.0, outer: false }, { x:  13.8, z:  86.0, s: 1.0, outer: false },
+      { x: -13.4, z:  97.0, s: 1.0, outer: false }, { x:  14.4, z: 108.0, s: 1.0, outer: false },
+      { x:  27.0, z:  14.5, s: 1.7, outer: true  }, { x: -28.5, z:  25.5, s: 1.7, outer: true  },
+      { x:  31.5, z:  36.5, s: 1.8, outer: true  }, { x: -33.0, z:  47.5, s: 1.8, outer: true  },
+      { x:  29.5, z:  58.5, s: 1.7, outer: true  }, { x: -28.0, z:  69.5, s: 1.7, outer: true  },
+      { x:  26.5, z:  80.5, s: 1.5, outer: true  }, { x: -31.0, z:  91.5, s: 1.7, outer: true  },
+      { x:  27.5, z: 102.5, s: 1.5, outer: true  }, { x: -25.5, z:   3.5, s: 1.6, outer: true  }
     ];
     function bootHero3D() {
       if (hero3dBooted) return;
       hero3dBooted = true;
       var cvs3d = document.getElementById('hero-3d-canvas');
       if (!cvs3d) { hero3dFailed = true; return; }
-      var stageUrl = resolveUrl('assets/vendor/hero-3d-stage.js?v=clay10u2');
+      var stageUrl = resolveUrl('assets/vendor/hero-3d-stage.js?v=vault20s');
       var modelBase = resolveUrl('assets/hero-models/');
       import(stageUrl).then(function (mod) {
         hero3d = mod.createHero3DStage({ canvas: cvs3d, modelBaseUrl: modelBase });
@@ -3573,10 +3589,10 @@ body.in-shell .wel-drawer { top: 76px; }
 
       var t = (ts - startTs) / 1000;
       var camZ = (t * SPEED) % LOOP_DEPTH;
-      // Rhythmic VI brand-color wave sweeping briskly across the 3D floor grid (~4.6s sweep / 5.3s cycle)
+      // Rhythmic VI brand-color wave sweeping briskly across the elevated 3/4 3D floor grid (~4.6s sweep / 5.3s cycle)
       var scanPhase = (t * 0.215) % 1.14;
-      var heroScanZ = scanPhase <= 1.0 ? (41.5 - Math.pow(scanPhase, 0.76) * 38.8) : -999;
-      var stickyScanZ = scanPhase <= 1.0 ? (37.0 - Math.pow(scanPhase, 0.76) * 34.4) : -999;
+      var heroScanZ = scanPhase <= 1.0 ? (53.5 - Math.pow(scanPhase, 0.76) * 50.2) : -999;
+      var stickyScanZ = scanPhase <= 1.0 ? (39.0 - Math.pow(scanPhase, 0.76) * 36.2) : -999;
 
       var targetP = Math.max(0, Math.min(1, (wel.scrollTop || 0) / 230));
       smoothP += (targetP - smoothP) * 0.14;
@@ -3587,25 +3603,26 @@ body.in-shell .wel-drawer { top: 76px; }
       var stickyStage = document.getElementById('wel-sticky-stage');
       if (stickyStage) stickyStage.style.opacity = veilAlpha.toFixed(3);
 
-      // A. Hero full canvas (perspective grid + high-detail dark monochrome clay/wireframe 3D models)
+      // A. Hero full canvas (elevated 3/4 perspective grid + high-detail dark monochrome clay/wireframe 3D models)
       if (smoothP < 0.995) {
         var cx = w * 0.5;
-        var camY = 4.85;
-        var pitch = 0.27;
+        var camY = 7.4;
+        var pitch = 0.36;
         var cp = Math.cos(pitch), sp = Math.sin(pitch);
-        var focal = Math.max(w * 0.44, h * 0.96);
-        var cy = h * 0.44;
+        var focal = Math.max(w * 0.44, h * 0.90);
+        var cy = h * 0.38;
 
-        drawPerspectiveGrid(ctx, w, h, camZ, { camY: camY, pitch: pitch, focal: focal, cy: cy, cols: 18, rows: 25, zNear: 2.6, zFar: 42, intensity: 1.0, showHorizonGlow: true, scanZ: heroScanZ });
+        drawPerspectiveGrid(ctx, w, h, camZ, { camY: camY, pitch: pitch, focal: focal, cy: cy, cols: 28, rows: 32, zNear: 3.0, zFar: 56, intensity: 1.05, showHorizonGlow: true, scanZ: heroScanZ });
 
         if (!hero3dFailed) {
           if (hero3d && hero3d.isReady() && modelVis > 0.015) {
-            var realTravelZ = t * SPEED;
+            var realTravelZ = t * REAL_SPEED;
             for (var s = 0; s < REAL_SLOTS.length; s++) {
               var sl = REAL_SLOTS[s];
               var sdz = ((sl.z - realTravelZ) % REAL_LOOP + REAL_LOOP) % REAL_LOOP;
-              if (sdz <= 5.0 || sdz >= 38.0) continue;
-              var sf = Math.min(1, (38.0 - sdz) / 10.5) * Math.min(1, (sdz - 5.0) / 4.2) * 0.92 * modelVis;
+              var sFar = sl.outer ? 50.0 : 42.0, sNear = sl.outer ? 9.5 : 6.8;
+              if (sdz <= sNear || sdz >= sFar) continue;
+              var sf = Math.min(1, (sFar - sdz) / (sl.outer ? 16.0 : 12.0)) * Math.min(1, (sdz - sNear) / (sl.outer ? 5.5 : 4.2)) * (sl.outer ? 0.68 : 0.90) * modelVis;
               var sx = sl.x + (sl.x >= 0 ? 1 : -1) * smoothP * 2.8;
               var p0 = project(sx, 0, sdz, cx, cy, camY, focal, cp, sp);
               if (p0 && sf > 0.02) {
@@ -6404,7 +6421,7 @@ body.in-shell .wel-drawer { top: 76px; }
     var promptSyncTimer = null;
     welTa.addEventListener('input', function () {
       welTa.style.height = 'auto';
-      welTa.style.height = Math.min(112, Math.max(28, welTa.scrollHeight)) + 'px';
+      welTa.style.height = Math.min(96, Math.max(24, welTa.scrollHeight)) + 'px';
       if (welTa.value.endsWith('@')) { welTa.value = welTa.value.slice(0, -1); openPicker('welcome'); return; }
       updateWelCta();
       if (state.welAn && !state.welAnBusy) {
