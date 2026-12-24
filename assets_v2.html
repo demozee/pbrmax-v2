@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <script src="pbrmax_live_media.js?v=1"></script>
-<script src="pbrmax_b001_archives.js?v=1"></script>
+<script src="pbrmax_b001_archives.js?v=2"></script>
 <style>
 :root {
   --bg: #0F0F0F;
@@ -715,6 +715,7 @@ input, select { font: inherit; color: inherit; }
   font-size: 11px; line-height: 1.6; color: #5C5C66;
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
 }
+.dv-wiki-src-item { display: inline-flex; align-items: center; white-space: nowrap; }
 .dv-wiki-src a { color: #7E7E8A; text-decoration: none; transition: color 120ms; }
 .dv-wiki-src a:hover { color: #D4D4DF; text-decoration: underline; text-underline-offset: 2px; }
 .dv-wiki-tier {
@@ -4568,10 +4569,13 @@ function navTo(page, params) {
         }
       });
       var pills = [];
-      if (bRec.scaleClass) pills.push(bRec.scaleClass);
-      if (bRec.condition) pills.push(bRec.condition);
-      if (bRec.era && bRec.era.length) pills.push(bRec.era.slice(0, 2).join(' / '));
-      if (bRec.domains && bRec.domains.length) pills.push(bRec.domains[0]);
+      var isUsefulPill = function (v) { return Boolean(v) && v !== '不适用' && v !== '不详' && v !== '未知'; };
+      if (isUsefulPill(bRec.scaleClass)) pills.push(bRec.scaleClass);
+      if (isUsefulPill(bRec.condition)) pills.push(bRec.condition);
+      var cleanEra = (bRec.era || []).filter(isUsefulPill);
+      if (cleanEra.length) pills.push(cleanEra.slice(0, 2).join(' / '));
+      var cleanDomains = (bRec.domains || []).filter(isUsefulPill);
+      if (cleanDomains.length) pills.push(cleanDomains[0]);
       return {
         isB001: true,
         lead: bRec.lead,
@@ -4892,7 +4896,7 @@ function navTo(page, params) {
       ? '<div class="dv-wiki-src"><span>参考来源：</span>' + wikiInfo.sources.map(function (s, idx) {
           var tierCls = s.tier === 'T1' ? ' t1' : '';
           var tierTag = s.tier ? '<span class="dv-wiki-tier' + tierCls + '">' + s.tier + '</span>' : '';
-          return (idx > 0 ? '<span>·</span>' : '') + '<a href="' + s.url + '" target="_blank" rel="noopener">' + s.name + '</a>' + tierTag;
+          return (idx > 0 ? '<span>·</span>' : '') + '<span class="dv-wiki-src-item"><a href="' + s.url + '" target="_blank" rel="noopener">' + s.name + '</a>' + tierTag + '</span>';
         }).join('') + '</div>'
       : '';
     var wikiFootHtml =
@@ -5427,6 +5431,10 @@ function navTo(page, params) {
       backBtn.setAttribute('title', backHint);
     }
     document.getElementById('dv').classList.add('open');
+    requestAnimationFrame(function () {
+      var rb = document.getElementById('dv-rbody');
+      if (rb) rb.scrollTop = 0;
+    });
     try { window.parent.postMessage({ type: 'pbrmax-detail-state', open: true }, '*'); } catch (_) {}
     document.querySelectorAll('[data-ch]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-ch') === '0'); });
     document.getElementById('dv-wire').classList.remove('active');
