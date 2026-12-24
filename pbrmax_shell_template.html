@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
 :root {
+  color-scheme: dark;
   --bg: #000000;
   --surface: #0F0F0F;
   --elevated: #161616;
@@ -33,140 +34,157 @@ html, body {
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 
 .app-shell {
-  display: flex; flex-direction: column; width: 100vw; height: 100vh; overflow: hidden; background: var(--bg);
+  display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; background: var(--bg);
 }
 
 /* === PERSISTENT GLOBAL HORIZONTAL TOP NAVBAR === */
 .app-topbar {
   height: 54px; width: 100%; flex-shrink: 0;
   background: var(--bg);
-  border-bottom: 1px solid var(--b-sub);
-  padding: 0 20px;
+  padding: 0 20px 0 14px;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   user-select: none;
   position: relative;
   z-index: 80;
+  transform: translateZ(0); backface-visibility: hidden;
+  transition: background-color 220ms ease, border-color 220ms ease, color 200ms ease;
 }
-
+/* Mind Palace (atlas): keep all existing topbar elements & layout, only float transparently over hero and switch to white on gallery/pin view */
+body.atlas-immersive .app-topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: transparent;
+  border-bottom-color: transparent;
+}
+body.atlas-immersive.topbar-scrim .app-topbar {
+  background-color: rgba(8, 10, 15, 0.82);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+body.topbar-light .app-topbar {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid rgba(17, 19, 24, 0.06);
+  color: #111318;
+}
+body.topbar-light .top-brand { color: #0B0C0E; }
+body.topbar-light .brand-logo {
+  filter: none;
+}
+body.topbar-light .top-nav-item { color: rgba(17, 19, 24, 0.58); }
+body.topbar-light .top-nav-item:hover,
+body.topbar-light .top-nav-item.active { color: rgba(11, 12, 14, 0.96); }
+body.topbar-light .top-nav-item.active::after { background: rgba(11, 12, 14, 0.96); }
+/* Compact globe and language menu */
+.language-picker { position:relative; flex:none; }
+.language-trigger {
+  display:grid; place-items:center; width:34px; height:34px; padding:0;
+  border-radius:50%; color:white; transition:background 140ms;
+}
+.language-trigger:is(:hover,[aria-expanded="true"]) { background:rgba(255,255,255,.13); }
+.topbar-light .language-trigger { color:rgba(17,19,24,.94); }
+.topbar-light .language-trigger:is(:hover,[aria-expanded="true"]) { background:rgba(17,19,24,.07); }
+.language-menu {
+  position:absolute; top:calc(100% + 8px); right:0; width:208px;
+  background:white; color:rgba(17,19,24,.88); border:1px solid rgba(17,19,24,.09);
+  border-radius:16px; padding:6px; box-shadow:0 8px 32px rgba(0,0,0,.13);
+}
+.language-menu button {
+  width:100%; height:36px; padding:0 12px; display:flex; align-items:center;
+  justify-content:space-between; border-radius:10px; font-size:14px; font-weight:400;
+}
+.language-menu button:is(:hover,:focus-visible) { background:rgba(17,19,24,.05); }
+.language-menu button[aria-checked="true"]::after {
+  content:""; width:5px; height:9px; border:solid rgb(0,135,193);
+  border-width:0 1.6px 1.6px 0; transform:translateY(-1px) rotate(45deg);
+}
+@media(max-width:530px) {
+  .language-menu { right:auto; left:50%; transform:translateX(-50%); width:174px; }
+  .language-trigger { width:30px; height:30px; }
+}
+body.topbar-light .top-cr-pill {
+  background: #0B0C0E;
+  border: none;
+  color: var(--yellow);
+}
+body.topbar-light .top-cr-pill:hover {
+  background: #23262E;
+}
 .topbar-left {
   display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0;
 }
 
 .top-brand {
-  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-  padding: 4px 2px; border-radius: 6px;
+  display: inline-flex; align-items: center; min-width: 0;
+  padding: 0; border-radius: 6px;
   font-weight: 700; font-size: 14.5px; letter-spacing: 0.05em; color: var(--t1);
-  transition: opacity 140ms;
+  transition: opacity 140ms, width 200ms ease;
+}
+/* Plan A Swiss-grid vertical alignment: on desktop Discover with filter rail open (240px + 12px gutter = 252px),
+   align first nav item's text (14px + 224px + 14px = 252px) flush with search bar & hero left edge */
+@media (min-width: 981px) {
+  body.discover-rail-open .topbar-left { gap: 0; }
+  body.discover-rail-open .top-brand { width: 224px; flex-shrink: 0; }
 }
 .top-brand:hover { opacity: 0.88; }
-.brand-logo { height: 26px; width: auto; display: block; mix-blend-mode: lighten; }
+.brand-logo { height: 14px; width: auto; max-width: 100%; object-fit: contain; display: block; filter: invert(1); }
 
 .top-nav {
   display: flex; align-items: center; gap: 6px; height: 100%;
 }
 .top-nav-item {
   position: relative; height: 100%; padding: 0 14px;
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 13.5px; font-weight: 500; color: var(--t2);
+  display: inline-flex; align-items: center;
+  font-size: 14px; font-weight: 500; color: var(--t2);
   transition: color 140ms;
   white-space: nowrap;
 }
-.top-nav-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.72; transition: opacity 140ms; }
 .top-nav-item:hover { color: var(--t1); }
-.top-nav-item:hover svg { opacity: 1; }
 .top-nav-item.active { color: var(--t1); font-weight: 600; }
-.top-nav-item.active svg { opacity: 1; }
 .top-nav-item.active::after {
   content: "";
-  position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px;
-  background: #FFFFFF; border-radius: 2px 2px 0 0;
+  position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px;
+  background: #FFFFFF; border-radius: 0;
 }
 
 /* Right side: Credits pill + User Avatar & Info Dropdown */
 .topbar-right {
   display: flex; align-items: center; gap: 10px; flex-shrink: 0;
 }
-@media (max-width: 760px) {
+@media (max-width: 980px) {
   .app-topbar { padding: 0 12px; gap: 10px; }
   .topbar-left { gap: 14px; }
-  .top-nav-item { padding: 0 9px; font-size: 12.5px; }
-  .user-meta { display: none; }
-  .user-trigger { padding: 3px 6px 3px 4px; }
+  .top-nav-item { padding: 0 9px; }
 }
 
 /* Yellow strictly reserved for credits display */
 .top-cr-pill {
-  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
-  height: 30px; padding: 0 11px; border-radius: 999px;
-  background: rgba(250,227,25,0.10); border: 1px solid rgba(250,227,25,0.32);
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  height: 30px; padding: 0 11px 0 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10); border: none;
   color: var(--yellow); font-family: var(--mono); font-size: 12px; font-weight: 600;
-  transition: background 120ms, border-color 120ms;
+  transition: background 120ms;
 }
-.top-cr-pill:hover { background: rgba(250,227,25,0.18); border-color: rgba(250,227,25,0.55); }
+.top-cr-ico { width: 15px; height: 15px; flex-shrink: 0; display: block; }
+.top-cr-pill:hover { background: rgba(255, 255, 255, 0.18); }
 
-/* Codex-style MCP Icon Button next to Credits in Top-Right */
-.top-mcp-btn {
-  position: relative;
-  width: 32px; height: 32px; flex-shrink: 0;
-  border-radius: 9px;
-  background: #141417;
-  border: 1px solid #303038;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-  color: #EAEAF0;
-  display: inline-flex; align-items: center; justify-content: center;
-  transition: background 140ms, border-color 140ms, color 140ms, transform 140ms;
+/* Header actions share a single baseline and circular hit areas. */
+.top-mcp-btn, .user-trigger {
+  display:grid; place-items:center; flex:none; width:34px; height:34px;
+  padding:0; border-radius:50%; color:white; transition:background 140ms;
 }
-.top-mcp-btn svg { width: 18px; height: 18px; display: block; }
-.top-mcp-btn:hover {
-  background: #202026;
-  border-color: #545460;
-  color: #FFFFFF;
-}
-.top-mcp-btn.active {
-  background: #FFFFFF;
-  border-color: #FFFFFF;
-  color: #09090B;
-}
-.top-mcp-btn::after {
-  content: "";
-  position: absolute; top: -2px; right: -2px;
-  width: 7px; height: 7px; border-radius: 50%;
-  background: #86EFAC;
-  border: 1.5px solid #000000;
-}
-
-.user-menu-wrap { position: relative; }
+.top-mcp-btn:is(:hover,.active) { background:rgba(255,255,255,.13); }
+.topbar-light .top-mcp-btn { color:rgba(17,19,24,.94); }
+.topbar-light .top-mcp-btn:is(:hover,.active) { background:rgba(17,19,24,.07); }
+.user-menu-wrap { position:relative; }
 .user-trigger {
-  height: 34px; padding: 3px 10px 3px 4px; border-radius: 999px;
-  border: 1px solid var(--b-sub); background: var(--surface);
-  display: inline-flex; align-items: center; gap: 8px;
-  transition: background 120ms, border-color 120ms;
+  width:30px; height:30px; background:rgb(48,49,53);
+  font-size:13px; font-weight:600; line-height:1;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
 }
-.user-trigger:hover, .user-trigger.open {
-  background: var(--elevated); border-color: var(--b-def);
+.user-trigger:is(:hover,.open) { background:rgb(69,70,75); }
+.topbar-light .user-trigger { background:rgb(24,25,29); }
+.topbar-light .user-trigger:is(:hover,.open) { background:rgb(54,55,59); }
+@media(max-width:530px) {
+  .top-mcp-btn { width:30px; height:30px; }
 }
-.user-av {
-  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
-  background: var(--hover); border: 1px solid var(--b-def);
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 11.5px; font-weight: 600; color: var(--t1);
-}
-.user-meta {
-  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
-}
-.user-name {
-  font-size: 12.5px; font-weight: 500; color: var(--t1);
-  max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.user-acct-tag {
-  font-size: 10px; color: var(--t2); padding: 1px 6px; border-radius: 999px;
-  background: var(--elevated); border: 1px solid var(--b-sub); line-height: 1.4;
-}
-.user-chev {
-  width: 13px; height: 13px; color: var(--t3); flex-shrink: 0;
-  transition: transform 160ms ease, color 120ms;
-}
-.user-trigger.open .user-chev { transform: rotate(180deg); color: var(--t1); }
 
 /* User Info Dropdown Panel */
 .user-dropdown {
@@ -181,8 +199,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 .ud-head {
   padding: 10px 10px 12px; border-radius: 8px; background: var(--surface);
-  border: 1px solid var(--b-sub);
-  display: flex; flex-direction: column; gap: 10px;
+    display: flex; flex-direction: column; gap: 10px;
   margin-bottom: 4px;
 }
 .ud-head-row {
@@ -202,8 +219,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .ud-sub { font-size: 11px; color: var(--t3); }
 .ud-credits-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding-top: 8px; border-top: 1px solid var(--b-sub);
-}
+  padding-top: 8px; }
 .ud-cr-left {
   display: inline-flex; align-items: center; gap: 5px;
   font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--yellow);
@@ -255,15 +271,18 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 /* === RIGHT-EDGE FLOATING UTILITY PILL DOCK === */
 .float-dock {
-  position: absolute; right: 16px; top: 50%; transform: translateY(-50%); z-index: 65;
+  position: absolute; right: 16px; top: 50%; transform: translate3d(0, -50%, 0); z-index: 65;
   width: 46px; padding: 10px 0; border-radius: 999px;
   background: rgba(18,18,18,0.94);
   border: 1px solid #2A2A2A;
   box-shadow: 0 14px 36px rgba(0,0,0,0.72);
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  transition: right 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.float-dock.drawer-shifted { right: calc(min(100%, 460px) + 16px); }
+.float-dock.drawer-shifted { transform: translate3d(calc(-1 * min(100vw, 460px)), -50%, 0); }
+/* while a page shows its full-screen picture viewer (it reports 'pbrmax-lightbox-state'), the shell steps aside */
+.is-lightbox .app-topbar, .is-lightbox .float-dock { display: none !important; }
 .fd-btn {
   position: relative; width: 34px; height: 34px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
@@ -278,50 +297,131 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   display: none; align-items: center; justify-content: center; line-height: 1;
 }
 .fd-badge.show { display: inline-flex; }
+.fd-btn.cart-bump { animation: fdCartBump 340ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes fdCartBump {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.24); color: #FFFFFF; background: #2D2D2D; }
+  72% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+.fly-cart-orb {
+  position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+  width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 12px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.65);
+  will-change: transform, opacity;
+}
 .fd-pop {
   position: absolute; inset: 0; z-index: 50;
   background: rgba(0,0,0,0.58);
-  display: none; justify-content: flex-end;
+  display: flex; justify-content: flex-end;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
 }
-.fd-pop.open { display: flex; }
-@keyframes fdSlideIn {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+.fd-pop.open {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity 180ms ease, visibility 0s linear 0s;
+}
+.fd-pop.no-anim, .fd-pop.no-anim .fd-drawer {
+  transition: none !important;
+  animation: none !important;
 }
 .fd-drawer {
   width: 100%; max-width: 460px; height: 100%;
-  background: #0F0F0F; border-left: 1px solid #262626;
+  background: #0F0F0F;
   box-shadow: -20px 0 60px rgba(0,0,0,0.85);
   display: flex; flex-direction: column;
-  animation: fdSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
+  contain: layout paint;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.fd-pop.open .fd-drawer {
+  transform: translate3d(0, 0, 0);
+}
+.fd-drawer.no-anim { transition: none !important; animation: none !important; }
 .fd-pop-hd {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 16px 20px; border-bottom: 1px solid #262626;
-}
+  padding: 16px 20px; }
 .fd-pop-body {
   flex: 1; overflow-y: auto; padding: 16px 20px;
   display: flex; flex-direction: column; gap: 8px;
 }
 .fd-pop-item {
-  width: 100%; padding: 12px 14px; border-radius: 8px; text-align: left;
-  border: 1px solid #262626; background: #161616;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  font-size: 13px; color: #EFEFEF; transition: border-color 120ms, background 120ms;
+  width: 100%; padding: 8px 10px; border-radius: 10px; text-align: left;
+  background: #161616;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 13px; color: #EFEFEF; transition: background 120ms;
 }
-.fd-pop-item:hover { background: #1E1E1E; border-color: #484848; color: #FFFFFF; }
+.fd-pop-item:hover { background: #1E1E1E; color: #FFFFFF; }
+.fd-pop-thumb {
+  width: 48px; height: 48px; border-radius: 8px; flex-shrink: 0;
+  background: #0F0F0F; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.fd-pop-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: block; }
+.fd-pop-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.fd-pop-title { font-size: 13.5px; font-weight: 500; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-pop-sub { font-size: 11.5px; color: #8A8A8A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-@media(max-width:760px){
- body .user-meta,body .user-chev,body .top-nav-item svg{display:none}
- body .user-trigger{padding:3px}
- body .brand-logo{height:18px}
+@media(max-width:840px){
  body .topbar-left,body .topbar-right{gap:6px}
  body .top-nav{gap:0}
  body .top-nav-item{padding:0 5px;white-space:nowrap}
  body .top-cr-pill{font-size:10px;padding:0 5px;gap:2px}
  body .app-topbar{padding:0 8px;gap:5px}
 }
+@media(max-width:460px){
+  html:not(:lang(en)) .app-topbar .top-nav-item { font-size:14px; padding-inline:4px; }
+  html:not(:lang(en)) .top-nav-item.active::after { left:4px; right:4px; }
+}
+@media(max-width:370px){
+  body .app-topbar { padding-inline:4px; gap:3px; }
+  body .topbar-left, body .topbar-right { gap:3px; }
+  html:not(:lang(en)) .app-topbar .top-nav-item { padding-inline:3px; letter-spacing:-.5px; }
+  .language-trigger { width:26px; }
+}
 @media(max-width:360px){body .top-cr-pill{display:none}}
+
+/* =========================================================
+   POINTS QUOTA V2 CENTERED MODAL (from pbrmax_points_quota_v2.html)
+   ========================================================= */
+.pq-ov {
+  position: fixed; inset: 0; z-index: 96;
+  background: rgba(0, 0, 0, 0.56);
+  display: none; align-items: center; justify-content: center;
+  padding: 28px 36px;
+}
+.pq-ov.open { display: flex; }
+@keyframes pqModalIn {
+  from { opacity: 0; transform: scale(0.985) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.pq-modal {
+  position: relative;
+  width: min(1240px, 94vw);
+  height: min(88vh, 840px);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #111214;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  animation: pqModalIn 180ms cubic-bezier(.22,1,.36,1);
+}
+.pq-close {
+  position: absolute; top: 16px; right: 18px; z-index: 12;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(34, 36, 40, 0.88); color: #C2C5CB;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 140ms, color 140ms;
+}
+.pq-close:hover { background: #34373D; color: #FFFFFF; }
+.pq-frame {
+  width: 100%; height: 100%; border: 0; display: block; background: #0E0F10;
+}
+@media (max-width: 760px) {
+  .pq-ov { padding: 0; }
+  .pq-modal { width: 100vw; height: 100dvh; border-radius: 0; }
+}
 
 /* =========================================================
    MCP DEVELOPER ACCESS & ASSET PROTECTION MODAL
@@ -342,7 +442,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .mcp-hd {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 16px 22px; border-bottom: 1px solid #222226; flex-shrink: 0;
+  padding: 16px 22px; flex-shrink: 0;
 }
 .mcp-hd-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
 .mcp-title { font-size: 15.5px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.01em; }
@@ -376,7 +476,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 .mcp-tabs {
   display: flex; align-items: center; gap: 4px;
-  padding: 0 22px; border-bottom: 1px solid #222226; background: #0E0E10; flex-shrink: 0;
+  padding: 0 22px; background: #0E0E10; flex-shrink: 0;
 }
 .mcp-tab {
   position: relative; height: 42px; padding: 0 12px;
@@ -403,7 +503,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .mcp-banner {
   padding: 11px 14px; border-radius: 10px;
-  border: 1px solid #26262C; background: #161619;
+  background: #161619;
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
   font-size: 12px; color: #B8B8C2; line-height: 1.55;
 }
@@ -418,8 +518,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* Token Cards */
 .mcp-tok-list { display: flex; flex-direction: column; gap: 10px; }
 .mcp-tok-card {
-  padding: 14px 16px; border-radius: 11px;
-  border: 1px solid #26262C; background: #151518;
+  padding: 14px 16px; border-radius: 12px;
+  background: #151518;
   display: flex; flex-direction: column; gap: 10px;
   transition: border-color 130ms;
 }
@@ -438,7 +538,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 @media(max-width: 720px) { .mcp-tok-top { flex-wrap: wrap; } }
 .mcp-tok-meta {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  padding-top: 9px; border-top: 1px solid #222227; font-size: 11.5px; color: #9A9AA4;
+  padding-top: 9px; font-size: 11.5px; color: #9A9AA4;
 }
 .mcp-scope-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .mcp-scope-pill {
@@ -452,7 +552,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* Inline Token Form (Create / Edit) */
 .mcp-form-card {
   padding: 14px 16px; border-radius: 12px;
-  border: 1px solid #363640; background: #16161A;
+  background: #16161A;
   display: flex; flex-direction: column; gap: 11px;
 }
 .mcp-form-hd { display: flex; align-items: center; justify-content: space-between; }
@@ -522,7 +622,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .mcp-code-hd {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 9px 14px; border-bottom: 1px solid #1E1E24; font-size: 11.5px; color: #8A8A94;
+  padding: 9px 14px; font-size: 11.5px; color: #8A8A94;
   font-family: "Geist Mono", ui-monospace, monospace;
 }
 .mcp-code-pre {
@@ -531,7 +631,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: #E6E6EE;
 }
 .mcp-sim-card {
-  padding: 14px 16px; border-radius: 11px; border: 1px solid #282830; background: #151518;
+  padding: 14px 16px; border-radius: 12px; background: #151518;
   display: flex; flex-direction: column; gap: 10px;
 }
 .mcp-sim-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -546,8 +646,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* Tab 3: Approvals & Audit Log */
 .mcp-appr-list { display: flex; flex-direction: column; gap: 8px; }
 .mcp-appr-card {
-  padding: 13px 15px; border-radius: 10px;
-  border: 1px solid rgba(250,227,25,0.28); background: #181713;
+  padding: 13px 15px; border-radius: 12px;
+  background: #181713;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 .mcp-appr-title { font-size: 13px; font-weight: 600; color: #FFFFFF; }
@@ -556,14 +656,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .mcp-log-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .mcp-log-tbl {
   width: 100%; border-collapse: collapse; font-size: 12px;
-  border: 1px solid #24242A; border-radius: 10px; overflow: hidden;
+  border-radius: 10px; overflow: hidden;
 }
 .mcp-log-tbl th {
   text-align: left; padding: 9px 11px; background: #151519; color: #8A8A94;
-  font-weight: 500; border-bottom: 1px solid #24242A; font-size: 11.5px;
+  font-weight: 500; font-size: 11.5px;
 }
 .mcp-log-tbl td {
-  padding: 9px 11px; border-bottom: 1px solid #1E1E24; color: #D4D4DC; vertical-align: middle;
+  padding: 9px 11px; color: #D4D4DC; vertical-align: middle;
 }
 .mcp-log-tbl tr:last-child td { border-bottom: none; }
 .mcp-mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; }
@@ -591,71 +691,58 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   <header class="app-topbar" id="app-topbar" aria-label="全局导航">
     <div class="topbar-left">
       <button type="button" class="top-brand" data-nav="home" title="PBRMAX 首页">
-        <img class="brand-logo" src="assets/pbrmax-logo.png" alt="PBRMAX" />
+        <img class="brand-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" />
       </button>
 
       <nav class="top-nav" aria-label="主导航">
         <button type="button" class="top-nav-item" data-nav="atlas" title="心灵宫殿 · 概念图与长成 3D">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
-            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
-            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
-          </svg>
           <span>心灵宫殿</span>
         </button>
         <button type="button" class="top-nav-item" data-nav="discover" title="资产库 · 8K 3D 现成资产">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-            <line x1="12" y1="22.08" x2="12" y2="12"></line>
-          </svg>
           <span>资产库</span>
         </button>
         <button type="button" class="top-nav-item" data-nav="generate" title="工坊 · 节点画布与精细生成">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="6" cy="6" r="3"></circle>
-            <circle cx="18" cy="18" r="3"></circle>
-            <circle cx="18" cy="6" r="3"></circle>
-            <path d="M9 6h6"></path>
-            <path d="M6 9v3a6 6 0 0 0 6 6h3"></path>
-          </svg>
           <span>工坊</span>
         </button>
       </nav>
     </div>
 
     <div class="topbar-right">
-      <button type="button" data-language translate="no" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><span>EN</span></button>
+      <div class="language-picker" translate="no">
+        <button type="button" class="language-trigger" id="language-trigger" aria-label="选择语言" aria-haspopup="menu" aria-controls="language-menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
+          </svg>
+        </button>
+        <div id="language-menu" class="language-menu" role="menu" aria-labelledby="language-trigger" hidden>
+          <button type="button" role="menuitemradio" tabindex="-1" lang="zh-CN" data-locale="zh">简体中文</button>
+          <button type="button" role="menuitemradio" tabindex="-1" lang="en" data-locale="en">English</button>
+          <button type="button" role="menuitemradio" tabindex="-1" lang="ja" data-locale="ja">日本語</button>
+        </div>
+      </div>
       <button type="button" class="top-cr-pill" id="rail-cr-pill" title="查看积分充值与企业年框">
-        <span class="cr-num" id="rail-cr-val">2,000</span>
+        <svg class="top-cr-ico" viewBox="240 245 690 725" fill="currentColor" aria-hidden="true">
+          <path d="M498 257 814 477C754 590 648 819 672 875C718 885 792 777 839 661L918 690C871 817 779 970 672 960C500 945 617 675 703 503L574 413C556 602 520 818 400 818C324 818 266 773 253 685L338 678C346 718 366 732 402 732C454 732 489 419 498 257Z"/>
+        </svg>
+        <span class="cr-num" id="rail-cr-val">1,090</span>
       </button>
       <button type="button" class="top-mcp-btn" id="top-mcp-btn" data-nav="mcp" data-active-nav="mcp" title="PBRMAX MCP · 连接 Codex / Claude / Cursor / 引擎" aria-label="PBRMAX MCP 接入">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="8.6"></circle>
-          <polyline points="9.2 9.4 12.1 12 9.2 14.6"></polyline>
-          <line x1="13" y1="14.6" x2="15.8" y2="14.6"></line>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 7.5L2.5 12L7 16.5M13.8 4.5L10.2 19.5M17 7.5L21.5 12L17 16.5"/>
         </svg>
       </button>
 
       <div class="user-menu-wrap" id="user-menu-wrap">
-        <button type="button" class="user-trigger" id="user-menu-btn" aria-haspopup="true" aria-expanded="false" title="账号与个人信息">
-          <span class="user-av" id="rail-user-av">林</span>
-          <span class="user-meta">
-            <span class="user-name" id="rail-user-name">林蔚</span>
-            <span class="user-acct-tag" id="rail-acct-tag">个人</span>
-          </span>
-          <svg class="user-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
+        <button type="button" class="user-trigger" id="user-menu-btn" aria-label="账号与个人信息" aria-controls="user-dropdown" aria-haspopup="menu" aria-expanded="false" title="账号与个人信息">
+          <span id="rail-user-av" translate="no" aria-hidden="true">林</span>
         </button>
 
         <div class="user-dropdown" id="user-dropdown" role="menu" aria-label="用户信息菜单">
           <div class="ud-head">
             <div class="ud-head-row">
-              <span class="ud-av-lg" id="ud-av-lg">林</span>
+              <span class="ud-av-lg" id="ud-av-lg" translate="no">林</span>
               <div class="ud-info">
-                <div class="ud-name" id="ud-user-name">林蔚</div>
+                <div class="ud-name" id="ud-user-name" translate="no">林蔚</div>
                 <div class="ud-sub" id="rail-acct-badge">个人空间</div>
               </div>
             </div>
@@ -663,22 +750,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
           <button type="button" class="ud-item" data-nav="dashboard" role="menuitem">
             <span class="ud-item-l">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7" rx="1.2"></rect>
-                <rect x="14" y="3" width="7" height="7" rx="1.2"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1.2"></rect>
-                <rect x="14" y="14" width="7" height="7" rx="1.2"></rect>
-              </svg>
+              <svg aria-hidden="true" data-iconoir="user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V19C5 15.134 8.13401 12 12 12V12C15.866 12 19 15.134 19 19V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>个人中心</span>
             </span>
           </button>
 
           <button type="button" class="ud-item" id="ud-mcp-btn" role="menuitem">
             <span class="ud-item-l">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="4 17 10 11 4 5"></polyline>
-                <line x1="12" y1="19" x2="20" y2="19"></line>
-              </svg>
+              <svg aria-hidden="true" data-iconoir="code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6L10 18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M6.5 8.5L3 12L6.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M17.5 8.5L21 12L17.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>开发者与 MCP 接入</span>
             </span>
             <span class="ud-pill">MCP</span>
@@ -686,11 +765,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
           <button type="button" class="ud-item" id="rail-acct-toggle" role="menuitem">
             <span class="ud-item-l">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="8.5" cy="7" r="4"></circle>
-                <polyline points="17 11 19 13 23 9"></polyline>
-              </svg>
+              <svg aria-hidden="true" data-iconoir="data-transfer-both" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20V4M17 4L20 7M17 4L14 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 4V20M7 20L10 17M7 20L4 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span id="ud-acct-toggle-label">切换至企业空间</span>
             </span>
             <span class="ud-pill" id="ud-acct-toggle-pill">企业</span>
@@ -702,19 +777,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
             <button type="button" class="ud-item" data-nav="creator_studio" role="menuitem">
               <span class="ud-item-l">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 20h9"></path>
-                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                </svg>
+                <svg aria-hidden="true" data-iconoir="edit-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.3632 5.65156L15.8431 4.17157C16.6242 3.39052 17.8905 3.39052 18.6716 4.17157L20.0858 5.58579C20.8668 6.36683 20.8668 7.63316 20.0858 8.41421L18.6058 9.8942M14.3632 5.65156L4.74749 15.2672C4.41542 15.5993 4.21079 16.0376 4.16947 16.5054L3.92738 19.2459C3.87261 19.8659 4.39148 20.3848 5.0115 20.33L7.75191 20.0879C8.21972 20.0466 8.65806 19.8419 8.99013 19.5099L18.6058 9.8942M14.3632 5.65156L18.6058 9.8942" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>创作者工作室</span>
               </span>
             </button>
 
             <button type="button" class="ud-item" data-nav="creator_program" role="menuitem">
               <span class="ud-item-l">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                </svg>
+                <svg aria-hidden="true" data-iconoir="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.58737 8.23597L11.1849 3.00376C11.5183 2.33208 12.4817 2.33208 12.8151 3.00376L15.4126 8.23597L21.2215 9.08017C21.9668 9.18848 22.2638 10.0994 21.7243 10.6219L17.5217 14.6918L18.5135 20.4414C18.6409 21.1798 17.8614 21.7428 17.1945 21.3941L12 18.678L6.80547 21.3941C6.1386 21.7428 5.35909 21.1798 5.48645 20.4414L6.47825 14.6918L2.27575 10.6219C1.73617 10.0994 2.03322 9.18848 2.77852 9.08017L8.58737 8.23597Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>创作者分成计划</span>
               </span>
             </button>
@@ -729,27 +799,17 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       <iframe id="irise-prototype-frame" title="PBRMAX Workspace" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
       <div class="float-dock" id="float-dock" aria-label="快捷工具">
         <button type="button" class="fd-btn" id="fd-cart-btn" title="购物车">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
+          <svg width="17" height="17" aria-hidden="true" data-iconoir="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5H5L7.4 15.2C7.6 16.1 8.4 16.7 9.3 16.7H17.6C18.5 16.7 19.2 16.1 19.5 15.3L21.2 8.5H6.2"/><circle cx="9.5" cy="19.8" r="1.35" fill="currentColor" stroke="none"/><circle cx="16.8" cy="19.8" r="1.35" fill="currentColor" stroke="none"/></svg>
           <span class="fd-badge" id="fd-cart-badge">0</span>
         </button>
         <button type="button" class="fd-btn" id="fd-history-btn" title="浏览记录">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polyline points="12 7 12 12 15.5 14"></polyline>
-          </svg>
+          <svg width="17" height="17" aria-hidden="true" data-iconoir="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
       <div class="fd-pop" id="fd-history-pop" role="dialog" aria-modal="true" aria-label="浏览记录">
         <div class="fd-drawer">
           <div class="fd-pop-hd">
-            <div>
-              <div style="font-size:15px;font-weight:600;color:#FFFFFF">浏览记录</div>
-              <div style="font-size:11.5px;color:#7A7A7A;margin-top:2px">最近查看的 3D 资产、画布与项目</div>
-            </div>
+            <div style="font-size:15px;font-weight:600;color:#FFFFFF">浏览记录</div>
             <div style="display:flex;align-items:center;gap:8px">
               <button type="button" id="fd-history-clear" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:11.5px">清空</button>
               <button type="button" id="fd-history-close" style="width:28px;height:28px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:15px">×</button>
@@ -760,6 +820,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       </div>
     </div>
   </main>
+
+  <!-- POINTS QUOTA V2 CENTERED MODAL -->
+  <div class="pq-ov" id="pq-modal-ov" role="dialog" aria-modal="true" aria-label="PBRMAX 积分方案">
+    <div class="pq-modal">
+      <button type="button" class="pq-close" id="pq-close-btn" aria-label="关闭积分方案"><svg width="17" height="17" aria-hidden="true" data-iconoir="xmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <iframe class="pq-frame" id="pq-frame" name="pbrmax-points-modal" title="PBRMAX 积分方案"></iframe>
+    </div>
+  </div>
 
   <!-- MCP DEVELOPER ACCESS & ASSET PROTECTION MODAL -->
   <div class="mcp-ov" id="mcp-modal-ov" role="dialog" aria-modal="true" aria-labelledby="mcp-modal-title">
@@ -793,9 +861,17 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 </template>
 <script>
 (function(){
-  __LANGUAGE_JS__
   document.head.append(document.querySelector('#original-head').content);
+  // Shared UI tokens (dark greyscale) — appended after the shell's own <style>
+  // so the :root aliases in the token file win here too
+  (function () {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'pbrmax_ui_tokens.css?v=1';
+    document.head.append(link);
+  })();
   document.body.append(document.querySelector('#original-body').content);
+  __LANGUAGE_JS__
   var data = __PBRMAX_DATA_JSON__;
   var iframe = document.getElementById('irise-prototype-frame');
   var aliases = Object.create(null);
@@ -815,7 +891,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
         if (typeof parsed.balance === 'number') return parsed;
       }
     } catch (_) {}
-    return { balance: 2000, accountType: 'personal', personalProfile: { name: '林蔚' }, enterpriseProfile: { company: '深空互动娱乐有限公司' } };
+    return iframe?.contentWindow?.PBRMAX_CREDITS?.getState() || { balance: 1090, accountType: 'personal', personalProfile: { name: '林蔚' }, enterpriseProfile: { company: '深空互动娱乐有限公司' } };
   }
   function updateRailCredits(val, acctType) {
     var st = readCreditsState();
@@ -828,32 +904,25 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     var mode = acctType || st.accountType || 'personal';
     var av = document.getElementById('rail-user-av');
     var avLg = document.getElementById('ud-av-lg');
-    var nm = document.getElementById('rail-user-name');
     var udNm = document.getElementById('ud-user-name');
-    var tag = document.getElementById('rail-acct-tag');
     var bg = document.getElementById('rail-acct-badge');
     var swLbl = document.getElementById('ud-acct-toggle-label');
     var swPill = document.getElementById('ud-acct-toggle-pill');
 
     if (mode === 'enterprise') {
       var coFull = (st.enterpriseProfile && st.enterpriseProfile.company) || '企业账号';
-      var coShort = coFull.slice(0, 6);
       if (av) av.textContent = '企';
       if (avLg) avLg.textContent = '企';
-      if (nm) nm.textContent = coShort;
       if (udNm) udNm.textContent = coFull;
-      if (tag) tag.textContent = '企业';
       if (bg) bg.textContent = '企业账号 · 商用项目授权';
       if (swLbl) swLbl.textContent = '切换至个人空间';
       if (swPill) swPill.textContent = '个人';
     } else {
-      var pName = (st.personalProfile && st.personalProfile.name) || '林蔚';
-      var pInit = pName.slice(0, 1);
+      var pName = String(st.personalProfile?.name || '').trim() || '林蔚';
+      var pInit = Array.from(pName)[0].replace(/[a-z]/, c => c.toUpperCase());
       if (av) av.textContent = pInit;
       if (avLg) avLg.textContent = pInit;
-      if (nm) nm.textContent = pName;
       if (udNm) udNm.textContent = pName;
-      if (tag) tag.textContent = '个人';
       if (bg) bg.textContent = '个人空间';
       if (swLbl) swLbl.textContent = '切换至企业空间';
       if (swPill) swPill.textContent = '企业';
@@ -949,27 +1018,41 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   var detailViewOpen = false;
   var filterDrawerOpen = true;
   function syncDockPosition() {
+    document.body.classList.toggle('discover-rail-open', currentFrameName === 'discover' && filterDrawerOpen);
     var dock = document.getElementById('float-dock');
     var hOpen = document.getElementById('fd-history-pop').classList.contains('open');
     if (dock) {
-      dock.style.display = (currentFrameName === 'discover' && !detailViewOpen) ? 'flex' : 'none';
+      dock.style.display = (currentFrameName === 'discover') ? 'flex' : 'none';
       dock.classList.toggle('drawer-shifted', cartDrawerOpen || hOpen);
     }
     document.getElementById('fd-cart-btn').classList.toggle('active', cartDrawerOpen);
     document.getElementById('fd-history-btn').classList.toggle('active', hOpen);
   }
-  var currentFrameName = 'atlas';
-  function render(index,params) {
+  var currentFrameName = '';
+  var activeSpace = readCreditsState().accountType;
+  function routeSnapshot(){
+    const doc=iframe.contentDocument;
+    const query=doc?.querySelector('#lib-q,#cosmos-in')?.value;
+    const scroll=doc?.querySelector('.lib-main')?.scrollTop ?? iframe.contentWindow.scrollY;
+    return {page:currentFrameName,params:{...history.state?.params,...(query!==undefined?{q:query}:{})},scroll,space:activeSpace};
+  }
+  function render(index,params,restore=false,scroll=0) {
     var frame = data.frames[index];
     if(!frame) return;
     if ((frame.name === 'creator_studio' || frame.name === 'creator_program') && readCreditsState().accountType === 'enterprise') {
       if (aliases['discover'] !== undefined) frame = data.frames[aliases['discover']];
     }
+    const push=!restore && currentFrameName && currentFrameName!==frame.name;
+    if(push)history.replaceState(routeSnapshot(),'',location.href);
     currentFrameName = frame.name;
+    document.body.classList.toggle('atlas-immersive', frame.name === 'atlas');
+    document.body.classList.remove('topbar-light', 'topbar-scrim');
     cartDrawerOpen = false;
     detailViewOpen = false;
     filterDrawerOpen = frame.name === 'discover';
     setUserMenuOpen(false);
+    // a full-screen picture viewer never survives a page change
+    document.documentElement.classList.remove('is-lightbox');
     // Show floating utility capsule ONLY on Tab 1 (资产库 / discover)
     var dockEl = document.getElementById('float-dock');
     if (dockEl) dockEl.style.display = frame.name === 'discover' ? 'flex' : 'none';
@@ -977,15 +1060,25 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     if (hPop) hPop.classList.remove('open');
     syncDockPosition();
     setActiveNav(frame.name);
-    try { history.replaceState(null, '', '#' + frame.name); } catch (_) {}
+    history[push?'pushState':'replaceState']({page:frame.name,params,scroll,space:activeSpace},'', '#'+frame.name);
+    if(restore && frame.name==='atlas' && scroll)params={...params,restoreY:scroll};
     var args = JSON.stringify([frame.name,params || {}]).replace(/</g,'\\u003c');
     var baseHref = '';
     try { baseHref = new URL('./', window.location.href).href; } catch (_) {}
     var baseTag = baseHref ? ('<base href="' + baseHref.replace(/"/g, '&quot;') + '">') : '';
     var script = baseTag + '<script>(' + installNavigation.toString() + ').apply(null,' + args + ');<\/script>' + SHELL_EMBED_CSS;
-    var html = frame.content || '';
+    // Restore shared script bodies only for the requested page.
+    var html = frame.content.replace(/<!--pbr-shared:(\d+)-->/g,(_,id)=>data.sharedScripts[id]);
     if(/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i,function(head) { return head + script; });
     else html = script + html;
+    iframe.onload = scroll ? function(){
+      const w=iframe.contentWindow;
+      w.requestAnimationFrame(()=>{
+        const list=w.document.querySelector('.lib-main');
+        if(list)list.scrollTop=scroll;
+        else w.scrollTo(0,scroll);
+      });
+    } : null;
     iframe.srcdoc = html;
     var FRAME_TITLES = { home: '首页', discover: '资产库', atlas: '心灵宫殿', generate: '工坊', dashboard: '个人中心', mcp: 'MCP 接入', creator_studio: '创作者工作室', creator_program: '创作者计划' };
     document.title = 'PBRMAX · ' + (FRAME_TITLES[frame.name] || frame.name);
@@ -999,10 +1092,30 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   }
 
   window.addEventListener('message',function(event) {
-    if(event.source !== iframe.contentWindow) return;
     var message = event.data || {};
+    if(pqFrame && event.source===pqFrame.contentWindow){
+      if(message.type==='pbrmax-close-points-modal')closeCreditsModal();
+      return;
+    }
+    if(event.source !== iframe.contentWindow) return;
+    if(message.type === 'pbrmax-topbar-theme') {
+      var mode = message.mode || (message.light ? 'light' : 'transparent');
+      document.body.classList.toggle('topbar-light', mode === 'light');
+      document.body.classList.toggle('topbar-scrim', mode === 'scrim');
+      return;
+    }
     if(message.type === 'pbrmax-credits-updated') {
-      updateRailCredits(message.balance, message.accountType);
+      const current=readCreditsState();
+      updateRailCredits(current.balance,current.accountType);
+      if(activeSpace!==current.accountType){
+        activeSpace=current.accountType;
+        closeCreditsModal();
+        updateRailCartCount(undefined,activeSpace);
+        const detail=currentFrameName==='discover'?iframe.contentWindow.pendingLicenseAsset:null;
+        render(aliases[currentFrameName],detail?{assetId:detail}:{},true);
+      } else if(pqOv?.classList.contains('open')){
+        syncPointsModalState();
+      }
       return;
     }
     if(message.type === 'pbrmax-cart-updated') {
@@ -1016,16 +1129,21 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     }
     if(message.type === 'pbrmax-drawer-state') {
       cartDrawerOpen = Boolean(message.open);
-      if (cartDrawerOpen) {
-        var hPop = document.getElementById('fd-history-pop');
-        if (hPop) hPop.classList.remove('open');
-      }
+      if (cartDrawerOpen) setHistoryPopOpen(false, true);
       syncDockPosition();
       return;
     }
     if(message.type === 'pbrmax-filter-state') {
       filterDrawerOpen = Boolean(message.open);
       syncDockPosition();
+      return;
+    }
+    if(message.type === 'pbrmax-open-credits-modal') {
+      openCreditsModal(message.tab || 'topup');
+      return;
+    }
+    if(message.type === 'pbrmax-lightbox-state') {
+      document.documentElement.classList.toggle('is-lightbox', Boolean(message.open));
       return;
     }
     if(message.type === 'pbrmax-rail-collapse') {
@@ -1058,6 +1176,44 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
       }
       return;
     }
+    if(message.type === 'pbrmax-fly-to-cart') {
+      var cartBtnEl = document.getElementById('fd-cart-btn');
+      if (cartBtnEl && iframe) {
+        var ifr = iframe.getBoundingClientRect();
+        var cr = cartBtnEl.getBoundingClientRect();
+        var sx = ifr.left + Number(message.x || 0);
+        var sy = ifr.top + Number(message.y || 0);
+        var ex = cr.left + cr.width / 2;
+        var ey = cr.top + cr.height / 2;
+        var cx = (sx + ex) / 2;
+        var cy = Math.min(sy, ey) - Math.max(64, Math.min(140, Math.abs(ex - sx) * 0.22));
+        var orb = document.createElement('span');
+        orb.className = 'fly-cart-orb';
+        document.body.appendChild(orb);
+        var dur = 500;
+        var t0 = performance.now();
+        function stepFly(now) {
+          var p = Math.min(1, (now - t0) / dur);
+          var t = 1 - Math.pow(1 - p, 2.4);
+          var u = 1 - t;
+          var x = u * u * sx + 2 * u * t * cx + t * t * ex;
+          var y = u * u * sy + 2 * u * t * cy + t * t * ey;
+          var sc = 1 - 0.42 * t;
+          orb.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+          orb.style.opacity = p > 0.85 ? String(Math.max(0, 1 - (p - 0.85) / 0.15)) : '1';
+          if (p < 1) {
+            requestAnimationFrame(stepFly);
+          } else {
+            orb.remove();
+            cartBtnEl.classList.remove('cart-bump');
+            void cartBtnEl.offsetWidth;
+            cartBtnEl.classList.add('cart-bump');
+          }
+        }
+        requestAnimationFrame(stepFly);
+      }
+      return;
+    }
     if(message.name !== 'irise-prototype-export:navigate' && message.name !== 'navigate' && message.type !== 'navigate') return;
     var payload = message.data || {};
     var page = payload.targetPage || payload.targetPageId || payload.page;
@@ -1069,36 +1225,71 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   });
 
   // Dynamic Recent Items (persisted in localStorage['pbrmax.recent.v1'])
-  var RECENT_KEY = 'pbrmax.recent.v1';
+  function recentKey(){return 'pbrmax.recent.v1.'+activeSpace;}
   var DEFAULT_RECENT = [
-    { title: '风化砂岩巨石 · 8K 实扫', page: 'discover', assetId: 'ast-004', icon: '◇' },
-    { title: '鲜切水蜜桃 · 8K 实扫', page: 'discover', assetId: 'ast-013', icon: '◇' },
-    { title: '遗迹石柱 · 节点画布', page: 'generate', assetId: '', icon: '○' },
-    { title: '唐代雨后废墟 · 项目', page: 'dashboard', assetId: '', icon: '▢' }
+    { title: '风化砂岩巨石', type: '3D模型', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', page: 'discover', assetId: 'ast-004' },
+    { title: '鲜切水蜜桃', type: '3D模型', image: 'assets/peach/Peach.jpg', page: 'discover', assetId: 'ast-013' }
   ];
+  function healRecentImg(src) {
+    if (!src || typeof src !== 'string') return '';
+    return /^pbrmax_asset_samples\/images\/.+\.(?:webp|jpe?g)$/i.test(src) ? src.replace(/\.(?:webp|jpe?g)$/i, '.png') : src;
+  }
+  function resolveRecentThumb(it) {
+    if (it.image) return healRecentImg(it.image);
+    if (!it.assetId) return '';
+    try {
+      var cw = iframe && iframe.contentWindow;
+      var cat = cw && cw.PBRMAX_REAL_CATALOG;
+      if (Array.isArray(cat)) {
+        for (var i = 0; i < cat.length; i++) {
+          if (cat[i].id === it.assetId && cat[i].image) return healRecentImg(cat[i].image);
+        }
+      }
+      var live = cw && cw.PBRMAX_LIVE_MEDIA && cw.PBRMAX_LIVE_MEDIA.members;
+      if (live && live[it.assetId] && live[it.assetId].cover) return live[it.assetId].cover;
+    } catch (_) {}
+    if (it.assetId === 'ast-004') return 'assets/rock/8bit_T_Rock_Albedo_1K.png';
+    if (it.assetId === 'ast-013') return 'assets/peach/Peach.jpg';
+    return '';
+  }
+  function normalizeRecentItem(it) {
+    var rawTitle = String((it && it.title) || '');
+    var type = (it && it.type) || '';
+    var m = rawTitle.match(/^(.+?)\s*·\s*(3D模型|3D 资产|贴图|透贴|材质|灵感四视图|四视图|8K.*)$/);
+    if (m) {
+      rawTitle = m[1].trim();
+      if (!type && !/^8K/.test(m[2])) type = m[2].replace('四视图', '灵感四视图');
+    }
+    if (!type) type = it.page === 'atlas' ? '灵感' : '3D模型';
+    return {
+      title: rawTitle,
+      type: type,
+      image: resolveRecentThumb(it),
+      page: (it && it.page) || 'discover',
+      assetId: (it && it.assetId) || ''
+    };
+  }
   function loadRecent() {
     try {
-      var raw = localStorage.getItem(RECENT_KEY);
+      var raw = localStorage.getItem(recentKey());
       if (raw) {
         var arr = JSON.parse(raw);
-        if (Array.isArray(arr) && arr.length) return arr;
+        if (Array.isArray(arr) && arr.length) {
+          return arr.filter(function (x) { return x && x.assetId; }).map(normalizeRecentItem);
+        }
       }
     } catch (_) {}
     return DEFAULT_RECENT.slice();
   }
   function pushRecent(item) {
     if (!item || !item.title) return;
+    var norm = normalizeRecentItem(item);
     var list = loadRecent().filter(function (x) {
-      return !(x.assetId && item.assetId && x.assetId === item.assetId) && x.title !== item.title;
+      return !(x.assetId && norm.assetId && x.assetId === norm.assetId) && x.title !== norm.title;
     });
-    list.unshift({
-      title: item.title,
-      page: item.page || 'discover',
-      assetId: item.assetId || '',
-      icon: item.icon || (item.page === 'atlas' ? '◈' : (item.page === 'generate' ? '○' : '◇'))
-    });
-    list = list.slice(0, 5);
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (_) {}
+    list.unshift(norm);
+    list = list.slice(0, 12);
+    try { localStorage.setItem(recentKey(), JSON.stringify(list)); } catch (_) {}
     renderRecent();
   }
   function renderRecent() {
@@ -1113,12 +1304,15 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'fd-pop-item';
-          var tagTxt = it.page === 'generate' ? '工坊' : (it.page === 'dashboard' ? '项目' : (it.page === 'atlas' ? '心灵宫殿' : '3D 资产'));
-          b.innerHTML = '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
-            '<span style="color:#7A7A7A;font-size:13px;flex-shrink:0">' + (it.icon || '◇') + '</span>' +
-            '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + it.title + '</span>' +
-            '</div>' +
-            '<span style="font-size:11px;color:#7A7A7A;padding:2px 7px;border-radius:4px;border:1px solid #262626;flex-shrink:0">' + tagTxt + '</span>';
+          var thumb = it.image
+            ? '<img src="' + it.image + '" alt="' + it.title + '" onerror="this.style.display=\'none\'" />'
+            : '<span style="color:#666;font-size:11px">3D</span>';
+          b.innerHTML =
+            '<div class="fd-pop-thumb">' + thumb + '</div>' +
+            '<div class="fd-pop-meta">' +
+              '<div class="fd-pop-title">' + it.title + '</div>' +
+              '<div class="fd-pop-sub">' + it.type + '</div>' +
+            '</div>';
           b.onclick = function () {
             document.getElementById('fd-history-pop').classList.remove('open');
             document.getElementById('fd-history-btn').classList.remove('active');
@@ -1163,14 +1357,63 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') setUserMenuOpen(false);
   });
+  // While a page's full-screen viewer is open, keys pressed with focus outside the page are forwarded to it
+  // (with focus inside the page it receives its own keydown and this never fires).
+  document.addEventListener('keydown', function (e) {
+    if (!document.documentElement.classList.contains('is-lightbox')) return;
+    if (e.key !== 'Escape' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    try { iframe.contentWindow.postMessage({ type: 'pbrmax-lightbox-key', key: e.key }, '*'); } catch (_) {}
+    e.preventDefault();
+  });
 
-  // Wire yellow credit pill & dropdown credits buttons -> open credits modal inside active frame
-  function openCreditsModal(tab) {
-    setUserMenuOpen(false);
+  // Wire yellow credit pill -> open Points Quota V2 centered modal (pbrmax_points_quota_v2.html)
+  var POINTS_QUOTA_HTML = __POINTS_QUOTA_HTML_JSON__;
+  var pqLoaded = false;
+  var pqOv = document.getElementById('pq-modal-ov');
+  var pqFrame = document.getElementById('pq-frame');
+  function syncPointsModalState(tab) {
+    if (!pqFrame || !pqFrame.contentWindow) return;
+    var st = readCreditsState();
+    var lang=window.pbrLanguage.code;
+    var mapTab = tab === 'enterprise' ? 'enterprise' : (tab === 'ledger' || tab === 'history' ? 'ledger' : 'topup');
     try {
-      iframe.contentWindow.postMessage({ type: 'pbrmax-open-credits-modal', tab: tab || 'topup' }, '*');
+      pqFrame.contentWindow.postMessage({
+        type: 'pbrmax-points-init',
+        tab: tab ? mapTab : null,
+        lang: lang,
+        accountType:st.accountType,region:st.region,
+        balance:st.balance,purchased:st.purchasedCredits,bonus:st.bonusCredits,
+        ledger:st.ledger||[]
+      }, '*');
     } catch (_) {}
   }
+  function openCreditsModal(tab) {
+    setUserMenuOpen(false);
+    if (!pqOv || !pqFrame) return;
+    if (!pqLoaded) {
+      pqLoaded = true;
+      pqFrame.onload = function () { syncPointsModalState(tab); };
+      pqFrame.srcdoc = POINTS_QUOTA_HTML;
+    } else {
+      syncPointsModalState(tab);
+    }
+    pqOv.classList.add('open');
+  }
+  function closeCreditsModal() {
+    if (pqOv) pqOv.classList.remove('open');
+  }
+  if (pqOv) {
+    pqOv.addEventListener('click', function (e) {
+      if (e.target === pqOv) closeCreditsModal();
+    });
+  }
+  var pqCloseBtn = document.getElementById('pq-close-btn');
+  if (pqCloseBtn) pqCloseBtn.addEventListener('click', closeCreditsModal);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pqOv && pqOv.classList.contains('open')) {
+      closeCreditsModal();
+    }
+  });
   document.getElementById('rail-cr-pill').addEventListener('click', function () {
     openCreditsModal('topup');
   });
@@ -1181,51 +1424,85 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
   // Wire Account Type toggle inside user dropdown (个人账号 <-> 企业账号)
   document.getElementById('rail-acct-toggle').addEventListener('click', function () {
+    setUserMenuOpen(false);
     var st = readCreditsState();
     var next = st.accountType === 'enterprise' ? 'personal' : 'enterprise';
     try {
       iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: next }, '*');
     } catch (_) {}
-    setTimeout(function () { updateRailCredits(undefined, next); updateRailCartCount(undefined, next); }, 100);
+
   });
 
-  // Wire right-edge Floating Utility Dock: 购物车 / 浏览记录
+  // Wire right-edge Floating Utility Dock: 购物车 / 浏览记录 (atomic same-frame sync, zero flash/race)
+  function getFrameCheckout() {
+    try { return iframe && iframe.contentWindow && iframe.contentWindow.PBRMAX_CHECKOUT || null; } catch (_) { return null; }
+  }
+  function setHistoryPopOpen(open, instant) {
+    var pop = document.getElementById('fd-history-pop');
+    if (!pop) return;
+    if (instant) {
+      pop.classList.add('no-anim');
+      pop.classList.toggle('open', Boolean(open));
+      void pop.offsetWidth;
+      pop.classList.remove('no-anim');
+    } else {
+      pop.classList.remove('no-anim');
+      pop.classList.toggle('open', Boolean(open));
+    }
+  }
   document.getElementById('fd-cart-btn').addEventListener('click', function () {
-    document.getElementById('fd-history-pop').classList.remove('open');
+    var hPop = document.getElementById('fd-history-pop');
+    var wasHistoryOpen = hPop.classList.contains('open');
+    var co = getFrameCheckout();
     if (cartDrawerOpen) {
       cartDrawerOpen = false;
-      try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart' }, '*'); } catch (_) {}
+      if (co && co.closeDrawer) co.closeDrawer(true);
+      else try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart', silent: true }, '*'); } catch (_) {}
       syncDockPosition();
     } else {
       cartDrawerOpen = true;
+      if (wasHistoryOpen) {
+        // Mount cart synchronously FIRST, then hide history in the exact same frame -> 0 flash, 0 double-backdrop
+        if (co && co.openCart) {
+          co.openCart(false, true, true);
+          setHistoryPopOpen(false, true);
+        } else {
+          try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-cart', instant: true }, '*'); } catch (_) {}
+        }
+      } else {
+        if (co && co.openCart) co.openCart(false, false, true);
+        else try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-cart', instant: false }, '*'); } catch (_) {}
+      }
       syncDockPosition();
-      try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-cart' }, '*'); } catch (_) {}
     }
   });
   document.getElementById('fd-history-btn').addEventListener('click', function (e) {
     e.stopPropagation();
-    if (cartDrawerOpen) {
-      cartDrawerOpen = false;
-      try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart' }, '*'); } catch (_) {}
-    }
     var pop = document.getElementById('fd-history-pop');
+    var wasCartOpen = cartDrawerOpen;
     var open = !pop.classList.contains('open');
-    pop.classList.toggle('open', open);
-    syncDockPosition();
+    var co = getFrameCheckout();
+    if (wasCartOpen) {
+      cartDrawerOpen = false;
+      if (co && co.closeDrawer) co.closeDrawer(true);
+      else try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart', silent: true }, '*'); } catch (_) {}
+    }
     if (open) renderRecent();
+    setHistoryPopOpen(open, Boolean(open && wasCartOpen));
+    syncDockPosition();
   });
   document.getElementById('fd-history-close').addEventListener('click', function () {
-    document.getElementById('fd-history-pop').classList.remove('open');
+    setHistoryPopOpen(false, false);
     syncDockPosition();
   });
   document.getElementById('fd-history-clear').addEventListener('click', function () {
-    try { localStorage.setItem(RECENT_KEY, '[]'); } catch (_) {}
+    try { localStorage.setItem(recentKey(), '[]'); } catch (_) {}
     var popList = document.getElementById('fd-history-list');
     if (popList) popList.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#7A7A7A;font-size:13px">已清空浏览记录</div>';
   });
   document.getElementById('fd-history-pop').addEventListener('click', function (e) {
     if (e.target === this) {
-      this.classList.remove('open');
+      setHistoryPopOpen(false, false);
       syncDockPosition();
     }
   });
@@ -1836,7 +2113,17 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     firstParams.studio = studio;
     document.body.classList.add('studio-preview');
   }
-  render(initIdx, firstParams);
+  function restoreRoute(){
+    const name=normalize(location.hash.slice(1)||'atlas');
+    const state=history.state;
+    const saved=state?.space===activeSpace && state.page===name ? state : null;
+    render(aliases[name]??aliases.atlas,saved?.params||{},true,saved?.scroll||0);
+  }
+  window.addEventListener('popstate',restoreRoute);
+  window.addEventListener('hashchange',()=>{
+    if(normalize(location.hash.slice(1))!==currentFrameName)restoreRoute();
+  });
+  render(initIdx, firstParams,true);
 })();
 </script>
 </body>

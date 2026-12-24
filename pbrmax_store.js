@@ -1,8 +1,14 @@
-/* PBRMAX Unified Asset Store (WP-01) — shared across all frames via localStorage['pbrmax.assets.v1'] */
+/* PBRMAX Unified Asset Store (WP-01) — scoped by workspace */
 (function () {
   if (window.PBRMAX_STORE) return;
 
-  var STORE_KEY = 'pbrmax.assets.v1';
+  // Bind writes to the space that opened this frame, including async work.
+  let space = 'personal';
+  try {
+    if (JSON.parse(localStorage.getItem('pbrmax.credits.v2'))?.accountType === 'enterprise') space='enterprise';
+  } catch (_) {}
+  const scopedKey = key => key + '.' + space;
+  const STORE_KEY = scopedKey('pbrmax.assets.v1');
 
   var ASSETS_ROOT = (function () {
     try {
@@ -809,7 +815,7 @@
   }
 
   function saveUserList(arr) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); } catch (_) {}
+    localStorage.setItem(STORE_KEY, JSON.stringify(arr));
     notify();
   }
 
@@ -817,6 +823,18 @@
     var userArr = loadUserMap();
     var byId = {};
     var out = [];
+    const existing=new Set(userArr.map(item=>item.id));
+    // Unscoped legacy drafts stay intact. Only explicitly public copies are references.
+    for (const key of ['pbrmax.assets.v1','pbrmax.assets.v1.'+(space==='enterprise'?'personal':'enterprise')]) {
+      try {
+        for(const item of JSON.parse(localStorage.getItem(key) || '[]')){
+          if(item.isPublic===true && !existing.has(item.id)){
+            userArr.push({...item,owner:'community'});
+            existing.add(item.id);
+          }
+        }
+      } catch (_) {}
+    }
     userArr.forEach(function (item) {
       // Attach the current catalog reference and attributes to locally saved copies.
       if (item.referenceViews || item.sceneViews) {
@@ -865,6 +883,7 @@
       if (userArr[i].id === asset.id) { idx = i; break; }
     }
     var copy = JSON.parse(JSON.stringify(asset));
+    copy.workspace = space;
     if (!copy.createdAt) copy.createdAt = Date.now();
     if (idx >= 0) userArr[idx] = copy;
     else userArr.unshift(copy);
@@ -1059,6 +1078,7 @@
   });
 
   window.PBRMAX_STORE = {
+    space, scopedKey,
     referenceCatalog: function(){return BUILTIN.filter(it=>it.referenceViews?.length===4);},
     worldOptions: WB_OPTIONS, worldColors: WB_COLORS, worldLabel: getWbLabel, worldLabels: worldLabels,
     ASSETS_ROOT: ASSETS_ROOT,

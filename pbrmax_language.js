@@ -906,10 +906,12 @@
     "贴图规格": "Texture size",
     "纹理通道": "Texture maps",
     "资产编号": "Asset ID",
-    "个人项目授权（1 席位）": "Personal license (1 seat)",
+    "个人非商业授权": "Personal non-commercial",
+    "仅限个人非商业项目使用（无授权证书）": "For personal non-commercial projects only (no certificate)",
+    "支持具体项目商用交付，采购后可在企业中心下载授权证书": "Commercial delivery by project; download certificate in Enterprise Center",
     "授权范围": "License terms",
-    "个人项目授权限 1 席位，适用于个人或不超过 5 人且年营收低于 100 万的团队。": "Single seat for individuals or teams of up to 5 with annual revenue below ¥1 million.",
-    "预览授权证书样本": "View sample license",
+    "个人版仅限个人学习、作品集等非商业项目使用，不提供授权证书；商用交付请切换至企业空间采购。": "Personal tier is for non-commercial learning and portfolio use without a license certificate. Switch to Enterprise for commercial projects.",
+    "预览企业授权证书样本": "Preview enterprise certificate",
     "导出预设": "Export preset",
     "通用标准": "Standard",
     "默认": "Default",
@@ -952,7 +954,15 @@
     "单独咨询": "Contact us",
     "按项目单独签约": "Licensed per project",
     "预约 IP 项目授权报价": "Request an IP license quote",
-    "免费领取 · 签发个人授权书": "Claim personal license",
+    "免费领取": "Claim free",
+    "一键领取": "Claim all",
+    "限免": "Free",
+    "当前余额": "Balance",
+    "支付后余额": "Remaining balance",
+    "确认支付": "Pay",
+    "绑定项目": "Bind project",
+    "下载证书": "Download certificate",
+    "导出采购清单": "Export list",
     "当前筛选下暂无匹配资产": "No assets match your filters",
     "重置筛选条件": "Reset filters",
     "去「心灵宫殿」找灵感生成 3D →": "Create in Mind Palace →",
@@ -960,7 +970,8 @@
     "藏品": "collection",
     "活动": "event",
     "采购清单与结算": "Checkout",
-    "个人项目授权 · 仅扣减积分（按充值包开票）": "Personal license · Invoices for top-ups only",
+    "购物车": "Cart",
+    "购物车暂无资产": "Your cart is empty",
     "在资产库挑选 3D 模型或贴图材质加入清单，满 3 件起自动享阶梯折扣（最高 6 折）。": "Add models or textures from the library. Save up to 40% on orders of three or more.",
     "默认排序": "Default",
     "积分从低到高": "Price ↑",
@@ -973,20 +984,6 @@
     "标准件": "Standard",
     "每日限免": "Free today",
     "移除": "Remove",
-    "授权证书抬头": "License holder",
-    "个人正版授权书": "Personal license",
-    "抬头信息": "License holder",
-    "国内版": "Mainland China",
-    "国际版": "International",
-    "付款后即刻签发具有法律效力的个人电子授权书": "Personal license issued upon payment",
-    "限个人或": "For individuals or teams of",
-    "人且年营收": "with annual revenue",
-    "万团队": "× ¥10,000",
-    "真实姓名": "Legal name",
-    "将印制在授权证书抬头": "Name on license",
-    "接收电子授权书的邮箱": "License email address",
-    "绑定手机号": "Linked phone number",
-    "用于电子授权书核验与下载": "For license verification and download",
     "唐代雨后废墟": "Tang ruins after rain",
     "主体与项目": "Company & project",
     "企业已核验": "Verified",
@@ -999,12 +996,10 @@
     "企业授权绑定至所选项目": "Business licenses apply to the selected project",
     "同一资产用于新项目需另行授权": "Other projects require separate licenses",
     "已购资产永久可下载": "Purchased assets remain available",
-    "资产采购仅扣减积分，不单独开具发票；报销发票请按积分包充值记录申请。": "Invoices are issued for credit purchases only. Request one in your top-up history.",
-    "确认扣减": "Confirm payment",
-    "并签发授权证书": " and issue license",
     "导出企业采购报价单": "Export quote",
     "清空清单": "Clear cart",
-    "本次扣减": "Total",
+    "清空": "Clear",
+    "本次扣减": "Deduction",
     "资产小计": "Subtotal",
     "可用": "Available",
     "当前": "Current",
@@ -1227,8 +1222,9 @@
   }
 };
   const records=new WeakMap(), documents=new WeakSet(), names=new Map();
+  const validLang=value=>['en','ja'].includes(value)?value:'zh';
   let lang='zh';
-  try { if(localStorage.getItem(key)==='en')lang='en' } catch {}
+  try { lang=validLang(localStorage.getItem(key)) } catch {}
   const han=/[\u3400-\u9fff]/;
   const titleMap=new WeakMap();
   function register(win){
@@ -1249,6 +1245,48 @@
     walk(win.PBRMAX_CATEGORIES.tree);
   }
   const words=messages.words;
+  Object.assign(words,{
+    '灵感、想法或者随便什么':'Search for inspiration or ideas',
+    '切换至企业空间继续':'Continue in business workspace','切换至个人空间继续':'Continue in personal workspace',
+    '下载导出清单':'Download export manifest','导出所选清单':'Export selected list','下载清单':'Download manifest',
+    '请先描述想生成的物品。':'Describe the object you want to create.','描述想生成的物品，参考图可选':'Describe an object, optionally add a reference','示意预览':'Illustrative preview',
+    '用搜索词生成':'Create from search','未找到与「':'No exact match for “','」完全匹配的资产，以下是相关灵感':'”. Here are related ideas.',
+    '可以用搜索词生成新资产，也可以换个词试试。':'Create an asset from your search or try another term.'
+  });
+  const japanese={
+    '心灵宫殿':'記憶の宮殿','资产库':'アセット','工坊':'工房','PBRMAX 首页':'PBRMAX ホーム',
+    '资产库 · 8K 3D 现成资产':'アセット · 8K 3D 素材','心灵宫殿 · 概念图与长成 3D':'記憶の宮殿 · コンセプトから3Dへ',
+    '工坊 · 节点画布与精细生成':'工房 · ノード編集と生成','查看积分充值与企业年框':'クレジットと法人プラン',
+    '个人':'個人','企业':'法人','个人中心':'マイページ','个人空间':'個人スペース','企业空间':'法人スペース',
+    '切换至企业空间':'法人スペースに切り替え','切换至个人空间':'個人スペースに切り替え',
+    '账号与个人信息':'アカウントとプロフィール','用户信息菜单':'アカウントメニュー','全局导航':'ナビゲーション','主导航':'メインメニュー',
+    '开发者与 MCP 接入':'開発者向け・MCP 連携','创作者':'クリエイター','创作者工作室':'クリエイタースタジオ',
+    '创作者计划':'クリエイタープログラム','退出登录':'ログアウト','设置':'設定','账户设置':'アカウント設定',
+    '从灵感出发':'ひらめきから','创作':'リアルな','真实的 3D 世界':'3D世界を創ろう',
+    '灵感、想法或者随便什么':'ひらめきやアイデアを検索','搜索灵感':'アイデアを検索','搜索灵感、材质或风格…':'アイデア、素材、スタイルを検索…',
+    '未找到与「':'「','」完全匹配的资产，以下是相关灵感':'」と完全に一致する素材はありません。関連するアイデアです。',
+    '切换至企业空间继续':'法人スペースで続ける','切换至个人空间继续':'個人スペースで続ける',
+    '下载导出清单':'設定一覧をダウンロード','导出所选清单':'選択項目を書き出す','下载清单':'一覧をダウンロード',
+    '请先描述想生成的物品。':'作りたいものを入力してください。','描述想生成的物品，参考图可选':'作りたいものを入力（参考画像は任意）','示意预览':'イメージプレビュー',
+    '用搜索词生成':'検索語から生成','可以用搜索词生成新资产，也可以换个词试试。':'検索語から新しい素材を生成するか、別の言葉で検索してください。',
+    '搜索':'検索','以图搜图':'画像で検索','最近搜索':'検索履歴','最近浏览':'閲覧履歴','浏览记录':'閲覧履歴','购物车':'カート',
+    '清空':'クリア','清空搜索和筛选':'検索と絞り込みをクリア','清空搜索与筛选':'検索と絞り込みをクリア','清空搜索':'検索をクリア',
+    '发送':'送信','关闭':'閉じる','取消':'キャンセル','确定':'決定','完成':'完了','重置':'リセット','返回':'戻る','保存':'保存',
+    '品类':'カテゴリー','分类':'カテゴリー','风格':'スタイル','材质':'素材','成色':'状態','颜色':'色','筛选':'絞り込み',
+    '全部':'すべて','全部资产':'すべてのアセット','限时免费':'期間限定無料','免费':'無料','更多':'もっと見る',
+    '模型':'モデル','贴图':'テクスチャ','场景':'シーン','建筑':'建築','植物':'植物','自然':'自然','道具':'小道具','家具':'家具',
+    '创建新资产':'アセットを作成','引用创作':'参照して作成','开始创作':'作成を開始','生成':'生成','上传图片':'画像をアップロード',
+    '参考图':'参考画像','收藏':'お気に入り','下载':'ダウンロード','加入购物车':'カートに追加','立即购买':'今すぐ購入',
+    '对话':'チャット','画布':'キャンバス','新建画布':'新規キャンバス','保存画布':'キャンバスを保存','创造你的PBR资产':'PBRアセットを作成',
+    '材质混合':'素材のブレンド','扫描资产迁移':'スキャン素材の転用','参考图生成':'画像から生成','积分':'クレジット','充值':'チャージ'
+  };
+  function localized(source){
+    if(lang==='en')return translate(source);
+    if(lang!=='ja')return source;
+    const key=source.trim();
+    const text=japanese[key] || key.replace(/^没有找到「(.*)」$/,'「$1」が見つかりません');
+    return source.replace(key,()=>text);
+  }
   const tokens=new RegExp(Object.keys(words).filter(s=>han.test(s)&&s.length>=2).sort((a,b)=>b.length-a.length)
     .map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
   function translate(str){
@@ -1277,7 +1315,7 @@
     if(!data){data={};records.set(n,data)}
     const prior=data[attr];
     const source=prior&&prior.output===current?prior.source:current;
-    const output=lang==='en'?translate(source):source;
+    const output=localized(source);
     data[attr]={source,output};
     if(output!==current){
       if(attr)n.setAttribute(attr,output);
@@ -1291,38 +1329,29 @@
       if(n.parentElement&&n.parentElement.tagName!=='TEXTAREA'&&!n.parentElement.closest(skip))rewrite(n,'');
       return;
     }
-    if(n.nodeType!==1||(!n.hasAttribute('data-language')&&n.matches(skip)))return;
-    if(n.hasAttribute('data-language')){
-      const next=lang==='zh'?'EN':'中';
-      const label=lang==='zh'?'Switch to English':'切换至中文';
-      if(n.title!==label){n.title=label;n.setAttribute('aria-label',label);n.querySelector('span').textContent=next}
-      return;
-    }
+    if(n.nodeType!==1||n.matches(skip))return;
     if(n.tagName==='TEXTAREA'){for(const attr of attrs)rewrite(n,attr);return}
     if(n.hasAttributes())for(const attr of attrs)if(n.hasAttribute(attr))rewrite(n,attr);
     if(n.tagName==='OPTION'&&!n.hasAttribute('value'))n.value=n.textContent;
     for(let child=n.firstChild;child;child=child.nextSibling)localize(child);
   }
-  const css="header button[data-language]{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:inherit;font:600 12px system-ui;border:1px solid #7776;border-radius:20px;padding:0 10px;height:32px;min-width:60px;cursor:pointer;white-space:nowrap}\nheader button[data-language]:hover{background:#8882;border-color:#888}\nheader button[data-language] svg{width:16px;height:16px}\nhtml:lang(en) .mp-headline{font-size:clamp(28px,3.7vw,48px)}\nhtml:lang(en) #iv .iv-heading span[lang=en]{display:none}\nhtml:lang(en) .wb-dd-btn,html:lang(en) .world-field{font-size:12px}\nhtml:lang(en) .wb-dd-pop{min-width:185px}\nhtml:lang(en) .iv-facts div{grid-template-columns:85px 1fr}\nhtml:lang(en) .feature strong{font-size:clamp(17px,1.4vw,24px)}\nhtml:lang(en) .iv-btn-primary{font-size:13px;padding-inline:6px}\nhtml:lang(en) .iv-cta-stack .iv-btn-sec{padding-inline:9px;font-size:12px}\nhtml:lang(en) .fg-row{font-size:12px}\nhtml:lang(en) .ud-item{font-size:12px}\nhtml:lang(en) .s-right .s-badge{white-space:normal}\n@media(max-width:1000px){\n html:lang(en) .top-nav-item{padding-inline:7px}\n html:lang(en) .user-meta,html:lang(en) .top-nav-item svg{display:none}\n html:lang(en) .topbar-left,html:lang(en) .topbar-right{gap:8px}\n html:lang(en) .mp-sticky{flex-wrap:wrap}\n html:lang(en) .mp-wb-bar{order:3;width:100%}\n}\n@media(max-width:760px){\n header button[data-language]{height:29px;min-width:33px;padding:0 6px}\n header button[data-language] svg{display:none}\n\n html:lang(en) .app-topbar .top-nav-item{font-size:11px;padding:0 4px}\n html:lang(en) .app-topbar .brand-logo{font-size:14px!important}\n html:lang(en) .app-topbar,html:lang(en) .app-topbar .topbar-left{gap:3px;padding-inline:3px}\n html:lang(en) .mp-wb-bar{flex-wrap:wrap}\n html:lang(en) .wb-dd{min-width:0}\n html:lang(en) .wb-dd-btn{font-size:11px;max-width:100%}\n html:lang(en) .wb-dd-v{overflow:hidden;text-overflow:ellipsis}\n html:lang(en) .tools{flex-wrap:wrap;justify-content:flex-end}\n html:lang(en) .tools button{font-size:11px}\n}\nhtml:lang(en) .search button{white-space:nowrap}\n@media(max-width:420px){\n .app-topbar .top-cr-pill{display:none}\n .app-topbar .top-nav-item{font-size:12px;padding:0 4px}\n .app-topbar .brand-logo{font-size:14px!important}\n}\n@media(max-width:350px){\n html:lang(en) .app-topbar .top-nav-item{font-size:10px;padding-inline:2px}\n .app-topbar .top-brand{letter-spacing:0}\n .app-topbar .brand-logo{font-size:12px!important}\n .app-topbar .topbar-left,.app-topbar .topbar-right{gap:3px}\n .app-topbar{padding-inline:3px}\n}\n";
+  const css="\n\n\nhtml:lang(en) .mp-headline{font-size:clamp(28px,3.7vw,48px)}\nhtml:lang(en) #iv .iv-heading span[lang=en]{display:none}\nhtml:lang(en) .wb-dd-btn,html:lang(en) .world-field{font-size:12px}\nhtml:lang(en) .wb-dd-pop{min-width:185px}\nhtml:lang(en) .iv-facts div{grid-template-columns:85px 1fr}\nhtml:lang(en) .feature strong{font-size:clamp(17px,1.4vw,24px)}\nhtml:lang(en) .iv-btn-primary{font-size:13px;padding-inline:6px}\nhtml:lang(en) .iv-cta-stack .iv-btn-sec{padding-inline:9px;font-size:12px}\nhtml:lang(en) .fg-row{font-size:12px}\nhtml:lang(en) .ud-item{font-size:12px}\nhtml:lang(en) .s-right .s-badge{white-space:normal}\n@media(max-width:1000px){\n html:lang(en) .top-nav-item{padding-inline:7px}\n html:lang(en) .topbar-left,html:lang(en) .topbar-right{gap:8px}\n html:lang(en) .mp-sticky{flex-wrap:wrap}\n html:lang(en) .mp-wb-bar{order:3;width:100%}\n}\n@media(max-width:760px){\n \n \n\n html:lang(en) .app-topbar .top-nav-item{font-size:11px;padding:0 4px}\n html:lang(en) .app-topbar .brand-logo{font-size:14px!important}\n html:lang(en) .app-topbar,html:lang(en) .app-topbar .topbar-left{gap:3px;padding-inline:3px}\n html:lang(en) .mp-wb-bar{flex-wrap:wrap}\n html:lang(en) .wb-dd{min-width:0}\n html:lang(en) .wb-dd-btn{font-size:11px;max-width:100%}\n html:lang(en) .wb-dd-v{overflow:hidden;text-overflow:ellipsis}\n html:lang(en) .tools{flex-wrap:wrap;justify-content:flex-end}\n html:lang(en) .tools button{font-size:11px}\n}\nhtml:lang(en) .search button{white-space:nowrap}\n@media(max-width:420px){\n .app-topbar .top-cr-pill{display:none}\n .app-topbar .top-nav-item{font-size:12px;padding:0 4px}\n .app-topbar .brand-logo{font-size:14px!important}\n}\n@media(max-width:350px){\n html:lang(en) .app-topbar .top-nav-item{font-size:10px;padding-inline:2px}\n .app-topbar .top-brand{letter-spacing:0}\n .app-topbar .brand-logo{font-size:12px!important}\n .app-topbar .topbar-left,.app-topbar .topbar-right{gap:3px}\n .app-topbar{padding-inline:3px}\n}\n";
   function apply(doc){
     if(!doc?.body || !doc.defaultView)return;
     const w=doc.defaultView;
     register(w);
     if(w!==window)w.pbrLanguage=window.pbrLanguage;
-    doc.documentElement.lang=lang==='en'?'en':'zh-CN';
+    const tag=lang==='zh'?'zh-CN':lang;
+    const changed=doc.documentElement.lang!==tag;
+    doc.documentElement.lang=tag;
+    if(changed)w.dispatchEvent(new w.Event('pbr-language-change'));
     if(!documents.has(doc)){
       documents.add(doc);
       const style=doc.createElement('style');style.textContent=css;doc.head.append(style);
       const observer=new MutationObserver(batch=>{
         if(w.PBRMAX_STORE&&!titleMap.has(w.PBRMAX_STORE))register(w);
         if(w.PBRMAX_REAL_ASSETS&&!titleMap.has(w.PBRMAX_REAL_ASSETS))register(w);
-        if(lang==='zh') {
-          for(const m of batch)for(const n of m.addedNodes)if(n.nodeType===1){
-            if(n.matches('[data-language]'))localize(n);
-            else n.querySelectorAll('[data-language]').forEach(localize);
-          }
-          return;
-        }
+        if(lang==='zh')return;
         for(const m of batch){
           if(!m.target.isConnected)continue;
           if(m.type==='childList'){
@@ -1337,17 +1366,51 @@
     localize(doc.body);
     if(doc.querySelector('title'))localize(doc.querySelector('title'));
   }
+  const trigger=document.getElementById('language-trigger');
+  const menu=document.getElementById('language-menu');
+  const options=Array.from(menu.querySelectorAll('[data-locale]'));
   function change(value){
-    lang=value;apply(document);
+    lang=validLang(value);
+    trigger.setAttribute('aria-label', {zh:'选择语言',en:'Choose language',ja:'言語を選択'}[lang]);
+    options.forEach(item=>item.setAttribute('aria-checked',String(item.dataset.locale===lang)));
+    apply(document);
     apply(document.querySelector('#irise-prototype-frame')?.contentDocument);
   }
-  document.addEventListener('click',e=>{
-    if(!e.target.closest('[data-language]'))return;
-    change(lang==='zh'?'en':'zh');
+  function showMenu(open,restore=false){
+    menu.hidden=!open;
+    trigger.setAttribute('aria-expanded',String(open));
+    if(open)menu.querySelector('[aria-checked=true]').focus({preventScroll:true});
+    else if(restore)trigger.focus({preventScroll:true});
+  }
+  trigger.addEventListener('click',()=>showMenu(menu.hidden));
+  trigger.addEventListener('keydown',e=>{
+    if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();showMenu(true)}
+  });
+  menu.addEventListener('click',e=>{
+    const option=e.target.closest('[data-locale]');
+    if(!option)return;
+    showMenu(false,true);
+    change(option.dataset.locale);
     try{localStorage.setItem(key,lang)}catch{}
   });
-  window.addEventListener('storage',e=>{if(e.key===key)change(e.newValue==='en'?'en':'zh')});
+  menu.addEventListener('keydown',e=>{
+    const i=options.indexOf(document.activeElement);
+    const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:options.length-1}[e.key];
+    if(next===undefined)return;
+    e.preventDefault();
+    options[(next+options.length)%options.length].focus();
+  });
+  document.addEventListener('keydown',e=>{
+    if(!menu.hidden&&e.key==='Escape'){e.preventDefault();showMenu(false,true)}
+  });
+  function dismiss(e){
+    if(!menu.hidden&&!trigger.parentElement.contains(e.target))showMenu(false);
+  }
+  document.addEventListener('pointerdown',dismiss,true);
+  document.addEventListener('focusin',dismiss,true);
+  window.addEventListener('blur',()=>showMenu(false));
+  window.addEventListener('storage',e=>{if(e.key===key)change(e.newValue)});
   document.addEventListener('load',e=>{if(e.target.id==='irise-prototype-frame')apply(e.target.contentDocument)},true);
-  window.pbrLanguage={apply,english:translate,translate:s=>lang==='en'?translate(s):s,get code(){return lang}};
-  apply(document);
+  window.pbrLanguage={apply,english:translate,translate:localized,get code(){return lang}};
+  change(lang);
 })();

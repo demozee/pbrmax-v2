@@ -183,6 +183,9 @@
     var gl = canvas.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: !!opts.preserve });
     if (!gl) return null;
     var prog = mkPr(gl, VS, FS);
+    var uCache = {}, aCache = {};
+    function U(n) { if (!(n in uCache)) uCache[n] = gl.getUniformLocation(prog, n); return uCache[n]; }
+    function A(n) { if (!(n in aCache)) aCache[n] = gl.getAttribLocation(prog, n); return aCache[n]; }
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -205,7 +208,8 @@
       dragging: false,
       lx: 0, ly: 0,
       disposed: false,
-      raf: 0
+      raf: 0,
+      active: opts.active !== false
     };
 
     var onDown = function (e) {
@@ -239,41 +243,41 @@
         -sy * sc, sx * cy * sc, cx * cy * sc, 0,
         0, 0, 0, 1
       ]);
-      gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uModel'), false, model);
-      gl.uniform3fv(gl.getUniformLocation(prog, 'uTint'), tint);
-      gl.uniform1f(gl.getUniformLocation(prog, 'uHasTex'), slot.cfg.albedo ? 1.0 : 0.0);
-      gl.uniform1f(gl.getUniformLocation(prog, 'uRoughOverride'), roughOv);
-      gl.uniform1f(gl.getUniformLocation(prog, 'uPaintY'), paintY);
-      gl.uniform1f(gl.getUniformLocation(prog, 'uSplitX'), st.splitX);
-      gl.uniform1i(gl.getUniformLocation(prog, 'uInspect'), clipSide === 2 ? 0 : st.channel);
-      gl.uniform1i(gl.getUniformLocation(prog, 'uClayPass'), clayPass ? 1 : 0);
-      gl.uniform1i(gl.getUniformLocation(prog, 'uClipSide'), clipSide);
+      gl.uniformMatrix4fv(U('uModel'), false, model);
+      gl.uniform3fv(U('uTint'), tint);
+      gl.uniform1f(U('uHasTex'), slot.cfg.albedo ? 1.0 : 0.0);
+      gl.uniform1f(U('uRoughOverride'), roughOv);
+      gl.uniform1f(U('uPaintY'), paintY);
+      gl.uniform1f(U('uSplitX'), st.splitX);
+      gl.uniform1i(U('uInspect'), clipSide === 2 ? 0 : st.channel);
+      gl.uniform1i(U('uClayPass'), clayPass ? 1 : 0);
+      gl.uniform1i(U('uClipSide'), clipSide);
 
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, slot.tAlb);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, slot.tNorm);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, slot.tRough);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, slot.tAo);
-      gl.uniform1i(gl.getUniformLocation(prog, 'uAlbedo'), 0);
-      gl.uniform1i(gl.getUniformLocation(prog, 'uNormal'), 1);
-      gl.uniform1i(gl.getUniformLocation(prog, 'uRough'), 2);
-      gl.uniform1i(gl.getUniformLocation(prog, 'uAo'), 3);
+      gl.uniform1i(U('uAlbedo'), 0);
+      gl.uniform1i(U('uNormal'), 1);
+      gl.uniform1i(U('uRough'), 2);
+      gl.uniform1i(U('uAo'), 3);
 
       var ba = function (n, b, sz) {
-        var l = gl.getAttribLocation(prog, n);
+        var l = A(n);
         if (l >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, sz, gl.FLOAT, false, 0, 0); }
       };
       ba('aPos', slot.bPos, 3); ba('aNorm', slot.bNorm, 3); ba('aUv', slot.bUv, 2); ba('aTan', slot.bTan, 3);
 
       if (!forceWireOnly) {
-        gl.uniform1i(gl.getUniformLocation(prog, 'uWireBias'), 0);
-        gl.uniform1i(gl.getUniformLocation(prog, 'uWirePass'), 0);
+        gl.uniform1i(U('uWireBias'), 0);
+        gl.uniform1i(U('uWirePass'), 0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, slot.bIdx);
         gl.drawElements(gl.TRIANGLES, slot.idxCount, gl.UNSIGNED_SHORT, 0);
       }
       if (forceWireOnly || st.wire) {
         gl.depthFunc(gl.LEQUAL);
-        gl.uniform1i(gl.getUniformLocation(prog, 'uWireBias'), 1);
-        gl.uniform1i(gl.getUniformLocation(prog, 'uWirePass'), 1);
+        gl.uniform1i(U('uWireBias'), 1);
+        gl.uniform1i(U('uWirePass'), 1);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, slot.bWire);
         gl.drawElements(gl.LINES, slot.wireCount, gl.UNSIGNED_SHORT, 0);
         gl.depthFunc(gl.LESS);
@@ -281,7 +285,7 @@
     }
 
     function renderOnce() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = Math.min(window.devicePixelRatio || 1, opts.maxDpr || 2);
       var w = Math.max(1, Math.floor((canvas.clientWidth || canvas.width || 320) * dpr));
       var h = Math.max(1, Math.floor((canvas.clientHeight || canvas.height || 320) * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -293,9 +297,9 @@
       var proj = persp(Math.PI / 4.4, w / h, 0.1, 40);
       var eye = [0, 0.28, opts.camZ || 3.25];
       var view = lookAt(eye, [0, -0.02, 0], [0, 1, 0]);
-      gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uProj'), false, proj);
-      gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uView'), false, view);
-      gl.uniform3fv(gl.getUniformLocation(prog, 'uCamPos'), eye);
+      gl.uniformMatrix4fv(U('uProj'), false, proj);
+      gl.uniformMatrix4fv(U('uView'), false, view);
+      gl.uniform3fv(U('uCamPos'), eye);
 
       if (st.compare && refSlot) {
         drawSlot(primary, 1, st.tint, st.roughOverride, false, false, 2.0);
@@ -310,10 +314,14 @@
 
     function loop() {
       if (st.disposed) return;
+      if (!st.active || document.hidden) { st.raf = 0; return; }
       renderOnce();
       st.raf = requestAnimationFrame(loop);
     }
-    loop();
+    function wake() { if (!st.disposed && st.active && !document.hidden && !st.raf) st.raf = requestAnimationFrame(loop); }
+    var onVis = function () { wake(); };
+    document.addEventListener('visibilitychange', onVis);
+    if (st.active) loop();
 
     return {
       setChannel: function (ch) { st.channel = ch; },
@@ -335,9 +343,20 @@
         }
       },
       setSplitX: function (x) { st.splitX = x; },
+      setView: function (yaw, pitch) {
+        if (typeof yaw === 'number') st.yaw = yaw;
+        if (typeof pitch === 'number') st.pitch = Math.max(-1.05, Math.min(1.05, pitch));
+      },
+      setActive: function (on) {
+        st.active = !!on;
+        if (st.active) wake();
+        else if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+      },
+      isActive: function () { return st.active; },
       dispose: function () {
         st.disposed = true;
         cancelAnimationFrame(st.raf);
+        document.removeEventListener('visibilitychange', onVis);
         if (opts.interactive !== false) {
           canvas.removeEventListener('pointerdown', onDown);
           canvas.removeEventListener('pointermove', onMove);

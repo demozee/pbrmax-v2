@@ -77,7 +77,22 @@
     return mStr + ' · ' + c.res + ' ' + c.fmt + ' ' + c.depth + ' · ' + (c.maps ? c.maps.length : 4) + ' 通道';
   }
 
+  function json(name, data) {
+    const file=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(file);
+    link.download=name+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  }
+  function manifest(items, preset, target=null){
+    json('PBRMAX-export-'+Date.now(),{
+      kind:'export-settings',target,preset,
+      assets:items.map(it=>({id:it.id,title:it.title||it.name,resolution:it.resolution,maps:it.maps}))
+    });
+  }
   window.PBRMAX_EXPORT = {
+    json,manifest,
     KEY: EXPORT_KEY,
     BUILTIN_PRESETS: BUILTIN_PRESETS,
     load: load,
