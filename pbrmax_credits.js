@@ -251,6 +251,7 @@
     var note = paidLabel
       ? (paidLabel + (bonus > 0 ? (' · 含赠 ' + bonus.toLocaleString('en-US') + ' 积分') : '') + ' · 永久有效 · 联系客服按实付开票')
       : '永久有效';
+    var isRefund = !cnyPaid && !usdPaid && /退分|退款|返还/.test(String(title || ''));
     st.ledger.unshift({
       id: 'lg-' + Date.now(),
       time: nowLabel(),
@@ -259,12 +260,14 @@
       cny: Number(cnyPaid) || 0, usd: Number(usdPaid) || 0,
       invoiced: false,
       bucket: 'purchased',
-      expiry: note,
+      expiry: isRefund ? '任务取消/失败退回 · 永久有效' : note,
       balance: st.balance
     });
     st.ledger = st.ledger.slice(0, 40);
     saveState(st);
-    showMiniToast('充值成功 · 到账 +' + amt.toLocaleString('en-US') + ' 积分（如需开票请联系工作人员按实付金额办理）');
+    if (!isRefund) {
+      showMiniToast('充值成功 · 到账 +' + amt.toLocaleString('en-US') + ' 积分（如需开票请联系工作人员按实付金额办理）');
+    }
   }
 
   function requestInvoice(ledgerId) {
