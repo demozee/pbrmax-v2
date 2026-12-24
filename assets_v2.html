@@ -1056,28 +1056,90 @@ input, select { font: inherit; color: inherit; }
 }
 .cip-btn:hover { background: var(--elevated); border-color: #FFFFFF; color: #FFFFFF; }
 
-/* Asset Compliance Certificate Modal */
+/* Commercial License Summary & Certificate Modal (Fab-inspired, unified pure neutral dark dialog, NO backdrop blur) */
 .cert-ov {
-  position: fixed; inset: 0; z-index: 110; background: rgba(0,0,0,0.82); backdrop-filter: blur(8px);
-  display: none; align-items: center; justify-content: center; padding: 20px;
+  position: fixed; inset: 0; z-index: 110; background: rgba(0, 0, 0, 0.72);
+  display: none; align-items: center; justify-content: center; padding: 24px;
 }
 .cert-ov.open { display: flex; }
 .cert-card {
-  width: 100%; max-width: 520px; border-radius: 12px;
-  border: 1px solid var(--b-str); background: var(--bg); padding: 24px;
-  box-shadow: 0 32px 90px rgba(0,0,0,0.92);
-  display: flex; flex-direction: column; gap: 16px;
+  width: 100%; max-width: 560px; max-height: min(90vh, 760px); overflow-y: auto;
+  border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.10);
+  background: #141414; padding: 22px 26px 22px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.84);
+  display: flex; flex-direction: column; gap: 14px;
 }
-.cert-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--b-sub); padding-bottom: 14px; }
-.cert-seal {
-  font-family: var(--mono); font-size: 10px; padding: 3px 8px; border-radius: 4px;
-  border: 1px solid #FFFFFF; color: #FFFFFF; letter-spacing: 0.08em;
+.cert-card > * { flex-shrink: 0; }
+.cert-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.cert-title { margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.015em; line-height: 1.3; }
+.cert-sub { font-size: 12.5px; color: #8A8A92; margin-top: 4px; line-height: 1.45; }
+.cert-close {
+  width: 32px; height: 32px; border-radius: 999px; color: #9A9A9A; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 130ms, color 130ms;
 }
-.cert-kv { border-radius: 8px; border: 1px solid var(--b-sub); background: var(--surface); overflow: hidden; }
-.cert-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 13px; border-bottom: 1px solid var(--b-sub); font-size: 12px; }
-.cert-row:last-child { border-bottom: none; }
-.cert-k { color: var(--t3); }
-.cert-v { font-family: var(--mono); color: #EFEFEF; text-align: right; }
+.cert-close:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.cert-asset {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 12px; background: #1B1B1B;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.cert-asset-l { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.cert-thumb {
+  width: 44px; height: 44px; border-radius: 9px; overflow: hidden;
+  background: #0F0F0F; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+}
+.cert-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: block; }
+.cert-ameta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cert-aname { font-size: 14px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cert-asub { font-size: 12px; color: #84848C; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cert-origin-pill {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.05);
+  font-size: 11.5px; font-weight: 500; color: #D4D4DC; white-space: nowrap;
+}
+.cert-origin-dot { width: 6px; height: 6px; border-radius: 50%; background: #8DE4C7; flex-shrink: 0; }
+.cert-origin-dot.ai { background: #C8B874; }
+.cert-rights {
+  border-radius: 12px; background: #1B1B1B; border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.cert-rsec { padding: 13px 16px; display: flex; flex-direction: column; gap: 8px; }
+.cert-rsec + .cert-rsec { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.cert-rsec-hd { font-size: 12px; font-weight: 600; color: #A6A6B0; letter-spacing: 0.02em; }
+.cert-rlist { display: flex; flex-direction: column; gap: 7px; }
+.cert-ritem { display: flex; align-items: flex-start; gap: 9px; font-size: 12.5px; line-height: 1.5; color: #B4B4BE; }
+.cert-ritem strong { color: #FFFFFF; font-weight: 600; }
+.cert-rico { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; }
+.cert-rico.ok { color: #8DE4C7; }
+.cert-rico.no { color: #C97A7A; }
+.cert-meta-bar {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  padding: 13px 16px; border-radius: 12px; background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 520px) { .cert-meta-bar { grid-template-columns: 1fr; } }
+.cert-mcell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cert-mk { font-size: 11px; color: #7C7C86; }
+.cert-mv { font-size: 12.5px; font-weight: 500; color: #E4E4EC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cert-mv.mono { font-family: var(--mono); font-size: 12px; }
+.cert-ft { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.cert-hint { font-size: 11.5px; color: #7C7C86; line-height: 1.45; }
+.cert-btns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.cert-btn-sec {
+  height: 38px; padding: 0 18px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #D4D4DC; font-size: 13px; font-weight: 500;
+  transition: background 130ms, color 130ms;
+}
+.cert-btn-sec:hover { background: rgba(255, 255, 255, 0.11); color: #FFFFFF; }
+.cert-btn-pri {
+  height: 38px; padding: 0 20px; border-radius: 999px;
+  background: #FFFFFF; border: 1px solid #FFFFFF;
+  color: #0A0A0A; font-size: 13px; font-weight: 600;
+  transition: opacity 130ms, transform 130ms;
+}
+.cert-btn-pri:hover { opacity: 0.9; transform: translateY(-1px); }
 
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 99;
@@ -4768,7 +4830,7 @@ function navTo(page, params) {
         '<div class="dv-details-grid">' +
           '<span class="dv-dk">物理尺寸</span><span class="dv-dv mono">' + scaleTxt + '</span>' +
           (it.resolution ? '<span class="dv-dk">贴图规格</span><span class="dv-dv mono">' + it.resolution + '</span>' : '') +
-          '<span class="dv-dk">授权条款</span><span class="dv-dv">' + (dp.isIp ? 'IP 定制授权协议' : (isEnt ? '<button type="button" class="dv-dv-link" id="dv-terms-btn">企业商用授权协议</button>' : '标准个人非商业协议')) + '</span>' +
+          '<span class="dv-dk">授权条款</span><span class="dv-dv"><button type="button" class="dv-dv-link" id="dv-terms-btn">' + (dp.isIp ? 'IP 定制授权协议' : (isEnt ? '企业商用授权协议' : '标准个人非商业协议')) + '</button></span>' +
           '<span class="dv-dk">AI 生成</span><span class="dv-dv">' + (isCleanSource ? '否' : '是') + '</span>' +
           '<span class="dv-dk">AI 训练</span><span class="dv-dv">不支持</span>' +
         '</div>' +
@@ -5221,37 +5283,129 @@ function navTo(page, params) {
   }
 
   function openCertModal(it) {
+    function escC(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
     var isClean = it.stage === 'scan' || it.source === 'scan' || it.source === 'creator' || it.source === 'artist';
-    var certNo = 'PBRMAX-CIP-2026-' + String(it.id || '004').replace(/[^0-9A-Z]/gi, '').toUpperCase().slice(-4);
-    var hash = 'SHA256:9F4A' + String(it.id || '004').replace(/[^0-9]/g, '') + 'E8C1B7D204A6';
+    var isIp = it.priceTier === 'ip';
+    var licMode = isIp ? 'ip' : (previewLicense || getAccountType() || 'personal');
+    var isEnt = licMode === 'enterprise';
+    var certNo = 'PBRMAX-2026-' + String(it.id || '004').replace(/[^0-9A-Z]/gi, '').toUpperCase().slice(-4);
+    var okSvg = '<span class="cert-rico ok" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>';
+    var noSvg = '<span class="cert-rico no" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>';
+
+    var heading = isIp
+      ? { title: 'IP 项目定制授权', sub: '文物 / 古建 IP 级重器 · 按具体项目单独签约并附带专属电子授权书' }
+      : (isEnt
+        ? { title: '企业商用授权', sub: '全球永久商用 · 跨引擎自由使用 · 下单后自动签发电子授权书' }
+        : { title: '个人非商业授权', sub: '仅限个人学习、技术研究与非商业作品集展示' });
+
+    var allowList = isIp
+      ? [
+          '<strong>专属商用交付</strong> — 按签约项目范围用于游戏、影视 VFX、展览或互动产品发行',
+          '<strong>全精度数据与定制修改</strong> — 提供原始扫描级高精度网格与 8K PBR 贴图，支持全引擎二次加工',
+          '<strong>法务级合规凭证</strong> — 签约后签发盖章电子授权书，支持项目上线与版权审查归档'
+        ]
+      : (isEnt
+        ? [
+            '<strong>全球永久商用</strong> — 可用于游戏、影视、广告、建筑可视化与 AR/VR 等商业产品交付',
+            '<strong>全引擎兼容与修改</strong> — 支持 UE5 / Unity / Blender 等任意引擎，可自由改材质与网格并打包至成品',
+            '<strong>企业全员共享</strong> — 同一企业主体内不限席位使用，采购后可按项目随时下载正式电子授权书'
+          ]
+        : [
+            '<strong>个人学习与作品集</strong> — 可用于个人练习、技术测试、教学演示及非盈利作品集展示',
+            '<strong>全引擎自由编辑</strong> — 兼容 UE5 / Unity / Blender 等任意三维软件与渲染引擎',
+            '<strong>永久保留下载</strong> — 领取或购买后永久保留在个人空间，随时重新下载'
+          ]);
+
+    var denyList = isEnt || isIp
+      ? [
+          '<strong>禁止二次分发与转售</strong> — 不可将原始模型或贴图文件单独出售、分发或打包为竞品素材库',
+          '<strong>禁止 AI 模型训练（NoAI）</strong> — 不可用于生成式 AI 模型训练或构建第三方公开数据集',
+          '<strong>禁止暴露原始文件</strong> — 成品发布时须封装保护，不可供终端用户直接提取原始 3D 资源'
+        ]
+      : [
+          '<strong>不可用于商业项目</strong> — 不可用于盈利发行、客户外包或企业内部生产（商用请切换「企业商用授权」）',
+          '<strong>不提供商用电子授权书</strong> — 个人非商业授权不含企业项目法务授权凭证',
+          '<strong>禁止分发与 AI 训练（NoAI）</strong> — 不可二次分发原文件，亦不可用于生成式 AI 模型训练'
+        ];
+
+    var thumbUrl = it.image || it.previewUrl || '';
+    var metaHtml = (isEnt || isIp)
+      ? '<div class="cert-meta-bar">' +
+          '<div class="cert-mcell"><span class="cert-mk">被授权主体</span><span class="cert-mv">签约企业（以订单为准）</span></div>' +
+          '<div class="cert-mcell"><span class="cert-mk">适用范围</span><span class="cert-mv">' + (isIp ? '签约项目 · 永久有效' : '绑定商用项目 · 永久有效') + '</span></div>' +
+          '<div class="cert-mcell"><span class="cert-mk">证书样本编号</span><span class="cert-mv mono">' + certNo + '</span></div>' +
+        '</div>'
+      : '';
+
     var card = document.getElementById('cert-card');
     card.innerHTML =
       '<div class="cert-hd">' +
         '<div>' +
-          '<div style="font-size:16px;font-weight:700;color:#FFFFFF">PBRMAX 授权证书样本</div>' +
-          '<div style="font-size:11.5px;color:var(--t3);margin-top:3px">Enterprise + Project Compliance Certificate</div>' +
+          '<h3 class="cert-title">' + heading.title + '</h3>' +
+          '<div class="cert-sub">' + heading.sub + '</div>' +
         '</div>' +
-        '<span class="cert-seal">' + (isClean ? 'CLEAN-IP' : 'AI-LABELED') + '</span>' +
+        '<button type="button" class="cert-close" id="cert-x-btn" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
-      '<div class="cert-kv">' +
-        '<div class="cert-row"><span class="cert-k">证书编号</span><span class="cert-v">' + certNo + '</span></div>' +
-        '<div class="cert-row"><span class="cert-k">资产名称</span><span class="cert-v">' + it.title + '</span></div>' +
-        '<div class="cert-row"><span class="cert-k">资产定级</span><span class="cert-v">' + (it.stage === 'scan' ? 'PBRMAX 扫描级' : (isClean ? '原创资产' : 'AI 生成')) + '</span></div>' +
-        '<div class="cert-row"><span class="cert-k">AI 成分声明</span><span class="cert-v">' + (isClean ? '0% GenAI · 实景扫描 / 人工原创' : '含 AI 生成成分（已独立标注）') + '</span></div>' +
-        '<div class="cert-row"><span class="cert-k">授权范围</span><span class="cert-v">' + ((previewLicense||getAccountType())==='enterprise'?'企业商用授权 · 绑定项目':'个人项目授权 · 1 席位') + '</span></div>' +
-        '<div class="cert-row"><span class="cert-k">绑定项目</span><span class="cert-v">样本 · 以订单为准</span></div>' +
-        '<div class="cert-row"><span class="cert-k">资产数字指纹</span><span class="cert-v">' + hash + '</span></div>' +
+      '<div class="cert-asset">' +
+        '<div class="cert-asset-l">' +
+          '<div class="cert-thumb">' + (thumbUrl ? '<img src="' + escC(thumbUrl) + '" alt="">' : '') + '</div>' +
+          '<div class="cert-ameta">' +
+            '<div class="cert-aname">' + escC(it.title || 'PBRMAX 资产') + '</div>' +
+            '<div class="cert-asub">ID: ' + escC(it.id || '—') + ' · 8K PBR</div>' +
+          '</div>' +
+        '</div>' +
+        '<span class="cert-origin-pill"><span class="cert-origin-dot' + (isClean ? '' : ' ai') + '"></span>' + (isClean ? '实景扫描 · 非 AI 生成' : 'AI 辅助标注') + '</span>' +
       '</div>' +
-      '<div style="display:flex;justify-content:flex-end;gap:8px">' +
-        '<button type="button" class="btn-ghost" id="cert-close-btn">关闭</button>' +
-        '<button type="button" class="btn-white" id="cert-dl-btn">下载证书样本 · JSON</button>' +
+      '<div class="cert-rights">' +
+        '<div class="cert-rsec">' +
+          '<div class="cert-rsec-hd">允许使用</div>' +
+          '<div class="cert-rlist">' + allowList.map(function (t) { return '<div class="cert-ritem">' + okSvg + '<span>' + t + '</span></div>'; }).join('') + '</div>' +
+        '</div>' +
+        '<div class="cert-rsec">' +
+          '<div class="cert-rsec-hd">使用限制</div>' +
+          '<div class="cert-rlist">' + denyList.map(function (t) { return '<div class="cert-ritem">' + noSvg + '<span>' + t + '</span></div>'; }).join('') + '</div>' +
+        '</div>' +
+      '</div>' +
+      metaHtml +
+      '<div class="cert-ft">' +
+        '<span class="cert-hint">' + (isEnt || isIp ? '下单或签约后可在企业中心下载正式 PDF 授权书' : '如需商用与正式授权书，请在右侧切换「企业商用授权」') + '</span>' +
+        '<div class="cert-btns">' +
+          (isEnt || isIp
+            ? '<button type="button" class="cert-btn-sec" id="cert-close-btn">关闭</button>' +
+              '<button type="button" class="cert-btn-pri" id="cert-dl-btn">下载授权书样本 (PDF)</button>'
+            : '<button type="button" class="cert-btn-pri" id="cert-close-btn">我知道了</button>') +
+        '</div>' +
       '</div>';
-    document.getElementById('cert-ov').classList.add('open');
-    document.getElementById('cert-close-btn').onclick = function () { document.getElementById('cert-ov').classList.remove('open'); };
-    document.getElementById('cert-dl-btn').onclick = function () {
-      document.getElementById('cert-ov').classList.remove('open');
-      window.PBRMAX_EXPORT.json('PBRMAX-sample-'+certNo,{sample:true,assetId:it.id,title:it.title,license:previewLicense||getAccountType(),description:'授权样本，不作为购买凭证'});
-    };
+
+    var ov = document.getElementById('cert-ov');
+    ov.classList.add('open');
+    var closeFn = function () { ov.classList.remove('open'); };
+    document.getElementById('cert-x-btn').onclick = closeFn;
+    document.getElementById('cert-close-btn').onclick = closeFn;
+    var dlBtn = document.getElementById('cert-dl-btn');
+    if (dlBtn) {
+      dlBtn.onclick = function () {
+        closeFn();
+        var docHtml = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>PBRMAX 授权书样本 - ' + certNo + '<' + '/title>' +
+          '<style>body{font-family:-apple-system,"PingFang SC",sans-serif;color:#111;max-width:680px;margin:48px auto;padding:0 24px;line-height:1.7}h1{font-size:22px;margin:0 0 6px}.sub{color:#666;font-size:13px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e5e5e5}.box{background:#f7f7f8;border-radius:10px;padding:16px 20px;margin:16px 0}h2{font-size:14px;margin:0 0 8px}ul{margin:0;padding-left:18px;font-size:13px;color:#333}li{margin:4px 0}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;color:#444}.ft{margin-top:28px;font-size:12px;color:#888}<' + '/style><' + '/head><body>' +
+          '<h1>PBRMAX 商用授权书（样本）</h1><div class="sub">样本编号：' + certNo + ' · 仅作法务预审参考，正式凭证以下单签发为准</div>' +
+          '<div class="box"><div class="meta"><div><strong>授权资产：</strong>' + escC(it.title || '') + ' (' + escC(it.id || '') + ')</div><div><strong>授权类型：</strong>' + heading.title + '</div><div><strong>内容来源：</strong>' + (isClean ? '实景扫描 / 人工原创（非 AI 生成）' : 'AI 辅助生成') + '</div><div><strong>适用范围：</strong>绑定商用项目 · 永久有效</div></div></div>' +
+          '<div class="box"><h2>允许使用</h2><ul>' + allowList.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>' +
+          '<div class="box"><h2>使用限制</h2><ul>' + denyList.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>' +
+          '<div class="ft">PBRMAX Digital Asset Platform · 此样本支持浏览器打印另存为 PDF</div><' + '/body><' + '/html>';
+        try {
+          var blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'PBRMAX-授权书样本-' + certNo + '.html';
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+        } catch (_) {}
+        toast('已导出授权书样本（可用浏览器打印另存为 PDF）');
+      };
+    }
   }
 
   function openDetail(id) {
