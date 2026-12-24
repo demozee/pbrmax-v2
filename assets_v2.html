@@ -4064,8 +4064,8 @@ function navTo(page, params) {
     var originBadgeHtml = '';
     var footHtml = '';
     if (it.isMarket) {
-      var isNoAi = it.originTier === 'human';
-      originBadgeHtml = '<span class="c-origin ' + (isNoAi ? 'is-human' : 'is-ai') + '">' + (isNoAi ? '不含 AI' : '含 AI') + '</span>';
+      var hasAi = it.originTier !== 'human';
+      originBadgeHtml = hasAi ? '<span class="c-origin is-ai">AI</span>' : '';
       var cr = getMarketCreator(it.creatorId);
       footHtml =
         '<div class="c-foot is-market">' +

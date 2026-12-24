@@ -860,11 +860,11 @@ function openWorkshopWith(assetOrId) {
     box.innerHTML = '<div class="ma-mkt-grid">' +
       list.map(function (w) {
         var pr = Number(w.priceCredits || w.pricePersonal || 0);
-        var isNoAi = (w.originTier || w.origin) === 'human';
+        var hasAi = (w.originTier || w.origin) !== 'human';
         return '<article class="ma-mkt-card" data-mkt-open="' + escHtml(w.id) + '">' +
           '<div class="ma-mkt-thumb">' +
             (w.image ? '<img src="' + escHtml(w.image) + '" alt="' + escHtml(w.title) + '" />' : '') +
-            '<span class="ma-mkt-badge' + (isNoAi ? '' : ' is-ai') + '">' + (isNoAi ? '不含 AI' : '含 AI') + '</span>' +
+            (hasAi ? '<span class="ma-mkt-badge is-ai">AI</span>' : '') +
           '</div>' +
           '<div class="ma-mkt-foot">' +
             '<div class="ma-mkt-title">' + escHtml(w.title || '未命名作品') + '</div>' +
