@@ -887,8 +887,8 @@ body.topbar-light .top-cr-pill:hover {
 
           <button type="button" class="ud-item" id="ud-inbox-btn" role="menuitem">
             <span class="ud-item-l">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>
-              <span>我的信箱</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.4c0-1.7-.6-3.3-1.8-4.5A6.1 6.1 0 0 0 12 2a6.1 6.1 0 0 0-4.2 1.9A6.4 6.4 0 0 0 6 8.4c0 5.4-2.5 7.6-2.5 7.6h17S18 13.8 18 8.4Z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
+              <span>我的消息</span>
             </span>
             <span class="ud-badge-cnt" id="ud-inbox-badge" hidden>0</span>
           </button>
@@ -1576,12 +1576,24 @@ body.topbar-light .top-cr-pill:hover {
   var INBOX_STORAGE_KEY = 'pbrmax.inbox.v1';
   var DEFAULT_INBOX_THREADS = [
     {
+      creatorId: 'sys-notice',
+      name: '系统通知',
+      avatar: '铃',
+      isSystem: true,
+      badge: '平台通知',
+      specialty: '',
+      unread: 1,
+      messages: [
+        { dir: 'in', text: '欢迎使用 PBRMAX 创作者市场与资产库。资产审核进度、授权变更与积分变动通知都将汇总在这里。', time: '今天 11:00' }
+      ]
+    },
+    {
       creatorId: 'cr-qingwa',
       name: '青瓦构筑社',
       avatar: '青',
-      badge: '认证工作室',
+      badge: '创作者私信',
       specialty: '古建模块化 · 写实建筑构件',
-      unread: 1,
+      unread: 0,
       messages: [
         { dir: 'out', text: '您好，请问《朱漆攒尖古亭（模块化）》的屋瓦和立柱材质槽在 UE5 里是分开的吗？', time: '昨天 16:40' },
         { dir: 'in', text: '您好！是的，台基、朱漆立柱、倒挂楣子和琉璃瓦分成了 4 套独立材质槽，附带 LOD0–LOD2，拖进 UE5 可以直接单独调色或替换。', time: '昨天 17:05' }
@@ -1591,7 +1603,7 @@ body.topbar-light .top-cr-pill:hover {
       creatorId: 'cr-linmo',
       name: '林墨',
       avatar: '林',
-      badge: '认证创作者',
+      badge: '创作者私信',
       specialty: '硬表面道具 · 工业摄影器材',
       unread: 1,
       messages: [
@@ -1602,7 +1614,7 @@ body.topbar-light .top-cr-pill:hover {
       creatorId: 'cr-azhe',
       name: '阿哲',
       avatar: '哲',
-      badge: '工坊先锋创作者',
+      badge: '创作者私信',
       specialty: '科幻关卡 · 废土瞭望结构',
       unread: 0,
       messages: [
@@ -1659,7 +1671,7 @@ body.topbar-light .top-cr-pill:hover {
       var av = target.avatar || (target.name ? target.name.slice(0, 1) : '创');
       if (ov) ov.setAttribute('aria-label', '给 ' + target.name + ' 发送消息');
       body.innerHTML =
-        (inboxOpenedFromList ? '<button type="button" class="msg-back" id="msg-back-btn">← 返回我的信箱</button>' : '') +
+        (inboxOpenedFromList ? '<button type="button" class="msg-back" id="msg-back-btn">← 返回我的消息</button>' : '') +
         '<div class="msg-head">' +
           '<span class="msg-av">' + escInbox(av) + '</span>' +
           '<h2 class="msg-title">给 ' + escInbox(target.name) + ' 发送消息</h2>' +
@@ -1722,7 +1734,7 @@ body.topbar-light .top-cr-pill:hover {
             '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
           '</span>' +
           '<h2 class="msg-done-t">消息已发送给 ' + escInbox(sentTo.name) + '</h2>' +
-          '<p class="msg-done-p">对方收到并回复后，消息会同步保存在您的信箱中。</p>' +
+          '<p class="msg-done-p">对方收到并回复后，新消息会同步出现在「我的消息」中。</p>' +
           '<div class="msg-done-acts">' +
             '<button type="button" class="msg-sec-btn" id="msg-send-more">再发一条</button>' +
             '<button type="button" class="msg-send-btn" id="msg-done-close">完成</button>' +
@@ -1740,32 +1752,36 @@ body.topbar-light .top-cr-pill:hover {
     var changed = false;
     list.forEach(function (t) { if (t.unread) { t.unread = 0; changed = true; } });
     if (changed) { saveInboxThreads(list); syncInboxBadges(); }
-    if (ov) ov.setAttribute('aria-label', '我的信箱');
+    if (ov) ov.setAttribute('aria-label', '我的消息');
 
     body.innerHTML =
       '<div class="inbox-simple-hd">' +
-        '<h2 class="inbox-simple-title">我的信箱</h2>' +
-        '<span class="inbox-simple-sub">共 ' + list.length + ' 条站内消息 · 点击回复可向对方发送一次性私信</span>' +
+        '<h2 class="inbox-simple-title">我的消息</h2>' +
+        '<span class="inbox-simple-sub">共 ' + list.length + ' 条消息 · 汇总系统通知、审核动态与创作者私信</span>' +
       '</div>' +
       '<div class="inbox-simple-list">' +
         (list.length ? list.map(function (t) {
           var last = t.messages && t.messages.length ? t.messages[t.messages.length - 1] : null;
-          var dirTag = last && last.dir === 'out' ? '我发出的' : (t.badge || '创作者');
+          var isSys = Boolean(t.isSystem || t.creatorId === 'sys-notice');
+          var dirTag = isSys ? '系统通知' : (last && last.dir === 'out' ? '我发出的' : (t.badge || '创作者私信'));
+          var avHtml = isSys
+            ? '<span class="inbox-av" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.4c0-1.7-.6-3.3-1.8-4.5A6.1 6.1 0 0 0 12 2a6.1 6.1 0 0 0-4.2 1.9A6.4 6.4 0 0 0 6 8.4c0 5.4-2.5 7.6-2.5 7.6h17S18 13.8 18 8.4Z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></span>'
+            : '<span class="inbox-av">' + escInbox(t.avatar || t.name.slice(0, 1)) + '</span>';
           return '<div class="inbox-card">' +
-            '<span class="inbox-av">' + escInbox(t.avatar || t.name.slice(0, 1)) + '</span>' +
+            avHtml +
             '<div class="inbox-card-main">' +
               '<div class="inbox-card-top">' +
                 '<div><span class="inbox-card-name">' + escInbox(t.name) + '</span><span class="inbox-card-tag">' + escInbox(dirTag) + '</span></div>' +
                 '<span class="inbox-card-time">' + escInbox(last ? last.time : '') + '</span>' +
               '</div>' +
               '<p class="inbox-card-txt">' + escInbox(last ? last.text : '暂无消息') + '</p>' +
-              '<div class="inbox-card-acts">' +
+              (isSys ? '' : ('<div class="inbox-card-acts">' +
                 '<button type="button" class="inbox-reply-btn" data-reply-id="' + escInbox(t.creatorId) + '">回复消息</button>' +
                 '<button type="button" class="inbox-visit-link" data-visit-id="' + escInbox(t.creatorId) + '">查看主页 →</button>' +
-              '</div>' +
+              '</div>')) +
             '</div>' +
           '</div>';
-        }).join('') : '<div style="padding:36px 12px;text-align:center;color:#7A7A86;font-size:13px">暂无站内消息</div>') +
+        }).join('') : '<div style="padding:36px 12px;text-align:center;color:#7A7A86;font-size:13px">暂无消息</div>') +
       '</div>';
 
     body.querySelectorAll('[data-reply-id]').forEach(function (btn) {
