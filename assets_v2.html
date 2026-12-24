@@ -258,18 +258,17 @@ input, select { font: inherit; color: inherit; }
   .mkt-wall { opacity: 0.42; width: 78%; }
 }
 
-/* Market Card Origin Tag & Creator Row */
+/* Market Card Binary AI Disclosure Tag & Creator Row */
 .c-origin {
   position: absolute; top: 10px; left: 10px; z-index: 4;
-  height: 21px; padding: 0 8px; border-radius: 6px;
-  font-size: 10.5px; font-weight: 500; letter-spacing: 0.01em;
+  height: 22px; padding: 0 8px; border-radius: 6px; border: none;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.01em;
   display: inline-flex; align-items: center; gap: 4px;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   pointer-events: none;
 }
-.c-origin.is-human { background: rgba(18, 22, 20, 0.78); color: #8FE0C2; border: 1px solid rgba(51, 205, 150, 0.24); }
-.c-origin.is-assisted { background: rgba(20, 20, 24, 0.78); color: #CFCFD8; border: 1px solid rgba(255, 255, 255, 0.12); }
-.c-origin.is-ai { background: rgba(24, 21, 16, 0.80); color: #DEC182; border: 1px solid rgba(232, 185, 92, 0.24); }
+.c-origin.is-human { background: rgba(20, 20, 24, 0.78); color: #C8C8D2; }
+.c-origin.is-ai { background: rgba(26, 22, 16, 0.82); color: #E2C687; }
 .c-foot.is-market { flex-direction: column; align-items: stretch; gap: 5px; padding-top: 9px; padding-bottom: 10px; }
 .c-foot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .c-foot-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #7E7E88; }
@@ -2281,10 +2280,10 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 
         <!-- MARKETPLACE LEAN FILTER RAIL (Dynamic early-stage flat filters) -->
         <div class="fr-scroll" id="fr-market-filters" hidden>
-          <!-- 1. 制作方式 (核心隔离分级) -->
+          <!-- 1. 是否含 AI (二元透明披露) -->
           <div class="fg-sec" data-fg-sec>
-            <button type="button" class="fg-sec-hd"><span>制作方式</span><span class="fg-chev">⌃</span></button>
-            <div class="fg-body" id="fr-mkt-origin" role="radiogroup" aria-label="制作方式"></div>
+            <button type="button" class="fg-sec-hd"><span>AI 标识</span><span class="fg-chev">⌃</span></button>
+            <div class="fg-body" id="fr-mkt-origin" role="radiogroup" aria-label="是否含 AI"></div>
           </div>
           <!-- 2. 排序 -->
           <div class="fg-sec" data-fg-sec>
@@ -2376,7 +2375,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
               </span>
             </div>
             <h1 class="mkt-title">原创与工坊，自由交易</h1>
-            <p class="mkt-sub">独立美术师原创与工坊精选 3D 资产，透明标注制作来源。</p>
+            <p class="mkt-sub">独立美术师原创与工坊精选 3D 资产，透明标注是否含 AI。</p>
           </div>
           <div class="mkt-banner-actions">
             <button type="button" class="mkt-pub-btn" id="mkt-pub-btn">
@@ -3468,7 +3467,7 @@ function navTo(page, params) {
   function toCheckoutPayload(it){
     if (it && it.isMarket) {
       var isHuman = it.originTier === 'human';
-      var tLbl = isHuman ? '创作者原创 · 0% AI' : (it.originTier === 'ai_assisted' ? 'AI 辅助精修' : 'AI 原生生成');
+      var tLbl = isHuman ? '不含 AI' : '含 AI';
       return {
         id: it.id,
         name: it.title,
@@ -4065,9 +4064,8 @@ function navTo(page, params) {
     var originBadgeHtml = '';
     var footHtml = '';
     if (it.isMarket) {
-      var oCls = it.originTier === 'human' ? 'is-human' : (it.originTier === 'ai_assisted' ? 'is-assisted' : 'is-ai');
-      var oTxt = it.originTier === 'human' ? '人工原创' : (it.originTier === 'ai_assisted' ? 'AI 辅助' : 'AI 生成');
-      originBadgeHtml = '<span class="c-origin ' + oCls + '">' + oTxt + '</span>';
+      var isNoAi = it.originTier === 'human';
+      originBadgeHtml = '<span class="c-origin ' + (isNoAi ? 'is-human' : 'is-ai') + '">' + (isNoAi ? '不含 AI' : '含 AI') + '</span>';
       var cr = getMarketCreator(it.creatorId);
       footHtml =
         '<div class="c-foot is-market">' +
@@ -4335,7 +4333,7 @@ function navTo(page, params) {
             : '<div class="cp-about-panel">' +
                 '<div class="cp-about-sec"><span class="cp-about-k">擅长领域与管线</span><p class="cp-about-v">' + (cr.specialty || '写实与风格化 3D 资产') + ' · 支持 UE5 / Blender / Unity 通用 PBR 流程。</p></div>' +
                 '<div class="cp-about-sec"><span class="cp-about-k">创作者简介</span><p class="cp-about-v">' + (cr.bio || '独立 3D 美术创作者，欢迎通过左侧「发私信」沟通项目定制与批量采购。') + '</p></div>' +
-                '<div class="cp-about-sec"><span class="cp-about-k">制作透明度承诺</span><p class="cp-about-v">该创作者已签署 PBRMAX 市场透明声明协议，所有上架资产均如实标注制作方式（纯人工 0% AI / AI 辅助精修 / AI 原生生成）并附带拓扑与 UV 自检数据。</p></div>' +
+                '<div class="cp-about-sec"><span class="cp-about-k">透明披露承诺</span><p class="cp-about-v">该创作者已签署 PBRMAX 市场透明声明协议，所有上架资产均如实标注「不含 AI」或「含 AI」，并附带拓扑与 UV 自检数据。</p></div>' +
               '</div>') +
         '</div>' +
       '</div>';
@@ -4462,10 +4460,17 @@ function navTo(page, params) {
     });
   }
 
+  function matchMarketAiFilter(x, originKey) {
+    if (!originKey || originKey === 'all') return true;
+    if (originKey === 'human') return x.originTier === 'human';
+    if (originKey === 'ai') return x.originTier !== 'human';
+    return x.originTier === originKey;
+  }
+
   function getMarketItems() {
     var list = getMarketItemsForQuery(st.q);
     if (mktSt.origin && mktSt.origin !== 'all') {
-      list = list.filter(function (x) { return x.originTier === mktSt.origin; });
+      list = list.filter(function (x) { return matchMarketAiFilter(x, mktSt.origin); });
     }
     if (mktSt.category) {
       list = list.filter(function (x) { return x.category === mktSt.category; });
@@ -4500,10 +4505,9 @@ function navTo(page, params) {
       if (mktSt.category) base = base.filter(function (x) { return x.category === mktSt.category; });
       if (mktSt.creatorId) base = base.filter(function (x) { return x.creatorId === mktSt.creatorId; });
       var opts = [
-        { k: 'all', ico: '全', label: '全部制作方式', cnt: base.length },
-        { k: 'human', ico: '人', label: '纯人工原创 (0% AI)', cnt: base.filter(function (x) { return x.originTier === 'human'; }).length },
-        { k: 'ai_assisted', ico: '修', label: 'AI 辅助精修', cnt: base.filter(function (x) { return x.originTier === 'ai_assisted'; }).length },
-        { k: 'ai_generated', ico: 'AI', label: 'AI 原生生成', cnt: base.filter(function (x) { return x.originTier === 'ai_generated'; }).length }
+        { k: 'all', ico: '全', label: '全部', cnt: base.length },
+        { k: 'human', ico: '无', label: '不含 AI', cnt: base.filter(function (x) { return x.originTier === 'human'; }).length },
+        { k: 'ai', ico: 'AI', label: '含 AI', cnt: base.filter(function (x) { return x.originTier !== 'human'; }).length }
       ];
       originBox.innerHTML = opts.map(function (o) {
         return '<button type="button" class="fg-row' + (mktSt.origin === o.k ? ' active' : '') + '" data-mkt-origin="' + o.k + '">' +
@@ -4524,7 +4528,7 @@ function navTo(page, params) {
     var catBox = document.getElementById('fr-mkt-cats');
     if (catBox) {
       var baseC = getMarketItemsForQuery(st.q);
-      if (mktSt.origin !== 'all') baseC = baseC.filter(function (x) { return x.originTier === mktSt.origin; });
+      if (mktSt.origin !== 'all') baseC = baseC.filter(function (x) { return matchMarketAiFilter(x, mktSt.origin); });
       if (mktSt.creatorId) baseC = baseC.filter(function (x) { return x.creatorId === mktSt.creatorId; });
       var counts = Object.create(null);
       var catOrder = ['建筑构件', '写实道具', '赛博科幻', '风格化', '角色生物', '材质贴图'];
@@ -4606,7 +4610,7 @@ function navTo(page, params) {
     }
     var qEl = document.getElementById('lib-q');
     if (qEl) {
-      qEl.placeholder = isMarket ? '搜索市场作品、制作方式或创作者...' : '搜索资产、材质或拖入参考图...';
+      qEl.placeholder = isMarket ? '搜索市场作品或创作者...' : '搜索资产、材质或拖入参考图...';
     }
     syncFeatures();
     syncFilterUI();
@@ -5085,7 +5089,7 @@ function navTo(page, params) {
       grid.innerHTML = '<div class="empty-bridge">' +
         '<h3 class="empty-bridge-title">官方扫描库暂无匹配资产</h3>' +
         (mktHits.length
-          ? '<button type="button" class="empty-bridge-cta" id="go-mkt-empty">去「市场」查看 ' + mktHits.length + ' 件相关创作者作品' + (mktHumanHits ? ('（含 ' + mktHumanHits + ' 件人工原创）') : '') + ' →</button>'
+          ? '<button type="button" class="empty-bridge-cta" id="go-mkt-empty">去「市场」查看 ' + mktHits.length + ' 件相关创作者作品' + (mktHumanHits ? ('（含 ' + mktHumanHits + ' 件不含 AI）') : '') + ' →</button>'
           : '<button type="button" class="empty-bridge-cta" id="go-atlas-empty">去心灵宫殿找灵感，生成 3D →</button>') +
         '<button type="button" class="empty-bridge-reset" id="reset-filter-btn">重置筛选条件</button>' +
       '</div>';
@@ -5123,7 +5127,7 @@ function navTo(page, params) {
       cross.innerHTML =
         '<div class="mkt-cross-l">' +
           '<div class="mkt-cross-t">官方扫描库匹配较少？在「创作者市场」找到 ' + mktHits.length + ' 件相关作品</div>' +
-          '<div class="mkt-cross-s">' + (mktHumanHits ? ('含 ' + mktHumanHits + ' 件纯人工原创（0% AI），其余明确标注 AI 参与度') : '包含工坊精选与创作者上传作品，明确标注制作方式与 AI 参与度') + '</div>' +
+          '<div class="mkt-cross-s">' + (mktHumanHits ? ('其中 ' + mktHumanHits + ' 件不含 AI，其余均透明标注「含 AI」') : '包含创作者与工坊上传作品，均透明标注是否含 AI') + '</div>' +
         '</div>' +
         '<button type="button" class="mkt-cross-btn">去市场查看 →</button>';
       cross.querySelector('.mkt-cross-btn').onclick = function () { setLibMode('market', { q: st.q }); };
@@ -5704,9 +5708,9 @@ function navTo(page, params) {
     var selectedWorkIdx = 0;
 
     var WORKSHOP_SAMPLES = [
-      { title: '复古双槽烤面包机（工坊精修）', category: '写实道具', image: 'assets/everyday-cutouts/toaster/front.png', base: 'assets/everyday-cutouts/toaster', polys: '16.4k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: 'AI 辅助精修', aiPercent: 'PBRMAX 工坊初模 + 人工重拓扑与金属材质细化' },
-      { title: '工业安全帽（工坊直出）', category: '写实道具', image: 'assets/everyday-cutouts/safety-helmet/front.png', base: 'assets/everyday-cutouts/safety-helmet', polys: '14.8k Tris', topoPassed: true, originTier: 'ai_generated', originLabel: 'AI 原生生成', aiPercent: '100% PBRMAX 工坊生成 + 自动重展 UV' },
-      { title: '古城石砌城门（工坊精修）', category: '建筑构件', image: 'assets/landmarks/gate/front.png', base: 'assets/landmarks/gate', polys: '34.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: 'AI 辅助精修', aiPercent: 'PBRMAX 工坊初模 + 人工重做门洞结构与石砖贴图' }
+      { title: '复古双槽烤面包机（工坊精修）', category: '写实道具', image: 'assets/everyday-cutouts/toaster/front.png', base: 'assets/everyday-cutouts/toaster', polys: '16.4k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成 + 人工重拓扑与材质细化）' },
+      { title: '工业安全帽（工坊直出）', category: '写实道具', image: 'assets/everyday-cutouts/safety-helmet/front.png', base: 'assets/everyday-cutouts/safety-helmet', polys: '14.8k Tris', topoPassed: true, originTier: 'ai_generated', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成）' },
+      { title: '古城石砌城门（工坊精修）', category: '建筑构件', image: 'assets/landmarks/gate/front.png', base: 'assets/landmarks/gate', polys: '34.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI（PBRMAX 工坊生成 + 人工结构细化）' }
     ];
 
     function renderPubBody() {
@@ -5731,14 +5735,14 @@ function navTo(page, params) {
               '</div>' +
             '</div>' +
             '<div class="pub-lock-box">' +
-              '<span>系统自动锁定来源：<strong>' + wsPick.originLabel + '</strong>（工坊直出不可篡改）</span>' +
-              '<span class="pub-lock-tag">已锁定 AI 标</span>' +
+              '<span>系统自动标注：<strong>含 AI</strong>（工坊生成作品自动锁定，不可更改）</span>' +
+              '<span class="pub-lock-tag">含 AI</span>' +
             '</div>'
           : '<div class="corr-fld">' +
-              '<div class="corr-lbl"><span>声明制作方式（必填）</span></div>' +
+              '<div class="corr-lbl"><span>是否含 AI（必填）</span></div>' +
               '<div class="pub-chips">' +
-                '<button type="button" class="pub-chip' + (localOrigin === 'human' ? ' active' : '') + '" data-loc-origin="human">纯人工原创 (0% AI)</button>' +
-                '<button type="button" class="pub-chip' + (localOrigin === 'ai_assisted' ? ' active' : '') + '" data-loc-origin="ai_assisted">AI 辅助精修</button>' +
+                '<button type="button" class="pub-chip' + (localOrigin === 'human' ? ' active' : '') + '" data-loc-origin="human">不含 AI</button>' +
+                '<button type="button" class="pub-chip' + (localOrigin === 'ai_assisted' ? ' active' : '') + '" data-loc-origin="ai_assisted">含 AI</button>' +
               '</div>' +
             '</div>') +
         '<div class="corr-fld">' +
@@ -5761,7 +5765,7 @@ function navTo(page, params) {
         '</div>' +
         '<label class="pub-check-row">' +
           '<input type="checkbox" id="pub-agree" checked />' +
-          '<span>我承诺如实申报制作方式与 AI 参与度，且拥有该作品合法上架权利；如存在隐瞒 AI 或盗模行为，同意平台下架处理。</span>' +
+          '<span>我承诺如实申报作品是否含 AI，且拥有该作品合法上架权利；如存在隐瞒 AI 或盗模行为，同意平台下架处理。</span>' +
         '</label>' +
         '<div class="corr-ft">' +
           '<span class="corr-hint">通过基础拓扑质检后即时上架至市场</span>' +
@@ -5793,14 +5797,14 @@ function navTo(page, params) {
         if (!agreed) { toast('请先勾选原创与 AI 声明承诺'); return; }
 
         var oTier = isWS ? wsPick.originTier : localOrigin;
-        var oLabel = oTier === 'human' ? '人工原创' : (oTier === 'ai_assisted' ? 'AI 辅助精修' : 'AI 原生生成');
+        var oLabel = oTier === 'human' ? '不含 AI' : '含 AI';
         var baseDir = isWS ? wsPick.base : 'assets/everyday-cutouts/speaker';
         var newItem = {
           id: 'mkt-u' + String(Date.now()).slice(-5),
           isMarket: true,
           originTier: oTier,
           originLabel: oLabel,
-          aiPercent: isWS ? wsPick.aiPercent : (oTier === 'human' ? '0% AI（创作者声明纯手工制作）' : 'AI 初模 + 创作者人工精修'),
+          aiPercent: isWS ? wsPick.aiPercent : (oTier === 'human' ? '不含 AI（创作者声明全程人工制作）' : '含 AI（创作者声明制作流程含 AI 参与）'),
           title: titleVal,
           en: titleVal,
           category: catVal,
@@ -5951,8 +5955,8 @@ function navTo(page, params) {
     var isScan = it.stage === 'scan';
     var cost = it.owner === 'me' ? 0 : (it.priceCredits || (isScan ? 150 : 20));
     var srcTxt = isMarket
-      ? (it.originTier === 'human' ? '人工原创 · 0% AI' : (it.originTier === 'ai_assisted' ? 'AI 辅助精修' : 'AI 原生生成'))
-      : (it.source === 'scan' ? '实景扫描' : (it.source === 'artist' ? '模型师精修' : (it.source === 'creator' ? '创作者手作' : 'AI 生成')));
+      ? (it.originTier === 'human' ? '不含 AI' : '含 AI')
+      : (it.source === 'scan' ? '实景扫描' : (it.source === 'artist' ? '模型师精修' : (it.source === 'creator' ? '创作者手作' : '含 AI')));
     var activeCfg = exportForAsset(getActiveExportConfig(exportSt),it);
     var estMB = estimateMB(activeCfg);
 
@@ -6144,7 +6148,7 @@ function navTo(page, params) {
     var scaleTxt = getAssetScale(it).dims.replace(/×/g, ' × ').replace(/m$/, ' m');
     var isCleanSource = it.stage === 'scan' || it.source === 'scan' || it.source === 'creator' || it.source === 'artist';
     var aiGenTxt = isMarket
-      ? (it.originTier === 'human' ? '否（纯人工原创）' : (it.originTier === 'ai_assisted' ? '是（AI 辅助精修）' : '是（AI 原生生成）'))
+      ? (it.originTier === 'human' ? '不含 AI' : '含 AI')
       : (isCleanSource ? '否' : '是');
     var termsLblTxt = isMarket
       ? (it.originTier === 'human'
@@ -6216,16 +6220,17 @@ function navTo(page, params) {
         '</div>';
 
       var qa = it.qa || {};
+      var isHumanMkt = it.originTier === 'human';
       var mktPills = [
-        it.originLabel || '市场资产',
+        isHumanMkt ? '不含 AI' : '含 AI',
         it.topoPassed ? '拓扑质检通过' : '概念体块 · 免费共享',
         qa.polys || it.resolution || '4K PBR'
       ];
-      var mktAiNoticeHtml = it.originTier !== 'human'
-        ? '<div class="dv-ai-notice"><strong>AI 成分透明披露：</strong>' + (it.aiPercent || '含生成式 AI 参与') + '。商用交付前请结合目标发行平台（如 Steam AI Disclosure 等）的合规规范评估使用。</div>'
+      var mktAiNoticeHtml = !isHumanMkt
+        ? '<div class="dv-ai-notice"><strong>含 AI 披露：</strong>该作品制作流程含生成式 AI 参与。商用交付前请结合目标发行平台（如 Steam AI Disclosure 等）的合规规范评估使用。</div>'
         : '';
       var mktQaItems = [
-        ['AI 参与度', it.aiPercent || '—'],
+        ['AI 标识', isHumanMkt ? '不含 AI' : '含 AI'],
         ['制作工具', qa.tools || '—'],
         ['拓扑与面数', [qa.polys, qa.topology].filter(Boolean).join(' · ') || '—'],
         ['UV 与流形', [qa.uv, qa.manifold].filter(Boolean).join(' · ') || '—'],
@@ -6238,7 +6243,7 @@ function navTo(page, params) {
           '<div class="dv-lic-lbl">制作与质检声明</div>' +
           '<div class="dv-wiki-card' + (wikiOpenM ? ' open' : '') + '" id="dv-wiki-card">' +
             '<button type="button" class="dv-wiki-head" id="dv-wiki-tog" aria-expanded="' + wikiOpenM + '" aria-label="' + (wikiOpenM ? '收起制作声明' : '展开制作声明') + '">' +
-              '<p class="dv-wiki-lead">' + (it.summary || '独立创作者上传至市场的 3D 资产，已标注制作方式与基础工程质检数据。') + '</p>' +
+              '<p class="dv-wiki-lead">' + (it.summary || '独立创作者上传至市场的 3D 资产，已标注是否含 AI 与基础工程质检数据。') + '</p>' +
               '<span class="dv-wiki-chev"><svg width="16" height="16" aria-hidden="true" data-iconoir="nav-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
             '</button>' +
             '<div class="dv-wiki-more">' +
@@ -6792,7 +6797,7 @@ function navTo(page, params) {
             '<div class="cert-asub">ID: ' + escC(it.id || '—') + ' · ' + escC(it.resolution || '8K PBR') + '</div>' +
           '</div>' +
         '</div>' +
-        '<span class="cert-origin-pill"><span class="cert-origin-dot' + (isClean ? '' : ' ai') + '"></span>' + (isMarket ? (isMarketHuman ? '创作者原创 · 0% AI' : escC(it.originLabel || 'AI 参与标注')) : (isClean ? '实景扫描 · 非 AI 生成' : 'AI 辅助标注')) + '</span>' +
+        '<span class="cert-origin-pill"><span class="cert-origin-dot' + (isClean ? '' : ' ai') + '"></span>' + (isMarket ? (isMarketHuman ? '市场作品 · 不含 AI' : '市场作品 · 含 AI') : (isClean ? '实景扫描 · 非 AI 生成' : '含 AI')) + '</span>' +
       '</div>' +
       '<div class="cert-rights">' +
         '<div class="cert-rsec">' +
@@ -6827,7 +6832,7 @@ function navTo(page, params) {
         var docHtml = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>PBRMAX 授权书样本 - ' + certNo + '<' + '/title>' +
           '<style>body{font-family:-apple-system,"PingFang SC",sans-serif;color:#111;max-width:680px;margin:48px auto;padding:0 24px;line-height:1.7}h1{font-size:22px;margin:0 0 6px}.sub{color:#666;font-size:13px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e5e5e5}.box{background:#f7f7f8;border-radius:10px;padding:16px 20px;margin:16px 0}h2{font-size:14px;margin:0 0 8px}ul{margin:0;padding-left:18px;font-size:13px;color:#333}li{margin:4px 0}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;color:#444}.ft{margin-top:28px;font-size:12px;color:#888}<' + '/style><' + '/head><body>' +
           '<h1>PBRMAX 商用授权书（样本）</h1><div class="sub">样本编号：' + certNo + ' · 仅作法务预审参考，正式凭证以下单签发为准</div>' +
-          '<div class="box"><div class="meta"><div><strong>授权资产：</strong>' + escC(it.title || '') + ' (' + escC(it.id || '') + ')</div><div><strong>授权类型：</strong>' + heading.title + '</div><div><strong>内容来源：</strong>' + (isClean ? '实景扫描 / 人工原创（非 AI 生成）' : 'AI 辅助生成') + '</div><div><strong>适用范围：</strong>绑定商用项目 · 永久有效</div></div></div>' +
+          '<div class="box"><div class="meta"><div><strong>授权资产：</strong>' + escC(it.title || '') + ' (' + escC(it.id || '') + ')</div><div><strong>授权类型：</strong>' + heading.title + '</div><div><strong>AI 标识：</strong>' + (isClean ? '不含 AI' : '含 AI') + '</div><div><strong>适用范围：</strong>绑定商用项目 · 永久有效</div></div></div>' +
           '<div class="box"><h2>允许使用</h2><ul>' + allowList.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>' +
           '<div class="box"><h2>使用限制</h2><ul>' + denyList.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>' +
           '<div class="ft">PBRMAX Digital Asset Platform · 此样本支持浏览器打印另存为 PDF</div><' + '/body><' + '/html>';

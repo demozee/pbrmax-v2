@@ -247,9 +247,10 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 .ma-mkt-thumb img { width: 84%; height: 84%; object-fit: contain; display: block; }
 .ma-mkt-badge {
   position: absolute; top: 10px; left: 10px; padding: 2px 8px; border-radius: 6px;
-  background: rgba(15,15,18,0.78); border: 1px solid rgba(255,255,255,0.12);
-  font-size: 11px; color: #D4D4DC;
+  background: rgba(20,20,24,0.78); border: none;
+  font-size: 11px; color: #C8C8D2;
 }
+.ma-mkt-badge.is-ai { background: rgba(26,22,16,0.82); color: #E2C687; }
 .ma-mkt-foot { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
 .ma-mkt-title { font-size: 13.5px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ma-mkt-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #84848E; }
@@ -834,7 +835,6 @@ function openWorkshopWith(assetOrId) {
     }
   }
   function renderMarketWorksTab(box, works) {
-    var originLabel = { human: '人工原创', ai_assisted: 'AI 辅助', ai_generated: 'AI 生成' };
     var list = works.filter(function (w) {
       if (!st.q) return true;
       return ((w.title || '') + ' ' + (w.id || '') + ' ' + (w.theme || '')).toLowerCase().indexOf(st.q.toLowerCase()) !== -1;
@@ -859,15 +859,16 @@ function openWorkshopWith(assetOrId) {
     }
     box.innerHTML = '<div class="ma-mkt-grid">' +
       list.map(function (w) {
-        var pr = Number(w.priceCredits || 0);
+        var pr = Number(w.priceCredits || w.pricePersonal || 0);
+        var isNoAi = (w.originTier || w.origin) === 'human';
         return '<article class="ma-mkt-card" data-mkt-open="' + escHtml(w.id) + '">' +
           '<div class="ma-mkt-thumb">' +
             (w.image ? '<img src="' + escHtml(w.image) + '" alt="' + escHtml(w.title) + '" />' : '') +
-            '<span class="ma-mkt-badge">' + escHtml(originLabel[w.origin] || '原创作品') + '</span>' +
+            '<span class="ma-mkt-badge' + (isNoAi ? '' : ' is-ai') + '">' + (isNoAi ? '不含 AI' : '含 AI') + '</span>' +
           '</div>' +
           '<div class="ma-mkt-foot">' +
             '<div class="ma-mkt-title">' + escHtml(w.title || '未命名作品') + '</div>' +
-            '<div class="ma-mkt-meta"><span>' + escHtml(w.theme || '创作者市场') + '</span><span class="ma-mkt-price">' + (pr > 0 ? (pr + ' 积分') : '免费') + '</span></div>' +
+            '<div class="ma-mkt-meta"><span>' + escHtml(w.category || w.theme || '创作者市场') + '</span><span class="ma-mkt-price">' + (pr > 0 ? (pr + ' 积分') : '免费') + '</span></div>' +
           '</div>' +
         '</article>';
       }).join('') +
