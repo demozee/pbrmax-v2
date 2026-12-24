@@ -1372,19 +1372,28 @@ input, select { font: inherit; color: inherit; }
 .dv-menu-ico { width: 16px; height: 16px; flex-shrink: 0; color: #CFCFD8; transition: color 120ms; }
 .dv-menu button:hover .dv-menu-ico { color: #FFFFFF; }
 
-/* === 3-TIER PROGRESSIVE EXPORT PRESET SYSTEM === */
-.exp-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 12px 14px; border-radius: 10px;
-  background: #161616;
-  cursor: pointer; transition: background 130ms;
+.dv-owned-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 20px; padding: 0 8px; border-radius: 999px;
+  background: rgba(51, 205, 150, 0.12); color: #8DE4C7;
+  font-size: 11px; font-weight: 500;
 }
-.exp-bar:hover { background: #1E1E1E; }
-.exp-bar-l { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.exp-bar-top { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--t1); font-weight: 600; }
+
+/* === 3-TIER PROGRESSIVE EXPORT PRESET SYSTEM === */
+.dv-exp-dock { position: relative; }
+.exp-bar {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer; transition: background 130ms; text-align: left;
+}
+.exp-bar:hover, .exp-bar[aria-expanded="true"] { background: rgba(255, 255, 255, 0.09); }
+.exp-bar-l { min-width: 0; display: flex; align-items: center; gap: 7px; overflow: hidden; }
+.exp-bar-top { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--t1); font-weight: 600; flex-shrink: 0; }
 .exp-bar-tag {
-  font-family: var(--mono); font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 999px;
-  background: #262626; color: #D4D4DC;
+  font-family: var(--mono); font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); color: #C6C6D0;
 }
 .exp-bar-sub {
   font-family: var(--mono); font-size: 11px; color: var(--t3);
@@ -1394,7 +1403,10 @@ input, select { font: inherit; color: inherit; }
 
 .exp-drawer {
   display: none; flex-direction: column; gap: 10px;
-  padding: 12px; margin-top: 6px; border-radius: 10px; background: #141417;
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 26;
+  max-height: min(420px, 56vh); overflow-y: auto;
+  padding: 12px; border-radius: 14px; background: #1B1B1F;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
 }
 .exp-drawer.open { display: flex; }
 .exp-presets { display: flex; flex-direction: column; gap: 6px; }
@@ -2305,7 +2317,6 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
             <button type="button" class="fg-sec-hd"><span>状态</span><span class="fg-chev">⌃</span></button>
             <div class="fg-body">
               <button type="button" class="fg-row" id="fr-free-only"><span class="fg-row-l"><span class="fg-ico-sq">免</span><span>今日限免</span></span><span class="fg-chk"></span></button>
-              <button type="button" class="fg-row" id="fr-scan-only"><span class="fg-row-l"><span class="fg-ico-sq">8K</span><span>扫描级</span></span><span class="fg-chk"></span></button>
               <button type="button" class="fg-row" id="fr-presale-only"><span class="fg-row-l"><span class="fg-ico-sq">预</span><span>预售</span></span><span class="fg-chk"></span></button>
               <button type="button" class="fg-row" id="fr-owned-only"><span class="fg-row-l"><span class="fg-ico-sq">✓</span><span>已拥有</span></span><span class="fg-chk"></span></button>
             </div>
@@ -5212,7 +5223,6 @@ function navTo(page, params) {
       b.classList.toggle('active', b.getAttribute('data-sort') === st.sort);
     });
     document.getElementById('fr-free-only').classList.toggle('active', st.freeOnly);
-    document.getElementById('fr-scan-only').classList.toggle('active', st.scanOnly);
     document.getElementById('fr-presale-only').classList.toggle('active', st.presaleOnly);
     document.getElementById('fr-owned-only').classList.toggle('active', st.ownedOnly);
 
@@ -6246,23 +6256,6 @@ function navTo(page, params) {
       middleContentHtml = detailsSectionHtml;
     } else if (isOwned) {
       middleContentHtml =
-        '<div class="dv-export">' +
-          '<button type="button" class="exp-bar" id="exp-bar-tog">' +
-            '<div class="exp-bar-l">' +
-              '<div class="exp-bar-top"><span>导出预设 · ' + activeCfg.name + '</span><span class="exp-bar-tag">' + (activeCfg.tag || '自定义') + '</span></div>' +
-              '<div class="exp-bar-sub">' + formatPresetSummary(activeCfg) + ' · ~' + estMB + ' MB</div>' +
-            '</div>' +
-            '<span class="exp-bar-r">' + (expDrawerOpen ? '收起 ▴' : '切换 ▾') + '</span>' +
-          '</button>' +
-          '<div class="exp-drawer' + (expDrawerOpen ? ' open' : '') + '" id="exp-drawer">' +
-            '<div class="exp-presets">' + presetsHtml + '</div>' +
-            '<button type="button" class="exp-adv-tog" id="exp-adv-tog">' +
-              '<span>自定义导出内容</span>' +
-              '<span>' + (expAdvOpen ? '▾' : '▸') + '</span>' +
-            '</button>' +
-            '<div class="exp-adv' + (expAdvOpen ? ' open' : '') + '">' + advHtml + '</div>' +
-          '</div>' +
-        '</div>' +
         detailsSectionHtml +
         '<div class="dv-util-row">' +
           '<button type="button" class="dv-util-btn' + (window.__dvMcpOpen ? ' active' : '') + '" id="dv-mcp-quick-tog">分享给 Agent</button>' +
@@ -6343,6 +6336,7 @@ function navTo(page, params) {
           '<span class="dv-type-grp">' +
             '<span class="dv-type-tag">' + (it.typeZh || '3D模型') + '</span>' +
             '<span class="dv-src-tag">' + [it.resolution, srcTxt].filter(Boolean).join(' · ') + '</span>' +
+            (isOwned ? '<span class="dv-owned-pill">✓ 已拥有</span>' : '') +
           '</span>' +
           '<button type="button" class="dv-id-btn" id="dv-copy-id" title="点击复制资产编号">ID:' + it.id + '</button>' +
         '</div>' +
@@ -6354,22 +6348,40 @@ function navTo(page, params) {
       licSectionHtml +
       middleContentHtml;
 
+    var showOwnedPresetDock = Boolean(isOwned && !dp.isIp && (!previewing || isMarketAi));
     var footPriceHtml = dp.isIp
       ? '<strong class="dv-price-num neutral">单独咨询</strong><span class="dv-price-inline">按具体项目单独签约</span>'
-      : (isOwned
-        ? '<strong class="dv-price-num owned">已拥有</strong><span class="dv-price-inline">' + activeCfg.name + ' · ' + activeCfg.res + ' ' + activeCfg.fmt + '</span>'
-        : isMarketAi
-          ? (dp.isFree
-            ? '<strong class="dv-price-num neutral">免费</strong><span class="dv-price-inline">免费获取 · 不签发授权证书</span>'
-            : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">不签发授权证书</span>')
-          : (dp.isFree && (isMarket || !isEnt)
-            ? '<strong class="dv-price-num neutral">' + (isMarket ? '免费' : '限免') + '</strong><span class="dv-price-inline">' + (isMarket ? '创作者免费共享 · 市场作品' : '今日限免 · 个人非商业使用') + '</span>'
-            : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '企业商用授权 · 含授权证书') : '个人非商业使用') + '</span>'));
+      : isMarketAi
+        ? (dp.isFree
+          ? '<strong class="dv-price-num neutral">免费</strong><span class="dv-price-inline">免费获取 · 不签发授权证书</span>'
+          : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">不签发授权证书</span>')
+        : (dp.isFree && (isMarket || !isEnt)
+          ? '<strong class="dv-price-num neutral">' + (isMarket ? '免费' : '限免') + '</strong><span class="dv-price-inline">' + (isMarket ? '创作者免费共享 · 市场作品' : '今日限免 · 个人非商业使用') + '</span>'
+          : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '企业商用授权 · 含授权证书') : '个人非商业使用') + '</span>');
+    var expDockHtml =
+      '<div class="dv-exp-dock" id="dv-exp-dock">' +
+        '<div class="exp-drawer' + (expDrawerOpen ? ' open' : '') + '" id="exp-drawer">' +
+          '<div class="exp-presets">' + presetsHtml + '</div>' +
+          '<button type="button" class="exp-adv-tog" id="exp-adv-tog">' +
+            '<span>自定义导出内容</span>' +
+            '<span>' + (expAdvOpen ? '▾' : '▸') + '</span>' +
+          '</button>' +
+          '<div class="exp-adv' + (expAdvOpen ? ' open' : '') + '">' + advHtml + '</div>' +
+        '</div>' +
+        '<button type="button" class="exp-bar" id="exp-bar-tog" aria-expanded="' + (expDrawerOpen ? 'true' : 'false') + '">' +
+          '<div class="exp-bar-l">' +
+            '<span class="exp-bar-top"><span>' + activeCfg.name + '</span><span class="exp-bar-tag">' + (activeCfg.tag || '自定义') + '</span></span>' +
+            '<span class="exp-bar-sub">' + formatPresetSummary(activeCfg) + '</span>' +
+          '</div>' +
+          '<span class="exp-bar-r">' + (expDrawerOpen ? '收起 ▾' : '预设 ▴') + '</span>' +
+        '</button>' +
+      '</div>';
     if(previewing && !dp.isIp && !isMarketAi){
       primaryActionHtml='<button type="button" class="dv-buy" id="dv-switch-space">'+(isEnt && ownedInPersonal ? '切换至企业空间购买商用授权' : ('切换至'+(isEnt?'企业':'个人')+'空间继续'))+'</button>';
     }
-    document.getElementById('dv-actions').innerHTML=
-      '<div class="dv-price-row">' + footPriceHtml + '</div>' +
+    var dvActions = document.getElementById('dv-actions');
+    dvActions.innerHTML=
+      (showOwnedPresetDock ? expDockHtml : ('<div class="dv-price-row">' + footPriceHtml + '</div>')) +
       '<div class="dv-btn-row">' +
           primaryActionHtml +
           '<div class="dv-menu" id="dv-menu" role="menu">' +
@@ -6539,19 +6551,24 @@ function navTo(page, params) {
       try { window.parent.postMessage({ type: 'pbrmax-open-mcp-modal', tab: 'tokens' }, '*'); } catch (_) {}
     };
 
-    // Wire Layer 1/2/3 Export Preset Controls (present when owned)
+    // Wire Layer 1/2/3 Export Preset Controls (docked above Download/Export when owned)
+    var expDockEl = document.getElementById('dv-exp-dock');
+    if (expDockEl) expDockEl.onclick = function (e) { e.stopPropagation(); };
     var expBarTog = document.getElementById('exp-bar-tog');
-    if (expBarTog) expBarTog.onclick = function () {
+    if (expBarTog) expBarTog.onclick = function (e) {
+      e.stopPropagation();
+      var m = document.getElementById('dv-menu'); if (m) m.classList.remove('open');
       expDrawerOpen = !expDrawerOpen;
       renderDetailRight(it);
     };
     var expAdvTog = document.getElementById('exp-adv-tog');
-    if (expAdvTog) expAdvTog.onclick = function () {
+    if (expAdvTog) expAdvTog.onclick = function (e) {
+      e.stopPropagation();
       expAdvOpen = !expAdvOpen;
       if (expAdvOpen) exportSt.draft = JSON.parse(JSON.stringify(getActiveExportConfig(exportSt)));
       renderDetailRight(it);
     };
-    rbody.querySelectorAll('[data-preset-id]').forEach(function (b) {
+    dvActions.querySelectorAll('[data-preset-id]').forEach(function (b) {
       b.onclick = function () {
         exportSt.activePresetId = b.getAttribute('data-preset-id');
         exportSt.draft = JSON.parse(JSON.stringify(getActiveExportConfig(exportSt)));
@@ -6564,7 +6581,7 @@ function navTo(page, params) {
     });
 
     // Wire Layer 3 Advanced Customizer Controls
-    rbody.querySelectorAll('[data-adv-mesh]').forEach(function (b) {
+    dvActions.querySelectorAll('[data-adv-mesh]').forEach(function (b) {
       b.onclick = function () {
         var m = b.getAttribute('data-adv-mesh');
         var idx = draft.meshes.indexOf(m);
@@ -6574,20 +6591,20 @@ function navTo(page, params) {
         renderDetailRight(it);
       };
     });
-    rbody.querySelectorAll('[data-adv-res]').forEach(function (b) {
+    dvActions.querySelectorAll('[data-adv-res]').forEach(function (b) {
       b.onclick = function () { draft.res = b.getAttribute('data-adv-res'); exportSt.draft = draft; renderDetailRight(it); };
     });
-    rbody.querySelectorAll('[data-adv-fmt]').forEach(function (b) {
+    dvActions.querySelectorAll('[data-adv-fmt]').forEach(function (b) {
       b.onclick = function () {
         draft.fmt = b.getAttribute('data-adv-fmt');
         if (draft.fmt === 'JPG') draft.depth = '8bit';
         exportSt.draft = draft; renderDetailRight(it);
       };
     });
-    rbody.querySelectorAll('[data-adv-depth]').forEach(function (b) {
+    dvActions.querySelectorAll('[data-adv-depth]').forEach(function (b) {
       b.onclick = function () { draft.depth = b.getAttribute('data-adv-depth'); exportSt.draft = draft; renderDetailRight(it); };
     });
-    rbody.querySelectorAll('[data-adv-wf]').forEach(function (b) {
+    dvActions.querySelectorAll('[data-adv-wf]').forEach(function (b) {
       b.onclick = function () {
         var wf = b.getAttribute('data-adv-wf');
         draft.workflow = wf;
@@ -6602,10 +6619,10 @@ function navTo(page, params) {
         exportSt.draft = draft; renderDetailRight(it);
       };
     });
-    rbody.querySelectorAll('[data-adv-norm]').forEach(function (b) {
+    dvActions.querySelectorAll('[data-adv-norm]').forEach(function (b) {
       b.onclick = function () { draft.normal = b.getAttribute('data-adv-norm'); exportSt.draft = draft; renderDetailRight(it); };
     });
-    rbody.querySelectorAll('[data-adv-map]').forEach(function (b) {
+    dvActions.querySelectorAll('[data-adv-map]').forEach(function (b) {
       b.onclick = function () {
         var mp = b.getAttribute('data-adv-map');
         var idx = draft.maps.indexOf(mp);
@@ -6709,6 +6726,17 @@ function navTo(page, params) {
     if (dropBtn && menu) {
       dropBtn.onclick = function (e) {
         e.stopPropagation();
+        if (expDrawerOpen) {
+          expDrawerOpen = false;
+          var ed = document.getElementById('exp-drawer');
+          if (ed) ed.classList.remove('open');
+          var eb = document.getElementById('exp-bar-tog');
+          if (eb) {
+            eb.setAttribute('aria-expanded', 'false');
+            var er = eb.querySelector('.exp-bar-r');
+            if (er) er.textContent = '预设 ▴';
+          }
+        }
         var isOpen = menu.classList.toggle('open');
         dropBtn.classList.toggle('open', isOpen);
         dropBtn.setAttribute('aria-expanded', String(isOpen));
@@ -7080,10 +7108,6 @@ function navTo(page, params) {
       st.freeOnly = !st.freeOnly;
       syncFilterUI(); renderGrid();
     };
-    document.getElementById('fr-scan-only').onclick = function () {
-      st.scanOnly = !st.scanOnly;
-      syncFilterUI(); renderGrid();
-    };
     document.getElementById('fr-presale-only').onclick = function () {
       st.presaleOnly = !st.presaleOnly;
       syncFilterUI(); renderGrid();
@@ -7437,6 +7461,17 @@ function navTo(page, params) {
         ap.classList.remove('open');
         var aq = document.getElementById('dv-ai-q-btn');
         if (aq) aq.setAttribute('aria-expanded', 'false');
+      }
+      if (expDrawerOpen) {
+        expDrawerOpen = false;
+        var ed = document.getElementById('exp-drawer');
+        if (ed) ed.classList.remove('open');
+        var eb = document.getElementById('exp-bar-tog');
+        if (eb) {
+          eb.setAttribute('aria-expanded', 'false');
+          var er = eb.querySelector('.exp-bar-r');
+          if (er) er.textContent = '预设 ▴';
+        }
       }
     });
     document.addEventListener('keydown', function (e) {
