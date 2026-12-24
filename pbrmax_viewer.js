@@ -190,17 +190,28 @@
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    var primary = createGpuSlot(gl, opts.mesh);
+    // A model read by pbrmax_model.js in place of a mesh of the repository (opts.parts): any number of parts,
+    // each in the colour of its material or in its albedo picture. They carry their own look, so the page's
+    // tint and roughness do not reach them; everything else works as for a mesh (turning, channels, the wire).
+    var parts = Array.isArray(opts.parts) ? opts.parts.map(function (part) {
+      var tint = part.textured ? [1, 1, 1] : part.color.slice();
+      var slot = createGpuSlot(gl, { data: { pos: part.position, norm: part.normal, uv: part.uv, tan: part.tan, idx: part.indices }, albedo: part.albedo || null, fallback: tint.concat([255]).map(function (value, at) { return at === 3 ? 255 : Math.round(value * 255); }) });
+      slot.tint = tint;
+      slot.rough = part.rough;
+      return slot;
+    }) : null;
+    var mesh = opts.mesh || {};
+    var primary = parts ? null : createGpuSlot(gl, opts.mesh);
     var refSlot = opts.compareMesh ? createGpuSlot(gl, opts.compareMesh) : null;
 
     var st = {
       yaw: opts.yaw !== undefined ? opts.yaw : 0.45,
-      pitch: opts.mesh.defaultPitch !== undefined ? opts.mesh.defaultPitch : 0.14,
+      pitch: mesh.defaultPitch !== undefined ? mesh.defaultPitch : 0.14,
       autoRotate: opts.autoRotate !== false,
       channel: opts.channel || 0, // 0=final, 1=albedo, 2=rough, 3=normal, 4=ao
       wire: !!opts.wire,
-      tint: opts.mesh.tint ? opts.mesh.tint.slice() : [1, 1, 1],
-      roughOverride: opts.mesh.albedo ? -1 : (opts.mesh.rough || 0.68),
+      tint: mesh.tint ? mesh.tint.slice() : [1, 1, 1],
+      roughOverride: mesh.albedo ? -1 : (mesh.rough || 0.68),
       phase: 'final', // 'wire' | 'clay' | 'paint' | 'final'
       paintY: 2.0,
       compare: false,
@@ -308,7 +319,8 @@
         var wireOnly = st.phase === 'wire';
         var clayOnly = st.phase === 'clay';
         var py = st.phase === 'paint' ? st.paintY : 2.0;
-        drawSlot(primary, 0, st.tint, st.roughOverride, wireOnly, clayOnly, py);
+        if (parts) parts.forEach(function (slot) { drawSlot(slot, 0, slot.tint, slot.rough, wireOnly, clayOnly, py); });
+        else drawSlot(primary, 0, st.tint, st.roughOverride, wireOnly, clayOnly, py);
       }
     }
 

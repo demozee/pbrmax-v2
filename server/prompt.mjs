@@ -141,6 +141,29 @@ export function validateConfig(config) {
           if (!variant[key].includes(placeholder)) problems.push(`four_view.variant.${key} must contain ${placeholder}`);
         }
       }
+      // How a variant of one view alone is asked for. It may be left out: then the front template is
+      // used, with "one" for the count.
+      if (variant.front_one !== undefined && (!isText(variant.front_one) || !variant.front_one.includes('{prompt}'))) {
+        problems.push('four_view.variant.front_one must be a non-empty string that contains {prompt}');
+      }
+    }
+    // A view made anew: from every other view of the object as it is now. The other views say what the object
+    // is; the view itself says how it looks from its own side, as four_view.views does for a step of a run.
+    // Only the front has nothing there (it is made from the description), so this may be left out; then a
+    // front cannot be made anew.
+    if (four.anew !== undefined && !isObject(four.anew)) problems.push('four_view.anew must be an object');
+    for (const [step, view] of Object.entries(isObject(four.anew) ? four.anew : {})) {
+      if (!VIEW_STEPS.includes(step)) {
+        problems.push(`four_view.anew.${step} is not a view the service makes (${VIEW_STEPS.join(', ')})`);
+        continue;
+      }
+      if (!isText(view?.description)) problems.push(`four_view.anew.${step}.description must be a non-empty string`);
+      // What is said only when a certain other view is given: one sentence per such view.
+      if (view?.with !== undefined) {
+        const others = VIEW_STEPS.filter((name) => name !== step);
+        const wrong = !isObject(view.with) || Object.entries(view.with).some(([name, text]) => !others.includes(name) || !isText(text));
+        if (wrong) problems.push(`four_view.anew.${step}.with must give a sentence for each of the other views it names`);
+      }
     }
   }
   return problems;
@@ -295,13 +318,29 @@ export function assembleFourFront(config, input) {
 // `refs` are the views of the run this step is given; by default every view its configuration names.
 // A run does not make every view (the caller chooses which), so a view may be given fewer references:
 // what its configuration says about a reference that is not given is left out.
-export function assembleFourView(config, step, { tags = [], refs } = {}) {
+// `view` says how the view looks, when it is not one of the run's own steps: a view made anew, which is
+// given views from after it too (assembleFourViewAnew).
+export function assembleFourView(config, step, { tags = [], refs, view: definition } = {}) {
   const four = config.four_view;
-  const view = four.views[step];
+  const view = definition || four.views[step];
   const given = refs || view.refs;
   const description = [view.description, ...new Set(given.map((name) => view.with?.[name]).filter(Boolean))].join(' ');
   const text = put(put(four.synthesis, '{labels}', given.map((name) => four.names[name]).join(', ')), '{description}', description);
-  return [text, four.match_references, fourViewStudio(config), tagLines(config, tags).join('\n')].filter(Boolean).join('\n\n');
+  // The front comes this way only when it is made anew: it gets the camera rule every front has.
+  return [text, four.match_references, step === 'front' ? four.front_camera : '', fourViewStudio(config), tagLines(config, tags).join('\n')].filter(Boolean).join('\n\n');
+}
+
+// A view made anew (重绘): from every other view of the object as it is now, and not from its own picture,
+// so that it is another picture of the same object and not a copy of the one it replaces. `refs` are the
+// views given, in the order they are made; what the view's configuration says about one of them is said
+// only when it is given. The user's description is left out, as for every view after the front.
+// The front has no entry in four_view.views (it is made from the description), so how it looks is said in
+// four_view.anew.front. Without that a front cannot be made anew.
+export function assembleFourViewAnew(config, step, { tags = [], refs = [] } = {}) {
+  const four = config.four_view;
+  const view = four.anew?.[step] || four.views[step];
+  if (!isText(view?.description)) throw new Error(`the ${step} view cannot be made anew: four_view.anew.${step} does not say how it looks`);
+  return assembleFourView(config, step, { tags, refs, view });
 }
 
 // The views of the object as it is now, named in one line: "the FRONT view, the LEFT view, …".
@@ -312,10 +351,13 @@ const variantLabels = (config, steps) => steps.map((step) => `the ${config.four_
 // from that side with the same change applied, the new front being what shows the change.
 // `steps` are the views of the run, so the prompt can say how many there are. The description is the
 // caller's text and goes in as it is.
+// With one view (the front alone) the prompt is that there is one: "the one CURRENT views" would not do.
 export function assembleFourVariantFront(config, { prompt, tags = [], steps = FOUR_STEPS }) {
   const rules = config.base_rules;
   const four = config.four_view;
-  const text = put(put(put(four.variant.front, '{labels}', variantLabels(config, steps)), '{count}', COUNT_WORDS[steps.length]), '{prompt}', prompt);
+  const text = steps.length === 1 && four.variant.front_one
+    ? put(four.variant.front_one, '{prompt}', prompt)
+    : put(put(put(four.variant.front, '{labels}', variantLabels(config, steps)), '{count}', COUNT_WORDS[steps.length]), '{prompt}', prompt);
   return [
     rules.priority,
     text,

@@ -1833,15 +1833,6 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
   padding:0 18px 0 22px;
   background:#FFFFFF; border-bottom:none; gap:12px;
 }
-/* 四视图真实生成（分支功能）：视图切换按钮的隐藏态、四宫格模式与逐格按钮（配色随 main 的浅色 UI） */
-#studio .s-stage-box.is-four .s-angle,#studio .s-stage-box.is-four .s-angle-pill{display:none}
-#studio .s-angle[hidden],#studio .s-angle-pill[hidden],#studio .s-four-btn[hidden]{display:none}
-#studio .s-primary:disabled{opacity:.55;cursor:default}
-#studio .s-view.four{grid-template-columns:repeat(var(--view-cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--view-rows,2),minmax(0,1fr));gap:8px;padding-block:4px}
-#studio .s-view button{position:relative;min-height:0;background:#FFFFFF;border:1px solid #D6DAE0;border-radius:11px;padding:6px}
-#studio .s-view button:hover{border-color:#0B0C0E;background:#F2F4F7}
-#studio .s-view button img{width:100%;height:100%}
-#studio .s-view button span{position:absolute;bottom:6px;left:9px;color:#ccc;font-size:11px;background:#111b;padding:1px 6px;border-radius:4px}
 #studio .s-head-left{display:flex;align-items:center;gap:8px;min-width:0;justify-self:start}
 #studio .s-page-title{font-size:15px;font-weight:600;color:#0B0C0E;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
 #studio .s-head-sub{font-size:12px;color:#8A91A0;font-weight:400;white-space:nowrap}
@@ -2019,6 +2010,10 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 #studio .s-cell.is-gen.is-paused:hover .s-cell-pause-btn.is-resume{
   background:linear-gradient(108deg, #15B883 0%, #19B2AA 48%, #1C95F2 100%);
   color:#FFFFFF; box-shadow:0 6px 16px rgba(28,149,242,0.24);
+}
+/* Pausing lets the view being made finish first (it is made by the API and paid for): the button says so. */
+#studio .s-cell-pause-btn.is-hold,#studio .s-gen-pause-big.is-hold{
+  background:#F2F4F7; color:#6E7585; cursor:default; pointer-events:none; transform:none; box-shadow:none;
 }
 #studio .s-just-done{animation:sSettlePop 320ms cubic-bezier(.18,.92,.28,1)}
 
@@ -2648,64 +2643,6 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
   font-size:12.5px; color:#8A91A0; transition:color 140ms ease, background 140ms ease;
 }
 #feed-gen-callout .s-clear:hover{color:#0B0C0E;background:#F2F4F7}
-/* ===== 四视图真实生成（分支功能）配色随 main 的浅色 UI ===== */
-/* Which views a creation is made of: the front always, and any of the other five. The chosen ones are filled in. */
-#studio .s-views{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:4px}
-#studio .s-views-label{color:#8A91A0;font-size:12px;margin-right:4px}
-#studio .s-view-chip{padding:5px 12px;border-radius:999px;border:1px solid #D6DAE0;background:#FFFFFF;color:#4A505E;font-size:12.5px}
-#studio .s-view-chip:hover{border-color:#0B0C0E;color:#0B0C0E}
-#studio .s-view-chip[aria-pressed=true]{background:#0B0C0E;border-color:#0B0C0E;color:#FFFFFF}
-#studio .s-view-chip[aria-disabled=true]{cursor:default}
-#studio .s-view-chip[aria-disabled=true]:hover{background:#0B0C0E;border-color:#0B0C0E;color:#FFFFFF}
-#studio .s-views-reset{padding:5px 9px;border-radius:8px;color:#8A91A0;font-size:12px;text-decoration:underline;text-underline-offset:3px}
-#studio .s-views-reset:hover{color:#0B0C0E}
-/* What the start screen says about generating the views: how long it takes, and about the trial run. */
-#studio .s-mode-hint{color:#8A91A0;font-size:12px;line-height:1.5;margin:12px 0 0;min-height:18px;text-align:center}
-#studio .s-submit-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-/* The trial run: the four-view flow with the views of an earlier run, instead of a call to the API. */
-#studio .s-test-btn{border:1px dashed #C9CFDA}
-#studio .s-test-btn:hover:not(:disabled){border-color:#0B0C0E;color:#0B0C0E}
-#studio .s-test-btn:disabled{opacity:.5;cursor:not-allowed}
-/* Four views in the making: the views show up one by one, and the run can be stopped at any time. */
-/* While four views are being made the panel itself is larger, so that the views can be. */
-#studio .s-modal:has(.s-four){width:min(1240px,94vw);height:min(92vh,880px)}
-@media(max-width:760px){
- #studio .s-modal:has(.s-four){width:100%;height:100%}
-}
-/* Four views in the making: a grid as large as the panel allows, with what is happening beside it. The run can be stopped at any time. */
-#studio .s-four{flex:1;min-height:0;display:flex;align-items:stretch;gap:28px;padding:16px 22px 18px;background:radial-gradient(ellipse at 40% 30%,#1e1e21,#141415 72%);border-radius:0 0 24px 24px}
-#studio .s-four-stage{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
-/* Square, and as large as the stage: two rows of square pictures. Without container units it keeps a fixed size. */
-#studio .s-four-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,460px)}
-@supports (width:1cqh){#studio .s-four-grid{width:min(100cqw,100cqh);aspect-ratio:1/1}}
-/* Five or six views: three columns and two rows. Two views: one row. */
-#studio .s-four-grid[data-cols="1"]{grid-template-columns:minmax(0,1fr)}
-#studio .s-four-grid[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,690px)}
-@supports (width:1cqh){#studio .s-four-grid[data-cols="3"]{width:min(100cqw,150cqh);aspect-ratio:3/2}}
-#studio .s-four-grid[data-rows="1"]{grid-template-rows:minmax(0,1fr)}
-@supports (width:1cqh){#studio .s-four-grid[data-rows="1"][data-cols="2"]{width:min(100cqw,200cqh);aspect-ratio:2/1}}
-#studio .s-four-cell{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;border:1px dashed #333338;border-radius:14px;background:#111114;overflow:hidden}
-#studio .s-four-cell img{width:100%;height:100%}
-#studio .s-four-cell span{position:absolute;left:9px;bottom:7px;padding:1px 7px;border-radius:5px;background:#111b;color:#c8c8ce;font-size:11.5px}
-#studio .s-four-cell.is-done{border-style:solid;border-color:#3a3a40;cursor:zoom-in}
-#studio .s-four-cell.is-now{border-style:solid;border-color:#6a6a72;animation:sFourPulse 1.4s ease-in-out infinite}
-@keyframes sFourPulse{0%,100%{box-shadow:0 0 0 0 #fff0}50%{box-shadow:0 0 0 4px #ffffff14}}
-#studio .s-four-side{flex:none;width:min(300px,34%);display:flex;flex-direction:column;justify-content:center;gap:14px}
-#studio .s-four h2{margin:0;font-size:17px;font-weight:600}
-#studio .s-four-status{color:#b4b4ba;font-size:13px;min-height:18px}
-#studio .s-four-status.is-warn{color:#f5e6be;line-height:1.6}
-#studio .s-four-actions{display:flex;flex-direction:column;gap:10px;min-height:36px}
-#studio .s-four-hint{margin:0;color:#888;font-size:12px;line-height:1.6}
-#studio .s-four .s-stop{padding:8px 18px;border-radius:999px;border:1px solid #4a4a50;background:#1f1f22;color:#eee;font-size:13px;cursor:pointer}
-#studio .s-four .s-stop:hover{border-color:#fff;color:#fff}
-@media(max-width:860px){
- #studio .s-four{flex-direction:column;gap:12px;padding:14px 16px 16px}
- #studio .s-four-stage{flex:1;min-height:0}
- #studio .s-four-side{width:100%;flex:none;gap:8px}
- #studio .s-four h2,#studio .s-four-status{text-align:center}
- #studio .s-four-actions{flex-direction:row;flex-wrap:wrap;justify-content:center}
- #studio .s-four-hint{display:none}
-}
 @media(max-width:760px){
  #studio .s-start{padding:18px 14px}
  #studio .s-welcome p{font-size:12.5px}
@@ -5752,10 +5689,12 @@ function navTo(page, params) {
           title: it.title,
           image: firstImg,
           referenceViews: it.referenceViews || null,
-          // 四视图真实生成（分支功能）：视图集合按实际生成的视图命名（2-6 张），图库资产仍是固定四面。
+          // The views by name, each with its address (as many as the asset has): the workshop hands them to
+          // the 3D API one by one.
           views: (it.referenceViews && typeof viewNamesOf === 'function')
-            ? viewNamesOf(it).map(function (n) { var v = viewName(n); return v.cn + ' ' + v.en; })
-            : ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK']
+            ? Object.fromEntries(viewNamesOf(it).map(function (n, i) { return [n, it.referenceViews[i]]; }))
+            : null,
+          viewNames: (it.referenceViews && typeof viewNamesOf === 'function') ? viewNamesOf(it) : null
         }));
       } catch (_) {}
       navTo('generate', { assetId: it.id });
@@ -6077,55 +6016,6 @@ function navTo(page, params) {
     var ex = document.getElementById('mp-explore');
     cachedExploreTop = ex ? Math.max(0, ex.offsetTop) : 0;
     return cachedExploreTop;
-  }
-  function renderInspectorRight() {
-    var it = window.PBRMAX_STORE.get(st.activeId);
-    if (!it) return;
-    var rb = document.getElementById('iv-rbody');
-    rb.innerHTML = renderObjectProfile(it);
-    rb.querySelectorAll('[data-filter-key]').forEach(function (button) {
-      button.onclick = function () { filterFromInspector(it, button.dataset.filterKey, button.dataset.filterVal); };
-    });
-    var ivBmBtn = document.getElementById('iv-bm-btn');
-    if (ivBmBtn) ivBmBtn.onclick = function () { toggleBookmark(it); };
-    // An asset made by a run has as many views as that run made; the button says how many.
-    const own = it.referenceViews ? it.referenceViews.length : 0;
-    const viewsWord = own > 1 ? CN_COUNT[own] + '视图' : '视图';
-    document.getElementById('iv-actions').innerHTML =
-        '<button type="button" class="iv-btn-primary" id="iv-to-ws">去工坊创建 3D 资产 →</button>' +
-
-        (it.referenceViews && it.referenceArchive ?
-          ('<a class="iv-btn-sec" href="' + it.referenceArchive + '" download>下载四视图包 (ZIP)</a>') :
-          ('<button type="button" class="iv-btn-sec" id="iv-dl-4v" style="border-color:transparent;background:transparent;color:var(--t2)">下载' + viewsWord + '</button>'));
-
-    renderRelated(rb, it);
-
-    document.getElementById('iv-to-ws').onclick = function () {
-      try {
-        // An asset with views hands them over by name, each with its address; the workshop sends them on
-        // to the 3D API as they are.
-        const names = it.referenceViews ? viewNamesOf(it) : [];
-        const views = {};
-        names.forEach(function (name, i) { views[name] = it.referenceViews[i]; });
-        localStorage.setItem('pbrmax.handoff.v1', JSON.stringify({
-          assetId: it.id,
-          from: 'mind_palace',worldTags:getWorldTags(it),
-          mode: it.referenceViews ? 'single_reference' : 'four_view',
-          title: it.title,
-          prompt: it.prompt || it.title,
-          views: names.length ? views : ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK'],
-          viewNames: names,
-          viewLabels: names.map(function (name) { var v = viewName(name); return v.cn + ' ' + v.en; }),
-          scanMatName: it.scanMatName || 'PBRMAX 8K 实扫',
-          scanLightName: it.referenceViews ? '物品参考光' : '无烘焙影棚光'
-        }));
-      } catch (_) {}
-      navTo('generate', { assetId: it.id });
-    };
-    var legacyDownload = document.getElementById('iv-dl-4v');
-    if (legacyDownload) legacyDownload.onclick = function () {
-      toast('已打包下载「' + it.title + '」' + viewsWord + '（' + Math.max(1, own) + '×PNG）');
-    };
   }
   function getExploreTop() {
     return cachedExploreTop || refreshExploreTop();
@@ -6512,7 +6402,7 @@ function navTo(page, params) {
       try{ return window.PBRMAX_CREDITS?.getState?.().accountType || 'personal'; }
       catch(_){ return 'personal'; }
     };
-    let angle=0, four=false, text='', timer, saving=false;
+    let angle=0, four=false, text='', timer, saving=false, keptNotice=false;
     let inspecting=0; // null = multi-view contact sheet grid; 0..5 = focused single-view inspect/hero mode
     let editTarget=null; // null = bottom edit bar hidden; 0..5 = on-demand bottom edit bar open for this view
     let viewZoom=1, viewPanX=0, viewPanY=0;
@@ -6534,7 +6424,9 @@ function navTo(page, params) {
       if(viewZoom<=1){ viewPanX=0; viewPanY=0; }
       applyZoomTransform();
     }
-    const genQ={active:false,paused:false,queue:[],currentSlot:null,raf:0,progress:0,runId:0};
+    // flying: the requests to the API still on their way (one while a view is being made; one can remain
+    // after its run was stopped). hold: pausing was asked for, and the run stops once the view being made is there.
+    const genQ={active:false,paused:false,queue:[],currentSlot:null,raf:0,progress:0,runId:0,hold:false,flying:new Set()};
     let lastDoneSlot=-1;
     // Cached 3D volumetric particle sphere points (mirrors our Hero's iconic particle sphere, tuned for light Mind Palace Studio!)
     function buildStudioSpherePts(count){
@@ -6661,12 +6553,17 @@ function navTo(page, params) {
       if(typeof v.freeEditsLeft!=='number') v.freeEditsLeft=v.freeEditsMax;
       return v;
     }
-    function stopGenQueue(markPaused){
+    function stopGenQueue(markPaused, abort){
       cancelAnimationFrame(genQ.raf);
       genQ.raf=0;
+      const v=!starting && current() ? ensurePipeline(current()) : null;
+      // A view still being made is left to finish and is kept: it is made by the API and paid for. Only
+      // what takes its place (the same view asked for again) cuts the request off, and with it the
+      // service's own request to the model.
+      if(abort) genQ.flying.forEach(request=>{ if(!v || request.version===v) request.abort(); });
+      genQ.hold=false;
       if(!markPaused) genQ.progress=0;
       genQ.runId++;
-      const v=!starting && current() ? ensurePipeline(current()) : null;
       if(markPaused && v){
         if(genQ.currentSlot!==null){
           if(v.viewStates[genQ.currentSlot]==='generating') v.viewStates[genQ.currentSlot]='pending';
@@ -6685,171 +6582,343 @@ function navTo(page, params) {
         genQ.paused=false;
       }
     }
+    // Makes the views of the slots one after another through the API (generateSlot). The trail, the cells
+    // and the dock show it as they did while the making was a timer over the library's pictures: one view
+    // at a time, the bar following the time a view usually takes, pausing, and going on from what is there.
+    // The run ends by itself when its slots are made; stopGenQueue() and pauseGeneration() end it by hand.
     function runSlotsSequentially(slots, opts){
       const v=ensurePipeline(current());
       if(!v || !slots.length) return;
       const cfg=opts||{};
-      cancelAnimationFrame(genQ.raf);
-      genQ.raf=0;
-      genQ.runId++;
+      stopGenQueue(false);
       const myRun=genQ.runId;
+      if(keptNotice) hideNotice();
       genQ.paused=false;
       genQ.active=true;
       genQ.queue=slots.slice();
       slots.forEach(s=>{
         if(cfg.force || v.viewStates[s]!=='done') v.viewStates[s]='pending';
       });
-      let resumeStart=Math.max(0, Math.min(0.92, cfg.resumeFrom || 0));
-      function stepNext(){
+      const stepNext=async()=>{
         if(myRun!==genQ.runId || starting || current()!==v) return;
-        if(!genQ.queue.length){
+        if(!genQ.queue.length || genQ.hold){
           genQ.active=false;
           genQ.currentSlot=null;
           genQ.progress=0;
+          genQ.hold=false;
           genQ.paused=v.viewStates.slice(0,v.stage).some(s=>s==='pending');
           syncWorkInPlace();
           persist();
           return;
         }
         const slot=genQ.queue.shift();
-        const startP=resumeStart;
-        resumeStart=0;
         genQ.currentSlot=slot;
-        genQ.progress=startP;
+        genQ.progress=0;
         v.viewStates[slot]='generating';
         syncWorkInPlace();
-        const baseDur=cfg.delayMs || (slots.length===1 ? 2600 : 2400);
-        const dur=Math.max(420, baseDur * (1 - startP));
+        // The bar follows the time a view usually takes, and waits short of its end for the answer.
         const t0=performance.now();
-        function tick(now){
-          if(myRun!==genQ.runId || starting || current()!==v) return;
-          const raw=Math.min(1, (now - t0) / dur);
-          // Organic AI diffusion curve resuming smoothly from startP
-          const eased=startP + (1 - startP) * (raw < 0.7 ? (raw / 0.7) * 0.78 : (0.78 + ((raw - 0.7) / 0.3) * 0.22));
+        const tick=()=>{
+          if(myRun!==genQ.runId || genQ.currentSlot!==slot) return;
+          const raw=Math.min(1, (performance.now() - t0) / GEN_EXPECTED_MS);
+          const eased=Math.min(0.94, raw < 0.7 ? (raw / 0.7) * 0.78 : (0.78 + ((raw - 0.7) / 0.3) * 0.22));
           genQ.progress=eased;
           updateLiveProgressDOM(slot, eased);
-          if(raw < 1){
-            genQ.raf=requestAnimationFrame(tick);
-          } else {
-            genQ.raf=0;
-            v.viewStates[slot]='done';
-            if(!v.viewHistory[slot] || !v.viewHistory[slot].length){
-              v.viewHistory[slot]=[{seed:0,filter:'',note:'初始'}];
-              v.viewActiveVer[slot]=0;
-            }
-            lastDoneSlot=slot;
-            if(cfg.onSlotDone) cfg.onSlotDone(slot, v);
-            genQ.currentSlot=null;
-            genQ.progress=0;
-            syncWorkInPlace();
-            persist();
-            stepNext();
-          }
-        }
+          if(raw < 1) genQ.raf=requestAnimationFrame(tick);
+        };
         genQ.raf=requestAnimationFrame(tick);
-      }
+        const request=new AbortController();
+        request.version=v;
+        genQ.flying.add(request);
+        let image;
+        try{
+          image=await generateSlot(v, slot, {edit:cfg.edit, signal:request.signal});
+        }catch(err){
+          genQ.flying.delete(request);
+          // Stopped by hand, or a request cut off: nothing was made, and there is nothing to say.
+          if(myRun!==genQ.runId || (err && err.name==='AbortError')) return;
+          cancelAnimationFrame(genQ.raf);
+          genQ.raf=0;
+          genQ.active=false;
+          genQ.currentSlot=null;
+          genQ.progress=0;
+          genQ.hold=false;
+          // A view that is not there yet waits to be made again with「继续生成」; one that is there stays
+          // as it is, and shown. A free edit that came to nothing is given back.
+          v.viewStates[slot]=slotImage(v, slot)?'done':'pending';
+          genQ.paused=v.viewStates.slice(0,v.stage).some(s=>s==='pending');
+          if(cfg.edit && cfg.edit.usedFree) v.freeEditsLeft=Math.min(v.freeEditsMax, v.freeEditsLeft+1);
+          lastDoneSlot=-1;
+          syncWorkInPlace();
+          persist();
+          // What went wrong stays until something else is done, with the request the service names.
+          notice(window.PBRMAX_GEN ? window.PBRMAX_GEN.describeError(err) : ('生成失败：'+(err && err.message ? err.message : err)), true, true);
+          return;
+        }
+        genQ.flying.delete(request);
+        // A view that arrives after its run was stopped is kept all the same: it was made, and paid for. It
+        // counts as made, unless a newer run is making this very view again (one still waiting in a newer
+        // run's queue is taken out of it, so that it is not paid for twice).
+        adoptView(v, slot, image, cfg.edit);
+        if(myRun!==genQ.runId || starting || current()!==v){
+          if(!(genQ.active && genQ.currentSlot===slot) && v.viewStates[slot]!=='done'){
+            genQ.queue=genQ.queue.filter(s=>s!==slot);
+            v.viewStates[slot]='done';
+            genQ.paused=v.viewStates.slice(0,v.stage).some(s=>s==='pending');
+            if(isOpen() && !starting && current()===v) syncWorkInPlace();
+          }
+          store(v);
+          return;
+        }
+        cancelAnimationFrame(genQ.raf);
+        genQ.raf=0;
+        genQ.progress=1;
+        updateLiveProgressDOM(slot, 1);
+        v.viewStates[slot]='done';
+        lastDoneSlot=slot;
+        genQ.currentSlot=null;
+        genQ.progress=0;
+        syncWorkInPlace();
+        persist();
+        if(cfg.edit){
+          const leftHint=cfg.edit.usedFree ? ('（剩余 '+v.freeEditsLeft+' 次免费微调）') : '（已消耗 1 积分）';
+          notice('已生成 V'+v.viewHistory[slot].length+' · '+v.viewNotes[slot]+leftHint);
+        }
+        stepNext();
+      };
       stepNext();
     }
+    // Pausing lets the view being made finish, and stops there: it is made by the API and paid for. The
+    // views not started yet wait for「继续生成」.
     function pauseGeneration(){
-      if(!genQ.active) return;
-      stopGenQueue(true);
+      if(!genQ.active || genQ.hold) return;
+      genQ.hold=true;
       syncWorkInPlace();
-      persist();
-      notice('已暂停生成，保留当前已完成的视图');
+      notice('这一张做完就暂停，已完成的视图都会保留');
     }
     function resumeGeneration(){
       const v=ensurePipeline(current());
       if(!v) return;
+      ensureReal(v);
       const pending=[];
       for(let i=0;i<v.stage;i++) if(v.viewStates[i]!=='done') pending.push(i);
       if(!pending.length){ genQ.paused=false; syncWorkInPlace(); return; }
-      runSlotsSequentially(pending, { delayMs: pending.length===1 ? 2200 : 2400, resumeFrom: genQ.progress });
+      runSlotsSequentially(pending);
     }
     function upgradeStage(targetStage){
       const v=ensurePipeline(current());
       if(!v) return;
       // Enforce strict linear flow: 1 (主视图) -> 4 (四视图) -> 6 (六视图)
       if(targetStage===4){
-        if(v.viewStates[0]!=='done') return notice('请先等待主视图生成完成并确认', true);
-        v.stage=Math.max(v.stage, 4);
+        if(v.viewStates[0]!=='done') return notice('请先等待主视图生成完成并确认',true);
+        v.stage=Math.max(v.stage,4);
         inspecting=null;
         editTarget=null;
+        ensureReal(v);
         const toRun=[];
         for(let i=0;i<4;i++) if(v.viewStates[i]!=='done') toRun.push(i);
-        if(toRun.length) runSlotsSequentially(toRun, { delayMs: 2400 });
+        if(toRun.length) runSlotsSequentially(toRun);
         else syncWorkInPlace();
         persist();
         return;
       }
       if(targetStage===6){
         if(v.stage<4 || !v.viewStates.slice(0,4).every(s=>s==='done')){
-          return notice('请先完成四视图后再按需补全六视图', true);
+          return notice('请先完成四视图后再按需补全六视图',true);
         }
         v.stage=6;
         inspecting=null;
         editTarget=null;
+        ensureReal(v);
+        if(v.gen.steps.length<6) v.gen.steps=SIX_STEPS;
         const toRun=[];
         for(let i=4;i<6;i++) if(v.viewStates[i]!=='done') toRun.push(i);
-        if(toRun.length) runSlotsSequentially(toRun, { delayMs: 2400 });
+        if(toRun.length) runSlotsSequentially(toRun);
         else syncWorkInPlace();
         persist();
       }
     }
-    function retryView(slot, editNote, customFilter){
+    // 重绘 or 微调 of one view: the view made again through the API, with editNote the change asked for
+    // (微调) and without it the same view again (重绘). It becomes a further version of that view, and the
+    // one before it can be gone back to in the strip.
+    function retryView(slot, editNote){
       const v=ensurePipeline(current());
       if(!v || slot<0 || slot>=6) return;
-      if(genQ.active) stopGenQueue(true);
+      // A view still being made is dropped: this one is asked for instead.
+      stopGenQueue(true, true);
+      ensureReal(v);
       const usedFree=v.freeEditsLeft>0;
       if(usedFree) v.freeEditsLeft=Math.max(0, v.freeEditsLeft-1);
-      const keepPausedAfter=v.viewStates.slice(0,v.stage).some((s,idx)=>idx!==slot && s!=='done');
       editTarget=null;
       resetViewZoom();
-      runSlotsSequentially([slot], {
-        force:true,
-        delayMs:2000,
-        onSlotDone:(s, ver)=>{
-          if(!ver.viewHistory[s] || !ver.viewHistory[s].length){
-            ver.viewHistory[s]=[{seed:0,filter:'',note:'初始'}];
-          }
-          const newSeed=ver.viewHistory[s].length;
-          const seedVar=['contrast(1.06) saturate(1.10)','hue-rotate(-14deg) saturate(1.08)','brightness(1.06) contrast(1.08)','hue-rotate(16deg) contrast(1.04)'];
-          const appliedFilter=(typeof customFilter==='string' && customFilter) ? customFilter : seedVar[(newSeed-1)%seedVar.length];
-          const snapNote=editNote || ('微调 #'+newSeed);
-          ver.viewHistory[s].push({seed:newSeed, filter:appliedFilter, note:snapNote});
-          ver.viewActiveVer[s]=ver.viewHistory[s].length-1;
-          ver.viewSeeds[s]=newSeed;
-          ver.viewFilters[s]=appliedFilter;
-          ver.viewNotes[s]=snapNote;
-          genQ.paused=keepPausedAfter;
-          const leftHint=usedFree ? ('（剩余 '+ver.freeEditsLeft+' 次免费微调）') : '（已消耗 1 积分）';
-          notice('已生成 V'+ver.viewHistory[s].length+' · '+snapNote+leftHint);
-        }
-      });
+      if(slotImage(v,slot)){
+        runSlotsSequentially([slot], {force:true, edit:{note:String(editNote||'').trim(), usedFree}});
+      }else{
+        // Not made by the API yet (a creation of the old preview): every view that is not there is made.
+        const slots=[];
+        for(let i=0;i<v.stage;i++) if(v.viewStates[i]!=='done') slots.push(i);
+        runSlotsSequentially(slots.length?slots:[slot]);
+      }
     }
-    // Images made by the generation API, by version id. Only what is needed to show them again is kept
-    // here; the image itself stays on the API server.
+    // Creations the API made (server/index.mjs), by version id. Only what the page needs to show them again
+    // is kept here; the pictures stay on the API server.
     const generated=new Map();
     const isGenerated=id=>generated.has(id);
-    let busy=false, busyRequest=null;
-    // From the start screen a description always becomes a set of views, made one after another. There
-    // is no single-image way of generating any more: the switch between the two was removed on 2026-12-18.
-    // Which views a set has is chosen on the start screen: any of the six, the front always among them
-    // because every other view is made from it. The choice is remembered by the browser. Until
-    // 2026-12-21 it was fixed to front, left, right and back, which is still the default.
-    const PLAN_KEY='pbrmax.atlas.studio.views.v1';
-    const DEFAULT_PLAN=VIEW_KEYS.slice(0,4);
-    const normalizePlan=names=>VIEW_KEYS.filter(name=>name==='front'||names.includes(name));
-    function loadPlan(){
-      try{
-        const saved=JSON.parse(localStorage.getItem(PLAN_KEY));
-        if(Array.isArray(saved))return normalizePlan(saved);
-      }catch(_){}
-      return DEFAULT_PLAN.slice();
+    const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    // The views a creation is made of, in the order of the trail: front, left, right and back, then top and bottom.
+    const FOUR_STEPS=STUDIO_VIEWS.slice(0,4).map(view=>view.key);
+    const SIX_STEPS=STUDIO_VIEWS.map(view=>view.key);
+    // How long a view usually takes. The bar follows that time and waits short of its end for the answer.
+    const GEN_EXPECTED_MS=60000;
+    // What the material presets of the work view ask the API for. Until 2026-12-24 they were filters over
+    // the same pictures; a preset is now a variant of the creation, every view made again with it applied.
+    const FINISH_ASKS=[
+      '去掉后来换上的材质和颜色，恢复物品最初的原始外观',
+      '通体改成松石绿的陶瓷釉面',
+      '表面改成砖红色的漆面',
+      '材质改成银灰色的拉丝钢铁',
+      '表面改成雾蓝色的哑光漆面',
+      '材质改成做旧的黄铜，带氧化和磨损的痕迹',
+      '表面改成石墨黑的哑光黑色'
+    ];
+    const newGenId=()=>'gen-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+    const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
+    // The creation conditions chosen on purpose. A reference's own tags are not among them: sent as
+    // conditions they would override the description (a lamp referenced for its shape would come out metal).
+    function chosenTags(){
+      const tags={};
+      for(const k of dimensions){ const value=overrides[k]; if(value&&getWbLabel(k,value)) tags[k]=value; }
+      return tags;
     }
-    let plan=loadPlan();
-    const savePlan=()=>{try{localStorage.setItem(PLAN_KEY,JSON.stringify(plan))}catch(_){}};
-    const runHint=steps=>steps.map(name=>viewName(name).cn).join('、')+'依次生成，一张约一分钟。出一张看一张，随时可以停。';
-    const viewLabel=name=>viewName(name).cn;
+    // The picture of one view of a version: the one its history is on.
+    function slotImage(v,slot){
+      const hist=Array.isArray(v.viewHistory?.[slot])?v.viewHistory[slot]:[];
+      const snap=hist[Math.max(0,Math.min(hist.length-1,v.viewActiveVer?.[slot]||0))];
+      return snap?.image||'';
+    }
+    // The views of a version that are there, by name, in the order they are made.
+    function viewsOf(v){
+      const views={};
+      STUDIO_VIEWS.forEach((view,slot)=>{ const src=slotImage(v,slot); if(src) views[view.key]=src; });
+      return views;
+    }
+    // What the rest of the page needs to know of a creation the API made: its name, its conditions and
+    // where its views are. It is registered under the version's id, so that byId() finds it as it finds a
+    // library item, and picture() and viewsFor() show its views.
+    function registerVersion(v){
+      if(!v||!v.gen) return null;
+      const views=STUDIO_VIEWS.map((_,slot)=>slotImage(v,slot));
+      const ref=v.gen.refId?byId(v.gen.refId):null;
+      const record={
+        id:v.id,
+        title:v.gen.title||titleFor(v.gen.prompt||'未命名创作'),
+        prompt:v.gen.prompt||'',
+        worldTags:{...(v.gen.tags||{})},
+        category:'daily',
+        aspect:1,
+        // Until the front is made the reference stands in for it, so that there is something to show.
+        image:views[0]||ref?.image||BLANK,
+        referenceViews:views.filter(Boolean),
+        viewNames:STUDIO_VIEWS.filter((_,slot)=>views[slot]).map(view=>view.key),
+        createdAt:v.gen.createdAt||Date.now()
+      };
+      generated.set(v.id,record);
+      return record;
+    }
+    // A creation of the time before the API made the views (a library item under a filter over its pictures)
+    // is made for real, from that item as its shape reference, the first time a view of it is asked for.
+    function ensureReal(v){
+      if(v.gen) return v;
+      const src=byId(v.id);
+      const tags={};
+      for(const k of dimensions){ const value=(v.overrides||{})[k]; if(value&&getWbLabel(k,value)) tags[k]=value; }
+      const prompt=v.prompt||src?.title||'';
+      v.gen={prompt,title:src?.title||titleFor(prompt),tags,refId:src&&!src.isPreview?v.id:null,createdAt:Date.now(),steps:v.stage>=6?SIX_STEPS:FOUR_STEPS};
+      // Its material preset, which was a filter, is asked for in the description.
+      if(v.finish>0&&prompt) v.gen.prompt=prompt+'，'+(FINISH_ASKS[v.finish]||finishes[v.finish][0]);
+      v.id=newGenId();
+      // The library's pictures are no views of this creation: every view is made again.
+      v.viewStates=v.viewStates.map((state,i)=>i<v.stage?'pending':'idle');
+      v.viewHistory=[[],[],[],[],[],[]];
+      v.viewActiveVer=[0,0,0,0,0,0];
+      v.viewSeeds=[0,0,0,0,0,0];
+      v.viewFilters=['','','','','',''];
+      v.viewNotes=['','','','','',''];
+      registerVersion(v);
+      return v;
+    }
+    // A view the API made becomes the version's picture of that view. One made again (重绘 or 微调) is a
+    // further version of that view; one made for the first time is its first. (The pictures of the old
+    // preview, which are no pictures of this creation, are no versions of it.)
+    function adoptView(v,slot,image,edit){
+      const hist=(Array.isArray(v.viewHistory[slot])?v.viewHistory[slot]:[]).filter(snap=>snap.image);
+      const before=hist.length;
+      const snap={image,seed:before,filter:'',note:edit?(edit.note||('重绘 #'+before)):'初始'};
+      if(edit&&before) hist.push(snap); else hist.splice(0,hist.length,snap);
+      v.viewHistory[slot]=hist;
+      v.viewActiveVer[slot]=hist.length-1;
+      v.viewSeeds[slot]=before;
+      v.viewFilters[slot]='';
+      v.viewNotes[slot]=edit?snap.note:'';
+      registerVersion(v);
+    }
+    // What the front of a run is made from: the description, the creation conditions chosen on purpose,
+    // and the picture that was referenced for its shape (a library item or an upload), as the image itself.
+    async function frontOptions(gen,tags){
+      const options={prompt:gen.prompt||'',tags,step:'front',views:{}};
+      const ref=gen.refId?byId(gen.refId):null;
+      const src=ref?(ref.referenceViews?.[0]||ref.image||''):'';
+      if(src){
+        options.refs=[/^data:/.test(src)?src:await imageDataUrl(src,'image/png')];
+        options.refMode='shape';
+      }
+      return options;
+    }
+    // Makes one view of a version through the API. What the view is made from:
+    //   the run itself   the front from the description, the conditions and the shape reference; every
+    //                     later view from the views of this creation made before it;
+    //   a variant        a version that varies the one before it (another material preset, say): every
+    //                     view from the views of that one as they are, and the change;
+    //   cfg.edit         one view made anew. With cfg.edit.note it is that view with the change applied
+    //                     (微调); without it the view made again from every other view of the creation as it
+    //                     is, and not from its own picture (重绘).
+    // Gives back the address of the picture on the API (or the picture itself, when the API could not
+    // save it). `cfg.signal` stops the request.
+    async function generateSlot(v,slot,cfg){
+      if(!window.PBRMAX_GEN) throw new Error('生成接口的脚本没有加载');
+      const name=STUDIO_VIEWS[slot].key, gen=v.gen, now=viewsOf(v), plan=Object.keys(now);
+      const tags={...gen.tags};
+      const edit=cfg.edit;
+      // A variant varies the version before it (another material preset, say): its front too is made from
+      // the views of that one as they are, and not from the description.
+      const variant=Boolean(gen.base&&gen.base[name]);
+      let options;
+      if(edit&&edit.note){
+        // 微调: this view as it is with the change applied. The object's other views go along as they are,
+        // so that it stays the same object; the front alone stands on its own.
+        options=slot===0
+          ? {prompt:edit.note,tags,base:{front:now.front},steps:['front'],step:name}
+          : {prompt:edit.note,tags,base:now,steps:plan,step:name,views:{}};
+      }else if(edit){
+        // 重绘: every other view of the creation as it is now goes along, and not the view itself, so that
+        // it is the same object seen from its side again and not a copy of the picture it replaces. With no
+        // other view made yet (the front on its own) it is made as it was the first time.
+        const others={};
+        for(const key of plan) if(key!==name&&now[key]) others[key]=now[key];
+        options=Object.keys(others).length
+          ? {anew:true,tags,steps:gen.steps,step:name,views:others}
+          : (slot===0 ? await frontOptions(gen,tags) : {prompt:'',tags,steps:gen.steps,step:name,views:now});
+      }else if(variant){
+        // The views of the variant made already go along after the ones it varies.
+        options={prompt:gen.variant.prompt,tags,base:gen.base,steps:Object.keys(gen.base),step:name,views:now};
+      }else if(slot===0){
+        options=await frontOptions(gen,tags);
+      }else{
+        options={prompt:'',tags,steps:gen.steps,step:name,views:now};
+      }
+      const data=await window.PBRMAX_GEN.generateFourStep(options,cfg.signal);
+      return data.image_url||data.image;
+    }
     function inherit(asset){
       // For a generated image the tags are exactly what was asked for. Inferring more from its title
       // would turn into constraints on the next generation.
@@ -6876,7 +6945,7 @@ function navTo(page, params) {
     }
     const snapshots=new Map();
     function viewsFor(a){
-      if(isGenerated(a.id))return a.referenceViews||[a.image]; // the views of a run, or the one view there is
+      if(isGenerated(a.id))return a.referenceViews?.length?a.referenceViews:[a.image]; // as many views as were made, or the one there is
       if(a.referenceViews?.length===4)return a.referenceViews;
       if(!snapshots.has(a.id)) snapshots.set(a.id,VIEWS.map((_,i)=>{
         const cv=document.createElement('canvas');
@@ -7266,6 +7335,7 @@ function navTo(page, params) {
     function upsertStudioProject(v){
       if(!v) return;
       ensurePipeline(v);
+      registerVersion(v);
       const base=byId(v.id);
       if(!v.pid) v.pid='proj-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
       const entry={
@@ -7285,6 +7355,8 @@ function navTo(page, params) {
         freeEditsMax:v.freeEditsMax||3,
         freeEditsLeft:typeof v.freeEditsLeft==='number'?v.freeEditsLeft:3,
         overrides:{...(v.overrides||overrides)},
+        // What the API made of it, so that the project shows its own views and goes on from them.
+        ...(v.gen?{gen:clone(v.gen),record:generated.get(v.id)}:{}),
         updatedAt:Date.now()
       };
       studioProjects=[entry, ...studioProjects.filter(p=>p.pid!==entry.pid)].slice(0,12);
@@ -7311,6 +7383,7 @@ function navTo(page, params) {
       }).join('');
       const singleCards = studioProjects.slice(0, Math.max(4, 8 - bdProjs.length)).map(p=>{
             if(p.isPreview && !localAssets.has(p.id)) promptPreview(p.prompt||p.title, p.id);
+            if(p.record&&!generated.has(p.id)) generated.set(p.id,p.record);
             const asset=byId(p.id);
             if(!asset) return '';
             const doneCnt=(p.viewStates||[]).slice(0,p.stage||1).filter(s=>s==='done').length;
@@ -7366,24 +7439,6 @@ function navTo(page, params) {
       if(tagsSlot) tagsSlot.innerHTML=renderTagMatrixHtml();
       const projSlot=bodyEl.querySelector('.s-projects-slot');
       if(projSlot) projSlot.innerHTML=renderProjectsHtml();
-      // 四视图真实生成（分支功能）：视图选择 chips 的选中态、生成提示与试跑按钮。
-      const viewsEl=bodyEl.querySelector('.s-views');
-      if(viewsEl){
-        viewsEl.querySelectorAll('.s-view-chip').forEach(chip=>chip.setAttribute('aria-pressed',String(plan.includes(chip.dataset.view))));
-        viewsEl.querySelector('.s-views-reset').hidden=plan.join()===DEFAULT_PLAN.join();
-      }
-      const hintEl=bodyEl.querySelector('.s-mode-hint');
-      if(hintEl){
-        const earlier=cachedFour();
-        hintEl.textContent=runHint(plan)+(earlier?'「测试一遍」用之前生成的视图走一遍流程，不调用接口，一张间隔一分钟。':'真实生成过一次之后，可以用「测试一遍」不调用接口重走流程。');
-        const testBtn=bodyEl.querySelector('.s-test-btn');
-        if(testBtn){
-          testBtn.hidden=false;
-          testBtn.disabled=busy||!earlier;
-          testBtn.textContent='测试一遍';
-          testBtn.title=earlier?'用之前生成的「'+earlier.title+'」的四视图走一遍流程，不调用接口，一张间隔一分钟':'还没有生成过四视图：先真实生成一次，才有可以重用的视图';
-        }
-      }
     }
     function drawStart(shouldFocus){
       renderHead();
@@ -7406,20 +7461,12 @@ function navTo(page, params) {
             plusDropdownHtml(false)+
             '<div class="s-pill-bar-r">'+
               modelDropdownHtml(false)+
-              '<button type="button" class="s-quiet s-test-btn" data-do="testfour" hidden></button>'+
               generateBtnHtml()+
             '</div>'+
           '</div>'+
         '</form>'+
         '<div class="s-guide-slot"></div>'+
-        '<div class="s-tags-slot"></div>'+
-        '<div class="s-views" role="group" aria-label="生成哪些视图">'+
-          '<span class="s-views-label">生成视图</span>'+
-          ALL_VIEWS.map(view=>'<button type="button" class="s-view-chip" data-view="'+view.key+'" data-do="view:'+view.key+'" aria-pressed="'+plan.includes(view.key)+'"'+(view.key==='front'?' aria-disabled="true" title="正面必有：其他视图都用它生成"':'')+'>'+view.cn+'</button>').join('')+
-          '<button type="button" class="s-views-reset" data-do="viewsdefault" hidden>恢复默认</button>'+
-        '</div>'+
-        '<p class="s-mode-hint"></p>'+
-        '<div class="s-start-help" role="status"></div>'+
+        '<div class="s-tags-slot"></div><div class="s-start-help" role="status"></div>'+
         '<div class="s-projects-slot"></div>'+
         '</div></main>';
       syncStartInPlace();
@@ -7466,14 +7513,14 @@ function navTo(page, params) {
     function begin(query='',id,shouldFocus=true){
       stopGenQueue(false);
       closeSub();
+      hideNotice();
       // Keep creation tags completely clean until explicitly chosen by the user (referencing an image never copies its tags).
       overrides={};
       worldTags={};
       guideDismissed=false;
       activeGuideDim=null;
       catalog=atlasItems().sort((a,b)=>Number(!!b.referenceViews)-Number(!!a.referenceViews));
-      // The reference lends its shape only; its own tags are not creation conditions.
-      starting=true;reference=byId(id)||null;inherit(null);text=query;four=false;angle=0;inspecting=0;editTarget=null;locked=[false,false];fourRun=null;
+      starting=true;reference=byId(id)||null;text=query;four=false;angle=0;inspecting=0;editTarget=null;locked=[false,false];
       drawStart(shouldFocus);
     }
     let activeSubKind=null;
@@ -7523,38 +7570,46 @@ function navTo(page, params) {
       clearTimeout(timer);
       noticeEl.classList.toggle('is-warn',Boolean(warn));
       noticeEl.textContent=msg;noticeEl.hidden=false;
+      keptNotice=keep;
       if(!keep) timer=setTimeout(()=>noticeEl.hidden=true,warn?4200:2400);
     }
-    // What a submit button says when nothing is being generated.
-    // One view is not counted; from two on the button says how many there are.
-    const countWord=n=>n===1?'单张':CN_COUNT[n];
-    const submitLabel=()=>starting?('生成'+countWord(plan.length)+'视图 '+icon('send')):'生成变体 '+icon('send');
-    // While an image is being generated, the submit button says so and refuses further clicks.
-    function setBusy(on){
-      busy=on;
-      bodyEl.querySelectorAll('.s-compose button[type="submit"]').forEach(button=>{
-        button.disabled=on;
-        button.innerHTML=on?'正在生成，通常需要 1 分钟左右…':submitLabel();
-      });
-      bodyEl.querySelectorAll('.s-test-btn').forEach(button=>{button.disabled=on||!cachedFour()});
-      if(!on && !noticeEl.classList.contains('is-warn')) noticeEl.hidden=true;
+    // A message that was kept (what went wrong) goes when something else is done.
+    function hideNotice(){
+      clearTimeout(timer);
+      noticeEl.hidden=true;
+      keptNotice=false;
+    }
+    // Keeps what was made of a version, wherever the studio is by then: among「我的项目」always, and as
+    // the creation to continue when it is the one on screen. (A view can arrive after its run was stopped.)
+    function store(v){
+      registerVersion(v);
+      upsertStudioProject(v);
+      if(starting){
+        if(bodyEl.querySelector('.s-start')) syncStartInPlace();
+        return false;
+      }
+      if(current()!==v) return false;
+      previous={versions,index,locked,text,worldTags:{...worldTags},overrides:{...overrides},
+        generated:versions.map(item=>generated.get(item.id)).filter(Boolean)};
+      try {localStorage.setItem(key,JSON.stringify(previous));return true}
+      catch(_){return false}
     }
     function persist(){
       if(starting)return false;
       versions[index].overrides={...overrides};
-      upsertStudioProject(versions[index]);
-      previous={versions,index,locked,text,worldTags:{...worldTags},overrides:{...overrides},
-        generated:versions.map(v=>generated.get(v.id)).filter(Boolean)};
-      try {localStorage.setItem(key,JSON.stringify(previous));return true}
-      catch(_){return false}
+      return store(versions[index]);
     }
     function viewSrcFor(a, i){
+      // The views of a creation the API made are its own, as many as were made.
+      if(isGenerated(a.id)) return a.referenceViews?.[i]||a.image||'';
       if(a.referenceViews?.length===6) return a.referenceViews[i];
       const base4=viewsFor(a);
       if(i<4) return base4[i];
       return i===4 ? base4[0] : base4[3];
     }
     function viewFilterFor(v, i){
+      // What the API made has its material and its changes in the picture: no filter over it.
+      if(v && isGenerated(v.id)) return 'none';
       const parts=[];
       const baseF=finishes[v.finish]?.[2];
       if(baseF && baseF!=='none') parts.push(baseF);
@@ -7571,12 +7626,16 @@ function navTo(page, params) {
     function viewImgClass(i){
       return i===4 ? 's-img-top' : (i===5 ? 's-img-bottom' : '');
     }
-    function picture(id,finish=0,i=0){
-      return '<img alt="'+esc(byId(id).title)+'" src="'+esc(viewSrcFor(byId(id),i))+'" style="filter:'+finishes[finish][2]+'">';
+    // `preview` (the material presets of the picker) lays the preset's filter over the picture to suggest
+    // it; everywhere else a picture the API made is shown as it is.
+    function picture(id,finish=0,i=0,preview=false){
+      const a=byId(id);
+      const src=viewSrcFor(a,i)||a.image||BLANK;
+      return '<img alt="'+esc(a.title)+'" src="'+esc(src)+'" style="filter:'+((preview||!isGenerated(id))?finishes[finish][2]:'none')+'">';
     }
     function pickList(material){
       return '<div class="s-grid">'+(material?finishes.map(([name,tone],i)=>btn('finish:'+i,
-        picture(current().id,i)+'<span>'+name+'</span>','s-pick',selected(current().finish===i))).join(''):
+        picture(current().id,i,0,true)+'<span>'+name+'</span>','s-pick',selected(current().finish===i))).join(''):
         catalog.map(a=>btn('shape:'+a.id,picture(a.id),'s-pick','aria-label="选用'+esc(a.title)+'" title="'+esc(a.title)+'" '+selected(a.id===current().id))).join(''))+'</div>';
     }
     function syncWorkInPlace(){
@@ -7614,7 +7673,8 @@ function navTo(page, params) {
           if(stState==='done'){
             const seed=v.viewSeeds[i]||0;
             const note=v.viewNotes[i]||'';
-            const badge=note ? '已微调' : (seed>0 ? '重绘 #'+seed : (i===0?'主视图':''));
+            // A view made again is「重绘 #n」unless a change was typed for it.
+            const badge=note&&!note.startsWith('重绘 #') ? '已微调' : (seed>0 ? '重绘 #'+seed : (i===0?'主视图':''));
             cells.push(
               '<div class="s-cell is-done'+(isEd?' is-editing':'')+'" role="button" tabindex="0" data-do="inspect:'+i+'" aria-label="放大检查'+meta.cn+'">'+
                 '<img class="'+viewImgClass(i)+(lastDoneSlot===i?' s-just-done':'')+'" alt="'+esc(a.title+' · '+meta.cn)+'" src="'+esc(viewSrcFor(a,i))+'" style="filter:'+viewFilterFor(v,i)+'">'+
@@ -7628,12 +7688,12 @@ function navTo(page, params) {
             );
           } else if(stState==='generating'){
             cells.push(
-              '<div class="s-cell is-gen" role="button" tabindex="0" data-do="pausegen" title="点击暂停" style="--p:'+genQ.progress.toFixed(3)+'" aria-busy="true">'+
+              '<div class="s-cell is-gen" role="button" tabindex="0" data-do="pausegen" title="'+(genQ.hold?'这一张做完就停':'点击暂停')+'" style="--p:'+genQ.progress.toFixed(3)+'" aria-busy="true">'+
                 '<canvas class="s-gen-particles is-tile"></canvas>'+
                 '<div class="s-cell-gen-center">'+
                   '<span class="s-cell-gen-title">生成中</span>'+
                   '<div class="s-cell-gen-track"><div class="s-cell-gen-fill"></div></div>'+
-                  btn('pausegen','暂停','s-cell-pause-btn')+
+                  (genQ.hold?'<span class="s-cell-pause-btn is-hold">做完就停</span>':btn('pausegen','暂停','s-cell-pause-btn'))+
                 '</div>'+
                 '<span class="s-cell-meta">'+meta.cn+'</span>'+
               '</div>'
@@ -7672,14 +7732,16 @@ function navTo(page, params) {
         if(slotState==='generating' || (slotState==='pending' && genQ.paused)){
           const isP=(slotState==='pending' && genQ.paused);
           viewEl.innerHTML=
-            '<div class="s-single-gen" role="button" tabindex="0" data-do="'+(isP?'resumegen':'pausegen')+'" title="'+(isP?'点击继续生成':'点击暂停')+'" style="--p:'+genQ.progress.toFixed(3)+'" aria-busy="'+(!isP)+'">'+
+            '<div class="s-single-gen" role="button" tabindex="0" data-do="'+(isP?'resumegen':'pausegen')+'" title="'+(isP?'点击继续生成':(genQ.hold?'这一张做完就停':'点击暂停'))+'" style="--p:'+genQ.progress.toFixed(3)+'" aria-busy="'+(!isP)+'">'+
               '<canvas class="s-gen-particles"></canvas>'+
               '<div class="s-gen-center">'+
                 '<div class="s-gen-title">'+(isP?'已暂停':'生成中')+'</div>'+
                 '<div class="s-gen-track"><div class="s-gen-fill"></div></div>'+
                 (isP
                   ? btn('resumegen','继续生成','s-gen-pause-big is-resume')
-                  : btn('pausegen','暂停','s-gen-pause-big'))+
+                  : genQ.hold
+                    ? '<span class="s-gen-pause-big is-hold">这一张做完就停</span>'
+                    : btn('pausegen','暂停','s-gen-pause-big'))+
               '</div>'+
             '</div>';
           const cv=viewEl.querySelector('.s-gen-particles');
@@ -7740,9 +7802,11 @@ function navTo(page, params) {
             const src=viewSrcFor(a, curSlot);
             const imgCls=viewImgClass(curSlot);
             verStrip.innerHTML=histList.map((snap,vi)=>{
-              const flt=[baseFilter!=='none'?baseFilter:'', snap.filter||''].filter(Boolean).join(' ')||'none';
+              // A view the API made again has a picture of its own; under the old preview it was the same picture under another filter.
+              const own=snap.image||src;
+              const flt=snap.image?'none':([baseFilter!=='none'?baseFilter:'', snap.filter||''].filter(Boolean).join(' ')||'none');
               return '<button type="button" class="s-ver-btn'+(vi===activeV?' is-cur':'')+'" data-do="selectver:'+curSlot+':'+vi+'" title="V'+(vi+1)+' · '+esc(snap.note||'初始')+'" aria-label="切换至版本 V'+(vi+1)+'">'+
-                '<img class="'+imgCls+'" alt="V'+(vi+1)+'" src="'+esc(src)+'" style="filter:'+flt+'">'+
+                '<img class="'+imgCls+'" alt="V'+(vi+1)+'" src="'+esc(own)+'" style="filter:'+flt+'">'+
                 '<span class="s-ver-tag">V'+(vi+1)+'</span>'+
               '</button>';
             }).join('');
@@ -7791,8 +7855,8 @@ function navTo(page, params) {
             const activeIdx=genQ.currentSlot!==null?genQ.currentSlot:0;
             const progressTxt='正在生成 · '+(doneIndices.length+1)+'/'+v.stage+' '+STUDIO_VIEWS[activeIdx].cn;
             dockHtml=
-              '<span class="s-foot-status"><span class="s-gen-bar-dot"></span>'+esc(progressTxt)+'</span>'+
-              btn('pausegen','暂停','s-foot-btn');
+              '<span class="s-foot-status"><span class="s-gen-bar-dot"></span>'+esc(progressTxt+(genQ.hold?' · 这一张做完就停':''))+'</span>'+
+              (genQ.hold?'':btn('pausegen','暂停','s-foot-btn'));
           } else if(genQ.paused){
             dockHtml=
               '<span class="s-foot-status is-paused"><span class="s-gen-bar-dot"></span>已暂停 · 已保留 '+doneIndices.length+'/'+v.stage+' 视图</span>'+
@@ -7883,22 +7947,51 @@ function navTo(page, params) {
       };
       workCompose.onsubmit=e=>{e.preventDefault();generate()};
     }
+    // Another version of the creation, as the trail tells of it: the same object with another material
+    // preset, which is a variant (every view made again from the views as they are and the preset), or with
+    // another picture for its shape, which is a new run that keeps the description and the stage.
     function change(id,finish,note){
       if(locked[0] && id!==current().id) return notice('造型已锁定，请先解锁');
       if(locked[1] && finish!==current().finish) return notice('材质已锁定，请先解锁');
       if(id===current().id && finish===current().finish) return notice('已是当前方案');
       stopGenQueue(false);
       const prev=ensurePipeline(current());
-      inherit(byId(id));
-      const nextStage=prev?.stage||1;
+      const ref=byId(id);
+      inherit(ref);
+      const nextStage=prev.stage;
+      const m=curModel();
+      const ask=FINISH_ASKS[finish]||'';
+      let gen=null;
+      if(id===prev.id){
+        const base=viewsOf(ensureReal(prev));
+        // A variant of the creation as it is: only once its front is there.
+        if(base.front){
+          gen={prompt:prev.gen.prompt,title:prev.gen.title,tags:{...prev.gen.tags},refId:prev.gen.refId,createdAt:Date.now(),steps:prev.gen.steps,
+            variant:{prompt:ask||finishes[finish][0]},base};
+        }
+      }
+      if(!gen){
+        // Another picture for the shape, or no views to vary yet: a new run. A material preset is then
+        // asked for in the description.
+        const was=(prev.gen?prev:ensureReal(prev)).gen;
+        const prompt=[was.prompt,finish>0?ask:''].filter(Boolean).join('，');
+        gen={prompt,title:id===prev.id?was.title:(ref&&!ref.isPreview&&ref.title?ref.title:was.title),tags:chosenTags(),
+          refId:id===prev.id?was.refId:((ref&&!ref.isPreview&&!isGenerated(id))?id:null),
+          createdAt:Date.now(),steps:nextStage>=6?SIX_STEPS:FOUR_STEPS};
+      }
       const newVer={
-        id,finish,parent:index,note,prompt:prev.prompt,
+        id:newGenId(),finish,parent:index,note,prompt:gen.prompt,
+        overrides:{...overrides},
         stage:nextStage,
+        gen,
         viewStates:STUDIO_VIEWS.map((_,i)=>i<nextStage?'pending':'idle'),
         viewSeeds:[0,0,0,0,0,0],
         viewFilters:['','','','','',''],
-        viewNotes:['','','','','','']
+        viewNotes:['','','','','',''],
+        freeEditsMax:m.freeEdits,
+        freeEditsLeft:m.freeEdits
       };
+      registerVersion(newVer);
       versions.push(newVer);
       index=versions.length-1;angle=0;
       inspecting=nextStage===1?0:null;
@@ -7906,11 +7999,20 @@ function navTo(page, params) {
       draw();
       const slots=[];
       for(let i=0;i<nextStage;i++) slots.push(i);
-      runSlotsSequentially(slots, { delayMs: nextStage===1 ? 760 : 980 });
+      runSlotsSequentially(slots);
       persist();
     }
     // Local prototype only. Keep the prompt with the version, not a copy of the rendered canvases.
-    function promptPreview(prompt,id='prompt-'+crypto.randomUUID()){
+    // crypto.randomUUID() exists in secure contexts only (https, localhost); a page opened at the machine's
+    // LAN address over http has getRandomValues() all the same, and needs ids for what it saves just as well.
+    function uuid(){
+      if(crypto.randomUUID) return crypto.randomUUID();
+      const bytes=crypto.getRandomValues(new Uint8Array(16));
+      bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+      const hex=[...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');
+      return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+    }
+    function promptPreview(prompt,id='prompt-'+uuid()){
       const renderStyle=[[/佛|菩萨|罗汉|观音|造像|石像|雕像|雕塑|神像|buddha|statue/i,'buddha'],[/可乐|汽水|饮料|瓶|罐|杯|壶|碗|香炉|vase|jar|bottle|cola/i,'vessel'],[/阀|valve/i,'steamValve'],
         [/柱|column/i,'romanColumn'],[/石狮|lion/i,'stoneLion'],[/箱|盒|机|塔|box|tower/i,'industrial']]
         .find(([pattern])=>pattern.test(prompt))?.[1] || 'vessel';
@@ -7935,32 +8037,8 @@ function navTo(page, params) {
       localAssets.set(id,asset);
       return asset;
     }
-    // The views of the latest real run this browser knows about: those of the last creation, or those
-    // of an asset published from one. A trial run shows them again instead of calling the API, as many
-    // as that run made and in their order.
-    function cachedFour(){
-      const isRun=rec=>Boolean(rec) && !rec.test && Array.isArray(rec.referenceViews) && rec.referenceViews.length>=2 &&
-        rec.referenceViews.every(src=>typeof src==='string' && src.includes('/generated/'));
-      return [...generated.values(),...window.PBRMAX_STORE.list()].filter(isRun).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0]||null;
-    }
-    function generate(trial=false){
+    function generate(){
       const q=text.trim();
-      if(busy)return;
-      // A trial run from the start screen: the four-view flow with the views of an earlier run. Without a
-      // description of its own, it goes by the description of those views.
-      if(trial){
-        if(!starting)return;
-        const earlier=cachedFour();
-        if(!earlier){notice('还没有生成过四视图，没有可以重用的视图。先真实生成一次。',true);return}
-        const steps=viewNamesOf(earlier);
-        const views=Object.fromEntries(steps.map((name,i)=>[name,earlier.referenceViews[i]]));
-        return generateFour(q||earlier.title,{trial:{title:earlier.title,views},steps});
-      }
-      // With a description the images are generated for real. Without one, the library preview and the
-      // preset finishes below still work as before, instantly and for free.
-      // From the start screen a description always becomes four views. Once a creation exists, a description
-      // in the work view makes a variant of it: four new views made from its four views and the description.
-      if(q)return starting?generateFour(q):makeVariant(q);
       const alias={lamp:'scene-lamp',mug:'scene-mug',chair:'scene-chair',kettle:'scene-kettle',camera:'object-camera',院门:'landmark-gate',亭:'landmark-pavilion',礼拜堂:'landmark-chapel',钟楼:'landmark-clocktower',泵房:'landmark-pump',水塔:'landmark-watertower',科考站:'landmark-outpost',通信塔:'landmark-relay',砂岩:'landmark-rockarch',玄武岩:'landmark-basalt',台灯:'scene-lamp',杯:'scene-mug',水壶:'scene-kettle',相机:'object-camera',椅:'scene-chair',背包:'scene-backpack',耳机:'scene-headphones',风扇:'scene-fan',闹钟:'object-alarm-clock'};
       const match=catalog.find(a=>q.includes(a.title) || (a.encyclopedia?.nameEn && q.toLowerCase().includes(a.encyclopedia.nameEn.toLowerCase()))) || byId(alias[Object.keys(alias).find(k=>q.toLowerCase().includes(k))]) ||
         (starting && q && catalog.find(a=>a.title.includes(q) || a.encyclopedia?.nameEn?.toLowerCase().split(' ').includes(q.toLowerCase())));
@@ -7971,14 +8049,15 @@ function navTo(page, params) {
           $('.s-start-input').focus();
           return;
         }
-        const base=reference || match || promptPreview(q);
-        inherit(base);
-        const startFinish=f>0?f:0;
+        // A creation starts with its front view, made by the API from the description and the creation
+        // conditions chosen here; a picture that was referenced lends it its shape. (Until 2026-12-24 the
+        // front was a library item named in the description, or a preview of it drawn on a canvas.)
         const m=curModel();
         const heroVer={
-          id:base.id,finish:startFinish,parent:-1,
-          note:base.isLocalRef?'本地参考图':(q||'造型参考'),
+          id:newGenId(),finish:0,parent:-1,
+          note:reference?(reference.isLocalRef?'本地参考图':'造型参考'):(q||'造型参考'),
           prompt:q,overrides:{...overrides},
+          gen:{prompt:q,title:q?titleFor(q):(reference?reference.title:'未命名创作'),tags:chosenTags(),refId:reference?reference.id:null,createdAt:Date.now(),steps:FOUR_STEPS},
           stage:1,
           freeEditsMax:m.freeEdits,
           freeEditsLeft:m.freeEdits,
@@ -7987,37 +8066,30 @@ function navTo(page, params) {
           viewFilters:['','','','','',''],
           viewNotes:['','','','','','']
         };
+        registerVersion(heroVer);
         versions=[heroVer];
         index=0;starting=false;locked=[false,false];angle=0;four=false;inspecting=0;editTarget=null;resetViewZoom();
         text='';
         draw();
-        runSlotsSequentially([0], { delayMs: 2800 });
+        runSlotsSequentially([0]);
         persist();
         return;
       }
       // Targeted single-view conversational edit (e.g. 编辑 · 背面)
       if(editTarget!==null){
         const slot=editTarget;
-        const isWeatherOnly=/做旧|风化|磨旧|磨损|加深/.test(q) && !/铜|金|brass|bronze|gold/i.test(q);
-        const customFilter=q
-          ? ((f>=0 && !isWeatherOnly)
-            ? finishes[f][2]
-            : (/做旧|暗|深|磨|旧/.test(q) ? 'contrast(1.16) brightness(.84) saturate(.80)'
-              : (/亮|净|新|浅|抛光/.test(q) ? 'brightness(1.09) contrast(1.04) saturate(1.06)'
-                : '')))
-          : '';
-        const editNote=q || '重绘变体';
         text='';const wi=$('.s-work-pill input');if(wi)wi.value='';
-        retryView(slot, editNote, customFilter==='none'?'':customFilter);
+        // What was typed is the change asked for; nothing typed is the same view again (重绘).
+        retryView(slot, q);
         return;
       }
       // Global asset adjustment (supports color/material/shape OR conversational polish on current view/stage)
       if(q && !match && f<0){
         const v=ensurePipeline(current());
         if(v.stage===1){
-          const polishFilter=/做旧|暗|深|磨|旧/.test(q) ? 'contrast(1.16) brightness(.84) saturate(.80)' : 'contrast(1.05) saturate(1.07)';
+          // With the front only, what was typed is a change to it.
           text='';const wi=$('.s-work-pill input');if(wi)wi.value='';
-          retryView(0, q, polishFilter);
+          retryView(0, q);
           return;
         }
         return notice('可输入预设外观（如「换成松石绿」「旧黄铜」），或点击某张视图进行局部微调');
@@ -8068,276 +8140,6 @@ function navTo(page, params) {
         im.src=src;
       });
     }
-    // The image type of a view the API answered with.
-    const genTypeOf=data=>/^data:(image\/[a-z+]+);/.exec(data.image||'')?.[1]||(/\.jpe?g$/i.test(data.image_url||'')?'image/jpeg':'image/png');
-    // One view enlarged to the whole window, to look at the detail. It can be opened while later views are
-    // still being made. Once it is there the mouse wheel zooms in further, around the pointer, and what is
-    // zoomed in is moved by dragging it.
-    let zoomEl=null;
-    const ZOOM_MAX=8;
-    // 1 is as large as the window allows; x and y move the view from that place, in pixels.
-    const zoomState={scale:1,x:0,y:0};
-    let zoomDragEnded=0;
-    const zoomPicture=()=>zoomEl.querySelector('img');
-    // Where the picture lies and how big it is when it is not zoomed. A transform changes neither.
-    const zoomBox=()=>{const picture=zoomPicture();return {left:picture.offsetLeft,top:picture.offsetTop,width:picture.offsetWidth,height:picture.offsetHeight,wide:zoomEl.clientWidth,high:zoomEl.clientHeight}};
-    // An edge of a zoomed picture never comes away from the edge of the window, and a side that is shorter
-    // than the window stays in the middle.
-    const zoomEdge=(side,size,full)=>size<=full?(full-size)/2:Math.min(0,Math.max(full-size,side));
-    const zoomHold=()=>{
-      const b=zoomBox(),w=b.width*zoomState.scale,h=b.height*zoomState.scale;
-      zoomState.x=zoomEdge(b.left+zoomState.x,w,b.wide)-b.left;
-      zoomState.y=zoomEdge(b.top+zoomState.y,h,b.high)-b.top;
-    };
-    const zoomShow=()=>{
-      const picture=zoomPicture(),zoomed=zoomState.scale>1.001;
-      picture.style.transform='translate('+zoomState.x+'px,'+zoomState.y+'px) scale('+zoomState.scale+')';
-      picture.classList.toggle('is-zoomed',zoomed);
-      zoomEl.querySelector('.s-zoom-read').textContent=zoomed?Math.round(zoomState.scale*100)+'%':'';
-      zoomEl.querySelector('.s-zoom-reset').hidden=!zoomed;
-    };
-    const zoomFit=()=>{zoomState.scale=1;zoomState.x=0;zoomState.y=0;zoomHold();zoomShow()};
-    // Zooms to a scale with the point of the picture under the pointer staying under the pointer.
-    function zoomTo(scale,clientX,clientY){
-      const b=zoomBox(),bounds=zoomEl.getBoundingClientRect();
-      const next=Math.min(ZOOM_MAX,Math.max(1,scale));
-      const px=(clientX??bounds.left+bounds.width/2)-bounds.left,py=(clientY??bounds.top+bounds.height/2)-bounds.top;
-      const x=(px-b.left-zoomState.x)/zoomState.scale,y=(py-b.top-zoomState.y)/zoomState.scale;
-      zoomState.scale=next;
-      zoomState.x=px-b.left-x*next;
-      zoomState.y=py-b.top-y*next;
-      zoomHold();zoomShow();
-    }
-    function wireZoom(){
-      zoomEl.addEventListener('wheel',e=>{
-        e.preventDefault(); // the page behind does not scroll, and a pinch does not zoom the whole page
-        // A mouse wheel that reports lines or pages is made into pixels, and one event never zooms far.
-        const unit=e.deltaMode===1?16:e.deltaMode===2?100:1;
-        const delta=Math.max(-150,Math.min(150,e.deltaY*unit));
-        if(delta)zoomTo(zoomState.scale*Math.exp(-delta*(e.ctrlKey?0.01:0.0025)),e.clientX,e.clientY);
-      },{passive:false});
-      // A press that moves drags a zoomed picture; a press that stays put is a click.
-      let press=null;
-      zoomEl.addEventListener('pointerdown',e=>{
-        if(e.button!==0)return;
-        press={x:e.clientX,y:e.clientY};
-        try{zoomEl.setPointerCapture(e.pointerId)}catch(_){}
-      });
-      zoomEl.addEventListener('pointermove',e=>{
-        if(!press)return;
-        const dx=e.clientX-press.x,dy=e.clientY-press.y;
-        if(!dx&&!dy)return;
-        if(!zoomPicture().classList.contains('is-dragging')){
-          if(Math.hypot(dx,dy)<4 || zoomState.scale<=1.001)return;
-          zoomPicture().classList.add('is-dragging');
-        }
-        zoomState.x+=dx;zoomState.y+=dy;
-        press={x:e.clientX,y:e.clientY};
-        zoomHold();zoomShow();
-      });
-      const release=()=>{
-        if(zoomPicture().classList.contains('is-dragging'))zoomDragEnded=Date.now();
-        zoomPicture().classList.remove('is-dragging');
-        press=null;
-      };
-      zoomEl.addEventListener('pointerup',release);
-      zoomEl.addEventListener('pointercancel',release);
-      window.addEventListener('resize',()=>{if(zoomEl&&!zoomEl.hidden){zoomHold();zoomShow()}});
-    }
-    function openZoom(src,caption){
-      if(!src)return;
-      if(!zoomEl){
-        zoomEl=document.createElement('div');
-        zoomEl.className='s-zoom';
-        zoomEl.innerHTML='<img alt="" draggable="false"><div class="s-zoom-bar"><span class="s-zoom-cap"></span><span class="s-zoom-read"></span><span class="s-zoom-hint">滚轮放大，拖动查看，Esc 关闭</span><button type="button" class="s-zoom-reset" data-do="zoomfit" hidden>适应窗口</button></div>';
-        wireZoom();
-        panel.append(zoomEl);
-      }
-      zoomPicture().src=src;
-      zoomPicture().alt=caption||'';
-      zoomEl.querySelector('.s-zoom-cap').textContent=caption||'';
-      zoomEl.hidden=false;
-      zoomFit();
-    }
-    function closeZoom(){ if(zoomEl) zoomEl.hidden=true }
-    // A four-view run that is waiting in its panel because a view failed: it can be gone on with, or kept.
-    let fourRun=null;
-    // A pause that ends at once when the run is stopped.
-    const pause=(ms,signal)=>new Promise((resolve,reject)=>{
-      const stop=()=>{clearTimeout(timer);reject(Object.assign(new Error('stopped'),{name:'AbortError'}))};
-      const timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve()},ms);
-      if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});
-    });
-    // A trial run waits as long between views as a real one does, so that waiting for it can be tried too.
-    const TRIAL_STEP_MS=60000;
-    // A variant asked for in the work view: as many new views as the current creation has, made from
-    // them and the description. Every step is given those views and the description. A creation with one
-    // view only has no set of views to go by: then that one view is the shape reference of a new run, as
-    // a reference is on the start screen.
-    async function makeVariant(q){
-      const base=byId(current().id);
-      if(!base){notice('当前没有可以用来做变体的创作',true);return}
-      // What the variant keeps: the creation it varies, the object's name, and its creation conditions.
-      const variant={source:base.id,parent:index,title:base.title,worldTags:{...worldTags}};
-      if(base.referenceViews?.length>=2){
-        // Views this service made are named by their address, and it reads them itself. Any other picture
-        // (one of the library, or one the service could not save) is read in here and sent as it is.
-        variant.steps=viewNamesOf(base);
-        variant.base={};
-        for(const [i,name] of variant.steps.entries()){
-          const view=base.referenceViews[i];
-          variant.base[name]=/\/generated\//.test(view)?view:await imageDataUrl(view,base.genType);
-        }
-      }
-      return generateFour(q,{variant,steps:variant.steps});
-    }
-    // A set of views, one call per view, each view built on the ones before it. The panel shows every
-    // view as soon as it is made. The run can be stopped at any time, and when a view fails it goes on
-    // from that view, without making the views before it again. `run.steps` are the views of the set, in
-    // the order they are made (the ones chosen on the start screen unless the run says otherwise), and
-    // `run` says which kind of run it is:
-    //   {trial: {title, views}}  the views of an earlier run shown again, one after another, and no call
-    //                            to the API;
-    //   {variant: {…}}           a variant made in the work view (see makeVariant);
-    //   neither                  views from a description.
-    async function generateFour(q,run={}){
-      const {trial,variant}=run;
-      const steps=run.steps&&run.steps.length?run.steps:plan;
-      if(!window.PBRMAX_GEN){notice('生成接口的脚本没有加载',true);return}
-      const made={};
-      let options=null;
-      // One cell per view; a cell fills in as soon as its view is there.
-      const cell={};
-      const heading=trial?'测试：用之前的视图走一遍':variant?'正在生成'+CN_COUNT[steps.length]+'视图变体':'正在生成'+CN_COUNT[steps.length]+'视图';
-      const grid=viewGrid(steps.length);
-      // The grid takes all the room there is; title, status and buttons sit beside it.
-      bodyEl.innerHTML='<main class="s-four"><div class="s-four-stage"><div class="s-four-grid" data-cols="'+grid.cols+'" data-rows="'+grid.rows+'">'+
-        steps.map(key=>'<div class="s-four-cell" data-view="'+key+'" data-do="zoomfour"><span>'+viewLabel(key)+'</span></div>').join('')+
-        '</div></div><aside class="s-four-side"><h2>'+heading+'</h2><div class="s-four-status" role="status"></div><div class="s-four-actions"></div><p class="s-four-hint">点击已生成的视图可以放大看</p></aside></main>';
-      steps.forEach(key=>{cell[key]=bodyEl.querySelector('.s-four-cell[data-view="'+key+'"]')});
-      const statusEl=bodyEl.querySelector('.s-four-status');
-      const actionsEl=bodyEl.querySelector('.s-four-actions');
-      const show=(name,data)=>{
-        made[name]=data;
-        const picture=document.createElement('img');
-        picture.alt=viewLabel(name);picture.src=data.image_url||data.image||'';
-        cell[name].prepend(picture);
-        cell[name].classList.add('is-done');cell[name].classList.remove('is-now');
-        cell[name].querySelector('span').textContent=viewLabel(name);
-      };
-      const now=name=>{
-        cell[name].classList.add('is-now');
-        cell[name].querySelector('span').textContent=viewLabel(name)+' · 生成中';
-      };
-      const pending=()=>steps.find(name=>!made[name]);
-      // A view failed: say why, and leave it to the user to go on or to keep what is there.
-      const failed=err=>{
-        const count=Object.keys(made).length;
-        // No view is being made any more: the cells stop showing one in the making.
-        steps.forEach(key=>{if(!made[key]){cell[key].classList.remove('is-now');cell[key].querySelector('span').textContent=viewLabel(key)}});
-        statusEl.textContent=window.PBRMAX_GEN.describeError(err);
-        statusEl.classList.add('is-warn');
-        // With nothing made there is the description to go back to, or, for a variant, the work view.
-        actionsEl.innerHTML='<button type="button" class="s-stop" data-do="retryfour">重试，接着生成剩下的 '+(steps.length-count)+' 张</button>'+
-          (count?'<button type="button" class="s-stop" data-do="keepfour">保留已生成的</button>':'<button type="button" class="s-stop" data-do="backfour">'+(variant?'返回':'返回修改描述')+'</button>');
-      };
-      // One attempt: goes on from the first view that is missing, for as far as it gets.
-      const attempt=async()=>{
-        // Each attempt keeps its own controller: closing the panel aborts it, and a later attempt is not affected.
-        const request=busyRequest=new AbortController();
-        setBusy(true);
-        noticeEl.hidden=true;
-        statusEl.classList.remove('is-warn');
-        actionsEl.innerHTML='<button type="button" class="s-stop" data-do="stopfour">停止，保留已生成的</button>';
-        try{
-          const first=pending();
-          now(first);
-          if(trial){
-            statusEl.textContent='测试，不调用接口，一张间隔一分钟。显示的是之前生成的「'+trial.title+'」';
-            for(const name of steps){
-              if(made[name])continue;
-              await pause(TRIAL_STEP_MS,request.signal);
-              show(name,{image_url:trial.views[name],test:true});
-              const after=pending();
-              if(after){now(after);statusEl.textContent='「'+viewLabel(name)+'」已显示，一分钟之后是「'+viewLabel(after)+'」'}
-            }
-          }else{
-            if(!options){
-              // Only tags chosen on purpose are sent, as for a concept image: tags that merely describe a
-              // reference would otherwise override the description.
-              const tags={};
-              for(const k of dimensions)if(overrides[k])tags[k]=overrides[k];
-              if(variant&&variant.base){
-                options={prompt:q,tags,base:variant.base};
-              }else{
-                // From the start screen the chosen reference is the shape reference; in a variant with one
-                // view, that view.
-                const source=variant?byId(variant.source):reference;
-                const src=source&&(source.referenceViews?.[0]||source.image);
-                const refs=src?[await imageDataUrl(src,source.genType)]:[];
-                options={prompt:q,tags,refs,refMode:'shape'};
-              }
-            }
-            statusEl.textContent=(Object.keys(made).length?'接着生成':'正在生成')+'「'+viewLabel(first)+'」，通常需要一分钟左右';
-            await window.PBRMAX_GEN.generateFourViews(options,{signal:request.signal,views:made,steps,onView:(name,data)=>{
-              show(name,data);
-              const after=pending();
-              if(after){now(after);statusEl.textContent='「'+viewLabel(name)+'」已生成，正在生成「'+viewLabel(after)+'」'}
-            }});
-          }
-        }catch(err){
-          if(err?.name!=='AbortError')return failed(err);
-        }finally{
-          // Only the latest attempt touches the busy state; an abandoned one has been replaced by now.
-          if(busyRequest===request){busyRequest=null;setBusy(false);}
-        }
-        // Every view is there, or the stop fell exactly between two views.
-        finishFour(made,q,request.signal.aborted,{trial,variant,steps});
-      };
-      fourRun={made,q,steps,resume:attempt,variant};
-      await attempt();
-    }
-    // What a run leaves behind: every view of the set as one creation or, when it was stopped, every
-    // view that was made as a creation of its own. With no view at all it is back to where it was asked
-    // for: the start screen, or the work view for a variant.
-    // From the start screen the run becomes the creation. A variant becomes a new version of the creation
-    // it varies, and keeps that creation's conditions and name. What a trial run leaves behind is marked.
-    function finishFour(made,q,stopped,run={}){
-      const {trial,variant}=run;
-      const steps=run.steps&&run.steps.length?run.steps:plan;
-      fourRun=null;
-      const names=steps.filter(name=>made[name]);
-      if(!names.length){variant?draw():drawStart(false);return}
-      const tags={};
-      for(const k of dimensions)if(overrides[k])tags[k]=overrides[k];
-      const shared={prompt:q,worldTags:{...(variant?variant.worldTags:tags)},...(trial?{test:true}:{})};
-      const title=variant?variant.title:titleFor(q);
-      // A version of a variant hangs under the version it was made from; one of a new creation under none.
-      const parent=variant?variant.parent:-1;
-      let added;
-      if(names.length===steps.length){
-        const id='gen-'+Date.now();
-        // What the views are called is kept with them: a set need not be the four.
-        generated.set(id,{...shared,id,title,genType:genTypeOf(made[names[0]]),image:made[names[0]].image_url||made[names[0]].image,
-          referenceViews:names.map(name=>made[name].image_url||made[name].image),viewNames:names,
-          promptVersion:made[names[0]].prompt_version,fourView:'step',createdAt:Date.now()});
-        added=[{id,finish:0,parent,note:q.slice(0,40)}];
-      }else{
-        added=names.map((name,i)=>{
-          const id='gen-'+Date.now()+'-'+i;
-          generated.set(id,{...shared,id,title:i?title+' · '+viewLabel(name):title,genType:genTypeOf(made[name]),
-            image:made[name].image_url||made[name].image,promptVersion:made[name].prompt_version,createdAt:Date.now()});
-          return {id,finish:0,parent,note:q.slice(0,24)+' · '+viewLabel(name)};
-        });
-      }
-      // A variant adds its version; any other run takes the creation's place.
-      if(variant)versions.push(...added);
-      else versions=added;
-      starting=false;locked=[false,false];angle=0;four=false;text='';
-      index=versions.length-1;
-      draw();persist();
-      if(stopped&&names.length<steps.length)notice('已停止，保留了 '+names.length+' 张。它们各是一个版本，发布时保存当前这一张。');
-    }
     function runSilentReview(v, base){
       const hay=[v.note, text, base?.title].filter(Boolean).join(' ');
       if(/暴力|血腥|色情|违禁|侵权|敏感词|nsfw/i.test(hay)){
@@ -8357,26 +8159,10 @@ function navTo(page, params) {
       }
       return { ok:true, code:'pass', reason:'' };
     }
-    // A generated image becomes a library asset under its own id, public or as a private draft.
-    function upsertGenerated(rec,isPublic){
-      const tags=getWorldTags(rec);
-      window.PBRMAX_STORE.upsert({
-        id:rec.id,title:rec.title,stage:'concept',source:'ai',owner:'me',
-        isPublic:Boolean(isPublic),isNew4V:Boolean(isPublic),
-        ...(rec.referenceViews?{referenceViews:rec.referenceViews}:{}),
-        ...(rec.viewNames?{viewNames:rec.viewNames}:{}),
-        category:tags.category||'daily',image:rec.image,prompt:rec.prompt,worldTags:tags,
-        tags:{style:['AI 概念图'],material:(tags.materials||[tags.material]).filter(Boolean),detail:['概念图']},
-        gen:{promptVersion:rec.promptVersion,latencyMs:rec.latencyMs},
-        createdAt:rec.createdAt
-      });
-      return rec.id;
-    }
     function upsertStudioAsset(v, base, finish, isPublic){
-      if(isGenerated(base.id))return upsertGenerated(base,isPublic);
       const prior=v.draftId && window.PBRMAX_STORE.get(v.draftId);
       // A private edit of a published work must not withdraw the public version.
-      const id=prior?.owner==='me' && !prior.isPublic ? prior.id : 'mp-4v-'+crypto.randomUUID();
+      const id=prior?.owner==='me' && !prior.isPublic ? prior.id : 'mp-4v-'+uuid();
       v.draftId=id;
       const customTitle=v.finish>0?(finish[0]+' · '+base.title):base.title;
       const refs=base.referenceViews?base.referenceViews.slice():viewsFor(base);
@@ -8397,7 +8183,7 @@ function navTo(page, params) {
         aspect:base.aspect||1,
         image:refs[0]||base.image||'',
         referenceViews:refs,
-        finishFilter:finish[2],
+        finishFilter:isGenerated(base.id)?'none':finish[2],
         scanMatName:finish[0],
         worldTags:Object.assign({},getWorldTags(base),worldTags),
         encyclopedia:base.encyclopedia?Object.assign({},base.encyclopedia,{materials:finish[0]+(base.encyclopedia.materials?' · '+base.encyclopedia.materials:'')}):null,
@@ -8434,65 +8220,48 @@ function navTo(page, params) {
       }
       toast('已发布到心灵宫殿并同步至「我的资产」');
     }
+    // 去工坊创建 3D: the views go to the workshop as one picture, with their addresses by name (the
+    // workshop hands them to the 3D API one by one) and the description.
     async function send(){
       if(saving) return;
       saving=true;
-      const v=current(),asset=byId(v.id),finish=finishes[v.finish];
+      const v=ensurePipeline(current()),asset=byId(v.id),finish=finishes[v.finish];
       try {
-        // A single generated view goes to the workshop as one reference. Four views take the same road
-        // as four views from the library: composed into a sheet just below.
-        if(isGenerated(v.id)&&!asset.referenceViews){
-          const allowPublic = getAccountType()!=='enterprise';
-          const review=allowPublic?runSilentReview(v,asset):{ok:false};
-          if(allowPublic&&!review.ok)toast('已转为私密草稿保存至「我的资产」，继续前往工坊');
-          const draftId=upsertGenerated(asset,review.ok);
-          sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'),JSON.stringify({assetId:draftId,assetKind:'concept_2d',mode:'single_reference',from:'atlas_studio',referenceId:null,prompt:v.prompt||asset.title||'',title:asset.title,image:asset.image,worldTags,
-            scanLightName:'无烘焙影棚光'}));
-          persist();
-          return navTo('generate',{assetId:draftId});
-        }
-        // The workshop shows the views as one picture and sends them to the 3D API one by one, by name.
-        const views=viewsFor(asset), names=viewNamesOf(asset);
-        const grid=viewGrid(views.length), cell=512;
+        const views=viewsFor(asset), grid=viewGrid(views.length), cell=512;
         const sheet=document.createElement('canvas');
         sheet.width=cell*grid.cols;sheet.height=cell*grid.rows;
         const ctx=sheet.getContext('2d');
         ctx.fillStyle='#202020';ctx.fillRect(0,0,sheet.width,sheet.height);
         // crossOrigin: the sheet is read back off the canvas, which a plain cross-origin image would taint.
         const images=await Promise.all(views.map(async src=>{const img=new Image();img.crossOrigin='anonymous';img.src=src;await img.decode();return img}));
-        ctx.filter=finish[2];
+        ctx.filter=isGenerated(asset.id)?'none':finish[2];
         images.forEach((img,i)=>{
           const scale=(cell-12)/Math.max(img.width,img.height),w=scale*img.width,h=scale*img.height;
           ctx.drawImage(img,(i%grid.cols)*cell+(cell-w)/2,Math.floor(i/grid.cols)*cell+(cell-h)/2,w,h);
         });
         if(getAccountType()!==window.PBRMAX_STORE.space || !panel.classList.contains('open'))return;
         const draftId=upsertStudioAsset(v,asset,finish,false);
-        // 生成几张就算几视图：真实生成的 2-6 视图（分支功能）以四视图以上身份进工坊，其余沿用 main 的阶段。
-        const vStage=Math.max(views.length, ensurePipeline(v).stage);
-        const modeName=vStage===6?'six_view':(vStage>=4?'four_view':'hero_view');
-        const lightLabel=vStage===6?'正面、左侧、右侧、背面、顶视、底视':(vStage>=4?'正面、左侧、右侧、背面':'正面主视图');
-        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'),JSON.stringify({assetId:draftId,assetKind:vStage>=4?'four_view':'concept_2d',referenceId:asset.isPreview?null:v.id,prompt:v.prompt||'',title:v.title||asset.title||'',mode:modeName,from:'atlas_studio',worldTags,
+        const vStage=v.stage;
+        const modeName=vStage===6?'six_view':(vStage===4?'four_view':'hero_view');
+        const lightLabel=vStage===6?'正面、左侧、右侧、背面、顶视、底视':(vStage===4?'正面、左侧、右侧、背面':'正面主视图');
+        // The views by name, each with its address: the workshop shows them as one picture, and sends them
+        // to the 3D API one by one.
+        const names=STUDIO_VIEWS.slice(0,views.length).map(view=>view.key);
+        const handViews={};
+        names.forEach((name,i)=>{handViews[name]=views[i]});
+        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'),JSON.stringify({assetId:draftId,assetKind:vStage>=4?'four_view':'concept_2d',referenceId:asset.isPreview?null:v.id,prompt:v.prompt||asset.title||'',title:asset.title||'',mode:modeName,from:'atlas_studio',worldTags,
+          image:views[0]||'',views:views.length>=2?handViews:null,viewNames:views.length>=2?names:null,
           studioSheet:sheet.toDataURL('image/jpeg',.93),scanMatName:finish[0],scanLightName:lightLabel}));
         persist();
         navTo('generate',{assetId:draftId});
       } catch(_){notice('视图未能载入，请重试或检查浏览器存储空间',true)}
       finally {saving=false}
     }
-    // What the object was described as when it was first made: the first version's description, or else
-    // its name. A variant's own description only says what was changed, so it is not that one.
-    function handoffPrompt(){
-      const first=versions.find(item=>item.parent===-1)||versions[0];
-      return generated.get(first?.id)?.prompt||byId(current().id).title;
-    }
     function isOpen(){ return panel.classList.contains('open'); }
     function close(){
-      busyRequest?.abort(); // a generation still running is dropped together with the panel
-      // A run that waits in its panel after a failure keeps the views it did make.
-      if(fourRun&&!busyRequest){const run=fourRun;finishFour(run.made,run.q,true,{variant:run.variant,steps:run.steps})}
       stopGenQueue(true);
       persist();
       closeSub();
-      closeZoom();
       panel.classList.remove('open');
       panel.setAttribute('aria-hidden','true');
       document.body.classList.remove('studio-open');
@@ -8521,22 +8290,10 @@ function navTo(page, params) {
     panel.onclick=e=>{
       if(e.target===panel){closeStudioPopups();return close();}
       if(!e.target.closest('.s-plus-wrap, .s-model-wrap')) closeStudioPopups();
-      // The enlarged view covers everything. Its button fits the view into the window again. A click right
-      // after a drag is the end of that drag. While zoomed in, a click on the picture itself does nothing,
-      // so that a slip does not lose the detail being looked at; any other click closes the view.
-      if(zoomEl && !zoomEl.hidden){
-        if(e.target.closest('[data-do="zoomfit"]'))return zoomFit();
-        if(Date.now()-zoomDragEnded<300)return;
-        if(zoomState.scale>1.001 && e.target===zoomPicture())return;
-        return closeZoom();
-      }
-      // The large view of the work view is not a button: clicking it enlarges it.
-      const target=e.target.closest('[data-do]') || (e.target.matches('#studio .s-view>img') ? e.target : null);
+      const target=e.target.closest('[data-do]');
       if(!target || saving) return;
       const parts=target.dataset.do.split(':');
       const cmd=parts[0], arg=parts[1], arg2=parts[2];
-      // While an image is being generated, only closing, stopping a four-view run and enlarging a view are allowed.
-      if(busy && cmd!=='back' && cmd!=='stopfour' && cmd!=='zoomfour')return;
       switch(cmd){
         case 'plusmenu': {
           const wrap=target.closest('.s-plus-wrap');
@@ -8594,8 +8351,6 @@ function navTo(page, params) {
           else persist();
           return;
         case 'back':return close();
-        // A view that is already there is enlarged to the whole window: a cell of the four-view panel, or the large view of the work view.
-        case 'zoomfour':{const zoomImg=target.tagName==='IMG' ? target : target.querySelector('img');return zoomImg && openZoom(zoomImg.src,zoomImg.alt)}
         case 'openbd':
           close();
           if(typeof window.__openBreakdownModal==='function') window.__openBreakdownModal();
@@ -8613,8 +8368,10 @@ function navTo(page, params) {
           if(!p) return;
           stopGenQueue(false);
           if(p.isPreview && !localAssets.has(p.id)) promptPreview(p.prompt||p.title, p.id);
+          if(p.record&&!generated.has(p.id)) generated.set(p.id,p.record);
           const restored=ensurePipeline({
             pid:p.pid, id:p.id, finish:p.finish||0, parent:-1,
+            ...(p.gen?{gen:clone(p.gen)}:{}),
             note:p.title, prompt:p.prompt||p.title, overrides:{...(p.overrides||{})},
             stage:p.stage||1,
             viewStates:[...(p.viewStates||['done','idle','idle','idle','idle','idle'])],
@@ -8691,6 +8448,7 @@ function navTo(page, params) {
             v.viewSeeds[slot]=snap.seed||0;
             v.viewFilters[slot]=snap.filter||'';
             v.viewNotes[slot]=vi===0?'':(snap.note||'');
+            registerVersion(v);
             syncWorkInPlace();
             persist();
           }
@@ -8730,9 +8488,6 @@ function navTo(page, params) {
           persist();break;
         case 'four':inspecting=inspecting===null?0:null;syncWorkInPlace();return;
         case 'angle':inspecting=+arg;angle=+arg;syncWorkInPlace();return;
-        // The views a creation is made of: chosen on the start screen, and remembered.
-        case 'view':plan=normalizePlan(plan.includes(arg)?plan.filter(name=>name!==arg):plan.concat(arg));savePlan();return syncStartInPlace();
-        case 'viewsdefault':plan=DEFAULT_PLAN.slice();savePlan();return syncStartInPlace();
         case 'step': {
           const v=ensurePipeline(current());
           const done=[];
@@ -8746,15 +8501,6 @@ function navTo(page, params) {
           return;
         }
         case 'send':return send();
-        // The trial run from the start screen: the views of an earlier run, and no call to the API.
-        case 'testfour':return generate(true);
-        // While a view is being made there is one thing to do: stop.
-        case 'stopfour':return busyRequest?.abort();
-        // A run that stopped on a failed view goes on from the first view that is missing, or is kept.
-        case 'retryfour':return fourRun?.resume();
-        case 'keepfour':{const run=fourRun;return run&&finishFour(run.made,run.q,true,{variant:run.variant,steps:run.steps})}
-        // Back from a failed run: to the description, or to the work view for a variant.
-        case 'backfour':{const run=fourRun;fourRun=null;return run?.variant?draw():drawStart(false)}
       }
       draw();
     };
@@ -8762,8 +8508,6 @@ function navTo(page, params) {
       if(!isOpen())return;
       if(e.key==='Escape'){
         e.stopImmediatePropagation();
-        // Escape closes an enlarged view first; the panel stays.
-        if(zoomEl && !zoomEl.hidden) return closeZoom();
         if(panel.querySelector('.s-plus-wrap.open, .s-model-wrap.open')) closeStudioPopups();
         else if(subWrap.classList.contains('open')) closeSub();
         else if(!starting && editTarget!==null){ editTarget=null; syncWorkInPlace(); }

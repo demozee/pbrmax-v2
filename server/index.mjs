@@ -14,7 +14,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from './log.mjs';
 import { createModel3D, ModelError } from './model3d.mjs';
-import { IMAGE_SIZES, FOUR_STEPS, VIEW_STEPS, parsePlan, assembleFourFront, assembleFourView, assembleFourVariantFront, assembleFourVariantView, assemblePrompt, createConfigStore, normalizeTags } from './prompt.mjs';
+import { IMAGE_SIZES, FOUR_STEPS, VIEW_STEPS, parsePlan, assembleFourFront, assembleFourView, assembleFourViewAnew, assembleFourVariantFront, assembleFourVariantView, assemblePrompt, createConfigStore, normalizeTags } from './prompt.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -561,6 +561,12 @@ function parseBase(base, plan) {
 // A variant (with "base": the views of the object as it is now, and a prompt on every step) is made
 // the same way, except that every step is given those views and the prompt as well: the front is
 // the current front with the change applied, each later view the current view from that side.
+// The views named in "views" are the new views of the variant made before this one. Not every view
+// of the set has to be varied: one view may be made anew on its own (since 2026-12-24, for the
+// studio of Mind Palace, which adjusts one view at a time), and a variant may be of one view alone.
+// A view may also be made anew (with "anew": true), from every other view of the object as it is now and
+// not from its own picture: the same prompt as a step of a run, with the views the caller gives in
+// "views" as the references. The front can be made this way too (since 2026-12-24, for the 重绘 of the studio).
 async function handleFourStep(req, res) {
   const body = await readJsonBody(req, res);
   if (body === null) return;
@@ -591,15 +597,34 @@ async function handleFourStep(req, res) {
       if (Array.isArray(body.refs) ? body.refs.length : Boolean(body.refs)) {
         throw new HttpError(400, 'refs cannot go together with base: a variant is made from its views');
       }
-      // With one view there is nothing to make a variant from: that picture is the reference of a new run.
-      if (plan.length < 2) throw new HttpError(400, 'a variant is made from at least two views: with one picture, start a new run with it as the reference');
       res.locals.base = plan.length;
     }
     if (base && (typeof body.prompt !== 'string' || !body.prompt.trim())) throw new HttpError(400, 'a variant needs a prompt: say what to change');
-    const request = parseGeneration(body, config, { requireInput: front || Boolean(base), allowRefs: front && !base });
+    // A view made anew: from the other views of the object, so it takes no description, no change and no
+    // reference of its own, and the view being made is not among the views it is made from.
+    const anew = body.anew === true;
+    if (body.anew !== undefined && typeof body.anew !== 'boolean') throw new HttpError(400, 'anew must be true or false');
+    if (anew && base) throw new HttpError(400, 'anew cannot go together with base: a view made anew is made from the other views, with nothing changed');
+    if (anew && (Array.isArray(body.refs) ? body.refs.length : Boolean(body.refs))) {
+      throw new HttpError(400, 'anew cannot go together with refs: a view made anew is made from the other views');
+    }
+    if (anew && typeof body.prompt === 'string' && body.prompt.trim()) throw new HttpError(400, 'anew takes no prompt: the other views say what the object is');
+    if (anew && body.views?.[step] !== undefined) throw new HttpError(400, `anew: the ${step} view is the one being made; give the other views, not it`);
+    // The views given, in the order they are made. Each must be a picture this service generated.
+    const given = anew ? plan.filter((name) => name !== step && body.views?.[name] !== undefined) : [];
+    if (anew && !given.length) {
+      throw new HttpError(400, `anew needs the other views of the object: pass their addresses in views (${plan.filter((name) => name !== step).join(', ')})`);
+    }
+    if (anew && front && typeof config.four_view.anew?.front?.description !== 'string') {
+      throw new HttpError(400, 'the front view cannot be made anew: four_view.anew.front is missing from the prompt config');
+    }
+    const request = parseGeneration(body, config, { requireInput: (front || Boolean(base)) && !anew, allowRefs: front && !base && !anew });
     noteRequest(res, request);
     // Which views of the run itself this step is built on: the ones its configuration names, that this run makes.
-    const made = front ? [] : config.four_view.views[step].refs.filter((name) => plan.includes(name));
+    // Of a variant only the new views the caller names count, so that one view can be made anew on its own:
+    // the views of the object as it is now are given anyway (base), and they show what the others look like.
+    // A view made anew is built on every view it is given, from after it as much as from before it.
+    const made = anew ? given : front ? [] : config.four_view.views[step].refs.filter((name) => plan.includes(name) && (!base || body.views?.[name]));
     const earlier = made.map((name) => earlierView(step, body.views, name));
     if (earlier.length) res.locals.views = made;
     admit(req);
@@ -608,9 +633,11 @@ async function handleFourStep(req, res) {
       ? (front
         ? assembleFourVariantFront(config, { prompt: request.prompt, tags: request.tags, steps: plan })
         : assembleFourVariantView(config, step, { prompt: request.prompt, tags: request.tags, made, steps: plan }))
-      : (front
-        ? assembleFourFront(config, { prompt: request.prompt, tags: request.tags, refMode: request.refMode, refCount: request.images.length })
-        : assembleFourView(config, step, { tags: request.tags, refs: made }));
+      : anew
+        ? assembleFourViewAnew(config, step, { tags: request.tags, refs: given })
+        : (front
+          ? assembleFourFront(config, { prompt: request.prompt, tags: request.tags, refMode: request.refMode, refCount: request.images.length })
+          : assembleFourView(config, step, { tags: request.tags, refs: made }));
     const baseImages = base ? plan.map((name) => base[name]) : [];
     const result = await generate(req, res, { images: [...baseImages, ...earlier, ...request.images], text, aspectRatio: request.aspectRatio, imageSize: request.imageSize });
     noteResult(res, result);

@@ -577,6 +577,9 @@ svg { flex-shrink: 0; display: block; }
   display: inline-flex; align-items: center; opacity: 0; transform: translateY(3px); transition: opacity 150ms, transform 150ms;
 }
 .tk-card.done:hover .tk-open { opacity: 1; transform: translateY(0); }
+/* A task the service could not finish: its picture stays, with the reason under it. */
+.tk-card.failed .tk-img { filter: grayscale(1) brightness(0.65); opacity: 0.5; }
+.tk-fail { position: absolute; left: 10px; right: 10px; bottom: 12px; font-size: 11.5px; line-height: 1.4; color: var(--ws-red); text-shadow: 0 1px 10px rgba(0,0,0,0.9); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .tk-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
 .tk-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tk-title { font-size: 13px; font-weight: 500; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -781,6 +784,8 @@ svg { flex-shrink: 0; display: block; }
 .vp-gen-pause-btn.paused { background: #FFFFFF; color: #000000; border-color: #FFFFFF; }
 .vp-gen-cancel { font-size: 12px; color: rgba(255,255,255,0.45); padding: 4px 12px; border-radius: 999px; }
 .vp-gen-cancel:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.06); }
+/* A model waited for from the service cannot be paused, only given up: no pause button while there is one. */
+.vp-gen-pause-btn.hidden { display: none; }
 
 /* =====================================================================
    3. RIGHT RAIL · single Agent timeline + focus card + composer
@@ -841,6 +846,8 @@ svg { flex-shrink: 0; display: block; }
 .tl-result-l i { width: 6px; height: 6px; border-radius: 50%; background: var(--ws-green); }
 .tl-result-s { font-size: 11.5px; color: var(--ws-t3); }
 .tl-note { align-self: center; font-size: 11.5px; color: var(--ws-t3); padding: 2px 10px; text-align: center; }
+/* Why a model was not made: said in the timeline, where it stays until something else is done. */
+.tl-error { align-self: stretch; font-size: 11.5px; line-height: 1.55; color: var(--ws-red); padding: 6px 10px; border-left: 2px solid var(--ws-red); background: var(--ws-fill); border-radius: 6px; word-break: break-word; }
 .tl-edit { align-self: flex-end; font-size: 11.5px; color: var(--ws-t3); padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.04); }
 
 /* Focus card */
@@ -1944,7 +1951,13 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     batches: [],
     activeBatchId: null,
     activeBatchItemId: null,
-    batchExportEngine: 'ue5'
+    batchExportEngine: 'ue5',
+    /* The model the generation API made for this canvas (server/index.mjs, POST /api/gen3d): what the
+       viewport shows in place of a mesh of the repository, and what is kept with the asset. */
+    genModel: null,
+    genViews: null,     // the views a creation of Mind Palace was handed over with, by name
+    genPrompt: '',      // and its description
+    genTags: null       // and its creation conditions
   };
 
   var mainViewer = null, pipViewer = null, uidCounter = 1;
@@ -2039,7 +2052,11 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
         id: aid, title: state.projectTitle, stage: 'ai3d', source: hasNodeType('gen_3d') ? 'ai' : 'scan',
         owner: 'me', isPublic: ex ? Boolean(ex.isPublic) : false,
         resolution: (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).res, polyCount: computePolyLabel(),
-        image: state.refImageUrl || (state.baseMeshKind === 'peach' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg'), updatedAt: Date.now()
+        image: state.refImageUrl || (state.baseMeshKind === 'peach' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg'), updatedAt: Date.now(),
+        // The model the API made: the address of its file on the service, to fetch it again or download it.
+        modelUrl: state.genModel ? state.genModel.model_url : '',
+        modelFormat: state.genModel ? String(state.genModel.format || 'glb').toUpperCase() : '',
+        modelProvider: state.genModel ? (state.genModel.provider || '') : ''
       }));
     }
     if (!silent) showToast('已保存至当前空间');
@@ -2114,6 +2131,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
   }
 
   function computePolyLabel() {
+    if (state.genModel) return modelFacesText(state.genModel);
     var rt = state.nodes.find(function (n) { return n.type === 'retopo_uv'; });
     if (rt) return rt.params.polyBudget + ' ' + (rt.params.topology === 'quad' ? 'Quad' : 'Tris');
     var g = state.nodes.find(function (n) { return n.type === 'gen_3d'; });
@@ -2133,7 +2151,8 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
 
   function pushVersionSnapshot(label) {
     var vid = 'v' + (state.versions.length + 1);
-    state.versions.unshift({ id: vid, label: label, time: new Date().toTimeString().slice(0, 5), nodesSnap: JSON.parse(JSON.stringify(state.nodes)), edgesSnap: JSON.parse(JSON.stringify(state.edges)) });
+    // The model the API made goes with the version: going back to a version shows the model of that one.
+    state.versions.unshift({ id: vid, label: label, time: new Date().toTimeString().slice(0, 5), nodesSnap: JSON.parse(JSON.stringify(state.nodes)), edgesSnap: JSON.parse(JSON.stringify(state.edges)), model: state.genModel ? JSON.parse(JSON.stringify(state.genModel)) : null });
     state.activeVersionId = vid;
   }
 
@@ -2149,10 +2168,21 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     state.builtOnce = false; state.versions = []; state.activeVersionId = null; state.vCompare = false;
     state.messages = [];
 
-    var isScanModify = preset === 'scan_modify' || opts.assetKind === 'scan_3d' || Boolean(scanAtt && !/兽首|祭坛|雕像|生物|龙/.test(text));
-    var isHybrid = preset === 'hybrid_altar' || /祭坛|兽首|雕花|组合|装配/.test(text);
+    // A model made from a picture is what the generation API makes (since 2026-12-24): a creation Mind Palace
+    // hands over, and a run of the welcome page's「形态生成」route, is that whoever it looks like. The other
+    // ways of this workshop (a scanned master made over, a precise structure, a structure with a generated
+    // part) have no counterpart in the API, and go on as they were.
+    var toGenerate = preset === 'organic_4view' || opts.from === 'atlas_studio';
+    var isScanModify = !toGenerate && (preset === 'scan_modify' || opts.assetKind === 'scan_3d' || Boolean(scanAtt && !/兽首|祭坛|雕像|生物|龙/.test(text)));
+    var isHybrid = !toGenerate && (preset === 'hybrid_altar' || /祭坛|兽首|雕花|组合|装配/.test(text));
     var isSmallVessel = /杯|瓶|碗|壶|盘|陶瓷|马克杯|器皿/.test(text + (opts.title || ''));
-    var isParametric = preset === 'parametric_only' || isSmallVessel || (/柱|灯笼|石阶|底座|八角|机械|零件|柜|桌|椅|工业|建筑|拱门|门/.test(text) && !isScanModify && !isHybrid);
+    var isParametric = !toGenerate && (preset === 'parametric_only' || isSmallVessel || (/柱|灯笼|石阶|底座|八角|机械|零件|柜|桌|椅|工业|建筑|拱门|门/.test(text) && !isScanModify && !isHybrid));
+    // What a model is made from and with: the picture's views by name, the description, the creation
+    // conditions; and the model itself when one was made already (a task of the welcome page).
+    state.genModel = opts.model || null;
+    state.genViews = opts.views && typeof opts.views === 'object' ? opts.views : null;
+    state.genPrompt = opts.genPrompt !== undefined ? String(opts.genPrompt || '') : String(opts.prompt || '');
+    state.genTags = opts.worldTags && typeof opts.worldTags === 'object' ? opts.worldTags : null;
 
     state.baseMeshKind = /桃|水果|果|杯|瓶|碗|壶|陶瓷/.test(text + (opts.title || '')) ? 'peach' : 'rock';
     state.refImageUrl = opts.image || (imgAtt && imgAtt.image) || '';
@@ -2220,7 +2250,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
         state.scanSuggestion = { asset: findCatalogItem(opts.referenceId || 'ast-001'), saving: 17, applied: false };
       }
     } else {
-      var nRefO = makeNode('ref_image', { title: state.isFourView ? '四视图参考' : '参考图', params: { image: state.refImageUrl || 'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNTFXW2501.png', mode: state.isFourView ? 'four_view' : 'single' } });
+      var nRefO = makeNode('ref_image', { title: state.isFourView ? '四视图参考' : '参考图', params: { image: state.refImageUrl || 'pbrmax_asset_samples/images/02_设施构建/01_雕像/MDCNTFXW2501.png', mode: state.isFourView ? 'four_view' : 'single', views: state.genViews } });
       var nGenO = makeNode('gen_3d', { title: '高精主体', hotspot: { x: 50, y: 48 }, params: { tier: 'refine', polyTarget: '30K', seed: 5192, scope: 'full' } });
       var nTopo = makeNode('retopo_uv', { title: '拓扑规范', params: { polyBudget: '30K', topology: 'quad', texRes: '4K' } });
       var nMatO = makeNode('material_mix', { title: '8K 表面材质', hotspot: { x: 64, y: 60 }, params: { matId: 'sandstone', moss: 18, weathering: 40, zone: 'top' } });
@@ -2339,8 +2369,8 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
   })();
 
   var activeBuild = null;
-  function updateGenOverlayUI(pct, isPaused) {
-    document.getElementById('vp-gen-label').textContent = isPaused ? '已暂停' : '生成中';
+  function updateGenOverlayUI(pct, isPaused, stage) {
+    document.getElementById('vp-gen-label').textContent = stage || (isPaused ? '已暂停' : '生成中');
     var stp = document.getElementById('st-pill-txt'); if (stp) stp.textContent = (isPaused ? '已暂停 ' : '生成中 ') + Math.round(pct) + '%';
     document.getElementById('vp-gen-pct').textContent = Math.round(pct) + '%';
     document.getElementById('vp-gen-bar-fill').style.width = Math.round(pct) + '%';
@@ -2351,7 +2381,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       : '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
   }
   function toggleBuildPause() {
-    if (!activeBuild) return;
+    if (!activeBuild || modelRequest) return; // a model waited for from the service is not paused
     activeBuild.paused = !activeBuild.paused;
     activeBuild.lastTs = performance.now();
     genSphere.setPaused(activeBuild.paused);
@@ -2359,11 +2389,14 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     if (!activeBuild.paused) requestAnimationFrame(tickBuild);
   }
   function cancelBuild() {
-    if (!activeBuild) return;
+    if (!activeBuild && !modelRequest) return;
     activeBuild = null; state.running = false;
     genSphere.stop();
     document.getElementById('vp-gen-overlay').classList.remove('open');
+    document.getElementById('btn-gen-pause').classList.remove('hidden');
     state.nodes.forEach(function (n) { if (n.status === 'running') n.status = state.builtOnce ? 'dirty' : 'pending'; });
+    // The model being waited for is given up: the service stops its job (the client tells it so).
+    if (modelRequest) { var request = modelRequest; modelRequest = null; request.abort(); }
     state.messages.push({ kind: 'note', text: '已取消生成，未扣积分' });
     renderStudio();
     showToast('已取消生成（未扣积分）');
@@ -2398,6 +2431,164 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     showToast(cost > 0 ? ('生成完成（扣 ' + cost + ' 积分）') : '已 0 积分刷新');
   }
 
+  /* =====================================================================
+     THE MODEL THE GENERATION API MAKES (server/index.mjs, POST /api/gen3d)
+     A run whose「形态生成」step makes the whole object from a picture asks the API for the model and
+     waits for it as the service reports it. Until 2026-12-24 every run here was timed; the workshop of
+     this branch before main's (the node canvas) asked the API in the same way.
+     ===================================================================== */
+  var modelRequest = null; // the request for the model being waited for, while there is one
+  function genApi() { return window.PBRMAX_GEN && typeof window.PBRMAX_GEN.generate3D === 'function' ? window.PBRMAX_GEN : null; }
+  function modelSizeText(bytes) {
+    bytes = Number(bytes) || 0;
+    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+  function modelFacesText(model) {
+    var n = model && model.stats ? Number(model.stats.triangles) || 0 : 0;
+    return n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' Tris' : '—';
+  }
+  // What the service says of a job, in the words of a model's work.
+  function modelStageText(job) {
+    var percent = Math.round(job.progress || 0) + '%';
+    if (job.stage === 'shape') return (job.progress < 25 ? '正在理解形状… ' : '正在搭建模型… ') + percent;
+    if (job.stage === 'texture') return '正在铺上材质… ' + percent;
+    return '排队中…';
+  }
+  // The creation conditions as the API takes them: its four dimensions, and a value each.
+  function modelTags() {
+    var out = {}, given = state.genTags;
+    if (!given || typeof given !== 'object') return out;
+    ['category', 'style', 'material', 'condition'].forEach(function (k) { if (typeof given[k] === 'string' && given[k]) out[k] = given[k]; });
+    return out;
+  }
+  // Pictures as the API takes them. sources: [{ name, src }], a name being one the API knows (a view).
+  // → Promise of { views: { name: address }, images: [address or data URL] }. A picture the service can
+  // read itself (one it generated, or a picture of the library it serves) goes by its address, with its
+  // name when it has one; any other picture goes without a name, read in here as it is.
+  function picturesFor(sources) {
+    var gen = genApi(), names = (gen && gen.VIEW_STEPS) || ['front', 'left', 'right', 'back', 'top', 'bottom'];
+    var views = {}, images = [], read = [];
+    (sources || []).forEach(function (one) {
+      if (!one || !one.src) return;
+      if (/^data:/i.test(one.src)) { images.push(one.src); return; }
+      var address = gen ? gen.pictureAddress(one.src) : '';
+      if (address) {
+        if (one.name && names.indexOf(one.name) !== -1) views[one.name] = address;
+        else images.push(address);
+        return;
+      }
+      read.push(fetch(one.src).then(function (response) {
+        if (!response.ok) throw new Error('参考图读取失败');
+        return response.blob();
+      }).then(function (blob) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () { resolve(String(reader.result)); };
+          reader.onerror = function () { reject(new Error('参考图读取失败')); };
+          reader.readAsDataURL(blob);
+        });
+      }));
+    });
+    return Promise.all(read).then(function (readIn) {
+      return { views: views, images: images.concat(readIn).slice(0, 5) };
+    }, function () {
+      throw new Error('参考图读取失败，请重试');
+    });
+  }
+  // What the run can ask the API for a model from: the picture the「形态生成」step is given, with the
+  // creation's description and conditions. → Promise of { body, name }, or of null when this run is not
+  // one the API can make (nothing is generated from a picture: then the run is timed as it always was).
+  function modelInputs(toRun) {
+    var step = (toRun || []).find(function (n) { return n.type === 'gen_3d' && (n.params.scope || 'full') === 'full'; });
+    if (!genApi() || !step) return Promise.resolve(null);
+    var ref = state.edges.filter(function (e) { return e.to === step.id; }).map(function (e) { return getNode(e.from); })
+      .find(function (n) { return n && n.type === 'ref_image' && n.params && n.params.image; });
+    if (!ref) return Promise.resolve(null);
+    var named = ref.params.views && typeof ref.params.views === 'object' ? ref.params.views : null;
+    var sources = named && Object.keys(named).length
+      ? Object.keys(named).map(function (name) { return { name: name, src: named[name] }; })
+      : [{ name: '', src: ref.params.image }];
+    return picturesFor(sources).then(function (pictures) {
+      if (!Object.keys(pictures.views).length && !pictures.images.length) return null;
+      var body = { prompt: String(state.genPrompt || '').slice(0, 1000), tags: modelTags() };
+      if (Object.keys(pictures.views).length) body.views = pictures.views;
+      if (pictures.images.length) body.images = pictures.images;
+      return { body: body, name: (state.projectTitle || '由参考图生成 3D').slice(0, 18) };
+    });
+  }
+  // The run with the API: the overlay follows the service's own account of the job, and「取消」gives the
+  // job up. `toRun` are the steps of the run, as in a timed one; they are all done when the model is there.
+  function startModelBuild(toRun, cost, inputs) {
+    if (state.running) return;
+    if (state.viewMode !== 'workbench') setViewMode('workbench');
+    state.messages.push({ kind: 'note', text: '开始生成 · ' + toRun.length + ' 步' + (cost > 0 ? ' · ⚡' + cost : '') + ' · 模型由生成接口出' });
+    state.running = true;
+    toRun.forEach(function (n) { n.status = 'running'; });
+    renderStudio();
+    document.getElementById('vp-gen-overlay').classList.add('open');
+    updateGenOverlayUI(0, false, '正在提交…');
+    document.getElementById('btn-gen-pause').classList.add('hidden');
+    genSphere.start();
+    var request = modelRequest = new AbortController();
+    window.PBRMAX_GEN.generate3D(inputs.body, {
+      signal: request.signal,
+      intervalMs: 1500,
+      onStage: function (job) {
+        if (modelRequest !== request) return; // given up, or replaced by a later run
+        updateGenOverlayUI(Math.max(0, Math.min(100, job.progress || 0)), false, modelStageText(job));
+      }
+    }).then(function (model) {
+      if (modelRequest !== request) return;
+      modelRequest = null;
+      finishModelBuild(cost, model);
+    }, function (err) {
+      if (modelRequest !== request) return; // given up: cancelBuild has said so
+      modelRequest = null;
+      failModelBuild(err);
+    });
+  }
+  function endOverlay() {
+    genSphere.stop();
+    document.getElementById('vp-gen-overlay').classList.remove('open');
+    document.getElementById('btn-gen-pause').classList.remove('hidden');
+  }
+  function finishModelBuild(cost, model) {
+    endOverlay();
+    if (cost > 0 && window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(cost, '工坊 · ' + state.projectTitle)) {
+      state.running = false;
+      state.nodes.forEach(function (n) { if (n.status === 'running') n.status = 'pending'; });
+      renderStudio();
+      try { window.parent.postMessage({ type: 'pbrmax-open-credits-modal', tab: 'topup' }, '*'); } catch (_) {}
+      return;
+    }
+    state.genModel = model;
+    state.running = false; state.builtOnce = true;
+    state.nodes.forEach(function (n) { n.status = 'cached'; });
+    var standIn = model.provider === 'placeholder';
+    pushVersionSnapshot('v' + (state.versions.length + 1) + (cost > 0 ? (' · ⚡' + cost) : ''));
+    state.messages.push({ kind: 'result', version: state.activeVersionId, detail: (cost > 0 ? '⚡' + cost : '0 积分') + ' · ' + modelFacesText(model) + ' · GLB ' + modelSizeText(model.bytes) + (standIn ? ' · 占位模型' : '') });
+    mountViewers(true);
+    saveCurrentProject(true);
+    renderStudio();
+    showToast('生成完成' + (cost > 0 ? '（扣 ' + cost + ' 积分）' : '') + ' · GLB · ' + modelSizeText(model.bytes) + (standIn ? ' · 占位模型' : ''));
+  }
+  function failModelBuild(err) {
+    endOverlay();
+    state.running = false;
+    state.nodes.forEach(function (n) { if (n.status === 'running') n.status = state.builtOnce ? 'dirty' : 'pending'; });
+    // What went wrong, in the words of the client, with the job the service names; it stays in the timeline.
+    var why = window.PBRMAX_GEN.describeError(err);
+    state.messages.push({ kind: 'error', text: '模型没有生成出来：' + why });
+    renderStudio();
+    showToast(why);
+  }
+  // A model is not waited for past this page: the service is told to stop (the client's request goes out
+  // even as the page closes).
+  window.addEventListener('pagehide', function () {
+    if (modelRequest) { var request = modelRequest; modelRequest = null; request.abort(); }
+    state.tasks.forEach(function (tk) { if (tk.request) { var r = tk.request; tk.request = null; r.abort(); } });
+  });
+
   function runBuild(targetNodeId) {
     if (state.running) return;
     if (targetNodeId) {
@@ -2422,6 +2613,17 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       showToast('已 0 积分局部刷新');
       return;
     }
+    // A run that makes the whole object from a picture asks the generation API for the model, and waits as
+    // the service reports it. What the API cannot make is timed here as it always was.
+    modelInputs(toRun).then(function (inputs) {
+      if (state.running) return;
+      if (inputs) startModelBuild(toRun, cost, inputs);
+      else startTimedBuild(toRun, cost, hasHeavy);
+    }, function (err) {
+      showToast(String(err && err.message ? err.message : '参考图读取失败，请重试'));
+    });
+  }
+  function startTimedBuild(toRun, cost, hasHeavy) {
     if (state.viewMode !== 'workbench') setViewMode('workbench');
     state.messages.push({ kind: 'note', text: '开始生成 · ' + toRun.length + ' 步' + (cost > 0 ? ' · ⚡' + cost : '') });
     state.running = true;
@@ -2514,15 +2716,59 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     }
     return { url: resolveUrl('assets/rock/rock_mesh.json'), albedo: resolveUrl('assets/rock/8bit_T_Rock_Albedo_1K.png'), normal: resolveUrl('assets/rock/8bit_T_Rock_Normal_1K_LOD3.png'), roughness: resolveUrl('assets/rock/8bit_T_Rock_Roughness_1K.png'), ao: resolveUrl('assets/rock/8bit_T_Rock_AO_1K.png'), defaultPitch: 0.14, scale: 1.12 };
   }
-  function mountViewers() {
-    if (!window.PBRMAX_VIEWER) return;
-    var cfg = getMeshCfg(state.baseMeshKind);
+  var viewersToken = 0; // counts the mountings: the model of one that was replaced is not mounted after all
+  var growRaf = 0;
+  function mountViewers(grow) {
+    var token = ++viewersToken;
+    cancelAnimationFrame(growRaf);
     if (mainViewer) { try { mainViewer.dispose(); } catch (_) {} mainViewer = null; }
     if (pipViewer) { try { pipViewer.dispose(); } catch (_) {} pipViewer = null; }
     var c1 = document.getElementById('vp-canvas'), c2 = document.getElementById('pip-canvas');
+    c1.removeAttribute('data-model'); if (c2) c2.removeAttribute('data-model');
+    // The model the API made stands in for the mesh of the repository. Its file is read here, and drawn
+    // as it is: in its own colours, as large as a mesh (pbrmax_model.js fits it).
+    if (state.genModel && window.PBRMAX_MODEL && window.PBRMAX_VIEWER) {
+      var model = state.genModel;
+      window.PBRMAX_MODEL.load(model.model_url).then(function (loaded) {
+        if (token !== viewersToken) return;
+        model.stats = loaded.stats;
+        c1.setAttribute('data-model', model.model_url); if (c2) c2.setAttribute('data-model', model.model_url);
+        var common = { parts: loaded.parts, autoRotate: true, active: false };
+        mainViewer = window.PBRMAX_VIEWER.mount(c1, Object.assign({}, common, { speed: 0.004, camZ: 3.0, maxDpr: 1.5 }));
+        if (c2) pipViewer = window.PBRMAX_VIEWER.mount(c2, Object.assign({}, common, { speed: 0.0055, camZ: 3.15, maxDpr: 1.25 }));
+        applyViewerActivity();
+        syncViewerAppearance();
+        if (grow) growModel();
+      }, function (err) {
+        if (token !== viewersToken) return;
+        showToast('模型文件读不出来：' + String(err && err.message ? err.message : err));
+        mountMeshViewers();
+      });
+      return;
+    }
+    mountMeshViewers();
+  }
+  function mountMeshViewers() {
+    if (!window.PBRMAX_VIEWER) return;
+    var cfg = getMeshCfg(state.baseMeshKind);
+    var c1 = document.getElementById('vp-canvas'), c2 = document.getElementById('pip-canvas');
     if (c1) mainViewer = window.PBRMAX_VIEWER.mount(c1, { mesh: cfg, compareMesh: getMeshCfg(state.baseMeshKind), autoRotate: true, speed: 0.004, camZ: 3.0, maxDpr: 1.5, active: false });
     if (c2) pipViewer = window.PBRMAX_VIEWER.mount(c2, { mesh: cfg, autoRotate: true, speed: 0.0055, camZ: 3.15, maxDpr: 1.25, active: false });
+    applyViewerActivity();
     syncViewerAppearance();
+  }
+  // The model grows into place once it is there: a wireframe, then a white model, then its surface swept
+  // on from below, four seconds and a little. The tools of the viewport end it, as they show the model as it is.
+  function growModel() {
+    var started = performance.now(), total = 4200;
+    var tick = function () {
+      var t = Math.min(1, (performance.now() - started) / total);
+      var phase = t < 0.28 ? 'wire' : t < 0.55 ? 'clay' : 'paint';
+      [mainViewer, pipViewer].forEach(function (v) { if (v) v.setProgress(phase, (t - 0.55) / 0.45); });
+      if (t < 1) growRaf = requestAnimationFrame(tick);
+      else [mainViewer, pipViewer].forEach(function (v) { if (v) v.setProgress('final', 1); });
+    };
+    tick();
   }
   function syncViewerAppearance() {
     var matNode = state.nodes.find(function (n) { return n.type === 'material_mix'; });
@@ -3133,15 +3379,20 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
   }
   function phaseLabel(tk, p) { var ph = PHASES[tk.route] || PHASES.gen; return ph[Math.min(ph.length - 1, Math.floor(p * ph.length))]; }
   function taskCardHtml(tk) {
-    var p = Math.min(1, tk.elapsed / tk.dur), rm = ROUTE_META[tk.route] || ROUTE_META.gen, done = tk.status === 'done';
+    // A task the service makes (startTaskModel) is as far along as the service says; the others are timed.
+    var p = tk.real ? Math.min(1, (tk.progress || 0) / 100) : Math.min(1, tk.elapsed / tk.dur);
+    var rm = ROUTE_META[tk.route] || ROUTE_META.gen, done = tk.status === 'done', failed = tk.status === 'failed';
+    var label = tk.real ? escapeHtml(tk.stage || '排队中…') : escapeHtml(phaseLabel(tk, p));
     return '<div class="tk-card ' + tk.status + '" data-tk-id="' + tk.id + '"' + (done ? ' data-tk-open="' + tk.id + '" role="button" tabindex="0"' : '') + '>' +
       '<div class="tk-thumb"><div class="tk-img">' + (tk.img ? ('<img src="' + resolveUrl(tk.img) + '" alt="" />') : '') + '</div>' +
       (done
         ? '<span class="tk-3d">3D</span><span class="tk-open">打开</span>'
-        : '<canvas class="tk-sphere" data-seed="' + tk.seed.toFixed(2) + '"></canvas><div class="tk-mid"><span class="tk-label">' + phaseLabel(tk, p) + '<span class="mono tk-pct">' + Math.round(p * 100) + '%</span></span><div class="tk-bar"><i style="width:' + (p * 100).toFixed(1) + '%"></i></div></div>') +
+        : failed
+          ? '<div class="tk-fail">' + escapeHtml(tk.error || '生成失败') + '</div>'
+          : '<canvas class="tk-sphere" data-seed="' + tk.seed.toFixed(2) + '"></canvas><div class="tk-mid"><span class="tk-label">' + label + '<span class="mono tk-pct">' + Math.round(p * 100) + '%</span></span><div class="tk-bar"><i style="width:' + (p * 100).toFixed(1) + '%"></i></div></div>') +
       '<span class="rt-tag tk-route"><span class="rt-dot ' + rm.dot + '"></span>' + rm.short + '</span>' +
       '</div><div class="tk-body"><div class="tk-title-row"><span class="tk-title">' + escapeHtml(tk.title) + '</span><span class="st-cost">⚡ ' + tk.cost + '</span></div>' +
-      '<span class="tk-sub">' + escapeHtml(tk.group) + ' · ' + (done ? '已完成 · 引擎就绪' : '生成中') + '</span></div></div>';
+      '<span class="tk-sub">' + escapeHtml(tk.group) + ' · ' + (done ? (tk.real ? '已完成 · 生成接口出的模型' : '已完成 · 引擎就绪') : failed ? '生成失败 · 积分已退回' : '生成中') + '</span></div></div>';
   }
   function renderFeed() {
     var grid = document.getElementById('feed-grid');
@@ -3163,6 +3414,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     var anyRunning = false, changed = false;
     state.tasks.forEach(function (tk) {
       if (tk.status !== 'running') return;
+      if (tk.real) { anyRunning = true; return; } // as far along as the service says it is (startTaskModel)
       tk.elapsed += 250;
       var p = Math.min(1, tk.elapsed / tk.dur);
       if (p >= 1) { tk.status = 'done'; changed = true; showToast('「' + tk.title + '」已生成，可打开查看'); return; }
@@ -3177,11 +3429,57 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     if (changed) renderFeed();
     if (!anyRunning) { clearInterval(taskLoop); taskLoop = null; }
   }
+  // A task of the「形态生成」route with pictures is a model the service makes: the card shows how far
+  // along it is, as the service says, and opening the task shows that model. A task that fails says why,
+  // and gives its credits back. The other routes, and a task without pictures, are timed as they always were.
+  function startTaskModel(tk, imgs, txt) {
+    var gen = genApi();
+    if (!gen || tk.route !== 'gen' || !imgs.length) return;
+    picturesFor(imgs.map(function (x) { return { name: '', src: x.image }; })).then(function (pictures) {
+      if (!pictures.images.length || tk.status !== 'running') return;
+      tk.real = true; tk.progress = 0; tk.stage = '';
+      var request = tk.request = new AbortController();
+      gen.generate3D({ prompt: String(txt || '').slice(0, 1000), images: pictures.images }, {
+        signal: request.signal,
+        intervalMs: 1500,
+        onStage: function (job) {
+          if (tk.request !== request) return;
+          tk.progress = Math.max(0, Math.min(100, job.progress || 0));
+          tk.stage = modelStageText(job);
+          updateTaskCard(tk);
+        }
+      }).then(function (model) {
+        if (tk.request !== request) return;
+        tk.request = null; tk.model = model; tk.stage = '';
+        tk.status = 'done';
+        renderFeed();
+        showToast('「' + tk.title + '」已生成，可打开查看');
+      }, function (err) {
+        if (tk.request !== request) return; // the page went away: there is nobody to tell
+        tk.request = null;
+        tk.status = 'failed';
+        tk.error = gen.describeError(err);
+        if (tk.cost > 0 && window.PBRMAX_CREDITS && typeof window.PBRMAX_CREDITS.topup === 'function') {
+          window.PBRMAX_CREDITS.topup(tk.cost, '工坊 · 生成失败退回 · ' + tk.title, 0, 0, 0);
+        }
+        renderFeed();
+        showToast(tk.error);
+      });
+    }, function () { showToast('参考图读取失败，请重试'); });
+  }
+  function updateTaskCard(tk) {
+    var el = document.querySelector('[data-tk-id="' + tk.id + '"]');
+    if (!el) { renderFeed(); return; }
+    var bar = el.querySelector('.tk-bar i'), lbl = el.querySelector('.tk-label');
+    if (bar) bar.style.width = tk.progress.toFixed(1) + '%';
+    if (lbl) lbl.innerHTML = escapeHtml(tk.stage || '排队中…') + '<span class="mono tk-pct">' + Math.round(tk.progress) + '%</span>';
+  }
   function openTask(id) {
     var tk = state.tasks.find(function (x) { return x.id === id; });
     if (!tk || tk.status !== 'done') return;
     state.originFrom = null; state.projectId = null;
-    enterStudio(Object.assign({}, tk.enterOpts, { prebuilt: true }));
+    // A model the service made for the task is what the studio shows, built already.
+    enterStudio(Object.assign({}, tk.enterOpts, { prebuilt: true, model: tk.model || null }));
   }
   function submitWelcome() {
     var welTa = document.getElementById('wel-ta');
@@ -3226,6 +3524,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     }
     if (tk.cost > 0 && window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(tk.cost, '工坊 · ' + tk.title)) { showToast('积分不足'); return; }
     state.tasks.unshift(tk);
+    startTaskModel(tk, imgs, txt);
     state.welImages = []; state.welAttachments = []; state.welPromptVisible = false; welTa.value = '';
     state.welAn = null;
     state.welView = 'feed'; state.feedTab = 'mine';
@@ -3622,9 +3921,10 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
         state.nodes = JSON.parse(JSON.stringify(v.nodesSnap));
         state.edges = JSON.parse(JSON.stringify(v.edgesSnap));
         state.activeVersionId = v.id;
+        state.genModel = v.model || null;
         state.messages.push({ kind: 'note', text: '已回退到 ' + v.label });
         vm.classList.remove('open');
-        syncViewerAppearance(); renderStudio();
+        mountViewers(); renderStudio();
         if (state.viewMode === 'canvas') renderFullCanvas();
         showToast('已回退至 ' + v.label);
       };
@@ -3635,8 +3935,13 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     var em = document.getElementById('exp-menu');
     var ready = state.builtOnce && !state.running;
     var spec = ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5;
-    var checks = [['面数', computePolyLabel()], ['UV', '无重叠 · 已展开'], ['尺度', computeDimsLabel()], ['贴图', spec.res + ' · 5 通道'], ['光照', '无烘焙光照']];
-    em.innerHTML = '<div class="qa-block"><div class="qa-title">导出前质检' + (ready ? '<span>5/5 通过</span>' : '<span class="warn">生成后检查</span>') + '</div>' +
+    // Of a model the API made, what is known is said (its faces, its file, who made it); the checklist of a
+    // model of this workshop's own would promise things nobody checked.
+    var made = ready && state.genModel;
+    var checks = made
+      ? [['面数', modelFacesText(state.genModel)], ['文件', String(state.genModel.format || 'glb').toUpperCase() + ' · ' + modelSizeText(state.genModel.bytes)], ['尺度', '—'], ['贴图', state.genModel.stats && state.genModel.stats.textured ? '带贴图' : '无贴图'], ['出自', '生成接口' + (state.genModel.provider === 'placeholder' ? ' · 占位模型' : '')]]
+      : [['面数', computePolyLabel()], ['UV', '无重叠 · 已展开'], ['尺度', computeDimsLabel()], ['贴图', spec.res + ' · 5 通道'], ['光照', '无烘焙光照']];
+    em.innerHTML = '<div class="qa-block"><div class="qa-title">导出前质检' + (made ? '<span>由生成接口出的模型</span>' : ready ? '<span>5/5 通过</span>' : '<span class="warn">生成后检查</span>') + '</div>' +
       checks.map(function (c) { return '<div class="qa-row"><span>' + (ready ? '<i>✓</i>' : '') + c[0] + '</span><b>' + escapeHtml(c[1]) + '</b></div>'; }).join('') + '</div><hr />' +
       [['UE5', 'UE5 资产包', 'LOD + DX'], ['Unity', 'Unity 资产包', 'URP / HDRP'], ['Blender', 'Blender 工程', 'GLB + 8K'], ['GLB', 'GLB', 'glTF 2.0'], ['FBX', 'FBX', '含贴图清单']].map(function (x) {
         return '<button type="button" data-exp="' + x[0] + '"' + (ready ? '' : ' disabled') + '><span>' + x[1] + '</span><small>' + x[2] + '</small></button>';
@@ -3645,6 +3950,17 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       b.onclick = function () {
         em.classList.remove('open');
         var t = b.getAttribute('data-exp');
+        // The model the API made is a file on the service: GLB is that file itself, downloaded as it is.
+        if (t === 'GLB' && state.genModel && state.genModel.model_url) {
+          var link = document.createElement('a');
+          link.href = state.genModel.model_url;
+          link.download = (state.projectTitle || 'model').replace(/[\\/:*?"<>|]/g, '_') + '.' + String(state.genModel.format || 'glb').toLowerCase();
+          document.body.appendChild(link); link.click(); link.remove();
+          state.messages.push({ kind: 'note', text: '已下载模型文件 · GLB ' + modelSizeText(state.genModel.bytes) });
+          renderTimeline();
+          showToast('已下载 GLB 模型文件');
+          return;
+        }
         if (window.PBRMAX_EXPORT && typeof window.PBRMAX_EXPORT.manifest === 'function') {
           window.PBRMAX_EXPORT.manifest([{ id: window.__PBRMAX_ACTIVE_ASSET_ID || 'ws-out', title: state.projectTitle, resolution: spec.res, maps: ['Albedo', 'Normal', 'Roughness', 'Metallic', 'AO'] }], window.PBRMAX_EXPORT.getActive(), t);
         }
@@ -3735,6 +4051,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       '</div></div></div>';
     }
     if (m.kind === 'note') return '<div class="tl-note">' + escapeHtml(m.text) + '</div>';
+    if (m.kind === 'error') return '<div class="tl-error">' + escapeHtml(m.text) + '</div>';
     if (m.kind === 'edit') return '<div class="tl-edit">你调整了 ' + escapeHtml(m.text) + '</div>';
     var role = m.role === 'user' ? 'user' : 'agent';
     return '<div class="tl-item ' + role + '"><span class="tl-who">' + (role === 'user' ? '你' : 'Agent') + '</span><div class="tl-bubble">' + escapeHtml(m.text) + '</div></div>';
@@ -4207,13 +4524,14 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     else if (opts.from === 'workshop_project') msgs.push({ kind: 'note', text: '已恢复上次的画布、锁定状态与缓存' });
     else if (opts.image || opts.prompt) msgs.push({ kind: 'brief', images: opts.image ? [opts.image] : [], prompt: opts.prompt || '', label: '', parts: [], route: '' });
     msgs.push({ kind: 'plan' });
-    if (state.builtOnce && state.versions[0]) msgs.push({ kind: 'result', version: state.versions[0].id, detail: (b && b.cost != null ? '⚡' + b.cost + ' · ' : '') + computePolyLabel() + ' · ' + (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).label + ' 就绪' });
+    if (state.builtOnce && state.versions[0]) msgs.push({ kind: 'result', version: state.versions[0].id, detail: (b && b.cost != null ? '⚡' + b.cost + ' · ' : '') + computePolyLabel() + (state.genModel ? ' · GLB ' + modelSizeText(state.genModel.bytes) + (state.genModel.provider === 'placeholder' ? ' · 占位模型' : '') : ' · ' + (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).label + ' 就绪') });
     else msgs.push({ kind: 'note', text: '方案已就绪，确认后点击右下角「开始生成」' });
     state.messages = msgs;
   }
   function resetStudioState() {
     state.history = []; state.future = []; state.cvFitted = false; state.vCompare = false;
     state.savedAt = 0;
+    state.genModel = null; state.genViews = null; state.genPrompt = ''; state.genTags = null;
     delete document.getElementById('vp-ref-card').dataset.dismissed;
   }
   function enterStudio(opts) {
@@ -4235,6 +4553,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       state.nodes = []; state.edges = []; state.messages = []; state.versions = []; state.activeVersionId = null;
       state.builtOnce = false; state.selectedNodeId = null; state.scanSuggestion = null; state.refImageUrl = '';
       state.projectTitle = '未命名画布'; state.projectId = null;
+      state.genModel = null; state.genViews = null; state.genPrompt = ''; state.genTags = null;
     } else {
       buildDynamicGraphForRequest(opts);
       if (opts.prebuilt) {
@@ -4917,6 +5236,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       state.builtOnce = true;
       state.selectedNodeId = null;
       state.cvFitted = false;
+      state.genModel = null; state.genViews = null; state.genPrompt = ''; state.genTags = null;
       mountViewers();
       applyViewerActivity();
       syncViewerAppearance();
@@ -4928,6 +5248,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       state.nodes = [];
       state.edges = [];
       state.builtOnce = false;
+      state.genModel = null; state.genViews = null; state.genPrompt = ''; state.genTags = null;
       state.messages = [{
         kind: 'brief',
         source: '场景批次 · ' + batch.projectTitle,
@@ -5331,7 +5652,12 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       enterStudio({
         assetId: aid, assetKind: h.assetKind || (h.from === 'asset_library' ? 'scan_3d' : (isFour ? 'four_view' : 'concept_2d')),
         from: h.from, referenceId: h.referenceId || null, title: title, image: imgUrl, isFourView: isFour,
-        prompt: [h.prompt || '', title, wl.join(' '), h.scanMatName || ''].filter(Boolean).join(' ')
+        prompt: [h.prompt || '', title, wl.join(' '), h.scanMatName || ''].filter(Boolean).join(' '),
+        // What a model is made from and with: the views by name (as many as it has), its description as
+        // written, and its creation conditions.
+        views: h.views && typeof h.views === 'object' ? h.views : null,
+        genPrompt: h.prompt || '',
+        worldTags: h.worldTags && typeof h.worldTags === 'object' ? h.worldTags : null
       });
       return true;
     } catch (_) { return false; }

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { assembleFourFront, assembleFourVariantFront, assembleFourVariantView, assembleFourView, assemblePrompt, BLOCK_NAMES, createConfigStore, loadPromptConfig, normalizeTags, parsePlan, validateConfig, VIEW_STEPS } from '../prompt.mjs';
+import { assembleFourFront, assembleFourVariantFront, assembleFourVariantView, assembleFourView, assembleFourViewAnew, assemblePrompt, BLOCK_NAMES, createConfigStore, loadPromptConfig, normalizeTags, parsePlan, validateConfig, VIEW_STEPS } from '../prompt.mjs';
 
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url)); // with a trailing slash
 const CONFIG = path.join(SERVER_DIR, 'prompt-config.json');
@@ -358,6 +358,70 @@ test('a variant of any set of views: every step is given those views as they are
 
   // Without steps it is the four, worded as it was when the variant was measured on 2026-12-18.
   assert.ok(assembleFourVariantFront(config, { prompt }).includes('You are given the four CURRENT views of ONE object, in order: the FRONT view, the LEFT view, the RIGHT view, the BACK view.'));
+
+  // One view alone (since 2026-12-24): its own sentence, since "the one CURRENT views" would not do.
+  const alone = assembleFourVariantFront(config, { prompt, steps: ['front'] });
+  assert.ok(alone.includes('You are given the CURRENT FRONT view of ONE object. Generate its NEW FRONT view: the CURRENT FRONT view with this change applied: ' + prompt + '.'));
+  assert.ok(!alone.includes('CURRENT views'));
+  assert.ok(!/[{}]/.test(alone));
+  // One view of a set made anew on its own: no new view is named before it.
+  assert.ok(assembleFourVariantView(config, 'back', { prompt, made: [] }).includes('Then the NEW views made so far, in order: none. The NEW FRONT view is the CURRENT FRONT view with this change applied: ' + prompt + '. Generate the NEW BACK view: the CURRENT BACK view with the same change applied.'));
+});
+
+test('four_view.variant.front_one is optional, and checked when it is there', () => {
+  const config = loadPromptConfig(CONFIG);
+  assert.ok(config.four_view.variant.front_one.includes('{prompt}'));
+  const broken = structuredClone(config);
+  broken.four_view.variant.front_one = 'no placeholder';
+  assert.deepEqual(validateConfig(broken), ['four_view.variant.front_one must be a non-empty string that contains {prompt}']);
+  delete broken.four_view.variant.front_one;
+  assert.deepEqual(validateConfig(broken), []);
+});
+
+test('a view made anew is described by every other view it is given, from after it as much as from before it', () => {
+  const config = loadPromptConfig(CONFIG);
+  const four = config.four_view;
+  const names = (refs) => refs.map((name) => four.names[name]).join(', ');
+
+  // A later view: the other views are its references, the ones made after it too.
+  const left = assembleFourViewAnew(config, 'left', { refs: ['front', 'right', 'back'] });
+  assert.ok(left.includes(`in order: ${names(['front', 'right', 'back'])}. Generate the exact same subject seen from ${four.views.left.description}, consistent`), left.slice(0, 400));
+  // What a view's configuration says about a reference is said only when that reference is given.
+  const right = assembleFourViewAnew(config, 'right', { refs: ['front', 'left', 'back'] });
+  assert.ok(right.includes(`${four.views.right.description} ${four.views.right.with.left}`));
+  assert.ok(!assembleFourViewAnew(config, 'right', { refs: ['front', 'back'] }).includes(four.views.right.with.left));
+
+  // The front: its own words for the angle (a run makes it from the description, so four_view.views has none),
+  // the camera rule every front has, and what each of the other views shows about the front picture, for the
+  // ones given only.
+  const front = assembleFourViewAnew(config, 'front', { refs: ['left', 'right', 'back'] });
+  assert.ok(front.includes(`in order: ${names(['left', 'right', 'back'])}. Generate the exact same subject seen from ${four.anew.front.description}`), front.slice(0, 500));
+  for (const name of ['left', 'right', 'back']) assert.ok(front.includes(four.anew.front.with[name]), name);
+  for (const name of ['top', 'bottom']) assert.ok(!front.includes(four.anew.front.with[name]), name);
+  assert.ok(front.includes(four.front_camera));
+  assert.ok(front.indexOf(four.match_references) < front.indexOf(four.front_camera), 'as large and as placed as in the other views, then the camera');
+  assert.ok(!front.includes('SHAPE reference'), 'made from the other views, not from a reference of its own');
+  for (const text of [left, right, front]) assert.ok(!/[{}]/.test(text));
+});
+
+test('four_view.anew is optional, and checked when it is there', () => {
+  const config = loadPromptConfig(CONFIG);
+  const broken = structuredClone(config);
+  broken.four_view.anew.front.description = ' ';
+  broken.four_view.anew.front.with.front = 'the view being made is not one of the others';
+  broken.four_view.anew.sideways = { description: 'x' };
+  assert.deepEqual(validateConfig(broken), [
+    'four_view.anew.front.description must be a non-empty string',
+    'four_view.anew.front.with must give a sentence for each of the other views it names',
+    'four_view.anew.sideways is not a view the service makes (front, left, right, back, top, bottom)'
+  ]);
+  assert.deepEqual(validateConfig({ ...config, four_view: { ...config.four_view, anew: [] } }), ['four_view.anew must be an object']);
+  // Without it every other view can still be made anew; the front cannot, and that is said before anything is asked of the model.
+  const without = structuredClone(config);
+  delete without.four_view.anew;
+  assert.deepEqual(validateConfig(without), []);
+  assert.doesNotThrow(() => assembleFourViewAnew(without, 'back', { refs: ['front'] }));
+  assert.throws(() => assembleFourViewAnew(without, 'front', { refs: ['left'] }), /the front view cannot be made anew: four_view.anew.front does not say how it looks/);
 });
 
 test('left and right mean what the library means: seen from that side of the front picture', () => {

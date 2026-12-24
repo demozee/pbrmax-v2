@@ -74,12 +74,15 @@
   // makes (the default four when left out); options.views holds what the steps before it answered.
   // A variant (options.base: the four views of the object as it is now, with options.prompt saying
   // what to change) carries both with every step.
+  // A view made anew (options.anew: 重绘) is built on every view in options.views, the front included,
+  // and takes no reference pictures of its own.
   // Otherwise, reference pictures (refs, refMode) count for the front view only: the service turns
   // down a later view that carries them, since that view is built on the views made before it.
   function generateFourStep(options, signal) {
     var body = pick(options);
     if (options.base) { body.base = options.base; delete body.refs; delete body.refMode; }
-    else if (options.step !== 'front') { delete body.refs; delete body.refMode; }
+    else if (options.step !== 'front' || options.anew) { delete body.refs; delete body.refMode; }
+    if (options.anew) body.anew = true;
     body.step = options.step;
     if (options.steps) body.steps = options.steps;
     body.views = {};

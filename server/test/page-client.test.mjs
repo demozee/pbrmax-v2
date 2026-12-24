@@ -231,6 +231,19 @@ test('pbrmax_gen: a picture is sent by address when the service can read it itse
   assert.equal(file.PBRMAX_GEN.pictureAddress('file:///Users/me/pbrmax-v2/assets/everyday-cutouts/mug/left.png'), '/assets/everyday-cutouts/mug/left.png');
 });
 
+test('pbrmax_gen: a view made anew is asked for with the other views, and with no reference pictures of its own', async () => {
+  const service = fakeService({ 'POST /api/genfour/step': { status: 200, json: { image: 'data:image/jpeg;base64,AA==', image_url: '/generated/gen-7778.jpg' } } });
+  const window = run(fileURLToPath(new URL('../../pbrmax_gen.js', import.meta.url)), { fetch: service.fetch });
+  const others = { left: '/generated/gen-1.jpg', right: '/generated/gen-2.jpg', back: '/generated/gen-3.jpg' };
+  const steps = ['front', 'left', 'right', 'back'];
+  const answer = await window.PBRMAX_GEN.generateFourStep({ step: 'front', steps, views: others, tags: { material: 'metal' }, refs: ['data:image/png;base64,AA=='], refMode: 'shape', anew: true });
+  assert.equal(answer.image_url, `${API}/generated/gen-7778.jpg`);
+  assert.deepEqual(service.calls, [{ route: 'POST /api/genfour/step', body: { prompt: '', tags: { material: 'metal' }, ref_mode: 'shape', step: 'front', steps, views: others, anew: true } }]);
+  // Without it, the front is asked for as it always was: with its reference pictures, and without the other views.
+  await window.PBRMAX_GEN.generateFourStep({ step: 'front', prompt: '一把茶壶', refs: ['data:image/png;base64,AA=='], refMode: 'shape' });
+  assert.deepEqual(service.calls[1].body, { prompt: '一把茶壶', tags: {}, refs: ['data:image/png;base64,AA=='], ref_mode: 'shape', step: 'front', views: {} });
+});
+
 // A service that answers the 3D routes from a script: what each call gets and what it answers.
 function fakeService(script) {
   const calls = [];

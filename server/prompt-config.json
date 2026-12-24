@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-21.1",
+  "version": "2026-12-24.2",
   "order": ["base_rules", "prompt", "tags", "reference"],
   "base_rules": {
     "priority": "The following rules are mandatory and take precedence over everything else in this request.",
@@ -113,7 +113,20 @@
       "short": { "front": "FRONT view", "left": "LEFT view", "right": "RIGHT view", "back": "BACK view", "top": "TOP view", "bottom": "BOTTOM view" },
       "none": "none",
       "front": "You are a multi-view product photography editor. You are given the {count} CURRENT views of ONE object, in order: {labels}. Generate its NEW FRONT view: the CURRENT FRONT view with this change applied: {prompt}. Keep the camera angle, the size and the position of the object as they are in the CURRENT FRONT view, and keep everything the change does not affect exactly as it is there. Output a single image.",
+      "front_one": "You are a multi-view product photography editor. You are given the CURRENT FRONT view of ONE object. Generate its NEW FRONT view: the CURRENT FRONT view with this change applied: {prompt}. Keep the camera angle, the size and the position of the object as they are in the CURRENT FRONT view, and keep everything the change does not affect exactly as it is there. Output a single image.",
       "view": "You are a multi-view product photography editor. You are given views of ONE object. First its {count} CURRENT views, in order: {labels}. Then the NEW views made so far, in order: {made}. The NEW FRONT view is the CURRENT FRONT view with this change applied: {prompt}. Generate the NEW {view}: the CURRENT {view} with the same change applied. Keep the camera angle, the size and the position of the object as they are in the CURRENT {view}, and keep everything the change does not affect exactly as it is there. Output a single image."
+    },
+    "anew": {
+      "front": {
+        "description": "straight in front of the subject, so that its FRONT faces the camera, at the subject's own height and not turned: the FRONT view itself, the one every other view was taken around, as if the camera had moved back to where that first picture was taken while the subject stood still.",
+        "with": {
+          "left": "The LEFT view shows, face on, the side of the subject that lies along the LEFT edge of this picture.",
+          "right": "The RIGHT view shows, face on, the side of the subject that lies along the RIGHT edge of this picture.",
+          "back": "The view from behind shows the opposite side of the subject: whatever lies on the LEFT in it lies on the RIGHT of this picture.",
+          "top": "The TOP view shows the subject's width as it runs along this picture from its LEFT edge to its RIGHT edge.",
+          "bottom": "The BOTTOM view shows the subject's width as it runs along this picture from its LEFT edge to its RIGHT edge."
+        }
+      }
     }
   }
 }
