@@ -173,40 +173,85 @@ input, select { font: inherit; color: inherit; }
 .fr-mkt-bridge-v { font-size: 12.5px; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 4px; }
 .fr-mkt-bridge:hover .fr-bridge-arrow { transform: translateX(3px); }
 
-/* Marketplace Right-Side Header Strip */
+/* Marketplace Hero Banner (Figma 3797:4300 floating-3D dot-matrix style + Official Banner left-aligned typography) */
 .mkt-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  padding: 4px 0 18px; margin-bottom: 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative; min-height: 222px; margin: 14px 0 18px;
+  border-radius: 12px; overflow: hidden;
+  background: #070709; border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex; align-items: stretch;
 }
 .mkt-bar[hidden] { display: none; }
-.mkt-bar-l { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.mkt-banner-dots {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px; opacity: 0.72;
+}
+.mkt-collage {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+}
+.mkt-art {
+  position: absolute; display: block; height: auto; user-select: none; pointer-events: none;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
+}
+.mkt-art.a88 { right: 11.5%; top: 13%; width: 136px; transform: rotate(-14deg); z-index: 3; }
+.mkt-art.a85 { right: -10px; top: -16px; width: 112px; transform: rotate(-16deg); z-index: 4; }
+.mkt-art.a86 { right: 21%; top: -56px; width: 138px; transform: rotate(62deg); z-index: 2; }
+.mkt-art.a94 { right: -14px; bottom: -58px; width: 120px; transform: rotate(-26deg); z-index: 4; }
+.mkt-art.a93 { right: 17.5%; bottom: -66px; width: 126px; transform: rotate(14deg); z-index: 3; }
+.mkt-art.a92 { right: 31%; bottom: -24px; width: 206px; opacity: 0.92; z-index: 2; }
+.mkt-banner-scrim {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, rgba(7, 7, 9, 0.96) 0%, rgba(7, 7, 9, 0.88) 44%, rgba(7, 7, 9, 0.24) 68%, rgba(7, 7, 9, 0.0) 100%);
+}
+.mkt-banner-body {
+  position: relative; z-index: 3; flex: 1; min-width: 0; max-width: 620px;
+  padding: 26px 40px; display: flex; flex-direction: column; justify-content: center; gap: 18px;
+}
+.mkt-banner-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .mkt-bar-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mkt-kicker {
+  font-size: 12px; font-weight: 700; line-height: 1.2; letter-spacing: 0.1em;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.90);
+}
 .mkt-back-official {
-  height: 28px; padding: 0 10px; border-radius: 999px;
-  background: #1B1B1E; border: 1px solid rgba(255, 255, 255, 0.10);
-  color: #D4D4DC; font-size: 12px; font-weight: 500;
+  height: 26px; padding: 0 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #E5E5EC; font-size: 11.5px; font-weight: 500;
   display: inline-flex; align-items: center; gap: 5px; transition: background 130ms, color 130ms;
 }
-.mkt-back-official:hover { background: #26262A; color: #FFFFFF; }
+.mkt-back-official:hover { background: rgba(255, 255, 255, 0.15); color: #FFFFFF; }
 .mkt-back-official[hidden] { display: none; }
-.mkt-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: #FFFFFF; }
-.mkt-cnt { font-family: var(--mono); font-size: 12px; color: #7C7C86; }
-.mkt-sub { font-size: 12.5px; color: #8A8A94; line-height: 1.5; }
+.mkt-title {
+  margin: 0; font-size: clamp(24px, 2.3vw, 34px); font-weight: 700; line-height: 1.2;
+  letter-spacing: -0.025em; color: #FFFFFF;
+}
+.mkt-cnt {
+  font-family: var(--mono); font-size: 11.5px; color: rgba(255, 255, 255, 0.56);
+}
+.mkt-sub {
+  margin: 0; max-width: 500px; font-size: 14px; line-height: 1.6;
+  color: rgba(255, 255, 255, 0.84); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
 .mkt-creator-chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px;
-  background: #222226; border: 1px solid rgba(255, 255, 255, 0.10);
-  color: #E5E5EC; font-size: 11.5px; font-weight: 500;
+  background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF; font-size: 11.5px; font-weight: 500;
 }
-.mkt-creator-chip button { color: #8E8E98; font-size: 13px; line-height: 1; padding: 0 2px; }
+.mkt-creator-chip button { color: rgba(255, 255, 255, 0.72); font-size: 13px; line-height: 1; padding: 0 2px; }
 .mkt-creator-chip button:hover { color: #FFFFFF; }
-.mkt-bar-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mkt-banner-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .mkt-pub-btn {
-  height: 36px; padding: 0 16px; border-radius: 999px;
-  background: #FFFFFF; color: #0B0B0D; font-size: 13px; font-weight: 600;
-  display: inline-flex; align-items: center; gap: 6px; transition: background 140ms;
+  align-self: flex-start; height: 38px; padding: 0 18px; border: 0; border-radius: 8px;
+  background: #FFFFFF; color: #0A0A0A; font-size: 13.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  transition: background 140ms;
 }
-.mkt-pub-btn:hover { background: #E9E9EE; }
+.mkt-pub-btn:hover { background: #EAEAEF; }
+@media (max-width: 960px) {
+  .mkt-banner-body { padding: 22px 24px; }
+  .mkt-collage { opacity: 0.42; }
+  .mkt-art.a92 { display: none; }
+}
 
 /* Market Card Origin Tag & Creator Row */
 .c-origin {
@@ -2173,23 +2218,36 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
       </div>
       <section id="features" aria-label="精选场景包与运营专题"></section>
       <section class="mkt-bar" id="mkt-bar" aria-label="创作者市场" hidden>
-        <div class="mkt-bar-l">
-          <div class="mkt-bar-top">
-            <button type="button" class="mkt-back-official" id="mkt-back-official" hidden>← 返回官方库</button>
-            <h1 class="mkt-title">创作者市场</h1>
-            <span class="mkt-cnt" id="mkt-cnt">16 件</span>
-            <span class="mkt-creator-chip" id="mkt-creator-chip" hidden>
-              <span id="mkt-creator-chip-txt"></span>
-              <button type="button" id="mkt-creator-chip-x" aria-label="清除创作者筛选">×</button>
-            </span>
-          </div>
-          <div class="mkt-sub">独立创作者原创与工坊精选 3D 资产 · 与官方实景扫描库隔离，强制标注制作方式与 AI 参与度</div>
+        <div class="mkt-banner-dots" aria-hidden="true"></div>
+        <div class="mkt-collage" aria-hidden="true">
+          <img class="mkt-art a86" src="assets/market-banner/art_86.png" alt="" />
+          <img class="mkt-art a92" src="assets/market-banner/art_92.png" alt="" />
+          <img class="mkt-art a88" src="assets/market-banner/art_88.png" alt="" />
+          <img class="mkt-art a93" src="assets/market-banner/art_93.png" alt="" />
+          <img class="mkt-art a85" src="assets/market-banner/art_85.png" alt="" />
+          <img class="mkt-art a94" src="assets/market-banner/art_94.png" alt="" />
         </div>
-        <div class="mkt-bar-r">
-          <button type="button" class="mkt-pub-btn" id="mkt-pub-btn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            <span>上架作品</span>
-          </button>
+        <div class="mkt-banner-scrim" aria-hidden="true"></div>
+        <div class="mkt-banner-body">
+          <div class="mkt-banner-text">
+            <div class="mkt-bar-top">
+              <button type="button" class="mkt-back-official" id="mkt-back-official" hidden>← 返回官方库</button>
+              <span class="mkt-kicker">创作者市场</span>
+              <span class="mkt-cnt" id="mkt-cnt">16 件</span>
+              <span class="mkt-creator-chip" id="mkt-creator-chip" hidden>
+                <span id="mkt-creator-chip-txt"></span>
+                <button type="button" id="mkt-creator-chip-x" aria-label="清除创作者筛选">×</button>
+              </span>
+            </div>
+            <h1 class="mkt-title">发现创作者与工坊 3D 资产</h1>
+            <p class="mkt-sub">汇聚独立 3D 美术师原创与工坊精选作品，与官方实景扫描库独立呈现，每件资产均透明标注制作方式与 AI 参与度。</p>
+          </div>
+          <div class="mkt-banner-actions">
+            <button type="button" class="mkt-pub-btn" id="mkt-pub-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>上架我的作品</span>
+            </button>
+          </div>
         </div>
       </section>
       <section class="daily-shelf" id="daily-shelf" aria-label="限时免费"></section>
