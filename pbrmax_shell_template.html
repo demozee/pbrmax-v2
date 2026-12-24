@@ -865,13 +865,16 @@ body.topbar-light .top-cr-pill:hover {
 .mcp-st-pill.pending { background: #262212; border: 1px solid #524516; color: #FAE319; }
 .mcp-st-pill.blocked { background: #281616; border: 1px solid #582828; color: #FCA5A5; }
 .mcp-toast {
-  position: absolute; bottom: 18px; left: 50%; transform: translate(-50%, 10px);
-  padding: 8px 16px; border-radius: 999px;
-  background: #FFFFFF; color: #000000; font-size: 12px; font-weight: 600;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-  opacity: 0; pointer-events: none; transition: opacity 160ms, transform 160ms; z-index: 10;
+  position: absolute; top: 18px; left: 50%; transform: translate(-50%, -12px);
+  max-width: min(520px, calc(100% - 32px)); padding: 11px 22px; border-radius: 8px;
+  background: #49CC76; color: #F9F9F9; font-size: 13.5px; font-weight: 500; line-height: 20px; text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1); z-index: 20;
 }
 .mcp-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.mcp-toast.toast--info { background: #4487DC; color: #F9F9F9; }
+.mcp-toast.toast--warn { background: #FBE94E; color: #363636; }
+.mcp-toast.toast--error { background: #E35947; color: #F9F9F9; }
 </style>
 </template>
 </head>
@@ -2175,13 +2178,20 @@ body.topbar-light .top-cr-pill:hover {
     simOutput: ''
   };
   var mcpToastTm = null;
-  function showMcpToast(msg) {
+  function showMcpToast(msg, tone) {
     var el = document.getElementById('mcp-toast');
     if (!el) return;
+    var s = String(msg || '');
+    var kind = tone || (
+      /失败|错误|未能|无效|无法|异常/.test(s) ? 'error' :
+      /请先|注意|警告|停用|吊销/.test(s) ? 'warn' :
+      /已切换|已取消|已移除|已撤销/.test(s) ? 'info' :
+      'success'
+    );
+    el.className = 'mcp-toast toast--' + kind + ' show';
     el.textContent = msg;
-    el.classList.add('show');
     clearTimeout(mcpToastTm);
-    mcpToastTm = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    mcpToastTm = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
   function mcpSpaceMode() {
     return readCreditsState().accountType === 'enterprise' ? 'enterprise' : 'personal';
