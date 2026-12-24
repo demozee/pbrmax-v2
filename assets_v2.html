@@ -4130,7 +4130,6 @@ function navTo(page, params) {
       '<div class="c-stage' + (it.alpha ? ' is-alpha' : '') + '">' +
         '<img class="c-still" loading="lazy" src="' + it.image + '" alt="' + it.title + '"/>' +
         originBadgeHtml +
-        (it.glbUrl ? '<span class="c-3d-tag">3D</span>' : '') +
         (it.isPresale ? '<span class="c-flag">预售</span>' : '') +
         (canCart
           ? '<div class="c-top"><button type="button" class="c-cart' + (inCart ? ' in-cart' : '') + '" aria-label="' + (inCart ? '已在购物车' : '加入购物车') + '" title="' + (inCart ? '已在购物车' : '加入购物车') + '">' +
@@ -6205,6 +6204,7 @@ function navTo(page, params) {
           ? (isEnt ? '创作者项目商用协议' : '创作者个人非商业协议')
           : '含 AI 资产使用说明')
       : (dp.isIp ? 'IP 定制授权协议' : (isEnt ? '企业商用授权协议' : '标准个人非商业协议'));
+    var existingMktRep = isMarket ? (loadMarketReports()[it.id] || null) : null;
     var detailsSectionHtml =
       '<div class="dv-details">' +
         '<div class="dv-details-hd">详情</div>' +
@@ -6215,6 +6215,7 @@ function navTo(page, params) {
           '<span class="dv-dk">' + (isMarketAi ? '使用说明' : '授权条款') + '</span><span class="dv-dv"><button type="button" class="dv-dv-link" id="dv-terms-btn">' + termsLblTxt + '</button></span>' +
           '<span class="dv-dk">AI 生成</span><span class="dv-dv">' + aiGenTxt + '</span>' +
           '<span class="dv-dk">AI 训练</span><span class="dv-dv">不支持</span>' +
+          (isMarket ? '<span class="dv-dk">问题反馈</span><span class="dv-dv"><button type="button" class="dv-dv-link" id="dv-wiki-corr-link">' + (existingMktRep ? '已提交举报 · 查看' : '举报盗模 / 隐瞒 AI') + '</button></span>' : '') +
         '</div>' +
       '</div>';
 
@@ -6269,46 +6270,7 @@ function navTo(page, params) {
           '<button type="button" class="dv-creator-more" id="dv-creator-more">进入主页 →</button>' +
         '</div>';
 
-      var qa = it.qa || {};
-      var isHumanMkt = it.originTier === 'human';
-      var mktPills = [
-        isHumanMkt ? '不含 AI' : '含 AI',
-        it.topoPassed ? '拓扑质检通过' : '概念体块 · 免费共享',
-        qa.polys || it.resolution || '4K PBR'
-      ];
-      var mktAiNoticeHtml = !isHumanMkt
-        ? '<div class="dv-ai-notice"><strong>含 AI 披露：</strong>该作品制作流程含生成式 AI 参与。商用交付前请结合目标发行平台（如 Steam AI Disclosure 等）的合规规范评估使用。</div>'
-        : '';
-      var mktQaItems = [
-        ['AI 标识', isHumanMkt ? '不含 AI' : '含 AI'],
-        ['制作工具', qa.tools || '—'],
-        ['拓扑与面数', [qa.polys, qa.topology].filter(Boolean).join(' · ') || '—'],
-        ['UV 与流形', [qa.uv, qa.manifold].filter(Boolean).join(' · ') || '—'],
-        ['参考尺寸', qa.dims || '—']
-      ];
-      var existingRep = loadMarketReports()[it.id] || null;
-      var wikiOpenM = Boolean(window.__dvWikiOpen);
-      wikiCardHtml =
-        '<div class="dv-wiki-sec">' +
-          '<div class="dv-lic-lbl">制作与质检声明</div>' +
-          '<div class="dv-wiki-card' + (wikiOpenM ? ' open' : '') + '" id="dv-wiki-card">' +
-            '<button type="button" class="dv-wiki-head" id="dv-wiki-tog" aria-expanded="' + wikiOpenM + '" aria-label="' + (wikiOpenM ? '收起制作声明' : '展开制作声明') + '">' +
-              '<p class="dv-wiki-lead">' + (it.summary || '独立创作者上传至市场的 3D 资产，已标注是否含 AI 与基础工程质检数据。') + '</p>' +
-              '<span class="dv-wiki-chev"><svg width="16" height="16" aria-hidden="true" data-iconoir="nav-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
-            '</button>' +
-            '<div class="dv-wiki-more">' +
-              '<div class="dv-wiki-pills">' + mktPills.map(function (p) { return '<span class="dv-wiki-pill">' + p + '</span>'; }).join('') + '</div>' +
-              mktAiNoticeHtml +
-              mktQaItems.map(function (pair) { return '<div class="dv-wiki-item"><span class="dv-wiki-k">' + pair[0] + '</span><p class="dv-wiki-v">' + pair[1] + '</p></div>'; }).join('') +
-              '<div class="dv-wiki-foot">' +
-                '<div class="dv-wiki-corr-row">' +
-                  '<span>市场透明声明 · 创作者自主维护</span>' +
-                  '<button type="button" class="dv-wiki-corr-link' + (existingRep ? ' is-done' : '') + '" id="dv-wiki-corr-link">' + (existingRep ? '✓ 已提交举报 · 查看' : '举报盗模 / 隐瞒 AI →') + '</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
+      wikiCardHtml = '';
     } else {
       var wikiInfo = getAssetWikiInfo(it);
       var wikiOpen = Boolean(window.__dvWikiOpen);
@@ -6961,8 +6923,7 @@ function navTo(page, params) {
       } else if (it.glbUrl) {
         stage.innerHTML =
           '<canvas class="dv-gl"></canvas>' +
-          '<div class="dv-gl-loading" id="dv-gl-loading">正在加载实时 3D 模型…</div>' +
-          '<div class="dv-gl-hint">拖拽 360° 旋转 · 滚轮缩放 · 双击复位</div>';
+          '<div class="dv-gl-loading" id="dv-gl-loading">加载中…</div>';
         var glCanvas = stage.querySelector('canvas');
         var loadEl = stage.querySelector('#dv-gl-loading');
         var startGlb = function (api) {

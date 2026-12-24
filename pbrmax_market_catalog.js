@@ -172,13 +172,13 @@
       topoPassed: true,
       qa: {
         polys: '24.2k Tris',
-        topology: '规范游戏拓扑 · Meshopt 压缩',
-        uv: '无重叠单套 UV · 完整 3 通道 PBR',
-        manifold: '封闭流形 · 实时 3D 可交互预览',
+        topology: '规范游戏拓扑',
+        uv: '无重叠单套 UV · 4K PBR',
+        manifold: '封闭流形',
         tools: 'ZBrush + Blender + Substance 3D Painter',
         dims: '0.86 × 0.86 × 1.72 m'
       },
-      summary: '手工雕刻的中式六角翘角石灯笼，保留花岗岩微风化肌理、莲花束腰与镂空灯窗细节，点击即可 360° 实时交互预览。',
+      summary: '中式六角石灯笼，含完整 4K PBR 贴图与花岗岩风化肌理，适用于庭院及古建场景。',
       tags: ['石灯笼', '古建园林', '3D模型', '不含 AI']
     },
     {
@@ -208,13 +208,13 @@
       topoPassed: true,
       qa: {
         polys: '23.9k Tris',
-        topology: '高精度法线烘焙 · 干净拓扑',
-        uv: '无重叠 UV · 青绿氧化铜锈 PBR',
-        manifold: '封闭流形 · 实时 3D 可交互预览',
+        topology: '高精度法线烘焙',
+        uv: '无重叠 UV · 4K PBR',
+        manifold: '封闭流形',
         tools: 'ZBrush + Substance 3D Painter',
         dims: '0.58 × 0.58 × 0.74 m'
       },
-      summary: '商周礼器形制青铜圆鼎，鼎腹浮雕云雷饕餮纹与扉棱清晰立体，氧化青绿铜锈与金属包浆层次丰富，支持 360° 实时预览。',
+      summary: '商周形制青铜三足圆鼎，表面带云雷饕餮浮雕与青绿铜锈材质。',
       tags: ['青铜鼎', '古器物', '国风', '3D模型', '不含 AI']
     },
     {
@@ -244,13 +244,13 @@
       topoPassed: true,
       qa: {
         polys: '23.2k Tris',
-        topology: '优化三角面 · Meshopt 压缩',
-        uv: '完整 UV · 金属高光与透明灯罩',
-        manifold: '封闭流形 · 实时 3D 可交互预览',
+        topology: '优化三角面',
+        uv: '完整 UV · 4K PBR',
+        manifold: '封闭流形',
         tools: 'PBRMAX 工坊 + Blender',
         dims: '0.22 × 0.22 × 0.38 m'
       },
-      summary: '近未来工业风黑银金属手提探照灯，带提手、旋钮开关与透光灯舱结构，支持在详情页直接拖拽 360° 检查拓扑与通道。',
+      summary: '工业风黑银手提探照灯，含金属外壳与透明灯罩结构。',
       tags: ['科幻', '灯具', '硬表面', '含 AI']
     },
     {
@@ -280,13 +280,13 @@
       topoPassed: true,
       qa: {
         polys: '24.9k Tris',
-        topology: '建筑模块化规范拓扑',
-        uv: '无重叠 UV · 汉白玉/微苔藓大理石 PBR',
-        manifold: '封闭流形 · 实时 3D 可交互预览',
+        topology: '建筑模块化拓扑',
+        uv: '无重叠 UV · 4K PBR',
+        manifold: '封闭流形',
         tools: 'ZBrush + Maya + Substance 3D Painter',
         dims: '0.72 × 0.72 × 3.20 m'
       },
-      summary: '欧式古典科林斯柱式建筑构件，柱头莨苕叶卷草雕花、凹槽柱身与做旧石座刻画细腻，适合神殿、遗迹与复古建筑大厅。',
+      summary: '欧式古典科林斯大理石雕花柱，适用于神殿、大厅与古典遗迹场景。',
       tags: ['雕花柱', '欧式建筑', '大理石', '不含 AI']
     },
     {
@@ -316,13 +316,13 @@
       topoPassed: true,
       qa: {
         polys: '25.0k Tris',
-        topology: '均匀雕塑网格（未上色白模）',
-        uv: '无贴图白模 · 适合二次展 UV 烘焙',
-        manifold: '封闭流形 · 实时 3D 可交互预览',
+        topology: '雕塑网格（白模）',
+        uv: '未贴图白模',
+        manifold: '封闭流形',
         tools: 'PBRMAX 工坊',
         dims: '0.52 × 0.76 × 0.88 m'
       },
-      summary: '免费共享的传统镇宅石狮高精度白模，鬃毛螺髻、项铃与须弥底座造型完整，适合导入 ZBrush/Blender 二次精雕或直接上材质。',
+      summary: '传统石狮雕塑白模，适用于二次雕刻或自定义石材贴图。',
       tags: ['石狮', '白模', '雕塑', '免费', '含 AI']
     },
     {
@@ -352,13 +352,13 @@
       topoPassed: true,
       qa: {
         polys: '24.4k Tris',
-        topology: '硬表面块面清晰（白模）',
-        uv: '概念白模 · 支持二次分件与上色',
-        manifold: '封闭流形 · 实时 3D 可交互预览',
+        topology: '硬表面白模',
+        uv: '未贴图白模',
+        manifold: '封闭流形',
         tools: 'PBRMAX 工坊',
         dims: '0.48 × 0.44 × 0.56 m'
       },
-      summary: '带有厚重肩甲、机械关节与展示底座的机甲胸像概念白模，轮廓硬朗分明，适合硬表面二次细化、涂装测试或 3D 打印手办参考。',
+      summary: '带展示底座的重装机甲胸像白模，适用于科幻概念原型与二次涂装。',
       tags: ['机甲', '赛博科幻', '白模', '胸像', '含 AI']
     },
     {
@@ -388,13 +388,13 @@
       topoPassed: true,
       qa: {
         polys: '23.2k Tris',
-        topology: '硬表面修型网格（白模）',
-        uv: '白模资产 · 支持导入 SP 自定义蒙皮与金属材质',
-        manifold: '封闭流形 · 实时 3D 可交互预览',
+        topology: '硬表面白模',
+        uv: '未贴图白模',
+        manifold: '封闭流形',
         tools: 'PBRMAX 工坊 + Blender',
         dims: '0.14 × 0.14 × 0.21 m'
       },
-      summary: '经典中画幅双反胶片相机结构白模，上下双镜头、调焦旋钮与取景盖结构比例准确，适合作为材质贴图练习或场景道具基底。',
+      summary: '复古双反胶片相机结构白模，保留双镜头与机身旋钮结构。',
       tags: ['双反相机', '复古', '白模', '道具', '含 AI']
     },
     {
