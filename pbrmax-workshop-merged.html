@@ -3343,9 +3343,7 @@ body.topbar-light .top-cr-pill:hover {
       '<div class="inbox-pager">' +
         '<span class="inbox-pager-info">共 ' + filtered.length + ' 条 · 第 ' + inboxPage + ' / ' + totalPages + ' 页</span>' +
         '<div class="inbox-pager-ctrl">' +
-          '<button type="button" class="inbox-pg-btn" id="inbox-pg-prev"' + (inboxPage <= 1 ? ' disabled' : '') + '>上一页</button>' +
           pageNumsHtml +
-          '<button type="button" class="inbox-pg-btn" id="inbox-pg-next"' + (inboxPage >= totalPages ? ' disabled' : '') + '>下一页</button>' +
         '</div>' +
       '</div>';
 
@@ -3362,10 +3360,6 @@ body.topbar-light .top-cr-pill:hover {
         renderInboxModal();
       };
     });
-    var prevBtn = document.getElementById('inbox-pg-prev');
-    if (prevBtn) prevBtn.onclick = function () { if (inboxPage > 1) { inboxPage -= 1; renderInboxModal(); } };
-    var nextBtn = document.getElementById('inbox-pg-next');
-    if (nextBtn) nextBtn.onclick = function () { if (inboxPage < totalPages) { inboxPage += 1; renderInboxModal(); } };
     body.querySelectorAll('[data-reply-id]').forEach(function (btn) {
       btn.onclick = function () {
         var cid = btn.getAttribute('data-reply-id');
