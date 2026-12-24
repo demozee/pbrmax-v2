@@ -28,59 +28,100 @@ svg { flex-shrink: 0; display: block; }
 
 :root {
   --ws-bg: var(--ui-bg, #000000);
+  --ws-bg-deep: #0F0F0F;
   --ws-card: var(--ui-surface, #161616);
   --ws-card-hover: var(--ui-surface-hover, #1E1E1E);
-  --ws-elev: var(--grey-4, #282A2C);
-  --ws-floating: var(--ui-surface-floating, #303031);
-  --ws-fill: var(--ui-fill, rgba(218,220,224,0.10));
-  --ws-hover: var(--ui-state-hover, rgba(218,220,224,0.10));
-  --ws-active: var(--ui-state-active, rgba(218,220,224,0.20));
-  --ws-line: var(--ui-outline-subtle, rgba(255,255,255,0.09));
-  --ws-line-def: var(--ui-outline, rgba(255,255,255,0.15));
-  --ws-line-strong: var(--ui-outline-strong, rgba(255,255,255,0.26));
+  --ws-elev: #262626;
+  --ws-floating: #1E1E1E;
+  --ws-fill: rgba(255,255,255,0.07);
+  --ws-hover: rgba(255,255,255,0.09);
+  --ws-active: #262626;
+  --ws-line: #262626;
+  --ws-line-def: #363636;
+  --ws-line-strong: #484848;
   --ws-t1: var(--ui-text-1, #FFFFFF);
-  --ws-t2: var(--ui-text-4, #C4C7C5);
-  --ws-t3: var(--ui-text-muted, rgba(255,255,255,0.48));
-  --ws-yellow: var(--ui-accent, #FAE319);
-  --ws-green: var(--ui-success, #78D390);
-  --ws-amber: var(--ui-warning, #F6C024);
-  --ws-red: var(--ui-danger, #FE6E6E);
+  --ws-t2: #C6C6C6;
+  --ws-t3: #7A7A7A;
+  --ws-yellow: #FAE319;
+  --ws-green: #33CD96;
+  --ws-cyan: #2FB1FF;
+  --ws-amber: #F6C024;
+  --ws-red: #FE6E6E;
 }
 
-/* Primary pure-white pill CTA with PBRMAX brand sweep on hover */
+@property --dock-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes libDockOrbit {
+  to { --dock-angle: 360deg; }
+}
+@keyframes pbrmaxPillSweep {
+  0% { transform: translateX(-125%) skewX(-22deg); opacity: 0; }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.9; }
+  100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+}
+
+/* Primary CTA — unified with Asset Library detail purchase button (.dv-buy) */
 .ws-cta {
-  position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 36px; padding: 0 18px; border-radius: 999px;
-  background: #F4F5F7; color: #0B0C0E; font-size: 13px; font-weight: 600;
-  transition: transform 140ms ease, box-shadow 180ms ease, color 180ms ease; white-space: nowrap;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 20px; border-radius: 999px;
+  background: linear-gradient(96deg, #1B7F69 0%, #1A6EA8 100%);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(10, 32, 46, 0.34);
+  font-size: 13.5px; font-weight: 600; white-space: nowrap;
+  transition: background 180ms ease, box-shadow 220ms ease, transform 180ms cubic-bezier(.22,1,.36,1), filter 180ms ease;
 }
-.ws-cta::before {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(105deg, #33CD96 0%, #2FB1FF 100%);
-  opacity: 0; transition: opacity 220ms ease;
+.ws-cta::after {
+  content: ""; position: absolute; inset: -4px 0; width: 44%; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+  transform: translateX(-130%) skewX(-22deg); opacity: 0;
 }
-.ws-cta:hover::before { opacity: 1; }
-.ws-cta:hover { color: #061016; box-shadow: 0 6px 20px rgba(47,177,255,0.22); }
-.ws-cta:active { transform: scale(0.98); }
+.ws-cta:hover {
+  background: linear-gradient(96deg, #21947B 0%, #2080C0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 22px rgba(26, 110, 168, 0.30);
+  transform: translateY(-1px);
+}
+.ws-cta:hover::after { animation: pbrmaxPillSweep 0.78s cubic-bezier(.22, 1, .36, 1) forwards; }
+.ws-cta:active { transform: scale(0.985); }
 .ws-cta > * { position: relative; z-index: 1; }
-.ws-cta[disabled] { opacity: 0.4; pointer-events: none; }
+.ws-cta[disabled] { opacity: 0.48; pointer-events: none; }
+.ws-cta.is-idle {
+  background: #242424; color: #8A8A8A; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.ws-cta.is-idle::after { display: none; }
+.ws-cta.is-idle:hover {
+  background: #2A2A2A; color: #B8B8B8; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); transform: none;
+}
+.cta-free-tag {
+  font-size: 10.5px; font-weight: 500; padding: 1px 6px; border-radius: 999px;
+  background: rgba(255,255,255,0.18); color: #FFFFFF; letter-spacing: 0.02em;
+}
+.an-rebtn {
+  font-size: 11px; color: var(--ws-t3); padding: 2px 8px; border-radius: 999px;
+  background: #1E1E1E; border: 1px solid #2E2E2E; transition: color 140ms, border-color 140ms;
+}
+.an-rebtn:hover { color: #FFFFFF; border-color: #484848; }
 
 .ws-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 32px; padding: 0 12px; border-radius: 999px;
-  background: var(--ws-fill); color: var(--ws-t2); font-size: 12.5px; font-weight: 500; white-space: nowrap;
-  transition: background 140ms, color 140ms;
+  background: #161616; border: 1px solid #2C2C2C; color: var(--ws-t2); font-size: 12.5px; font-weight: 500; white-space: nowrap;
+  transition: background 140ms, border-color 140ms, color 140ms;
 }
-.ws-btn:hover { background: rgba(218,220,224,0.16); color: #FFFFFF; }
-.ws-btn.active { background: var(--ws-active); color: #FFFFFF; }
+.ws-btn:hover { background: #262626; border-color: #484848; color: #FFFFFF; }
+.ws-btn.active { background: #262626; border-color: #484848; color: #FFFFFF; }
 .ws-btn-sm { height: 28px; padding: 0 11px; font-size: 12px; }
 .ws-icon-btn {
   width: 32px; height: 32px; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center;
   color: var(--ws-t2); transition: background 140ms, color 140ms;
 }
-.ws-icon-btn:hover { background: var(--ws-hover); color: #FFFFFF; }
-.ws-icon-btn.active { background: var(--ws-active); color: #FFFFFF; }
+.ws-icon-btn:hover { background: #262626; color: #FFFFFF; }
+.ws-icon-btn.active { background: #262626; color: #FFFFFF; }
 
 .cr-amt { color: var(--ws-yellow); font-weight: 600; font-variant-numeric: tabular-nums; }
 .mono { font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
@@ -91,37 +132,141 @@ svg { flex-shrink: 0; display: block; }
    1. IMAGE-FIRST WELCOME VIEW (Flow Monochrome Dark)
    ===================================================================== */
 #ws-welcome {
-  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center;
-  padding: 44px 24px 56px; background: var(--ws-bg);
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: stretch;
+  padding: 0 28px 64px; background: var(--ws-bg);
 }
 #ws-welcome.hidden { display: none; }
-.wel-wrap { width: 100%; max-width: 1060px; display: flex; flex-direction: column; gap: 24px; }
-.wel-head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.wel-h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; color: #FFFFFF; }
-.wel-sub { margin: 0; font-size: 13.5px; color: var(--ws-t3); }
+.wel-wrap { width: 100%; max-width: none; display: flex; flex-direction: column; gap: 24px; }
+.wel-head {
+  width: 100%; max-width: 760px; align-self: center; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  margin-top: clamp(114px, 14.5vh, 168px); margin-bottom: 8px;
+}
+body.in-shell .wel-head { margin-top: clamp(152px, 18.5vh, 212px); }
+.wel-h1 { margin: 0; font-size: clamp(30px, 2.8vw, 36px); font-weight: 600; letter-spacing: -0.024em; line-height: 1.2; color: #FFFFFF; }
+.wel-sub { margin: 0; font-size: 16px; color: var(--ws-t3); letter-spacing: 0.01em; }
 
-/* Main Image-First Dropzone Card */
+/* Sticky top 3D Grid Stage behind pinned composer: models dissolve on scroll, grid + VI floor wave stay alive */
+.wel-sticky-veil {
+  position: sticky; top: 0; left: 0; right: 0; height: 0; z-index: 52; pointer-events: none;
+  margin-bottom: -24px;
+}
+.wel-sticky-stage {
+  position: relative; width: calc(100% + 56px); margin-left: -28px; height: 292px;
+  background: #000000; overflow: hidden; opacity: 0; will-change: opacity;
+  -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 76%, rgba(0,0,0,0.48) 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000000 0%, #000000 76%, rgba(0,0,0,0.48) 90%, transparent 100%);
+}
+body.in-shell .wel-sticky-stage { height: 344px; }
+#sticky-grid-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+}
+
+/* Main Image-First Dropzone Card — pinned upper layer (sticky top), cursor-tracking brand rim */
 .wel-composer {
-  background: var(--ws-card); border: 1px solid rgba(255,255,255,0.12); border-radius: 24px;
-  padding: 20px 22px 16px; display: flex; flex-direction: column; gap: 14px;
-  transition: border-color 160ms, background 160ms;
+  position: sticky; top: 14px; isolation: isolate; z-index: 60;
+  background: rgba(18, 18, 18, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 22px 20px 14px; display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 200ms ease, padding 200ms ease;
 }
-.wel-composer:hover { border-color: rgba(255,255,255,0.20); }
-.wel-composer:focus-within { border-color: rgba(255,255,255,0.28); }
-.wel-composer.dragover, .wel-composer.atlas-drag { border-color: rgba(255,255,255,0.68); background: rgba(28,28,32,0.92); box-shadow: 0 0 0 1px rgba(255,255,255,0.18), 0 20px 48px rgba(0,0,0,0.6); }
+body.in-shell .wel-composer { top: 64px; }
+#ws-welcome.composer-stuck:not(.feed) .wel-composer {
+  background: rgba(18, 18, 18, 0.96);
+  padding: 14px 20px 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.90), 0 0 0 1px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+#ws-welcome.composer-stuck:not(.feed) .drop-hero {
+  min-height: 102px; padding: 6px 12px 4px; gap: 6px;
+}
+#ws-welcome.composer-stuck:not(.feed) .drop-triad { height: 54px; margin-bottom: 0; }
+#ws-welcome.composer-stuck:not(.feed) .drop-sample { width: 48px; height: 48px; }
+#ws-welcome.composer-stuck:not(.feed) .wel-prompt-row { margin-top: 0; }
+.wel-composer:has(.flow-menu.open),
+.wel-composer.menu-open { z-index: 120; }
+/* Crisp 1.5px mouse-following radial brand border on hover / focus / drag — zero inner gray block */
+.wel-composer::after {
+  content: ""; position: absolute; inset: -1px; z-index: 4; border-radius: inherit; padding: 1.5px;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(51, 205, 150, 0.92) 0%,
+    rgba(47, 177, 255, 0.66) 38%,
+    rgba(255, 255, 255, 0.14) 72%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.wel-composer:hover,
+.wel-composer:focus-within,
+.wel-composer.dragover,
+.wel-composer.atlas-drag {
+  border-color: transparent;
+  background: rgba(20, 20, 20, 0.92);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.wel-composer:hover::after,
+.wel-composer:focus-within::after,
+.wel-composer.dragover::after,
+.wel-composer.atlas-drag::after {
+  opacity: 1;
+}
 
-/* Empty single-image drop area */
+/* Empty single-image drop area — taller, completely transparent, fanned 3-type input triad */
 .drop-hero {
-  min-height: 132px; border-radius: 16px; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 8px; cursor: pointer;
-  transition: background 150ms; padding: 14px;
+  min-height: 152px; border-radius: 14px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 11px; cursor: pointer;
+  background: transparent; padding: 14px 12px 10px;
 }
-.drop-hero:hover { background: rgba(255,255,255,0.03); }
-.drop-hero-ico { color: rgba(255,255,255,0.78); }
-.drop-hero-title { font-size: 14.5px; font-weight: 500; color: #FFFFFF; }
-.drop-hero-sub { font-size: 12px; color: var(--ws-t3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.drop-link { color: var(--ws-t2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,0.25); }
-.drop-link:hover { color: #FFFFFF; text-decoration-color: #FFFFFF; }
+.drop-triad {
+  display: flex; align-items: center; justify-content: center;
+  height: 76px; position: relative; margin-bottom: 4px;
+}
+.drop-sample {
+  position: relative; width: 64px; height: 64px; border-radius: 12px;
+  background: #161616; border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.62);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1), border-color 180ms ease, box-shadow 220ms ease, z-index 0ms;
+}
+.drop-sample-img {
+  width: 100%; height: 100%; border-radius: inherit; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.drop-sample-img img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.drop-sample:nth-child(1) { transform: translate(11px, 5px) rotate(-10deg); z-index: 1; }
+.drop-sample:nth-child(2) { transform: translate(0, 0) rotate(0deg); z-index: 2; }
+.drop-sample:nth-child(3) { transform: translate(-11px, 5px) rotate(10deg); z-index: 1; }
+.drop-sample:hover {
+  transform: translate(0, -10px) scale(1.12) rotate(0deg) !important;
+  z-index: 10 !important;
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 16px 32px rgba(0,0,0,0.82);
+}
+.drop-sample-tip {
+  position: absolute; bottom: calc(100% + 10px); left: 50%;
+  transform: translateX(-50%) translateY(5px);
+  padding: 6px 11px; border-radius: 10px;
+  background: #1A1A1A; border: 1px solid #363636;
+  box-shadow: 0 14px 32px rgba(0,0,0,0.82);
+  white-space: nowrap; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  opacity: 0; transition: opacity 160ms ease, transform 180ms cubic-bezier(.22, 1, .36, 1);
+  z-index: 20;
+}
+.drop-sample-tip b { font-size: 12px; font-weight: 600; color: #FFFFFF; line-height: 1.3; }
+.drop-sample-tip span { font-size: 10.5px; color: #9E9E9E; line-height: 1.3; }
+.drop-sample:hover .drop-sample-tip { opacity: 1; transform: translateX(-50%) translateY(0); }
+.drop-hero-title { font-size: 14.5px; font-weight: 500; color: #FFFFFF; letter-spacing: -0.01em; }
+.drop-hero-sub { font-size: 12px; color: var(--ws-t3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
 
 /* Multi-view 4-slot uploader (shown when "多视图" toggled or images loaded) */
 .mv-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -170,59 +315,91 @@ svg { flex-shrink: 0; display: block; }
 .att-chip-x { color: var(--ws-t3); font-size: 14px; line-height: 1; }
 .att-chip-x:hover { color: #FFFFFF; }
 .wel-ta {
-  width: 100%; min-height: 44px; max-height: 110px; resize: none; border: none; background: transparent;
-  color: #FFFFFF; font-size: 14px; line-height: 1.55; outline: none; padding: 2px 0;
+  width: 100%; min-height: 28px; max-height: 112px; resize: none; border: none; background: transparent;
+  color: #FFFFFF; font-size: 14px; line-height: 1.55; outline: none; padding: 2px 4px 0 8px;
 }
-.wel-ta::placeholder { color: rgba(255,255,255,0.36); }
+.wel-ta::placeholder { color: rgba(255,255,255,0.40); }
 .wel-prompt-row {
-  padding-top: 8px; border-top: 1px solid var(--ws-line); display: flex; flex-direction: column; gap: 6px;
+  margin-top: 8px; padding: 0; border-top: none; display: flex; flex-direction: column; gap: 6px;
 }
-.wel-prompt-row.hidden { display: none; }
 
-.wel-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.wel-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; border-top: none; }
 .wel-bar-l, .wel-bar-r { display: flex; align-items: center; gap: 8px; }
 .view-seg {
-  display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,0.06);
+  display: inline-flex; padding: 3px; border-radius: 999px; background: #161616; border: 1px solid #262626;
 }
 .view-seg button {
   height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
   color: var(--ws-t3); transition: background 140ms, color 140ms;
 }
 .view-seg button:hover { color: #FFFFFF; }
-.view-seg button.active { background: var(--ws-elev); color: #FFFFFF; }
+.view-seg button.active { background: #262626; color: #FFFFFF; }
 .plus-btn {
   width: 34px; height: 34px; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center;
-  color: var(--ws-t2); background: transparent; transition: background 140ms, color 140ms;
+  color: rgba(255,255,255,0.72); background: transparent; transition: background 140ms, color 140ms;
 }
-.plus-btn:hover { background: var(--ws-hover); color: #FFFFFF; }
+.plus-btn:hover { background: rgba(255,255,255,0.10); color: #FFFFFF; }
+.mic-btn {
+  position: relative; width: 34px; height: 34px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,0.72); background: transparent;
+  transition: background 140ms, color 140ms, box-shadow 180ms;
+}
+.mic-btn:hover { background: rgba(255,255,255,0.10); color: #FFFFFF; }
+.mic-btn.recording {
+  background: rgba(51, 205, 150, 0.16);
+  color: #33CD96;
+  box-shadow: 0 0 0 1px rgba(51, 205, 150, 0.45);
+  animation: micPulse 1.35s ease-in-out infinite;
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(51, 205, 150, 0.45), 0 0 0 0 rgba(51, 205, 150, 0.32); }
+  50%      { box-shadow: 0 0 0 1px rgba(51, 205, 150, 0.65), 0 0 0 6px rgba(51, 205, 150, 0); }
+}
 .model-trigger {
-  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px;
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
   border-radius: 999px; color: var(--ws-t2); font-size: 13px; font-weight: 500;
-  transition: background 140ms, color 140ms; white-space: nowrap;
+  border: 1px solid transparent;
+  transition: background 140ms, color 140ms, border-color 140ms; white-space: nowrap;
 }
-.model-trigger:hover { background: var(--ws-hover); color: #FFFFFF; }
+.model-trigger:hover { background: #222222; border-color: #363636; color: #FFFFFF; }
 .flow-menu.left { right: auto; left: 0; }
-.model-opt { flex-direction: column; align-items: flex-start !important; gap: 2px; padding: 9px 12px !important; }
+.flow-menu.flip-up { top: auto !important; bottom: calc(100% + 8px) !important; }
+.agent-seg-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px 6px 2px; }
+.agent-seg-row button {
+  height: 30px; padding: 0 6px !important; justify-content: center !important;
+  border-radius: 8px; font-size: 12px !important; font-weight: 500;
+  color: var(--ws-t2) !important; background: #141414; border: 1px solid #262626;
+  transition: background 140ms, border-color 140ms, color 140ms;
+}
+.agent-seg-row button:hover { background: #222222; color: #FFFFFF !important; }
+.agent-seg-row button.active {
+  background: rgba(51, 205, 150, 0.14); border-color: rgba(51, 205, 150, 0.45);
+  color: #FFFFFF !important; font-weight: 600;
+}
+.agent-seg-desc { padding: 4px 8px 4px; font-size: 11px; color: var(--ws-t3); line-height: 1.45; }
+.model-opt { flex-direction: column; align-items: flex-start !important; gap: 2px; padding: 8px 10px !important; border: 1px solid transparent; }
 .model-opt-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .model-opt-sub { font-size: 11px; color: var(--ws-t3); }
-.model-opt.active { background: rgba(255,255,255,0.09); }
-.eng-mini-row { display: flex; gap: 4px; padding: 4px 6px 2px; }
+.model-opt.active { background: #242424; border-color: rgba(51, 205, 150, 0.34); }
+.eng-mini-row { display: flex; gap: 4px; padding: 4px 6px 4px; }
 .eng-mini-row button {
-  flex: 1; height: 26px; padding: 0 !important; justify-content: center !important;
-  border-radius: 7px; font-size: 11px !important; color: var(--ws-t3) !important; background: rgba(255,255,255,0.04);
+  flex: 1; height: 28px; padding: 0 !important; justify-content: center !important;
+  border-radius: 8px; font-size: 11.5px !important; color: var(--ws-t2) !important; background: #141414; border: 1px solid #262626;
 }
-.eng-mini-row button.active { background: rgba(255,255,255,0.16); color: #FFFFFF !important; font-weight: 600; }
+.eng-mini-row button:hover { background: #222222; color: #FFFFFF !important; }
+.eng-mini-row button.active { background: #2A2A2A; border-color: #484848; color: #FFFFFF !important; font-weight: 600; }
 
-/* Direct "在画布中创建 ›" Centered CTA */
-.canvas-entry-row { display: flex; justify-content: center; margin-top: -4px; }
+/* Direct "在画布中创建 ›" Centered CTA — clean neutral dark pill */
+.canvas-entry-row { position: relative; z-index: 5; display: flex; justify-content: center; margin-top: -2px; }
 .canvas-entry-btn {
-  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 20px;
-  border-radius: 999px; background: var(--ws-card); border: 1px solid rgba(255,255,255,0.13);
-  color: var(--ws-t1); font-size: 13px; font-weight: 500;
-  transition: background 150ms, border-color 150ms, transform 140ms;
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 20px;
+  border-radius: 999px; background: #161616; border: 1px solid #2C2C2C;
+  color: var(--ws-t2); font-size: 13px; font-weight: 500;
+  transition: background 150ms, border-color 150ms, color 150ms, transform 140ms;
 }
-.canvas-entry-btn:hover { background: var(--ws-card-hover); border-color: rgba(255,255,255,0.28); transform: translateY(-1px); }
+.canvas-entry-btn:hover { background: #1E1E1E; border-color: #484848; color: #FFFFFF; transform: translateY(-1px); }
 
 /* Community / Inspiration Gallery + External Filter */
 .comm-sec { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
@@ -262,33 +439,49 @@ svg { flex-shrink: 0; display: block; }
 /* =====================================================================
    1b. WELCOME v4 · 3D Latent-Space Grid Hero + Single-Image Analysis + Async Feed
    ===================================================================== */
-#ws-welcome { position: relative; padding: 76px 24px 64px; }
+#ws-welcome { position: relative; padding: 0 28px 64px; }
 #ws-welcome .wel-wrap { position: relative; z-index: 1; }
-#ws-welcome:not(.feed) .wel-composer { width: 100%; max-width: 780px; align-self: center; }
+#ws-welcome:not(.feed) .wel-composer { width: 100%; max-width: 760px; align-self: center; }
 #ws-welcome .wel-composer {
-  background: rgba(18,18,20,0.80);
-  backdrop-filter: blur(22px) saturate(1.08); -webkit-backdrop-filter: blur(22px) saturate(1.08);
+  background: rgba(18, 18, 18, 0.90);
+  backdrop-filter: blur(22px) saturate(135%); -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+#ws-welcome .wel-composer:hover,
+#ws-welcome .wel-composer:focus-within,
+#ws-welcome .wel-composer.dragover,
+#ws-welcome .wel-composer.atlas-drag {
+  background: rgba(20, 20, 20, 0.96);
+}
+#ws-welcome.feed .wel-composer {
+  top: auto; bottom: 0; max-width: 1060px; align-self: center; width: 100%;
+}
+#ws-welcome.feed .wel-sticky-veil { display: none; }
+/* Lower scrolling layer: Centered Quick Capsule Bar + Full-Width Mind Palace */
+.wel-lower {
+  position: relative; z-index: 10; width: 100%; display: flex; flex-direction: column; gap: 34px;
+  margin-top: 18px;
 }
 .wel-h1 { text-shadow: 0 4px 32px rgba(0,0,0,0.88); }
 .wel-sub { color: rgba(255,255,255,0.58); text-shadow: 0 2px 18px rgba(0,0,0,0.88); }
 
-/* Top 2/3 3D Latent-Space Grid + Untextured Dark Clay Models (elevated architectural vantage) */
+/* Top 2/3 3D Latent-Space Grid (with rhythmic VI brand wave) + Dark Clay Wireframe Models */
 .hero-latent {
   position: absolute; top: 0; left: 0; right: 0;
   height: 67vh; min-height: 520px;
   overflow: hidden; pointer-events: none; z-index: 0;
   background: #000000;
 }
-#hero-latent-canvas {
-  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+#hero-latent-canvas, #hero-3d-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
 }
 .hero-latent::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
   background:
-    radial-gradient(ellipse 40% 34% at 50% 42%, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0.06) 66%, rgba(0,0,0,0) 100%),
-    linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 76%, rgba(0,0,0,0.72) 92%, #000000 100%);
+    radial-gradient(ellipse 40% 34% at 50% 42%, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.05) 66%, rgba(0,0,0,0) 100%),
+    linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 76%, rgba(0,0,0,0.72) 92%, #000000 100%);
 }
-#ws-welcome.feed .hero-latent, #ws-welcome.feed .wel-head, #ws-welcome.feed .canvas-entry-row { display: none; }
+#ws-welcome.feed .hero-latent, #ws-welcome.feed .wel-head, #ws-welcome.feed .wel-rail-wrap, #ws-welcome.feed .wel-drawer { display: none !important; }
+#ws-welcome.feed .drop-triad { display: none; }
 
 /* Composer: single-image / multi-view input strip */
 .in-strip { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -390,23 +583,42 @@ svg { flex-shrink: 0; display: block; }
 .menu-sec-lbl { padding: 6px 11px 2px; font-size: 10.5px; color: var(--ws-t3); letter-spacing: 0.04em; }
 .menu-foot { padding: 6px 11px 4px; font-size: 10.5px; color: var(--ws-t3); }
 
-/* Spacious Mind Palace Gallery & Workshop Cases */
-.wel-discover { display: flex; flex-direction: column; gap: 68px; margin-top: max(56px, 9vh); }
-.mp-sec, .cases-sec { display: flex; flex-direction: column; gap: 20px; }
-.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.sec-head-l { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.sec-head-r { display: flex; align-items: center; gap: 12px; }
+/* Spacious Full-Width Mind Palace Gallery (Asset Library layout) & Workshop Cases */
+.wel-discover { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; gap: 60px; margin-top: 0; }
+.mp-sec, .cases-sec { position: relative; width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.sec-head { position: relative; z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.sec-head-l { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sec-head-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .sec-title { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; color: #FFFFFF; }
+.sec-title-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 16px; font-weight: 500; letter-spacing: -0.01em; color: #FFFFFF;
+  transition: color 140ms;
+}
+.sec-title-link .sec-chev { color: var(--ws-t3); font-size: 17px; line-height: 1; transition: transform 160ms ease, color 140ms; }
+.sec-title-link:hover .sec-chev { color: #FFFFFF; transform: translateX(3px); }
 .sec-sub { font-size: 12.5px; color: var(--ws-t3); }
 .sec-link { font-size: 12.5px; color: var(--ws-t3); transition: color 140ms; white-space: nowrap; }
 .sec-link:hover { color: #FFFFFF; }
 
 .mp-search-wrap {
-  position: relative; display: flex; align-items: center; width: 256px; height: 34px;
-  border-radius: 999px; background: #141416; border: 1px solid rgba(255,255,255,0.10);
-  padding: 0 12px; gap: 8px; transition: border-color 150ms, background 150ms;
+  position: relative; isolation: isolate; display: flex; align-items: center; width: 256px; height: 34px;
+  border-radius: 999px; background: #161616; border: 1px solid #262626;
+  padding: 0 12px; gap: 8px; transition: border-color 160ms, background 160ms;
 }
-.mp-search-wrap:focus-within { border-color: rgba(255,255,255,0.28); background: #18181B; }
+.mp-search-wrap::after {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(96deg, #33CD96 0%, #2FB1FF 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0; transition: opacity 180ms ease;
+}
+.mp-search-wrap:hover,
+.mp-search-wrap:focus-within { border-color: transparent; background: #1A1A1A; }
+.mp-search-wrap:hover::after,
+.mp-search-wrap:focus-within::after { opacity: 1; }
 .mp-search-wrap svg { color: var(--ws-t3); }
 .mp-search-in {
   flex: 1; min-width: 0; background: transparent; border: none; color: #FFFFFF; font-size: 12.5px;
@@ -414,42 +626,40 @@ svg { flex-shrink: 0; display: block; }
 .mp-search-in::placeholder { color: var(--ws-t3); }
 .mp-search-clr {
   width: 18px; height: 18px; border-radius: 50%; display: none; align-items: center; justify-content: center;
-  background: rgba(255,255,255,0.12); color: #FFFFFF; font-size: 11px;
+  background: #262626; color: #FFFFFF; font-size: 11px;
 }
 .mp-search-clr.show { display: inline-flex; }
 
 .mp-scope-seg {
-  display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(255,255,255,0.06);
+  display: inline-flex; padding: 2px; border-radius: 999px; background: #161616; border: 1px solid #262626;
 }
 .mp-scope-seg button {
   height: 26px; padding: 0 11px; border-radius: 999px; font-size: 12px; color: var(--ws-t3);
   transition: background 140ms, color 140ms;
 }
 .mp-scope-seg button:hover { color: #FFFFFF; }
-.mp-scope-seg button.active { background: var(--ws-elev); color: #FFFFFF; font-weight: 500; }
+.mp-scope-seg button.active { background: #262626; color: #FFFFFF; font-weight: 500; }
 
-.mp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 46%), 1fr)); gap: 12px; width: 100%; }
 .mp-card {
-  aspect-ratio: 1 / 1; width: 100%; border-radius: 14px; overflow: hidden; background: #131315;
+  aspect-ratio: 1 / 1; width: 100%; border-radius: 12px; overflow: hidden; background: #161616;
   position: relative; display: flex; align-items: center; justify-content: center;
   text-align: left; cursor: grab;
-  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  transition: background 180ms ease;
 }
-.mp-card:hover { background: #1A1A1D; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+.mp-card:hover { background: #1E1E1E; }
 .mp-card:active { cursor: grabbing; }
 .mp-card.dragging { opacity: 0.45; transform: scale(0.97); }
 .mp-stage {
-  width: 100%; height: 100%; padding: 28px; display: flex; align-items: center; justify-content: center; position: relative;
-  background: radial-gradient(circle at 50% 60%, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0) 72%);
+  width: 100%; height: 100%; padding: 20px; display: flex; align-items: center; justify-content: center; position: relative;
+  background: transparent;
 }
 .mp-stage img {
   max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block;
-  pointer-events: none; transition: transform 280ms ease;
-  filter: drop-shadow(0 10px 18px rgba(0,0,0,0.55));
+  pointer-events: none; transition: opacity 220ms ease;
 }
-.mp-card:hover .mp-stage img { transform: scale(1.05); }
 .mp-grip {
-  position: absolute; top: 10px; left: 50%; z-index: 3;
+  position: absolute; top: 10px; left: 50%; z-index: 4;
   transform: translate(-50%, -3px);
   display: inline-flex; align-items: center; justify-content: center;
   padding: 4px 8px; border-radius: 999px;
@@ -458,17 +668,17 @@ svg { flex-shrink: 0; display: block; }
 }
 .mp-card:hover .mp-grip, .mp-card:focus-visible .mp-grip { opacity: 1; transform: translate(-50%, 0); color: #FFFFFF; }
 .mp-hover-name {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
-  padding: 28px 14px 12px; pointer-events: none;
-  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.82) 100%);
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+  padding: 52px 14px 12px; pointer-events: none;
+  background: linear-gradient(to top, #1E1E1E 0%, rgba(30,30,30,0.80) 32%, rgba(30,30,30,0.38) 64%, transparent 100%);
   display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
-  opacity: 0; transform: translateY(5px); transition: opacity 160ms ease, transform 160ms ease;
+  opacity: 0; transform: translateY(4px); transition: opacity 200ms ease, transform 200ms ease;
 }
 .mp-card:hover .mp-hover-name, .mp-card:focus-visible .mp-hover-name { opacity: 1; transform: translateY(0); }
 .mp-name { font-size: 13px; font-weight: 500; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mp-empty {
-  grid-column: 1 / -1; padding: 40px 16px; text-align: center; border-radius: 14px;
-  background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.08);
+  grid-column: 1 / -1; padding: 40px 16px; text-align: center; border-radius: 12px;
+  background: #161616; border: 1px dashed #2E2E2E;
   font-size: 13px; color: var(--ws-t3); display: flex; flex-direction: column; align-items: center; gap: 10px;
 }
 .mp-more-row { display: flex; justify-content: center; margin-top: 2px; }
@@ -477,36 +687,37 @@ svg { flex-shrink: 0; display: block; }
 .atlas-drop-dock {
   position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-16px); z-index: 90;
   height: 44px; padding: 0 22px; border-radius: 999px;
-  background: rgba(24,24,28,0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  border: 1px dashed rgba(255,255,255,0.42); color: #FFFFFF; font-size: 13px; font-weight: 500;
+  background: rgba(22,22,22,0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(51,205,150,0.55); color: #FFFFFF; font-size: 13px; font-weight: 500;
   display: inline-flex; align-items: center; gap: 8px;
   opacity: 0; pointer-events: none; transition: opacity 180ms, transform 180ms, border-color 140ms, background 140ms;
   box-shadow: 0 16px 36px rgba(0,0,0,0.65);
 }
 .atlas-drop-dock.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
-.atlas-drop-dock.over { border-style: solid; border-color: #FFFFFF; background: rgba(42,42,48,0.98); transform: translateX(-50%) scale(1.03); }
+.atlas-drop-dock.over { border-color: #33CD96; background: #1E1E1E; transform: translateX(-50%) scale(1.03); }
 .mp-drag-ghost {
   position: fixed; left: 0; top: 0; z-index: 1400; pointer-events: none;
-  width: 96px; height: 96px; padding: 10px; border-radius: 14px;
-  background: rgba(24,24,28,0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 20px 44px rgba(0,0,0,0.72);
+  width: 96px; height: 96px; padding: 10px; border-radius: 12px;
+  background: rgba(22,22,22,0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(51,205,150,0.55); box-shadow: 0 20px 44px rgba(0,0,0,0.72);
   display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%) scale(0.96);
 }
 .mp-drag-ghost img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 
 /* Editorial Workshop Cases -> direct to Dynamic Node Canvas */
-.cases-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 46%), 1fr)); gap: 12px; width: 100%; }
 .case-card {
-  border-radius: 14px; overflow: hidden; background: #131315; text-align: left;
-  display: flex; flex-direction: column; transition: background 160ms ease, transform 160ms ease;
+  position: relative; border-radius: 12px; overflow: hidden; background: #161616; text-align: left;
+  display: flex; flex-direction: column; transition: background 180ms ease;
 }
-.case-card:hover { background: #1A1A1D; transform: translateY(-2px); }
-.case-thumb { position: relative; height: 180px; background: #101012; overflow: hidden; }
+.case-card:hover { background: #1E1E1E; }
+.case-thumb { position: relative; height: 180px; background: #121212; overflow: hidden; }
 .case-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 320ms ease; }
 .case-card:hover .case-thumb img { transform: scale(1.04); }
 .case-enter {
   position: absolute; right: 10px; bottom: 10px; height: 28px; padding: 0 12px; border-radius: 999px;
-  background: rgba(255,255,255,0.94); color: #000000; font-size: 11.5px; font-weight: 600;
+  background: linear-gradient(96deg, #1B7F69 0%, #1A6EA8 100%); color: #FFFFFF; font-size: 11.5px; font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
   display: inline-flex; align-items: center; gap: 4px;
   opacity: 0; transform: translateY(4px); transition: opacity 150ms, transform 150ms;
 }
@@ -531,8 +742,10 @@ svg { flex-shrink: 0; display: block; }
 .feed-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .feed-grow { display: none; }
 #ws-welcome.feed { padding-top: 22px; padding-bottom: 16px; }
+body.in-shell #ws-welcome.feed { padding-top: 68px; }
 #ws-welcome.feed .wel-wrap { flex: 1 0 auto; }
 #ws-welcome.feed .feed-sec { display: flex; order: 1; }
+#ws-welcome.feed .wel-lower { order: 2; }
 #ws-welcome.feed .wel-discover { order: 2; }
 #ws-welcome.feed .wel-discover.hide { display: none; }
 #ws-welcome.feed .feed-grow { display: block; flex: 1; order: 8; }
@@ -592,6 +805,7 @@ svg { flex-shrink: 0; display: block; }
 #ws-studio.hidden { display: none; }
 
 .ws-subbar {
+  position: relative; z-index: 50;
   height: 52px; flex-shrink: 0; padding: 0 14px;
   background: #000000; border-bottom: 1px solid var(--ws-line);
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
@@ -622,19 +836,21 @@ svg { flex-shrink: 0; display: block; }
 .save-state { font-size: 11.5px; color: var(--ws-t3); margin-right: 4px; white-space: nowrap; }
 .ws-icon-btn[disabled] { opacity: 0.3; pointer-events: none; }
 
-.mode-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ws-card); }
+.mode-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: #161616; border: 1px solid #262626; }
 .mode-seg button {
   height: 28px; padding: 0 16px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
   color: var(--ws-t3); transition: background 140ms, color 140ms;
 }
 .mode-seg button:hover { color: #FFFFFF; }
-.mode-seg button.active { background: var(--ws-elev); color: #FFFFFF; }
+.mode-seg button.active { background: #262626; color: #FFFFFF; }
 
 .pop-wrap { position: relative; }
 .flow-menu {
-  position: absolute; top: calc(100% + 8px); right: 0; width: 208px; z-index: 60;
-  background: #1B1B1D; border: 1px solid var(--ws-line-def); border-radius: 16px;
-  padding: 6px; box-shadow: 0 16px 32px -8px rgba(0,0,0,0.6); display: none; flex-direction: column; gap: 2px;
+  position: absolute; top: calc(100% + 8px); right: 0; width: 208px; z-index: 120;
+  max-height: min(440px, calc(100vh - 96px)); overflow-y: auto;
+  background: #1A1A1A; border: 1px solid #363636; border-radius: 14px;
+  padding: 6px; box-shadow: 0 24px 64px rgba(0,0,0,0.92), 0 0 0 1px rgba(255,255,255,0.04);
+  display: none; flex-direction: column; gap: 2px;
 }
 .flow-menu.open { display: flex; }
 .flow-menu button {
@@ -663,10 +879,10 @@ svg { flex-shrink: 0; display: block; }
    ===================================================================== */
 .ws-viewport {
   flex: 1; min-width: 0; position: relative; overflow: hidden;
-  background: radial-gradient(circle at 50% 46%, #1B1B1D 0%, #0D0D0F 54%, #000000 100%);
+  background: radial-gradient(circle at 50% 46%, #1C1C1C 0%, #0E0E0E 54%, #000000 100%);
 }
-.ws-viewport.light-hard { background: radial-gradient(circle at 72% 24%, #272729 0%, #0F0F11 48%, #000000 100%); }
-.ws-viewport.light-outdoor { background: radial-gradient(circle at 50% 18%, #22262B 0%, #101214 52%, #000000 100%); }
+.ws-viewport.light-hard { background: radial-gradient(circle at 72% 24%, #262626 0%, #0F0F0F 48%, #000000 100%); }
+.ws-viewport.light-outdoor { background: radial-gradient(circle at 50% 18%, #222222 0%, #101010 52%, #000000 100%); }
 .vp-grid-floor {
   position: absolute; inset: 0; pointer-events: none; opacity: 0.12;
   background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
@@ -682,14 +898,14 @@ svg { flex-shrink: 0; display: block; }
 .vp-pin {
   position: absolute; pointer-events: auto; transform: translate(-50%, -50%);
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 7px;
-  border-radius: 999px; background: rgba(20,20,22,0.9);
-  border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.74);
-  font-size: 11px; font-weight: 500; opacity: 0.82;
+  border-radius: 999px; background: rgba(22,22,22,0.92);
+  border: 1px solid #363636; color: rgba(255,255,255,0.78);
+  font-size: 11px; font-weight: 500; opacity: 0.86;
   transition: opacity 140ms, background 140ms, color 140ms, border-color 140ms;
 }
-.vp-pin:hover { opacity: 1; color: #FFFFFF; border-color: rgba(255,255,255,0.3); }
-.vp-pin.active { opacity: 1; background: #FFFFFF; border-color: #FFFFFF; color: #000000; }
-.vp-pin.active .vp-pin-dot { background: #000000 !important; }
+.vp-pin:hover { opacity: 1; color: #FFFFFF; border-color: #484848; }
+.vp-pin.active { opacity: 1; background: linear-gradient(96deg, #1B7F69 0%, #1A6EA8 100%); border-color: transparent; color: #FFFFFF; }
+.vp-pin.active .vp-pin-dot { background: #FFFFFF !important; }
 .vp-pin-dot { width: 5px; height: 5px; border-radius: 50%; }
 
 .vp-top-left { position: absolute; top: 16px; left: 16px; z-index: 14; display: flex; align-items: flex-start; gap: 10px; }
@@ -708,25 +924,25 @@ svg { flex-shrink: 0; display: block; }
 .vp-top-bar {
   position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 14;
   display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
-  background: rgba(20,20,22,0.92); border: 1px solid var(--ws-line);
+  background: rgba(22,22,22,0.94); border: 1px solid #262626;
 }
 .vp-top-bar button { height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; color: var(--ws-t3); transition: background 120ms, color 120ms; }
 .vp-top-bar button:hover { color: #FFFFFF; }
-.vp-top-bar button.active { background: var(--ws-active); color: #FFFFFF; font-weight: 500; }
+.vp-top-bar button.active { background: #262626; color: #FFFFFF; font-weight: 500; }
 .vp-chan-wrap { position: relative; }
 .vp-chan-pop {
   position: absolute; top: calc(100% + 8px); right: 0; width: 140px; padding: 5px;
-  border-radius: 14px; background: #1B1B1D; border: 1px solid var(--ws-line-def); box-shadow: 0 16px 32px rgba(0,0,0,0.6);
+  border-radius: 12px; background: #1E1E1E; border: 1px solid #363636; box-shadow: 0 20px 44px rgba(0,0,0,0.8);
   display: none; flex-direction: column; gap: 2px;
 }
 .vp-chan-pop.open { display: flex; }
 .vp-chan-pop button { width: 100%; text-align: left; border-radius: 8px; padding: 7px 10px; height: auto; color: var(--ws-t2); }
-.vp-chan-pop button:hover { background: var(--ws-hover); color: #FFFFFF; }
+.vp-chan-pop button:hover { background: #262626; color: #FFFFFF; }
 
 .vp-dock {
   position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 14;
   display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 999px;
-  background: rgba(20,20,22,0.94); border: 1px solid var(--ws-line); white-space: nowrap; max-width: calc(100% - 32px);
+  background: rgba(22,22,22,0.94); border: 1px solid #262626; white-space: nowrap; max-width: calc(100% - 32px);
 }
 .vp-parts { display: inline-flex; align-items: center; gap: 2px; overflow-x: auto; max-width: 420px; }
 .vp-parts::-webkit-scrollbar { height: 0; }
@@ -804,9 +1020,9 @@ svg { flex-shrink: 0; display: block; }
 .tl-item.user .tl-bubble { background: var(--ws-elev); color: #FFFFFF; border-bottom-right-radius: 4px; }
 .tl-item.agent .tl-bubble { background: var(--ws-card); color: var(--ws-t2); border-bottom-left-radius: 4px; }
 .tl-card { width: 100%; background: var(--ws-card); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.tl-item.user .tl-card { background: #1C1C1F; border: 1px solid rgba(255,255,255,0.06); }
+.tl-item.user .tl-card { background: #1E1E1E; border: 1px solid #2C2C2C; }
 .tl-thumbs { display: flex; gap: 6px; }
-.tl-thumbs img { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; background: #0E0E10; }
+.tl-thumbs img { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; background: #0F0F0F; }
 .tl-prompt { font-size: 12.5px; color: #FFFFFF; line-height: 1.55; }
 .tl-prompt.muted { color: var(--ws-t3); }
 .tl-meta { font-size: 11.5px; color: var(--ws-t3); display: flex; flex-wrap: wrap; gap: 4px 8px; }
@@ -881,13 +1097,28 @@ svg { flex-shrink: 0; display: block; }
 .quick-chips::-webkit-scrollbar { height: 0; }
 .q-chip { flex-shrink: 0; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--ws-card); font-size: 11.5px; color: var(--ws-t2); }
 .q-chip:hover { background: var(--ws-card-hover); color: #FFFFFF; }
-.chat-in-box { display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 8px 14px; border-radius: 16px; background: var(--ws-card); border: 1px solid rgba(255,255,255,0.12); transition: border-color 150ms; }
-.chat-in-box:focus-within { border-color: rgba(255,255,255,0.26); }
+.chat-in-box {
+  position: relative; isolation: isolate;
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 8px 14px;
+  border-radius: 14px; background: #161616; border: 1px solid #2C2C2C;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.chat-in-box::after {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(96deg, #33CD96 0%, #2FB1FF 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0; transition: opacity 180ms ease;
+}
+.chat-in-box:focus-within { border-color: transparent; background: #1A1A1A; }
+.chat-in-box:focus-within::after { opacity: 1; }
 .chat-in { width: 100%; min-height: 40px; max-height: 96px; resize: none; border: none; background: transparent; color: #FFFFFF; font-size: 13px; line-height: 1.5; outline: none; padding: 0; }
-.chat-in::placeholder { color: rgba(255,255,255,0.38); }
+.chat-in::placeholder { color: var(--ws-t3); }
 .chat-in-bar { display: flex; align-items: center; justify-content: space-between; }
-.send-circle { width: 28px; height: 28px; border-radius: 999px; background: var(--ws-elev); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; transition: background 140ms, transform 120ms; }
-.send-circle:hover { background: #3A3B3D; }
+.send-circle { width: 28px; height: 28px; border-radius: 999px; background: #262626; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; transition: background 150ms, transform 120ms; }
+.send-circle:hover { background: linear-gradient(96deg, #1B7F69 0%, #1A6EA8 100%); }
 .send-circle:active { transform: scale(0.94); }
 .rt-action { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
 .rt-action-txt { font-size: 12px; color: var(--ws-t3); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -919,7 +1150,7 @@ svg { flex-shrink: 0; display: block; }
   user-select: none; cursor: pointer; transition: border-color 140ms, background 140ms;
 }
 .cv-node:hover { border-color: var(--ws-line-strong); background: var(--ws-card-hover); }
-.cv-node.selected { border-color: #FFFFFF; }
+.cv-node.selected { border-color: #33CD96; box-shadow: 0 0 0 1px rgba(51, 205, 150, 0.28); }
 .cv-n-hd { padding: 10px 11px 6px; display: flex; align-items: center; gap: 7px; }
 .cv-n-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3); flex-shrink: 0; }
 .cv-n-dot.cached { background: var(--ws-green); }
@@ -941,15 +1172,15 @@ svg { flex-shrink: 0; display: block; }
 
 .cv-plus {
   position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
-  background: #1B1B1D; border: 1px solid rgba(255,255,255,0.28); color: var(--ws-t2);
+  background: #1E1E1E; border: 1px solid #484848; color: var(--ws-t2);
   font-size: 13px; line-height: 1; display: flex; align-items: center; justify-content: center;
-  opacity: 0.55; transition: opacity 120ms, background 120ms, color 120ms; z-index: 6;
+  opacity: 0.6; transition: opacity 120ms, background 120ms, color 120ms; z-index: 6;
 }
-.cv-plus:hover { opacity: 1; background: #FFFFFF; color: #000000; border-color: #FFFFFF; }
+.cv-plus:hover { opacity: 1; background: linear-gradient(96deg, #1B7F69 0%, #1A6EA8 100%); color: #FFFFFF; border-color: transparent; }
 .cv-tbar {
   position: absolute; z-index: 7; display: flex; align-items: center; gap: 2px; padding: 3px;
-  border-radius: 999px; background: #1B1B1D; border: 1px solid var(--ws-line-def);
-  box-shadow: 0 10px 24px rgba(0,0,0,0.55); white-space: nowrap; transform: translateY(-100%);
+  border-radius: 999px; background: #1E1E1E; border: 1px solid #363636;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.72); white-space: nowrap; transform: translateY(-100%);
 }
 .cv-tbar button { height: 26px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; color: var(--ws-t2); }
 .cv-tbar button:hover { background: var(--ws-hover); color: #FFFFFF; }
@@ -978,11 +1209,11 @@ svg { flex-shrink: 0; display: block; }
 .cv-empty-sub { font-size: 12.5px; color: var(--ws-t3); margin-bottom: 18px; }
 .cv-empty-grid { display: grid; grid-template-columns: repeat(3, 176px); gap: 12px; }
 .cv-start {
-  height: 140px; border-radius: 16px; background: var(--ws-card); border: 1px solid var(--ws-line);
+  position: relative; height: 140px; border-radius: 12px; background: #161616; border: 1px solid #262626;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--ws-t2);
-  transition: background 150ms, border-color 150ms, transform 150ms;
+  transition: background 160ms, border-color 160ms, color 160ms;
 }
-.cv-start:hover { background: var(--ws-card-hover); border-color: var(--ws-line-strong); color: #FFFFFF; transform: translateY(-2px); }
+.cv-start:hover { background: #1E1E1E; border-color: transparent; color: #FFFFFF; }
 .cv-start-t { font-size: 13.5px; font-weight: 500; color: #FFFFFF; }
 .cv-start-s { font-size: 11.5px; color: var(--ws-t3); }
 
@@ -1042,23 +1273,285 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
    ===================================================================== */
 .mp-batch-demo-btn {
   display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px;
-  border-radius: 999px; background: #161616; border: 1px solid rgba(255,255,255,0.14);
-  color: #E5E5E5; font-size: 11.5px; font-weight: 500; white-space: nowrap;
+  border-radius: 999px; background: #161616; border: 1px solid #2C2C2C;
+  color: #C6C6C6; font-size: 11.5px; font-weight: 500; white-space: nowrap;
   transition: background 140ms, border-color 140ms, color 140ms;
 }
-.mp-batch-demo-btn:hover { background: #1E1E1E; border-color: rgba(255,255,255,0.28); color: #FFFFFF; }
-.mp-batch-demo-btn i { width: 6px; height: 6px; border-radius: 50%; background: var(--ws-yellow); }
+.mp-batch-demo-btn:hover { background: #1E1E1E; border-color: rgba(51, 205, 150, 0.45); color: #FFFFFF; }
+.mp-batch-demo-btn i { width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(135deg, #33CD96 0%, #2FB1FF 100%); }
 
-/* Recent Batch Sessions strip on Welcome */
-.batch-hist-sec { display: none; flex-direction: column; gap: 12px; }
-.batch-hist-sec.show { display: flex; }
-.bh-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.bh-card {
-  background: #161616; border: 1px solid rgba(255,255,255,0.09); border-radius: 14px;
-  padding: 13px 14px; display: flex; flex-direction: column; gap: 10px; text-align: left;
+/* Centered Horizontal Quick Capsule Bar below Composer + Slide-Out Drawer (Projects & Cases) */
+.wel-rail-wrap {
+  display: flex; justify-content: center; width: 100%;
+}
+.wel-rail {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px; border-radius: 999px;
+  background: rgba(18, 18, 20, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+#ws-welcome.hidden .wel-drawer { display: none; }
+
+.rail-btn {
+  position: relative; height: 32px; padding: 0 13px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  color: rgba(255, 255, 255, 0.72); background: transparent; white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease;
+}
+.rail-btn:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.rail-btn.active {
+  background: rgba(255, 255, 255, 0.13); color: #FFFFFF;
+}
+.rail-btn.active::after {
+  content: ""; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 2px; border-radius: 99px;
+  background: linear-gradient(90deg, #33CD96 0%, #2FB1FF 100%);
+}
+.rail-btn-new {
+  color: #FFFFFF; padding: 0 14px 0 9px;
+}
+.rail-btn-new:hover {
+  background: rgba(255, 255, 255, 0.10);
+}
+.rail-btn-new .rail-plus-box {
+  width: 20px; height: 20px; border-radius: 999px;
+  background: #F2F2F2; color: #0B0C0E;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 160ms cubic-bezier(.22, 1, .36, 1), background 150ms ease;
+}
+.rail-btn-new:hover .rail-plus-box { transform: scale(1.07); background: #FFFFFF; }
+.rail-lbl { font-size: 12.5px; font-weight: 500; line-height: 1; letter-spacing: 0.01em; }
+.rail-badge {
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.72); font-size: 10.5px; font-weight: 500; font-family: var(--ws-mono);
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+}
+.rail-btn.active .rail-badge { background: rgba(51, 205, 150, 0.18); color: #33CD96; }
+.rail-badge:empty { display: none; }
+.rail-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.10); margin: 0 2px; }
+
+/* Slide-out frosted Left Drawer */
+.wel-drawer {
+  position: fixed; left: 20px; top: 22px; bottom: 20px; width: 316px; max-width: calc(100vw - 40px);
+  z-index: 86; border-radius: 18px;
+  background: rgba(14, 14, 15, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  display: flex; flex-direction: column; overflow: hidden;
+  opacity: 0; pointer-events: none; transform: translateX(-16px);
+  transition: opacity 190ms ease, transform 240ms cubic-bezier(.22, 1, .36, 1);
+}
+body.in-shell .wel-drawer { top: 76px; }
+.wel-drawer.open { opacity: 1; pointer-events: auto; transform: translateX(0); }
+
+.drw-head {
+  padding: 12px 12px 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07); flex-shrink: 0;
+}
+.drw-tabs {
+  display: inline-flex; padding: 3px; border-radius: 10px; background: #161616; border: 1px solid #262626; gap: 2px;
+}
+.drw-tab {
+  height: 28px; padding: 0 11px; border-radius: 7px; font-size: 12.5px; font-weight: 500;
+  color: var(--ws-t3); display: inline-flex; align-items: center; gap: 5px;
+  transition: background 140ms, color 140ms;
+}
+.drw-tab:hover { color: rgba(255, 255, 255, 0.88); }
+.drw-tab.active { background: #262626; color: #FFFFFF; }
+.drw-tab-cnt { font-family: var(--ws-mono); font-size: 10.5px; opacity: 0.65; }
+.drw-acts { display: flex; align-items: center; gap: 4px; }
+.drw-icon-btn {
+  width: 28px; height: 28px; border-radius: 8px; color: var(--ws-t3);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 140ms, color 140ms;
+}
+.drw-icon-btn:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.drw-icon-btn.pinned { background: rgba(51, 205, 150, 0.14); color: #33CD96; }
+
+.drw-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.drw-panel { display: flex; flex-direction: column; gap: 8px; }
+.drw-panel.hidden { display: none; }
+
+.drw-new-btn {
+  width: 100%; height: 42px; padding: 0 14px; border-radius: 12px;
+  background: #18181A; border: 1px solid #2C2C2E; color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 13px; font-weight: 500;
+  transition: background 150ms, border-color 150ms, transform 150ms;
+}
+.drw-new-btn:hover { background: #222224; border-color: rgba(255, 255, 255, 0.24); }
+.drw-new-btn .drw-plus {
+  width: 20px; height: 20px; border-radius: 6px; background: #FFFFFF; color: #0B0C0E;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+.drw-proj-list { display: flex; flex-direction: column; gap: 6px; }
+.drw-proj-item {
+  width: 100%; padding: 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.025);
+  border: 1px solid transparent; display: flex; align-items: center; gap: 11px; text-align: left;
   transition: background 140ms, border-color 140ms;
 }
-.bh-card:hover { background: #1E1E1E; border-color: rgba(255,255,255,0.18); }
+.drw-proj-item:hover { background: #1C1C1E; border-color: rgba(255, 255, 255, 0.09); }
+.drw-proj-thumb {
+  width: 48px; height: 48px; border-radius: 9px; overflow: hidden; flex-shrink: 0;
+  background: #141416; border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex; align-items: center; justify-content: center;
+}
+.drw-proj-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.drw-proj-thumb.is-cutout { padding: 4px; background: radial-gradient(circle at 50% 45%, #242426 0%, #141416 100%); }
+.drw-proj-thumb.is-cutout img { object-fit: contain; }
+.drw-proj-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.drw-proj-name { font-size: 13px; font-weight: 500; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drw-proj-sub { font-size: 11px; color: var(--ws-t3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.drw-tag {
+  padding: 1px 6px; border-radius: 999px; font-size: 10px; font-family: var(--ws-mono);
+  background: rgba(51, 205, 150, 0.14); color: #33CD96;
+}
+.drw-tag.run { background: rgba(47, 177, 255, 0.16); color: #2FB1FF; }
+.drw-empty {
+  padding: 28px 12px; text-align: center; font-size: 12px; color: var(--ws-t3);
+  border: 1px dashed rgba(255, 255, 255, 0.08); border-radius: 12px;
+}
+
+.drw-cases-sub { font-size: 11.5px; color: var(--ws-t3); padding: 0 2px 2px; line-height: 1.5; }
+.drw-case-list { display: flex; flex-direction: column; gap: 10px; }
+.drw-case-card {
+  width: 100%; border-radius: 13px; overflow: hidden; text-align: left;
+  background: #161618; border: 1px solid #242426;
+  display: flex; flex-direction: column;
+  transition: border-color 160ms, background 160ms, transform 160ms;
+}
+.drw-case-card:hover { background: #1C1C1E; border-color: rgba(255, 255, 255, 0.20); transform: translateY(-1px); }
+.drw-case-media {
+  position: relative; width: 100%; height: 116px; background: radial-gradient(circle at 50% 48%, #242426 0%, #101012 100%);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 8px;
+}
+.drw-case-media img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 240ms ease; }
+.drw-case-card:hover .drw-case-media img { transform: scale(1.04); }
+.drw-case-enter {
+  position: absolute; top: 8px; right: 8px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10.5px; color: #FFFFFF; opacity: 0; transition: opacity 160ms ease;
+}
+.drw-case-card:hover .drw-case-enter { opacity: 1; }
+.drw-case-body { padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 4px; }
+.drw-case-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drw-case-title { font-size: 13px; font-weight: 500; color: #FFFFFF; }
+.drw-case-nodes { font-size: 10.5px; font-family: var(--ws-mono); color: var(--ws-t3); }
+.drw-case-flow { font-size: 11px; color: var(--ws-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* LibTV-inspired My Projects Strip (legacy kept minimal for safety) */
+.proj-sec {
+  position: relative; z-index: 6; width: 100%; max-width: 1120px; align-self: center;
+  display: flex; flex-direction: column; gap: 10px;
+  margin-top: 22px;
+}
+.proj-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.proj-head-title { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.88); letter-spacing: -0.01em; }
+.proj-head-all {
+  font-size: 12.5px; color: var(--ws-t3); display: inline-flex; align-items: center; gap: 3px;
+  transition: color 140ms;
+}
+.proj-head-all:hover { color: #FFFFFF; }
+.proj-tray {
+  background: rgba(15, 15, 15, 0.86);
+  border: 1px solid #262626;
+  border-radius: 18px;
+  padding: 10px;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.proj-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1040px) { .proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Card #1: New Canvas — 1:1 square, shared hero latent-space fine grid + cursor-tracking brand rim glow */
+.proj-new-card {
+  position: relative; isolation: isolate; aspect-ratio: 1 / 1; width: 100%; border-radius: 12px; overflow: hidden;
+  background: #080808; border: 1px solid #242424;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  text-align: center; cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.proj-new-card::after {
+  content: ""; position: absolute; inset: 0; z-index: 6; border-radius: inherit; padding: 1.5px;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(51, 205, 150, 0.90) 0%,
+    rgba(47, 177, 255, 0.64) 38%,
+    rgba(255, 255, 255, 0.14) 72%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.proj-new-card:hover { border-color: transparent; background: #0B0B0B; }
+.proj-new-card:hover::after { opacity: 1; }
+.proj-new-cv {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+}
+.proj-new-plus {
+  position: relative; z-index: 2; width: 44px; height: 44px; border-radius: 12px;
+  background: #F0F0F0; color: #0B0C0E;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.65);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 200ms cubic-bezier(.22, 1, .36, 1), background 180ms ease, color 180ms ease, box-shadow 200ms ease;
+}
+.proj-new-card:hover .proj-new-plus {
+  background: #FFFFFF;
+  color: #0B0C0E;
+  transform: translateY(-4px) scale(1.06);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.proj-new-lbl {
+  position: relative; z-index: 2; font-size: 13.5px; font-weight: 500; color: #FFFFFF;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+}
+
+/* Following Cards: Square 1:1 Project Asset Preview Cards (clean flat dark studio surface) */
+.proj-card {
+  position: relative; aspect-ratio: 1 / 1; width: 100%; border-radius: 12px; overflow: hidden;
+  background: #161616; text-align: left; cursor: pointer;
+  transition: background 180ms ease;
+}
+.proj-card:hover { background: #1E1E1E; }
+.proj-card-media {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: #161616;
+}
+.proj-card-media.is-cutout { padding: 18px 18px 42px; background: #161616; }
+.proj-card:hover .proj-card-media.is-cutout { background: #1E1E1E; }
+.proj-card-media img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 320ms cubic-bezier(.22, 1, .36, 1);
+}
+.proj-card-media.is-cutout img { object-fit: contain; }
+.proj-card:hover .proj-card-media img { transform: scale(1.05); }
+.proj-card-tag {
+  position: absolute; top: 9px; right: 9px; z-index: 3;
+  height: 20px; padding: 0 8px; border-radius: 999px;
+  background: rgba(10, 10, 10, 0.76); border: 1px solid rgba(255,255,255,0.12);
+  font-size: 10.5px; color: #D4D4D4; display: inline-flex; align-items: center; gap: 4px;
+}
+.proj-card-tag.run { color: #FAE319; border-color: rgba(250,227,25,0.28); }
+.proj-card-tag.done { color: #33CD96; border-color: rgba(51,205,150,0.28); }
+.proj-card-scrim {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding: 36px 13px 11px;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.68) 54%, rgba(0,0,0,0.92) 100%);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.proj-card-name {
+  font-size: 13.5px; font-weight: 500; color: #FFFFFF; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.proj-card-date { font-size: 11.5px; color: rgba(255,255,255,0.52); line-height: 1.3; }
 .bh-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .bh-title { font-size: 13px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bh-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #262626; color: #C4C7C5; white-space: nowrap; }
@@ -1153,7 +1646,8 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
 .bp-bill-sub { font-size: 11.5px; color: var(--ws-t3); }
 .bp-bill-sub.short { color: var(--ws-red); font-weight: 500; }
 .bp-foot-acts { display: flex; align-items: center; gap: 8px; }
-.ws-cta.topup-warn { background: var(--ws-yellow); color: #0B0C0E; }
+.ws-cta.topup-warn { background: var(--ws-yellow); color: #0B0C0E; box-shadow: none; }
+.ws-cta.topup-warn:hover { background: #FFE93B; color: #0B0C0E; box-shadow: 0 6px 18px rgba(250,227,25,0.24); }
 
 /* Studio Left Batch Queue Rail */
 .ws-batch-rail {
@@ -1272,12 +1766,44 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
   <section id="ws-welcome" aria-label="工坊创作起点">
     <div class="hero-latent" id="hero-latent" aria-hidden="true">
       <canvas id="hero-latent-canvas"></canvas>
+      <canvas id="hero-3d-canvas"></canvas>
     </div>
+
+    <!-- Slide-out Left Drawer: My Projects + Curated Workshop Cases -->
+    <aside class="wel-drawer" id="wel-drawer" aria-label="我的项目与工坊案例" aria-hidden="true">
+      <div class="drw-head">
+        <div class="drw-tabs" role="tablist" aria-label="侧栏切换">
+          <button type="button" class="drw-tab active" id="drw-tab-projects" data-drw-switch="projects" role="tab">我的项目 <span class="drw-tab-cnt" id="drw-proj-cnt"></span></button>
+          <button type="button" class="drw-tab" id="drw-tab-cases" data-drw-switch="cases" role="tab">工坊案例 <span class="drw-tab-cnt">4</span></button>
+        </div>
+        <div class="drw-acts">
+          <button type="button" class="drw-icon-btn" id="btn-drawer-pin" title="固定侧栏">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a1 1 0 0 1 1-1h.5V3h-9v2H8a1 1 0 0 1 1 1z"/></svg>
+          </button>
+          <button type="button" class="drw-icon-btn" id="btn-drawer-close" title="收起">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="drw-body">
+        <div class="drw-panel" id="drw-panel-projects">
+          <button type="button" class="drw-new-btn" id="btn-drw-new-canvas">
+            <span class="drw-plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span>新建画布创作</span>
+          </button>
+          <div class="drw-proj-list" id="drw-proj-list"></div>
+        </div>
+        <div class="drw-panel hidden" id="drw-panel-cases">
+          <div class="drw-cases-sub">点击任意案例直接进入节点画布，查看与复用完整构建链路</div>
+          <div class="drw-case-list" id="drw-case-list"></div>
+        </div>
+      </div>
+    </aside>
 
     <div class="wel-wrap">
       <div class="wel-head">
-        <h1 class="wel-h1">放一张参考图，智能分析并生成 3D 资产</h1>
-        <p class="wel-sub">自动分析形态结构与材质需求 · 优先复用 PBRMAX 8K 实扫库</p>
+        <h1 class="wel-h1">你的 3D 资产生产工坊</h1>
+        <p class="wel-sub">放入参考图，自动规划最优建模路线与 8K PBR 交付方案</p>
       </div>
 
       <!-- Async task feed (visible after first submit) -->
@@ -1295,6 +1821,11 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
         <div class="feed-grid" id="feed-grid"></div>
       </div>
 
+      <div class="wel-sticky-veil" aria-hidden="true">
+        <div class="wel-sticky-stage" id="wel-sticky-stage">
+          <canvas id="sticky-grid-canvas"></canvas>
+        </div>
+      </div>
       <div class="wel-composer" id="wel-composer">
         <input type="file" id="file-img-in" accept="image/*" multiple hidden />
         <input type="file" id="file-mesh-in" accept=".glb,.gltf,.fbx,.obj" hidden />
@@ -1302,9 +1833,9 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
         <div id="wel-drop-stage"></div>
         <div id="wel-analysis"></div>
 
-        <div class="wel-prompt-row hidden" id="wel-prompt-row">
+        <div class="wel-prompt-row" id="wel-prompt-row">
           <div class="wel-atts" id="wel-atts"></div>
-          <textarea id="wel-ta" class="wel-ta" rows="2" placeholder="可选：补充材质、尺寸或修改要求（输入 @ 引用实扫资产）…"></textarea>
+          <textarea id="wel-ta" class="wel-ta" rows="1" placeholder="描述你的创意，让 Agent 帮你拆解需求"></textarea>
         </div>
 
         <div class="wel-bar">
@@ -1313,15 +1844,10 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
               <button type="button" class="plus-btn" id="btn-wel-plus" title="更多输入" aria-label="更多输入">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
               </button>
-              <div class="flow-menu left" id="wel-plus-menu" role="menu" style="width:220px">
-                <button type="button" id="btn-pick-img"><span>上传本地图片</span><small>单图 / 多视角</small></button>
-                <button type="button" id="btn-pick-mp"><span>从心灵宫殿选图</span><small>参考图</small></button>
-                <button type="button" id="btn-pick-scan"><span>从实扫库引用</span><small>@</small></button>
+              <div class="flow-menu left" id="wel-plus-menu" role="menu" style="width:208px">
+                <button type="button" id="btn-pick-img"><span>上传参考图</span><small>单图 / 多视角</small></button>
                 <button type="button" id="btn-pick-mesh"><span>导入本地白模</span><small>GLB / FBX</small></button>
-                <hr />
-                <button type="button" id="btn-demo-single-menu"><span>试试示例单图</span><small>智能分析</small></button>
-                <button type="button" id="btn-demo-4v-menu"><span>载入示例多视图</span><small>4 视角</small></button>
-                <button type="button" id="btn-toggle-prompt"><span>输入文字描述</span><small>可选</small></button>
+                <button type="button" id="btn-pick-scan"><span>从实扫库引用</span><small>@ 母版</small></button>
               </div>
             </div>
           </div>
@@ -1331,20 +1857,14 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
                 <span id="wel-model-label">自动编排 · 3D 标准</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              <div class="flow-menu" id="wel-model-menu" style="width:280px" role="menu">
+              <div class="flow-menu" id="wel-model-menu" style="width:316px" role="menu">
                 <div class="menu-sec-lbl">Agent 编排</div>
-                <button type="button" class="model-opt active" data-agent="auto">
-                  <div class="model-opt-top"><span>自动编排</span><small>推荐</small></div>
-                  <span class="model-opt-sub">按图片自动组合实扫复用、精准结构与形态生成</span>
-                </button>
-                <button type="button" class="model-opt" data-agent="struct">
-                  <div class="model-opt-top"><span>结构优先</span></div>
-                  <span class="model-opt-sub">建筑、家具与硬表面，尺寸精准可调参</span>
-                </button>
-                <button type="button" class="model-opt" data-agent="organic">
-                  <div class="model-opt-top"><span>生成优先</span></div>
-                  <span class="model-opt-sub">生物、雕塑与复杂有机形体</span>
-                </button>
+                <div class="agent-seg-row" role="group" aria-label="Agent 编排模式">
+                  <button type="button" class="active" data-agent="auto">自动编排</button>
+                  <button type="button" data-agent="struct">结构优先</button>
+                  <button type="button" data-agent="organic">生成优先</button>
+                </div>
+                <div class="agent-seg-desc" id="wel-agent-desc">按图片自动组合实扫复用、精准结构与形态生成（推荐）</div>
                 <hr />
                 <div class="menu-sec-lbl">图生 3D 模型</div>
                 <button type="button" class="model-opt" data-tier="fast">
@@ -1367,70 +1887,63 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
                   <button type="button" data-weng="vfx">影视8K</button>
                   <button type="button" data-weng="print">打印</button>
                 </div>
-                <div class="menu-foot">更多 Agent 与生成模型即将接入</div>
               </div>
             </div>
-            <button type="button" class="ws-cta" style="height:38px;padding:0 20px;font-size:13.5px" id="btn-wel-plan"><span id="wel-cta-txt">12 积分生成 ↳</span></button>
+            <button type="button" class="mic-btn" id="btn-wel-mic" title="语音输入需求" aria-label="语音输入需求">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3M9 22h6"/></svg>
+            </button>
+            <button type="button" class="ws-cta is-idle" id="btn-wel-plan"><span id="wel-cta-txt">分析需求</span></button>
           </div>
         </div>
       </div>
 
-      <div class="canvas-entry-row">
-        <button type="button" class="canvas-entry-btn" id="btn-enter-canvas">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/></svg>
-          <span>在画布中创建</span>
-          <span style="opacity:.55">›</span>
-        </button>
-      </div>
-
-      <div class="wel-discover" id="wel-discover">
-        <div class="batch-hist-sec" id="batch-hist-sec">
-          <div class="sec-head">
-            <div class="sec-head-l">
-              <span class="sec-title">场景批次任务</span>
-              <span class="sec-sub">来自心灵宫殿原画拆解的批量 3D 生产队列，支持随时恢复查看</span>
-            </div>
-          </div>
-          <div class="bh-grid" id="bh-grid"></div>
+      <!-- Lower Scroll Layer: Centered Horizontal Quick Capsule Bar + Full-Width Mind Palace -->
+      <div class="wel-lower" id="wel-lower">
+        <div class="wel-rail-wrap">
+          <nav class="wel-rail" id="wel-rail" aria-label="工坊快捷导航">
+            <button type="button" class="rail-btn rail-btn-new" id="rail-btn-new" title="新建空白节点画布">
+              <span class="rail-plus-box" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+              <span class="rail-lbl">新建画布</span>
+            </button>
+            <div class="rail-sep" aria-hidden="true"></div>
+            <button type="button" class="rail-btn" id="rail-btn-projects" data-drw-tab="projects" title="我的项目">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+              <span class="rail-lbl">我的项目</span>
+              <span class="rail-badge" id="rail-proj-cnt"></span>
+            </button>
+            <div class="rail-sep" aria-hidden="true"></div>
+            <button type="button" class="rail-btn" id="rail-btn-cases" data-drw-tab="cases" title="工坊案例">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="15" y="4" width="6" height="6" rx="1.5"/><rect x="9" y="14" width="6" height="6" rx="1.5"/><path d="M9 7h6M12 10v4"/></svg>
+              <span class="rail-lbl">工坊案例</span>
+              <span class="rail-badge">4</span>
+            </button>
+          </nav>
         </div>
 
-        <div class="mp-sec" id="mp-sec">
-          <div class="sec-head">
-            <div class="sec-head-l" style="align-items:center">
-              <span class="sec-title">心灵宫殿</span>
-              <div class="mp-scope-seg" role="tablist" aria-label="心灵宫殿范围">
-                <button type="button" class="active" data-mpscope="bookmarks">我的收藏</button>
-                <button type="button" data-mpscope="all">全部图库</button>
+        <div class="wel-discover" id="wel-discover">
+          <div class="mp-sec" id="mp-sec">
+            <div class="sec-head">
+              <div class="sec-head-l">
+                <button type="button" class="sec-title-link" id="btn-goto-atlas" title="前往心灵宫殿"><span>心灵宫殿</span><span class="sec-chev">›</span></button>
+                <button type="button" class="mp-batch-demo-btn" id="btn-demo-batch-v2" title="模拟 pbrmax.handoff.v2 协议，体验 10 项混合来源批量生成"><i></i><span>批量导入体验 (10 项)</span></button>
               </div>
-              <button type="button" class="mp-batch-demo-btn" id="btn-demo-batch-v2" title="模拟 pbrmax.handoff.v2 协议，体验 10 项混合来源批量生成"><i></i><span>体验：原画拆解批量导入 (10 项)</span></button>
-            </div>
-            <div class="sec-head-r">
-              <div class="mp-search-wrap">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                <input type="text" id="mp-search-in" class="mp-search-in" placeholder="搜索心灵宫殿…" autocomplete="off" />
-                <button type="button" class="mp-search-clr" id="mp-search-clr" aria-label="清空搜索">×</button>
+              <div class="sec-head-r">
+                <div class="mp-scope-seg" role="tablist" aria-label="心灵宫殿范围">
+                  <button type="button" class="active" data-mpscope="bookmarks">我的收藏</button>
+                  <button type="button" data-mpscope="all">全部图库</button>
+                </div>
+                <div class="mp-search-wrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                  <input type="text" id="mp-search-in" class="mp-search-in" placeholder="搜索心灵宫殿…" autocomplete="off" />
+                  <button type="button" class="mp-search-clr" id="mp-search-clr" aria-label="清空搜索">×</button>
+                </div>
               </div>
-              <button type="button" class="sec-link" id="btn-goto-atlas">前往心灵宫殿 ›</button>
             </div>
+            <div class="mp-grid" id="mp-grid"></div>
+            <div class="mp-more-row" id="mp-more-row"></div>
           </div>
-          <div class="mp-grid" id="mp-grid"></div>
-          <div class="mp-more-row" id="mp-more-row"></div>
-        </div>
-
-        <div class="cases-sec" id="cases-sec">
-          <div class="sec-head">
-            <div class="sec-head-l">
-              <span class="sec-title">工坊案例</span>
-              <span class="sec-sub">点击直接进入节点画布，查看与复用构建链路</span>
-            </div>
-            <div class="sec-head-r">
-              <div class="pop-wrap">
-                <button type="button" class="ws-btn ws-btn-sm" id="btn-rec-menu">最近画布 ▾</button>
-                <div class="flow-menu" id="rec-menu" style="width:224px"></div>
-              </div>
-            </div>
-          </div>
-          <div class="cases-grid" id="cases-grid"></div>
         </div>
       </div>
       <div class="feed-grow"></div>
@@ -1944,7 +2457,8 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     batches: [],
     activeBatchId: null,
     activeBatchItemId: null,
-    batchExportEngine: 'ue5'
+    batchExportEngine: 'ue5',
+    projExpanded: false
   };
 
   var mainViewer = null, pipViewer = null, uidCounter = 1;
@@ -2020,14 +2534,22 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       if (raw) { var arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length) return arr; }
     } catch (_) {}
     return getSpace() === 'enterprise'
-      ? [{ id: 'ws-ent-1', name: '唐代雨后废墟 · 巨石', nodes: 3, engine: 'UE5', assetId: 'ast-004' }, { id: 'ws-ent-2', name: '旧街巷 · 8K 石柱', nodes: 3, engine: 'Blender', assetId: 'ast-001' }]
-      : [{ id: 'ws-per-1', name: '青苔大理石柱础', nodes: 3, engine: 'UE5', assetId: 'ast-001' }, { id: 'ws-per-2', name: '青铜兽首石质祭坛', nodes: 6, engine: 'UE5', assetId: 'ast-010' }, { id: 'ws-per-3', name: '古寺彩塑残件', nodes: 5, engine: 'Blender', assetId: 'ast-009' }];
+      ? [
+          { id: 'ws-ent-1', name: '唐代雨后废墟 · 巨石', nodes: 3, engine: 'UE5', assetId: 'ast-004', updatedAt: '12月24日', image: 'assets/rock/Rock.jpg' },
+          { id: 'ws-ent-2', name: '旧街巷 · 8K 石柱', nodes: 3, engine: 'Blender', assetId: 'ast-001', updatedAt: '12月21日', image: 'assets/SC70m841.png' },
+          { id: 'ws-ent-3', name: '琉璃瓦歇山方亭', nodes: 5, engine: 'UE5', assetId: 'ast-010', updatedAt: '12月18日', image: 'assets/landmarks/pavilion/front.png' }
+        ]
+      : [
+          { id: 'ws-per-1', name: '朱漆古建院门', nodes: 4, engine: 'UE5', assetId: 'ast-001', updatedAt: '12月24日', image: 'assets/landmarks/gate/front.png' },
+          { id: 'ws-per-2', name: '琉璃瓦方亭 · 实扫改造', nodes: 6, engine: 'UE5', assetId: 'ast-010', updatedAt: '12月21日', image: 'assets/landmarks/pavilion/front.png' },
+          { id: 'ws-per-3', name: '旧街冷修铺 · 概念重塑', nodes: 5, engine: 'Blender', assetId: 'ast-009', updatedAt: '12月18日', image: 'assets/SC70m841.png' }
+        ];
   }
   function saveCurrentProject(silent) {
     var list = loadProjects();
     var pid = state.projectId || ('ws-' + Date.now());
     state.projectId = pid;
-    var entry = { id: pid, name: state.projectTitle || '未命名作品', nodes: state.nodes.length, outputs: state.versions.length || 1, updatedAt: '刚刚', status: state.builtOnce ? '已产出 3D' : '待构建', engine: (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).fmt, assetId: window.__PBRMAX_ACTIVE_ASSET_ID || 'ast-004' };
+    var entry = { id: pid, name: state.projectTitle || '未命名作品', nodes: state.nodes.length, outputs: state.versions.length || 1, updatedAt: '刚刚', status: state.builtOnce ? '已产出 3D' : '待构建', engine: (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).fmt, assetId: window.__PBRMAX_ACTIVE_ASSET_ID || 'ast-004', image: state.refImageUrl || (state.baseMeshKind === 'peach' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg') };
     var idx = list.findIndex(function (x) { return x.id === pid; });
     if (idx >= 0) list[idx] = entry; else list.unshift(entry);
     try { localStorage.setItem(wsProjKey(), JSON.stringify(list.slice(0, 12))); } catch (_) {}
@@ -2564,7 +3086,11 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     standard: { short: '3D 标准', full: 12, part: 10, time: '约 1 分钟' },
     ultra:    { short: '3D 精修', full: 20, part: 18, time: '约 3 分钟' }
   };
-  var AGENT_INFO = { auto: { short: '自动编排' }, struct: { short: '结构优先' }, organic: { short: '生成优先' } };
+  var AGENT_INFO = {
+    auto: { short: '自动编排', desc: '按图片自动组合实扫复用、精准结构与形态生成（推荐）' },
+    struct: { short: '结构优先', desc: '建筑、家具与硬表面，尺寸精准可调参' },
+    organic: { short: '生成优先', desc: '生物、雕塑与复杂有机形体' }
+  };
   var PHASES = {
     scan:   ['检索实扫母版', '材质融合', '引擎规范化'],
     struct: ['解析结构比例', '参数化建模', '烘焙 8K 材质'],
@@ -2682,7 +3208,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     var LOOP_DEPTH = 42;
     var SPEED = 1.85; // constant forward glide units/sec
     var GRID_STEP = 1.8;
-    var rafId = null, running = false, startTs = 0;
+    var rafId = null, running = false, startTs = 0, smoothP = 0;
 
     function addBox(V, F, cx, cy, cz, sx, sy, sz) {
       var b = V.length, hx = sx / 2, hy = sy / 2, hz = sz / 2;
@@ -2785,13 +3311,14 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       return [cx + wx * inv, cy - vy * inv, vz];
     }
 
-    function drawMesh(ctx, inst, dz, cx, cy, camY, focal, cp, sp, alpha, t) {
+    function drawMesh(ctx, inst, dz, cx, cy, camY, focal, cp, sp, alpha, t, yOff, xPush) {
       var mesh = MESHES[inst.kind];
       var yaw = inst.yaw + t * 0.045;
       var coy = Math.cos(yaw), siy = Math.sin(yaw), sc = inst.s;
+      var ix = inst.x + (xPush || 0), iy = yOff || 0;
 
       // Grounded plinth shadow + ring on y = 0 (projected with elevated tilt)
-      var p0 = project(inst.x, 0, dz, cx, cy, camY, focal, cp, sp);
+      var p0 = project(ix, 0, dz, cx, cy, camY, focal, cp, sp);
       if (p0) {
         var radPx = (1.02 * sc / p0[2]) * focal;
         if (radPx > 3) {
@@ -2810,8 +3337,8 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       // Transform vertices to camera-relative world coordinates
       var V = mesh.V, tv = new Array(V.length), pv = new Array(V.length);
       for (var i = 0; i < V.length; i++) {
-        var vx = V[i][0] * sc, vy = V[i][1] * sc, vz = V[i][2] * sc;
-        var rx = vx * coy - vz * siy + inst.x;
+        var vx = V[i][0] * sc, vy = V[i][1] * sc + iy, vz = V[i][2] * sc;
+        var rx = vx * coy - vz * siy + ix;
         var rz = vx * siy + vz * coy + dz;
         tv[i] = [rx, vy, rz];
         pv[i] = rz > 0.35 ? project(rx, vy, rz, cx, cy, camY, focal, cp, sp) : null;
@@ -2857,6 +3384,177 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       }
     }
 
+    function drawPerspectiveGrid(ctx, w, h, camZ, opt) {
+      opt = opt || {};
+      var cx = w * 0.5;
+      var camY = opt.camY || 4.85;
+      var pitch = opt.pitch || 0.27;
+      var cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var focal = opt.focal || Math.max(w * 0.44, h * 0.96);
+      var cy = opt.cy != null ? opt.cy : h * 0.44;
+      var cols = opt.cols || 18;
+      var rows = opt.rows || 25;
+      var zNear = opt.zNear || 2.6;
+      var zFar = opt.zFar || 42;
+      var inten = opt.intensity || 1.0;
+      var horizonY = cy - (sp / cp) * focal;
+      var scanZ = opt.scanZ != null ? opt.scanZ : -999; // top-to-bottom (far->near) brand laser scan depth
+
+      if (opt.showHorizonGlow !== false) {
+        var hg = ctx.createLinearGradient(0, Math.max(0, horizonY - 40), 0, horizonY + 140);
+        hg.addColorStop(0, 'rgba(255,255,255,0)');
+        hg.addColorStop(0.38, 'rgba(255,255,255,' + (0.032 * inten).toFixed(4) + ')');
+        hg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = hg;
+        ctx.fillRect(0, Math.max(0, horizonY - 40), w, 180);
+      }
+
+      // Soft VI brand floor-plane reflection wash strictly hugging the moving grid wave
+      if (scanZ > zNear && scanZ < zFar) {
+        var bBack = project(0, 0, Math.min(zFar, scanZ + 4.4), cx, cy, camY, focal, cp, sp);
+        var bMid  = project(0, 0, scanZ, cx, cy, camY, focal, cp, sp);
+        var bFwd  = project(0, 0, Math.max(zNear, scanZ - 3.0), cx, cy, camY, focal, cp, sp);
+        if (bBack && bMid && bFwd) {
+          var bFade = Math.max(0, 1 - scanZ / zFar) * Math.min(1, (scanZ - zNear) / 3.4);
+          var y0 = Math.min(bBack[1], bFwd[1]), y1 = Math.max(bBack[1], bFwd[1]);
+          if (y1 - y0 > 2 && bFade > 0.02) {
+            ctx.save();
+            var bg = ctx.createLinearGradient(0, y0, 0, y1);
+            var ba = 0.062 * bFade * inten;
+            bg.addColorStop(0, 'rgba(45,196,204,0)');
+            bg.addColorStop(0.5, 'rgba(45,196,204,' + ba.toFixed(4) + ')');
+            bg.addColorStop(1, 'rgba(45,196,204,0)');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, y0, w, y1 - y0);
+            ctx.restore();
+          }
+        }
+      }
+
+      ctx.lineWidth = 1;
+      for (var gx = -cols; gx <= cols; gx++) {
+        var wx = gx * GRID_STEP;
+        var major = (gx % 2 === 0);
+        var pNear = project(wx, 0, zNear, cx, cy, camY, focal, cp, sp);
+        var pFar = project(wx, 0, zFar, cx, cy, camY, focal, cp, sp);
+        if (!pNear || !pFar) continue;
+        var lg = ctx.createLinearGradient(pFar[0], pFar[1], pNear[0], pNear[1]);
+        var peak = (major ? 0.16 : 0.068) * inten;
+        lg.addColorStop(0, 'rgba(255,255,255,0)');
+        lg.addColorStop(0.28, 'rgba(255,255,255,' + (peak * 0.56).toFixed(3) + ')');
+        lg.addColorStop(0.76, 'rgba(255,255,255,' + peak.toFixed(3) + ')');
+        lg.addColorStop(1, 'rgba(255,255,255,' + (0.03 * inten).toFixed(3) + ')');
+        ctx.strokeStyle = lg;
+        ctx.beginPath();
+        ctx.moveTo(pFar[0], pFar[1]);
+        ctx.lineTo(pNear[0], pNear[1]);
+        ctx.stroke();
+
+        // Rhythmic VI emerald->azure glow gliding along longitudinal grid lines
+        if (scanZ > zNear && scanZ < zFar) {
+          var sA = Math.min(zFar, scanZ + 5.2), sB = Math.max(zNear, scanZ - 2.6);
+          var psA = project(wx, 0, sA, cx, cy, camY, focal, cp, sp);
+          var psB = project(wx, 0, sB, cx, cy, camY, focal, cp, sp);
+          if (psA && psB) {
+            var sFade = Math.max(0, 1 - scanZ / zFar) * Math.min(1, (scanZ - zNear) / 3.0);
+            var mixCol = (gx + cols) / (cols * 2);
+            var rC = Math.round(51 + (47 - 51) * mixCol);
+            var gC = Math.round(205 + (177 - 205) * mixCol);
+            var bC = Math.round(150 + (255 - 150) * mixCol);
+            var slg = ctx.createLinearGradient(psA[0], psA[1], psB[0], psB[1]);
+            slg.addColorStop(0, 'rgba(' + rC + ',' + gC + ',' + bC + ',0)');
+            slg.addColorStop(0.62, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + ((major ? 0.62 : 0.32) * sFade * inten).toFixed(3) + ')');
+            slg.addColorStop(1, 'rgba(' + rC + ',' + gC + ',' + bC + ',0)');
+            ctx.strokeStyle = slg;
+            ctx.beginPath(); ctx.moveTo(psA[0], psA[1]); ctx.lineTo(psB[0], psB[1]); ctx.stroke();
+          }
+        }
+      }
+      var zOff = camZ % GRID_STEP;
+      var rowIdxBase = Math.floor(camZ / GRID_STEP);
+      for (var iz = 1; iz <= rows; iz++) {
+        var wz = iz * GRID_STEP - zOff;
+        if (wz < zNear || wz > zFar) continue;
+        var df = Math.max(0, 1 - wz / zFar);
+        var nf = Math.min(1, (wz - zNear) / 2.6);
+        var isMaj = ((iz + rowIdxBase) % 2 === 0);
+        var al = (isMaj ? 0.18 : 0.075) * df * df * nf * inten;
+        var dzScan = wz - scanZ;
+        var laserHit = (scanZ > zNear && scanZ < zFar) ? Math.exp(-(dzScan * dzScan) / 7.8) : 0;
+        if (al < 0.004 && laserHit < 0.04) continue;
+        var pL = project(-cols * GRID_STEP, 0, wz, cx, cy, camY, focal, cp, sp);
+        var pR = project( cols * GRID_STEP, 0, wz, cx, cy, camY, focal, cp, sp);
+        if (!pL || !pR) continue;
+        if (laserHit > 0.04) {
+          var lGrad = ctx.createLinearGradient(0, pL[1], w, pR[1]);
+          var lA = Math.min(0.76, al + laserHit * (isMaj ? 0.64 : 0.36) * Math.pow(df, 0.72) * nf * inten);
+          lGrad.addColorStop(0, 'rgba(51,205,150,' + (lA * 0.25).toFixed(3) + ')');
+          lGrad.addColorStop(0.24, 'rgba(51,205,150,' + lA.toFixed(3) + ')');
+          lGrad.addColorStop(0.52, 'rgba(45,196,204,' + lA.toFixed(3) + ')');
+          lGrad.addColorStop(0.78, 'rgba(47,177,255,' + lA.toFixed(3) + ')');
+          lGrad.addColorStop(1, 'rgba(47,177,255,' + (lA * 0.25).toFixed(3) + ')');
+          ctx.strokeStyle = lGrad;
+        } else {
+          ctx.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')';
+        }
+        ctx.beginPath(); ctx.moveTo(pL[0], pL[1]); ctx.lineTo(pR[0], pR[1]); ctx.stroke();
+
+        if (isMaj && wz > 3.2 && wz < zFar * 0.80) {
+          var da = (0.36 + laserHit * 0.56) * df * nf * inten;
+          var dCols = Math.min(cols, 14);
+          var dotSz = laserHit > 0.22 ? 2.6 : 1.8;
+          for (var dx = -dCols; dx <= dCols; dx += 2) {
+            var dp = project(dx * GRID_STEP, 0, wz, cx, cy, camY, focal, cp, sp);
+            if (dp && dp[0] >= -4 && dp[0] <= w + 4 && dp[1] >= -4 && dp[1] <= h + 4) {
+              if (laserHit > 0.16) {
+                var dMix = (dx + dCols) / (dCols * 2);
+                var dr = Math.round(78 + (92 - 78) * dMix);
+                var dg = Math.round(236 + (214 - 236) * dMix);
+                var db = Math.round(186 + (255 - 186) * dMix);
+                if (laserHit > 0.35) {
+                  ctx.fillStyle = 'rgba(' + dr + ',' + dg + ',' + db + ',' + (Math.min(0.32, da * 0.34)).toFixed(3) + ')';
+                  ctx.fillRect(dp[0] - 3.2, dp[1] - 3.2, 6.4, 6.4);
+                }
+                ctx.fillStyle = 'rgba(' + dr + ',' + dg + ',' + db + ',' + Math.min(0.92, da).toFixed(3) + ')';
+              } else {
+                ctx.fillStyle = 'rgba(255,255,255,' + da.toFixed(3) + ')';
+              }
+              ctx.fillRect(dp[0] - dotSz * 0.5, dp[1] - dotSz * 0.5, dotSz, dotSz);
+            }
+          }
+        }
+      }
+    }
+
+    var hero3d = null, hero3dBooted = false, hero3dFailed = false;
+    var REAL_LOOP = 60;
+    var REAL_SLOTS = [
+      { x: -13.8, z:  9.5, s: 1.0 },
+      { x:  14.2, z: 15.5, s: 1.0 },
+      { x: -16.0, z: 21.5, s: 1.0 },
+      { x:  15.6, z: 27.5, s: 1.0 },
+      { x: -14.2, z: 33.5, s: 1.0 },
+      { x:  14.6, z: 39.5, s: 1.0 },
+      { x: -15.6, z: 45.5, s: 1.0 },
+      { x:  14.4, z: 51.5, s: 1.0 },
+      { x: -14.0, z: 57.5, s: 1.0 },
+      { x:  15.2, z:  3.5, s: 1.0 }
+    ];
+    function bootHero3D() {
+      if (hero3dBooted) return;
+      hero3dBooted = true;
+      var cvs3d = document.getElementById('hero-3d-canvas');
+      if (!cvs3d) { hero3dFailed = true; return; }
+      var stageUrl = resolveUrl('assets/vendor/hero-3d-stage.js?v=clay10u2');
+      var modelBase = resolveUrl('assets/hero-models/');
+      import(stageUrl).then(function (mod) {
+        hero3d = mod.createHero3DStage({ canvas: cvs3d, modelBaseUrl: modelBase });
+      }).catch(function (err) {
+        console.warn('[PBRMAX Hero Clay] Fallback to 2D:', err);
+        hero3dFailed = true;
+      });
+    }
+
     function frame(ts) {
       if (!running) return;
       rafId = requestAnimationFrame(frame);
@@ -2875,95 +3573,107 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
 
       var t = (ts - startTs) / 1000;
       var camZ = (t * SPEED) % LOOP_DEPTH;
-      var cx = w * 0.5;
-      var camY = 4.85;
-      var pitch = 0.27; // elevated look-down angle (~15.5 deg) so the 3D grid spans the full top 2/3
-      var cp = Math.cos(pitch), sp = Math.sin(pitch);
-      var focal = Math.max(w * 0.44, h * 0.96);
-      var cy = h * 0.44;
-      var horizonY = cy - (sp / cp) * focal;
+      // Rhythmic VI brand-color wave sweeping briskly across the 3D floor grid (~4.6s sweep / 5.3s cycle)
+      var scanPhase = (t * 0.215) % 1.14;
+      var heroScanZ = scanPhase <= 1.0 ? (41.5 - Math.pow(scanPhase, 0.76) * 38.8) : -999;
+      var stickyScanZ = scanPhase <= 1.0 ? (37.0 - Math.pow(scanPhase, 0.76) * 34.4) : -999;
 
-      // Subtle atmospheric horizon band near top of the 2/3 stage
-      var hg = ctx.createLinearGradient(0, Math.max(0, horizonY - 40), 0, horizonY + 140);
-      hg.addColorStop(0, 'rgba(255,255,255,0)');
-      hg.addColorStop(0.38, 'rgba(255,255,255,0.032)');
-      hg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = hg;
-      ctx.fillRect(0, Math.max(0, horizonY - 40), w, 180);
+      var targetP = Math.max(0, Math.min(1, (wel.scrollTop || 0) / 230));
+      smoothP += (targetP - smoothP) * 0.14;
+      if (Math.abs(targetP - smoothP) < 0.002) smoothP = targetP;
 
-      // 1. Elevated 3D Perspective Floor Grid (fills full top 2/3 vertically)
-      var zNear = 2.6, zFar = 42;
-      ctx.lineWidth = 1;
-      for (var gx = -18; gx <= 18; gx++) {
-        var wx = gx * GRID_STEP;
-        var major = (gx % 2 === 0);
-        var pNear = project(wx, 0, zNear, cx, cy, camY, focal, cp, sp);
-        var pFar = project(wx, 0, zFar, cx, cy, camY, focal, cp, sp);
-        if (!pNear || !pFar) continue;
-        var lg = ctx.createLinearGradient(pFar[0], pFar[1], pNear[0], pNear[1]);
-        var peak = major ? 0.16 : 0.068;
-        lg.addColorStop(0, 'rgba(255,255,255,0)');
-        lg.addColorStop(0.28, 'rgba(255,255,255,' + (peak * 0.56).toFixed(3) + ')');
-        lg.addColorStop(0.76, 'rgba(255,255,255,' + peak.toFixed(3) + ')');
-        lg.addColorStop(1, 'rgba(255,255,255,0.03)');
-        ctx.strokeStyle = lg;
-        ctx.beginPath();
-        ctx.moveTo(pFar[0], pFar[1]);
-        ctx.lineTo(pNear[0], pNear[1]);
-        ctx.stroke();
-      }
-      var zOff = camZ % GRID_STEP;
-      var rowIdxBase = Math.floor(camZ / GRID_STEP);
-      for (var iz = 1; iz <= 25; iz++) {
-        var wz = iz * GRID_STEP - zOff;
-        if (wz < zNear || wz > zFar) continue;
-        var df = Math.max(0, 1 - wz / zFar);
-        var nf = Math.min(1, (wz - zNear) / 2.6);
-        var isMaj = ((iz + rowIdxBase) % 2 === 0);
-        var al = (isMaj ? 0.18 : 0.075) * df * df * nf;
-        if (al < 0.004) continue;
-        var pL = project(-18 * GRID_STEP, 0, wz, cx, cy, camY, focal, cp, sp);
-        var pR = project( 18 * GRID_STEP, 0, wz, cx, cy, camY, focal, cp, sp);
-        if (!pL || !pR) continue;
-        ctx.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')';
-        ctx.beginPath(); ctx.moveTo(pL[0], pL[1]); ctx.lineTo(pR[0], pR[1]); ctx.stroke();
+      var modelVis = Math.pow(Math.max(0, 1 - smoothP * 1.18), 1.65);
+      var veilAlpha = Math.max(0, Math.min(1, (smoothP - 0.22) / 0.68));
+      var stickyStage = document.getElementById('wel-sticky-stage');
+      if (stickyStage) stickyStage.style.opacity = veilAlpha.toFixed(3);
 
-        // Subtle node-canvas intersection dots on major rows
-        if (isMaj && wz > 3.2 && wz < 28) {
-          var da = 0.36 * df * nf;
-          ctx.fillStyle = 'rgba(255,255,255,' + da.toFixed(3) + ')';
-          for (var dx = -14; dx <= 14; dx += 2) {
-            var dp = project(dx * GRID_STEP, 0, wz, cx, cy, camY, focal, cp, sp);
-            if (dp && dp[0] >= -4 && dp[0] <= w + 4 && dp[1] >= -4 && dp[1] <= h + 4) {
-              ctx.fillRect(dp[0] - 0.9, dp[1] - 0.9, 1.8, 1.8);
+      // A. Hero full canvas (perspective grid + high-detail dark monochrome clay/wireframe 3D models)
+      if (smoothP < 0.995) {
+        var cx = w * 0.5;
+        var camY = 4.85;
+        var pitch = 0.27;
+        var cp = Math.cos(pitch), sp = Math.sin(pitch);
+        var focal = Math.max(w * 0.44, h * 0.96);
+        var cy = h * 0.44;
+
+        drawPerspectiveGrid(ctx, w, h, camZ, { camY: camY, pitch: pitch, focal: focal, cy: cy, cols: 18, rows: 25, zNear: 2.6, zFar: 42, intensity: 1.0, showHorizonGlow: true, scanZ: heroScanZ });
+
+        if (!hero3dFailed) {
+          if (hero3d && hero3d.isReady() && modelVis > 0.015) {
+            var realTravelZ = t * SPEED;
+            for (var s = 0; s < REAL_SLOTS.length; s++) {
+              var sl = REAL_SLOTS[s];
+              var sdz = ((sl.z - realTravelZ) % REAL_LOOP + REAL_LOOP) % REAL_LOOP;
+              if (sdz <= 5.0 || sdz >= 38.0) continue;
+              var sf = Math.min(1, (38.0 - sdz) / 10.5) * Math.min(1, (sdz - 5.0) / 4.2) * 0.92 * modelVis;
+              var sx = sl.x + (sl.x >= 0 ? 1 : -1) * smoothP * 2.8;
+              var p0 = project(sx, 0, sdz, cx, cy, camY, focal, cp, sp);
+              if (p0 && sf > 0.02) {
+                var radPx = (1.85 * sl.s / p0[2]) * focal;
+                if (radPx > 3) {
+                  ctx.save();
+                  ctx.beginPath();
+                  ctx.ellipse(p0[0], p0[1], radPx, Math.max(2, radPx * 0.34), 0, 0, Math.PI * 2);
+                  ctx.fillStyle = 'rgba(0,0,0,' + (0.52 * sf).toFixed(3) + ')';
+                  ctx.fill();
+                  ctx.strokeStyle = 'rgba(255,255,255,' + (0.08 * sf).toFixed(3) + ')';
+                  ctx.lineWidth = 0.85;
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              }
             }
+          }
+          if (hero3d) hero3d.update(camZ, t, smoothP, modelVis, w, h, dpr);
+        } else if (modelVis > 0.015) {
+          var visible = [];
+          for (var m = 0; m < INSTANCES.length; m++) {
+            var inst = INSTANCES[m];
+            var dz = ((inst.z - camZ) % LOOP_DEPTH + LOOP_DEPTH) % LOOP_DEPTH;
+            var farMax = 40, nearMin = inst.inner ? 10.5 : 4.2;
+            if (dz <= nearMin || dz >= farMax) continue;
+            var fadeIn = Math.min(1, (farMax - dz) / 12);
+            var fadeOut = Math.min(1, (dz - nearMin) / (inst.inner ? 5.5 : 3.8));
+            var alpha = fadeIn * fadeOut * (inst.inner ? 0.65 : 0.92) * modelVis;
+            if (alpha > 0.015) visible.push({ inst: inst, dz: dz, alpha: alpha });
+          }
+          visible.sort(function (a, b) { return b.dz - a.dz; });
+          var yDrop = -smoothP * 1.45;
+          for (var v = 0; v < visible.length; v++) {
+            var xPush = (visible[v].inst.x >= 0 ? 1 : -1) * smoothP * 2.8;
+            drawMesh(ctx, visible[v].inst, visible[v].dz, cx, cy, camY, focal, cp, sp, visible[v].alpha, t, yDrop, xPush);
           }
         }
       }
 
-      // 2. Dark untextured 3D models sorted far-to-near along the infinite loop
-      var visible = [];
-      for (var m = 0; m < INSTANCES.length; m++) {
-        var inst = INSTANCES[m];
-        var dz = ((inst.z - camZ) % LOOP_DEPTH + LOOP_DEPTH) % LOOP_DEPTH;
-        var farMax = 40, nearMin = inst.inner ? 10.5 : 4.2;
-        if (dz <= nearMin || dz >= farMax) continue;
-        var fadeIn = Math.min(1, (farMax - dz) / 12);
-        var fadeOut = Math.min(1, (dz - nearMin) / (inst.inner ? 5.5 : 3.8));
-        var alpha = fadeIn * fadeOut * (inst.inner ? 0.65 : 0.92);
-        if (alpha > 0.02) visible.push({ inst: inst, dz: dz, alpha: alpha });
-      }
-      visible.sort(function (a, b) { return b.dz - a.dz; });
-      for (var v = 0; v < visible.length; v++) {
-        drawMesh(ctx, visible[v].inst, visible[v].dz, cx, cy, camY, focal, cp, sp, visible[v].alpha, t);
+      // B. Pinned Sticky 3D Grid Stage behind locked composer (pure grid texture, models dissolved)
+      if (veilAlpha > 0.01) {
+        var scvs = document.getElementById('sticky-grid-canvas');
+        if (scvs) {
+          var sw = scvs.clientWidth, sh = scvs.clientHeight;
+          if (sw && sh) {
+            var stw = Math.round(sw * dpr), sth = Math.round(sh * dpr);
+            if (scvs.width !== stw || scvs.height !== sth) { scvs.width = stw; scvs.height = sth; }
+            var sctx = scvs.getContext('2d');
+            sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            sctx.fillStyle = '#000000';
+            sctx.fillRect(0, 0, sw, sh);
+            drawPerspectiveGrid(sctx, sw, sh, camZ, {
+              camY: 4.65, pitch: 0.25, focal: Math.max(sw * 0.42, sh * 1.35), cy: sh * 0.42,
+              cols: 18, rows: 22, zNear: 2.4, zFar: 38, intensity: 1.08, showHorizonGlow: true, scanZ: stickyScanZ
+            });
+          }
+        }
       }
     }
 
     return {
+      drawGrid: drawPerspectiveGrid,
       start: function () {
         if (running) return;
         running = true;
         startTs = performance.now();
+        bootHero3D();
         rafId = requestAnimationFrame(frame);
       },
       stop: function () {
@@ -3061,68 +3771,79 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     if (list.indexOf(rec) === -1) rec = list[list.length - 1];
     return { routes: list, rec: rec };
   }
+  function hasComposerInput() {
+    var welTa = document.getElementById('wel-ta');
+    var txt = welTa ? welTa.value.trim() : '';
+    return Boolean(state.welImages.length || state.welAttachments.length || txt);
+  }
   function computeAnalysis(prev) {
     var imgs = state.welImages;
-    if (!imgs.length) return null;
-    var mode = imgs.length > 1 ? 'multiview' : 'single';
-    var cls = classifyImage(imgs[0]);
-    var rr = buildRoutes(cls);
-    var sel = (prev && rr.routes.indexOf(prev.sel) !== -1) ? prev.sel : rr.rec;
-    return { mode: mode, cls: cls, routes: rr.routes, rec: rr.rec, sel: sel };
+    var welTa = document.getElementById('wel-ta');
+    var txt = welTa ? welTa.value.trim() : '';
+    var atts = state.welAttachments || [];
+    if (!imgs.length && !atts.length && !txt) return null;
+    if (imgs.length) {
+      var mode = imgs.length > 1 ? 'multiview' : 'single';
+      var cls = classifyImage(imgs[0]);
+      var rr = buildRoutes(cls);
+      var sel = (prev && rr.routes.indexOf(prev.sel) !== -1) ? prev.sel : rr.rec;
+      return { mode: mode, cls: cls, routes: rr.routes, rec: rr.rec, sel: sel };
+    }
+    var scanAtt = atts.find(function (a) { return a.type === 'scan'; });
+    var meshAtt = atts.find(function (a) { return a.type === 'mesh'; });
+    var cls2 = classifyImage({
+      name: txt || (scanAtt ? scanAtt.name : (meshAtt ? meshAtt.name : '单体物件')),
+      hint: scanAtt ? { label: '实扫母版改造 · 几何锁定', structural: true, organic: false, sim: 96, hitQuery: scanAtt.id, parts: ['实扫母版 · ' + scanAtt.name, '8K 材质替换与微调'] }
+        : (meshAtt ? { label: '本地白模深化 · 拓扑与材质', structural: true, organic: false, sim: 60, parts: ['白模输入 · ' + meshAtt.name, '自动重拓扑 · 30K Quad', '8K PBR 材质生成'] } : {})
+    });
+    var rr2 = buildRoutes(cls2);
+    if (scanAtt && rr2.routes.indexOf('scan') === -1) rr2.routes.unshift('scan');
+    if (scanAtt) rr2.rec = 'scan';
+    var sel2 = (prev && rr2.routes.indexOf(prev.sel) !== -1) ? prev.sel : rr2.rec;
+    return { mode: scanAtt ? 'scan' : (meshAtt ? 'mesh' : 'text'), cls: cls2, routes: rr2.routes, rec: rr2.rec, sel: sel2 };
   }
   var anTimer = null;
   function scheduleAnalysis(instant) {
     clearTimeout(anTimer);
-    if (!state.welImages.length) { state.welAn = null; state.welAnBusy = false; renderWelcome(); return; }
+    if (!hasComposerInput()) { state.welAn = null; state.welAnBusy = false; renderWelcome(); return; }
     if (instant) { state.welAnBusy = false; state.welAn = computeAnalysis(state.welAn); renderWelcome(); return; }
     state.welAnBusy = true; renderWelcome();
-    anTimer = setTimeout(function () { state.welAnBusy = false; state.welAn = computeAnalysis(state.welAn); renderWelcome(); }, 850);
+    anTimer = setTimeout(function () { state.welAnBusy = false; state.welAn = computeAnalysis(state.welAn); renderWelcome(); }, 720);
   }
   function scrollToComposer() {
+    var wel = document.getElementById('ws-welcome');
+    if (wel && wel.classList.contains('composer-stuck')) return;
     var c = document.getElementById('wel-composer');
     if (c && c.scrollIntoView) { try { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
-  }
-  function loadDemoSingle() {
-    var list = getAtlasCatalog('');
-    if (list.length) {
-      setSinglePickImage(atlasItemToInput(list[0]));
-      return;
-    }
-    setSinglePickImage({ name: '朱漆院门', image: 'assets/landmarks/gate/front.png' });
-  }
-  function loadDemo4v() {
-    var list = getAtlasCatalog('');
-    var pick = list[1] || list[0];
-    if (pick && pick.referenceViews && pick.referenceViews.length === 4) {
-      var base = atlasItemToInput(pick);
-      state.welImages = pick.referenceViews.map(function (v, idx) {
-        return idx === 0 ? base : { name: ['正面', '左侧', '右侧', '背面'][idx] + '参考', image: v };
-      });
-    } else {
-      state.welImages = [
-        { name: '琉璃瓦方亭', image: 'assets/landmarks/pavilion/front.png' },
-        { name: '左侧参考', image: 'assets/landmarks/pavilion/left.png' },
-        { name: '右侧参考', image: 'assets/landmarks/pavilion/right.png' },
-        { name: '背面参考', image: 'assets/landmarks/pavilion/back.png' }
-      ];
-    }
-    state.welAn = null;
-    if (state.welView === 'feed') state.feedTab = 'mine';
-    scheduleAnalysis(false); scrollToComposer();
   }
   function setSinglePickImage(obj) {
     state.welImages = [obj];
     state.welAn = null;
+    state.welAnBusy = false;
     if (state.welView === 'feed') state.feedTab = 'mine';
-    scheduleAnalysis(false); scrollToComposer();
+    renderWelcome(); scrollToComposer();
   }
   function updateWelCta() {
     var btn = document.getElementById('btn-wel-plan'), txt = document.getElementById('wel-cta-txt');
     if (!btn || !txt) return;
     btn.disabled = false;
-    if (state.welAnBusy) { txt.textContent = '分析中…'; btn.disabled = true; return; }
-    if (state.welAn) { txt.textContent = routeCost(state.welAn.sel) + ' 积分生成 ↳'; return; }
-    txt.textContent = curTier().full + ' 积分生成 ↳';
+    btn.classList.remove('is-idle');
+    if (state.welAnBusy) {
+      txt.textContent = '分析中…';
+      btn.disabled = true;
+      return;
+    }
+    if (state.welAn) {
+      var cost = routeCost(state.welAn.sel);
+      txt.textContent = cost > 0 ? ('确认生成 · ' + cost + ' 积分') : '确认生成 · 免费';
+      return;
+    }
+    if (hasComposerInput()) {
+      txt.innerHTML = '分析需求 <span class="cta-free-tag">免费</span>';
+      return;
+    }
+    btn.classList.add('is-idle');
+    txt.textContent = '分析需求';
   }
 
   /* =====================================================================
@@ -3186,15 +3907,23 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
   function submitWelcome() {
     var welTa = document.getElementById('wel-ta');
     var txt = welTa.value.trim(), imgs = state.welImages, an = state.welAn;
-    if (state.welAnBusy) { showToast('正在分析图片需求，请稍候'); return; }
-    if (!imgs.length && !txt && !state.welAttachments.length) { showToast('请先放入参考图，或从下方心灵宫殿 / 灵感中选取'); return; }
+    if (state.welAnBusy) { showToast('正在分析需求，请稍候'); return; }
+    if (!imgs.length && !txt && !state.welAttachments.length) {
+      showToast('请先上传参考图，或从下方心灵宫殿拖入');
+      return;
+    }
+    /* Stage 1: Analyze first (0 credits) before confirming generation */
+    if (!an) {
+      scheduleAnalysis(false);
+      return;
+    }
     var atts = state.welAttachments.slice(), tk;
     if (!imgs.length) {
       var scanAtt = atts.find(function (a) { return a.type === 'scan'; }), meshAtt = atts.find(function (a) { return a.type === 'mesh'; });
-      var r0 = scanAtt ? 'scan' : meshAtt ? 'struct' : 'gen';
+      var r0 = an.sel || (scanAtt ? 'scan' : meshAtt ? 'struct' : 'gen');
       var t0 = txt ? txt.slice(0, 14) : (atts[0] ? atts[0].name : '未命名作品');
-      tk = makeTask({ title: t0, group: '文字描述', img: scanAtt ? scanAtt.image : '', route: r0, cost: routeCost(r0), enterOpts: { prompt: txt, title: t0, attachments: atts, preset: routePreset(r0), assetId: scanAtt ? scanAtt.id : undefined,
-        brief: { source: '文字描述', images: scanAtt ? [scanAtt.image] : [], prompt: txt, label: '', parts: [], route: ROUTE_META[r0].name, cost: routeCost(r0) } } });
+      tk = makeTask({ title: t0, group: scanAtt ? '实扫母版' : (meshAtt ? '本地白模' : '文字描述'), img: scanAtt ? scanAtt.image : '', route: r0, cost: routeCost(r0), enterOpts: { prompt: txt, title: t0, attachments: atts, preset: routePreset(r0), assetId: scanAtt ? scanAtt.id : undefined,
+        brief: { source: scanAtt ? '实扫母版' : (meshAtt ? '本地白模' : '文字描述'), images: scanAtt ? [scanAtt.image] : [], prompt: txt, label: an.cls.label, parts: an.cls.parts, route: ROUTE_META[r0].name, cost: routeCost(r0) } } });
     } else {
       var r1 = an ? an.sel : 'hybrid';
       var t1 = String(imgs[0].name || (txt ? txt.slice(0, 14) : '未命名作品')).replace(/\.[^.]+$/, '');
@@ -3226,7 +3955,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     }
     if (tk.cost > 0 && window.PBRMAX_CREDITS && !window.PBRMAX_CREDITS.spend(tk.cost, '工坊 · ' + tk.title)) { showToast('积分不足'); return; }
     state.tasks.unshift(tk);
-    state.welImages = []; state.welAttachments = []; state.welPromptVisible = false; welTa.value = '';
+    state.welImages = []; state.welAttachments = []; state.welPromptVisible = false; welTa.value = ''; welTa.style.height = '';
     state.welAn = null;
     state.welView = 'feed'; state.feedTab = 'mine';
     renderWelcome(); ensureTaskLoop();
@@ -3242,17 +3971,17 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     var imgs = state.welImages;
     if (!imgs.length) {
       stage.innerHTML = '<div class="drop-hero" id="drop-hero-trigger">' +
-        '<svg class="drop-hero-ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18"/><path d="M16 4v4M14 6h4"/></svg>' +
-        '<div class="drop-hero-title">拖入单张参考图，或点击上传</div>' +
-        '<div class="drop-hero-sub"><span>自动分析结构与实扫匹配（支持补充多视角）</span><span>·</span><button type="button" class="drop-link" id="btn-hero-demo-single">试试示例单图</button><span>·</span><button type="button" class="drop-link" id="btn-hero-demo-4v">载入示例多视图</button><span>·</span><button type="button" class="drop-link" id="btn-hero-from-scan">从实扫库选图</button></div>' +
+        '<div class="drop-triad" aria-label="支持的参考图类型">' +
+          '<div class="drop-sample"><div class="drop-sample-img"><img src="' + resolveUrl('assets/workshop-samples/sample_photo.png?v=gen3') + '" alt="实拍照片" /></div><div class="drop-sample-tip"><b>实拍照片</b><span>识别物体形态与真实 PBR 材质</span></div></div>' +
+          '<div class="drop-sample"><div class="drop-sample-img"><img src="' + resolveUrl('assets/workshop-samples/sample_asset.png?v=gen2') + '" alt="单品资产渲染图" /></div><div class="drop-sample-tip"><b>单品资产渲染图</b><span>支持单图或四视角高一致重建</span></div></div>' +
+          '<div class="drop-sample"><div class="drop-sample-img"><img src="' + resolveUrl('assets/workshop-samples/sample_concept.png?v=gen3') + '" alt="概念原画" /></div><div class="drop-sample-tip"><b>概念原画</b><span>反推空间结构与资产拆解</span></div></div>' +
+        '</div>' +
+        '<div class="drop-hero-title">或拖入图片</div>' +
+        '<div class="drop-hero-sub"><span>支持单图、多视角，或从下方心灵宫殿直接拖入</span></div>' +
       '</div>';
-      stage.querySelector('#drop-hero-trigger').onclick = function (e) {
-        if (e.target.closest('button')) return;
+      stage.querySelector('#drop-hero-trigger').onclick = function () {
         document.getElementById('file-img-in').click();
       };
-      stage.querySelector('#btn-hero-demo-single').onclick = function (e) { e.stopPropagation(); loadDemoSingle(); };
-      stage.querySelector('#btn-hero-demo-4v').onclick = function (e) { e.stopPropagation(); loadDemo4v(); };
-      stage.querySelector('#btn-hero-from-scan').onclick = function (e) { e.stopPropagation(); openPicker('welcome_image'); };
       return;
     }
     var VIEW = ['正面', '左侧', '右侧', '背面'];
@@ -3264,7 +3993,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     var badge = imgs.length > 1 ? ('多视角 · ' + imgs.length + ' 角度已对齐') : '单图 · 已自动抠图';
     var note = state.welAnBusy
       ? '正在分析物体结构、材质特征与实扫库相似度…'
-      : '可在下方选择路线，或补充尺寸、材质与风格要求';
+      : (state.welAn ? '分析已完成，请在下方确认路线后生成' : '可补充多视角或文字要求，点击右下角「分析需求」（免费）');
     var hasAtlas4v = imgs.length === 1 && imgs[0].atlasViews && imgs[0].atlasViews.length === 4;
     stage.innerHTML = '<div class="in-strip">' + thumbs +
       (imgs.length < 4 ? '<button type="button" class="in-add" id="btn-in-add" title="' + (hasAtlas4v ? '一键补全心灵宫殿四视角' : '补充该物体的其他角度') + '"><span style="font-size:18px;line-height:1">+</span><span>' + (hasAtlas4v ? '补全四视角' : '补充视角') + '</span></button>' : '') +
@@ -3275,7 +4004,8 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
         e.stopPropagation();
         state.welImages.splice(Number(b.getAttribute('data-rm-img')), 1);
         state.welAn = null;
-        scheduleAnalysis(true);
+        state.welAnBusy = false;
+        renderWelcome();
       };
     });
     var addB = stage.querySelector('#btn-in-add');
@@ -3286,8 +4016,8 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
           return idx === 0 ? base : { name: ['正面', '左侧', '右侧', '背面'][idx] + '参考', image: v };
         });
         state.welAn = null;
-        scheduleAnalysis(true);
-        showToast('已补全「' + base.name + '」的 4 个视角');
+        renderWelcome();
+        showToast('已补全「' + base.name + '」的 4 个视角，点击开始分析');
       } else {
         document.getElementById('file-img-in').click();
       }
@@ -3308,11 +4038,11 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
 
   function renderAnalysis() {
     var box = document.getElementById('wel-analysis');
-    if (!state.welImages.length) { box.innerHTML = ''; return; }
-    if (state.welAnBusy || !state.welAn) {
-      box.innerHTML = '<div class="an-loading"><span class="an-spin"></span><span>正在进行单图需求分析并检索实扫库 · 0 积分</span><div class="an-shimmer"></div></div>';
+    if (state.welAnBusy) {
+      box.innerHTML = '<div class="an-loading"><span class="an-spin"></span><span>正在分析形态结构并检索 8K 实扫库 · 免费</span><div class="an-shimmer"></div></div>';
       return;
     }
+    if (!state.welAn) { box.innerHTML = ''; return; }
     var an = state.welAn;
     var promptEl = document.getElementById('wel-ta');
     var extraTags = extractPromptSignals(promptEl ? promptEl.value : '');
@@ -3324,10 +4054,12 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     }).join('');
     box.innerHTML =
       '<div class="an-brief">' +
-        '<div class="an-head"><div class="an-head-l"><span>需求分析</span><span>·</span><b>' + escapeHtml(an.cls.label) + '</b></div><span class="an-free">分析免费 · 确认后扣费</span></div>' +
+        '<div class="an-head"><div class="an-head-l"><span>需求分析</span><span>·</span><b>' + escapeHtml(an.cls.label) + '</b></div><div style="display:flex;align-items:center;gap:8px"><span class="an-free">分析免费 · 确认后扣费</span><button type="button" class="an-rebtn" id="btn-re-analyze">重新分析</button></div></div>' +
         '<div class="an-pills">' + pillsHtml + '</div>' +
       '</div>' +
       '<div class="route-list">' + an.routes.map(function (r) { return routeRowHtml(r, an); }).join('') + '</div>';
+    var reBtn = box.querySelector('#btn-re-analyze');
+    if (reBtn) reBtn.onclick = function () { scheduleAnalysis(false); };
     box.querySelectorAll('[data-route]').forEach(function (b) {
       b.onclick = function () { an.sel = b.getAttribute('data-route'); renderAnalysis(); updateWelCta(); };
     });
@@ -3346,8 +4078,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     renderAnalysis();
 
     var promptRow = document.getElementById('wel-prompt-row');
-    var showPrompt = state.welImages.length > 0 || state.welAttachments.length > 0 || state.welPromptVisible;
-    promptRow.classList.toggle('hidden', !showPrompt);
+    if (promptRow) promptRow.classList.remove('hidden');
     var attEl = document.getElementById('wel-atts');
     attEl.innerHTML = state.welAttachments.map(function (a, i) {
       var bg = a.image ? ('background-image:url(' + resolveUrl(a.image) + ')') : '';
@@ -3368,7 +4099,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     var mpClr = document.getElementById('mp-search-clr');
     if (mpClr) mpClr.classList.toggle('show', Boolean(state.mpQuery.trim()));
     var showAll = Boolean(state.mpQuery.trim()) || state.mpExpanded;
-    var visibleMp = showAll ? mpItems : mpItems.slice(0, 8);
+    var visibleMp = showAll ? mpItems : mpItems.slice(0, 12);
     var GRIP_SVG = '<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true"><circle cx="4" cy="3.5" r="1.3"/><circle cx="9" cy="3.5" r="1.3"/><circle cx="14" cy="3.5" r="1.3"/><circle cx="4" cy="8.5" r="1.3"/><circle cx="9" cy="8.5" r="1.3"/><circle cx="14" cy="8.5" r="1.3"/></svg>';
     if (!visibleMp.length) {
       var qTrim = state.mpQuery.trim();
@@ -3458,7 +4189,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
           window.addEventListener('pointercancel', onUp);
         });
       });
-      if (!state.mpQuery.trim() && mpItems.length > 8) {
+      if (!state.mpQuery.trim() && mpItems.length > 12) {
         mpMore.innerHTML = '<button type="button" class="ws-btn ws-btn-sm" id="btn-mp-more">' + (state.mpExpanded ? '收起' : ('查看全部 ' + mpItems.length + ' 张心灵宫殿参考图')) + '</button>';
         mpMore.querySelector('#btn-mp-more').onclick = function () { state.mpExpanded = !state.mpExpanded; renderWelcome(); };
       } else {
@@ -3466,55 +4197,42 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       }
     }
 
-    /* Curated Workshop Cases -> Click enters Full-Screen Dynamic Node Canvas directly */
-    var cg = document.getElementById('cases-grid');
-    cg.innerHTML = WORKSHOP_CASES.map(function (c) {
-      return '<button type="button" class="case-card" data-case-id="' + c.id + '">' +
-        '<div class="case-thumb">' +
-          '<img src="' + resolveUrl(c.img) + '" alt="' + escapeHtml(c.title) + '" />' +
-          '<span class="case-enter">进入节点画布 ↗</span>' +
-        '</div>' +
-        '<div class="case-body">' +
-          '<div class="case-top"><span class="case-title">' + escapeHtml(c.title) + '</span><span class="case-nodes">' + c.nodes + '</span></div>' +
-          '<span class="case-flow">' + escapeHtml(c.flow) + '</span>' +
-        '</div>' +
-      '</button>';
-    }).join('');
-    cg.querySelectorAll('[data-case-id]').forEach(function (card) {
-      card.onclick = function () {
-        var cs = WORKSHOP_CASES.find(function (x) { return x.id === card.getAttribute('data-case-id'); });
-        if (!cs) return;
-        state.originFrom = null;
-        enterStudio({
-          prompt: cs.prompt,
-          title: cs.title,
-          preset: cs.preset,
-          assetId: cs.assetId || undefined,
-          image: cs.img,
-          isFourView: cs.preset === 'organic_4view' || cs.preset === 'hybrid_altar',
-          prebuilt: true,
-          caseTitle: cs.title,
-          caseFlow: cs.flow
-        });
-        setViewMode('canvas');
-      };
-    });
-
-    /* Recent projects menu */
-    var projs = loadProjects().slice(0, 5);
-    var rm = document.getElementById('rec-menu');
-    rm.innerHTML = projs.map(function (p) {
-      return '<button type="button" data-open-proj="' + p.id + '"><span>' + escapeHtml(p.name) + '</span><small>' + escapeHtml(p.engine || 'UE5') + '</small></button>';
-    }).join('');
-    rm.querySelectorAll('[data-open-proj]').forEach(function (b) {
-      b.onclick = function () {
-        rm.classList.remove('open');
-        var pr = projs.find(function (x) { return x.id === b.getAttribute('data-open-proj'); });
-        if (!pr) return;
-        state.projectId = pr.id;
-        enterStudio({ title: pr.name, assetId: pr.assetId, assetKind: pr.nodes <= 3 ? 'scan_3d' : null, preset: pr.nodes >= 5 ? 'hybrid_altar' : (pr.nodes <= 3 ? 'scan_modify' : 'organic_4view'), from: 'workshop_project' });
-      };
-    });
+    /* Curated Workshop Cases -> Lives in Left Drawer '工坊案例' tab; click enters Full-Screen Dynamic Node Canvas */
+    var drwCases = document.getElementById('drw-case-list');
+    if (drwCases) {
+      drwCases.innerHTML = WORKSHOP_CASES.map(function (c) {
+        return '<button type="button" class="drw-case-card" data-case-id="' + c.id + '">' +
+          '<div class="drw-case-media">' +
+            '<img src="' + resolveUrl(c.img) + '" alt="' + escapeHtml(c.title) + '" loading="lazy" />' +
+            '<span class="drw-case-enter">进入画布 ↗</span>' +
+          '</div>' +
+          '<div class="drw-case-body">' +
+            '<div class="drw-case-top"><span class="drw-case-title">' + escapeHtml(c.title) + '</span><span class="drw-case-nodes">' + escapeHtml(c.nodes) + '</span></div>' +
+            '<span class="drw-case-flow">' + escapeHtml(c.flow) + '</span>' +
+          '</div>' +
+        '</button>';
+      }).join('');
+      drwCases.querySelectorAll('[data-case-id]').forEach(function (card) {
+        card.onclick = function () {
+          var cs = WORKSHOP_CASES.find(function (x) { return x.id === card.getAttribute('data-case-id'); });
+          if (!cs) return;
+          if (typeof closeWelDrawer === 'function') closeWelDrawer(false);
+          state.originFrom = null;
+          enterStudio({
+            prompt: cs.prompt,
+            title: cs.title,
+            preset: cs.preset,
+            assetId: cs.assetId || undefined,
+            image: cs.img,
+            isFourView: cs.preset === 'organic_4view' || cs.preset === 'hybrid_altar',
+            prebuilt: true,
+            caseTitle: cs.title,
+            caseFlow: cs.flow
+          });
+          setViewMode('canvas');
+        };
+      });
+    }
 
     if (feed) renderFeed();
     updateWelCta();
@@ -4216,8 +4934,17 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     state.savedAt = 0;
     delete document.getElementById('vp-ref-card').dataset.dismissed;
   }
+  function notifyShellScreen(screenName) {
+    try {
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'pbrmax-workshop-screen', screen: screenName }, '*');
+      }
+    } catch (_) {}
+  }
+
   function enterStudio(opts) {
     opts = opts || {};
+    notifyShellScreen('studio');
     if (!opts.batchMode) {
       state.activeBatchId = null;
       state.activeBatchItemId = null;
@@ -4230,6 +4957,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     document.getElementById('ws-welcome').classList.add('hidden');
     document.getElementById('ws-studio').classList.remove('hidden');
     if (latentHero && latentHero.stop) latentHero.stop();
+    if (typeof projNewAnim !== 'undefined' && projNewAnim.stop) projNewAnim.stop();
     resetStudioState();
     if (opts.blank) {
       state.nodes = []; state.edges = []; state.messages = []; state.versions = []; state.activeVersionId = null;
@@ -5111,33 +5839,183 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     if (curIt && curIt.status !== 'done') renderBatchViewportStage(b, curIt);
   }
 
-  function renderBatchHistory() {
-    var sec = document.getElementById('batch-hist-sec');
-    var grid = document.getElementById('bh-grid');
-    if (!sec || !grid) return;
-    if (!state.batches.length) { sec.classList.remove('show'); return; }
-    sec.classList.add('show');
-    grid.innerHTML = state.batches.slice(0, 6).map(function (b) {
+  /* ---- Shared Hero Latent-Space Perspective Grid inside "新建画布创作" Card (no coarse wireframe) ---- */
+  var projNewAnim = (function () {
+    var raf = 0, running = false, hovered = false, camZ = 0, lastTs = 0;
+    function loop(ts) {
+      if (!running) { raf = 0; return; }
+      var cv = document.getElementById('proj-new-cv');
+      if (!cv || state.screen !== 'welcome') { running = false; raf = 0; return; }
+      var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      camZ = (camZ + dt * (hovered ? 2.4 : 1.05)) % 42;
+      var w = cv.clientWidth || 246, h = cv.clientHeight || 246;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      }
+      var ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#080808';
+      ctx.fillRect(0, 0, w, h);
+
+      if (latentHero && latentHero.drawGrid) {
+        latentHero.drawGrid(ctx, w, h, camZ, {
+          camY: 4.5, pitch: 0.30, focal: Math.max(w * 0.68, h * 0.88), cy: h * 0.42,
+          cols: 10, rows: 18, zNear: 2.2, zFar: 32,
+          intensity: hovered ? 1.25 : 0.90, showHorizonGlow: true
+        });
+      }
+
+      /* Soft edge vignette so center "+" and label stay crisp */
+      var vig = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.14, w * 0.5, h * 0.5, w * 0.72);
+      vig.addColorStop(0, 'rgba(8,8,8,0)');
+      vig.addColorStop(1, 'rgba(8,8,8,0.68)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+
+      raf = requestAnimationFrame(loop);
+    }
+    return {
+      start: function () { if (running) return; running = true; lastTs = 0; raf = requestAnimationFrame(loop); },
+      stop: function () { running = false; lastTs = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } },
+      setHover: function (v) { hovered = Boolean(v); }
+    };
+  })();
+
+  function formatShortDate(tsOrStr) {
+    if (!tsOrStr) return '刚刚';
+    if (typeof tsOrStr === 'string') return tsOrStr;
+    var d = new Date(tsOrStr);
+    if (isNaN(d.getTime())) return '刚刚';
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+
+  function syncWelDrawerUI() {
+    var drw = document.getElementById('wel-drawer');
+    var tab = state.drawerTab || 'projects';
+    var open = Boolean(state.drawerOpen);
+    if (drw) {
+      drw.classList.toggle('open', open);
+      drw.setAttribute('aria-hidden', open ? 'false' : 'true');
+    }
+    var railProj = document.getElementById('rail-btn-projects');
+    var railCase = document.getElementById('rail-btn-cases');
+    if (railProj) railProj.classList.toggle('active', open && tab === 'projects');
+    if (railCase) railCase.classList.toggle('active', open && tab === 'cases');
+
+    var tProj = document.getElementById('drw-tab-projects');
+    var tCase = document.getElementById('drw-tab-cases');
+    if (tProj) tProj.classList.toggle('active', tab === 'projects');
+    if (tCase) tCase.classList.toggle('active', tab === 'cases');
+
+    var pProj = document.getElementById('drw-panel-projects');
+    var pCase = document.getElementById('drw-panel-cases');
+    if (pProj) pProj.classList.toggle('hidden', tab !== 'projects');
+    if (pCase) pCase.classList.toggle('hidden', tab !== 'cases');
+
+    var pinBtn = document.getElementById('btn-drawer-pin');
+    if (pinBtn) {
+      pinBtn.classList.toggle('pinned', Boolean(state.drawerPinned));
+      pinBtn.title = state.drawerPinned ? '取消固定侧栏' : '固定侧栏';
+    }
+  }
+  function openWelDrawer(tab) {
+    if (tab) state.drawerTab = tab;
+    state.drawerOpen = true;
+    syncWelDrawerUI();
+  }
+  function closeWelDrawer(force) {
+    if (!force && state.drawerPinned) return;
+    state.drawerOpen = false;
+    syncWelDrawerUI();
+  }
+
+  function renderMyProjects() {
+    var list = document.getElementById('drw-proj-list');
+    var railCnt = document.getElementById('rail-proj-cnt');
+    var drwCnt = document.getElementById('drw-proj-cnt');
+
+    /* Combine Batch Sessions + Single-Asset Projects into one unified project feed */
+    var combined = [];
+    (state.batches || []).forEach(function (b) {
       var total = b.items.length;
       var doneN = b.items.filter(function (x) { return x.status === 'done'; }).length;
       var runN = b.items.filter(function (x) { return x.status === 'running' || x.status === 'queued'; }).length;
-      var pct = total ? Math.round((doneN / total) * 100) : 0;
-      var badgeCls = runN > 0 ? 'run' : (doneN === total ? 'done' : '');
-      var badgeTxt = runN > 0 ? ('生成中 ' + doneN + '/' + total) : ('已完成 ' + doneN + '/' + total);
-      var thumbs = b.items.slice(0, 5).map(function (it) {
-        return '<div class="bh-th"><img src="' + resolveUrl(it.image || 'assets/rock/Rock.jpg') + '" alt="" /></div>';
-      }).join('');
-      return '<button type="button" class="bh-card" data-open-batch="' + escapeHtml(b.batchId) + '">' +
-        '<div class="bh-top"><span class="bh-title">' + escapeHtml(b.projectTitle) + '</span><span class="bh-badge ' + badgeCls + '">' + badgeTxt + '</span></div>' +
-        '<div class="bh-thumbs">' + thumbs + (total > 5 ? '<span class="bh-more">+' + (total - 5) + '</span>' : '') + '</div>' +
-        '<div class="bh-bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="bh-meta"><span>' + (BATCH_ENGINES[b.engine] || BATCH_ENGINES.ue5).label + ' · ' + total + ' 项资产</span><span>打开队列 ›</span></div>' +
+      var cover = (b.items[0] && b.items[0].image) || b.sourceConceptThumb || 'assets/landmarks/gate/front.png';
+      combined.push({
+        kind: 'batch',
+        id: b.batchId,
+        name: b.projectTitle || '场景批次项目',
+        date: formatShortDate(b.updatedAt || b.createdAt) + ' · ' + total + ' 项资产',
+        image: cover,
+        isCutout: /\.png(\?|$)/i.test(cover) && cover.indexOf('SC70m841') === -1,
+        tag: runN > 0 ? ('生成中 ' + doneN + '/' + total) : ('批次 ' + doneN + '/' + total),
+        tagCls: runN > 0 ? 'run' : 'done'
+      });
+    });
+    loadProjects().forEach(function (pr) {
+      var cat = pr.assetId ? findCatalogItem(pr.assetId) : null;
+      var img = pr.image || (cat && cat.image) || 'assets/landmarks/pavilion/front.png';
+      combined.push({
+        kind: 'single',
+        id: pr.id,
+        raw: pr,
+        name: pr.name || '未命名项目',
+        date: formatShortDate(pr.updatedAt || '12月24日') + (pr.nodes ? (' · ' + pr.nodes + ' 节点') : ''),
+        image: img,
+        isCutout: /\.png(\?|$)/i.test(img) && img.indexOf('SC70m841') === -1,
+        tag: '',
+        tagCls: ''
+      });
+    });
+
+    if (railCnt) railCnt.textContent = combined.length ? String(combined.length) : '';
+    if (drwCnt) drwCnt.textContent = String(combined.length);
+    if (!list) return;
+
+    if (!combined.length) {
+      list.innerHTML = '<div class="drw-empty">还没有项目，拖入参考图或点击上方新建画布开始创作</div>';
+      return;
+    }
+
+    list.innerHTML = combined.map(function (p, idx) {
+      return '<button type="button" class="drw-proj-item" data-proj-idx="' + idx + '">' +
+        '<div class="drw-proj-thumb' + (p.isCutout ? ' is-cutout' : '') + '">' +
+          '<img src="' + resolveUrl(p.image) + '" alt="' + escapeHtml(p.name) + '" loading="lazy" />' +
+        '</div>' +
+        '<div class="drw-proj-meta">' +
+          '<span class="drw-proj-name">' + escapeHtml(p.name) + '</span>' +
+          '<span class="drw-proj-sub">' +
+            (p.tag ? '<span class="drw-tag ' + p.tagCls + '">' + escapeHtml(p.tag) + '</span>' : '') +
+            '<span>' + escapeHtml(p.date) + '</span>' +
+          '</span>' +
+        '</div>' +
       '</button>';
     }).join('');
-    grid.querySelectorAll('[data-open-batch]').forEach(function (card) {
-      card.onclick = function () { openBatchSession(card.getAttribute('data-open-batch')); };
+
+    list.querySelectorAll('[data-proj-idx]').forEach(function (card) {
+      card.onclick = function () {
+        var p = combined[Number(card.getAttribute('data-proj-idx'))];
+        if (!p) return;
+        closeWelDrawer(false);
+        if (p.kind === 'batch') {
+          openBatchSession(p.id);
+        } else {
+          var pr = p.raw;
+          enterStudio({
+            title: pr.name,
+            assetId: pr.assetId,
+            image: p.image,
+            assetKind: pr.nodes <= 3 ? 'scan_3d' : null,
+            preset: pr.nodes >= 5 ? 'hybrid_altar' : (pr.nodes <= 3 ? 'scan_modify' : 'organic_4view'),
+            from: 'workshop_project'
+          });
+        }
+      };
     });
   }
+  function renderBatchHistory() { renderMyProjects(); }
 
   function renderBatchUI() {
     if (state.screen === 'studio' && state.activeBatchId) renderBatchRail();
@@ -5345,16 +6223,54 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     function syncWelModelUI() {
       var ag = AGENT_INFO[state.agentId] || AGENT_INFO.auto;
       document.getElementById('wel-model-label').textContent = ag.short + ' · ' + curTier().short;
+      var descEl = document.getElementById('wel-agent-desc');
+      if (descEl && ag.desc) descEl.textContent = ag.desc;
       welModelMenu.querySelectorAll('[data-tier]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tier') === state.genTier); });
       welModelMenu.querySelectorAll('[data-agent]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-agent') === state.agentId); });
       document.querySelectorAll('#wel-eng-row [data-weng]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-weng') === state.engineSpec); });
       updateWelCta();
+    }
+    function togglePopoverMenu(menu, trigger, others) {
+      (others || []).forEach(function (m) { if (m && m !== menu) { m.classList.remove('open', 'flip-up'); } });
+      var opening = !menu.classList.contains('open');
+      menu.classList.remove('flip-up');
+      menu.classList.toggle('open', opening);
+      var compEl = document.getElementById('wel-composer');
+      if (compEl) compEl.classList.toggle('menu-open', welPlusMenu.classList.contains('open') || welModelMenu.classList.contains('open'));
+      if (opening && trigger) {
+        menu.style.maxHeight = '';
+        var tr = trigger.getBoundingClientRect();
+        var mh = menu.offsetHeight || 300;
+        var spaceBelow = window.innerHeight - tr.bottom - 16;
+        var spaceAbove = tr.top - 16;
+        var flip = spaceBelow < mh && spaceAbove > spaceBelow;
+        if (flip) menu.classList.add('flip-up');
+        menu.style.maxHeight = Math.max(180, Math.min(440, Math.floor(flip ? spaceAbove : spaceBelow))) + 'px';
+      }
     }
     syncWelModelUI();
 
     document.querySelectorAll('[data-mpscope]').forEach(function (b) {
       b.onclick = function () { state.mpScope = b.getAttribute('data-mpscope'); state.mpExpanded = false; renderWelcome(); };
     });
+    /* Cursor-tracking PBRMAX colorful brand rim — ONLY on the main composer */
+    var welCompEl = document.getElementById('wel-composer');
+    if (welCompEl) {
+      welCompEl.addEventListener('pointermove', function (e) {
+        var r = welCompEl.getBoundingClientRect();
+        welCompEl.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+        welCompEl.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+      }, { passive: true });
+    }
+    /* Track sticky composer state so it locks cleanly at top: 14px while lower layer fades underneath */
+    var welScrollEl = document.getElementById('ws-welcome');
+    if (welScrollEl && welCompEl) {
+      var syncStickyComposer = function () {
+        var stuck = !welScrollEl.classList.contains('feed') && welScrollEl.scrollTop > 190;
+        welScrollEl.classList.toggle('composer-stuck', stuck);
+      };
+      welScrollEl.addEventListener('scroll', syncStickyComposer, { passive: true });
+    }
     var btnDemoV2 = document.getElementById('btn-demo-batch-v2');
     if (btnDemoV2) btnDemoV2.onclick = triggerDemoBatchV2;
     var btnBpClose = document.getElementById('btn-bp-close');
@@ -5424,24 +6340,59 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     document.querySelectorAll('[data-ftab]').forEach(function (b) {
       b.onclick = function () { state.feedTab = b.getAttribute('data-ftab'); renderWelcome(); };
     });
-    document.getElementById('btn-rec-menu').onclick = function (e) { e.stopPropagation(); welPlusMenu.classList.remove('open'); welModelMenu.classList.remove('open'); recMenu.classList.toggle('open'); };
     function openBlankCanvas() {
+      closeWelDrawer(false);
       state.originFrom = null;
       enterStudio({ blank: true });
       setViewMode('canvas');
     }
-    document.getElementById('btn-enter-canvas').onclick = openBlankCanvas;
+    var railBtnNew = document.getElementById('rail-btn-new');
+    if (railBtnNew) railBtnNew.onclick = openBlankCanvas;
+    var drwNewBtn = document.getElementById('btn-drw-new-canvas');
+    if (drwNewBtn) drwNewBtn.onclick = openBlankCanvas;
+    document.querySelectorAll('[data-drw-tab]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var tab = b.getAttribute('data-drw-tab');
+        if (state.drawerOpen && state.drawerTab === tab) {
+          state.drawerOpen = false;
+          syncWelDrawerUI();
+        } else {
+          openWelDrawer(tab);
+        }
+      };
+    });
+    document.querySelectorAll('[data-drw-switch]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        openWelDrawer(b.getAttribute('data-drw-switch'));
+      };
+    });
+    var drwPinBtn = document.getElementById('btn-drawer-pin');
+    if (drwPinBtn) drwPinBtn.onclick = function (e) { e.stopPropagation(); state.drawerPinned = !state.drawerPinned; syncWelDrawerUI(); };
+    var drwCloseBtn = document.getElementById('btn-drawer-close');
+    if (drwCloseBtn) drwCloseBtn.onclick = function (e) { e.stopPropagation(); state.drawerPinned = false; closeWelDrawer(true); };
+    var drwEl = document.getElementById('wel-drawer');
+    if (drwEl) drwEl.addEventListener('click', function (e) { e.stopPropagation(); });
+    var railEl = document.getElementById('wel-rail');
+    if (railEl) railEl.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && state.drawerOpen) { state.drawerPinned = false; closeWelDrawer(true); }
+    });
+    var btnRecMenu = document.getElementById('btn-rec-menu');
+    if (btnRecMenu && recMenu) btnRecMenu.onclick = function (e) { e.stopPropagation(); togglePopoverMenu(recMenu, this, [welPlusMenu, welModelMenu]); };
     document.getElementById('btn-enter-canvas-2').onclick = openBlankCanvas;
     document.getElementById('btn-goto-atlas').onclick = function () { navTo('atlas'); };
 
-    document.getElementById('btn-wel-plus').onclick = function (e) { e.stopPropagation(); welModelMenu.classList.remove('open'); recMenu.classList.remove('open'); welPlusMenu.classList.toggle('open'); };
-    document.getElementById('btn-wel-model').onclick = function (e) { e.stopPropagation(); welPlusMenu.classList.remove('open'); recMenu.classList.remove('open'); welModelMenu.classList.toggle('open'); };
+    document.getElementById('btn-wel-plus').onclick = function (e) { e.stopPropagation(); togglePopoverMenu(welPlusMenu, this, [welModelMenu, recMenu].filter(Boolean)); };
+    document.getElementById('btn-wel-model').onclick = function (e) { e.stopPropagation(); togglePopoverMenu(welModelMenu, this, [welPlusMenu, recMenu].filter(Boolean)); };
     welModelMenu.querySelectorAll('[data-tier]').forEach(function (b) {
-      b.onclick = function () { state.genTier = b.getAttribute('data-tier'); syncWelModelUI(); welModelMenu.classList.remove('open'); if (state.welAn) { renderAnalysis(); updateWelCta(); } };
+      b.onclick = function (e) { e.stopPropagation(); state.genTier = b.getAttribute('data-tier'); syncWelModelUI(); welModelMenu.classList.remove('open', 'flip-up'); var c = document.getElementById('wel-composer'); if (c) c.classList.remove('menu-open'); if (state.welAn) { renderAnalysis(); updateWelCta(); } };
     });
     welModelMenu.querySelectorAll('[data-agent]').forEach(function (b) {
-      b.onclick = function () {
-        state.agentId = b.getAttribute('data-agent'); syncWelModelUI(); welModelMenu.classList.remove('open');
+      b.onclick = function (e) {
+        e.stopPropagation();
+        state.agentId = b.getAttribute('data-agent'); syncWelModelUI();
         if (state.welImages.length && !state.welAnBusy) { state.welAn = computeAnalysis(null); renderWelcome(); }
         showToast('已切换为「' + (AGENT_INFO[state.agentId] || AGENT_INFO.auto).short + '」');
       };
@@ -5452,30 +6403,19 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
 
     var promptSyncTimer = null;
     welTa.addEventListener('input', function () {
+      welTa.style.height = 'auto';
+      welTa.style.height = Math.min(112, Math.max(28, welTa.scrollHeight)) + 'px';
       if (welTa.value.endsWith('@')) { welTa.value = welTa.value.slice(0, -1); openPicker('welcome'); return; }
+      updateWelCta();
       if (state.welAn && !state.welAnBusy) {
         clearTimeout(promptSyncTimer);
         promptSyncTimer = setTimeout(function () { renderAnalysis(); }, 180);
       }
     });
     welTa.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitWelcome(); } });
-    document.getElementById('btn-pick-scan').onclick = function () { welPlusMenu.classList.remove('open'); openPicker('welcome'); };
-    document.getElementById('btn-pick-img').onclick = function () { welPlusMenu.classList.remove('open'); document.getElementById('file-img-in').click(); };
-    document.getElementById('btn-pick-mesh').onclick = function () { welPlusMenu.classList.remove('open'); document.getElementById('file-mesh-in').click(); };
-    document.getElementById('btn-pick-mp').onclick = function () {
-      welPlusMenu.classList.remove('open');
-      if (state.welView === 'feed' && state.tasks.length) { state.feedTab = 'inspire'; renderWelcome(); }
-      var mp = document.getElementById('mp-sec');
-      if (mp && mp.scrollIntoView) { try { mp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
-    };
-    document.getElementById('btn-demo-single-menu').onclick = function () { welPlusMenu.classList.remove('open'); loadDemoSingle(); };
-    document.getElementById('btn-demo-4v-menu').onclick = function () { welPlusMenu.classList.remove('open'); loadDemo4v(); };
-    document.getElementById('btn-toggle-prompt').onclick = function () {
-      welPlusMenu.classList.remove('open');
-      state.welPromptVisible = true;
-      renderWelcome();
-      document.getElementById('wel-ta').focus();
-    };
+    document.getElementById('btn-pick-scan').onclick = function () { welPlusMenu.classList.remove('open', 'flip-up'); openPicker('welcome'); };
+    document.getElementById('btn-pick-img').onclick = function () { welPlusMenu.classList.remove('open', 'flip-up'); document.getElementById('file-img-in').click(); };
+    document.getElementById('btn-pick-mesh').onclick = function () { welPlusMenu.classList.remove('open', 'flip-up'); document.getElementById('file-mesh-in').click(); };
     document.getElementById('btn-chat-plus').onclick = function () { openPicker('chat_insert'); };
 
     function pushUploadedImages(files) {
@@ -5487,7 +6427,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
         var r = new FileReader();
         r.onload = function () {
           if (state.welImages.length < 4) state.welImages.push({ name: f.name, image: r.result });
-          if (--pending === 0) { state.welAn = null; scheduleAnalysis(false); }
+          if (--pending === 0) { state.welAn = null; state.welAnBusy = false; renderWelcome(); }
         };
         r.readAsDataURL(f);
       });
@@ -5540,6 +6480,65 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     }
     document.getElementById('btn-wel-plan').onclick = submitWelcome;
 
+    /* Voice input (Web Speech API) for composer microphone button */
+    var micBtn = document.getElementById('btn-wel-mic');
+    if (micBtn) {
+      var speechRec = null, isListening = false, micBaseText = '';
+      var stopMic = function () {
+        isListening = false;
+        micBtn.classList.remove('recording');
+        micBtn.title = '语音输入需求';
+        if (speechRec) { try { speechRec.stop(); } catch (_) {} }
+      };
+      micBtn.onclick = function (e) {
+        e.stopPropagation();
+        if (isListening) { stopMic(); showToast('已结束语音输入'); return; }
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('当前浏览器暂不支持麦克风语音识别，请使用 Chrome / Safari');
+          return;
+        }
+        try {
+          speechRec = new SR();
+          speechRec.lang = 'zh-CN';
+          speechRec.interimResults = true;
+          speechRec.continuous = false;
+          micBaseText = welTa.value.trim();
+          speechRec.onstart = function () {
+            isListening = true;
+            micBtn.classList.add('recording');
+            micBtn.title = '点击停止语音输入';
+            welTa.focus();
+            showToast('正在聆听，请直接说出你的需求…');
+          };
+          speechRec.onresult = function (ev) {
+            var transcript = '';
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              transcript += ev.results[i][0].transcript;
+            }
+            var combined = (micBaseText ? (micBaseText + ' ') : '') + transcript.trim();
+            welTa.value = combined;
+            welTa.style.height = 'auto';
+            welTa.style.height = Math.min(112, Math.max(28, welTa.scrollHeight)) + 'px';
+            updateWelCta();
+          };
+          speechRec.onerror = function (ev) {
+            stopMic();
+            if (ev && ev.error === 'not-allowed') showToast('未获取麦克风权限，请在浏览器设置中允许访问麦克风');
+            else if (ev && ev.error === 'no-speech') showToast('未检测到语音输入，请再试一次');
+            else showToast('语音识别中断，请重试');
+          };
+          speechRec.onend = function () {
+            if (isListening) { stopMic(); }
+          };
+          speechRec.start();
+        } catch (_) {
+          stopMic();
+          showToast('无法启动麦克风，请检查浏览器权限');
+        }
+      };
+    }
+
     document.getElementById('btn-sub-back').onclick = function () {
       if (state.activeBatchId) {
         saveCurrentStudioToActiveBatchItem();
@@ -5554,6 +6553,7 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
       if (state.originFrom === 'asset_library') { navTo('discover'); return; }
       if (state.originFrom === 'workshop_project') { navTo('dashboard'); return; }
       state.screen = 'welcome';
+      notifyShellScreen('welcome');
       applyViewerActivity();
       document.getElementById('ws-studio').classList.add('hidden');
       document.getElementById('ws-welcome').classList.remove('hidden');
@@ -5573,8 +6573,14 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     document.getElementById('btn-more-toggle').onclick = function (e) { e.stopPropagation(); closeStudioMenus(moreMenu); moreMenu.classList.toggle('open'); };
     document.getElementById('btn-export-toggle').onclick = function (e) { e.stopPropagation(); closeStudioMenus(expMenu); expMenu.classList.toggle('open'); };
     document.getElementById('btn-ver-toggle').onclick = function (e) { e.stopPropagation(); closeStudioMenus(verMenu); verMenu.classList.toggle('open'); };
-    [moreMenu, expMenu, verMenu, addMenu].forEach(function (m) { m.addEventListener('click', function (e) { e.stopPropagation(); }); });
-    document.addEventListener('click', function () { closeStudioMenus(null); welPlusMenu.classList.remove('open'); welModelMenu.classList.remove('open'); recMenu.classList.remove('open'); });
+    [moreMenu, expMenu, verMenu, addMenu, welModelMenu].forEach(function (m) { m.addEventListener('click', function (e) { e.stopPropagation(); }); });
+    document.addEventListener('click', function () {
+      closeStudioMenus(null);
+      [welPlusMenu, welModelMenu, recMenu].forEach(function (m) { if (m) m.classList.remove('open', 'flip-up'); });
+      var c = document.getElementById('wel-composer');
+      if (c) c.classList.remove('menu-open');
+      closeWelDrawer(false);
+    });
 
     document.getElementById('btn-main-cta').onclick = function (e) {
       e.stopPropagation();
@@ -5738,6 +6744,8 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
   }
 
   function init() {
+    if (window.parent !== window) document.body.classList.add('in-shell');
+    notifyShellScreen('welcome');
     var ep = getEnterpriseProject();
     if (ep && /Blender/i.test(ep)) state.engineSpec = 'vfx';
     else if (ep && /Unity/i.test(ep)) state.engineSpec = 'unity';
@@ -5745,6 +6753,10 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
     bindEvents();
     renderWelcome();
     latentHero.start();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { if (projNewAnim && projNewAnim.stop) projNewAnim.stop(); }
+      else if (state.screen === 'welcome') { if (projNewAnim && projNewAnim.start) projNewAnim.start(); }
+    });
     kickBatchScheduler();
     consumeHandoff();
   }

@@ -50,7 +50,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   transition: background-color 220ms ease, border-color 220ms ease, color 200ms ease;
 }
 /* Mind Palace (atlas): keep all existing topbar elements & layout, only float transparently over hero and switch to white on gallery/pin view */
-body.atlas-immersive .app-topbar {
+body.atlas-immersive .app-topbar,
+body.workshop-immersive .app-topbar {
   position: fixed; top: 0; left: 0; right: 0;
   background: transparent;
   border-bottom-color: transparent;
@@ -796,7 +797,7 @@ body.topbar-light .top-cr-pill:hover {
 
   <main class="app-stage">
     <div class="app-stage-inner">
-      <iframe id="irise-prototype-frame" title="PBRMAX Workspace" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
+      <iframe id="irise-prototype-frame" title="PBRMAX Workspace" allow="microphone" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
       <div class="float-dock" id="float-dock" aria-label="快捷工具">
         <button type="button" class="fd-btn" id="fd-cart-btn" title="购物车">
           <svg width="17" height="17" aria-hidden="true" data-iconoir="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5H5L7.4 15.2C7.6 16.1 8.4 16.7 9.3 16.7H17.6C18.5 16.7 19.2 16.1 19.5 15.3L21.2 8.5H6.2"/><circle cx="9.5" cy="19.8" r="1.35" fill="currentColor" stroke="none"/><circle cx="16.8" cy="19.8" r="1.35" fill="currentColor" stroke="none"/></svg>
@@ -1046,6 +1047,7 @@ body.topbar-light .top-cr-pill:hover {
     if(push)history.replaceState(routeSnapshot(),'',location.href);
     currentFrameName = frame.name;
     document.body.classList.toggle('atlas-immersive', frame.name === 'atlas');
+    document.body.classList.toggle('workshop-immersive', frame.name === 'generate');
     document.body.classList.remove('topbar-light', 'topbar-scrim');
     cartDrawerOpen = false;
     detailViewOpen = false;
@@ -1144,6 +1146,12 @@ body.topbar-light .top-cr-pill:hover {
     }
     if(message.type === 'pbrmax-lightbox-state') {
       document.documentElement.classList.toggle('is-lightbox', Boolean(message.open));
+      return;
+    }
+    if(message.type === 'pbrmax-workshop-screen') {
+      if (currentFrameName === 'generate') {
+        document.body.classList.toggle('workshop-immersive', message.screen !== 'studio');
+      }
       return;
     }
     if(message.type === 'pbrmax-rail-collapse') {
