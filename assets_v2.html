@@ -269,13 +269,88 @@ input, select { font: inherit; color: inherit; }
 .c-foot.is-market { flex-direction: column; align-items: stretch; gap: 5px; padding-top: 9px; padding-bottom: 10px; }
 .c-foot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .c-foot-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #7E7E88; }
-.c-creator-mini { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
+.c-creator-mini { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; cursor: pointer; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; transition: background 120ms; }
+.c-creator-mini:hover { background: rgba(255, 255, 255, 0.08); }
+.c-creator-mini:hover .c-creator-nm { color: #FFFFFF; }
 .c-creator-av {
   width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
   background: #27272C; color: #D8D8E0; font-size: 9.5px; font-weight: 600;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.c-creator-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9A9AA4; }
+.c-creator-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9A9AA4; transition: color 120ms; }
+
+/* Fab-Style Creator / Personal Space Profile View */
+.creator-profile { margin: 12px 0 22px; display: flex; flex-direction: column; }
+.creator-profile[hidden] { display: none; }
+.cp-cover {
+  position: relative; height: 214px; border-radius: 14px; overflow: hidden;
+  background: #0B0B0D; border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.72; }
+.cp-cover::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 10, 12, 0.25) 0%, rgba(10, 10, 12, 0.15) 45%, rgba(15, 15, 15, 0.92) 100%);
+}
+.cp-back {
+  position: absolute; top: 14px; left: 16px; z-index: 3;
+  height: 32px; padding: 0 13px; border-radius: 999px;
+  background: rgba(15, 15, 18, 0.78); border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #EAEAF0; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background 130ms, color 130ms;
+}
+.cp-back:hover { background: rgba(34, 34, 40, 0.92); color: #FFFFFF; }
+.cp-body {
+  padding: 0 58px 22px 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+}
+.cp-ident { display: flex; align-items: flex-start; gap: 18px; min-width: 0; flex: 1; }
+.cp-av {
+  position: relative; z-index: 4; margin-top: -42px;
+  width: 84px; height: 84px; border-radius: 50%; flex-shrink: 0;
+  background: #222228; border: 4px solid #0F0F0F;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: #FFFFFF; font-size: 30px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cp-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-top: 14px; }
+.cp-name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cp-name { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: #FFFFFF; line-height: 1.2; }
+.cp-badge {
+  padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 500;
+  background: rgba(255, 255, 255, 0.07); color: #C6C6D0;
+}
+.cp-badge.verified { background: rgba(51, 205, 150, 0.14); color: #7EE2BE; }
+.cp-sub { font-size: 12.5px; color: #84848E; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cp-bio { margin: 2px 0 0; font-size: 13.5px; line-height: 1.6; color: #C6C6D0; max-width: 640px; }
+.cp-stats { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; color: #8A8A94; }
+.cp-stats strong { color: #FFFFFF; font-family: var(--mono); font-weight: 600; margin-right: 4px; }
+.cp-acts { display: flex; align-items: center; gap: 10px; flex-shrink: 0; padding-top: 12px; }
+.cp-btn-pri {
+  height: 38px; padding: 0 18px; border-radius: 999px;
+  background: #FFFFFF; color: #0A0A0A; font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 7px; transition: background 130ms;
+}
+.cp-btn-pri:hover { background: #EAEAEF; }
+.cp-btn-sec {
+  height: 38px; padding: 0 16px; border-radius: 999px;
+  background: #1C1C20; border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #E2E2EC; font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; transition: background 130ms, border-color 130ms, color 130ms;
+}
+.cp-btn-sec:hover { background: #26262C; border-color: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+.cp-btn-sec.active { border-color: rgba(51, 205, 150, 0.42); color: #8DE4C7; }
+.cp-works-hd {
+  display: flex; align-items: baseline; gap: 10px; padding: 20px 2px 2px;
+}
+.cp-works-t { margin: 0; font-size: 16px; font-weight: 600; color: #FFFFFF; }
+.cp-works-c { font-family: var(--mono); font-size: 12px; color: #7C7C86; }
+@media (max-width: 760px) {
+  .cp-body { padding: 0 14px 18px; }
+  .cp-ident { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .cp-av { width: 68px; height: 68px; font-size: 24px; margin-top: -34px; }
+}
 .c-poly { font-family: var(--mono); font-size: 10.5px; color: #686872; flex-shrink: 0; }
 
 /* Official -> Market Gentle Cross-Link Strip on Sparse Search */
@@ -1401,7 +1476,7 @@ input, select { font: inherit; color: inherit; }
 .lib-main.is-scrolled .sec-bar{box-shadow:0 10px 24px rgba(0,0,0,0.48)}
 .crumb-mid{font-size:15px;font-weight:500;color:var(--t3);letter-spacing:-0.01em;cursor:pointer;transition:color 130ms}
 .crumb-mid:hover{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
-.filter-rail [hidden],.lib-main [hidden],.dv [hidden]{display:none!important}
+.filter-rail [hidden],.lib-main [hidden],.dv [hidden],.lib-search-dock[hidden]{display:none!important}
 .feature-link {font-size:12px;color:#bdbdbd;white-space:nowrap;padding:6px 4px}
 .feature-link:hover{color:white}
 
@@ -2263,6 +2338,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
         <h2 class="grid-title" id="grid-title">全部资产</h2>
         <span class="grid-cnt" id="grid-cnt"></span>
       </div>
+      <section class="creator-profile" id="creator-profile" aria-label="创作者个人空间" hidden></section>
       <div class="grid" id="lib-grid"></div>
     </main>
   </div>
@@ -2386,6 +2462,40 @@ function navTo(page, params) {
   var MARKET_PUB_KEY = 'pbrmax.market.published.v1';
   var MARKET_REP_KEY = 'pbrmax.market.reports.v1';
   var libMode = 'official'; // 'official' | 'market'
+  var profileCreatorId = '';
+  var profileReturnMode = 'market';
+  var profilePrevFilterOpen = true;
+  var FOLLOW_STORAGE_KEY = 'pbrmax.followed.creators.v1';
+  function loadFollowedCreators() {
+    try {
+      var raw = localStorage.getItem(FOLLOW_STORAGE_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (_) { return {}; }
+  }
+  function toggleFollowCreator(cid) {
+    var map = loadFollowedCreators();
+    map[cid] = !map[cid];
+    try { localStorage.setItem(FOLLOW_STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+    return Boolean(map[cid]);
+  }
+  function openDirectMessage(creator) {
+    if (!creator) return;
+    try {
+      window.parent.postMessage({
+        type: 'pbrmax-open-inbox',
+        creator: {
+          id: creator.id,
+          name: creator.name,
+          avatar: creator.avatar,
+          badge: creator.badge,
+          specialty: creator.specialty
+        }
+      }, '*');
+    } catch (_) {
+      toast('已发起给「' + creator.name + '」的私信会话');
+    }
+  }
   var mktSt = {
     origin: 'all', // 'all' | 'human' | 'ai_assisted' | 'ai_generated'
     sort: 'default', // 'default' | 'popular' | 'newest' | 'free_first'
@@ -2419,16 +2529,29 @@ function navTo(page, params) {
   function getMarketCreator(creatorId) {
     var map = window.PBRMAX_MARKET_CREATORS || {};
     if (map[creatorId]) return map[creatorId];
+    var userName = '林蔚';
+    try {
+      var crSt = window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState();
+      if (crSt && crSt.personalProfile && crSt.personalProfile.name) userName = crSt.personalProfile.name;
+    } catch (_) {}
+    var myPubs = loadPublishedMarketAssets();
     return {
       id: creatorId || 'cr-me',
-      name: '林深（当前账号）',
-      avatar: '林',
+      name: userName,
+      handle: '@linwei_pbrmax',
+      avatar: userName.slice(0, 1),
       badge: '个人创作者',
       verified: true,
+      location: '上海',
+      joined: '2026 年加入',
+      followers: 42,
+      bio: '数字场景与 3D 资产创作者，在 PBRMAX 探索实景扫描与工坊精修工作流，欢迎私信交流项目合作。',
+      cover: 'assets/live/banners/27_SC70m841.webp',
       specialty: '工坊原创 · 社区发布',
-      worksCount: Math.max(1, loadPublishedMarketAssets().length),
+      worksCount: myPubs.length,
       salesCount: 0,
-      rating: '5.0'
+      rating: '5.0',
+      isSelf: true
     };
   }
   function buildMarketCatalog() {
@@ -3893,7 +4016,7 @@ function navTo(page, params) {
             '<div class="c-price' + (owned || dp.isFree ? ' owned' : '') + '">' + priceStr + '</div>' +
           '</div>' +
           '<div class="c-foot-meta">' +
-            '<span class="c-creator-mini"><span class="c-creator-av">' + cr.avatar + '</span><span class="c-creator-nm">' + cr.name + '</span></span>' +
+            '<button type="button" class="c-creator-mini" data-open-creator="' + it.creatorId + '" title="进入 ' + cr.name + ' 的个人空间"><span class="c-creator-av">' + cr.avatar + '</span><span class="c-creator-nm">' + cr.name + '</span></button>' +
             '<span class="c-poly">' + ((it.qa && it.qa.polys) || it.resolution || '4K PBR') + '</span>' +
           '</div>' +
         '</div>';
@@ -3924,6 +4047,11 @@ function navTo(page, params) {
     card.setAttribute('aria-label',it.title+(it.isPresale?' 预售':'')+' '+priceStr);
     card.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
     card.onclick = function () { openDetail(it.id); };
+    var crMiniBtn = card.querySelector('[data-open-creator]');
+    if (crMiniBtn) crMiniBtn.onclick = function (e) {
+      e.stopPropagation();
+      openCreatorProfile(crMiniBtn.getAttribute('data-open-creator'));
+    };
     var cartBtn = canCart ? card.querySelector('.c-cart') : null;
     if (cartBtn) cartBtn.onclick = function (e) {
       e.stopPropagation();                                   // the card itself opens the detail
@@ -4062,10 +4190,103 @@ function navTo(page, params) {
       else resetToAllAssets();
     };
   }
+  function openCreatorProfile(creatorId, returnMode) {
+    if (!creatorId) return;
+    if (!profileCreatorId) {
+      profileReturnMode = returnMode || (libMode === 'official' ? 'market' : libMode);
+      profilePrevFilterOpen = st.filterOpen;
+    }
+    profileCreatorId = creatorId;
+    setFilterOpen(false);
+    syncFeatures();
+    renderGrid();
+    var lm = document.querySelector('.lib-main');
+    if (lm) lm.scrollTop = 0;
+  }
+
+  function leaveCreatorProfile() {
+    if (!profileCreatorId) return;
+    profileCreatorId = '';
+    setFilterOpen(profilePrevFilterOpen);
+    setLibMode(profileReturnMode || 'market');
+  }
+
+  function renderCreatorProfile(cr, works) {
+    var box = document.getElementById('creator-profile');
+    if (!box || !cr) return;
+    var isSelf = Boolean(cr.isSelf || cr.id === 'cr-me');
+    var followed = Boolean(loadFollowedCreators()[cr.id]);
+    var followerNum = (cr.followers || 0) + (followed ? 1 : 0);
+    var coverUrl = cr.cover || 'assets/live/banners/27_SC70m841.webp';
+    var backLabel = profileReturnMode === 'official' ? '返回资产库' : '返回市场';
+
+    box.innerHTML =
+      '<div class="cp-cover">' +
+        '<img src="' + coverUrl + '" alt="' + cr.name + ' 个人空间封面" />' +
+        '<button type="button" class="cp-back" id="cp-back-btn">← ' + backLabel + '</button>' +
+      '</div>' +
+      '<div class="cp-body">' +
+        '<div class="cp-ident">' +
+          '<span class="cp-av">' + cr.avatar + '</span>' +
+          '<div class="cp-meta">' +
+            '<div class="cp-name-row">' +
+              '<h1 class="cp-name">' + cr.name + '</h1>' +
+              '<span class="cp-badge' + (cr.verified ? ' verified' : '') + '">' + (cr.badge || '创作者') + '</span>' +
+            '</div>' +
+            '<div class="cp-sub">' +
+              '<span>' + (cr.handle || ('@' + cr.id)) + '</span>' +
+              (cr.location ? '<span>·</span><span>' + cr.location + '</span>' : '') +
+              (cr.joined ? '<span>·</span><span>' + cr.joined + '</span>' : '') +
+            '</div>' +
+            '<p class="cp-bio">' + (cr.bio || cr.specialty || 'PBRMAX 创作者个人空间') + '</p>' +
+            '<div class="cp-stats">' +
+              '<span><strong>' + works.length + '</strong>件已发布作品</span>' +
+              '<span><strong>' + (cr.rating || '5.0') + '</strong>评分</span>' +
+              '<span><strong>' + followerNum + '</strong>位关注者</span>' +
+              (cr.salesCount ? '<span><strong>' + cr.salesCount + '</strong>次采用</span>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cp-acts">' +
+          (isSelf
+            ? '<button type="button" class="cp-btn-pri" id="cp-pub-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>上架作品</span></button>' +
+              '<button type="button" class="cp-btn-sec" id="cp-inbox-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg><span>我的信箱</span></button>'
+            : '<button type="button" class="cp-btn-pri" id="cp-dm-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg><span>发私信</span></button>' +
+              '<button type="button" class="cp-btn-sec' + (followed ? ' active' : '') + '" id="cp-follow-btn">' + (followed ? '✓ 已关注' : '+ 关注') + '</button>') +
+        '</div>' +
+      '</div>' +
+      '<div class="cp-works-hd">' +
+        '<h2 class="cp-works-t">全部作品</h2>' +
+        '<span class="cp-works-c">' + works.length + ' 件</span>' +
+      '</div>';
+
+    var backBtn = document.getElementById('cp-back-btn');
+    if (backBtn) backBtn.onclick = leaveCreatorProfile;
+    var dmBtn = document.getElementById('cp-dm-btn');
+    if (dmBtn) dmBtn.onclick = function () { openDirectMessage(cr); };
+    var flBtn = document.getElementById('cp-follow-btn');
+    if (flBtn) flBtn.onclick = function () {
+      var nowFl = toggleFollowCreator(cr.id);
+      toast(nowFl ? ('已关注「' + cr.name + '」') : ('已取消关注「' + cr.name + '」'));
+      renderCreatorProfile(cr, works);
+    };
+    var pubBtn = document.getElementById('cp-pub-btn');
+    if (pubBtn) pubBtn.onclick = openPublishModal;
+    var inboxBtn = document.getElementById('cp-inbox-btn');
+    if (inboxBtn) inboxBtn.onclick = function () {
+      try { window.parent.postMessage({ type: 'pbrmax-open-inbox', creator: null }, '*'); } catch (_) {}
+    };
+  }
+
   function syncFeatures(){
-    var isMarket = libMode === 'market';
-    const nonAssets = isMarket || libView !== 'assets';
+    var isProfile = Boolean(profileCreatorId);
+    var isMarket = !isProfile && libMode === 'market';
+    const nonAssets = isProfile || isMarket || libView !== 'assets';
     const hide = nonAssets || hasCriteria() || !!collection;
+    var cpEl = document.getElementById('creator-profile');
+    if (cpEl) cpEl.hidden = !isProfile;
+    var dockEl = document.getElementById('lib-search-dock');
+    if (dockEl) dockEl.hidden = isProfile;
     var mktBar = document.getElementById('mkt-bar');
     if (mktBar) mktBar.hidden = !isMarket;
     var mktBackOff = document.getElementById('mkt-back-official');
@@ -4103,7 +4324,7 @@ function navTo(page, params) {
     document.getElementById('leave-feature').hidden=!hide;
     document.getElementById('lib-root').textContent='全部资产';
     document.getElementById('lib-root').disabled=!hide;
-    if (isMarket) {
+    if (isProfile || isMarket) {
       var pw = document.getElementById('packs-wrap'); if (pw) pw.hidden = true;
       var ch = document.getElementById('col-hero'); if (ch) ch.hidden = true;
       var sb = document.getElementById('sec-bar'); if (sb) sb.hidden = true;
@@ -4238,6 +4459,7 @@ function navTo(page, params) {
 
   function setLibMode(mode, opts) {
     opts = opts || {};
+    profileCreatorId = '';
     var nextMode = mode === 'market' ? 'market' : 'official';
     libMode = nextMode;
     var isMarket = libMode === 'market';
@@ -4653,6 +4875,46 @@ function navTo(page, params) {
     });
   }
   function renderGrid() {
+    if (profileCreatorId) {
+      var crObjP = getMarketCreator(profileCreatorId);
+      var pItems = MARKET_LIST.filter(function (x) { return x.creatorId === profileCreatorId; });
+      detailItems = pItems;
+      syncFeatures();
+      syncGridHead('', 0);
+      renderCreatorProfile(crObjP, pItems);
+      var pGrid = document.getElementById('lib-grid');
+      if (gridSentinelIO) { gridSentinelIO.disconnect(); gridSentinelIO = null; }
+      pGrid.innerHTML = '';
+      layoutGrid.lastQuickKey = '';
+      layoutGrid.lastKey = '';
+      if (!pItems.length) {
+        var isSelfP = Boolean(crObjP.isSelf || crObjP.id === 'cr-me');
+        pGrid.innerHTML = '<div class="empty-bridge">' +
+          '<h3 class="empty-bridge-title">' + (isSelfP ? '你的个人空间暂未上架作品' : '该创作者暂未公开作品') + '</h3>' +
+          (isSelfP
+            ? '<button type="button" class="empty-bridge-cta" id="cp-empty-pub">+ 上架我的第一件作品 →</button>'
+            : '<button type="button" class="empty-bridge-cta" id="cp-empty-back">返回创作者市场 →</button>') +
+        '</div>';
+        var ep = document.getElementById('cp-empty-pub');
+        if (ep) ep.onclick = openPublishModal;
+        var eb = document.getElementById('cp-empty-back');
+        if (eb) eb.onclick = leaveCreatorProfile;
+        return;
+      }
+      var pCtx = cardContext();
+      pItems.forEach(function (it) {
+        var card = createAssetCard(it, pCtx);
+        card._span = gridSpan(it.ratio);
+        pGrid.appendChild(card);
+      });
+      renderGrid.lastKey = 'profile|' + profileCreatorId + '|' + pItems.length;
+      renderGrid.lastCount = pItems.length;
+      renderGrid.lastIds = pItems.map(function (it) { return it.id; });
+      layoutGrid.lastKey = null;
+      layoutGrid();
+      return;
+    }
+
     if (libMode === 'market') {
       var mItems = getMarketItems();
       detailItems = mItems;
@@ -5850,14 +6112,14 @@ function navTo(page, params) {
       var cr = getMarketCreator(it.creatorId);
       creatorCardHtml =
         '<div class="dv-creator-card">' +
-          '<div class="dv-creator-l">' +
+          '<button type="button" class="dv-creator-l" id="dv-creator-ident" style="text-align:left;cursor:pointer" title="进入 ' + cr.name + ' 的个人空间">' +
             '<span class="dv-creator-av">' + cr.avatar + '</span>' +
             '<div class="dv-creator-info">' +
               '<div class="dv-creator-row1"><span class="dv-creator-name">' + cr.name + '</span><span class="dv-creator-badge' + (cr.verified ? ' verified' : '') + '">' + cr.badge + '</span></div>' +
               '<div class="dv-creator-stats" title="' + cr.specialty + '">' + cr.worksCount + ' 件作品 · 已售 ' + cr.salesCount + ' · 评分 ' + cr.rating + '</div>' +
             '</div>' +
-          '</div>' +
-          '<button type="button" class="dv-creator-more" id="dv-creator-more">TA 的作品 →</button>' +
+          '</button>' +
+          '<button type="button" class="dv-creator-more" id="dv-creator-more">进入主页 →</button>' +
         '</div>';
 
       var qa = it.qa || {};
@@ -6018,12 +6280,13 @@ function navTo(page, params) {
       else openCorrectionModal(it);
     };
     var creatorMoreBtn = document.getElementById('dv-creator-more');
-    if (creatorMoreBtn && isMarket) {
-      creatorMoreBtn.onclick = function () {
-        closeDetail();
-        setLibMode('market', { creatorId: it.creatorId });
-      };
-    }
+    var creatorIdentBtn = document.getElementById('dv-creator-ident');
+    var goCreatorProfile = function () {
+      closeDetail();
+      openCreatorProfile(it.creatorId);
+    };
+    if (creatorMoreBtn && isMarket) creatorMoreBtn.onclick = goCreatorProfile;
+    if (creatorIdentBtn && isMarket) creatorIdentBtn.onclick = goCreatorProfile;
 
     // Wire Clickable Category Path -> Jump to Filtered Waterfall
     rbody.querySelectorAll('[data-cat-seg-idx]').forEach(function (btn) {
@@ -7072,7 +7335,8 @@ function navTo(page, params) {
       }
     },true);
     var p = window.__QUERY_PARAMS__ || {};
-    if (p.mode === 'market') setLibMode('market', { origin: p.origin, creatorId: p.creatorId });
+    if (p.mode === 'profile' && p.creatorId) openCreatorProfile(p.creatorId);
+    else if (p.mode === 'market') setLibMode('market', { origin: p.origin, creatorId: p.creatorId });
     else if (p.packId && findPack(p.packId)) openScenePack(p.packId);
     else if (p.view === 'packs') setLibView('packs');
     else if (p.collection && curated[p.collection]) switchCollection(p.collection);
@@ -7088,6 +7352,10 @@ function navTo(page, params) {
     window.addEventListener('message', function (e) {
       var d = e.data || {};
       if (d.type === 'pbrmax-toggle-filter') setFilterOpen(!st.filterOpen);
+      if (d.type === 'pbrmax-open-profile' && d.creatorId) {
+        if (st.activeId) closeDetail();
+        openCreatorProfile(d.creatorId);
+      }
       // keys the shell forwards while the full-screen viewer is open and focus is outside this page
       if (d.type === 'pbrmax-lightbox-key') {
         if (d.key === 'Escape') closeSceneLightbox();
