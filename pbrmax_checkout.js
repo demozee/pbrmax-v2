@@ -599,7 +599,7 @@
       '<div class="pco-dlg-hd">' +
         '<div>' +
           '<h3 class="pco-dlg-title">' + (justIssued ? '付款成功 · 电子授权书已签发' : (isEnt ? '企业商用电子授权书' : '个人非商业授权凭证')) + '</h3>' +
-          '<div style="font-size:12.5px;color:#8A8A92;margin-top:4px">' + (isEnt ? '全球永久商用 · 企业全员不限席位 · 永久可查验下载' : '个人学习与作品集使用 · 永久可重新下载') + '</div>' +
+          '<div style="font-size:12.5px;color:#8A8A92;margin-top:4px">' + (isEnt ? '按项目商用交付 · 企业全员不限席位 · 永久可查验下载' : '个人学习与作品集使用 · 永久可重新下载') + '</div>' +
         '</div>' +
         '<button type="button" class="pco-dlg-x" id="pco-m-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
@@ -616,7 +616,7 @@
       '<div style="border-radius:12px;background:#1B1B1B;border:1px solid rgba(255,255,255,0.06);overflow:hidden">' +
         '<div style="padding:14px 18px;display:flex;flex-direction:column;gap:9px">' +
           '<div style="font-size:12px;font-weight:600;color:#A6A6B0">核心授权权益</div>' +
-          '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:#B4B4BE">' + okSvg + '<span><strong style="color:#FFFFFF">' + (isEnt ? '全球永久商用' : '个人学习与作品集') + '</strong> — ' + (isEnt ? '适用于游戏、影视、广告、建筑与互动产品交付，支持全引擎二次修改' : '适用于个人学习与非商业作品集，支持全引擎自由编辑') + '</span></div>' +
+          '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:#B4B4BE">' + okSvg + '<span><strong style="color:#FFFFFF">' + (isEnt ? '项目商用交付' : '个人学习与作品集') + '</strong> — ' + (isEnt ? '适用于已绑定项目的游戏、影视、广告、建筑与互动产品交付，支持全引擎二次修改' : '适用于个人学习与非商业作品集，支持全引擎自由编辑') + '</span></div>' +
           '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:#B4B4BE">' + noSvg + '<span><strong style="color:#FFFFFF">使用限制</strong> — 禁止二次分发/转售原文件，禁止用于生成式 AI 模型训练（NoAI）</span></div>' +
         '</div>' +
       '</div>' +
