@@ -273,6 +273,26 @@ input, select { font: inherit; color: inherit; }
 .dv-ai-usage-list { display: flex; flex-direction: column; gap: 7px; font-size: 12px; line-height: 1.55; color: #A6A6B2; }
 .dv-ai-usage-row strong { color: #E4E4EE; font-weight: 600; }
 
+.dv-gl-hint {
+  position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%); z-index: 4;
+  padding: 4px 12px; border-radius: 999px;
+  background: rgba(16, 16, 20, 0.72); color: #9A9AA6;
+  font-size: 11px; pointer-events: none; white-space: nowrap;
+}
+.dv-gl-loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px; color: #8A8A96; pointer-events: none; z-index: 3;
+}
+.c-3d-tag {
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  height: 20px; padding: 0 6px; border-radius: 5px;
+  background: rgba(16, 16, 20, 0.72); color: #D4D4DE;
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  display: inline-flex; align-items: center; pointer-events: none;
+  transition: opacity 140ms;
+}
+.card:hover .c-3d-tag { opacity: 0; }
+
 /* Market Card Binary AI Disclosure Tag & Creator Row */
 .c-origin {
   position: absolute; top: 10px; left: 10px; z-index: 4;
@@ -4110,6 +4130,7 @@ function navTo(page, params) {
       '<div class="c-stage' + (it.alpha ? ' is-alpha' : '') + '">' +
         '<img class="c-still" loading="lazy" src="' + it.image + '" alt="' + it.title + '"/>' +
         originBadgeHtml +
+        (it.glbUrl ? '<span class="c-3d-tag">3D</span>' : '') +
         (it.isPresale ? '<span class="c-flag">预售</span>' : '') +
         (canCart
           ? '<div class="c-top"><button type="button" class="c-cart' + (inCart ? ' in-cart' : '') + '" aria-label="' + (inCart ? '已在购物车' : '加入购物车') + '" title="' + (inCart ? '已在购物车' : '加入购物车') + '">' +
@@ -6923,6 +6944,7 @@ function navTo(page, params) {
     var stage = document.getElementById('dv-stage');
     var modeSeg = document.getElementById('dv-mode-seg');
     var ttCfg = TURNTABLE_ASSETS[it.id] || null;
+    var glbMountToken = (window.__dvGlbToken = (window.__dvGlbToken || 0) + 1);
 
     function mountStageByMode(mode) {
       unmountTurntable();
@@ -6936,6 +6958,38 @@ function navTo(page, params) {
         var dl = document.getElementById('dv-left');
         if (dl) dl.classList.remove('env-outdoor', 'env-night');
         mountTurntable(stage, ttCfg);
+      } else if (it.glbUrl) {
+        stage.innerHTML =
+          '<canvas class="dv-gl"></canvas>' +
+          '<div class="dv-gl-loading" id="dv-gl-loading">正在加载实时 3D 模型…</div>' +
+          '<div class="dv-gl-hint">拖拽 360° 旋转 · 滚轮缩放 · 双击复位</div>';
+        var glCanvas = stage.querySelector('canvas');
+        var loadEl = stage.querySelector('#dv-gl-loading');
+        var startGlb = function (api) {
+          if (glbMountToken !== window.__dvGlbToken || !glCanvas.isConnected) return;
+          st.viewer = api.mount(glCanvas, {
+            url: it.glbUrl,
+            channel: st.ch,
+            wire: st.wire,
+            env: st.envMode,
+            onLoad: function () { if (loadEl && loadEl.isConnected) loadEl.remove(); },
+            onError: function () {
+              if (loadEl && loadEl.isConnected) loadEl.textContent = '3D 模型加载失败';
+            }
+          });
+        };
+        if (window.PBRMAX_GLB_VIEWER && window.PBRMAX_GLB_VIEWER.mount) {
+          startGlb(window.PBRMAX_GLB_VIEWER);
+        } else {
+          var modUrl = new URL('assets/vendor/glb-viewer.js', document.baseURI).href;
+          import(modUrl).then(function (mod) {
+            var api = window.PBRMAX_GLB_VIEWER || { mount: mod.mountGlbViewer };
+            startGlb(api);
+          }).catch(function (err) {
+            console.warn('[PBRMAX] Failed to import glb-viewer.js', err);
+            if (loadEl && loadEl.isConnected) loadEl.textContent = '当前环境不支持实时 3D 预览';
+          });
+        }
       } else if (it.mesh && window.PBRMAX_VIEWER) {
         stage.innerHTML = '<canvas class="dv-gl"></canvas>';
         st.viewer = window.PBRMAX_VIEWER.mount(stage.querySelector('canvas'), { mesh: it.mesh, channel: st.ch, wire: st.wire });
@@ -7369,6 +7423,7 @@ function navTo(page, params) {
         dl.classList.remove('env-outdoor', 'env-night');
         if (st.envMode === 'outdoor') dl.classList.add('env-outdoor');
         if (st.envMode === 'night') dl.classList.add('env-night');
+        if (st.viewer && st.viewer.setEnv) st.viewer.setEnv(st.envMode);
       };
     });
     document.getElementById('cert-ov').addEventListener('click', function (e) {
