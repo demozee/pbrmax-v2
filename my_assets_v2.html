@@ -378,7 +378,7 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   position: fixed; bottom: 26px; left: 50%; z-index: 60;
   transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
   height: 54px; padding: 6px 8px 6px 18px; border-radius: 999px;
-  background: var(--grey-4); border: 1px solid rgba(255,255,255,0.14);
+  background: var(--grey-4); border: 1px solid color-mix(in srgb, #4487DC 68%, transparent);
   box-shadow: 0 20px 56px rgba(0,0,0,0.9);
   display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
   transition: opacity 180ms ease, transform 200ms cubic-bezier(.22,1,.36,1);
@@ -389,28 +389,21 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 .ma-batch-cnt b { font-family: var(--mono); color: #6EA8F0; font-weight: 600; }
 .ma-batch-div { width: 1px; height: 18px; background: rgba(255,255,255,0.16); margin: 0 2px; }
 .ma-batch-ghost {
-  height: 36px; padding: 0 12px; border-radius: 999px;
+  height: 36px; padding: 0 12px; border-radius: 999px; border: none;
   font-size: 12.5px; color: #BDBDBD; font-weight: 500;
   transition: background 120ms, color 120ms;
 }
 .ma-batch-ghost:hover { background: rgba(255,255,255,0.09); color: #FFFFFF; }
 .ma-batch-btn {
-  height: 38px; padding: 0 15px; border-radius: 999px;
+  height: 38px; padding: 0 15px; border-radius: 999px; border: none;
   background: rgba(255,255,255,0.08); color: #F0F0F0; font-size: 12.5px; font-weight: 500;
   display: inline-flex; align-items: center; gap: 6px;
   transition: background 130ms, color 130ms;
 }
 .ma-batch-btn:hover { background: rgba(255,255,255,0.16); color: #FFFFFF; }
-.ma-batch-primary {
-  height: 38px; padding: 0 16px; border-radius: 999px;
-  background: var(--grey-6); border: 1px solid rgba(255,255,255,0.16);
-  color: #FFFFFF; font-size: 12.5px; font-weight: 500;
-  display: inline-flex; align-items: center; gap: 6px; transition: background 130ms, border-color 130ms;
-}
-.ma-batch-primary:hover { background: #424242; border-color: rgba(255,255,255,0.28); }
 .ma-batch-sw-wrap { position: relative; display: inline-flex; }
 .ma-batch-sw-menu {
-  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  position: absolute; bottom: calc(100% + 12px); right: 0; left: auto; transform: none;
   width: 196px; padding: 6px; border-radius: 12px;
   background: var(--grey-3); border: 1px solid rgba(255,255,255,0.12);
   box-shadow: 0 20px 52px rgba(0,0,0,0.85);
@@ -782,6 +775,9 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <span>下载资产包</span>
     </button>
+    <button type="button" class="ma-batch-btn" id="ma-sel-mcp">
+      <span>MCP 导出</span>
+    </button>
     <div class="ma-batch-sw-wrap" id="ma-sw-wrap">
       <button type="button" class="ma-batch-btn" id="ma-sel-sw" aria-haspopup="menu" aria-expanded="false">
         <span>导出至软件</span>
@@ -796,10 +792,6 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
         <button type="button" class="ma-batch-sw-item" role="menuitem" data-batch-eng="Maya"><svg class="ma-batch-sw-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.348 0 .69 2.203v16.875l3.657-2.203h17.297V1.219c0-.67-.551-1.219-1.22-1.219H4.349zm18.297 3.75v14.125H4.627l-1.943 1.17v3.736c0 .67.55 1.219 1.218 1.219H23.31V3.75h-.664zm-14.471.025h2.937l1.885 7.508 1.977-7.48-.012-.028h2.857v9.354h-2.216v-6.04l-1.565 6.026v.014h-2.203l-1.656-6.28v6.28H8.174V3.775zm1.33 14.762h1.18l1.068 3.543h-.902l-.217-.773H9.568l-.197.773h-.88l1.013-3.543zm1.918 0h.932l.648 1.494.643-1.494h.894l-1.113 2.133v1.41h-.887v-1.406l-1.117-2.137zm3.826 0h1.18l1.068 3.543h-.9l-.217-.773h-1.065l-.197.773h-.88l1.011-3.543zm-5.156.582-.362 1.53h.73l-.368-1.53zm5.744 0-.36 1.53h.73l-.37-1.53z"/></svg><span>Maya</span></button>
       </div>
     </div>
-    <button type="button" class="ma-batch-primary" id="ma-sel-mcp">
-      <svg width="14" height="14" aria-hidden="true" data-iconoir="link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 11.9976C14 9.5059 11.683 7 8.85714 7C8.52241 7 7.41904 7.00001 7.14286 7.00001C4.30254 7.00001 2 9.23752 2 11.9976C2 14.376 3.70973 16.3664 6 16.8714C6.36756 16.9525 6.75006 16.9952 7.14286 16.9952" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M10 11.9976C10 14.4893 12.317 16.9952 15.1429 16.9952C15.4776 16.9952 16.581 16.9952 16.8571 16.9952C19.6975 16.9952 22 14.7577 22 11.9976C22 9.6192 20.2903 7.62884 18 7.12383C17.6324 7.04278 17.2499 6.99999 16.8571 6.99999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>MCP 导出</span>
-    </button>
   </div>
 
   <!-- Figma-Style Compact MCP Share Popover -->
