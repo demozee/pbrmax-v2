@@ -1982,16 +1982,19 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 .iv-iter input:focus { border-color: #FFFFFF; }
 
 .toast {
-  position: fixed; top: 68px; left: 50%; transform: translate(-50%, -8px); z-index: 220;
-  padding: 9px 18px; border-radius: 999px;
-  background: rgba(17, 19, 24, 0.92); border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: 0 10px 28px rgba(15, 18, 28, 0.22);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  color: #FFFFFF; font-size: 12.5px; font-weight: 500;
+  position: fixed; top: 68px; left: 50%; transform: translate(-50%, -12px); z-index: 220;
+  max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
+  background: #49CC76; border: none; color: #141414;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  font-size: 13.5px; font-weight: 500; line-height: 20px; text-align: center;
   opacity: 0; pointer-events: none;
-  transition: opacity 180ms ease, transform 200ms cubic-bezier(.22,1,.36,1);
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(.22,1,.36,1);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.toast--success { background: #49CC76; color: #141414; }
+.toast.toast--info { background: #4487DC; color: #F9F9F9; }
+.toast.toast--warn { background: #FBE94E; color: #363636; }
+.toast.toast--error { background: #E35947; color: #F9F9F9; }
 
 .mp-search-bar,.mp-st-search {position:relative;gap:6px; padding-right:6px}
 .mp-st-search {height:36px}
@@ -4130,10 +4133,19 @@ function navTo(page, params) {
     return null;
   }
 
-  function toast(msg) {
+  function toast(msg, tone) {
     var el = document.getElementById('mp-toast');
-    el.textContent = msg; el.classList.add('show');
-    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+    if (!el) return;
+    var s = String(msg || '');
+    var kind = tone || (
+      /失败|错误|未能|无效|无法|异常|不足/.test(s) ? 'error' :
+      /请先|上限|最多|注意|警告|暂不支持/.test(s) ? 'warn' :
+      /已切换|已筛选|已取消|已移出|已移除|已撤销|已清空|正在/.test(s) ? 'info' :
+      'success'
+    );
+    el.className = 'toast toast--' + kind + ' show';
+    el.textContent = msg;
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
   }
 
   /* =========================================================
@@ -9343,6 +9355,25 @@ function navTo(page, params) {
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && dock.classList.contains('is-open')) setPopOpen(false);
+    });
+    window.addEventListener('storage', function (e) {
+      if (!e || !e.key) return;
+      if (e.key === bmStorageKey()) {
+        var idSet = {};
+        loadBookmarks().forEach(function (id) { idSet[id] = true; });
+        document.querySelectorAll('#mp-masonry .pin[data-asset-id]').forEach(function (pin) {
+          var aid = pin.getAttribute('data-asset-id');
+          syncCardCreationBadges(aid, Boolean(idSet[aid]));
+        });
+        if (st.activeId) syncCardCreationBadges(st.activeId, Boolean(idSet[st.activeId]));
+        syncDock(false);
+      } else if (e.key === nameKey) {
+        try {
+          var fresh = localStorage.getItem(nameKey);
+          clName = (fresh && fresh.trim()) ? fresh.trim().slice(0, 20) : '创作清单';
+        } catch (_) { clName = '创作清单'; }
+        syncDock(false);
+      }
     });
     window.__syncCreationListDock = syncDock;
     window.__sendCreationListToWorkshop = sendCreationListToWorkshop;
