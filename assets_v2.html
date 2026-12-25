@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <script src="pbrmax_live_media.js?v=1"></script>
 <script src="pbrmax_b001_archives.js?v=2"></script>
-<script src="pbrmax_market_catalog.js?v=1"></script>
+<script src="pbrmax_market_catalog.js?v=2"></script>
 <style>
 :root {
   --bg: #0F0F0F;
@@ -2435,19 +2435,15 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
               <button type="button" class="fg-row" data-mkt-sort="free_first"><span class="fg-row-l"><span class="fg-ico-sq">免</span><span>免费优先</span></span><span class="fg-rad"></span></button>
             </div>
           </div>
-          <!-- 3. 题材 (单层扁平，仅显示有货类目) -->
+          <!-- 3. 类型 (3D 模型 / 材质) -->
           <div class="fg-sec" data-fg-sec>
-            <button type="button" class="fg-sec-hd"><span>题材</span><span class="fg-chev">⌃</span></button>
-            <div class="fg-body" id="fr-mkt-cats"></div>
+            <button type="button" class="fg-sec-hd"><span>类型</span><span class="fg-chev">⌃</span></button>
+            <div class="fg-body" id="fr-mkt-types" role="radiogroup" aria-label="资产类型"></div>
           </div>
-          <!-- 4. 质检与价格 -->
+          <!-- 4. 资产分类 (单层互斥通用大类) -->
           <div class="fg-sec" data-fg-sec>
-            <button type="button" class="fg-sec-hd"><span>质检与价格</span><span class="fg-chev">⌃</span></button>
-            <div class="fg-body">
-              <button type="button" class="fg-row" id="fr-mkt-topo"><span class="fg-row-l"><span class="fg-ico-sq">质</span><span>通过拓扑质检</span></span><span class="fg-chk"></span></button>
-              <button type="button" class="fg-row" id="fr-mkt-free"><span class="fg-row-l"><span class="fg-ico-sq">免</span><span>仅看免费</span></span><span class="fg-chk"></span></button>
-              <button type="button" class="fg-row" id="fr-mkt-owned"><span class="fg-row-l"><span class="fg-ico-sq">✓</span><span>已拥有</span></span><span class="fg-chk"></span></button>
-            </div>
+            <button type="button" class="fg-sec-hd"><span>资产分类</span><span class="fg-chev">⌃</span></button>
+            <div class="fg-body" id="fr-mkt-cats"></div>
           </div>
         </div>
 
@@ -2696,13 +2692,11 @@ function navTo(page, params) {
     }
   }
   var mktSt = {
-    origin: 'all', // 'all' | 'human' | 'ai_assisted' | 'ai_generated'
+    origin: 'all', // 'all' | 'human' | 'ai'
     sort: 'default', // 'default' | 'popular' | 'newest' | 'free_first'
+    assetType: '', // '' | 'Models' | 'Materials'
     category: '',
-    creatorId: '',
-    topoOnly: false,
-    freeOnly: false,
-    ownedOnly: false
+    creatorId: ''
   };
 
   function loadPublishedMarketAssets() {
@@ -4558,7 +4552,7 @@ function navTo(page, params) {
     if (mktBar) mktBar.hidden = !isMarket;
     var mktBackOff = document.getElementById('mkt-back-official');
     if (mktBackOff) mktBackOff.hidden = !(isMarket && !st.filterOpen);
-    var hasMktFilters = mktSt.origin !== 'all' || Boolean(mktSt.category) || Boolean(mktSt.creatorId) || mktSt.topoOnly || mktSt.freeOnly || mktSt.ownedOnly;
+    var hasMktFilters = mktSt.origin !== 'all' || Boolean(mktSt.assetType) || Boolean(mktSt.category) || Boolean(mktSt.creatorId);
     document.getElementById('clear-lib').hidden = isMarket ? !hasMktFilters : (nonAssets || !hasSidebarFilters());
     var qVal = Boolean(st.q && st.q.trim());
     var hasRef = Boolean(st.refFile);
@@ -4627,21 +4621,14 @@ function navTo(page, params) {
     if (mktSt.origin && mktSt.origin !== 'all') {
       list = list.filter(function (x) { return matchMarketAiFilter(x, mktSt.origin); });
     }
+    if (mktSt.assetType) {
+      list = list.filter(function (x) { return x.type === mktSt.assetType; });
+    }
     if (mktSt.category) {
       list = list.filter(function (x) { return x.category === mktSt.category; });
     }
     if (mktSt.creatorId) {
       list = list.filter(function (x) { return x.creatorId === mktSt.creatorId; });
-    }
-    if (mktSt.topoOnly) {
-      list = list.filter(function (x) { return Boolean(x.topoPassed); });
-    }
-    if (mktSt.freeOnly) {
-      list = list.filter(function (x) { return Number(x.pricePersonal || 0) === 0; });
-    }
-    if (mktSt.ownedOnly) {
-      var owned = cardContext().ownedIds;
-      list = list.filter(function (x) { return window.PBRMAX_CHECKOUT ? owned.has(x.id) : (x.owner === 'me' || OWNED_REAL_IDS[x.id]); });
     }
     if (mktSt.sort === 'popular') {
       list = list.slice().sort(function (a, b) { return (b.downloads || 0) - (a.downloads || 0); });
@@ -4657,6 +4644,7 @@ function navTo(page, params) {
     var originBox = document.getElementById('fr-mkt-origin');
     if (originBox) {
       var base = getMarketItemsForQuery(st.q);
+      if (mktSt.assetType) base = base.filter(function (x) { return x.type === mktSt.assetType; });
       if (mktSt.category) base = base.filter(function (x) { return x.category === mktSt.category; });
       if (mktSt.creatorId) base = base.filter(function (x) { return x.creatorId === mktSt.creatorId; });
       var opts = [
@@ -4680,21 +4668,48 @@ function navTo(page, params) {
       });
     }
 
+    var typeBox = document.getElementById('fr-mkt-types');
+    if (typeBox) {
+      var baseT = getMarketItemsForQuery(st.q);
+      if (mktSt.origin !== 'all') baseT = baseT.filter(function (x) { return matchMarketAiFilter(x, mktSt.origin); });
+      if (mktSt.category) baseT = baseT.filter(function (x) { return x.category === mktSt.category; });
+      if (mktSt.creatorId) baseT = baseT.filter(function (x) { return x.creatorId === mktSt.creatorId; });
+      var typeOpts = [
+        { k: '', label: '全部类型', cnt: baseT.length },
+        { k: 'Models', label: '3D 模型', cnt: baseT.filter(function (x) { return x.type === 'Models'; }).length },
+        { k: 'Materials', label: '材质', cnt: baseT.filter(function (x) { return x.type === 'Materials'; }).length }
+      ];
+      typeBox.innerHTML = typeOpts.map(function (t) {
+        return '<button type="button" class="fg-row' + (mktSt.assetType === t.k ? ' active' : '') + '" data-mkt-type="' + t.k + '">' +
+          '<span class="fg-row-l"><span>' + t.label + '</span></span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px"><span class="fg-tree-cnt">' + t.cnt + '</span><span class="fg-rad"></span></span>' +
+        '</button>';
+      }).join('');
+      typeBox.querySelectorAll('[data-mkt-type]').forEach(function (b) {
+        b.onclick = function () {
+          mktSt.assetType = b.getAttribute('data-mkt-type') || '';
+          renderMarketFilters();
+          syncFilterUI();
+          renderGrid();
+        };
+      });
+    }
+
     var catBox = document.getElementById('fr-mkt-cats');
     if (catBox) {
       var baseC = getMarketItemsForQuery(st.q);
       if (mktSt.origin !== 'all') baseC = baseC.filter(function (x) { return matchMarketAiFilter(x, mktSt.origin); });
+      if (mktSt.assetType) baseC = baseC.filter(function (x) { return x.type === mktSt.assetType; });
       if (mktSt.creatorId) baseC = baseC.filter(function (x) { return x.creatorId === mktSt.creatorId; });
       var counts = Object.create(null);
-      var catOrder = ['建筑构件', '写实道具', '赛博科幻', '风格化', '角色生物', '材质贴图'];
+      var catOrder = ['建筑与场景', '道具与器物', '角色与生物', '自然与环境', '交通与载具', '其他'];
       baseC.forEach(function (x) {
         var c = x.category || '其他';
         counts[c] = (counts[c] || 0) + 1;
         if (catOrder.indexOf(c) === -1) catOrder.push(c);
       });
       var html = '<button type="button" class="fg-tree-row' + (!mktSt.category ? ' active' : '') + '" data-mkt-cat="">' +
-        '<span class="fg-tree-l"><span>全部题材</span></span><span class="fg-tree-cnt">' + baseC.length + '</span></button>';
-      // Only show categories that actually have items in early-stage marketplace (no empty 0-count shelves)
+        '<span class="fg-tree-l"><span>全部分类</span></span><span class="fg-tree-cnt">' + baseC.length + '</span></button>';
       catOrder.forEach(function (c) {
         if (!counts[c]) return;
         html += '<button type="button" class="fg-tree-row' + (mktSt.category === c ? ' active' : '') + '" data-mkt-cat="' + c + '">' +
@@ -4715,11 +4730,9 @@ function navTo(page, params) {
   function resetMarketFilters(keepQuery) {
     mktSt.origin = 'all';
     mktSt.sort = 'default';
+    mktSt.assetType = '';
     mktSt.category = '';
     mktSt.creatorId = '';
-    mktSt.topoOnly = false;
-    mktSt.freeOnly = false;
-    mktSt.ownedOnly = false;
     if (!keepQuery) {
       st.q = '';
       var qEl = document.getElementById('lib-q');
@@ -5321,12 +5334,9 @@ function navTo(page, params) {
     document.querySelectorAll('[data-mkt-sort]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-mkt-sort') === mktSt.sort);
     });
-    var mt = document.getElementById('fr-mkt-topo'); if (mt) mt.classList.toggle('active', mktSt.topoOnly);
-    var mf = document.getElementById('fr-mkt-free'); if (mf) mf.classList.toggle('active', mktSt.freeOnly);
-    var mo = document.getElementById('fr-mkt-owned'); if (mo) mo.classList.toggle('active', mktSt.ownedOnly);
 
     var activeCnt = libMode === 'market'
-      ? ((mktSt.origin !== 'all' ? 1 : 0) + (mktSt.category ? 1 : 0) + (mktSt.creatorId ? 1 : 0) + (mktSt.topoOnly ? 1 : 0) + (mktSt.freeOnly ? 1 : 0) + (mktSt.ownedOnly ? 1 : 0))
+      ? ((mktSt.origin !== 'all' ? 1 : 0) + (mktSt.assetType ? 1 : 0) + (mktSt.category ? 1 : 0) + (mktSt.creatorId ? 1 : 0))
       : ((st.catId ? 1 : 0) + (st.assetType ? 1 : 0) + (st.freeOnly ? 1 : 0) + (st.scanOnly ? 1 : 0) + (st.presaleOnly ? 1 : 0) + (st.ownedOnly ? 1 : 0));
     var badge = document.getElementById('filter-badge');
     badge.textContent = activeCnt;
@@ -5862,9 +5872,9 @@ function navTo(page, params) {
     var selectedWorkIdx = 0;
 
     var WORKSHOP_SAMPLES = [
-      { title: '近未来黑银手提探照灯', category: '硬表面装备', image: 'assets/hero-models/thumb_03.png', glbUrl: 'assets/hero-models/hero_03_scifi_lantern.glb', polys: '23.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI' },
-      { title: '重装机甲胸像概念白模', category: '赛博科幻', image: 'assets/hero-models/thumb_06.png', glbUrl: 'assets/hero-models/hero_06_mecha_bust.glb', polys: '24.4k Tris', topoPassed: true, originTier: 'ai_generated', originLabel: '含 AI', aiPercent: '含 AI' },
-      { title: '复古双反胶片相机白模', category: '写实道具', image: 'assets/hero-models/thumb_07.png', glbUrl: 'assets/hero-models/hero_07_vintage_camera.glb', polys: '23.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI' }
+      { title: '近未来黑银手提探照灯', category: '道具与器物', image: 'assets/hero-models/thumb_03.png', glbUrl: 'assets/hero-models/hero_03_scifi_lantern.glb', polys: '23.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI' },
+      { title: '重装机甲胸像概念白模', category: '角色与生物', image: 'assets/hero-models/thumb_06.png', glbUrl: 'assets/hero-models/hero_06_mecha_bust.glb', polys: '24.4k Tris', topoPassed: true, originTier: 'ai_generated', originLabel: '含 AI', aiPercent: '含 AI' },
+      { title: '复古双反胶片相机白模', category: '道具与器物', image: 'assets/hero-models/thumb_07.png', glbUrl: 'assets/hero-models/hero_07_vintage_camera.glb', polys: '23.2k Tris', topoPassed: true, originTier: 'ai_assisted', originLabel: '含 AI', aiPercent: '含 AI' }
     ];
 
     function renderPubBody() {
@@ -5905,9 +5915,9 @@ function navTo(page, params) {
         '</div>' +
         '<div class="pub-grid2">' +
           '<div class="corr-fld">' +
-            '<div class="corr-lbl"><span>题材分类</span></div>' +
+            '<div class="corr-lbl"><span>资产分类</span></div>' +
             '<select class="pub-sel" id="pub-cat">' +
-              ['写实道具', '建筑构件', '风格化', '赛博科幻'].map(function (c) {
+              ['建筑与场景', '道具与器物', '角色与生物', '自然与环境', '交通与载具', '其他'].map(function (c) {
                 return '<option value="' + c + '"' + (isWS && wsPick.category === c ? ' selected' : '') + '>' + c + '</option>';
               }).join('') +
             '</select>' +
@@ -5944,7 +5954,7 @@ function navTo(page, params) {
 
       document.getElementById('pub-submit-btn').onclick = function () {
         var titleVal = (document.getElementById('pub-title').value || '').trim();
-        var catVal = document.getElementById('pub-cat').value || '写实道具';
+        var catVal = document.getElementById('pub-cat').value || '道具与器物';
         var priceVal = Math.max(0, Math.round(Number(document.getElementById('pub-price').value || 0)));
         var agreed = document.getElementById('pub-agree').checked;
         if (!titleVal) { toast('请先填写作品名称'); return; }
@@ -5997,6 +6007,7 @@ function navTo(page, params) {
         closePublishModal();
         mktSt.sort = 'newest';
         mktSt.origin = 'all';
+        mktSt.assetType = '';
         mktSt.category = '';
         mktSt.creatorId = '';
         setLibMode('market');
@@ -7051,7 +7062,7 @@ function navTo(page, params) {
     document.getElementById('dv-rbody').scrollTop=0;
     var scaleInfo = getAssetScale(it);
     document.getElementById('dv-size-pill').hidden = !scaleInfo.hasRealDims;
-    document.getElementById('dv-left').classList.toggle('static',!it.mesh&&!TURNTABLE_ASSETS[id]);
+    document.getElementById('dv-left').classList.toggle('static',!it.mesh&&!it.glbUrl&&!it.materialMaps&&!TURNTABLE_ASSETS[id]);
     expDrawerOpen = false; expAdvOpen = false; window.__dvWikiOpen = false;
     var backBtn = document.getElementById('dv-back');
     if (backBtn) {
@@ -7118,13 +7129,41 @@ function navTo(page, params) {
         if (window.PBRMAX_GLB_VIEWER && window.PBRMAX_GLB_VIEWER.mount) {
           startGlb(window.PBRMAX_GLB_VIEWER);
         } else {
-          var modUrl = new URL('assets/vendor/glb-viewer.js', document.baseURI).href;
+          var modUrl = new URL('assets/vendor/glb-viewer.js?v=2', document.baseURI).href;
           import(modUrl).then(function (mod) {
             var api = window.PBRMAX_GLB_VIEWER || { mount: mod.mountGlbViewer };
             startGlb(api);
           }).catch(function (err) {
             console.warn('[PBRMAX] Failed to import glb-viewer.js', err);
             if (loadEl && loadEl.isConnected) loadEl.textContent = '当前环境不支持实时 3D 预览';
+          });
+        }
+      } else if (it.materialMaps) {
+        stage.innerHTML =
+          '<canvas class="dv-gl"></canvas>' +
+          '<div class="dv-gl-loading" id="dv-gl-loading">加载材质球…</div>';
+        var matCanvas = stage.querySelector('canvas');
+        var matLoadEl = stage.querySelector('#dv-gl-loading');
+        var startMat = function (api) {
+          if (glbMountToken !== window.__dvGlbToken || !matCanvas.isConnected) return;
+          st.viewer = api.mountMaterial(matCanvas, {
+            maps: it.materialMaps,
+            channel: st.ch,
+            wire: st.wire,
+            env: st.envMode,
+            onLoad: function () { if (matLoadEl && matLoadEl.isConnected) matLoadEl.remove(); }
+          });
+        };
+        if (window.PBRMAX_GLB_VIEWER && window.PBRMAX_GLB_VIEWER.mountMaterial) {
+          startMat(window.PBRMAX_GLB_VIEWER);
+        } else {
+          var matModUrl = new URL('assets/vendor/glb-viewer.js?v=2', document.baseURI).href;
+          import(matModUrl).then(function (mod) {
+            var api = window.PBRMAX_GLB_VIEWER || { mount: mod.mountGlbViewer, mountMaterial: mod.mountMaterialSphere };
+            startMat(api);
+          }).catch(function (err) {
+            console.warn('[PBRMAX] Failed to import glb-viewer.js for material', err);
+            if (matLoadEl && matLoadEl.isConnected) matLoadEl.textContent = '当前环境不支持实时材质预览';
           });
         }
       } else if (it.mesh && window.PBRMAX_VIEWER) {
@@ -7196,12 +7235,6 @@ function navTo(page, params) {
         syncFilterUI(); renderGrid();
       };
     });
-    var frMktTopo = document.getElementById('fr-mkt-topo');
-    if (frMktTopo) frMktTopo.onclick = function () { mktSt.topoOnly = !mktSt.topoOnly; syncFilterUI(); renderGrid(); };
-    var frMktFree = document.getElementById('fr-mkt-free');
-    if (frMktFree) frMktFree.onclick = function () { mktSt.freeOnly = !mktSt.freeOnly; syncFilterUI(); renderGrid(); };
-    var frMktOwned = document.getElementById('fr-mkt-owned');
-    if (frMktOwned) frMktOwned.onclick = function () { mktSt.ownedOnly = !mktSt.ownedOnly; syncFilterUI(); renderGrid(); };
 
     // Filter Drawer Toggle (auto-collapses far-left global nav rail!)
     document.getElementById('toggle-filter-btn').onclick = function () { setFilterOpen(!st.filterOpen); };

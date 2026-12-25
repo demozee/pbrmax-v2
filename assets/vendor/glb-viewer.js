@@ -322,4 +322,253 @@ export function mountGlbViewer(canvas, opts = {}) {
   };
 }
 
-window.PBRMAX_GLB_VIEWER = { mount: mountGlbViewer };
+export function mountMaterialSphere(canvas, opts = {}) {
+  if (!canvas || !opts.maps || !opts.maps.albedo) return null;
+
+  const renderer = createStudioRenderer(canvas, opts);
+  const scene = new THREE.Scene();
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 100);
+
+  const keyLight = new THREE.DirectionalLight(0xfffcf6, 1.65);
+  keyLight.position.set(2.8, 3.8, 3.4);
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xd8e6ff, 0.65);
+  fillLight.position.set(-3.2, 1.6, 2.2);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xcfe8ff, 0.95);
+  rimLight.position.set(-1.5, 2.8, -3.6);
+  scene.add(rimLight);
+
+  const hemiLight = new THREE.HemisphereLight(0xf2f4f8, 0x1c1c1c, 0.38);
+  scene.add(hemiLight);
+
+  const texLoader = new THREE.TextureLoader();
+  const loadedTex = [];
+  let pending = 0;
+  let disposed = false;
+  let loaded = false;
+
+  function loadTex(url, isColor) {
+    if (!url) return null;
+    pending++;
+    const tex = texLoader.load(
+      url,
+      () => {
+        pending--;
+        if (!disposed && pending <= 0 && !loaded) {
+          loaded = true;
+          if (typeof opts.onLoad === 'function') opts.onLoad({ isMaterial: true });
+        }
+      },
+      undefined,
+      () => {
+        pending--;
+        if (!disposed && pending <= 0 && !loaded) {
+          loaded = true;
+          if (typeof opts.onLoad === 'function') opts.onLoad({ isMaterial: true });
+        }
+      }
+    );
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(opts.repeatX || 2, opts.repeatY || 1);
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    loadedTex.push(tex);
+    return tex;
+  }
+
+  const albedoTex = loadTex(opts.maps.albedo, true);
+  const normalTex = loadTex(opts.maps.normal, false);
+  const roughTex = loadTex(opts.maps.roughness, false);
+  const aoTex = loadTex(opts.maps.ao, false);
+  const dispTex = loadTex(opts.maps.disp, false);
+
+  const geom = new THREE.SphereGeometry(0.84, 128, 96);
+  geom.setAttribute('uv2', new THREE.BufferAttribute(geom.attributes.uv.array, 2));
+
+  const origMat = new THREE.MeshStandardMaterial({
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(1.2, 1.2),
+    roughnessMap: roughTex,
+    roughness: 1.0,
+    metalness: 0.0,
+    aoMap: aoTex,
+    aoMapIntensity: 0.85,
+    displacementMap: dispTex,
+    displacementScale: dispTex ? 0.048 : 0,
+    displacementBias: dispTex ? -0.024 : 0,
+    envMapIntensity: 0.95
+  });
+  const clayMat = new THREE.MeshStandardMaterial({
+    color: 0xc2c6ce,
+    roughness: 0.72,
+    metalness: 0.02,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(1.0, 1.0),
+    displacementMap: dispTex,
+    displacementScale: dispTex ? 0.048 : 0,
+    displacementBias: dispTex ? -0.024 : 0,
+    envMapIntensity: 0.65
+  });
+  const albedoMat = new THREE.MeshBasicMaterial({ map: albedoTex });
+  const roughMat = new THREE.MeshBasicMaterial({ map: roughTex || albedoTex });
+  const normalMat = new THREE.MeshBasicMaterial({ map: normalTex || albedoTex });
+  const wireMat = new THREE.MeshBasicMaterial({
+    color: 0x8de4c7,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.65
+  });
+
+  const sphere = new THREE.Mesh(geom, origMat);
+  scene.add(sphere);
+
+  let rafId = 0;
+  let curChannel = Number(opts.channel || 0);
+  let curWire = Boolean(opts.wire);
+  let curEnv = opts.env || 'studio';
+  let yaw = typeof opts.initYaw === 'number' ? opts.initYaw : 0.35;
+  let pitch = typeof opts.initPitch === 'number' ? opts.initPitch : 0.12;
+  let targetYaw = yaw;
+  let targetPitch = pitch;
+  let dist = typeof opts.initDist === 'number' ? opts.initDist : 3.25;
+  let targetDist = dist;
+  let dragging = false;
+  let userInteracted = false;
+  let lastX = 0, lastY = 0;
+
+  function applyEnvPreset(mode) {
+    curEnv = mode || 'studio';
+    if (curEnv === 'outdoor') {
+      keyLight.color.setHex(0xfff3de); keyLight.intensity = 2.0;
+      fillLight.color.setHex(0xa8d4ff); fillLight.intensity = 0.85;
+      rimLight.intensity = 0.75; hemiLight.intensity = 0.55;
+      renderer.toneMappingExposure = 1.18;
+    } else if (curEnv === 'night') {
+      keyLight.color.setHex(0x8dbdff); keyLight.intensity = 1.15;
+      fillLight.color.setHex(0x4b6a9c); fillLight.intensity = 0.5;
+      rimLight.color.setHex(0x74e6c4); rimLight.intensity = 1.3;
+      hemiLight.intensity = 0.2; renderer.toneMappingExposure = 0.94;
+    } else {
+      keyLight.color.setHex(0xfffcf6); keyLight.intensity = 1.65;
+      fillLight.color.setHex(0xd8e6ff); fillLight.intensity = 0.65;
+      rimLight.color.setHex(0xcfe8ff); rimLight.intensity = 0.95;
+      hemiLight.intensity = 0.38; renderer.toneMappingExposure = 1.12;
+    }
+  }
+
+  function syncMaterials() {
+    if (curWire) sphere.material = wireMat;
+    else if (curChannel === 1) sphere.material = albedoMat;
+    else if (curChannel === 2) sphere.material = roughMat;
+    else if (curChannel === 3) sphere.material = normalMat;
+    else if (curChannel === 4) sphere.material = clayMat;
+    else sphere.material = origMat;
+  }
+
+  function resize() {
+    if (disposed) return;
+    const parent = canvas.parentElement;
+    const w = Math.max(1, (parent && parent.clientWidth) || canvas.clientWidth || 640);
+    const h = Math.max(1, (parent && parent.clientHeight) || canvas.clientHeight || 520);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  function onDown(e) {
+    if (e.button !== 0) return;
+    dragging = true; userInteracted = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture?.(e.pointerId); canvas.style.cursor = 'grabbing';
+  }
+  function onMove(e) {
+    if (!dragging) return;
+    const dx = e.clientX - lastX; const dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    targetYaw += dx * 0.009;
+    targetPitch = Math.max(-1.15, Math.min(1.15, targetPitch + dy * 0.007));
+  }
+  function onUp(e) {
+    if (!dragging) return;
+    dragging = false; canvas.releasePointerCapture?.(e.pointerId); canvas.style.cursor = 'grab';
+  }
+  function onWheel(e) {
+    e.preventDefault(); userInteracted = true;
+    targetDist = Math.max(1.8, Math.min(5.2, targetDist + e.deltaY * 0.0022));
+  }
+  function onDblClick() {
+    targetYaw = typeof opts.initYaw === 'number' ? opts.initYaw : 0.35;
+    targetPitch = typeof opts.initPitch === 'number' ? opts.initPitch : 0.12;
+    targetDist = typeof opts.initDist === 'number' ? opts.initDist : 3.25;
+  }
+
+  canvas.style.cursor = 'grab';
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+  canvas.addEventListener('dblclick', onDblClick);
+
+  const ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
+  if (ro && canvas.parentElement) ro.observe(canvas.parentElement);
+  resize();
+  syncMaterials();
+  applyEnvPreset(curEnv);
+
+  let lastTs = performance.now();
+  function tick(ts) {
+    if (disposed) return;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (loaded && !dragging && opts.autoRotate !== false && !userInteracted) {
+      targetYaw += dt * 0.28;
+    }
+    const k = Math.min(1, dt * 10);
+    yaw += (targetYaw - yaw) * k;
+    pitch += (targetPitch - pitch) * k;
+    dist += (targetDist - dist) * k;
+    const cp = Math.cos(pitch);
+    camera.position.set(Math.sin(yaw) * cp * dist, Math.sin(pitch) * dist, Math.cos(yaw) * cp * dist);
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+    rafId = requestAnimationFrame(tick);
+  }
+  rafId = requestAnimationFrame(tick);
+
+  return {
+    setChannel(ch) { curChannel = Number(ch || 0); syncMaterials(); },
+    setWire(w) { curWire = Boolean(w); syncMaterials(); },
+    setEnv(mode) { applyEnvPreset(mode); },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('dblclick', onDblClick);
+      geom.dispose();
+      [origMat, clayMat, albedoMat, roughMat, normalMat, wireMat].forEach((m) => m.dispose());
+      loadedTex.forEach((t) => t.dispose());
+      envTex.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    }
+  };
+}
+
+window.PBRMAX_GLB_VIEWER = { mount: mountGlbViewer, mountMaterial: mountMaterialSphere };
