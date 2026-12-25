@@ -250,7 +250,7 @@ input, select { font: inherit; color: inherit; }
   94% { transform: translateX(480%); opacity: 0; }
   100% { transform: translateX(480%); opacity: 0; }
 }
-/* Tilted 2-row staggered background-free 3D showcase wall (with dual-depth micro-parallax) */
+/* Tilted 2-row staggered background-free 3D showcase wall (with per-asset depth parallax & varied organic motion) */
 .mkt-wall {
   position: absolute; top: -44px; bottom: -44px; right: -26px; width: 64%; z-index: 1;
   display: flex; flex-direction: column; justify-content: center; gap: 18px;
@@ -258,42 +258,83 @@ input, select { font: inherit; color: inherit; }
 }
 .mkt-wall-row {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px;
-  transform: translate3d(var(--px), var(--py), 0);
-  will-change: transform;
 }
-.mkt-wall-row.is-offset {
-  transform: translate3d(calc(48px + var(--px) * 1.55), calc(var(--py) * 1.4), 0);
-}
+.mkt-wall-row.is-offset { transform: translateX(48px); }
 .mkt-wall-cell {
   aspect-ratio: 1 / 1; background: transparent; border: 0;
   display: flex; align-items: center; justify-content: center; padding: 6px;
+  transform: translate3d(calc(var(--px) * var(--d, 1)), calc(var(--py) * var(--d, 1)), 0);
+  will-change: transform;
 }
 .mkt-wall-cell img {
   width: 100%; height: 100%; object-fit: contain; display: block; user-select: none;
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.58));
   will-change: transform;
-  animation: mktFloatA var(--fd, 9s) ease-in-out var(--fdel, 0s) infinite;
 }
-.mkt-wall-row .mkt-wall-cell:nth-child(2n) img { animation-name: mktFloatB; }
-.mkt-wall-row:first-child .mkt-wall-cell:nth-child(1) img { --fd: 8.6s; --fdel: -1.2s; }
-.mkt-wall-row:first-child .mkt-wall-cell:nth-child(2) img { --fd: 10.2s; --fdel: -4.1s; }
-.mkt-wall-row:first-child .mkt-wall-cell:nth-child(3) img { --fd: 9.0s; --fdel: -2.6s; }
-.mkt-wall-row:first-child .mkt-wall-cell:nth-child(4) img { --fd: 11.2s; --fdel: -6.0s; }
-.mkt-wall-row:first-child .mkt-wall-cell:nth-child(5) img { --fd: 8.2s; --fdel: -3.4s; }
-.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(1) img { --fd: 9.8s; --fdel: -5.2s; }
-.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(2) img { --fd: 8.8s; --fdel: -1.8s; }
-.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(3) img { --fd: 10.8s; --fdel: -6.8s; }
-.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(4) img { --fd: 9.4s; --fdel: -3.0s; }
-.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(5) img { --fd: 11.6s; --fdel: -4.6s; }
-@keyframes mktFloatA {
+/* Per-asset parallax depth (--d) + distinct restrained motion personalities */
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(1) { --d: 0.72; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(2) { --d: 1.18; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(3) { --d: 1.42; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(4) { --d: 0.92; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(5) { --d: 1.28; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(1) { --d: 0.68; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(2) { --d: 1.36; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(3) { --d: 1.05; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(4) { --d: 1.48; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(5) { --d: 0.84; }
+
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(1) img { animation: mktMotionDrift 9.4s ease-in-out -1.5s infinite; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(2) img { transform-origin: 50% 14%; animation: mktMotionPendulum 7.8s ease-in-out -2.8s infinite; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(3) img { animation: mktMotionOrbit 11.2s ease-in-out -3.6s infinite; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(4) img { animation: mktMotionSphere 15.0s ease-in-out -6.2s infinite; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(5) img { animation: mktMotionTilt3d 8.8s ease-in-out -1.1s infinite; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(1) img { animation: mktMotionSettle 11.6s ease-in-out -5.0s infinite; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(2) img { animation: mktMotionTilt3dRev 9.8s ease-in-out -2.2s infinite; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(3) img { animation: mktMotionSculpt 12.6s ease-in-out -7.1s infinite; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(4) img { transform-origin: 50% 18%; animation: mktMotionPendulum 8.6s ease-in-out -5.4s infinite reverse; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(5) img { animation: mktMotionOrbit 10.4s ease-in-out -4.0s infinite reverse; }
+
+/* 1. Gentle diagonal arc float */
+@keyframes mktMotionDrift {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -4.5px, 0) rotate(0.7deg); }
+  50% { transform: translate3d(3.5px, -5px, 0) rotate(1.1deg); }
 }
-@keyframes mktFloatB {
+/* 2. Suspended lantern / ornament pendulum sway */
+@keyframes mktMotionPendulum {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2.1deg); }
+  50% { transform: translate3d(0, -3px, 0) rotate(2.0deg); }
+}
+/* 3. Smooth 3-point zero-G elliptical orbit */
+@keyframes mktMotionOrbit {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, 4px, 0) rotate(-0.65deg); }
+  33% { transform: translate3d(4px, -4.5px, 0) rotate(1.3deg); }
+  66% { transform: translate3d(-3.5px, -2px, 0) rotate(-1.0deg); }
 }
-/* Clean, subtle entrance reveal when landing on Creator Marketplace */
+/* 4. Material sphere slow rotational drift + subtle breath */
+@keyframes mktMotionSphere {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-4.5deg) scale(1); }
+  50% { transform: translate3d(-2px, -4px, 0) rotate(5.5deg) scale(1.024); }
+}
+/* 5. Subtle 3D perspective breathing turn */
+@keyframes mktMotionTilt3d {
+  0%, 100% { transform: perspective(640px) rotateY(-6deg) rotateX(2deg) translate3d(0, 0, 0); }
+  50% { transform: perspective(640px) rotateY(6deg) rotateX(-2.5deg) translate3d(0, -5px, 0); }
+}
+@keyframes mktMotionTilt3dRev {
+  0%, 100% { transform: perspective(640px) rotateY(5.5deg) rotateX(-1.5deg) translate3d(0, 1.5px, 0); }
+  50% { transform: perspective(640px) rotateY(-5.5deg) rotateX(2.5deg) translate3d(2px, -4.5px, 0); }
+}
+/* 6. Calm architectural levitation + micro depth breath */
+@keyframes mktMotionSettle {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -4px, 0) scale(1.018); }
+}
+/* 7. Sculptural 3D micro-turn + poised float */
+@keyframes mktMotionSculpt {
+  0%, 100% { transform: perspective(700px) rotateY(-4deg) translate3d(0, 0, 0) scale(1); }
+  50% { transform: perspective(700px) rotateY(4.5deg) translate3d(-1.5px, -3.5px, 0) scale(1.016); }
+}
+/* Clean, subtle entrance reveal when landing on Creator Marketplace (opacity-only on cells so parallax stays 100% free) */
 .mkt-bar.is-entered .mkt-banner-text,
 .mkt-bar.is-entered .mkt-banner-actions {
   animation: mktCopyReveal 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -317,8 +358,8 @@ input, select { font: inherit; color: inherit; }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes mktCellReveal {
-  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.95); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mkt-banner-glow::before, .mkt-banner-glow::after,
