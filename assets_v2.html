@@ -2770,8 +2770,51 @@ function navTo(page, params) {
     if (cntEl) cntEl.textContent = String(MARKET_LIST.length);
     return MARKET_LIST;
   }
+  var returnToPageAfterDetail = null;
   function findAnyAsset(id) {
-    return REAL_MAP[id] || MARKET_MAP[id] || (window.PBRMAX_STORE && window.PBRMAX_STORE.get(id)) || null;
+    if (!id) return null;
+    if (REAL_MAP[id]) return REAL_MAP[id];
+    if (MARKET_MAP[id]) return MARKET_MAP[id];
+    if (typeof LIVE_MEMBER_CACHE !== 'undefined' && LIVE_MEMBER_CACHE[id]) return LIVE_MEMBER_CACHE[id];
+    if (typeof LIVE !== 'undefined' && LIVE && LIVE.members && LIVE.members[id]) {
+      var m = LIVE.members[id];
+      var built = liveMemberItem(id, m);
+      LIVE_MEMBER_CACHE[id] = REAL_MAP[id] = built;
+      return built;
+    }
+    if (window.PBRMAX_STORE) {
+      var stIt = window.PBRMAX_STORE.get(id);
+      if (stIt) return stIt;
+    }
+    if (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.getOwnedItems) {
+      var owned = window.PBRMAX_CHECKOUT.getOwnedItems();
+      var found = owned.find(function (o) { return o && o.id === id; });
+      if (found) {
+        var syn = {
+          id: found.id,
+          title: found.name || found.id,
+          en: '',
+          type: found.typeZh === '透贴' ? 'Decals' : (found.typeZh === '材质' ? 'Materials' : '3D Assets'),
+          typeZh: found.typeZh || '3D模型',
+          stage: (found.tierLabel && found.tierLabel.indexOf('AI') >= 0) ? 'ai3d' : 'scan',
+          source: 'scan',
+          owner: 'me',
+          priceTier: 'l1',
+          resolution: found.spec || '8K PBR',
+          polyCount: found.typeZh || '3D 模型',
+          maps: ['Albedo', 'Normal', 'Roughness', 'AO'],
+          levels: ['HIGHPOLY', 'LOD0', 'LOD1', 'LOD2'],
+          image: found.image || '',
+          ratio: 1.0,
+          alpha: true,
+          tags: [],
+          isRealSample: true
+        };
+        REAL_MAP[id] = syn;
+        return syn;
+      }
+    }
+    return null;
   }
   var OWNED_REAL_IDS = Object.create(null);
   try {
@@ -4928,7 +4971,8 @@ function navTo(page, params) {
         scrollTop: lmEl ? lmEl.scrollTop : 0
       }
     } : null;
-    closeDetail();
+    returnToPageAfterDetail = null;
+    closeDetail(true);
     libView = 'assets';
     collection = '';
     activePackId = '';
@@ -5554,7 +5598,7 @@ function navTo(page, params) {
     };
   }
 
-  function closeDetail() {
+  function closeDetail(stayHere) {
     unmountTurntable();
     if (st.viewer) { st.viewer.dispose(); st.viewer = null; }
     st.activeId = null;
@@ -5562,6 +5606,11 @@ function navTo(page, params) {
     expAdvOpen = false;
     document.getElementById('dv').classList.remove('open');
     try { window.parent.postMessage({ type: 'pbrmax-detail-state', open: false }, '*'); } catch (_) {}
+    if (!stayHere && returnToPageAfterDetail) {
+      var ret = returnToPageAfterDetail;
+      returnToPageAfterDetail = null;
+      navTo(ret.page, ret.params || {});
+    }
   }
 
   var CURATED_WIKI_BY_ID = {
@@ -6602,7 +6651,8 @@ function navTo(page, params) {
     var creatorMoreBtn = document.getElementById('dv-creator-more');
     var creatorIdentBtn = document.getElementById('dv-creator-ident');
     var goCreatorProfile = function () {
-      closeDetail();
+      returnToPageAfterDetail = null;
+      closeDetail(true);
       openCreatorProfile(it.creatorId);
     };
     if (creatorMoreBtn && isMarket) creatorMoreBtn.onclick = goCreatorProfile;
@@ -7736,13 +7786,23 @@ function navTo(page, params) {
       if (libMode === 'market') renderMarketFilters();
       renderGrid();
     }
-    if (p.assetId && findAnyAsset(p.assetId)) openDetail(p.assetId);
+    if (p.assetId) {
+      var deepItem = findAnyAsset(p.assetId);
+      if (deepItem) {
+        if (deepItem.isMarket && libMode !== 'market') setLibMode('market', {});
+        if (p.from === 'dashboard') {
+          returnToPageAfterDetail = { page: 'dashboard', params: { tab: p.returnTab || '3d' } };
+        }
+        openDetail(p.assetId);
+      }
+    }
 
     window.addEventListener('message', function (e) {
       var d = e.data || {};
       if (d.type === 'pbrmax-toggle-filter') setFilterOpen(!st.filterOpen);
       if (d.type === 'pbrmax-open-profile' && d.creatorId) {
-        if (st.activeId) closeDetail();
+        returnToPageAfterDetail = null;
+        if (st.activeId) closeDetail(true);
         openCreatorProfile(d.creatorId);
       }
       // keys the shell forwards while the full-screen viewer is open and focus is outside this page
