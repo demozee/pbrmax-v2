@@ -980,24 +980,31 @@ input, select { font: inherit; color: inherit; }
 .dv-gl { width: 100%; height: 100%; display: block; cursor: grab; }
 .dv-gl:active { cursor: grabbing; }
 .dv-bar {
-  padding: 12px 18px; background: rgba(10, 10, 10, 0.92);
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 12;
+  max-width: calc(100% - 32px); padding: 0; background: transparent;
   display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none;
 }
+.dv-bar::-webkit-scrollbar { display: none; }
 .ch { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 11.5px; color: var(--t2); white-space: nowrap; }
 .ch:hover { color: var(--t1); background: #262626; }
 .ch.active { color: #000000; background: #FFFFFF; font-weight: 600; }
 .ch-tile {
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
-  padding: 5px 6px; border-radius: 8px; border: 1px solid transparent;
-  background: transparent; color: var(--t3); transition: all 130ms; flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 4px; border-radius: 10px; border: none;
+  background: transparent; color: rgba(255, 255, 255, 0.56); transition: color 130ms, transform 130ms; flex-shrink: 0;
 }
-.ch-tile:hover { background: #161616; color: var(--t1); }
-.ch-tile.active { background: #1E1E1E; color: #FFFFFF; border-color: rgba(255,255,255,0.65); }
+.ch-tile:hover { color: #FFFFFF; transform: translateY(-2px); }
+.ch-tile.active { color: #FFFFFF; }
 .ch-thumb {
-  width: 48px; height: 48px; border-radius: 6px; overflow: hidden;
-  background: #161616; position: relative;
+  width: 48px; height: 48px; border-radius: 8px; overflow: hidden;
+  background: rgba(22, 22, 22, 0.84); border: 1.5px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+  position: relative; transition: border-color 140ms, box-shadow 140ms;
   display: flex; align-items: center; justify-content: center;
 }
+.ch-tile:hover .ch-thumb { border-color: rgba(255, 255, 255, 0.34); }
+.ch-tile.active .ch-thumb { border-color: #FFFFFF; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65); }
 .ch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ch-thumb.f-albedo img { filter: brightness(1.12) contrast(0.92) saturate(1.1); }
 .ch-thumb.f-normal img { filter: hue-rotate(210deg) saturate(2.6) contrast(1.15) brightness(0.95); }
@@ -2597,19 +2604,6 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
             <button type="button" class="active" data-vmode="turntable">360° 序列帧</button>
             <button type="button" data-vmode="webgl">WebGL 3D</button>
           </div>
-        </div>
-        <div class="dv-hdri-bar" role="group" aria-label="HDRI 环境光照与物理尺寸">
-          <span class="dv-hdri-grp" id="dv-hdri-grp" style="display:inline-flex;align-items:center;gap:4px">
-            <span class="dv-hdri-lbl">HDRI</span>
-            <button type="button" class="ch active" data-env="studio">影棚</button>
-            <button type="button" class="ch" data-env="outdoor">户外</button>
-            <button type="button" class="ch" data-env="night">夜景</button>
-            <span class="dv-bar-sep"></span>
-          </span>
-          <span class="dv-size-pill" id="dv-size-pill" title="资产物理尺寸">
-            <svg width="16" height="16" aria-hidden="true" data-iconoir="expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9L4 4M4 4V8M4 4H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M15 9L20 4M20 4V8M20 4H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M9 15L4 20M4 20V16M4 20H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M15 15L20 20M20 20V16M20 20H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span id="dv-size-val">2.4 × 1.6 m</span>
-          </span>
         </div>
         <div class="dv-stage" id="dv-stage"></div>
         <div class="dv-bar" id="dv-ch-bar">
@@ -7061,7 +7055,8 @@ function navTo(page, params) {
     st.activeId = id; st.ch = 0; st.wire = false;
     document.getElementById('dv-rbody').scrollTop=0;
     var scaleInfo = getAssetScale(it);
-    document.getElementById('dv-size-pill').hidden = !scaleInfo.hasRealDims;
+    var sizePill = document.getElementById('dv-size-pill');
+    if (sizePill) sizePill.hidden = !scaleInfo.hasRealDims;
     document.getElementById('dv-left').classList.toggle('static',!it.mesh&&!it.glbUrl&&!it.materialMaps&&!TURNTABLE_ASSETS[id]);
     expDrawerOpen = false; expAdvOpen = false; window.__dvWikiOpen = false;
     var backBtn = document.getElementById('dv-back');
