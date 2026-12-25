@@ -178,18 +178,89 @@
     listeners.forEach(function (fn) { try { fn(st); } catch (_) {} });
   }
 
-  function showMiniToast(msg) {
+  function resolveMiniToastStyle(msg, tone) {
+    var s = String(msg || '');
+    var kind = tone || (
+      /失败|错误|未能|无效|无法|异常|不足/.test(s) ? 'error' :
+      /请先|重新确认|已变更|仅面向|无需重复|暂不支持|注意|警告/.test(s) ? 'warn' :
+      /已切换|已筛选|已取消|从购物车移出|已移除|已撤销|已在购物车|已全部|已打开/.test(s) ? 'info' :
+      'success'
+    );
+    var map = {
+      success: { bg: '#49CC76', fg: '#FFFFFF' },
+      info:    { bg: '#4487DC', fg: '#F9F9F9' },
+      warn:    { bg: '#FBE94E', fg: '#363636' },
+      error:   { bg: '#E35947', fg: '#F9F9F9' }
+    };
+    return map[kind] || map.success;
+  }
+
+  function navigateToMyAssets() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'navigate', name: 'navigate', data: { targetPageId: 'dashboard', params: {} } }, '*');
+        return;
+      }
+    } catch (_) {}
+    window.location.href = 'my_assets_v2.html';
+  }
+
+  function showMiniToast(msg, tone) {
     var t = document.getElementById('pbrmax-cr-toast');
+    var topPx = (window.self === window.top) ? '68px' : '16px';
     if (!t) {
       t = document.createElement('div');
       t.id = 'pbrmax-cr-toast';
-      t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;padding:9px 16px;border-radius:8px;background:#161616;border:1px solid #484848;color:#FFFFFF;font-size:12.5px;box-shadow:0 16px 40px rgba(0,0,0,0.75);pointer-events:none;opacity:0;transition:opacity 180ms;white-space:nowrap;';
+      t.style.cssText = 'position:fixed;top:' + topPx + ';left:50%;transform:translate(-50%,-14px);z-index:99999;max-width:min(560px,calc(100vw - 32px));padding:11px 22px;border-radius:8px;border:none;font-size:13.5px;font-weight:500;line-height:20px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,0.45);pointer-events:none;opacity:0;transition:opacity 180ms ease,transform 220ms cubic-bezier(0.22,1,0.36,1);';
+      t.addEventListener('mouseenter', function () { clearTimeout(t._tm); });
+      t.addEventListener('mouseleave', function () {
+        if (t._shown) {
+          clearTimeout(t._tm);
+          t._tm = setTimeout(hideToast, 1800);
+        }
+      });
       document.body.appendChild(t);
     }
-    t.textContent = msg;
+    function hideToast() {
+      t._shown = false;
+      t.style.opacity = '0';
+      t.style.transform = 'translate(-50%,-14px)';
+      t.style.pointerEvents = 'none';
+    }
+    var pal = resolveMiniToastStyle(msg, tone);
+    t.style.top = topPx;
+    t.style.background = pal.bg;
+    t.style.color = pal.fg;
+    var text = String(msg || '');
+    var hasLink = text.indexOf('我的资产') !== -1;
+    t.innerHTML = '';
+    if (hasLink) {
+      var parts = text.split(/(「我的资产」|我的资产)/);
+      parts.forEach(function (part) {
+        if (part === '「我的资产」' || part === '我的资产') {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = part;
+          btn.style.cssText = 'display:inline;margin:0 1px;padding:0;border:none;background:transparent;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;';
+          btn.onclick = function (e) {
+            e.stopPropagation();
+            hideToast();
+            navigateToMyAssets();
+          };
+          t.appendChild(btn);
+        } else if (part) {
+          t.appendChild(document.createTextNode(part));
+        }
+      });
+    } else {
+      t.textContent = text;
+    }
+    t._shown = true;
+    t.style.pointerEvents = hasLink ? 'auto' : 'none';
     t.style.opacity = '1';
+    t.style.transform = 'translate(-50%,0)';
     clearTimeout(t._tm);
-    t._tm = setTimeout(function () { t.style.opacity = '0'; }, 2600);
+    t._tm = setTimeout(hideToast, hasLink ? 4500 : 2600);
   }
 
   function getAssetPrice(priceTier, accountType) {

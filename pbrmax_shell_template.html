@@ -41,6 +41,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .app-topbar {
   height: 54px; width: 100%; flex-shrink: 0;
   background: var(--bg);
+  border-bottom: 1px solid transparent;
   padding: 0 20px 0 14px;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   user-select: none;
@@ -49,8 +50,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   transform: translateZ(0); backface-visibility: hidden;
   transition: background-color 220ms ease, border-color 220ms ease, color 200ms ease;
 }
-/* Mind Palace (atlas): keep all existing topbar elements & layout, only float transparently over hero and switch to white on gallery/pin view */
-body.atlas-immersive .app-topbar {
+/* Mind Palace (atlas) & Workshop (generate welcome): float topbar transparently over dark 3D hero; Mind Palace switches to white on gallery/pin view */
+body.atlas-immersive .app-topbar,
+body.workshop-immersive .app-topbar {
   position: fixed; top: 0; left: 0; right: 0;
   background: transparent;
   border-bottom-color: transparent;
@@ -62,9 +64,9 @@ body.atlas-immersive.topbar-scrim .app-topbar {
 body.topbar-light .app-topbar {
   background-color: #FFFFFF;
   border-bottom: 1px solid rgba(17, 19, 24, 0.06);
-  color: #111318;
+  color: #121212;
 }
-body.topbar-light .top-brand { color: #0B0C0E; }
+body.topbar-light .top-brand { color: #0C0C0C; }
 body.topbar-light .brand-logo {
   filter: none;
 }
@@ -100,28 +102,74 @@ body.topbar-light .top-nav-item.active::after { background: rgba(11, 12, 14, 0.9
   .language-trigger { width:30px; height:30px; }
 }
 body.topbar-light .top-cr-pill {
-  background: #0B0C0E;
+  background: transparent;
   border: none;
-  color: var(--yellow);
+  color: rgba(0, 0, 0, 0.90);
+}
+body.topbar-light .top-cr-pill .top-cr-ico {
+  color: rgb(201, 145, 0);
 }
 body.topbar-light .top-cr-pill:hover {
-  background: #23262E;
+  background: rgba(0, 0, 0, 0.06);
+}
+body.topbar-light .user-unread-dot { border-color: #FFFFFF; }
+body.topbar-light .user-dropdown {
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+  color: rgba(0, 0, 0, 0.90);
+}
+body.topbar-light .ud-head {
+  background: rgba(0, 0, 0, 0.035);
+  border-radius: 11px;
+}
+body.topbar-light .ud-head:hover { background: rgba(0, 0, 0, 0.065); }
+body.topbar-light .ud-head-chev { color: rgba(0, 0, 0, 0.40); }
+body.topbar-light .ud-head:hover .ud-head-chev { color: rgba(0, 0, 0, 0.88); }
+body.topbar-light .ud-av-lg {
+  background: #181818;
+  border-color: transparent;
+  color: #FFFFFF;
+}
+body.topbar-light .ud-name { color: rgba(0, 0, 0, 0.94); }
+body.topbar-light .ud-sub { color: rgba(0, 0, 0, 0.50); }
+body.topbar-light .ud-item {
+  color: rgba(0, 0, 0, 0.78);
+  border-radius: 10px;
+}
+body.topbar-light .ud-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: rgba(0, 0, 0, 0.96);
+}
+body.topbar-light .ud-item.active {
+  background: rgba(0, 0, 0, 0.07);
+  color: rgba(0, 0, 0, 0.96);
+}
+body.topbar-light .ud-pill {
+  background: rgba(0, 0, 0, 0.045);
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  color: rgba(0, 0, 0, 0.56);
+}
+body.topbar-light .ud-badge-cnt {
+  background: rgba(16, 138, 96, 0.12);
+  color: #0F7A54;
+}
+body.topbar-light .ud-div {
+  background: rgba(0, 0, 0, 0.07);
+}
+body.topbar-light .ud-sec-label {
+  color: rgba(0, 0, 0, 0.44);
 }
 .topbar-left {
   display: flex; align-items: center; gap: 28px; height: 100%; min-width: 0;
 }
 
 .top-brand {
-  display: inline-flex; align-items: center; min-width: 0;
+  display: inline-flex; align-items: center; min-width: 0; flex-shrink: 0;
   padding: 0; border-radius: 6px;
   font-weight: 700; font-size: 14.5px; letter-spacing: 0.05em; color: var(--t1);
-  transition: opacity 140ms, width 200ms ease;
-}
-/* Plan A Swiss-grid vertical alignment: on desktop Discover with filter rail open (240px + 12px gutter = 252px),
-   align first nav item's text (14px + 224px + 14px = 252px) flush with search bar & hero left edge */
-@media (min-width: 981px) {
-  body.discover-rail-open .topbar-left { gap: 0; }
-  body.discover-rail-open .top-brand { width: 224px; flex-shrink: 0; }
+  transition: opacity 140ms;
 }
 .top-brand:hover { opacity: 0.88; }
 .brand-logo { height: 14px; width: auto; max-width: 100%; object-fit: contain; display: block; filter: invert(1); }
@@ -137,7 +185,7 @@ body.topbar-light .top-cr-pill:hover {
   white-space: nowrap;
 }
 .top-nav-item:hover { color: var(--t1); }
-.top-nav-item.active { color: var(--t1); font-weight: 600; }
+.top-nav-item.active { color: var(--t1); font-weight: 500; }
 .top-nav-item.active::after {
   content: "";
   position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px;
@@ -198,9 +246,200 @@ body.topbar-light .top-cr-pill:hover {
 .user-dropdown.open { display: flex; }
 
 .ud-head {
-  padding: 10px 10px 12px; border-radius: 8px; background: var(--surface);
-    display: flex; flex-direction: column; gap: 10px;
-  margin-bottom: 4px;
+  width: 100%; padding: 10px 10px 10px; border-radius: 8px; background: var(--surface);
+  display: flex; flex-direction: column; gap: 10px; text-align: left;
+  margin-bottom: 4px; cursor: pointer; transition: background 120ms;
+}
+.ud-head:hover { background: var(--hover); }
+.ud-head-chev { color: var(--t3); font-size: 15px; flex-shrink: 0; transition: transform 120ms, color 120ms; }
+.ud-head:hover .ud-head-chev { color: var(--t1); transform: translateX(2px); }
+.ud-badge-cnt {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: rgba(51, 205, 150, 0.16); color: #7EE2BE;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.ud-badge-cnt[hidden] { display: none; }
+.user-trigger { position: relative; }
+.user-unread-dot {
+  position: absolute; top: 1px; right: 1px; width: 7px; height: 7px; border-radius: 50%;
+  background: #4DD8A8; border: 1.5px solid #0B0B0B; display: none;
+}
+.user-unread-dot.show { display: block; }
+
+/* === ONE-SHOT MESSAGE & SIMPLE INBOX MODAL (TONAL, BORDERLESS) === */
+.inbox-ov {
+  position: fixed; inset: 0; z-index: 9400; display: none;
+  align-items: center; justify-content: center; padding: 24px;
+  background: rgba(0, 0, 0, 0.72);
+}
+.inbox-ov.open { display: flex; }
+.inbox-dlg {
+  position: relative; width: min(560px, 100%); max-height: calc(100vh - 48px);
+  border-radius: 16px; background: #161616; border: none;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.84);
+  display: flex; flex-direction: column; overflow: hidden;
+  transition: width 160ms ease;
+}
+.inbox-dlg.wide {
+  width: min(860px, 94vw);
+  height: auto;
+  max-height: calc(100vh - 48px);
+}
+.inbox-close {
+  position: absolute; top: 22px; right: 22px; z-index: 4;
+  width: 32px; height: 32px; border-radius: 50%; color: #8A8A8A;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1;
+  transition: background 120ms, color 120ms;
+}
+.inbox-close:hover { background: #262626; color: #FFFFFF; }
+.inbox-body {
+  padding: 28px 28px 26px; overflow-y: auto; flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.inbox-dlg.wide .inbox-body {
+  padding: 32px 32px 24px; gap: 22px; overflow: hidden;
+}
+.msg-back {
+  width: fit-content; font-size: 12.5px; color: #8A8A96; padding: 0;
+  display: inline-flex; align-items: center; gap: 4px; transition: color 120ms;
+}
+.msg-back:hover { color: #FFFFFF; }
+.msg-head {
+  display: flex; align-items: center; gap: 13px; padding-right: 36px;
+}
+.msg-av {
+  width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08); border: none;
+  color: #FFFFFF; font-size: 16px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.msg-title { margin: 0; font-size: 17px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.015em; }
+.msg-field { display: flex; flex-direction: column; gap: 10px; }
+.msg-label { font-size: 13px; font-weight: 500; color: #A6A6B2; }
+.msg-textarea {
+  width: 100%; min-height: 152px; padding: 14px 16px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045); border: none;
+  color: #FFFFFF; font-family: inherit; font-size: 14px; line-height: 1.6;
+  resize: none; outline: none; transition: background 140ms;
+}
+.msg-textarea::placeholder { color: #6E6E7A; }
+.msg-textarea:focus { background: rgba(255, 255, 255, 0.07); }
+.msg-foot {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+}
+.msg-send-btn {
+  height: 38px; padding: 0 24px; border-radius: 999px;
+  background: #2A2A2A; color: #F0F0F0; font-size: 13.5px; font-weight: 500;
+  transition: background 130ms, color 130ms;
+}
+.msg-send-btn:hover:not(:disabled) { background: #363636; color: #FFFFFF; }
+.msg-send-btn:disabled {
+  background: rgba(255, 255, 255, 0.08); color: #6E6E7A; cursor: not-allowed;
+}
+.msg-done {
+  padding: 24px 12px 10px; display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: 10px;
+}
+.msg-done-ico {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #242424; border: none;
+  color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;
+}
+.msg-done-t { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: #FFFFFF; }
+.msg-done-p { margin: 0; font-size: 13px; color: #8A8A96; }
+.msg-done-acts { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.msg-sec-btn {
+  height: 36px; padding: 0 18px; border-radius: 999px;
+  background: #242424; border: none;
+  color: #D8D8E2; font-size: 13px; font-weight: 500; transition: background 120ms, color 120ms;
+}
+.msg-sec-btn:hover { background: #2E2E2E; color: #FFFFFF; }
+
+/* Wide Single-Column Message Center (Tonal, Borderless, Paginated) */
+.inbox-simple-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-right: 48px; flex-wrap: wrap; flex-shrink: 0;
+}
+.inbox-hd-stack { display: flex; flex-direction: column; gap: 6px; }
+.inbox-simple-title { margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.015em; }
+.inbox-simple-sub { font-size: 12.5px; color: #7C7C88; }
+.inbox-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.inbox-flt {
+  height: 30px; padding: 0 13px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045); border: none;
+  color: #9A9AA6; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: background 120ms, color 120ms;
+}
+.inbox-flt:hover { background: rgba(255, 255, 255, 0.09); color: #E2E2EC; }
+.inbox-flt.active { background: #2C2C2C; color: #FFFFFF; font-weight: 500; }
+.inbox-flt-cnt { font-family: var(--mono); font-size: 11px; opacity: 0.72; }
+.inbox-simple-list {
+  flex: 0 1 auto; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  padding-right: 2px;
+}
+.inbox-card {
+  padding: 14px 18px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04); border: none;
+  display: flex; align-items: center; gap: 14px;
+  transition: background 120ms;
+}
+.inbox-card:hover { background: rgba(255, 255, 255, 0.06); }
+.inbox-av {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08); border: none;
+  color: #FFFFFF; font-size: 13.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; position: relative;
+}
+.inbox-av.sys { background: rgba(255, 255, 255, 0.06); color: #D4D4DE; }
+.inbox-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.inbox-card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.inbox-card-name { font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
+.inbox-card-tag {
+  font-size: 11px; color: #9696A4; padding: 1px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); font-weight: 500;
+}
+.inbox-card-time { font-family: var(--mono); font-size: 11px; color: #6E6E7A; }
+.inbox-card-txt {
+  margin: 0; font-size: 13px; line-height: 1.55; color: #C4C4CE;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.inbox-card-acts { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.inbox-reply-btn {
+  height: 30px; padding: 0 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); border: none;
+  color: #E6E6EE; font-size: 12px; font-weight: 500; white-space: nowrap;
+  transition: background 120ms, color 120ms;
+}
+.inbox-reply-btn:hover { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+.inbox-visit-link {
+  height: 30px; padding: 0 8px; font-size: 12px; color: #8A8A96; white-space: nowrap;
+  display: inline-flex; align-items: center; transition: color 120ms;
+}
+.inbox-visit-link:hover { color: #FFFFFF; }
+
+.inbox-pager {
+  flex-shrink: 0; padding-top: 2px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.inbox-pager-info { font-family: var(--mono); font-size: 12px; color: #787884; }
+.inbox-pager-ctrl { display: flex; align-items: center; gap: 6px; }
+.inbox-pg-btn {
+  min-width: 32px; height: 32px; padding: 0 11px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05); border: none;
+  color: #C4C4CE; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms, color 120ms;
+}
+.inbox-pg-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+.inbox-pg-btn.active { background: #2C2C2C; color: #FFFFFF; font-weight: 600; font-family: var(--mono); }
+.inbox-pg-btn.num { font-family: var(--mono); padding: 0; }
+.inbox-pg-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+@media (max-width: 680px) {
+  .inbox-card { flex-direction: column; align-items: flex-start; }
+  .inbox-card-acts { width: 100%; justify-content: flex-end; }
 }
 .ud-head-row {
   display: flex; align-items: center; gap: 10px; min-width: 0;
@@ -313,7 +552,7 @@ body.topbar-light .top-cr-pill:hover {
 }
 .fd-pop {
   position: absolute; inset: 0; z-index: 50;
-  background: rgba(0,0,0,0.58);
+  background: transparent;
   display: flex; justify-content: flex-end;
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity 180ms ease, visibility 0s linear 180ms;
@@ -329,7 +568,8 @@ body.topbar-light .top-cr-pill:hover {
 .fd-drawer {
   width: 100%; max-width: 460px; height: 100%;
   background: #0F0F0F;
-  box-shadow: -20px 0 60px rgba(0,0,0,0.85);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
   display: flex; flex-direction: column;
   transform: translate3d(100%, 0, 0);
   will-change: transform;
@@ -403,7 +643,7 @@ body.topbar-light .top-cr-pill:hover {
   height: min(88vh, 840px);
   border-radius: 20px;
   overflow: hidden;
-  background: #111214;
+  background: #121212;
   box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12);
   animation: pqModalIn 180ms cubic-bezier(.22,1,.36,1);
 }
@@ -414,9 +654,17 @@ body.topbar-light .top-cr-pill:hover {
   display: inline-flex; align-items: center; justify-content: center;
   transition: background 140ms, color 140ms;
 }
-.pq-close:hover { background: #34373D; color: #FFFFFF; }
+.pq-close:hover { background: #363636; color: #FFFFFF; }
 .pq-frame {
-  width: 100%; height: 100%; border: 0; display: block; background: #0E0F10;
+  width: 100%; height: 100%; border: 0; display: block; background: #0E0E0E;
+}
+.dv-host-ov {
+  position: fixed; inset: 0; z-index: 92;
+  display: none; background: transparent;
+}
+.dv-host-ov.open { display: block; }
+.dv-host-frame {
+  width: 100%; height: 100%; border: 0; display: block; background: transparent;
 }
 @media (max-width: 760px) {
   .pq-ov { padding: 0; }
@@ -424,264 +672,392 @@ body.topbar-light .top-cr-pill:hover {
 }
 
 /* =========================================================
-   MCP DEVELOPER ACCESS & ASSET PROTECTION MODAL
+   MCP ACCESS & API KEY MODAL (3-Tier Neutral Surface Design)
    ========================================================= */
 .mcp-ov {
   position: fixed; inset: 0; z-index: 95;
-  background: rgba(0,0,0,0.68);
+  background: rgba(0,0,0,0.72);
   display: none; align-items: center; justify-content: center;
   padding: 20px;
 }
 .mcp-ov.open { display: flex; }
 .mcp-modal {
-  width: min(920px, 94vw); height: min(84vh, 690px);
-  background: #111111; border: 1px solid #2A2A2E; border-radius: 14px;
+  width: min(860px, 94vw); height: min(82vh, 660px);
+  background: var(--grey-1); border: 1px solid rgba(255,255,255,0.09); border-radius: 16px;
   box-shadow: 0 32px 96px rgba(0,0,0,0.88);
   display: flex; flex-direction: column; overflow: hidden;
   position: relative;
 }
 .mcp-hd {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 16px 22px; flex-shrink: 0;
+  padding: 18px 24px 12px; flex-shrink: 0; background: var(--grey-1);
 }
 .mcp-hd-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
-.mcp-title { font-size: 15.5px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.01em; }
+.mcp-title { font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.015em; }
 .mcp-space-pill {
-  height: 23px; padding: 0 9px; border-radius: 999px;
-  border: 1px solid #32323A; background: #18181C; color: #D4D4DC;
+  height: 24px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.08); background: var(--grey-2); color: #C8C8C8;
   font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
 }
-.mcp-space-dot { width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; }
+.mcp-space-dot { width: 6px; height: 6px; border-radius: 50%; background: #4CC89B; }
 .mcp-hd-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .mcp-btn-w {
-  height: 32px; padding: 0 13px; border-radius: 999px;
-  background: #FFFFFF; color: #000000; font-size: 12.5px; font-weight: 600;
-  display: inline-flex; align-items: center; gap: 5px; transition: background 120ms;
+  height: 32px; padding: 0 15px; border-radius: 999px;
+  background: var(--grey-5); color: #F0F0F0; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: background 130ms, color 130ms; white-space: nowrap;
 }
-.mcp-btn-w:hover { background: #EAEAEA; }
+.mcp-btn-w:hover { background: var(--grey-6); color: #FFFFFF; }
 .mcp-btn-g {
-  height: 30px; padding: 0 11px; border-radius: 7px;
-  border: 1px solid #303036; background: #18181B; color: #D4D4DC;
-  font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px;
-  transition: all 120ms;
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  border: none; background: rgba(255,255,255,0.06); color: #D4D4D4;
+  font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: background 130ms, color 130ms; white-space: nowrap;
 }
-.mcp-btn-g:hover { border-color: #54545E; color: #FFFFFF; background: #222226; }
-.mcp-btn-g.danger:hover { border-color: #7A3232; color: #FF9C9C; background: #241414; }
+.mcp-btn-g:hover { color: #FFFFFF; background: rgba(255,255,255,0.12); }
+.mcp-btn-g.danger:hover { color: #FCA5A5; background: rgba(239,68,68,0.14); }
+.mcp-btn-txt {
+  height: 28px; padding: 0 10px; border-radius: 999px;
+  background: transparent; color: #8C8C8C; font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 4px;
+  transition: background 120ms, color 120ms; white-space: nowrap;
+}
+.mcp-btn-txt:hover { background: rgba(255,255,255,0.06); color: #EFEFEF; }
+.mcp-btn-txt.danger:hover { background: rgba(239,68,68,0.12); color: #FCA5A5; }
 .mcp-close {
-  width: 30px; height: 30px; border-radius: 8px;
-  border: 1px solid #2A2A30; background: #17171A; color: #A0A0AA;
-  display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
+  width: 32px; height: 32px; border-radius: 999px;
+  border: none; background: transparent; color: #8A8A8A;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 130ms, color 130ms;
 }
-.mcp-close:hover { border-color: #4A4A52; color: #FFFFFF; background: #222226; }
+.mcp-close:hover { color: #FFFFFF; background: rgba(255,255,255,0.08); }
 
 .mcp-tabs {
-  display: flex; align-items: center; gap: 4px;
-  padding: 0 22px; background: #0E0E10; flex-shrink: 0;
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 24px; background: var(--grey-1);
+  border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0;
 }
 .mcp-tab {
-  position: relative; height: 42px; padding: 0 12px;
-  font-size: 12.5px; font-weight: 500; color: #8A8A94;
+  position: relative; height: 42px; padding: 0 10px;
+  font-size: 13px; font-weight: 500; color: #848484;
   display: inline-flex; align-items: center; gap: 6px; transition: color 130ms;
 }
-.mcp-tab:hover { color: #E2E2E8; }
+.mcp-tab:hover { color: #DCDCDC; }
 .mcp-tab.active { color: #FFFFFF; font-weight: 600; }
 .mcp-tab.active::after {
-  content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px;
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px;
   background: #FFFFFF; border-radius: 2px 2px 0 0;
 }
 .mcp-tab-badge {
   min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
-  background: #FAE319; color: #000000;
+  background: #FAE319; color: #111111;
   font-family: "Geist Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 700;
   display: none; align-items: center; justify-content: center;
 }
 .mcp-tab-badge.show { display: inline-flex; }
 
 .mcp-body {
-  flex: 1; overflow-y: auto; padding: 18px 22px 24px;
+  flex: 1; overflow-y: auto; padding: 20px 24px 24px;
+  display: flex; flex-direction: column; gap: 14px; background: var(--grey-1);
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.08) transparent;
+}
+.mcp-body::-webkit-scrollbar { width: 4px; }
+.mcp-body::-webkit-scrollbar-track { background: transparent; }
+.mcp-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
+
+/* Distinct Floating Cards (#1A1A1A over #121212 canvas) */
+.mcp-card {
+  padding: 18px 20px; border-radius: 14px;
+  background: var(--grey-2); border: 1px solid rgba(255,255,255,0.07);
   display: flex; flex-direction: column; gap: 14px;
 }
-.mcp-banner {
-  padding: 11px 14px; border-radius: 10px;
-  background: #161619;
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-  font-size: 12px; color: #B8B8C2; line-height: 1.55;
+.mcp-card-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
-.mcp-banner strong { color: #FFFFFF; font-weight: 600; }
-.mcp-banner-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
-.mcp-sec-chip {
-  height: 22px; padding: 0 8px; border-radius: 999px;
-  border: 1px solid #303038; background: #1E1E22; color: #CFCFD8;
-  font-size: 11px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+.mcp-card-title { font-size: 14px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.01em; }
+.mcp-card-sub { font-size: 12px; color: #848484; margin-top: 2px; line-height: 1.5; }
+.mcp-subbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
+.mcp-subbar-txt { font-size: 12.5px; color: #888888; }
+.mcp-subbar-txt strong { color: #E4E4E4; font-weight: 500; }
+
+/* Endpoint info bar inside Quick Connect */
+.mcp-ep-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 9px 12px; border-radius: 10px;
+  background: var(--grey-1); border: 1px solid rgba(255,255,255,0.06);
+  font-size: 12px;
+}
+.mcp-ep-l { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.mcp-ep-k { color: #7C7C7C; font-size: 11.5px; }
+.mcp-ep-url { font-family: "Geist Mono", ui-monospace, monospace; color: #E2E2E2; font-size: 12px; }
+.mcp-ep-path { font-family: "Geist Mono", ui-monospace, monospace; color: #7C7C7C; font-size: 11px; }
 
 /* Token Cards */
-.mcp-tok-list { display: flex; flex-direction: column; gap: 10px; }
+.mcp-tok-list { display: flex; flex-direction: column; gap: 12px; }
 .mcp-tok-card {
-  padding: 14px 16px; border-radius: 12px;
-  background: #151518;
-  display: flex; flex-direction: column; gap: 10px;
+  padding: 16px 18px; border-radius: 14px;
+  background: var(--grey-2); border: 1px solid rgba(255,255,255,0.07);
+  display: flex; flex-direction: column; gap: 12px;
   transition: border-color 130ms;
 }
-.mcp-tok-card:hover { border-color: #3A3A44; }
-.mcp-tok-card.paused { opacity: 0.62; }
+.mcp-tok-card:hover { border-color: rgba(255,255,255,0.16); }
+.mcp-tok-card.paused { opacity: 0.58; }
 .mcp-tok-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
 .mcp-tok-info { min-width: 0; flex: 1; }
-.mcp-tok-name { font-size: 13.5px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.mcp-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; flex-shrink: 0; }
-.mcp-tok-card.paused .mcp-status-dot { background: #7A7A84; }
+.mcp-tok-name { font-size: 14px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mcp-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4CC89B; flex-shrink: 0; }
+.mcp-tok-card.paused .mcp-status-dot { background: #6E6E6E; }
+.mcp-sec-chip {
+  height: 20px; padding: 0 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.07); color: #BEBEBE;
+  font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; white-space: nowrap;
+}
 .mcp-tok-key {
   margin-top: 5px; font-family: "Geist Mono", ui-monospace, monospace;
-  font-size: 11.5px; color: #8E8E98; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 11.5px; color: #7E7E7E; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
 }
-.mcp-tok-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+.mcp-tok-acts { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
 @media(max-width: 720px) { .mcp-tok-top { flex-wrap: wrap; } }
 .mcp-tok-meta {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  padding-top: 9px; font-size: 11.5px; color: #9A9AA4;
+  padding-top: 11px; border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 11.5px; color: #8A8A8A;
 }
 .mcp-scope-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .mcp-scope-pill {
-  height: 22px; padding: 0 8px; border-radius: 6px;
-  border: 1px solid #2E2E36; background: #1B1B20; color: #D8D8E0; font-size: 11px;
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  background: var(--grey-4); color: #CCCCCC; font-size: 11px; font-weight: 500;
   display: inline-flex; align-items: center;
 }
-.mcp-limit-txt { font-family: "Geist Mono", ui-monospace, monospace; color: #B4B4BE; }
+.mcp-limit-txt { font-family: "Geist Mono", ui-monospace, monospace; color: #9A9A9A; font-size: 11.5px; }
 .mcp-limit-txt b { color: #FAE319; font-weight: 600; }
 
-/* Inline Token Form (Create / Edit) */
-.mcp-form-card {
-  padding: 14px 16px; border-radius: 12px;
-  background: #16161A;
-  display: flex; flex-direction: column; gap: 11px;
+/* Dedicated Create / Edit View (Single Clean Card) */
+.mcp-back-btn {
+  height: 28px; padding: 0 10px 0 6px; border-radius: 999px;
+  background: transparent; color: #9A9A9A; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px; transition: background 120ms, color 120ms;
 }
-.mcp-form-hd { display: flex; align-items: center; justify-content: space-between; }
-.mcp-form-hd strong { font-size: 13.5px; color: #FFFFFF; }
-.mcp-field { display: flex; flex-direction: column; gap: 6px; }
-.mcp-field label { font-size: 12px; color: #A6A6B0; font-weight: 500; }
+.mcp-back-btn:hover { background: rgba(255,255,255,0.06); color: #FFFFFF; }
+.mcp-field { display: flex; flex-direction: column; gap: 7px; }
+.mcp-field label { font-size: 12px; color: #A0A0A0; font-weight: 500; }
 .mcp-input {
-  height: 36px; padding: 0 12px; border-radius: 8px;
-  border: 1px solid #32323A; background: #101012; color: #FFFFFF;
-  font-size: 13px; outline: none; width: 100%;
+  height: 38px; padding: 0 13px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.08); background: var(--grey-1); color: #FFFFFF;
+  font-size: 13px; outline: none; width: 100%; transition: border-color 130ms;
 }
-.mcp-input:focus { border-color: #FFFFFF; }
+.mcp-input:focus { border-color: rgba(255,255,255,0.28); }
+
+/* 3-Tier Role Preset Cards */
+.mcp-preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media(max-width: 680px) { .mcp-preset-grid { grid-template-columns: 1fr; } }
+.mcp-preset-opt {
+  padding: 13px 14px; border-radius: 12px; text-align: left; cursor: pointer;
+  background: var(--ui-surface); border: 1px solid rgba(255,255,255,0.06);
+  display: flex; flex-direction: column; gap: 6px;
+  transition: background 130ms, border-color 130ms;
+}
+.mcp-preset-opt:hover { background: var(--grey-3); border-color: rgba(255,255,255,0.14); }
+.mcp-preset-opt.active { background: var(--grey-4); border-color: rgba(255,255,255,0.24); }
+.mcp-preset-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mcp-preset-t { font-size: 13px; font-weight: 600; color: #F2F2F2; display: inline-flex; align-items: center; gap: 6px; }
+.mcp-preset-tag {
+  font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 999px;
+  background: rgba(76,200,155,0.14); color: #8DE4C7;
+}
+.mcp-preset-radio {
+  width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+  border: 1.5px solid #555555; position: relative; transition: border-color 130ms;
+}
+.mcp-preset-opt.active .mcp-preset-radio { border-color: #FFFFFF; }
+.mcp-preset-opt.active .mcp-preset-radio::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #FFFFFF;
+}
+.mcp-preset-d { font-size: 11.5px; color: #828282; line-height: 1.5; }
+.mcp-preset-opt.active .mcp-preset-d { color: #B4B4B4; }
+
+/* Custom Scopes (Progressive Disclosure) */
+.mcp-custom-box {
+  padding: 12px 14px; border-radius: 11px;
+  background: var(--grey-1); border: 1px solid rgba(255,255,255,0.06);
+  display: flex; flex-direction: column; gap: 10px;
+}
 .mcp-scope-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media(max-width: 680px) { .mcp-scope-grid { grid-template-columns: 1fr; } }
 .mcp-scope-opt {
-  padding: 10px 12px; border-radius: 9px; cursor: pointer;
-  border: 1px solid #2C2C34; background: #121215;
+  padding: 9px 11px; border-radius: 9px; cursor: pointer;
+  border: 1px solid transparent; background: var(--grey-2);
   display: flex; align-items: flex-start; gap: 9px; transition: border-color 120ms, background 120ms;
 }
-.mcp-scope-opt:hover { border-color: #4A4A54; }
-.mcp-scope-opt.checked { border-color: #FFFFFF; background: #1A1A1F; }
-.mcp-scope-opt input { margin-top: 2px; accent-color: #FFFFFF; cursor: pointer; }
-.mcp-scope-opt-t { font-size: 12.5px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; gap: 6px; }
-.mcp-scope-opt-d { font-size: 11px; color: #8A8A94; margin-top: 2px; line-height: 1.45; }
-.mcp-scope-code { font-family: "Geist Mono", ui-monospace, monospace; font-size: 10.5px; color: #8A8A94; font-weight: 400; }
+.mcp-scope-opt:hover { background: var(--grey-3); }
+.mcp-scope-opt.checked { border-color: rgba(255,255,255,0.18); background: var(--grey-4); }
+.mcp-scope-opt input { margin-top: 2px; accent-color: #4CC89B; cursor: pointer; }
+.mcp-scope-opt-t { font-size: 12.5px; font-weight: 500; color: #F0F0F0; }
+.mcp-scope-opt-d { font-size: 11px; color: #808080; margin-top: 2px; line-height: 1.45; }
+
+/* Budget Guardrails (Conditional Disclosure) */
+.mcp-guard-box {
+  padding: 13px 14px; border-radius: 11px;
+  background: var(--grey-1); border: 1px solid rgba(255,255,255,0.06);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.mcp-guard-hd { font-size: 12px; font-weight: 500; color: #C8C8C8; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mcp-guard-hd span { font-size: 11px; color: #7C7C7C; font-weight: 400; }
 .mcp-guard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media(max-width: 680px) { .mcp-guard-grid { grid-template-columns: 1fr; } }
-.mcp-toggle-row {
-  padding: 10px 12px; border-radius: 9px; border: 1px solid #282830; background: #121215;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+.mcp-form-ft {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);
 }
-.mcp-toggle-row span { font-size: 12px; color: #D4D4DC; }
-.mcp-toggle-row small { display: block; font-size: 11px; color: #7E7E88; margin-top: 2px; }
-.mcp-lock-tag {
-  font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
-  border: 1px solid #3A3A44; background: #202026; color: #D4D4DC; white-space: nowrap;
-}
-.mcp-reveal-box {
-  padding: 13px 15px; border-radius: 10px;
-  border: 1px solid #484854; background: #18181D;
-  display: flex; flex-direction: column; gap: 8px;
+
+/* One-Time Reveal Success State */
+.mcp-reveal-hd { display: flex; align-items: center; gap: 10px; }
+.mcp-reveal-ico {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(76,200,155,0.14); color: #8DE4C7;
+  display: inline-flex; align-items: center; justify-content: center;
 }
 .mcp-reveal-code {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 10px; border-radius: 7px; background: #0C0C0E; border: 1px solid #2A2A32;
-  font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; color: #FFFFFF;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border-radius: 10px; background: var(--grey-1);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 12.5px; color: #FFFFFF;
   word-break: break-all;
 }
 
-/* Tab 2: Quick Connect & Interactive Simulator */
+/* Tab 1: Quick Connect & Interactive Simulator */
 .mcp-client-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .mcp-seg {
   display: inline-flex; padding: 3px; border-radius: 9px;
-  background: #17171B; border: 1px solid #282830;
+  background: var(--grey-1); border: 1px solid rgba(255,255,255,0.06);
 }
 .mcp-seg button {
-  height: 28px; padding: 0 11px; border-radius: 6px; font-size: 12px; color: #9A9AA4;
-  transition: all 120ms;
+  height: 28px; padding: 0 11px; border-radius: 6px; font-size: 12px; color: #8C8C8C;
+  transition: background 120ms, color 120ms;
 }
-.mcp-seg button.active { background: #FFFFFF; color: #000000; font-weight: 600; }
-.mcp-select {
-  height: 32px; padding: 0 10px; border-radius: 8px;
-  border: 1px solid #303038; background: #16161A; color: #EFEFEF; font-size: 12px; outline: none;
+.mcp-seg button:hover { color: #DCDCDC; }
+.mcp-seg button.active { background: var(--grey-5); color: #FFFFFF; font-weight: 500; }
+.mcp-dd { position: relative; display: inline-flex; }
+.mcp-dd-btn {
+  height: 32px; max-width: 260px; padding: 0 11px 0 12px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.08); background: var(--grey-1); color: #E4E4E4;
+  font-size: 12px; display: inline-flex; align-items: center; gap: 7px;
+  transition: border-color 130ms, background 130ms; white-space: nowrap;
 }
+.mcp-dd-btn:hover { border-color: rgba(255,255,255,0.18); background: var(--ui-surface); }
+.mcp-dd.open .mcp-dd-btn { border-color: rgba(255,255,255,0.22); background: var(--ui-surface); }
+.mcp-dd-k { color: #7C7C7C; font-size: 11.5px; flex-shrink: 0; }
+.mcp-dd-v { color: #EFEFEF; font-weight: 500; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
+.mcp-dd-tail { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; color: #7C7C7C; flex-shrink: 0; }
+.mcp-dd-chev { width: 14px; height: 14px; color: #8A8A8A; flex-shrink: 0; transition: transform 150ms; }
+.mcp-dd.open .mcp-dd-chev { transform: rotate(180deg); color: #DCDCDC; }
+.mcp-dd-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; min-width: 256px; z-index: 30;
+  padding: 5px; border-radius: 12px;
+  background: var(--grey-3); border: 1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.68);
+  display: none; flex-direction: column; gap: 2px;
+}
+.mcp-dd.open .mcp-dd-menu { display: flex; }
+.mcp-dd-hd { padding: 6px 10px 4px; font-size: 11px; color: #7C7C7C; }
+.mcp-dd-opt {
+  width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  color: #DCDCDC; font-size: 12.5px; transition: background 120ms, color 120ms;
+}
+.mcp-dd-opt:hover { background: rgba(255,255,255,0.07); color: #FFFFFF; }
+.mcp-dd-opt.active { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+.mcp-dd-opt-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mcp-dd-opt-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.mcp-dd-opt-sub { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; color: #7C7C7C; flex-shrink: 0; }
+.mcp-dd-div { height: 1px; background: rgba(255,255,255,0.06); margin: 4px 6px; }
+.mcp-dd-add {
+  width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left;
+  display: flex; align-items: center; gap: 7px;
+  color: #C8C8C8; font-size: 12px; font-weight: 500; transition: background 120ms, color 120ms;
+}
+.mcp-dd-add:hover { background: rgba(255,255,255,0.07); color: #FFFFFF; }
 .mcp-code-wrap {
-  border-radius: 11px; border: 1px solid #282830; background: #0B0B0D; overflow: hidden;
+  border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); background: var(--grey-1); overflow: hidden;
 }
 .mcp-code-hd {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 9px 14px; font-size: 11.5px; color: #8A8A94;
+  padding: 8px 14px; font-size: 11.5px; color: #7C7C7C;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
   font-family: "Geist Mono", ui-monospace, monospace;
 }
 .mcp-code-pre {
-  margin: 0; padding: 14px; overflow-x: auto;
+  margin: 0; padding: 13px 14px; overflow-x: auto;
   font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; line-height: 1.6;
-  color: #E6E6EE;
-}
-.mcp-sim-card {
-  padding: 14px 16px; border-radius: 12px; background: #151518;
-  display: flex; flex-direction: column; gap: 10px;
+  color: #E2E2E2;
 }
 .mcp-sim-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mcp-sim-out {
-  display: none; padding: 11px 13px; border-radius: 8px;
-  border: 1px solid #282832; background: #0B0B0D;
+  display: none; margin: 0; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.06); background: var(--grey-1);
   font-family: "Geist Mono", ui-monospace, monospace; font-size: 11.5px; line-height: 1.55;
-  color: #D4D4DC; white-space: pre-wrap; max-height: 170px; overflow-y: auto;
+  color: #D4D4D4; white-space: pre-wrap; max-height: 170px; overflow-y: auto;
 }
 .mcp-sim-out.show { display: block; }
 
 /* Tab 3: Approvals & Audit Log */
 .mcp-appr-list { display: flex; flex-direction: column; gap: 8px; }
-.mcp-appr-card {
-  padding: 13px 15px; border-radius: 12px;
-  background: #181713;
+.mcp-appr-item {
+  padding: 13px 15px; border-radius: 10px;
+  background: var(--grey-1); border: 1px solid rgba(255,255,255,0.06);
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 .mcp-appr-title { font-size: 13px; font-weight: 600; color: #FFFFFF; }
-.mcp-appr-sub { font-size: 11.5px; color: #AEAEB6; margin-top: 3px; }
+.mcp-appr-sub { font-size: 11.5px; color: #969696; margin-top: 3px; }
 .mcp-appr-sub b { color: #FAE319; font-family: "Geist Mono", ui-monospace, monospace; }
-.mcp-log-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.mcp-log-tbl {
-  width: 100%; border-collapse: collapse; font-size: 12px;
-  border-radius: 10px; overflow: hidden;
+.mcp-empty-bar {
+  padding: 13px 16px; border-radius: 12px;
+  background: var(--grey-2); border: 1px solid rgba(255,255,255,0.07);
+  font-size: 12.5px; color: #8C8C8C; display: flex; align-items: center; gap: 8px;
 }
+.mcp-empty-bar strong { color: #E2E2E2; font-weight: 500; }
+.mcp-log-tbl-wrap {
+  border-radius: 10px; background: var(--grey-1); border: 1px solid rgba(255,255,255,0.06); overflow: hidden;
+}
+.mcp-log-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
 .mcp-log-tbl th {
-  text-align: left; padding: 9px 11px; background: #151519; color: #8A8A94;
-  font-weight: 500; font-size: 11.5px;
+  text-align: left; padding: 9px 12px; background: var(--ui-surface); color: #7E7E7E;
+  font-weight: 500; font-size: 11px; border-bottom: 1px solid rgba(255,255,255,0.05);
 }
 .mcp-log-tbl td {
-  padding: 9px 11px; color: #D4D4DC; vertical-align: middle;
+  padding: 10px 12px; color: #D4D4D4; vertical-align: middle;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
 }
+.mcp-log-tbl tbody tr:hover td { background: rgba(255,255,255,0.025); }
 .mcp-log-tbl tr:last-child td { border-bottom: none; }
 .mcp-mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; }
 .mcp-st-pill {
-  display: inline-flex; align-items: center; height: 21px; padding: 0 7px; border-radius: 999px;
+  display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 999px;
   font-size: 11px; font-weight: 500; white-space: nowrap;
 }
-.mcp-st-pill.ok { background: #16241B; border: 1px solid #264833; color: #86EFAC; }
-.mcp-st-pill.pending { background: #262212; border: 1px solid #524516; color: #FAE319; }
-.mcp-st-pill.blocked { background: #281616; border: 1px solid #582828; color: #FCA5A5; }
+.mcp-st-pill.ok { background: rgba(76,200,155,0.12); color: #8DE4C7; }
+.mcp-st-pill.pending { background: rgba(250,227,25,0.12); color: #FAE319; }
+.mcp-st-pill.blocked { background: rgba(239,68,68,0.12); color: #FCA5A5; }
 .mcp-toast {
-  position: absolute; bottom: 18px; left: 50%; transform: translate(-50%, 10px);
-  padding: 8px 16px; border-radius: 999px;
-  background: #FFFFFF; color: #000000; font-size: 12px; font-weight: 600;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-  opacity: 0; pointer-events: none; transition: opacity 160ms, transform 160ms; z-index: 10;
+  position: absolute; top: 18px; left: 50%; transform: translate(-50%, -12px);
+  max-width: min(520px, calc(100% - 32px)); padding: 11px 22px; border-radius: 8px;
+  background: #49CC76; color: #FFFFFF; font-size: 13.5px; font-weight: 500; line-height: 20px; text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1); z-index: 20;
 }
 .mcp-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.mcp-toast.toast--info { background: #4487DC; color: #F9F9F9; }
+.mcp-toast.toast--warn { background: #FBE94E; color: #363636; }
+.mcp-toast.toast--error { background: #E35947; color: #F9F9F9; }
+.inbox-body, .fd-pop-body, .mcp-main, .mcp-side {
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+}
+.inbox-body::-webkit-scrollbar, .fd-pop-body::-webkit-scrollbar, .mcp-main::-webkit-scrollbar, .mcp-side::-webkit-scrollbar { width: 4px; height: 4px; }
+.inbox-body::-webkit-scrollbar-track, .fd-pop-body::-webkit-scrollbar-track, .mcp-main::-webkit-scrollbar-track, .mcp-side::-webkit-scrollbar-track { background: transparent; }
+.inbox-body::-webkit-scrollbar-thumb, .fd-pop-body::-webkit-scrollbar-thumb, .mcp-main::-webkit-scrollbar-thumb, .mcp-side::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
+.inbox-body::-webkit-scrollbar-thumb:hover, .fd-pop-body::-webkit-scrollbar-thumb:hover, .mcp-main::-webkit-scrollbar-thumb:hover, .mcp-side::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.16); }
 </style>
 </template>
 </head>
@@ -735,18 +1111,20 @@ body.topbar-light .top-cr-pill:hover {
       <div class="user-menu-wrap" id="user-menu-wrap">
         <button type="button" class="user-trigger" id="user-menu-btn" aria-label="账号与个人信息" aria-controls="user-dropdown" aria-haspopup="menu" aria-expanded="false" title="账号与个人信息">
           <span id="rail-user-av" translate="no" aria-hidden="true">林</span>
+          <span class="user-unread-dot" id="user-unread-dot" aria-hidden="true"></span>
         </button>
 
         <div class="user-dropdown" id="user-dropdown" role="menu" aria-label="用户信息菜单">
-          <div class="ud-head">
+          <button type="button" class="ud-head" data-nav="dashboard" role="menuitem" title="前往个人中心">
             <div class="ud-head-row">
               <span class="ud-av-lg" id="ud-av-lg" translate="no">林</span>
               <div class="ud-info">
                 <div class="ud-name" id="ud-user-name" translate="no">林蔚</div>
                 <div class="ud-sub" id="rail-acct-badge">个人空间</div>
               </div>
+              <span class="ud-head-chev" aria-hidden="true">›</span>
             </div>
-          </div>
+          </button>
 
           <button type="button" class="ud-item" data-nav="dashboard" role="menuitem">
             <span class="ud-item-l">
@@ -755,20 +1133,20 @@ body.topbar-light .top-cr-pill:hover {
             </span>
           </button>
 
+          <button type="button" class="ud-item" id="ud-inbox-btn" role="menuitem">
+            <span class="ud-item-l">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.4c0-1.7-.6-3.3-1.8-4.5A6.1 6.1 0 0 0 12 2a6.1 6.1 0 0 0-4.2 1.9A6.4 6.4 0 0 0 6 8.4c0 5.4-2.5 7.6-2.5 7.6h17S18 13.8 18 8.4Z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
+              <span>我的消息</span>
+            </span>
+            <span class="ud-badge-cnt" id="ud-inbox-badge" hidden>0</span>
+          </button>
+
           <button type="button" class="ud-item" id="ud-mcp-btn" role="menuitem">
             <span class="ud-item-l">
               <svg aria-hidden="true" data-iconoir="code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6L10 18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M6.5 8.5L3 12L6.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M17.5 8.5L21 12L17.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>开发者与 MCP 接入</span>
             </span>
             <span class="ud-pill">MCP</span>
-          </button>
-
-          <button type="button" class="ud-item" id="rail-acct-toggle" role="menuitem">
-            <span class="ud-item-l">
-              <svg aria-hidden="true" data-iconoir="data-transfer-both" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20V4M17 4L20 7M17 4L14 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 4V20M7 20L10 17M7 20L4 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span id="ud-acct-toggle-label">切换至企业空间</span>
-            </span>
-            <span class="ud-pill" id="ud-acct-toggle-pill">企业</span>
           </button>
 
           <div id="ud-creator-section">
@@ -789,6 +1167,18 @@ body.topbar-light .top-cr-pill:hover {
               </span>
             </button>
           </div>
+
+          <div id="ud-space-section">
+            <div class="ud-div"></div>
+            <div class="ud-sec-label">空间切换</div>
+            <button type="button" class="ud-item" id="rail-acct-toggle" role="menuitem">
+              <span class="ud-item-l">
+                <svg aria-hidden="true" data-iconoir="data-transfer-both" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20V4M17 4L20 7M17 4L14 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 4V20M7 20L10 17M7 20L4 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="ud-acct-toggle-label">切换至企业空间</span>
+              </span>
+              <span class="ud-pill" id="ud-acct-toggle-pill">企业</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -796,7 +1186,7 @@ body.topbar-light .top-cr-pill:hover {
 
   <main class="app-stage">
     <div class="app-stage-inner">
-      <iframe id="irise-prototype-frame" title="PBRMAX Workspace" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
+      <iframe id="irise-prototype-frame" title="PBRMAX Workspace" allow="microphone" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
       <div class="float-dock" id="float-dock" aria-label="快捷工具">
         <button type="button" class="fd-btn" id="fd-cart-btn" title="购物车">
           <svg width="17" height="17" aria-hidden="true" data-iconoir="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5H5L7.4 15.2C7.6 16.1 8.4 16.7 9.3 16.7H17.6C18.5 16.7 19.2 16.1 19.5 15.3L21.2 8.5H6.2"/><circle cx="9.5" cy="19.8" r="1.35" fill="currentColor" stroke="none"/><circle cx="16.8" cy="19.8" r="1.35" fill="currentColor" stroke="none"/></svg>
@@ -821,6 +1211,11 @@ body.topbar-light .top-cr-pill:hover {
     </div>
   </main>
 
+  <!-- IN-PLACE ASSET DETAIL OVERLAY (keeps Personal Center / My Assets intact behind modal) -->
+  <div class="dv-host-ov" id="dv-host-ov" role="dialog" aria-modal="true" aria-label="资产详情">
+    <iframe class="dv-host-frame" id="dv-host-frame" allowtransparency="true" title="资产详情"></iframe>
+  </div>
+
   <!-- POINTS QUOTA V2 CENTERED MODAL -->
   <div class="pq-ov" id="pq-modal-ov" role="dialog" aria-modal="true" aria-label="PBRMAX 积分方案">
     <div class="pq-modal">
@@ -829,31 +1224,38 @@ body.topbar-light .top-cr-pill:hover {
     </div>
   </div>
 
-  <!-- MCP DEVELOPER ACCESS & ASSET PROTECTION MODAL -->
+  <!-- MCP ACCESS & API KEY MODAL -->
   <div class="mcp-ov" id="mcp-modal-ov" role="dialog" aria-modal="true" aria-labelledby="mcp-modal-title">
     <div class="mcp-modal">
       <div class="mcp-hd">
         <div class="mcp-hd-l">
-          <span class="mcp-title" id="mcp-modal-title">API 密钥与 MCP 接入</span>
+          <span class="mcp-title" id="mcp-modal-title">MCP 接入与密钥</span>
           <span class="mcp-space-pill" id="mcp-space-pill"><span class="mcp-space-dot"></span><span id="mcp-space-txt">个人空间</span></span>
         </div>
         <div class="mcp-hd-r">
-          <button type="button" class="mcp-btn-w" id="mcp-new-tok-btn">＋ 创建 API 密钥</button>
-          <button type="button" class="mcp-close" id="mcp-close-btn" aria-label="关闭">×</button>
+          <button type="button" class="mcp-close" id="mcp-close-btn" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
       </div>
 
       <div class="mcp-tabs" role="tablist">
-        <button type="button" class="mcp-tab active" data-mcp-tab="tokens" role="tab">API 密钥与权限</button>
-        <button type="button" class="mcp-tab" data-mcp-tab="connect" role="tab">客户端配置与联调</button>
+        <button type="button" class="mcp-tab active" data-mcp-tab="connect" role="tab">快速接入</button>
+        <button type="button" class="mcp-tab" data-mcp-tab="tokens" role="tab">API 密钥</button>
         <button type="button" class="mcp-tab" data-mcp-tab="audit" role="tab">
-          <span>预算确认与调用记录</span>
+          <span>确认与记录</span>
           <span class="mcp-tab-badge" id="mcp-appr-badge">0</span>
         </button>
       </div>
 
       <div class="mcp-body" id="mcp-body"></div>
       <div class="mcp-toast" id="mcp-toast"></div>
+    </div>
+  </div>
+
+  <!-- BEHANCE-STYLE ONE-SHOT MESSAGE & SIMPLE INBOX MODAL -->
+  <div class="inbox-ov" id="inbox-ov" role="dialog" aria-modal="true" aria-label="发送消息">
+    <div class="inbox-dlg">
+      <button type="button" class="inbox-close" id="inbox-close-btn" aria-label="关闭">×</button>
+      <div class="inbox-body" id="inbox-body"></div>
     </div>
   </div>
 </div>
@@ -1036,7 +1438,52 @@ body.topbar-light .top-cr-pill:hover {
     const scroll=doc?.querySelector('.lib-main')?.scrollTop ?? iframe.contentWindow.scrollY;
     return {page:currentFrameName,params:{...history.state?.params,...(query!==undefined?{q:query}:{})},scroll,space:activeSpace};
   }
+  var dvHostReady = false;
+  var dvHostPendingId = '';
+  function closeAssetDetailOverlay() {
+    var ov = document.getElementById('dv-host-ov');
+    if (ov) ov.classList.remove('open');
+  }
+  function openAssetDetailOverlay(assetId) {
+    if (!assetId) return;
+    var ov = document.getElementById('dv-host-ov');
+    var fr = document.getElementById('dv-host-frame');
+    if (!ov || !fr) {
+      if (aliases['discover'] !== undefined) render(aliases['discover'], { assetId: assetId });
+      return;
+    }
+    ov.classList.add('open');
+    if (dvHostReady && fr.contentWindow) {
+      try {
+        fr.contentWindow.postMessage({ type: 'pbrmax-open-detail', assetId: assetId }, '*');
+        return;
+      } catch (_) {}
+    }
+    dvHostPendingId = assetId;
+    var dIdx = aliases['discover'];
+    var dFrame = dIdx !== undefined ? data.frames[dIdx] : null;
+    if (!dFrame) return;
+    var args = JSON.stringify(['discover', { assetId: assetId, detailOnly: '1' }]).replace(/</g, '\\u003c');
+    var baseHref = '';
+    try { baseHref = new URL('./', window.location.href).href; } catch (_) {}
+    var baseTag = baseHref ? ('<base href="' + baseHref.replace(/"/g, '&quot;') + '">') : '';
+    var DETAIL_ONLY_CSS = '<style id="pbrmax-detail-only">' +
+      'html, body { background: transparent !important; overflow: hidden !important; }' +
+      '.px-nav, .lib-layout, .lib-search-dock { display: none !important; }' +
+      '.dv { background: rgba(0, 0, 0, 0.68) !important; }' +
+      '</style>';
+    var script = baseTag + '<script>(' + installNavigation.toString() + ').apply(null,' + args + ');<\/script>' + SHELL_EMBED_CSS;
+    var html = dFrame.content.replace(/<!--pbr-shared:(\d+)-->/g, function (_, id) { return data.sharedScripts[id]; });
+    if (/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i, function (head) { return head + script; });
+    else html = script + html;
+    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, DETAIL_ONLY_CSS + '</head>');
+    else html += DETAIL_ONLY_CSS;
+    fr.onload = function () { dvHostReady = true; };
+    fr.srcdoc = html;
+  }
+
   function render(index,params,restore=false,scroll=0) {
+    closeAssetDetailOverlay();
     var frame = data.frames[index];
     if(!frame) return;
     if ((frame.name === 'creator_studio' || frame.name === 'creator_program') && readCreditsState().accountType === 'enterprise') {
@@ -1046,6 +1493,7 @@ body.topbar-light .top-cr-pill:hover {
     if(push)history.replaceState(routeSnapshot(),'',location.href);
     currentFrameName = frame.name;
     document.body.classList.toggle('atlas-immersive', frame.name === 'atlas');
+    document.body.classList.toggle('workshop-immersive', frame.name === 'generate');
     document.body.classList.remove('topbar-light', 'topbar-scrim');
     cartDrawerOpen = false;
     detailViewOpen = false;
@@ -1097,7 +1545,16 @@ body.topbar-light .top-cr-pill:hover {
       if(message.type==='pbrmax-close-points-modal')closeCreditsModal();
       return;
     }
-    if(event.source !== iframe.contentWindow) return;
+    var dvHostEl = document.getElementById('dv-host-frame');
+    var fromDvHost = Boolean(dvHostEl && event.source === dvHostEl.contentWindow);
+    if(event.source !== iframe.contentWindow && !fromDvHost) return;
+    if(fromDvHost && (message.type === 'pbrmax-detail-overlay-close' || (message.type === 'pbrmax-detail-state' && message.open === false))) {
+      closeAssetDetailOverlay();
+      return;
+    }
+    if(fromDvHost && (message.type === 'pbrmax-filter-state' || message.type === 'pbrmax-topbar-theme' || message.type === 'pbrmax-cart-count' || message.type === 'pbrmax-detail-state')) {
+      return;
+    }
     if(message.type === 'pbrmax-topbar-theme') {
       var mode = message.mode || (message.light ? 'light' : 'transparent');
       document.body.classList.toggle('topbar-light', mode === 'light');
@@ -1146,6 +1603,12 @@ body.topbar-light .top-cr-pill:hover {
       document.documentElement.classList.toggle('is-lightbox', Boolean(message.open));
       return;
     }
+    if(message.type === 'pbrmax-workshop-screen') {
+      if (currentFrameName === 'generate') {
+        document.body.classList.toggle('workshop-immersive', message.screen !== 'studio');
+      }
+      return;
+    }
     if(message.type === 'pbrmax-rail-collapse') {
       return;
     }
@@ -1153,8 +1616,20 @@ body.topbar-light .top-cr-pill:hover {
       pushRecent(message.item);
       return;
     }
+    if(message.type === 'pbrmax-open-asset-detail' && message.assetId) {
+      openAssetDetailOverlay(message.assetId);
+      return;
+    }
+    if(message.type === 'pbrmax-detail-overlay-close') {
+      closeAssetDetailOverlay();
+      return;
+    }
     if(message.type === 'pbrmax-open-mcp-modal') {
-      openMcpModal(message.tab || 'tokens');
+      openMcpModal(message.tab || 'connect');
+      return;
+    }
+    if(message.type === 'pbrmax-open-inbox') {
+      openInboxModal(message.creator || null);
       return;
     }
     if(message.type === 'pbrmax-mcp-share-log') {
@@ -1422,6 +1897,373 @@ body.topbar-light .top-cr-pill:hover {
     navigateTo('mcp');
   });
 
+  // === GLOBAL MESSAGES & ONE-SHOT DIRECT MESSAGE CONTROLLER ===
+  var INBOX_STORAGE_KEY = 'pbrmax.inbox.v2';
+  var DEFAULT_INBOX_THREADS = [
+    {
+      creatorId: 'sys-audit-01',
+      name: '系统通知',
+      avatar: '铃',
+      isSystem: true,
+      badge: '审核动态',
+      specialty: '',
+      unread: 1,
+      messages: [
+        { dir: 'in', text: '您在资产库提交的档案纠错已受理，审核团队将在 24 小时内完成核验并同步更新资产规格。', time: '今天 14:20' }
+      ]
+    },
+    {
+      creatorId: 'cr-linmo',
+      name: '林墨',
+      avatar: '林',
+      badge: '创作者私信',
+      specialty: '硬表面道具 · 工业摄影器材',
+      unread: 1,
+      messages: [
+        { dir: 'in', text: '感谢领取《双摇杆复古游戏手柄》！如果项目里需要摇杆动画绑定或者定制外观贴图，随时私信我。', time: '今天 10:22' }
+      ]
+    },
+    {
+      creatorId: 'sys-credits-01',
+      name: '系统通知',
+      avatar: '铃',
+      isSystem: true,
+      badge: '积分变动',
+      specialty: '',
+      unread: 0,
+      messages: [
+        { dir: 'in', text: '您的账户已完成积分明细同步，可在顶栏积分面板随时查看充值记录与消费明细。', time: '昨天 20:15' }
+      ]
+    },
+    {
+      creatorId: 'cr-qingwa',
+      name: '青瓦构筑社',
+      avatar: '青',
+      badge: '创作者私信',
+      specialty: '古建模块化 · 写实建筑构件',
+      unread: 0,
+      messages: [
+        { dir: 'out', text: '您好，请问《朱漆攒尖古亭（模块化）》的屋瓦和立柱材质槽在 UE5 里是分开的吗？', time: '昨天 16:40' },
+        { dir: 'in', text: '您好！是的，台基、朱漆立柱、倒挂楣子和琉璃瓦分成了 4 套独立材质槽，附带 LOD0–LOD2，拖进 UE5 可以直接单独调色或替换。', time: '昨天 17:05' }
+      ]
+    },
+    {
+      creatorId: 'sys-ws-01',
+      name: '系统通知',
+      avatar: '铃',
+      isSystem: true,
+      badge: '工坊进度',
+      specialty: '',
+      unread: 0,
+      messages: [
+        { dir: 'in', text: '您的工坊画布《松石绿金属台灯 · 造型变体》已完成 3D 资产导出准备，可前往个人中心一键同步至 UE5 / Blender。', time: '12-23 18:10' }
+      ]
+    },
+    {
+      creatorId: 'cr-azhe',
+      name: '阿哲',
+      avatar: '哲',
+      badge: '创作者私信',
+      specialty: '科幻关卡 · 废土瞭望结构',
+      unread: 0,
+      messages: [
+        { dir: 'out', text: '荒原哨站瞭望塔的废土风格很棒，后面有计划出配套的铁丝网围栏吗？', time: '12-22 14:15' },
+        { dir: 'in', text: '正在工坊精修一套 6 件废土营地组合件，做完重拓扑后会第一时间上架到我的主页！', time: '12-22 14:38' }
+      ]
+    },
+    {
+      creatorId: 'cr-shenyan',
+      name: '沈砚',
+      avatar: '沈',
+      badge: '创作者私信',
+      specialty: '古器物 · 写实青铜与雕塑',
+      unread: 0,
+      messages: [
+        { dir: 'in', text: '您好，新上架的《商周饕餮纹青铜爵》已补传 8K 法线与粗糙度贴图，欢迎在市场详情页查看。', time: '12-21 11:05' }
+      ]
+    },
+    {
+      creatorId: 'sys-welcome',
+      name: '系统通知',
+      avatar: '铃',
+      isSystem: true,
+      badge: '平台公告',
+      specialty: '',
+      unread: 0,
+      messages: [
+        { dir: 'in', text: 'PBRMAX 创作者市场现已上线，支持独立原创与工坊 3D 资产发布交易，欢迎前往个人中心开启创作者认证。', time: '12-20 09:30' }
+      ]
+    }
+  ];
+
+  function loadInboxThreads() {
+    try {
+      var raw = localStorage.getItem(INBOX_STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(DEFAULT_INBOX_THREADS));
+  }
+  function saveInboxThreads(list) {
+    try { localStorage.setItem(INBOX_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+  }
+  function escInbox(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function inboxNowTime() {
+    var d = new Date();
+    return '今天 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  var inboxViewMode = 'list'; // 'compose' | 'sent' | 'list'
+  var inboxComposeTarget = null;
+  var inboxOpenedFromList = false;
+  var inboxFilter = 'all'; // 'all' | 'sys' | 'dm'
+  var inboxPage = 1;
+  var INBOX_PAGE_SIZE = 5;
+
+  function syncInboxBadges() {
+    var list = loadInboxThreads();
+    var totalUnread = list.reduce(function (sum, t) { return sum + (t.unread || 0); }, 0);
+    var b = document.getElementById('ud-inbox-badge');
+    if (b) {
+      b.textContent = String(totalUnread);
+      b.hidden = totalUnread <= 0;
+    }
+    var dot = document.getElementById('user-unread-dot');
+    if (dot) dot.classList.toggle('show', totalUnread > 0);
+  }
+
+  function renderInboxModal() {
+    var body = document.getElementById('inbox-body');
+    if (!body) return;
+    var ov = document.getElementById('inbox-ov');
+    var dlg = ov ? ov.querySelector('.inbox-dlg') : null;
+    if (dlg) dlg.classList.toggle('wide', inboxViewMode === 'list');
+
+    if (inboxViewMode === 'compose' && inboxComposeTarget) {
+      var target = inboxComposeTarget;
+      var av = target.avatar || (target.name ? target.name.slice(0, 1) : '创');
+      if (ov) ov.setAttribute('aria-label', '给 ' + target.name + ' 发送消息');
+      body.innerHTML =
+        (inboxOpenedFromList ? '<button type="button" class="msg-back" id="msg-back-btn">← 返回我的消息</button>' : '') +
+        '<div class="msg-head">' +
+          '<span class="msg-av">' + escInbox(av) + '</span>' +
+          '<h2 class="msg-title">给 ' + escInbox(target.name) + ' 发送消息</h2>' +
+        '</div>' +
+        '<form id="msg-compose-form" style="display:flex;flex-direction:column;gap:18px" autocomplete="off">' +
+          '<div class="msg-field">' +
+            '<label class="msg-label" for="msg-textarea">您的消息</label>' +
+            '<textarea class="msg-textarea" id="msg-textarea" rows="6" placeholder="输入想咨询的资产规格、授权或合作需求…"></textarea>' +
+          '</div>' +
+          '<div class="msg-foot">' +
+            '<button type="submit" class="msg-send-btn" id="msg-send-btn" disabled>发送</button>' +
+          '</div>' +
+        '</form>';
+
+      var backBtn = document.getElementById('msg-back-btn');
+      if (backBtn) backBtn.onclick = function () { inboxViewMode = 'list'; renderInboxModal(); };
+      var ta = document.getElementById('msg-textarea');
+      var sendBtn = document.getElementById('msg-send-btn');
+      if (ta && sendBtn) {
+        ta.addEventListener('input', function () {
+          sendBtn.disabled = !ta.value.trim();
+        });
+        setTimeout(function () { ta.focus(); }, 30);
+      }
+      var form = document.getElementById('msg-compose-form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var txt = ta ? ta.value.trim() : '';
+          if (!txt) return;
+          var list = loadInboxThreads();
+          var found = list.find(function (t) { return t.creatorId === target.id; });
+          if (!found) {
+            found = {
+              creatorId: target.id,
+              name: target.name || '创作者',
+              avatar: av,
+              badge: target.badge || '创作者',
+              specialty: target.specialty || '',
+              unread: 0,
+              messages: []
+            };
+          }
+          found.messages.push({ dir: 'out', text: txt, time: inboxNowTime() });
+          list = [found].concat(list.filter(function (t) { return t.creatorId !== found.creatorId; }));
+          saveInboxThreads(list);
+          syncInboxBadges();
+          inboxViewMode = 'sent';
+          renderInboxModal();
+        });
+      }
+      return;
+    }
+
+    if (inboxViewMode === 'sent' && inboxComposeTarget) {
+      var sentTo = inboxComposeTarget;
+      body.innerHTML =
+        '<div class="msg-done">' +
+          '<span class="msg-done-ico" aria-hidden="true">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+          '</span>' +
+          '<h2 class="msg-done-t">消息已发送给 ' + escInbox(sentTo.name) + '</h2>' +
+          '<p class="msg-done-p">对方收到并回复后，新消息会同步出现在「我的消息」中。</p>' +
+          '<div class="msg-done-acts">' +
+            '<button type="button" class="msg-sec-btn" id="msg-send-more">再发一条</button>' +
+            '<button type="button" class="msg-send-btn" id="msg-done-close">完成</button>' +
+          '</div>' +
+        '</div>';
+      var moreBtn = document.getElementById('msg-send-more');
+      if (moreBtn) moreBtn.onclick = function () { inboxViewMode = 'compose'; renderInboxModal(); };
+      var doneBtn = document.getElementById('msg-done-close');
+      if (doneBtn) doneBtn.onclick = closeInboxModal;
+      return;
+    }
+
+    // Wide single-column message center with filter pills & pagination
+    var list = loadInboxThreads();
+    var changed = false;
+    list.forEach(function (t) { if (t.unread) { t.unread = 0; changed = true; } });
+    if (changed) { saveInboxThreads(list); syncInboxBadges(); }
+    if (ov) ov.setAttribute('aria-label', '我的消息');
+
+    var isSysItem = function (t) { return Boolean(t.isSystem || /^sys-/.test(String(t.creatorId || ''))); };
+    var sysCnt = list.filter(isSysItem).length;
+    var dmCnt = list.length - sysCnt;
+    var filtered = list.filter(function (t) {
+      if (inboxFilter === 'sys') return isSysItem(t);
+      if (inboxFilter === 'dm') return !isSysItem(t);
+      return true;
+    });
+    var totalPages = Math.max(1, Math.ceil(filtered.length / INBOX_PAGE_SIZE));
+    if (inboxPage > totalPages) inboxPage = totalPages;
+    if (inboxPage < 1) inboxPage = 1;
+    var startIdx = (inboxPage - 1) * INBOX_PAGE_SIZE;
+    var pageItems = filtered.slice(startIdx, startIdx + INBOX_PAGE_SIZE);
+
+    var pageNumsHtml = '';
+    for (var pi = 1; pi <= totalPages; pi++) {
+      pageNumsHtml += '<button type="button" class="inbox-pg-btn num' + (pi === inboxPage ? ' active' : '') + '" data-pg="' + pi + '">' + pi + '</button>';
+    }
+
+    body.innerHTML =
+      '<div class="inbox-simple-hd">' +
+        '<div class="inbox-hd-stack">' +
+          '<h2 class="inbox-simple-title">我的消息</h2>' +
+          '<span class="inbox-simple-sub">汇总系统通知、审核动态与创作者私信</span>' +
+        '</div>' +
+        '<div class="inbox-filters" role="tablist" aria-label="消息分类">' +
+          '<button type="button" class="inbox-flt' + (inboxFilter === 'all' ? ' active' : '') + '" data-iflt="all">全部 <span class="inbox-flt-cnt">' + list.length + '</span></button>' +
+          '<button type="button" class="inbox-flt' + (inboxFilter === 'sys' ? ' active' : '') + '" data-iflt="sys">系统通知 <span class="inbox-flt-cnt">' + sysCnt + '</span></button>' +
+          '<button type="button" class="inbox-flt' + (inboxFilter === 'dm' ? ' active' : '') + '" data-iflt="dm">私信 <span class="inbox-flt-cnt">' + dmCnt + '</span></button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="inbox-simple-list">' +
+        (pageItems.length ? pageItems.map(function (t) {
+          var last = t.messages && t.messages.length ? t.messages[t.messages.length - 1] : null;
+          var isSys = isSysItem(t);
+          var dirTag = isSys ? (t.badge || '系统通知') : (last && last.dir === 'out' ? '我发出的' : (t.badge || '创作者私信'));
+          var avHtml = isSys
+            ? '<span class="inbox-av sys" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.4c0-1.7-.6-3.3-1.8-4.5A6.1 6.1 0 0 0 12 2a6.1 6.1 0 0 0-4.2 1.9A6.4 6.4 0 0 0 6 8.4c0 5.4-2.5 7.6-2.5 7.6h17S18 13.8 18 8.4Z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></span>'
+            : '<span class="inbox-av">' + escInbox(t.avatar || t.name.slice(0, 1)) + '</span>';
+          return '<div class="inbox-card">' +
+            avHtml +
+            '<div class="inbox-card-main">' +
+              '<div class="inbox-card-top">' +
+                '<span class="inbox-card-name">' + escInbox(t.name) + '</span>' +
+                '<span class="inbox-card-tag">' + escInbox(dirTag) + '</span>' +
+                '<span class="inbox-card-time">' + escInbox(last ? last.time : '') + '</span>' +
+              '</div>' +
+              '<p class="inbox-card-txt">' + escInbox(last ? last.text : '暂无消息') + '</p>' +
+            '</div>' +
+            (isSys ? '' : ('<div class="inbox-card-acts">' +
+              '<button type="button" class="inbox-visit-link" data-visit-id="' + escInbox(t.creatorId) + '">主页</button>' +
+              '<button type="button" class="inbox-reply-btn" data-reply-id="' + escInbox(t.creatorId) + '">回复</button>' +
+            '</div>')) +
+          '</div>';
+        }).join('') : '<div style="margin:auto;padding:48px 12px;text-align:center;color:#7A7A86;font-size:13px">当前分类暂无消息</div>') +
+      '</div>' +
+      '<div class="inbox-pager">' +
+        '<span class="inbox-pager-info">' + inboxPage + '/' + totalPages + '</span>' +
+        '<div class="inbox-pager-ctrl">' +
+          pageNumsHtml +
+        '</div>' +
+      '</div>';
+
+    body.querySelectorAll('[data-iflt]').forEach(function (btn) {
+      btn.onclick = function () {
+        inboxFilter = btn.getAttribute('data-iflt') || 'all';
+        inboxPage = 1;
+        renderInboxModal();
+      };
+    });
+    body.querySelectorAll('[data-pg]').forEach(function (btn) {
+      btn.onclick = function () {
+        inboxPage = Number(btn.getAttribute('data-pg')) || 1;
+        renderInboxModal();
+      };
+    });
+    body.querySelectorAll('[data-reply-id]').forEach(function (btn) {
+      btn.onclick = function () {
+        var cid = btn.getAttribute('data-reply-id');
+        var peer = list.find(function (x) { return x.creatorId === cid; });
+        if (!peer) return;
+        inboxComposeTarget = { id: peer.creatorId, name: peer.name, avatar: peer.avatar, badge: peer.badge, specialty: peer.specialty };
+        inboxOpenedFromList = true;
+        inboxViewMode = 'compose';
+        renderInboxModal();
+      };
+    });
+    body.querySelectorAll('[data-visit-id]').forEach(function (btn) {
+      btn.onclick = function () {
+        var cid = btn.getAttribute('data-visit-id');
+        closeInboxModal();
+        if (currentFrameName === 'discover' && iframe && iframe.contentWindow) {
+          try { iframe.contentWindow.postMessage({ type: 'pbrmax-open-profile', creatorId: cid }, '*'); return; } catch (_) {}
+        }
+        navigateTo('discover', { mode: 'profile', creatorId: cid });
+      };
+    });
+  }
+
+  function openInboxModal(creator) {
+    setUserMenuOpen(false);
+    if (creator && creator.id) {
+      inboxComposeTarget = creator;
+      inboxOpenedFromList = false;
+      inboxViewMode = 'compose';
+    } else {
+      inboxComposeTarget = null;
+      inboxOpenedFromList = false;
+      inboxFilter = 'all';
+      inboxPage = 1;
+      inboxViewMode = 'list';
+    }
+    var ov = document.getElementById('inbox-ov');
+    if (ov) ov.classList.add('open');
+    renderInboxModal();
+  }
+  function closeInboxModal() {
+    var ov = document.getElementById('inbox-ov');
+    if (ov) ov.classList.remove('open');
+  }
+
+  var inboxOv = document.getElementById('inbox-ov');
+  if (inboxOv) inboxOv.addEventListener('click', function (e) { if (e.target === inboxOv) closeInboxModal(); });
+  var inboxCloseBtn = document.getElementById('inbox-close-btn');
+  if (inboxCloseBtn) inboxCloseBtn.addEventListener('click', closeInboxModal);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && inboxOv && inboxOv.classList.contains('open')) closeInboxModal();
+  });
+
+  var udInboxBtn = document.getElementById('ud-inbox-btn');
+  if (udInboxBtn) udInboxBtn.addEventListener('click', function () { openInboxModal(null); });
+  syncInboxBadges();
+
   // Wire Account Type toggle inside user dropdown (个人账号 <-> 企业账号)
   document.getElementById('rail-acct-toggle').addEventListener('click', function () {
     setUserMenuOpen(false);
@@ -1522,7 +2364,7 @@ body.topbar-light .top-cr-pill:hover {
       personal: {
         tokens: [
           {
-            id: 'tok-p1', name: 'Blender MCP 本地创作助手',
+            id: 'tok-p1', name: '个人默认密钥',
             prefix: 'pmx_per_live_7d1c', suffix: '3e94',
             scopes: ['assets:read', 'assets:download_owned', 'assets:purchase'],
             perOrderCap: 50, dailyCap: 200, usedToday: 30,
@@ -1531,9 +2373,9 @@ body.topbar-light .top-cr-pill:hover {
         ],
         approvals: [],
         logs: [
-          { time: '14:18', tok: 'Blender MCP 本地创作助手', tool: 'preview_in_scene', detail: '风化砂岩巨石 · 场景预览 (182×94×210cm)', status: 'ok', statusText: '已预览', credits: '0' },
-          { time: '14:05', tok: 'Blender MCP 本地创作助手', tool: 'import_asset', detail: '老旧铁皮信箱 · Blender GLB 4K', status: 'ok', statusText: '已导入', credits: '-30' },
-          { time: '13:42', tok: 'Blender MCP 本地创作助手', tool: 'sync_scene_pack', detail: '同步个人资产库 3 件已拥有资产', status: 'ok', statusText: '已导入', credits: '0' }
+          { time: '14:18', tok: '个人默认密钥', tool: 'preview_in_scene', detail: '风化砂岩巨石 · 场景预览 (182×94×210cm)', status: 'ok', statusText: '已预览', credits: '0' },
+          { time: '14:05', tok: '个人默认密钥', tool: 'import_asset', detail: '老旧铁皮信箱 · Blender GLB 4K', status: 'ok', statusText: '已导入', credits: '-30' },
+          { time: '13:42', tok: '个人默认密钥', tool: 'sync_scene_pack', detail: '同步个人资产库 3 件已拥有资产', status: 'ok', statusText: '已导入', credits: '0' }
         ]
       },
       enterprise: {
@@ -1575,7 +2417,17 @@ body.topbar-light .top-cr-pill:hover {
       var raw = localStorage.getItem(MCP_STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.personal && parsed.enterprise) return parsed;
+        if (parsed && parsed.personal && parsed.enterprise) {
+          var migrated = false;
+          (parsed.personal.tokens || []).forEach(function (t) {
+            if (t.id === 'tok-p1' && t.name === 'Blender MCP 本地创作助手') { t.name = '个人默认密钥'; migrated = true; }
+          });
+          (parsed.personal.logs || []).forEach(function (l) {
+            if (l.tok === 'Blender MCP 本地创作助手') { l.tok = '个人默认密钥'; migrated = true; }
+          });
+          if (migrated) { try { localStorage.setItem(MCP_STORAGE_KEY, JSON.stringify(parsed)); } catch (_) {} }
+          return parsed;
+        }
       }
     } catch (_) {}
     var def = defaultMcpData();
@@ -1586,23 +2438,87 @@ body.topbar-light .top-cr-pill:hover {
     try { localStorage.setItem(MCP_STORAGE_KEY, JSON.stringify(db)); } catch (_) {}
   }
   var mcpUi = {
-    tab: 'tokens',
+    tab: 'connect',
     editingId: null,
     creating: false,
+    formPreset: 'readonly',
+    formName: '',
+    formScopes: ['assets:read', 'assets:download_owned'],
+    formPer: 50,
+    formDay: 200,
     justCreatedSecret: '',
+    justCreatedName: '',
     client: 'cursor',
     selectedTokId: '',
     logFilter: 'all',
     simOutput: ''
   };
+  var MCP_PRESETS = {
+    readonly: {
+      title: '只读与已购导入',
+      tag: '推荐',
+      desc: '检索资产、预览与导入当前空间已购资产，无积分扣费风险。',
+      scopes: ['assets:read', 'assets:download_owned']
+    },
+    full: {
+      title: '自动结算与工坊',
+      tag: '',
+      desc: '在预算限额内自动结算新资产，并支持调用工坊 3D 生成。',
+      scopes: ['assets:read', 'assets:download_owned', 'assets:purchase', 'ai:generate']
+    },
+    custom: {
+      title: '自定义权限',
+      tag: '',
+      desc: '按具体工作流需要，逐项勾选开放给客户端的能力范围。',
+      scopes: null
+    }
+  };
+  function detectMcpPreset(scopes) {
+    var s = (scopes || []).slice().sort().join(',');
+    if (s === ['assets:download_owned', 'assets:read'].join(',')) return 'readonly';
+    if (s === ['ai:generate', 'assets:download_owned', 'assets:purchase', 'assets:read'].join(',')) return 'full';
+    return 'custom';
+  }
+  function openMcpCreateForm(mode, editingTok) {
+    mcpUi.tab = 'tokens';
+    mcpUi.justCreatedSecret = '';
+    mcpUi.justCreatedName = '';
+    if (editingTok) {
+      mcpUi.creating = false;
+      mcpUi.editingId = editingTok.id;
+      mcpUi.formName = editingTok.name;
+      mcpUi.formScopes = (editingTok.scopes || []).slice();
+      mcpUi.formPreset = detectMcpPreset(mcpUi.formScopes);
+      mcpUi.formPer = editingTok.perOrderCap || (mode === 'enterprise' ? 100 : 50);
+      mcpUi.formDay = editingTok.dailyCap || (mode === 'enterprise' ? 500 : 200);
+    } else {
+      mcpUi.creating = true;
+      mcpUi.editingId = null;
+      mcpUi.formName = mode === 'enterprise' ? '企业场景管线密钥' : '我的创作密钥';
+      mcpUi.formPreset = 'readonly';
+      mcpUi.formScopes = MCP_PRESETS.readonly.scopes.slice();
+      mcpUi.formPer = mode === 'enterprise' ? 100 : 50;
+      mcpUi.formDay = mode === 'enterprise' ? 500 : 200;
+    }
+    renderMcpModal();
+    var bodyEl = document.getElementById('mcp-body');
+    if (bodyEl) bodyEl.scrollTop = 0;
+  }
   var mcpToastTm = null;
-  function showMcpToast(msg) {
+  function showMcpToast(msg, tone) {
     var el = document.getElementById('mcp-toast');
     if (!el) return;
+    var s = String(msg || '');
+    var kind = tone || (
+      /失败|错误|未能|无效|无法|异常/.test(s) ? 'error' :
+      /请先|注意|警告|停用|吊销/.test(s) ? 'warn' :
+      /已切换|已取消|已移除|已撤销/.test(s) ? 'info' :
+      'success'
+    );
+    el.className = 'mcp-toast toast--' + kind + ' show';
     el.textContent = msg;
-    el.classList.add('show');
     clearTimeout(mcpToastTm);
-    mcpToastTm = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    mcpToastTm = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
   function mcpSpaceMode() {
     return readCreditsState().accountType === 'enterprise' ? 'enterprise' : 'personal';
@@ -1707,127 +2623,143 @@ body.topbar-light .top-cr-pill:hover {
     if (!body) return;
 
     if (mcpUi.tab === 'tokens') {
-      var bannerText = mode === 'enterprise'
-        ? '<strong>企业空间独立配置</strong>：当前密钥归属本企业团队，支持项目级预算额度管理与商用授权同步。'
-        : '<strong>个人空间独立配置</strong>：按需开启检索、导入或工坊协作权限，支持设置预算上限并随时暂停或重置密钥。';
-      var secChips = mode === 'enterprise'
-        ? '<span class="mcp-sec-chip">团队共享库</span><span class="mcp-sec-chip">预算可控</span>'
-        : '<span class="mcp-sec-chip">个人工作空间</span><span class="mcp-sec-chip">预算可控</span>';
-
-      var html = '<div class="mcp-banner"><div>' + bannerText + '</div><div class="mcp-banner-tags">' + secChips + '</div></div>';
-
+      // 1) One-Time Reveal Success View (replaces form cleanly)
       if (mcpUi.justCreatedSecret) {
-        html += '<div class="mcp-reveal-box">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-            '<strong style="font-size:12.5px;color:#FFFFFF">新 Token 已创建（仅展示一次，请立即保存）</strong>' +
-            '<button type="button" class="mcp-btn-g" id="mcp-dismiss-secret">已保存</button>' +
-          '</div>' +
-          '<div class="mcp-reveal-code"><span>' + mcpEsc(mcpUi.justCreatedSecret) + '</span>' +
-            '<button type="button" class="mcp-btn-w" style="height:26px;font-size:11.5px;padding:0 10px" id="mcp-copy-new-tok">复制 Token</button>' +
-          '</div>' +
-        '</div>';
-      }
-
-      if (mcpUi.creating || mcpUi.editingId) {
-        var editingTok = mcpUi.editingId ? space.tokens.find(function (t) { return t.id === mcpUi.editingId; }) : null;
-        var fName = editingTok ? editingTok.name : (mode === 'enterprise' ? 'Unreal / Blender 场景管线 Agent' : 'Cursor / Blender 本地助手');
-        var fScopes = editingTok ? editingTok.scopes : ['assets:read', 'assets:download_owned'];
-        var fPer = editingTok ? editingTok.perOrderCap : (mode === 'enterprise' ? 100 : 50);
-        var fDay = editingTok ? editingTok.dailyCap : (mode === 'enterprise' ? 500 : 200);
-        var fWm = editingTok ? editingTok.watermark : true;
-
-        html += '<form class="mcp-form-card" id="mcp-tok-form">' +
-          '<div class="mcp-form-hd"><strong>' + (editingTok ? '编辑 API 密钥权限' : '创建新的 API 密钥') + '</strong>' +
-            '<button type="button" class="mcp-btn-g" id="mcp-cancel-form">取消</button></div>' +
-          '<div class="mcp-field"><label for="mcp-f-name">密钥名称</label>' +
-            '<input id="mcp-f-name" class="mcp-input" type="text" required maxlength="40" value="' + mcpEsc(fName) + '" placeholder="例如：UE5 场景搭建 Agent" /></div>' +
-          '<div class="mcp-field"><label>权限范围（Scopes）</label><div class="mcp-scope-grid">' +
-            MCP_SCOPES.map(function (sc) {
-              var chk = fScopes.indexOf(sc.id) !== -1;
-              return '<label class="mcp-scope-opt' + (chk ? ' checked' : '') + '">' +
-                '<input type="checkbox" name="mcp-sc" value="' + sc.id + '"' + (chk ? ' checked' : '') + ' />' +
-                '<div><div class="mcp-scope-opt-t">' + sc.name + ' <span class="mcp-scope-code">' + sc.id + '</span></div>' +
-                '<div class="mcp-scope-opt-d">' + sc.desc + '</div></div></label>';
-            }).join('') +
-          '</div></div>' +
-          '<div class="mcp-guard-grid">' +
-            '<div class="mcp-field"><label for="mcp-f-per">单次自动结算预算上限（积分，0 = 每次均手动确认）</label>' +
-              '<input id="mcp-f-per" class="mcp-input" type="number" min="0" max="50000" value="' + fPer + '" /></div>' +
-            '<div class="mcp-field"><label for="mcp-f-day">每日积分预算上限（积分）</label>' +
-              '<input id="mcp-f-day" class="mcp-input" type="number" min="0" max="200000" value="' + fDay + '" /></div>' +
-          '</div>' +
-          '<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px">' +
-            '<button type="button" class="mcp-btn-g" id="mcp-cancel-form-2">取消</button>' +
-            '<button type="submit" class="mcp-btn-w">' + (editingTok ? '保存修改' : '生成 API 密钥') + '</button>' +
-          '</div>' +
-        '</form>';
-      }
-
-      if (!space.tokens.length) {
-        html += '<div style="padding:44px 20px;text-align:center;border:1px dashed #2E2E36;border-radius:12px;color:#8A8A94;font-size:13px">' +
-          '当前空间暂无 MCP Token，点击右上角「＋ 创建 MCP Token」开始接入外部 Agent。</div>';
-      } else {
-        html += '<div class="mcp-tok-list">' + space.tokens.map(function (t) {
-          var isPaused = t.status !== 'active';
-          var canBuy = t.scopes.indexOf('assets:purchase') !== -1;
-          var limitStr = canBuy
-            ? ('今日已用 <b>' + t.usedToday + '</b> / ' + t.dailyCap + ' 积分 · 单次 ≤ ' + t.perOrderCap + ' 自动结算')
-            : '仅检索与导入已购资产';
-          return '<div class="mcp-tok-card' + (isPaused ? ' paused' : '') + '">' +
-            '<div class="mcp-tok-top">' +
-              '<div class="mcp-tok-info">' +
-                '<div class="mcp-tok-name"><span class="mcp-status-dot"></span><span>' + mcpEsc(t.name) + '</span>' +
-                  '<span class="mcp-sec-chip">' + (isPaused ? '已停用' : '运行中') + '</span></div>' +
-                '<div class="mcp-tok-key"><span>' + mcpEsc(t.prefix) + '••••' + mcpEsc(t.suffix) + '</span>' +
-                  '<span>创建于 ' + mcpEsc(t.createdAt) + '</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="mcp-tok-acts">' +
-                '<button type="button" class="mcp-btn-g" data-mcp-act="connect" data-id="' + t.id + '">接入配置</button>' +
-                '<button type="button" class="mcp-btn-g" data-mcp-act="edit" data-id="' + t.id + '">编辑权限</button>' +
-                '<button type="button" class="mcp-btn-g" data-mcp-act="toggle" data-id="' + t.id + '">' + (isPaused ? '启用' : '停用') + '</button>' +
-                '<button type="button" class="mcp-btn-g danger" data-mcp-act="revoke" data-id="' + t.id + '">吊销</button>' +
+        body.innerHTML =
+          '<div class="mcp-card">' +
+            '<div class="mcp-reveal-hd">' +
+              '<span class="mcp-reveal-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span>' +
+              '<div>' +
+                '<div class="mcp-card-title">API 密钥已生成 · ' + mcpEsc(mcpUi.justCreatedName || '新密钥') + '</div>' +
+                '<div class="mcp-card-sub">完整明文仅展示这一次，关闭后将无法再次查看，请立即复制保存。</div>' +
               '</div>' +
             '</div>' +
-            '<div class="mcp-tok-meta">' +
-              '<div class="mcp-scope-row">' + t.scopes.map(function (sc) {
-                var info = MCP_SCOPES.find(function (x) { return x.id === sc; });
-                return '<span class="mcp-scope-pill">' + (info ? info.short : sc) + '</span>';
-              }).join('') + '</div>' +
-              '<div class="mcp-limit-txt">' + limitStr + '</div>' +
+            '<div class="mcp-reveal-code">' +
+              '<span>' + mcpEsc(mcpUi.justCreatedSecret) + '</span>' +
+              '<button type="button" class="mcp-btn-w" id="mcp-copy-new-tok">复制密钥</button>' +
+            '</div>' +
+            '<div class="mcp-form-ft">' +
+              '<button type="button" class="mcp-btn-g" id="mcp-dismiss-secret">返回密钥列表</button>' +
+              '<button type="button" class="mcp-btn-w" id="mcp-go-connect-new">前往快速接入 →</button>' +
             '</div>' +
           '</div>';
-        }).join('') + '</div>';
+        document.getElementById('mcp-copy-new-tok').onclick = function () { copyMcpText(mcpUi.justCreatedSecret, '已复制完整 API 密钥'); };
+        document.getElementById('mcp-dismiss-secret').onclick = function () { mcpUi.justCreatedSecret = ''; mcpUi.justCreatedName = ''; renderMcpModal(); };
+        document.getElementById('mcp-go-connect-new').onclick = function () { mcpUi.justCreatedSecret = ''; mcpUi.justCreatedName = ''; mcpUi.tab = 'connect'; renderMcpModal(); };
+        return;
       }
-      body.innerHTML = html;
 
-      var dismissBtn = document.getElementById('mcp-dismiss-secret');
-      if (dismissBtn) dismissBtn.onclick = function () { mcpUi.justCreatedSecret = ''; renderMcpModal(); };
-      var copyNewBtn = document.getElementById('mcp-copy-new-tok');
-      if (copyNewBtn) copyNewBtn.onclick = function () { copyMcpText(mcpUi.justCreatedSecret, '已复制完整 MCP Token'); };
+      // 2) Dedicated Create / Edit Sub-view (no list collision, single cancel button)
+      if (mcpUi.creating || mcpUi.editingId) {
+        var editingTok = mcpUi.editingId ? space.tokens.find(function (t) { return t.id === mcpUi.editingId; }) : null;
+        var curPreset = mcpUi.formPreset || 'readonly';
+        var curScopes = curPreset === 'custom' ? mcpUi.formScopes : (MCP_PRESETS[curPreset] ? MCP_PRESETS[curPreset].scopes : MCP_PRESETS.readonly.scopes);
+        var needsBudget = curScopes.indexOf('assets:purchase') !== -1;
 
-      var cancel1 = document.getElementById('mcp-cancel-form');
-      var cancel2 = document.getElementById('mcp-cancel-form-2');
-      var cancelFn = function () { mcpUi.creating = false; mcpUi.editingId = null; renderMcpModal(); };
-      if (cancel1) cancel1.onclick = cancelFn;
-      if (cancel2) cancel2.onclick = cancelFn;
+        var customScopesHtml = curPreset === 'custom'
+          ? '<div class="mcp-custom-box">' +
+              '<div class="mcp-scope-grid">' +
+                MCP_SCOPES.map(function (sc) {
+                  var chk = curScopes.indexOf(sc.id) !== -1;
+                  return '<label class="mcp-scope-opt' + (chk ? ' checked' : '') + '">' +
+                    '<input type="checkbox" name="mcp-sc" value="' + sc.id + '"' + (chk ? ' checked' : '') + ' />' +
+                    '<div><div class="mcp-scope-opt-t">' + sc.name + '</div>' +
+                    '<div class="mcp-scope-opt-d">' + sc.desc + '</div></div></label>';
+                }).join('') +
+              '</div>' +
+            '</div>'
+          : '';
 
-      var form = document.getElementById('mcp-tok-form');
-      if (form) {
+        var budgetHtml = needsBudget
+          ? '<div class="mcp-guard-box">' +
+              '<div class="mcp-guard-hd">积分预算保护 <span>单次设为 0 表示每次消费均需手动确认</span></div>' +
+              '<div class="mcp-guard-grid">' +
+                '<div class="mcp-field"><label for="mcp-f-per">单次自动结算上限（积分）</label>' +
+                  '<input id="mcp-f-per" class="mcp-input" type="number" min="0" max="50000" value="' + mcpUi.formPer + '" /></div>' +
+                '<div class="mcp-field"><label for="mcp-f-day">每日积分预算上限（积分）</label>' +
+                  '<input id="mcp-f-day" class="mcp-input" type="number" min="0" max="200000" value="' + mcpUi.formDay + '" /></div>' +
+              '</div>' +
+            '</div>'
+          : '';
+
+        body.innerHTML =
+          '<form class="mcp-card" id="mcp-tok-form">' +
+            '<div class="mcp-card-hd">' +
+              '<div style="display:flex;align-items:center;gap:8px">' +
+                '<button type="button" class="mcp-back-btn" id="mcp-back-list"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>' +
+                '<span class="mcp-card-title">' + (editingTok ? '编辑密钥权限' : '创建 API 密钥') + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mcp-field">' +
+              '<label for="mcp-f-name">密钥名称</label>' +
+              '<input id="mcp-f-name" class="mcp-input" type="text" required maxlength="40" value="' + mcpEsc(mcpUi.formName) + '" placeholder="例如：Cursor / Blender 本地助手" />' +
+            '</div>' +
+            '<div class="mcp-field">' +
+              '<label>权限模式</label>' +
+              '<div class="mcp-preset-grid">' +
+                ['readonly', 'full', 'custom'].map(function (key) {
+                  var p = MCP_PRESETS[key];
+                  var act = curPreset === key;
+                  return '<button type="button" class="mcp-preset-opt' + (act ? ' active' : '') + '" data-mcp-preset="' + key + '">' +
+                    '<div class="mcp-preset-top">' +
+                      '<span class="mcp-preset-t">' + p.title + (p.tag ? '<span class="mcp-preset-tag">' + p.tag + '</span>' : '') + '</span>' +
+                      '<span class="mcp-preset-radio" aria-hidden="true"></span>' +
+                    '</div>' +
+                    '<div class="mcp-preset-d">' + p.desc + '</div>' +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            customScopesHtml +
+            budgetHtml +
+            '<div class="mcp-form-ft">' +
+              '<button type="button" class="mcp-btn-g" id="mcp-cancel-form">取消</button>' +
+              '<button type="submit" class="mcp-btn-w">' + (editingTok ? '保存修改' : '生成密钥') + '</button>' +
+            '</div>' +
+          '</form>';
+
+        var cancelFn = function () { mcpUi.creating = false; mcpUi.editingId = null; renderMcpModal(); };
+        document.getElementById('mcp-back-list').onclick = cancelFn;
+        document.getElementById('mcp-cancel-form').onclick = cancelFn;
+
+        var nameInput = document.getElementById('mcp-f-name');
+        if (nameInput) nameInput.oninput = function () { mcpUi.formName = nameInput.value; };
+        var perInput = document.getElementById('mcp-f-per');
+        if (perInput) perInput.oninput = function () { mcpUi.formPer = Math.max(0, parseInt(perInput.value, 10) || 0); };
+        var dayInput = document.getElementById('mcp-f-day');
+        if (dayInput) dayInput.oninput = function () { mcpUi.formDay = Math.max(0, parseInt(dayInput.value, 10) || 0); };
+
+        body.querySelectorAll('[data-mcp-preset]').forEach(function (btn) {
+          btn.onclick = function () {
+            var next = btn.getAttribute('data-mcp-preset');
+            mcpUi.formPreset = next;
+            if (next !== 'custom' && MCP_PRESETS[next]) {
+              mcpUi.formScopes = MCP_PRESETS[next].scopes.slice();
+            }
+            renderMcpModal();
+          };
+        });
+
+        var form = document.getElementById('mcp-tok-form');
         form.querySelectorAll('input[name="mcp-sc"]').forEach(function (cb) {
-          cb.onchange = function () { cb.closest('.mcp-scope-opt').classList.toggle('checked', cb.checked); };
+          cb.onchange = function () {
+            mcpUi.formScopes = Array.from(form.querySelectorAll('input[name="mcp-sc"]:checked')).map(function (c) { return c.value; });
+            renderMcpModal();
+          };
         });
         form.onsubmit = function (e) {
           e.preventDefault();
-          var nm = document.getElementById('mcp-f-name').value.trim() || '未命名 MCP Agent';
-          var scs = Array.from(form.querySelectorAll('input[name="mcp-sc"]:checked')).map(function (c) { return c.value; });
-          if (!scs.length) { showMcpToast('请至少勾选 1 项权限范围'); return; }
-          var per = Math.max(0, parseInt(document.getElementById('mcp-f-per').value, 10) || 0);
-          var day = Math.max(0, parseInt(document.getElementById('mcp-f-day').value, 10) || 0);
-          var wm = true;
+          var nm = (mcpUi.formName || '').trim() || '未命名 MCP 密钥';
+          var scs = mcpUi.formPreset === 'custom'
+            ? mcpUi.formScopes.slice()
+            : (MCP_PRESETS[mcpUi.formPreset] ? MCP_PRESETS[mcpUi.formPreset].scopes.slice() : MCP_PRESETS.readonly.scopes.slice());
+          if (!scs.length) { showMcpToast('请至少勾选 1 项权限范围', 'warn'); return; }
+          var canBuy = scs.indexOf('assets:purchase') !== -1;
+          var per = canBuy ? Math.max(0, parseInt(mcpUi.formPer, 10) || 0) : 0;
+          var day = canBuy ? Math.max(0, parseInt(mcpUi.formDay, 10) || 0) : 0;
           if (mcpUi.editingId) {
             var tgt = space.tokens.find(function (t) { return t.id === mcpUi.editingId; });
-            if (tgt) { tgt.name = nm; tgt.scopes = scs; tgt.perOrderCap = per; tgt.dailyCap = day; tgt.watermark = wm; }
+            if (tgt) { tgt.name = nm; tgt.scopes = scs; tgt.perOrderCap = per; tgt.dailyCap = day; tgt.watermark = true; }
             mcpUi.editingId = null;
             saveMcpStore(db);
             showMcpToast('已更新 API 密钥设置');
@@ -1840,17 +2772,73 @@ body.topbar-light .top-cr-pill:hover {
             space.tokens.unshift({
               id: newId, name: nm, prefix: prefix, suffix: randTail,
               scopes: scs, perOrderCap: per, dailyCap: day, usedToday: 0,
-              watermark: wm, status: 'active', createdAt: new Date().toISOString().slice(0, 10)
+              watermark: true, status: 'active', createdAt: new Date().toISOString().slice(0, 10)
             });
             mcpUi.creating = false;
             mcpUi.justCreatedSecret = fullSecret;
+            mcpUi.justCreatedName = nm;
             mcpUi.selectedTokId = newId;
             saveMcpStore(db);
-            showMcpToast('已创建并绑定至当前空间');
+            showMcpToast('已创建 API 密钥');
           }
           renderMcpModal();
         };
+        return;
       }
+
+      // 3) Clean Key Cards List View
+      var subbarHtml =
+        '<div class="mcp-subbar">' +
+          '<div class="mcp-subbar-txt"><strong>共 ' + space.tokens.length + ' 个密钥</strong> · 归属当前' + (mode === 'enterprise' ? '企业团队空间' : '个人空间') + '，支持随时停用或重置</div>' +
+          '<button type="button" class="mcp-btn-w" id="mcp-list-create-btn">+ 创建密钥</button>' +
+        '</div>';
+
+      var listHtml = '';
+      if (!space.tokens.length) {
+        listHtml = '<div class="mcp-card" style="align-items:center;text-align:center;padding:42px 20px">' +
+          '<div class="mcp-card-title">当前空间暂无 API 密钥</div>' +
+          '<div class="mcp-card-sub">创建一个密钥，即可在 Cursor、Claude、Blender 或 UE5 中直连 PBRMAX 资产库。</div>' +
+          '<button type="button" class="mcp-btn-w" id="mcp-empty-create-btn">+ 创建第一个密钥</button>' +
+        '</div>';
+      } else {
+        listHtml = '<div class="mcp-tok-list">' + space.tokens.map(function (t) {
+          var isPaused = t.status !== 'active';
+          var canBuy = t.scopes.indexOf('assets:purchase') !== -1;
+          var limitStr = canBuy
+            ? ('今日已用 <b>' + t.usedToday + '</b> / ' + t.dailyCap + ' 积分 · 单次 ≤ ' + t.perOrderCap)
+            : '无扣费权限';
+          return '<div class="mcp-tok-card' + (isPaused ? ' paused' : '') + '">' +
+            '<div class="mcp-tok-top">' +
+              '<div class="mcp-tok-info">' +
+                '<div class="mcp-tok-name"><span class="mcp-status-dot"></span><span>' + mcpEsc(t.name) + '</span>' +
+                  '<span class="mcp-sec-chip">' + (isPaused ? '已停用' : '运行中') + '</span></div>' +
+                '<div class="mcp-tok-key"><span>' + mcpEsc(t.prefix) + '••••' + mcpEsc(t.suffix) + '</span>' +
+                  '<span>创建于 ' + mcpEsc(t.createdAt) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="mcp-tok-acts">' +
+                '<button type="button" class="mcp-btn-g" data-mcp-act="connect" data-id="' + t.id + '">去接入</button>' +
+                '<button type="button" class="mcp-btn-txt" data-mcp-act="edit" data-id="' + t.id + '">编辑</button>' +
+                '<button type="button" class="mcp-btn-txt" data-mcp-act="toggle" data-id="' + t.id + '">' + (isPaused ? '启用' : '停用') + '</button>' +
+                '<button type="button" class="mcp-btn-txt danger" data-mcp-act="revoke" data-id="' + t.id + '">吊销</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mcp-tok-meta">' +
+              '<div class="mcp-scope-row">' + t.scopes.map(function (sc) {
+                var info = MCP_SCOPES.find(function (x) { return x.id === sc; });
+                return '<span class="mcp-scope-pill">' + (info ? info.short : sc) + '</span>';
+              }).join('') + '</div>' +
+              '<div class="mcp-limit-txt">' + limitStr + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+      }
+      body.innerHTML = subbarHtml + listHtml;
+
+      var listCreateBtn = document.getElementById('mcp-list-create-btn');
+      if (listCreateBtn) listCreateBtn.onclick = function () { openMcpCreateForm(mode, null); };
+      var emptyCreateBtn = document.getElementById('mcp-empty-create-btn');
+      if (emptyCreateBtn) emptyCreateBtn.onclick = function () { openMcpCreateForm(mode, null); };
 
       body.querySelectorAll('[data-mcp-act]').forEach(function (btn) {
         btn.onclick = function () {
@@ -1863,20 +2851,18 @@ body.topbar-light .top-cr-pill:hover {
             mcpUi.tab = 'connect';
             renderMcpModal();
           } else if (act === 'edit') {
-            mcpUi.creating = false;
-            mcpUi.editingId = id;
-            renderMcpModal();
+            openMcpCreateForm(mode, space.tokens[idx]);
           } else if (act === 'toggle') {
             space.tokens[idx].status = space.tokens[idx].status === 'active' ? 'paused' : 'active';
             saveMcpStore(db);
-            showMcpToast(space.tokens[idx].status === 'active' ? '已重新启用凭证' : '已停用该凭证（所有调用将被拒绝）');
+            showMcpToast(space.tokens[idx].status === 'active' ? '已重新启用密钥' : '已停用该密钥');
             renderMcpModal();
           } else if (act === 'revoke') {
             var rName = space.tokens[idx].name;
             space.tokens.splice(idx, 1);
-            space.logs.unshift({ time: nowHHMM(), tok: rName, tool: 'token.revoke', detail: '管理员手动吊销凭证，已失效', status: 'blocked', statusText: '凭证已吊销', credits: '0' });
+            space.logs.unshift({ time: nowHHMM(), tok: rName, tool: 'token.revoke', detail: '手动吊销密钥，已失效', status: 'blocked', statusText: '已吊销', credits: '0' });
             saveMcpStore(db);
-            showMcpToast('已永久吊销凭证：' + rName);
+            showMcpToast('已永久吊销密钥：' + rName);
             renderMcpModal();
           }
         };
@@ -1888,38 +2874,84 @@ body.topbar-light .top-cr-pill:hover {
       var activeTok = space.tokens.find(function (t) { return t.id === mcpUi.selectedTokId; }) || space.tokens[0] || null;
       if (activeTok) mcpUi.selectedTokId = activeTok.id;
       var cfgCode = buildMcpClientConfig(mcpUi.client, activeTok, mode);
-      var clientLabelMap = { cursor: 'Cursor · .cursor/mcp.json', claude: 'Claude Desktop · claude_desktop_config.json', blender: 'Blender MCP Bridge', unreal: 'Unreal Engine 5 MCP Plugin' };
+      var clientLabelMap = { cursor: '.cursor/mcp.json', claude: 'claude_desktop_config.json', blender: 'Blender MCP Bridge', unreal: 'Unreal Engine 5 MCP Plugin' };
+
+      var tokDdTriggerHtml = activeTok
+        ? '<span class="mcp-dd-k">密钥</span>' +
+          '<span class="mcp-dd-v">' + mcpEsc(activeTok.name) + '</span>' +
+          '<span class="mcp-dd-tail">···' + mcpEsc(activeTok.suffix) + '</span>'
+        : '<span class="mcp-dd-k">密钥</span><span class="mcp-dd-v">未创建</span>';
+
+      var tokDdOptsHtml = space.tokens.length
+        ? space.tokens.map(function (t) {
+            var isSel = activeTok && t.id === activeTok.id;
+            var isPaused = t.status !== 'active';
+            return '<button type="button" class="mcp-dd-opt' + (isSel ? ' active' : '') + '" data-mcp-pick-tok="' + t.id + '">' +
+              '<span class="mcp-dd-opt-l">' +
+                '<span class="mcp-status-dot" style="background:' + (isPaused ? '#6E6E6E' : '#4CC89B') + '"></span>' +
+                '<span class="mcp-dd-opt-name">' + mcpEsc(t.name) + (isPaused ? '（已停用）' : '') + '</span>' +
+              '</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px">' +
+                '<span class="mcp-dd-opt-sub">···' + mcpEsc(t.suffix) + '</span>' +
+                (isSel ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8DE4C7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>' : '') +
+              '</span>' +
+            '</button>';
+          }).join('')
+        : '<div style="padding:8px 10px;font-size:12px;color:#7C7C7C">当前空间暂无可用密钥</div>';
 
       body.innerHTML =
-        '<div class="mcp-client-bar">' +
-          '<div class="mcp-seg" role="group" aria-label="选择客户端">' +
-            '<button type="button" data-mcp-cli="cursor"' + (mcpUi.client === 'cursor' ? ' class="active"' : '') + '>Cursor</button>' +
-            '<button type="button" data-mcp-cli="claude"' + (mcpUi.client === 'claude' ? ' class="active"' : '') + '>Claude Desktop</button>' +
-            '<button type="button" data-mcp-cli="blender"' + (mcpUi.client === 'blender' ? ' class="active"' : '') + '>Blender MCP</button>' +
-            '<button type="button" data-mcp-cli="unreal"' + (mcpUi.client === 'unreal' ? ' class="active"' : '') + '>Unreal Engine</button>' +
+        '<div class="mcp-card">' +
+          '<div class="mcp-client-bar">' +
+            '<div class="mcp-seg" role="group" aria-label="选择客户端">' +
+              '<button type="button" data-mcp-cli="cursor"' + (mcpUi.client === 'cursor' ? ' class="active"' : '') + '>Cursor</button>' +
+              '<button type="button" data-mcp-cli="claude"' + (mcpUi.client === 'claude' ? ' class="active"' : '') + '>Claude</button>' +
+              '<button type="button" data-mcp-cli="blender"' + (mcpUi.client === 'blender' ? ' class="active"' : '') + '>Blender</button>' +
+              '<button type="button" data-mcp-cli="unreal"' + (mcpUi.client === 'unreal' ? ' class="active"' : '') + '>UE5</button>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<div class="mcp-dd" id="mcp-tok-dd">' +
+                '<button type="button" class="mcp-dd-btn" id="mcp-tok-dd-btn" aria-haspopup="listbox" aria-expanded="false" title="选择填入配置中的 API 密钥">' +
+                  tokDdTriggerHtml +
+                  '<svg class="mcp-dd-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>' +
+                '</button>' +
+                '<div class="mcp-dd-menu" id="mcp-tok-dd-menu" role="listbox">' +
+                  '<div class="mcp-dd-hd">选择填入配置中的 API 密钥</div>' +
+                  tokDdOptsHtml +
+                  '<div class="mcp-dd-div"></div>' +
+                  '<button type="button" class="mcp-dd-add" id="mcp-dd-create-tok">' +
+                    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
+                    '<span>创建新密钥</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="mcp-btn-w" id="mcp-copy-cfg">复制配置</button>' +
+            '</div>' +
           '</div>' +
-          '<div style="display:flex;align-items:center;gap:8px">' +
-            '<select class="mcp-select" id="mcp-tok-sel" aria-label="选择凭证">' +
-              (space.tokens.length ? space.tokens.map(function (t) {
-                return '<option value="' + t.id + '"' + (activeTok && t.id === activeTok.id ? ' selected' : '') + '>' + mcpEsc(t.name) + (t.status !== 'active' ? ' (已停用)' : '') + '</option>';
-              }).join('') : '<option value="">请先创建 Token</option>') +
-            '</select>' +
-            '<button type="button" class="mcp-btn-w" id="mcp-copy-cfg">复制配置</button>' +
+          '<div class="mcp-ep-row">' +
+            '<div class="mcp-ep-l">' +
+              '<span class="mcp-ep-k">远程端点</span>' +
+              '<span class="mcp-ep-url">https://mcp.pbrmax.cn/v1/sse</span>' +
+              '<span class="mcp-ep-path">· ' + clientLabelMap[mcpUi.client] + '</span>' +
+            '</div>' +
+            '<button type="button" class="mcp-btn-txt" id="mcp-copy-ep">复制端点</button>' +
+          '</div>' +
+          '<div class="mcp-code-wrap">' +
+            '<div class="mcp-code-hd"><span>' + clientLabelMap[mcpUi.client] + '</span><span>SSE · JSON-RPC 2.0</span></div>' +
+            '<pre class="mcp-code-pre" id="mcp-cfg-pre">' + mcpEsc(cfgCode) + '</pre>' +
           '</div>' +
         '</div>' +
-        '<div class="mcp-code-wrap">' +
-          '<div class="mcp-code-hd"><span>' + clientLabelMap[mcpUi.client] + '</span><span>SSE · JSON-RPC 2.0</span></div>' +
-          '<pre class="mcp-code-pre" id="mcp-cfg-pre">' + mcpEsc(cfgCode) + '</pre>' +
-        '</div>' +
-        '<div class="mcp-sim-card">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
-            '<div><strong style="font-size:13px;color:#FFFFFF">在线接口测试（同步记录到调用日志）</strong>' +
-            '<div style="font-size:11.5px;color:#8A8A94;margin-top:2px">点击下方快捷测试，查看客户端收到的真实返回结构</div></div>' +
+        '<div class="mcp-card">' +
+          '<div class="mcp-card-hd">' +
+            '<div>' +
+              '<div class="mcp-card-title">快捷联调</div>' +
+              '<div class="mcp-card-sub">模拟客户端发起调用，结果将同步写入「确认与记录」</div>' +
+            '</div>' +
+            (mcpUi.simOutput ? '<button type="button" class="mcp-btn-txt" id="mcp-clear-sim">清空结果</button>' : '') +
           '</div>' +
           '<div class="mcp-sim-btns">' +
-            '<button type="button" class="mcp-btn-g" data-mcp-sim="proxy">① 测试：检索资产并获取场景预览</button>' +
-            '<button type="button" class="mcp-btn-g" data-mcp-sim="approval">② 测试：超出预算限额时触发手动确认</button>' +
-            '<button type="button" class="mcp-btn-g" data-mcp-sim="ipblock">③ 测试：查询「古寺彩塑」项目定制规格</button>' +
+            '<button type="button" class="mcp-btn-g" data-mcp-sim="proxy">测试场景预览</button>' +
+            '<button type="button" class="mcp-btn-g" data-mcp-sim="approval">测试超额确认</button>' +
+            '<button type="button" class="mcp-btn-g" data-mcp-sim="ipblock">查询典藏规格</button>' +
           '</div>' +
           '<pre class="mcp-sim-out' + (mcpUi.simOutput ? ' show' : '') + '" id="mcp-sim-out">' + mcpEsc(mcpUi.simOutput) + '</pre>' +
         '</div>';
@@ -1927,17 +2959,37 @@ body.topbar-light .top-cr-pill:hover {
       body.querySelectorAll('[data-mcp-cli]').forEach(function (b) {
         b.onclick = function () { mcpUi.client = b.getAttribute('data-mcp-cli'); renderMcpModal(); };
       });
-      var tokSel = document.getElementById('mcp-tok-sel');
-      if (tokSel) tokSel.onchange = function () { mcpUi.selectedTokId = tokSel.value; renderMcpModal(); };
-      document.getElementById('mcp-copy-cfg').onclick = function () { copyMcpText(cfgCode, '已复制 MCP 客户端配置'); };
+      var tokDd = document.getElementById('mcp-tok-dd');
+      var tokDdBtn = document.getElementById('mcp-tok-dd-btn');
+      if (tokDd && tokDdBtn) {
+        tokDdBtn.onclick = function (e) {
+          e.stopPropagation();
+          var open = !tokDd.classList.contains('open');
+          tokDd.classList.toggle('open', open);
+          tokDdBtn.setAttribute('aria-expanded', String(open));
+        };
+      }
+      body.querySelectorAll('[data-mcp-pick-tok]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          mcpUi.selectedTokId = b.getAttribute('data-mcp-pick-tok');
+          renderMcpModal();
+        };
+      });
+      var ddCreateBtn = document.getElementById('mcp-dd-create-tok');
+      if (ddCreateBtn) ddCreateBtn.onclick = function (e) { e.stopPropagation(); openMcpCreateForm(mode, null); };
+      document.getElementById('mcp-copy-cfg').onclick = function () { copyMcpText(cfgCode, '已复制客户端配置'); };
+      document.getElementById('mcp-copy-ep').onclick = function () { copyMcpText('https://mcp.pbrmax.cn/v1/sse', '已复制远程端点地址'); };
+      var clrSim = document.getElementById('mcp-clear-sim');
+      if (clrSim) clrSim.onclick = function () { mcpUi.simOutput = ''; renderMcpModal(); };
 
       body.querySelectorAll('[data-mcp-sim]').forEach(function (b) {
         b.onclick = function () {
           var kind = b.getAttribute('data-mcp-sim');
           var tName = activeTok ? activeTok.name : '演示 Agent';
           if (activeTok && activeTok.status !== 'active') {
-            mcpUi.simOutput = JSON.stringify({ error: 'TOKEN_PAUSED', message: '当前凭证已停用，请求被网关拒绝 (403)' }, null, 2);
-            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'auth.verify', detail: '使用已停用凭证发起调用', status: 'blocked', statusText: '凭证已停用', credits: '0' });
+            mcpUi.simOutput = JSON.stringify({ error: 'TOKEN_PAUSED', message: '当前密钥已停用，请求被拒绝 (403)' }, null, 2);
+            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'auth.verify', detail: '使用已停用密钥发起调用', status: 'blocked', statusText: '已停用', credits: '0' });
             saveMcpStore(db);
             renderMcpModal();
             return;
@@ -1969,9 +3021,9 @@ body.topbar-light .top-cr-pill:hover {
               confirmation_id: aprId,
               total_credits: total,
               budget_limit: cap,
-              message: '超出单次预算限额，已放入「预算确认与调用记录」等待确认后自动导入。'
+              message: '超出单次预算限额，已放入「确认与记录」等待确认后自动导入。'
             }, null, 2);
-            showMcpToast('已生成待确认清单（见「预算确认与调用记录」）');
+            showMcpToast('已生成待确认清单（见「确认与记录」）');
           } else if (kind === 'ipblock') {
             space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'get_asset_spec', detail: '古寺彩塑 · 宋代观音（项目定制）', status: 'ok', statusText: '需商务定制', credits: '0' });
             mcpUi.simOutput = JSON.stringify({
@@ -1979,9 +3031,9 @@ body.topbar-light .top-cr-pill:hover {
               status: 'CUSTOM_QUOTE_REQUIRED',
               asset_id: 'ip-temple-01',
               license_tier: 'enterprise_custom_quote',
-              message: '「古寺彩塑」为专属典藏重器，支持按具体项目定制授权，已为您生成项目规格书与顾问对接入口。'
+              message: '「古寺彩塑」为专属典藏重器，支持按具体项目定制授权，已生成项目规格书与顾问对接入口。'
             }, null, 2);
-            showMcpToast('已返回典藏重器规格书与定制咨询入口');
+            showMcpToast('已返回典藏重器规格书');
           }
           saveMcpStore(db);
           renderMcpModal();
@@ -1990,23 +3042,27 @@ body.topbar-light .top-cr-pill:hover {
       return;
     }
 
-    // Tab 3: Pending Approvals & Audit Log
+    // Tab 3: Pending Approvals & Audit Log (2 clean floating cards)
     var apprHtml = '';
     if (space.approvals.length) {
-      apprHtml = '<div style="display:flex;flex-direction:column;gap:8px">' +
-        '<div style="font-size:12px;font-weight:600;color:#FAE319">待确认的批量导入清单（' + space.approvals.length + '）</div>' +
-        '<div class="mcp-appr-list">' + space.approvals.map(function (a) {
-          return '<div class="mcp-appr-card">' +
-            '<div><div class="mcp-appr-title">' + mcpEsc(a.title) + '</div>' +
-            '<div class="mcp-appr-sub">发起客户端：' + mcpEsc(a.tokName) + ' · ' + mcpEsc(a.reason) + ' · 预计消耗 <b>' + a.credits + ' 积分</b></div></div>' +
-            '<div style="display:flex;align-items:center;gap:6px">' +
-              '<button type="button" class="mcp-btn-g danger" data-mcp-appr="reject" data-id="' + a.id + '">取消</button>' +
-              '<button type="button" class="mcp-btn-w" data-mcp-appr="approve" data-id="' + a.id + '">确认并导入</button>' +
-            '</div>' +
-          '</div>';
-        }).join('') + '</div></div>';
+      apprHtml =
+        '<div class="mcp-card">' +
+          '<div class="mcp-card-hd">' +
+            '<div class="mcp-card-title" style="display:inline-flex;align-items:center;gap:8px"><span style="width:7px;height:7px;border-radius:50%;background:#FAE319;display:inline-block"></span>待确认的批量导入（' + space.approvals.length + '）</div>' +
+          '</div>' +
+          '<div class="mcp-appr-list">' + space.approvals.map(function (a) {
+            return '<div class="mcp-appr-item">' +
+              '<div><div class="mcp-appr-title">' + mcpEsc(a.title) + '</div>' +
+              '<div class="mcp-appr-sub">' + mcpEsc(a.tokName) + ' · ' + mcpEsc(a.reason) + ' · 预计 <b>' + a.credits + ' 积分</b></div></div>' +
+              '<div style="display:flex;align-items:center;gap:6px">' +
+                '<button type="button" class="mcp-btn-txt danger" data-mcp-appr="reject" data-id="' + a.id + '">拒绝</button>' +
+                '<button type="button" class="mcp-btn-w" data-mcp-appr="approve" data-id="' + a.id + '">确认并导入</button>' +
+              '</div>' +
+            '</div>';
+          }).join('') + '</div>' +
+        '</div>';
     } else {
-      apprHtml = '<div class="mcp-banner"><div><strong>暂无待确认清单</strong>：当 Agent 批量导入超出你设定的单次预算限额时，会在这里等你一键确认。</div></div>';
+      apprHtml = '<div class="mcp-empty-bar"><strong>暂无待确认清单</strong><span>当 Agent 单次导入超出预算上限时，会在这里等你一键确认。</span></div>';
     }
 
     var filteredLogs = space.logs.filter(function (l) {
@@ -2014,26 +3070,30 @@ body.topbar-light .top-cr-pill:hover {
     });
 
     body.innerHTML = apprHtml +
-      '<div class="mcp-log-bar">' +
-        '<strong style="font-size:13px;color:#FFFFFF">近期调用记录</strong>' +
-        '<div class="mcp-seg">' +
-          '<button type="button" data-mcp-lf="all"' + (mcpUi.logFilter === 'all' ? ' class="active"' : '') + '>全部</button>' +
-          '<button type="button" data-mcp-lf="ok"' + (mcpUi.logFilter === 'ok' ? ' class="active"' : '') + '>已完成</button>' +
-          '<button type="button" data-mcp-lf="pending"' + (mcpUi.logFilter === 'pending' ? ' class="active"' : '') + '>待确认</button>' +
+      '<div class="mcp-card">' +
+        '<div class="mcp-card-hd">' +
+          '<div class="mcp-card-title">调用记录</div>' +
+          '<div class="mcp-seg">' +
+            '<button type="button" data-mcp-lf="all"' + (mcpUi.logFilter === 'all' ? ' class="active"' : '') + '>全部</button>' +
+            '<button type="button" data-mcp-lf="ok"' + (mcpUi.logFilter === 'ok' ? ' class="active"' : '') + '>已完成</button>' +
+            '<button type="button" data-mcp-lf="pending"' + (mcpUi.logFilter === 'pending' ? ' class="active"' : '') + '>待确认</button>' +
+          '</div>' +
         '</div>' +
-      '</div>' +
-      '<table class="mcp-log-tbl"><thead><tr><th>时间</th><th>客户端密钥</th><th>工具</th><th>调用详情</th><th>状态</th><th style="text-align:right">积分</th></tr></thead><tbody>' +
-        (filteredLogs.length ? filteredLogs.map(function (l) {
-          return '<tr>' +
-            '<td class="mcp-mono" style="color:#8A8A94">' + mcpEsc(l.time) + '</td>' +
-            '<td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + mcpEsc(l.tok) + '</td>' +
-            '<td class="mcp-mono" style="color:#E2E2EA">' + mcpEsc(l.tool) + '</td>' +
-            '<td>' + mcpEsc(l.detail) + '</td>' +
-            '<td><span class="mcp-st-pill ' + l.status + '">' + mcpEsc(l.statusText) + '</span></td>' +
-            '<td class="mcp-mono" style="text-align:right;color:' + (String(l.credits).startsWith('-') ? '#FAE319' : '#8A8A94') + '">' + mcpEsc(l.credits) + '</td>' +
-          '</tr>';
-        }).join('') : '<tr><td colspan="6" style="text-align:center;color:#7A7A84;padding:28px">当前筛选下暂无调用记录</td></tr>') +
-      '</tbody></table>';
+        '<div class="mcp-log-tbl-wrap">' +
+          '<table class="mcp-log-tbl"><thead><tr><th>时间</th><th>密钥</th><th>工具</th><th>调用详情</th><th>状态</th><th style="text-align:right">积分</th></tr></thead><tbody>' +
+            (filteredLogs.length ? filteredLogs.map(function (l) {
+              return '<tr>' +
+                '<td class="mcp-mono" style="color:#7C7C7C">' + mcpEsc(l.time) + '</td>' +
+                '<td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + mcpEsc(l.tok) + '</td>' +
+                '<td class="mcp-mono" style="color:#DCDCDC">' + mcpEsc(l.tool) + '</td>' +
+                '<td>' + mcpEsc(l.detail) + '</td>' +
+                '<td><span class="mcp-st-pill ' + l.status + '">' + mcpEsc(l.statusText) + '</span></td>' +
+                '<td class="mcp-mono" style="text-align:right;color:' + (String(l.credits).startsWith('-') ? '#FAE319' : '#7C7C7C') + '">' + mcpEsc(l.credits) + '</td>' +
+              '</tr>';
+            }).join('') : '<tr><td colspan="6" style="text-align:center;color:#7A7A7A;padding:28px">当前筛选下暂无调用记录</td></tr>') +
+          '</tbody></table>' +
+        '</div>' +
+      '</div>';
 
     body.querySelectorAll('[data-mcp-lf]').forEach(function (b) {
       b.onclick = function () { mcpUi.logFilter = b.getAttribute('data-mcp-lf'); renderMcpModal(); };
@@ -2057,10 +3117,10 @@ body.topbar-light .top-cr-pill:hover {
         } else {
           space.logs.unshift({
             time: nowHHMM(), tok: item.tokName, tool: 'create_order_quote',
-            detail: item.title + '（已取消）',
-            status: 'blocked', statusText: '已取消', credits: '0'
+            detail: item.title + '（已拒绝）',
+            status: 'blocked', statusText: '已拒绝', credits: '0'
           });
-          showMcpToast('已取消该次导入请求');
+          showMcpToast('已拒绝该次导入请求', 'info');
         }
         saveMcpStore(db);
         renderMcpModal();
@@ -2068,9 +3128,10 @@ body.topbar-light .top-cr-pill:hover {
     });
   }
   function openMcpModal(tab) {
-    mcpUi.tab = tab || 'tokens';
+    mcpUi.tab = tab || 'connect';
     mcpUi.creating = false;
     mcpUi.editingId = null;
+    mcpUi.justCreatedSecret = '';
     document.getElementById('mcp-modal-ov').classList.add('open');
     renderMcpModal();
   }
@@ -2079,36 +3140,54 @@ body.topbar-light .top-cr-pill:hover {
   }
   document.getElementById('mcp-close-btn').addEventListener('click', closeMcpModal);
   document.getElementById('mcp-modal-ov').addEventListener('click', function (e) {
-    if (e.target === this) closeMcpModal();
-  });
-  document.getElementById('mcp-new-tok-btn').addEventListener('click', function () {
-    mcpUi.tab = 'tokens';
-    mcpUi.editingId = null;
-    mcpUi.creating = true;
-    renderMcpModal();
-    var bodyEl = document.getElementById('mcp-body');
-    if (bodyEl) bodyEl.scrollTop = 0;
+    if (e.target === this) { closeMcpModal(); return; }
+    var dd = document.getElementById('mcp-tok-dd');
+    if (dd && dd.classList.contains('open') && !dd.contains(e.target)) {
+      dd.classList.remove('open');
+      var btn = document.getElementById('mcp-tok-dd-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
   });
   document.querySelectorAll('[data-mcp-tab]').forEach(function (b) {
     b.addEventListener('click', function () {
       mcpUi.tab = b.getAttribute('data-mcp-tab');
       mcpUi.creating = false;
       mcpUi.editingId = null;
+      mcpUi.justCreatedSecret = '';
       renderMcpModal();
     });
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && document.getElementById('mcp-modal-ov').classList.contains('open')) {
-      closeMcpModal();
+    if (e.key === 'Escape') {
+      if (document.getElementById('mcp-modal-ov').classList.contains('open')) {
+        closeMcpModal();
+      } else if (document.getElementById('dv-host-ov') && document.getElementById('dv-host-ov').classList.contains('open')) {
+        closeAssetDetailOverlay();
+      }
     }
   });
+
+  // Support one-click creator certification reset via ?resetCreator=1
+  var initSearch = new URLSearchParams(location.search);
+  if (initSearch.get('resetCreator') === '1') {
+    try {
+      localStorage.removeItem('pbrmax.creator.profile.v1');
+      localStorage.removeItem('pbrmax.market.published.v1');
+      localStorage.removeItem('pbrmax.creator.ledger.v1');
+    } catch (_) {}
+    initSearch.delete('resetCreator');
+    try {
+      var cleanSearch = initSearch.toString();
+      history.replaceState(history.state, '', location.pathname + (cleanSearch ? ('?' + cleanSearch) : '') + location.hash);
+    } catch (_) {}
+  }
 
   // Initial route: respect URL hash, otherwise land on 心灵宫殿 (atlas)
   var initHash = (window.location.hash || '').replace(/^#/, '');
   var initIdx = initHash && aliases[normalize(initHash)] !== undefined ? aliases[normalize(initHash)] : (aliases['atlas'] !== undefined ? aliases['atlas'] : (Number(data.entryFrameIndex) || 0));
-  var section = new URLSearchParams(location.search).get('section');
+  var section = initSearch.get('section');
   var firstParams = ['everyday','gallery'].includes(section) ? { section: section } : {};
-  var studio = new URLSearchParams(location.search).get('studio');
+  var studio = initSearch.get('studio');
   if (['a','b','c'].includes(studio)) {
     firstParams.studio = studio;
     document.body.classList.add('studio-preview');

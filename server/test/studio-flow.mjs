@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Drives the built prototype in headless Chrome through Mind Palace「创作资产」, laid out as on the main
-// branch: describe → the front view → 微调 and 重绘 of it → confirm the four views → publish → reload →
-// on to the workshop → My Assets. Every view of it is made by the API, one at a time (since 2026-12-24).
+// branch (merged 2026-12-25): describe and answer its guide card → the front view → 微调 and 重绘 of it →
+// confirm the four views (one view on the main canvas, the four side by side behind a switch) → the switch of
+// publishing and 完成 → reload → on to the workshop → My Assets. Every view of it is made by the API, one at a time (since 2026-12-24).
 // Then what the work view can do: a reference, pausing, a change to one view, a view made again from the
 // other views (the front too), a material preset, six views,
 // a project of the old preview, and the failures of the studio (a view that fails, content blocked, the API
@@ -136,10 +137,12 @@ async function startChrome() {
       else resolve(message.result);
       return;
     }
-    if (message.method === 'Runtime.exceptionThrown') pageErrors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
-    if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') {
-      pageErrors.push(message.params.args.map((arg) => arg.value ?? arg.description ?? '').join(' '));
-    }
+    // The workshop of the main branch (since 2026-12-25) starts loading the models of its welcome animation as soon
+    // as it is entered, even when the welcome page is passed through on the way to the studio. A document that
+    // is replaced while they are on their way says so, as errors, while it goes: they are not the page's.
+    const heard = message.method === 'Runtime.exceptionThrown' ? (message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text)
+      : (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') ? message.params.args.map((arg) => arg.value ?? arg.description ?? '').join(' ') : null;
+    if (heard !== null && !(leaving && /^(THREE\.GLTFLoader: Couldn't load texture|\[PBRMAX Hero Clay\] Failed to load)/.test(heard))) pageErrors.push(heard);
   };
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
     const id = ++nextId;
@@ -174,6 +177,7 @@ let chrome;
 let sessionId;
 let passed = 0;
 let seenInStep = false; // false while the servers and the browser are still being started
+let leaving = 0; // > 0 while a document is being replaced by a navigation
 
 // Runs code inside the embedded page and returns its value.
 const frame = (body) => chrome.send('Runtime.evaluate', { expression: `(() => { const f = document.getElementById('irise-prototype-frame'); const w = f && f.contentWindow, d = f && f.contentDocument; ${body} })()`, returnByValue: true, awaitPromise: true }, sessionId)
@@ -182,8 +186,8 @@ const frame = (body) => chrome.send('Runtime.evaluate', { expression: `(() => { 
     return result.value;
   });
 const type = (selector, value, event) => frame(`const el = d.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error('not in the page: ' + ${JSON.stringify(selector)}); el.value = ${JSON.stringify(value)}; el.dispatchEvent(new w.Event(${JSON.stringify(event)}, { bubbles: true }));`);const text = (selector) => frame(`return d.querySelector(${JSON.stringify(selector)})?.textContent ?? null`);
-// What the studio shows, as the main branch lays it out: the front view alone first (the large picture of
-// the work view), then the four views as a grid of cells (then six), one view being made at a time.
+// What the studio shows once its views are side by side (tileViews): the four views as a grid of cells (then
+// six), one view being made at a time. The main branch keeps one view on the main canvas until then.
 const inWork = `d.querySelector('#studio .s-main')`;
 const frontShown = `d.querySelector('#studio .s-view img')?.getAttribute('src')?.includes('/generated/')`;
 const cellsDone = (count) => `d.querySelectorAll('#studio .s-view .s-cell.is-done img').length === ${count}`;
@@ -198,16 +202,16 @@ const shapeOf = (parts) => parts.map((part) => (part.inlineData ? 'image' : 'tex
 const asBase64 = (urls) => Promise.all(urls.map((url) => fetch(url).then((response) => response.arrayBuffer()).then((buffer) => Buffer.from(buffer).toString('base64'))));
 const openStudio = async () => {
   await frame(`d.getElementById('dock-a-create').click()`);
-  await until(`d.querySelector('#studio.open textarea')`, 'the studio to open at its start screen');
+  await until(`d.querySelector('#studio.open .s-start-input')`, 'the studio to open at its start screen');
 };
 const backToStart = async () => {
   // The studio that opens after a creation was published is at its start screen already.
-  if (await frame(`return Boolean(d.querySelector('#studio.open textarea'))`)) return;
+  if (await frame(`return Boolean(d.querySelector('#studio.open .s-start-input'))`)) return;
   await frame(`d.querySelector('#studio [data-do="new"]').click()`);
-  await until(`d.querySelector('#studio.open textarea')`, 'the start screen');
+  await until(`d.querySelector('#studio.open .s-start-input')`, 'the start screen');
 };
 const startWith = async (description) => {
-  await type('#studio textarea', description, 'input');
+  await type('#studio .s-start-input', description, 'input');
   await frame(`d.querySelector('#studio .s-flow-pill').requestSubmit()`);
 };
 // The edit bar of the work view, for one view (the front alone is slot 0): what is typed is the change.
@@ -216,6 +220,42 @@ const editView = async (slot, note) => {
   await until(`!d.querySelector('#studio .s-under').hidden`, 'the edit bar');
   if (note) await type('#studio .s-work-pill input', note, 'input');
   await frame(`d.querySelector('#studio .s-work-pill').requestSubmit()`);
+};
+// Since the merge of 2026-12-25 the work view is the main branch's: after a project opens, or the four (then six)
+// views are confirmed, one view is on the main canvas alone; the views side by side are behind the header's
+//「平铺查看全部视角」switch.
+const tiled = (count) => `d.querySelector('#studio .s-view.grid-${count}')`;
+const tileViews = async (count = 4) => {
+  if (!(await frame(`return Boolean(${tiled(count)})`))) {
+    await until(`d.querySelector('#studio [data-do="four"]')?.getAttribute('aria-label') === '平铺查看全部视角'`, 'the switch to the views side by side');
+    await frame(`d.querySelector('#studio [data-do="four"]').click()`);
+  }
+  await until(tiled(count), `the ${count} views side by side`);
+};
+const mainCanvas = async () => {
+  if (await frame(`return Boolean(${tiled(4)}) || Boolean(${tiled(6)})`)) {
+    await until(`d.querySelector('#studio [data-do="four"]')?.getAttribute('aria-label') === '切换至单图主画布'`, 'the switch back to the main canvas');
+    await frame(`d.querySelector('#studio [data-do="four"]').click()`);
+  }
+  await until(`!d.querySelector('#studio .s-view.grid-4, #studio .s-view.grid-6')`, 'one view on the main canvas');
+};
+// Publishing is the main branch's way: the「发布到心灵宫殿」switch on, then「完成」.
+const publish = async () => {
+  const toggle = `d.querySelector('#studio [data-do="togglepub"]')`;
+  await until(toggle, 'the switch of publishing');
+  if ((await frame(`return ${toggle}.getAttribute('aria-checked')`)) !== 'true') await frame(`${toggle}.click()`);
+  await frame(`d.querySelector('#studio [data-do="complete"]').click()`);
+};
+// A card of「我的项目」. As on the main branch the list has four to a page: the pages are turned from the first
+// until the creation is there.
+const projectCard = (title) => `[...d.querySelectorAll('#studio .s-proj-card[data-do^="openproj:"]')].find((c) => c.getAttribute('aria-label').includes(${JSON.stringify(title)}))`;
+const findProject = async (title) => {
+  const pager = (way) => `const b = d.querySelector('#studio .s-proj-nav[aria-label="${way}"]'); if (b && !b.disabled) { b.click(); return true; } return false;`;
+  while (await frame(pager('上一页'))) await sleep(100);
+  for (let page = 0; !(await frame(`return Boolean(${projectCard(title)})`)); page++) {
+    if (page > 4 || !(await frame(pager('下一页')))) throw new Error(`「我的项目」does not list ${title}`);
+    await sleep(100);
+  }
 };
 async function until(body, label, timeout = 15000) {
   const started = Date.now();
@@ -275,8 +315,13 @@ try {
   const open = async (url) => {
     // The document on screen goes on answering until the new one is there: mark it, so that it is not taken for the new one.
     await frame(`w.__staleDocument = true`).catch(() => {});
-    await chrome.send('Page.navigate', { url }, sessionId);
-    await until(`!(w && w.__staleDocument) && d && d.getElementById('dock-a-create') && w.PBRMAX_GEN`, '心灵宫殿 to load', 30000);
+    leaving++;
+    try {
+      await chrome.send('Page.navigate', { url }, sessionId);
+      await until(`!(w && w.__staleDocument) && d && d.getElementById('dock-a-create') && w.PBRMAX_GEN`, '心灵宫殿 to load', 30000);
+    } finally {
+      leaving--;
+    }
   };
   // ---- Mind Palace「创作资产」, laid out as on the main branch: the front view, then the four views (then six).
   //      Since 2026-12-24 every view of it is made by the API (POST /api/genfour/step), one at a time; until then
@@ -301,7 +346,8 @@ try {
     const before = mock.requests.length;
     const opened = await frame(`const card = [...d.querySelectorAll('#studio .s-proj-card[data-do^="openproj:"]')].find((c) => c.getAttribute('aria-label').includes('松石绿陶瓷马克杯')); if (!card) return null; card.click(); return card.getAttribute('aria-label')`);
     if (!opened) throw new Error('the project of the old preview is not among「我的项目」');
-    await until(`d.querySelector('#studio .s-view.grid-4')`, 'the project as the old preview shows it');
+    await until(`${inWork}`, 'the project to open');
+    await tileViews();
     const preview = await frame(`return [...d.querySelectorAll('#studio .s-view .s-cell.is-done img')].map((img) => ({ src: img.getAttribute('src'), filter: img.style.filter }))`);
     if (preview.length !== 4 || !preview.every((img) => img.src.includes('assets/everyday-cutouts/mug/') && img.filter !== 'none')) throw new Error(`not a library item under a filter: ${JSON.stringify(preview)}`);
     // 重绘 of its front: the creation is made for real, from the library item as its shape reference and
@@ -322,15 +368,21 @@ try {
   });
 
   await step('the start screen is the main branch\'s: a description and creation conditions, and no choice of views', async () => {
-    const start = await frame(`return { chooser: d.querySelector('#studio .s-views'), trial: d.querySelector('#studio .s-test-btn'), hint: d.querySelector('#studio .s-mode-hint'), button: d.querySelector('#studio .s-generate').textContent.replace(/\\s+/g, ' '), pills: d.querySelectorAll('#studio .s-tm-pill').length }`);
+    // The creation conditions are offered as on the main branch: a guide card asks for what the description
+    // leaves open, one dimension at a time. (Until 2026-12-24: a grid with every option of every dimension.)
+    const start = await frame(`return { chooser: d.querySelector('#studio .s-views'), trial: d.querySelector('#studio .s-test-btn'), hint: d.querySelector('#studio .s-mode-hint'), button: d.querySelector('#studio .s-generate').textContent.replace(/\\s+/g, ' '), matrix: d.querySelector('#studio .s-tag-matrix'), starters: d.querySelectorAll('#studio .s-ps-chip').length }`);
     // Until 2026-12-24 the branch had a row of six switches under the conditions, and a「测试一遍」button.
     if (start.chooser || start.trial || start.hint) throw new Error(`the view chooser or the trial run is still offered: ${JSON.stringify(start)}`);
-    if (!start.button.includes('积分生成') || start.pills < 10) throw new Error(JSON.stringify(start));
-    await type('#studio textarea', DESCRIPTION, 'input');
-    await frame(`d.querySelector('#studio [data-do="tag:material:ceramic"]').click()`);
-    await frame(`d.querySelector('#studio [data-do="tag:condition:weathered"]').click()`);
-    const chosen = await frame(`return [...d.querySelectorAll('#studio .s-tm-pill.active')].map((button) => button.textContent)`);
-    if (chosen.join('|') !== '陶瓷|风化') throw new Error(`creation conditions chosen: ${chosen.join('|')}`);
+    if (!start.button.includes('积分生成') || start.matrix || start.starters < 3) throw new Error(JSON.stringify(start));
+    await type('#studio .s-start-input', DESCRIPTION, 'input');
+    // A vessel: its material is asked for first, then its surface; a「风化」is not among what is offered for it.
+    await until(`d.querySelector('#studio .s-guide-card [data-do="tag:material:ceramic"]')`, 'the guide to ask for the material');
+    await frame(`d.querySelector('#studio .s-guide-card [data-do="tag:material:ceramic"]').click()`);
+    await until(`d.querySelector('#studio .s-guide-card [data-do="tag:condition:glaze"]')`, 'the guide to ask for the surface');
+    await frame(`d.querySelector('#studio .s-guide-card [data-do="tag:condition:glaze"]').click()`);
+    const chosen = await frame(`return { chips: [...d.querySelectorAll('#studio .s-in-chip > span')].map((chip) => chip.textContent), asks: d.querySelector('#studio .s-guide-card .s-guide-q')?.textContent ?? null }`);
+    // What was picked is a chip under the description, by the name the vocabulary gives it.
+    if (chosen.chips.join('|') !== '陶瓷|釉面' || chosen.asks !== '器型与纹饰偏向哪种风格？') throw new Error(`creation conditions chosen: ${JSON.stringify(chosen)}`);
     await shot('01-start');
   });
 
@@ -341,18 +393,19 @@ try {
     if (mock.requests.length !== before + 1) throw new Error(`requests for the front view: ${mock.requests.length - before}`);
     const parts = lastParts();
     if (parts.length !== 1 || !parts[0].text) throw new Error(`expected text only, got ${shapeOf(parts)}`);
-    for (const expected of [DESCRIPTION, 'Material: ceramic, with a glaze layer', 'Condition: weathered, with erosion', 'The following rules are mandatory', 'straight-on FRONT view', 'fully transparent']) {
+    for (const expected of [DESCRIPTION, 'Material: ceramic, with a glaze layer', 'Condition: covered in a glassy glaze with subtle crackle', 'The following rules are mandatory', 'straight-on FRONT view', 'fully transparent']) {
       if (!parts[0].text.includes(expected)) throw new Error(`prompt is missing「${expected}」`);
     }
     if (parts[0].text.includes('Style:')) throw new Error('a style was sent although none was chosen');
-    const shown = await frame(`return { trail: [...d.querySelectorAll('#studio .s-tr-step')].map((step) => step.textContent.replace(/\\s+/g, ' ').trim()), dock: d.querySelector('#studio .s-footer-dock').textContent.replace(/\\s+/g, ' ').trim(), angles: [...d.querySelectorAll('#studio .s-angle')].some((button) => !button.hidden), img: d.querySelector('#studio .s-view img').getAttribute('src') }`);
-    if (shown.trail.length !== 2 || !shown.trail[1].includes('四视图') || shown.angles) throw new Error(JSON.stringify(shown));
+    // The main branch's layout: no trail of stages under the picture; the filmstrip comes with the four views.
+    const shown = await frame(`return { trail: d.querySelectorAll('#studio .s-tr-step').length, dock: d.querySelector('#studio .s-footer-dock').textContent.replace(/\\s+/g, ' ').trim(), angles: [...d.querySelectorAll('#studio .s-angle')].some((button) => !button.hidden), film: !d.querySelector('#studio .s-filmstrip').hidden, img: d.querySelector('#studio .s-view img').getAttribute('src') }`);
+    if (shown.trail || shown.angles || shown.film) throw new Error(JSON.stringify(shown));
     for (const expected of ['微调', '确认，生成四视图']) if (!shown.dock.includes(expected)) throw new Error(`the dock is missing「${expected}」: ${shown.dock}`);
     if (!shown.img.startsWith(apiBase + '/generated/')) throw new Error(shown.img);
     // The saved creation holds the address, not the image, and says what the view was made from.
     const stored = await frame(`const raw = localStorage.getItem(${studioKey}); const data = JSON.parse(raw); return { size: raw.length, version: data.versions[0], record: data.generated[0] }`);
     const { version, record } = stored;
-    if (!version.id.startsWith('gen-') || version.stage !== 1 || version.viewStates.join() !== 'done,idle,idle,idle,idle,idle' || version.gen.prompt !== DESCRIPTION || version.gen.tags.material !== 'ceramic' || version.gen.tags.condition !== 'weathered' || version.gen.refId !== null) throw new Error(JSON.stringify(version));
+    if (!version.id.startsWith('gen-') || version.stage !== 1 || version.viewStates.join() !== 'done,idle,idle,idle,idle,idle' || version.gen.prompt !== DESCRIPTION || version.gen.tags.material !== 'ceramic' || version.gen.tags.condition !== 'glaze' || version.gen.refId !== null) throw new Error(JSON.stringify(version));
     if (record.title !== TITLE || record.referenceViews.length !== 1 || !record.referenceViews[0].startsWith(apiBase + '/generated/')) throw new Error(JSON.stringify(record));
     if (stored.size > 6000) throw new Error(`saved creation is ${stored.size} characters: it should hold addresses only`);
     await shot('02-front');
@@ -394,12 +447,14 @@ try {
   await step('确认，生成四视图: the left, right and back views are made in turn, each from the views before it', async () => {
     const before = mock.requests.length;
     const front = await frame(`return d.querySelector('#studio .s-view img').getAttribute('src')`);
+    mock.holdAfter(before); // the left view is kept waiting, so that the run can be looked at while it makes it
     await frame(`d.querySelector('#studio [data-do="stage:4"]').click()`);
-    await until(`d.querySelector('#studio .s-view.grid-4')`, 'the grid of four');
+    await tileViews();
     // One view at a time: while the left view is being made, the other two wait, and it can be paused.
     await until(`d.querySelector('#studio .s-cell.is-gen .s-cell-meta')?.textContent === '左侧'`, 'the left view to be the one being made');
     const waiting = await frame(`return { cells: [...d.querySelectorAll('#studio .s-view .s-cell')].map((cell) => cell.className.replace('s-cell ', '')), dock: d.querySelector('#studio .s-footer-dock').textContent.replace(/\\s+/g, ' ').trim() }`);
     if (waiting.cells.join('|') !== 'is-done|is-gen|is-wait|is-wait' || !waiting.dock.includes('正在生成 · 2/4 左侧')) throw new Error(JSON.stringify(waiting));
+    mock.release();
     await until(`${cellsDone(4)} && ${nothingBeingMade}`, 'the four views', 30000);
     const run = mock.requests.slice(before);
     if (run.length !== 3) throw new Error(`requests for the three views: ${run.length}`);
@@ -416,11 +471,17 @@ try {
       const text = request.body.contents[0].parts.at(-1).text;
       if (text.includes(DESCRIPTION)) throw new Error(`the description was sent again for the ${ORDER[index + 1]} view`);
     });
-    const after = await frame(`return { trail: [...d.querySelectorAll('#studio .s-tr-step')].map((step) => step.className + ' ' + step.textContent.replace(/\\s+/g, ' ').trim()), add: d.querySelector('#studio .s-tr-add')?.textContent.trim(), dock: d.querySelector('#studio .s-footer-dock').textContent.replace(/\\s+/g, ' ').trim() }`);
-    if (!after.trail[0].includes('is-done') || !after.trail[1].includes('is-active') || !after.add?.includes('补全六视图') || !after.dock.includes('去工坊创建 3D')) throw new Error(JSON.stringify(after));
+    const dockText = await flat('#studio .s-footer-dock');
+    if (!dockText.includes('去工坊创建 3D')) throw new Error(dockText);
+    await shot('04-four-views');
+    await mainCanvas();
+    // One view on the main canvas, and the filmstrip under it: the four views, and the way to the six.
+    const after = await frame(`return { onCanvas: d.querySelector('#studio .s-stage-caption')?.textContent.replace(/\\s+/g, ' ').trim(), film: [...d.querySelectorAll('#studio .s-filmstrip .s-film-item')].map((item) => item.getAttribute('aria-label') + ' ' + item.querySelector('.s-film-lbl').textContent), dock: d.querySelector('#studio .s-footer-dock').textContent.replace(/\\s+/g, ' ').trim() }`);
+    if (after.onCanvas !== '01正面' || after.film.join(' | ') !== '切换至正面 正面 | 切换至左侧 左侧 | 切换至右侧 右侧 | 切换至背面 背面 | 补全六视图 顶底视图' || !after.dock.includes('去工坊创建 3D')) throw new Error(JSON.stringify(after));
+    await shot('04-four-views-canvas');
+    await tileViews();
     const saved = JSON.parse(await frame(`return localStorage.getItem(${studioKey})`));
     if (saved.versions[0].stage !== 4 || saved.versions[0].viewStates.join() !== 'done,done,done,done,idle,idle' || saved.generated[0].referenceViews.join() !== shown.join()) throw new Error('the saved creation does not have the four views');
-    await shot('04-four-views');
   });
 
   await step('before publishing, the creation is not in the library yet', async () => {
@@ -430,13 +491,13 @@ try {
 
   await step('发布到心灵宫殿: it becomes an asset with the addresses of its four views, and no filter over them', async () => {
     const before = mock.requests.length;
-    await frame(`d.querySelector('#studio [data-do="publish"]').click()`);
+    await publish();
     await until(`!d.querySelector('#studio.open')`, 'the studio to close');
     if (mock.requests.length !== before) throw new Error('publishing called the API');
     const asset = await frame(`const mine = w.PBRMAX_STORE.list({ owner: 'me' }).filter((item) => item.title === ${JSON.stringify(TITLE)}); const a = mine[0]; return { count: mine.length, id: a.id, isPublic: a.isPublic, stage: a.stage, image: a.image, views: a.referenceViews, prompt: a.prompt, material: a.worldTags.material, condition: a.worldTags.condition, filter: a.finishFilter, materialName: a.scanMatName }`);
     assetId = asset.id;
     assetViews = asset.views;
-    if (asset.count !== 1 || !asset.isPublic || asset.stage !== 'concept' || asset.prompt !== DESCRIPTION || asset.material !== 'ceramic' || asset.condition !== 'weathered' || asset.filter !== 'none') throw new Error(JSON.stringify(asset));
+    if (asset.count !== 1 || !asset.isPublic || asset.stage !== 'concept' || asset.prompt !== DESCRIPTION || asset.material !== 'ceramic' || asset.condition !== 'glaze' || asset.filter !== 'none') throw new Error(JSON.stringify(asset));
     if (asset.views.length !== 4 || new Set(asset.views).size !== 4 || !asset.views.every((src) => src.startsWith(apiBase + '/generated/')) || !asset.image.startsWith(apiBase + '/generated/')) throw new Error(JSON.stringify(asset.views));
     await until(`d.querySelector('#mp-masonry .pin[data-asset-id=${JSON.stringify(assetId)}]')`, 'the new pin in the feed');
     await shot('05-published');
@@ -461,8 +522,12 @@ try {
   await step('after a reload the creation is still there, among「我的项目」', async () => {
     await open(pageUrl(pageOrigin + PAGE, served ? '' : server.url));
     await openStudio();
-    const card = await frame(`const card = [...d.querySelectorAll('#studio .s-proj-card[data-do^="openproj:"]')].find((c) => c.getAttribute('aria-label').includes(${JSON.stringify(TITLE)})); if (!card) return null; const label = card.getAttribute('aria-label'); const badge = card.querySelector('.s-proj-badge')?.textContent; card.click(); return { label, badge }`);
-    if (!card || !card.label.includes('继续查看') || card.badge !== '四视图') throw new Error(JSON.stringify(card));
+    await findProject(TITLE);
+    // A card of the main branch's list: the front view, the name, and when it was touched (「已暂停」only while views wait).
+    const card = await frame(`const card = ${projectCard(TITLE)}; const label = card.getAttribute('aria-label'); const sub = card.querySelector('.s-proj-sub')?.textContent; card.click(); return { label, sub }`);
+    if (!card.label.includes('继续查看') || card.sub?.includes('已暂停')) throw new Error(JSON.stringify(card));
+    await until(`${inWork}`, 'the saved creation to open');
+    await tileViews();
     await until(`${cellsDone(4)} && ${nothingBeingMade}`, 'the four views of the saved creation', 15000);
     const srcs = await cellSrcs();
     const asset = await frame(`return w.PBRMAX_STORE.get(${JSON.stringify(assetId)}).referenceViews`);
@@ -665,13 +730,20 @@ try {
   });
 
   await step('on the welcome page, a「形态生成」task with pictures is made by the service: the card follows it, and opening it shows the model', async () => {
-    // The workshop's own front door, with nothing handed over.
+    // The workshop's own front door, with nothing handed over. A picture is put in the way the main branch has
+    // it: a card of the Mind Palace strip is pressed and let go where it is. (Until 2026-12-24: a「试试示例
+    // 四视图」button, with four pictures.)
     await chrome.send('Runtime.evaluate', { expression: `document.querySelector('.top-nav-item[data-nav="atlas"]').click()` }, sessionId);
     await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'atlas' && d.getElementById('dock-a-create')`, '心灵宫殿');
     await chrome.send('Runtime.evaluate', { expression: `document.querySelector('.top-nav-item[data-nav="generate"]').click()` }, sessionId);
-    await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'generate' && d.getElementById('btn-hero-demo-4v')`, 'the welcome page of the workshop', 30000);
-    await frame(`d.getElementById('btn-hero-demo-4v').click()`);
+    await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'generate' && d.querySelector('#ws-welcome .mp-card[data-mp-id]')`, 'the welcome page of the workshop', 30000);
+    await frame(`const card = d.querySelector('#ws-welcome .mp-card[data-mp-id]'); const r = card.getBoundingClientRect(); const at = { bubbles: true, cancelable: true, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }; card.dispatchEvent(new w.PointerEvent('pointerdown', at)); w.dispatchEvent(new w.PointerEvent('pointerup', at));`);
+    // The main branch's composer analyses first: the routes come after「分析需求」, and the button then confirms.
+    // With something in the composer the button says the analysis is free; empty, it says so only.
+    await until(`d.querySelector('#btn-wel-plan .cta-free-tag')`, 'the picture to be in the composer');
+    await frame(`d.getElementById('btn-wel-plan').click()`);
     await until(`d.querySelector('.route-row[data-route="gen"]') && !d.getElementById('btn-wel-plan').disabled`, 'the routes to be worked out');
+    if (!(await text('#wel-cta-txt')).includes('确认生成')) throw new Error(`the button after the analysis: ${await text('#wel-cta-txt')}`);
     await frame(`d.querySelector('.route-row[data-route="gen"]').click()`);
     await frame(`d.getElementById('btn-wel-plan').click()`);
     await until(`d.querySelector('#feed-grid .tk-card.running[data-tk-id]')`, 'the task in the feed');
@@ -687,9 +759,12 @@ try {
     await shot('07-workshop-welcome-model');
   });
 
-  await step('我的资产 lists it under 2D', async () => {
+  await step('我的资产 lists it under「灵感」, where the main branch keeps the 2D creations', async () => {
     await chrome.send('Runtime.evaluate', { expression: `document.querySelector('.ud-item[data-nav="dashboard"]').click()` }, sessionId);
-    await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'dashboard' && d.body.innerText.includes('宋代破损青瓷长颈瓶') && d.querySelector('img[src*="/generated/"]')`, '我的资产 to list the asset', 30000);
+    await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'dashboard' && d.querySelector('#ma-tabs [data-tab="concept"]')`, '我的资产', 30000);
+    // The main branch's page opens on「市场作品」; the creations are under「灵感」(until 2026-12-24 the page opened on them).
+    await frame(`d.querySelector('#ma-tabs [data-tab="concept"]').click()`);
+    await until(`d.querySelector('#ma-tabs [data-tab="concept"].active') && d.body.innerText.includes(${JSON.stringify(TITLE)}) && d.querySelector('#ma-container img[src*="/generated/"]')`, '我的资产 to list the asset', 30000);
   });
 
   await step('the asset library shows its thumbnails', async () => {
@@ -721,7 +796,7 @@ try {
     await frame(`d.querySelector('#studio [data-do="pick:0"]').click()`);
     await until(`d.querySelector('#studio .s-sub-wrap.open .s-pick')`, 'the library picker');
     await frame(`d.querySelector('#studio .s-sub-panel .s-pick').click()`);
-    await until(`d.querySelector('#studio .s-in-chip.is-ref')`, 'the reference among the chips');
+    await until(`d.querySelector('#studio .s-ref-card .s-ref-status')`, 'the reference card under the description');
   };
   // A creation with its front view made, from a description.
   const frontOf = async (description) => {
@@ -732,18 +807,19 @@ try {
   // A creation of「我的项目」, opened from the start screen.
   const openProject = async (title) => {
     await backToStart();
-    const card = `[...d.querySelectorAll('#studio .s-proj-card[data-do^="openproj:"]')].find((c) => c.getAttribute('aria-label').includes(${JSON.stringify(title)}))`;
-    await until(`Boolean(${card})`, `「我的项目」to list ${title}`);
-    await frame(`(${card}).click()`);
+    await findProject(title);
+    await frame(`(${projectCard(title)}).click()`);
     await until(`${inWork}`, `the project ${title}`);
+    await tileViews();
   };
 
   await step('a reference with a description: the reference goes along with the front view, for its shape, and lends no creation conditions', async () => {
     await backToPalace();
     await pickReference();
-    const inherited = await frame(`return [...d.querySelectorAll('#studio .s-tm-pill.active')].map((button) => button.textContent)`);
-    if (inherited.length) throw new Error(`${inherited.length} creation conditions were taken over from the reference`);
-    await type('#studio textarea', '同样造型的青铜香炉', 'input');
+    // Conditions chosen show as chips under the description; the reference itself is the one with its picture.
+    const inherited = await frame(`return [...d.querySelectorAll('#studio .s-in-chip:not(.is-ref) > span')].map((chip) => chip.textContent)`);
+    if (inherited.length) throw new Error(`${inherited.length} creation conditions were taken over from the reference: ${inherited.join('|')}`);
+    await type('#studio .s-start-input', '同样造型的青铜香炉', 'input');
     const before = mock.requests.length;
     await frame(`d.querySelector('#studio .s-flow-pill').requestSubmit()`);
     await until(`${inWork} && ${frontShown} && ${nothingBeingMade}`, 'the front made from the reference', 30000);
@@ -755,6 +831,7 @@ try {
     // The views after the front are built on the views before them, not on the description or the
     // reference: neither is sent again.
     await frame(`d.querySelector('#studio [data-do="stage:4"]').click()`);
+    await tileViews();
     await until(`${cellsDone(4)} && ${nothingBeingMade}`, 'the four views made from the reference', 30000);
     if (mock.requests.length !== before + 4) throw new Error(`requests for the four views: ${mock.requests.length - before}`);
     const later = mock.requests.slice(before + 1, before + 4);
@@ -765,7 +842,7 @@ try {
   await step('a reference on its own: the front is made from the picture, and the creation is named after it', async () => {
     await backToStart();
     await pickReference();
-    const reference = await frame(`return d.querySelector('#studio .s-in-chip.is-ref span')?.textContent`);
+    const reference = await frame(`return d.querySelector('#studio .s-ref-card .s-ref-status span')?.textContent.replace(/^参考图 · /, '')`);
     const before = mock.requests.length;
     await frame(`d.querySelector('#studio .s-flow-pill').requestSubmit()`);
     await until(`${inWork} && ${frontShown} && ${nothingBeingMade}`, 'the front made from the picture', 30000);
@@ -782,6 +859,7 @@ try {
     const abortedBefore = mock.aborted;
     mock.holdAfter(before + 1); // the left view is answered at once; the right one is kept waiting
     await frame(`d.querySelector('#studio [data-do="stage:4"]').click()`);
+    await tileViews();
     await eventually(() => mock.requests.length === before + 2, 'the right view to be asked for');
     await until(`d.querySelector('#studio .s-cell.is-gen .s-cell-meta')?.textContent === '右侧'`, 'the right view to be the one being made');
     await frame(`d.querySelector('#studio .s-footer-dock [data-do="pausegen"]').click()`);
@@ -811,6 +889,7 @@ try {
     const abortedBefore = mock.aborted;
     mock.holdAfter(before); // the left view, the first after the front, is kept waiting
     await frame(`d.querySelector('#studio [data-do="stage:4"]').click()`);
+    await tileViews();
     await eventually(() => mock.requests.length === before + 1, 'the left view to be asked for');
     await until(`d.querySelector('#studio .s-cell.is-gen .s-cell-meta')?.textContent === '左侧'`, 'the left view to be the one being made');
     await frame(`d.querySelector('#studio [data-do="back"]').click()`);
@@ -918,6 +997,7 @@ try {
     await frame(`d.querySelector('#studio [data-do="pick:1"]').click()`);
     await until(`d.querySelector('#studio .s-sub-panel [data-do="finish:1"]')`, 'the material presets');
     await frame(`d.querySelector('#studio .s-sub-panel [data-do="finish:1"]').click()`);
+    await tileViews(); // the new version opens on the main canvas
     await until(`d.querySelectorAll('#studio .s-history [data-do^="version:"]').length === 2 && ${cellsDone(4)} && ${nothingBeingMade}`, 'the second version with its four views', 30000);
     const variant = mock.requests.slice(before);
     if (variant.length !== 4) throw new Error(`requests for the variant: ${variant.length}`);
@@ -939,14 +1019,18 @@ try {
     if (state.chip !== '松石绿' || !state.filters.every((filter) => filter === 'none')) throw new Error(JSON.stringify(state));
     // Back on the first version: its four views, as they were.
     await frame(`d.querySelector('#studio [data-do="version:0"]').click()`);
+    await tileViews();
     await until(`[...d.querySelectorAll('#studio .s-view .s-cell.is-done img')][0].getAttribute('src') === ${JSON.stringify(before4[0])}`, 'the first version again');
     if ((await cellSrcs()).join() !== before4.join()) throw new Error('the first version changed');
   });
 
   await step('补全六视图: the top and the bottom are made from the front and the sides', async () => {
     const before = mock.requests.length;
-    await frame(`d.querySelector('#studio .s-tr-add[data-do="stage:6"]').click()`);
-    await until(`${cellsDone(6)} && d.querySelector('#studio .s-view.grid-6') && ${nothingBeingMade}`, 'the six views', 30000);
+    await mainCanvas();
+    await until(`d.querySelector('#studio .s-filmstrip .s-film-add[data-do="stage:6"]')`, 'the way to the six views in the filmstrip');
+    await frame(`d.querySelector('#studio .s-filmstrip .s-film-add[data-do="stage:6"]').click()`);
+    await tileViews(6);
+    await until(`${cellsDone(6)} && ${nothingBeingMade}`, 'the six views', 30000);
     const run = mock.requests.slice(before);
     const perStep = run.map((request) => request.body.contents[0].parts.filter((part) => part.inlineData).length);
     if (run.length !== 2 || perStep.join() !== '3,3') throw new Error(`requests for the top and the bottom: ${run.length}, reference images per step: ${perStep.join()}`);
@@ -954,7 +1038,7 @@ try {
     const six = await cellSrcs();
     if (new Set(six).size !== 6 || !six.every((src) => src.startsWith(apiBase + '/generated/'))) throw new Error(JSON.stringify(six));
     await shot('08-six-views');
-    await frame(`d.querySelector('#studio [data-do="publish"]').click()`);
+    await publish();
     await until(`!d.querySelector('#studio.open')`, 'the studio to close');
     const asset = await frame(`const a = w.PBRMAX_STORE.list({ owner: 'me' }).find((item) => item.title === '锈蚀的蒸汽阀门'); return { views: a.referenceViews, filter: a.finishFilter }`);
     if (asset.views.join() !== six.join() || asset.filter !== 'none') throw new Error(JSON.stringify(asset));
@@ -974,6 +1058,7 @@ try {
     mock.setMode('html500');
     if (!(await frame(`return Boolean(d.querySelector('#studio [data-do="stage:4"]'))`))) throw new Error('no stage:4 button: '+await frame(`return JSON.stringify({ dock: d.querySelector('#studio .s-footer-dock')?.innerHTML.slice(0, 300), under: d.querySelector('#studio .s-under')?.hidden, work: Boolean(d.querySelector('#studio .s-work')), notice: d.querySelector('#studio .s-notice')?.textContent, trail: d.querySelector('#studio .s-trail')?.textContent.replace(/\\s+/g, ' ').slice(0, 200) })`));
     await frame(`d.querySelector('#studio [data-do="stage:4"]').click()`);
+    await tileViews();
     await until(`d.querySelector('#studio .s-footer-dock [data-do="resumegen"]')`, 'the run to stop on the failed view');
     await sleep(300);
     const state = await frame(`return { dock: d.querySelector('#studio .s-footer-dock').textContent.replace(/\\s+/g, ' ').trim(), notice: d.querySelector('#studio .s-notice').textContent, warn: d.querySelector('#studio .s-notice').classList.contains('is-warn'), hidden: d.querySelector('#studio .s-notice').hidden, done: d.querySelectorAll('#studio .s-view .s-cell.is-done img').length, cells: [...d.querySelectorAll('#studio .s-view .s-cell')].map((cell) => cell.className.replace('s-cell ', '')) }`);
@@ -1038,7 +1123,7 @@ try {
     if (!message.includes('中转站返回了 500') || !message.includes('请求编号') || message.includes('8 KB')) throw new Error(`message is「${message.slice(0, 160)}」`);
     // The description is still there to be changed, through「返回新建」.
     await frame(`d.querySelector('#studio [data-do="new"]').click()`);
-    await until(`d.querySelector('#studio.open textarea')`, 'the start screen');
+    await until(`d.querySelector('#studio.open .s-start-input')`, 'the start screen');
     // What a user is told when the gateway cannot be reached at all.
     const unreachable = await frame(`return w.PBRMAX_GEN.describeError({ status: 502, message: 'Gemini network error [UND_ERR_CONNECT_TIMEOUT]', requestId: 'r9' })`);
     if (!unreachable.includes('连不上中转站') || !unreachable.includes('请求编号 r9') || unreachable.includes('UND_ERR')) throw new Error(unreachable);
@@ -1081,7 +1166,7 @@ try {
   await step('opened as a file: a library picture as reference is refused, and the message says why', async () => {
     await backToStart();
     await pickReference();
-    await type('#studio textarea', '同样造型的青铜香炉', 'input');
+    await type('#studio .s-start-input', '同样造型的青铜香炉', 'input');
     await frame(`d.querySelector('#studio .s-flow-pill').requestSubmit()`);
     await until(failedNotice, 'the failure to be reported');
     const message = await text('#studio .s-notice');

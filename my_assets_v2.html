@@ -7,11 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="pbrmax_market_catalog.js"></script>
 <style>
 :root {
-  --bg: #000000; --surface: #0F0F0F; --elevated: #161616; --hover: #262626;
-  --b-sub: #262626; --b-def: #363636; --b-str: #484848;
-  --t1: #FFFFFF; --t2: #C6C6C6; --t3: #7A7A7A;
+  --bg: #0F0F0F; --surface: #141414; --elevated: #1A1A1A; --hover: #242424;
+  --b-sub: rgba(255,255,255,0.07); --b-def: rgba(255,255,255,0.11); --b-str: rgba(255,255,255,0.22);
+  --t1: #FFFFFF; --t2: #C6C6CE; --t3: #7E7E8A;
   --brand-yellow: #FAE319;
   --amber: #EFEFEF; --cool: #C6C6C6; --green: #EFEFEF;
   --sans: "PingFang SC", "Geist", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
@@ -26,6 +27,7 @@ html, body {
 }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: none; cursor: pointer; }
+[hidden] { display: none !important; }
 
 /* Global Top Nav (发现 | 我的资产) */
 .px-nav {
@@ -49,61 +51,278 @@ button { background: none; border: none; cursor: pointer; }
   font-size: 12.5px; font-weight: 500;
 }
 .px-av {
-  width: 24px; height: 24px; border-radius: 50%; background: #1E1E24; border: 1px solid #3A3A44;
+  width: 24px; height: 24px; border-radius: 50%; background: #1E1E1E; border: 1px solid #3A3A3A;
   display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
 }
 
-.px-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 24px 104px; display: flex; flex-direction: column; gap: 22px; }
+.px-wrap { width: 100%; max-width: none; margin: 0; padding: 8px 20px 104px 14px; display: flex; flex-direction: column; }
 
-/* Header & Primary Actions */
-.px-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.px-h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
-.px-sub { margin: 4px 0 0; font-size: 13px; color: var(--t2); }
-.px-top-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* Rounded Top Cover Banner (Aligned with Topbar: left 14px, right 20px, 14px radius) */
+.ma-cover {
+  position: relative; width: 100%; height: 214px; border-radius: 14px; overflow: hidden;
+  background: #161616;
+}
+.ma-cover-img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center center;
+  display: block; opacity: 1;
+}
+.ma-cover-upload {
+  position: absolute; top: 16px; right: 16px; z-index: 3;
+  height: 32px; padding: 0 14px; border-radius: 999px;
+  background: rgba(16,16,20,0.72); color: rgba(255,255,255,0.88);
+  font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 160ms ease, background 140ms, color 140ms;
+}
+.ma-cover:hover .ma-cover-upload, .ma-cover-upload:focus-visible { opacity: 1; }
+.ma-cover-upload:hover { background: rgba(28,28,34,0.92); color: #FFFFFF; }
+
+/* 2-Column Body (Inner safe-margin layer: 40px L/R; wider Behance-proportioned left column so right 4-col cards match Asset Library scale) */
+.ma-layout {
+  width: 100%; max-width: none; margin: 0;
+  padding: 0 20px 0 26px;
+  display: grid; grid-template-columns: clamp(300px, 23vw, 360px) minmax(0, 1fr); gap: 44px;
+  align-items: start;
+}
+.ma-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.ma-av {
+  position: relative; z-index: 4; margin-top: -48px; margin-left: 0;
+  width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0;
+  background: #1C1C1C; border: 4px solid var(--bg);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+  color: #FFFFFF; font-size: 34px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ma-ident { display: flex; flex-direction: column; gap: 5px; }
+.ma-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.px-h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #FFFFFF; line-height: 1.25; }
+.ma-space-badge {
+  padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 500;
+  background: rgba(255,255,255,0.08); color: #C6C6D0;
+}
+.ma-meta-list { display: flex; flex-direction: column; gap: 9px; font-size: 12.5px; color: #A6A6B2; line-height: 1.45; }
+.ma-meta-row {
+  display: flex; align-items: flex-start; gap: 9px; text-align: left; padding: 0;
+  color: #A6A6B2; transition: color 120ms;
+}
+.ma-meta-row.editable { cursor: pointer; }
+.ma-meta-row.editable:hover { color: #FFFFFF; }
+.ma-meta-row.placeholder { color: #6E6E7A; }
+.ma-meta-row svg { width: 15px; height: 15px; color: #72727E; flex-shrink: 0; margin-top: 2px; }
+.ma-btn-stack { display: flex; flex-direction: column; gap: 9px; }
+.ma-btn-pri {
+  width: 100%; height: 40px; padding: 0 18px; border-radius: 999px;
+  background: var(--grey-5); color: #F0F0F0; font-size: 13.5px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: background 130ms, color 130ms;
+}
+.ma-btn-pri:hover { background: var(--grey-6); color: #FFFFFF; }
+.ma-btn-sec {
+  width: 100%; height: 40px; padding: 0 16px; border-radius: 999px;
+  background: #1A1A1A; border: 1px solid rgba(255,255,255,0.08);
+  color: #E2E2E2; font-size: 13.5px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: background 130ms, border-color 130ms, color 130ms;
+}
+.ma-btn-sec:hover { background: #222222; border-color: rgba(255,255,255,0.18); color: #FFFFFF; }
+.ma-inbox-pill {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--grey-5); color: #F0F0F0; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ma-inbox-pill[hidden] { display: none; }
+
+.ma-verify-card {
+  padding: 16px; border-radius: 12px;
+  background: #141414; border: 1px solid rgba(255,255,255,0.08);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ma-verify-card[hidden] { display: none; }
+.ma-verify-ico {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  color: #E4E4EE; display: inline-flex; align-items: center; justify-content: center;
+}
+.ma-verify-t { font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
+.ma-verify-p { margin: 0; font-size: 12px; line-height: 1.55; color: #8A8A96; }
+.ma-verify-btn {
+  width: 100%; height: 34px; border-radius: 999px;
+  background: var(--grey-5); border: none;
+  color: #F0F0F0; font-size: 12.5px; font-weight: 500;
+  transition: background 130ms, color 130ms;
+}
+.ma-verify-btn:hover { background: var(--grey-6); color: #FFFFFF; }
+
+.ma-stat-table {
+  display: flex; flex-direction: column; gap: 4px;
+  padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.07);
+}
+.ma-stat-row {
+  width: 100%; padding: 6px 8px; margin: 0 -8px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 13px; color: #9696A2; text-align: left;
+  transition: background 120ms, color 120ms;
+}
+.ma-stat-row[hidden] { display: none; }
+button.ma-stat-row:hover { background: rgba(255,255,255,0.04); color: #E2E2EC; }
+button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; }
+.ma-stat-row strong { font-family: var(--mono); font-size: 13px; font-weight: 600; color: #FFFFFF; }
+.ma-stat-div { height: 1px; background: rgba(255,255,255,0.06); margin: 6px 0; }
+
+/* Right Column: Behance Underlined Tabs + Content */
+.ma-main { min-width: 0; padding-top: 18px; display: flex; flex-direction: column; gap: 18px; }
+.ma-tabbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.tb-tabs { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.tb-tab {
+  position: relative; padding: 0 2px 13px; font-size: 14px; font-weight: 500; color: #84848E;
+  display: inline-flex; align-items: center; gap: 6px; transition: color 130ms;
+}
+.tb-tab[hidden] { display: none; }
+.tb-tab:hover { color: #D4D4DC; }
+.tb-tab.active { color: #FFFFFF; font-weight: 600; }
+.tb-tab.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 2px; background: #FFFFFF; border-radius: 2px;
+}
+.tb-tab-cnt { font-family: var(--mono); font-size: 11.5px; color: #6E6E7A; font-weight: 500; }
+.tb-tab.active .tb-tab-cnt { color: #A6A6B2; }
+.tb-tab-sep { width: 1px; height: 14px; background: rgba(255,255,255,0.12); margin: 0 2px 12px; }
+.tb-tab-sep[hidden] { display: none; }
+
+.ma-util-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.ma-util-row[hidden] { display: none; }
+.ma-util-l { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tb-search {
+  height: 34px; width: 220px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08);
+  background: #141414; font-size: 12.5px; color: var(--t1); outline: none; transition: border-color 130ms;
+}
+.tb-search:focus { border-color: rgba(255,255,255,0.24); }
+.ma-kind-pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ma-kind-pills[hidden] { display: none; }
+.ma-kind-pill {
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  background: transparent; color: #8A8A8A; font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px; transition: background 120ms, color 120ms;
+}
+.ma-kind-pill:hover { background: rgba(255,255,255,0.06); color: #E2E2E2; }
+.ma-kind-pill.active { background: var(--grey-5); color: #FFFFFF; }
+.ma-kind-cnt { font-family: var(--mono); font-size: 10.5px; opacity: 0.65; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.07); background: #141414; }
+.seg button { height: 26px; padding: 0 12px; border-radius: 999px; font-size: 12px; color: #8A8A8A; transition: background 120ms, color 120ms; }
+.seg button:hover { color: #DCDCDC; }
+.seg button.active { background: var(--grey-5); color: #FFFFFF; font-weight: 500; }
 .btn-p {
-  height: 36px; padding: 0 16px; border-radius: 9px; background: var(--t1); color: #0A0A0A;
-  font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 14px; border-radius: 999px; background: var(--grey-5); color: #F0F0F0;
+  font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px;
+  transition: background 130ms, color 130ms;
 }
-.btn-p:hover { background: #FFFFFF; }
-.btn-s {
-  height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--b-def); background: var(--elevated);
-  color: var(--t1); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
-}
-.btn-s:hover { border-color: var(--b-str); background: var(--hover); }
+.btn-p:hover { background: var(--grey-6); color: #FFFFFF; }
 
-/* 4-Card Precision Data Hub KPI Strip */
-.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-.kpi-card {
-  padding: 18px 20px; border-radius: 12px; background: var(--surface);
-  text-align: left; display: flex; flex-direction: column; gap: 6px; transition: border-color 140ms, background 140ms;
+/* Behance Empty Upload Box for Public Market Works */
+.ma-empty-drop {
+  min-height: 372px; border-radius: 14px;
+  border: 1px dashed rgba(255,255,255,0.14); background: #121212;
+  padding: 40px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 12px;
 }
-.kpi-card:hover { background: var(--hover); }
-.kpi-card.active { background: #141417; }
-.kpi-k { font-size: 12px; color: var(--t3); display: flex; align-items: center; justify-content: space-between; }
-.kpi-v { font-family: var(--mono); font-size: 28px; font-weight: 700; color: #FFFFFF; line-height: 1.1; }
-.kpi-v.y { color: var(--brand-yellow); }
-.kpi-v.g { color: #EFEFEF; }
-.kpi-v.b { color: #FFFFFF; }
+.ma-empty-ico {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: #1A1A1A; border: 1px solid rgba(255,255,255,0.1);
+  color: #D8D8E4; display: inline-flex; align-items: center; justify-content: center;
+}
+.ma-empty-t { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: #FFFFFF; }
+.ma-empty-p { margin: 0; max-width: 380px; font-size: 13px; line-height: 1.6; color: #84848E; }
+.ma-empty-btn {
+  margin-top: 6px; height: 38px; padding: 0 22px; border-radius: 999px;
+  background: var(--grey-5); color: #F0F0F0; font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; transition: background 130ms, color 130ms;
+}
+.ma-empty-btn:hover { background: var(--grey-6); color: #FFFFFF; }
+
+/* Published Market Works Grid (Unified 4-col Asset Library scale) */
+.ma-mkt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1220px) { .ma-mkt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 780px) { .ma-mkt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ma-mkt-card {
+  border-radius: 12px; background: #151515; border: 1px solid rgba(255,255,255,0.07);
+  overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+  transition: border-color 140ms, transform 140ms;
+}
+.ma-mkt-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+.ma-mkt-thumb {
+  position: relative; aspect-ratio: 4 / 3; background: #1A1A1A;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.ma-mkt-thumb img { width: 84%; height: 84%; object-fit: contain; display: block; }
+.ma-mkt-badge {
+  position: absolute; top: 10px; left: 10px; padding: 2px 8px; border-radius: 6px;
+  background: rgba(20,20,24,0.78); border: none;
+  font-size: 11px; color: #C8C8D2;
+}
+.ma-mkt-badge.is-ai { background: rgba(26,22,16,0.82); color: #E2C687; }
+.ma-mkt-foot { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.ma-mkt-title { font-size: 13.5px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ma-mkt-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #84848E; }
+.ma-mkt-price { font-family: var(--mono); color: #E4E4EE; font-weight: 600; }
+
+/* Profile Edit Modal (No Backdrop Blur) */
+.prof-ov {
+  position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.72);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.prof-ov.open { display: flex; }
+.prof-dlg {
+  width: min(480px, 94vw); border-radius: 14px;
+  background: #141414; border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 28px 80px rgba(0,0,0,0.88); overflow: hidden;
+}
+.prof-hd {
+  padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.prof-hd strong { font-size: 15px; font-weight: 600; color: #FFFFFF; }
+.prof-bd { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 13px; }
+.prof-field { display: flex; flex-direction: column; gap: 6px; }
+.prof-field label { font-size: 12px; color: #9A9AA6; font-weight: 500; }
+.prof-input {
+  height: 36px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12); background: #0E0E0E; color: #FFFFFF;
+  font-size: 13px; outline: none; width: 100%;
+}
+.prof-input:focus { border-color: rgba(255,255,255,0.45); }
+.prof-ft { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+@media (max-width: 900px) {
+  .px-wrap { padding: 8px 16px 88px; }
+  .ma-layout { grid-template-columns: 1fr; padding: 0 12px; gap: 24px; }
+  .ma-av { width: 76px; height: 76px; font-size: 28px; margin-top: -38px; margin-left: 0; }
+  .ma-cover { height: 160px; }
+}
 
 /* Workshop Canvas Projects Grid ("每一个工坊是一个我的项目") */
 .ws-proj-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 900px) { .ws-proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 580px) { .ws-proj-grid { grid-template-columns: 1fr; } }
 .ws-card {
-  border-radius: 12px; background: #111113; overflow: hidden;
+  border-radius: 12px; background: #111111; overflow: hidden;
   display: flex; flex-direction: column; transition: border-color 140ms, transform 140ms;
 }
 .ws-card:hover { transform: translateY(-1px); }
 .ws-cover {
-  position: relative; height: 152px; background: radial-gradient(circle at 50% 45%, #1D1D22, #0B0B0D 78%);
+  position: relative; height: 152px; background: radial-gradient(circle at 50% 45%, #1D1D1D, #0B0B0B 78%);
   display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
   }
 .ws-cover img { width: 100%; height: 100%; object-fit: contain; padding: 14px; display: block; }
 .ws-cover-badge {
   position: absolute; top: 10px; left: 10px;
   font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
-  background: rgba(12,12,14,0.84); border: 1px solid #303038; color: #D8D8E0;
+  background: rgba(12,12,14,0.84); border: 1px solid #303030; color: #D8D8E0;
 }
 .ws-body { padding: 13px 15px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .ws-title { font-size: 14px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
@@ -111,87 +330,98 @@ button { background: none; border: none; cursor: pointer; }
 .ws-acts { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding-top: 10px; }
 .ws-acts-l { display: inline-flex; align-items: center; gap: 6px; }
 .ws-add-card {
-  border-radius: 12px; border: 1px dashed #32323A; background: #0E0E10;
+  border-radius: 12px; border: 1px dashed #323232; background: #0E0E0E;
   min-height: 248px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   color: #9A9AA4; cursor: pointer; transition: border-color 140ms, color 140ms, background 140ms;
 }
-.ws-add-card:hover { border-color: #FFFFFF; color: #FFFFFF; background: #141418; }
+.ws-add-card:hover { border-color: #FFFFFF; color: #FFFFFF; background: #141414; }
 .ws-add-form {
-  border-radius: 12px; background: #141418;
+  border-radius: 12px; background: #141414;
   min-height: 248px; padding: 18px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
 }
 
-/* Asset Toolbar */
-.tb {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  padding-bottom: 12px; }
-.tb-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.tb-tab {
-  height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; color: var(--t2);
-  border: 1px solid transparent; transition: all 130ms;
-}
-.tb-tab:hover { color: var(--t1); background: var(--elevated); }
-.tb-tab.active { color: var(--t1); background: var(--elevated); border-color: var(--b-str); font-weight: 500; }
-.tb-right { display: flex; align-items: center; gap: 8px; }
-.tb-search {
-  height: 30px; width: 200px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--b-def);
-  background: var(--surface); font-size: 12px; color: var(--t1); outline: none;
-}
-.tb-search:focus { border-color: var(--b-str); }
-.seg { display: inline-flex; padding: 2px; border-radius: 8px; border: 1px solid var(--b-def); background: var(--surface); }
-.seg button { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 11.5px; color: var(--t2); }
-.seg button.active { background: #222228; color: var(--t1); font-weight: 500; }
+/* Asset Toolbar legacy stub kept minimal */
 
-/* Compact Linear-Style List View (Default: zero bloated giant cards) */
+/* Modern Clean List View */
 .list-wrap {
-  border-radius: 12px; background: var(--surface); overflow: hidden;
+  border-radius: 14px; background: var(--ui-surface); border: 1px solid rgba(255,255,255,0.06); overflow: hidden;
 }
 .list-head, .list-row {
-  display: grid; grid-template-columns: 28px 1.85fr 0.72fr 0.88fr 1.25fr; align-items: center; gap: 12px;
-  padding: 10px 16px;
+  display: grid; grid-template-columns: 32px 2fr 1fr 0.85fr; align-items: center; gap: 12px;
+  padding: 11px 16px;
 }
 .list-head.no-chk, .list-row.no-chk {
-  grid-template-columns: 1.85fr 0.75fr 0.9fr 1.2fr;
+  grid-template-columns: 2fr 1fr 1fr;
 }
-.ma-chk {
-  width: 15px; height: 15px; border-radius: 4px; accent-color: #FFFFFF; cursor: pointer;
-  margin: 0; display: block;
-}
-.list-row.selected { background: #19191E; }
-.gcard { position: relative; }
-.gcard-chk {
-  position: absolute; top: 9px; right: 9px; z-index: 3;
-  width: 24px; height: 24px; border-radius: 6px;
-  background: rgba(12,12,14,0.78); border: 1px solid rgba(255,255,255,0.2);
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.gcard.selected .gcard-chk { background: #FFFFFF; border-color: #FFFFFF; color: #000000; }
+.list-row { border-top: 1px solid rgba(255,255,255,0.045); cursor: pointer; transition: background 120ms; }
+.list-row.selected { background: color-mix(in srgb, #4487DC 10%, transparent); }
 
-/* Minimalist Floating Bottom Batch MCP Capsule */
+/* Unified Custom SVG Checkbox (Identical in Grid & List Views) */
+.ma-sel-box {
+  width: 20px; height: 20px; border-radius: 6px; padding: 0;
+  background: rgba(18,18,18,0.82); border: 1.5px solid rgba(255,255,255,0.24);
+  color: transparent; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 130ms, border-color 130ms, color 130ms, opacity 140ms;
+}
+.ma-sel-box:hover { border-color: rgba(255,255,255,0.52); background: rgba(34,34,34,0.92); }
+.ma-sel-box.checked { background: #4487DC; border-color: #4487DC; color: #FFFFFF; }
+.ma-sel-box svg { width: 12px; height: 12px; display: block; opacity: 0; transform: scale(0.85); transition: opacity 120ms, transform 120ms; }
+.ma-sel-box.checked svg { opacity: 1; transform: scale(1); }
+.gcard .ma-sel-box {
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  opacity: 0;
+}
+.gcard:hover .ma-sel-box, .gcard.selected .ma-sel-box { opacity: 1; }
+
+/* Prominent Elevated Floating Bottom Batch Action Capsule */
 .ma-batch-dock {
-  position: fixed; bottom: 22px; left: 50%; z-index: 50;
+  position: fixed; bottom: 26px; left: 50%; z-index: 60;
   transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
-  height: 50px; padding: 6px 7px 6px 18px; border-radius: 999px;
-  background: rgba(18,18,20,0.94); border: 1px solid rgba(255,255,255,0.16);
-  box-shadow: 0 22px 60px rgba(0,0,0,0.88);
-  display: inline-flex; align-items: center; gap: 12px; white-space: nowrap;
+  height: 54px; padding: 6px 8px 6px 18px; border-radius: 999px;
+  background: var(--grey-4); border: 1px solid color-mix(in srgb, #4487DC 68%, transparent);
+  box-shadow: 0 20px 56px rgba(0,0,0,0.9);
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
   transition: opacity 180ms ease, transform 200ms cubic-bezier(.22,1,.36,1);
 }
 .ma-batch-dock.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
-.ma-batch-cnt { font-size: 13px; font-weight: 500; color: #FFFFFF; }
-.ma-batch-cnt b { font-family: var(--mono); color: #FFFFFF; }
-.ma-batch-div { width: 1px; height: 18px; background: rgba(255,255,255,0.14); }
+.ma-batch-cnt { font-size: 13px; font-weight: 500; color: #FFFFFF; display: inline-flex; align-items: center; gap: 7px; }
+.ma-batch-dot { width: 8px; height: 8px; border-radius: 50%; background: #4487DC; flex-shrink: 0; }
+.ma-batch-cnt b { font-family: var(--mono); color: #6EA8F0; font-weight: 600; }
+.ma-batch-div { width: 1px; height: 18px; background: rgba(255,255,255,0.16); margin: 0 2px; }
 .ma-batch-ghost {
-  height: 32px; padding: 0 11px; border-radius: 999px;
-  font-size: 12px; color: #C6C6CE; transition: background 120ms, color 120ms;
+  height: 36px; padding: 0 12px; border-radius: 999px; border: none;
+  font-size: 12.5px; color: #BDBDBD; font-weight: 500;
+  transition: background 120ms, color 120ms;
 }
-.ma-batch-ghost:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
-.ma-batch-primary {
-  height: 38px; padding: 0 18px; border-radius: 999px;
-  background: #FFFFFF; color: #000000; font-size: 12.5px; font-weight: 600;
-  display: inline-flex; align-items: center; gap: 6px; transition: background 120ms;
+.ma-batch-ghost:hover { background: rgba(255,255,255,0.09); color: #FFFFFF; }
+.ma-batch-btn {
+  height: 38px; padding: 0 15px; border-radius: 999px; border: none;
+  background: rgba(255,255,255,0.08); color: #F0F0F0; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background 130ms, color 130ms;
 }
-.ma-batch-primary:hover { background: #EAEAEA; }
+.ma-batch-btn:hover { background: rgba(255,255,255,0.16); color: #FFFFFF; }
+.ma-batch-sw-wrap { position: relative; display: inline-flex; }
+.ma-batch-sw-menu {
+  position: absolute; bottom: calc(100% + 12px); right: 0; left: auto; transform: none;
+  width: 196px; padding: 6px; border-radius: 12px;
+  background: var(--grey-3); border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 20px 52px rgba(0,0,0,0.85);
+  display: none; flex-direction: column; gap: 2px; z-index: 70;
+}
+.ma-batch-sw-wrap.open .ma-batch-sw-menu { display: flex; }
+.ma-batch-sw-hd {
+  padding: 6px 10px 7px; font-size: 11px; color: #848484;
+  border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 3px;
+}
+.ma-batch-sw-item {
+  width: 100%; height: 34px; padding: 0 10px; border-radius: 8px; text-align: left;
+  display: flex; align-items: center; gap: 9px;
+  font-size: 12.5px; color: #E2E2E2; transition: background 120ms, color 120ms;
+}
+.ma-batch-sw-item:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+.ma-batch-sw-ico { width: 16px; height: 16px; flex-shrink: 0; color: #D4D4D4; }
 
 /* Figma-Style Compact MCP Share Popover Modal */
 .ma-mcp-ov {
@@ -201,7 +431,7 @@ button { background: none; border: none; cursor: pointer; }
 .ma-mcp-ov.open { display: flex; }
 .ma-mcp-card {
   width: min(470px, 92vw); border-radius: 14px;
-  background: #111113; border: 1px solid #2A2A30;
+  background: #111111; border: 1px solid #2A2A2A;
   box-shadow: 0 28px 84px rgba(0,0,0,0.88);
   overflow: hidden; display: flex; flex-direction: column;
 }
@@ -211,7 +441,7 @@ button { background: none; border: none; cursor: pointer; }
 .ma-mcp-hd strong { font-size: 14px; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 7px; }
 .ma-mcp-x {
   width: 28px; height: 28px; border-radius: 7px; color: #8A8A94;
-  border: 1px solid #2A2A30; background: #17171B; font-size: 15px;
+  border: 1px solid #2A2A2A; background: #171717; font-size: 15px;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .ma-mcp-x:hover { color: #FFFFFF; border-color: #4A4A54; }
@@ -223,26 +453,27 @@ button { background: none; border: none; cursor: pointer; }
 .ma-mcp-v.mono { font-family: var(--mono); font-size: 11.5px; }
 .ma-mcp-v.ok { color: #86EFAC; }
 .ma-mcp-seg {
-  display: inline-flex; padding: 2px; border-radius: 7px;
-  background: #18181C; border: 1px solid #2A2A32;
+  display: inline-flex; padding: 2px; border-radius: 8px;
+  background: #111111; border: 1px solid rgba(255,255,255,0.06);
 }
 .ma-mcp-seg button {
-  height: 24px; padding: 0 9px; border-radius: 5px; font-size: 11.5px; color: #9A9AA4;
+  height: 24px; padding: 0 9px; border-radius: 6px; font-size: 11.5px; color: #9A9A9A;
+  transition: background 130ms, color 130ms;
 }
-.ma-mcp-seg button.active { background: #FFFFFF; color: #000000; font-weight: 600; }
+.ma-mcp-seg button.active { background: #2C2C2C; color: #FFFFFF; font-weight: 500; }
 .ma-mcp-prompt {
   padding: 12px 13px; border-radius: 10px;
-  border: 1px solid #2A2A32; background: #0B0B0D;
-  font-family: var(--mono); font-size: 12px; line-height: 1.6; color: #E4E4EC;
+  border: 1px solid rgba(255,255,255,0.06); background: #111111;
+  font-family: var(--mono); font-size: 12px; line-height: 1.6; color: #E4E4E4;
   word-break: break-all; white-space: pre-wrap;
 }
 .ma-mcp-prompt .at { color: #93C5FD; }
 .ma-mcp-cta {
-  width: 100%; height: 38px; border-radius: 9px;
-  background: #FFFFFF; color: #000000; font-size: 13px; font-weight: 600;
-  transition: background 120ms;
+  width: 100%; height: 38px; border-radius: 999px;
+  background: #2A2A2A; color: #F0F0F0; font-size: 13px; font-weight: 500;
+  transition: background 130ms, color 130ms;
 }
-.ma-mcp-cta:hover { background: #EAEAEA; }
+.ma-mcp-cta:hover { background: #363636; color: #FFFFFF; }
 .ma-mcp-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   font-size: 11.5px; color: #7C7C86;
@@ -251,17 +482,17 @@ button { background: none; border: none; cursor: pointer; }
 .ma-mcp-link:hover { color: #FFFFFF; text-decoration: underline; }
 .list-head {
   font-family: var(--mono); font-size: 11px; color: var(--t3);
-  background: #0E0E11;
+  background: #0E0E0E;
 }
 .list-row {
   cursor: pointer; transition: background 130ms;
 }
 .list-row:last-child { border-bottom: none; }
-.list-row:hover { background: #16161B; }
+.list-row:hover { background: #161616; }
 .row-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .thumb-sm {
   width: 42px; height: 42px; border-radius: 8px; flex-shrink: 0; overflow: hidden;
-  background: #0C0C10;
+  background: #0C0C0C;
   display: flex; align-items: center; justify-content: center;
 }
 .thumb-orb { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset -4px -4px 8px rgba(0,0,0,0.65); }
@@ -278,25 +509,69 @@ button { background: none; border: none; cursor: pointer; }
 
 .row-acts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .act-btn {
-  height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--b-def); background: var(--elevated);
-  font-size: 11.5px; color: var(--t2); transition: all 130ms;
+  height: 28px; padding: 0 11px; border-radius: 999px; border: none;
+  background: rgba(255,255,255,0.06); font-size: 12px; font-weight: 500; color: #D4D4D4;
+  display: inline-flex; align-items: center; gap: 4px; transition: background 120ms, color 120ms;
 }
-.act-btn:hover { border-color: var(--b-str); color: var(--t1); background: var(--hover); }
-.act-btn.ws { border-color: #484848; color: #FFFFFF; }
-.act-btn.ws:hover { background: #262626; }
+.act-btn:hover { background: rgba(255,255,255,0.12); color: #FFFFFF; }
+.act-btn.ws { background: var(--grey-5); color: #F0F0F0; }
+.act-btn.ws:hover { background: var(--grey-6); color: #FFFFFF; }
 
-/* Compact Optional Grid View */
+/* Asset Library 2.0 Style Visual Grid (4-col matched to Asset Library card width & 12px gutter) */
 .grid-wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 900px) { .grid-wrap { grid-template-columns: repeat(2, 1fr); } .list-head, .list-row { grid-template-columns: 1.6fr 0.8fr 1fr; } .col-spec { display: none; } }
+@media (max-width: 1220px) { .grid-wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 780px) { .grid-wrap { grid-template-columns: repeat(2, 1fr); } .list-head, .list-row { grid-template-columns: 1.6fr 1fr; } .col-spec { display: none; } }
 .gcard {
-  border-radius: 12px; background: var(--surface); overflow: hidden; cursor: pointer;
+  position: relative; border-radius: 12px; background: var(--ui-surface);
+  border: 1px solid transparent; overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; transition: border-color 140ms, background 140ms;
 }
-.gcard:hover { border-color: var(--b-str); }
+.gcard:hover { border-color: rgba(255,255,255,0.12); background: #1B1B1B; }
+.gcard.selected { border-color: color-mix(in srgb, #4487DC 32%, transparent); }
 .gthumb {
-  height: 132px; background: radial-gradient(circle at 50% 42%, #1D1D24, #0A0A0D);
-  display: flex; align-items: center; justify-content: center; position: relative;
+  aspect-ratio: 4 / 3; background: transparent; padding: 14px;
+  display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
 }
-.gfoot { padding: 10px 11px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.gthumb img { transition: transform 220ms cubic-bezier(.22,1,.36,1); }
+.gcard:hover .gthumb img { transform: scale(1.04); }
+.gcard-ai {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  padding: 2px 7px; border-radius: 6px; background: rgba(18,18,18,0.82);
+  font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: #D4D4D4;
+}
+.gcard-hover-acts {
+  position: absolute; right: 10px; bottom: 10px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 5px;
+  opacity: 0; transform: translateY(4px); transition: opacity 140ms, transform 140ms;
+}
+.gcard:hover .gcard-hover-acts { opacity: 1; transform: translateY(0); }
+.gcard-qbtn {
+  height: 26px; padding: 0 10px; border-radius: 999px;
+  background: rgba(26,26,26,0.92); color: #EFEFEF; font-size: 11px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 4px; transition: background 120ms, color 120ms;
+}
+.gcard-qbtn:hover { background: var(--grey-6); color: #FFFFFF; }
+.gcard-qbtn.ico { width: 26px; padding: 0; justify-content: center; }
+.gfoot { padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
+.gfoot-sub { font-size: 11.5px; color: #7C7C7C; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Minimal Numeric-Only Pager (Unified with My Messages) */
+.ma-pager {
+  margin-top: 18px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.ma-pager-info { font-family: var(--mono); font-size: 12px; color: #787878; }
+.ma-pager-nums { display: inline-flex; align-items: center; gap: 5px; }
+.ma-pg-btn {
+  min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.05); color: #B4B4B4;
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms, color 120ms;
+}
+.ma-pg-btn:hover { background: rgba(255,255,255,0.11); color: #FFFFFF; }
+.ma-pg-btn.active { background: var(--grey-5); color: #FFFFFF; font-weight: 600; }
+.ma-pg-dots { color: #666666; font-size: 12px; padding: 0 4px; user-select: none; }
 
 /* Bottom Studio Orders & Creator Strip */
 .sub-sec {
@@ -306,14 +581,27 @@ button { background: none; border: none; cursor: pointer; }
 .sub-hd { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; }
 .ord-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 9px 12px; border-radius: 8px; background: #0D0D10; font-size: 12.5px;
+  padding: 9px 12px; border-radius: 8px; background: #0D0D0D; font-size: 12.5px;
 }
 .toast {
-  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 99;
-  padding: 9px 16px; border-radius: 10px; background: #16161C; border: 1px solid rgba(232,194,122,0.42);
-  color: var(--t1); font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 180ms;
+  position: fixed; top: 16px; left: 50%; transform: translate(-50%, -14px); z-index: 9999;
+  max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
+  background: #49CC76; border: none; color: #FFFFFF;
+  font-size: 13.5px; font-weight: 500; line-height: 20px; text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0; pointer-events: none;
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.toast.show { opacity: 1; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.toast--success { background: #49CC76; color: #FFFFFF; }
+.toast.toast--info { background: #4487DC; color: #F9F9F9; }
+.toast.toast--warn { background: #FBE94E; color: #363636; }
+.toast.toast--error { background: #E35947; color: #F9F9F9; }
+html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) transparent; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.16); }
 </style>
 </head>
 <body>
@@ -342,78 +630,169 @@ button { background: none; border: none; cursor: pointer; }
   </header>
 
   <main class="px-wrap">
-    <div class="px-top">
-      <div>
-        <h1 class="px-h1" id="ma-page-title">个人中心</h1>
-        <p class="px-sub" id="ma-page-sub">管理你的灵感、我的资产、工坊画布与授权证书</p>
-      </div>
-      <div class="px-top-acts">
-        <button type="button" class="btn-s" id="ma-creator-btn" onclick="navTo('creator_studio')">创作者工作室 →</button>
-        <button type="button" class="btn-p" id="ma-new-ws-btn" style="background:#FFFFFF;color:#000000">＋ 新建工坊画布</button>
-      </div>
+    <!-- Behance-Style Full-Width Cover Banner -->
+    <div class="ma-cover" id="ma-cover">
+      <img class="ma-cover-img" id="ma-cover-img" src="assets/profile-default-cover.jpg?v=2" alt="个人主页封面" />
+      <input type="file" id="ma-cover-file" accept="image/*" hidden />
+      <button type="button" class="ma-cover-upload" id="ma-cover-btn" title="更换主页封面">更换封面</button>
     </div>
 
-    <!-- 4-Card Data Hub KPI Strip (No duplicate credits card — credits live in global topbar) -->
-    <section class="kpi-grid" aria-label="个人中心数据概览">
-      <button type="button" class="kpi-card active" data-kpi-tab="concept">
-        <span class="kpi-k"><span>灵感</span><span>2D</span></span>
-        <span class="kpi-v" id="kpi-2d">0</span>
-      </button>
-      <button type="button" class="kpi-card" data-kpi-tab="3d">
-        <span class="kpi-k"><span>我的资产</span><span>3D</span></span>
-        <span class="kpi-v b" id="kpi-3d">0</span>
-      </button>
-      <button type="button" class="kpi-card" data-kpi-tab="projects">
-        <span class="kpi-k"><span>工坊画布</span><span>WORKSHOP</span></span>
-        <span class="kpi-v" id="kpi-proj">0</span>
-      </button>
-      <button type="button" class="kpi-card" data-kpi-tab="certs">
-        <span class="kpi-k"><span>授权证书</span><span>CERT</span></span>
-        <span class="kpi-v g" id="kpi-certs">0</span>
-      </button>
-    </section>
-
-    <!-- Compact Asset & Workshop Workspace -->
-    <section>
-      <div class="tb">
-        <div class="tb-tabs" id="ma-tabs">
-          <button type="button" class="tb-tab active" data-tab="concept">灵感</button>
-          <button type="button" class="tb-tab" data-tab="3d">我的资产</button>
-          <button type="button" class="tb-tab" data-tab="projects">工坊画布</button>
-          <button type="button" class="tb-tab" data-tab="certs">授权证书</button>
-        </div>
-        <div class="tb-right">
-          <input id="ma-search" class="tb-search" type="text" placeholder="搜索灵感、资产或工坊画布…" />
-          <div class="seg" id="ma-view-seg" role="group" aria-label="视图切换">
-            <button type="button" class="active" data-view="list">列表</button>
-            <button type="button" data-view="grid">紧凑网格</button>
+    <!-- Behance-Style 2-Column Layout: Left Profile Rail + Right Works & Workspace -->
+    <div class="ma-layout">
+      <aside class="ma-side" aria-label="个人资料与空间概览">
+        <div class="ma-av" id="ma-av">林</div>
+        <div class="ma-ident">
+          <div class="ma-name-row">
+            <h1 class="px-h1" id="ma-page-title">林蔚</h1>
+            <span class="ma-space-badge" id="ma-space-badge">个人空间</span>
           </div>
         </div>
-      </div>
 
-      <div id="ma-container" style="margin-top:14px"></div>
-    </section>
+        <div class="ma-meta-list" id="ma-meta-list"></div>
 
-    <!-- Artist Refinement & Studio Orders -->
-    <section class="sub-sec" id="ma-orders-sec">
-      <div class="sub-hd">
-        <span>模型师精修与上架记录</span>
-        <button type="button" style="font-size:12px;color:var(--amber)" onclick="navTo('creator_studio')">查看全部工单 →</button>
-      </div>
-      <div id="ma-orders"></div>
-    </section>
+        <div class="ma-btn-stack">
+          <button type="button" class="ma-btn-pri" id="ma-edit-prof-btn">编辑个人资料</button>
+          <button type="button" class="ma-btn-sec" id="ma-publish-btn">＋ 上架作品到市场</button>
+          <button type="button" class="ma-btn-sec" id="ma-inbox-btn" onclick="try{window.parent.postMessage({type:'pbrmax-open-inbox',creator:null},'*')}catch(_){}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.4c0-1.7-.6-3.3-1.8-4.5A6.1 6.1 0 0 0 12 2a6.1 6.1 0 0 0-4.2 1.9A6.4 6.4 0 0 0 6 8.4c0 5.4-2.5 7.6-2.5 7.6h17S18 13.8 18 8.4Z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
+            <span>我的消息</span>
+            <span class="ma-inbox-pill" id="ma-inbox-cnt" hidden>0</span>
+          </button>
+        </div>
+
+        <div class="ma-verify-card" id="ma-verify-card">
+          <span class="ma-verify-ico" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          </span>
+          <div class="ma-verify-t">创作者认证与分成</div>
+          <p class="ma-verify-p">开通创作者市场发布权限与 80% 交易分成，在个人主页展示认证徽章。</p>
+          <button type="button" class="ma-verify-btn" id="ma-creator-btn" onclick="navTo('creator_studio')">前往创作者工作室</button>
+        </div>
+
+        <div class="ma-stat-table" aria-label="空间统计">
+          <button type="button" class="ma-stat-row" data-kpi-tab="market_works" id="stat-row-mkt">
+            <span>市场作品</span><strong id="kpi-mkt">0</strong>
+          </button>
+          <button type="button" class="ma-stat-row" data-kpi-tab="3d">
+            <span>我的资产</span><strong id="kpi-3d">0</strong>
+          </button>
+          <button type="button" class="ma-stat-row" data-kpi-tab="projects">
+            <span>工坊画布</span><strong id="kpi-proj">0</strong>
+          </button>
+          <button type="button" class="ma-stat-row" data-kpi-tab="concept">
+            <span>灵感收藏</span><strong id="kpi-2d">0</strong>
+          </button>
+          <button type="button" class="ma-stat-row" data-kpi-tab="certs" id="stat-row-certs" hidden>
+            <span>授权证书</span><strong id="kpi-certs">0</strong>
+          </button>
+          <div class="ma-stat-div"></div>
+          <div class="ma-stat-row"><span>关注者</span><strong id="ma-followers-v">128</strong></div>
+          <div class="ma-stat-row"><span>关注</span><strong id="ma-following-v">24</strong></div>
+        </div>
+      </aside>
+
+      <section class="ma-main" aria-label="作品与工作台">
+        <div class="ma-tabbar">
+          <div class="tb-tabs" id="ma-tabs">
+            <button type="button" class="tb-tab active" data-tab="market_works" id="tab-mkt">市场作品 <span class="tb-tab-cnt" id="tab-cnt-mkt">0</span></button>
+            <span class="tb-tab-sep" id="tab-sep-mkt" aria-hidden="true"></span>
+            <button type="button" class="tb-tab" data-tab="3d">我的资产 <span class="tb-tab-cnt" id="tab-cnt-3d">0</span></button>
+            <button type="button" class="tb-tab" data-tab="projects">工坊画布 <span class="tb-tab-cnt" id="tab-cnt-proj">0</span></button>
+            <button type="button" class="tb-tab" data-tab="concept">灵感 <span class="tb-tab-cnt" id="tab-cnt-2d">0</span></button>
+            <button type="button" class="tb-tab" data-tab="certs" hidden>授权证书 <span class="tb-tab-cnt" id="tab-cnt-certs">0</span></button>
+          </div>
+        </div>
+
+        <div class="ma-util-row" id="ma-util-row">
+          <div class="ma-util-l">
+            <input id="ma-search" class="tb-search" type="text" placeholder="搜索作品、资产或工坊画布…" />
+            <div class="ma-kind-pills" id="ma-kind-pills" hidden></div>
+          </div>
+          <div class="tb-right">
+            <button type="button" class="btn-p" id="ma-new-ws-btn" hidden>＋ 新建工坊画布</button>
+            <div class="seg" id="ma-view-seg" role="group" aria-label="视图切换">
+              <button type="button" class="active" data-view="grid">网格</button>
+              <button type="button" data-view="list">列表</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="ma-container"></div>
+
+        <!-- Artist Refinement & Studio Orders -->
+        <section class="sub-sec" id="ma-orders-sec">
+          <div class="sub-hd">
+            <span>模型师精修与上架记录</span>
+            <button type="button" style="font-size:12px;color:var(--amber)" onclick="navTo('creator_studio')">查看全部工单 →</button>
+          </div>
+          <div id="ma-orders"></div>
+        </section>
+      </section>
+    </div>
   </main>
 
-  <!-- Floating Bottom Batch MCP Bar (3D Multi-Select) -->
+  <!-- Edit Profile Modal -->
+  <div class="prof-ov" id="prof-edit-ov" role="dialog" aria-modal="true" aria-labelledby="prof-edit-title">
+    <div class="prof-dlg">
+      <div class="prof-hd">
+        <strong id="prof-edit-title">编辑个人资料</strong>
+        <button type="button" class="ma-mcp-x" id="prof-edit-close" aria-label="关闭">×</button>
+      </div>
+      <form class="prof-bd" id="prof-edit-form">
+        <div class="prof-field">
+          <label for="pe-name">显示名称</label>
+          <input id="pe-name" class="prof-input" type="text" maxlength="24" placeholder="你的昵称或工作室名" />
+        </div>
+        <div class="prof-field">
+          <label for="pe-headline">头衔 / 专长方向</label>
+          <input id="pe-headline" class="prof-input" type="text" maxlength="48" placeholder="例如：3D 场景与硬表面材质美术师" />
+        </div>
+        <div class="prof-field">
+          <label for="pe-company">所属工作室 / 公司</label>
+          <input id="pe-company" class="prof-input" type="text" maxlength="40" placeholder="例如：独立创作者 / XX 工作室" />
+        </div>
+        <div class="prof-field">
+          <label for="pe-city">所在地</label>
+          <input id="pe-city" class="prof-input" type="text" maxlength="32" placeholder="例如：上海 · 中国" />
+        </div>
+        <div class="prof-field">
+          <label for="pe-website">个人网站 / 作品集链接</label>
+          <input id="pe-website" class="prof-input" type="text" maxlength="64" placeholder="例如：pbrmax.cn/linwei" />
+        </div>
+        <div class="prof-ft">
+          <button type="button" class="act-btn" id="prof-edit-cancel" style="height:34px;padding:0 14px;border-radius:999px">取消</button>
+          <button type="submit" class="btn-p" style="height:34px;padding:0 18px">保存资料</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Bottom Batch Action Capsule (Multi-Select) -->
   <div class="ma-batch-dock" id="ma-batch-dock" role="region" aria-label="批量操作栏">
-    <span class="ma-batch-cnt">已选 <b id="ma-sel-cnt">0</b> 件 3D</span>
+    <span class="ma-batch-cnt"><span class="ma-batch-dot" aria-hidden="true"></span>已选 <b id="ma-sel-cnt">0</b> 件</span>
     <span class="ma-batch-div"></span>
     <button type="button" class="ma-batch-ghost" id="ma-sel-clear">取消选择</button>
-    <button type="button" class="ma-batch-ghost" id="ma-sel-dl">导出所选清单</button>
-    <button type="button" class="ma-batch-primary" id="ma-sel-mcp">
-      <svg width="14" height="14" aria-hidden="true" data-iconoir="link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 11.9976C14 9.5059 11.683 7 8.85714 7C8.52241 7 7.41904 7.00001 7.14286 7.00001C4.30254 7.00001 2 9.23752 2 11.9976C2 14.376 3.70973 16.3664 6 16.8714C6.36756 16.9525 6.75006 16.9952 7.14286 16.9952" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M10 11.9976C10 14.4893 12.317 16.9952 15.1429 16.9952C15.4776 16.9952 16.581 16.9952 16.8571 16.9952C19.6975 16.9952 22 14.7577 22 11.9976C22 9.6192 20.2903 7.62884 18 7.12383C17.6324 7.04278 17.2499 6.99999 16.8571 6.99999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>发送给 Agent (MCP)</span>
+    <button type="button" class="ma-batch-btn" id="ma-sel-dl">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span>下载资产包</span>
     </button>
+    <button type="button" class="ma-batch-btn" id="ma-sel-mcp">
+      <span>MCP 导出</span>
+    </button>
+    <div class="ma-batch-sw-wrap" id="ma-sw-wrap">
+      <button type="button" class="ma-batch-btn" id="ma-sel-sw" aria-haspopup="menu" aria-expanded="false">
+        <span>导出至软件</span>
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+      </button>
+      <div class="ma-batch-sw-menu" id="ma-sw-menu" role="menu">
+        <div class="ma-batch-sw-hd">批量导出至 3D 软件</div>
+        <button type="button" class="ma-batch-sw-item" role="menuitem" data-batch-eng="Unreal Engine 5"><svg class="ma-batch-sw-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm0 23.52A11.52 11.52 0 1123.52 12 11.52 11.52 0 0112 23.52zm7.13-9.791c-.206.997-1.126 3.557-4.06 4.942l-1.179-1.325-1.988 2a7.338 7.338 0 01-5.804-2.978 2.859 2.859 0 00.65.123c.326.006.678-.114.678-.66v-5.394a.89.89 0 00-1.116-.89c-.92.212-1.656 2.509-1.656 2.509a7.304 7.304 0 012.528-5.597 7.408 7.408 0 013.73-1.721c-1.006.573-1.57 1.507-1.57 2.29 0 1.262.76 1.109.984.923v7.28a1.157 1.157 0 00.148.256 1.075 1.075 0 00.88.445c.76 0 1.747-.868 1.747-.868V9.172c0-.6-.452-1.324-.905-1.572 0 0 .838-.149 1.484.346a5.537 5.537 0 01.387-.425c1.508-1.48 2.929-1.902 4.112-2.112 0 0-2.151 1.69-2.151 3.96 0 1.687.043 5.801.043 5.801.799.771 1.986-.342 3.059-1.441Z"/></svg><span>Unreal Engine 5</span></button>
+        <button type="button" class="ma-batch-sw-item" role="menuitem" data-batch-eng="Blender"><svg class="ma-batch-sw-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.51 13.214c.046-.8.438-1.506 1.03-2.006a3.424 3.424 0 0 1 2.212-.79c.85 0 1.631.3 2.211.79.592.5.983 1.206 1.028 2.005.045.823-.285 1.586-.865 2.153a3.389 3.389 0 0 1-2.374.938 3.393 3.393 0 0 1-2.376-.938c-.58-.567-.91-1.33-.865-2.152M7.35 14.831c.006.314.106.922.256 1.398a7.372 7.372 0 0 0 1.593 2.757 8.227 8.227 0 0 0 2.787 2.001 8.947 8.947 0 0 0 3.66.76 8.964 8.964 0 0 0 3.657-.772 8.285 8.285 0 0 0 2.785-2.01 7.428 7.428 0 0 0 1.592-2.762 6.964 6.964 0 0 0 .25-3.074 7.123 7.123 0 0 0-1.016-2.779 7.764 7.764 0 0 0-1.852-2.043h.002L13.566 2.55l-.02-.015c-.492-.378-1.319-.376-1.86.002-.547.382-.609 1.015-.123 1.415l-.001.001 3.126 2.543-9.53.01h-.013c-.788.001-1.545.518-1.695 1.172-.154.665.38 1.217 1.2 1.22V8.9l4.83-.01-8.62 6.617-.034.025c-.813.622-1.075 1.658-.563 2.313.52.667 1.625.668 2.447.004L7.414 14s-.069.52-.063.831zm12.09 1.741c-.97.988-2.326 1.548-3.795 1.55-1.47.004-2.827-.552-3.797-1.538a4.51 4.51 0 0 1-1.036-1.622 4.282 4.282 0 0 1 .282-3.519 4.702 4.702 0 0 1 1.153-1.371c.942-.768 2.141-1.183 3.396-1.185 1.256-.002 2.455.41 3.398 1.175.48.391.87.854 1.152 1.367a4.28 4.28 0 0 1 .522 1.706 4.236 4.236 0 0 1-.239 1.811 4.54 4.54 0 0 1-1.035 1.626"/></svg><span>Blender</span></button>
+        <button type="button" class="ma-batch-sw-item" role="menuitem" data-batch-eng="Unity"><svg class="ma-batch-sw-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12.9288 4.2939 3.7997 2.1929c.1366.077.1415.2905 0 .3675l-4.515 2.6076a.4192.4192 0 0 1-.4246 0L7.274 6.8543c-.139-.0745-.1415-.293 0-.3675l3.7972-2.193V0L1.3758 5.5977V16.793l3.7177-2.1456v-4.3858c-.0025-.1565.1813-.2682.318-.1838l4.5148 2.6076a.4252.4252 0 0 1 .2136.3676v5.2127c.0025.1565-.1813.2682-.3179.1838l-3.7996-2.1929-3.7178 2.1457L12 24l9.6954-5.5977-3.7178-2.1457-3.7996 2.1929c-.1341.082-.3229-.0248-.3179-.1838V13.053c0-.1565.087-.2956.2136-.3676l4.5149-2.6076c.134-.082.3228.0224.3179.1838v4.3858l3.7177 2.1456V5.5977L12.9288 0Z"/></svg><span>Unity</span></button>
+        <button type="button" class="ma-batch-sw-item" role="menuitem" data-batch-eng="Cinema 4D"><svg class="ma-batch-sw-ico" viewBox="-6 0 110.26 111" fill="none" aria-hidden="true"><path d="M 45.3053,1.0214707 3.81673,24.954901 C 1.44985,26.316801 0,28.842601 0,31.566601 v 47.8668 c 0,2.7239 1.46224,5.2497 3.81673,6.6117 L 45.3053,109.979 c 2.3668,1.361 5.279,1.361 7.6459,0 L 94.4396,86.045101 c 2.3669,-1.362 3.8168,-3.8878 3.8168,-6.6117 v -47.8668 c 0,-2.724 -1.4623,-5.2498 -3.8168,-6.6117 L 52.9512,1.0214707 c -2.3669,-1.36196095 -5.2791,-1.36196095 -7.6459,0 z" fill="currentColor" opacity="0.28"/><path d="m 84.1977,55.618901 c 0,-2.4477 -0.0121,-4.7863 -0.4972,-7.2037 -0.2426,-1.2299 -0.5397,-3.3929 -1.2856,-4.9015 -0.3031,-0.6179 -0.6852,-1.1269 -1.1703,-1.4177 -3.6564,-2.1871 -6.1305,4.9681 -6.5064,7.4279 -2.3285,15.4374 -6.5853,22.0777 -11.1695,26.9609 0,0 -0.0061,0.0061 -0.0182,0.0243 -0.285,0.3029 -0.57,0.5937 -0.855,0.8845 -2.0617,1.9933 -7.6889,6.5736 -15.8871,6.6887 -6.555,-0.0908 -13.0796,-2.6112 -18.0823,-7.6096 -5.0026,-4.9984 -7.5251,-11.5175 -7.6161,-18.0668 0.1152,-8.1852 4.7055,-13.8137 6.6944,-15.8737 0.2911,-0.2847 0.5822,-0.5695 0.8853,-0.8542 0.0182,-0.0121 0.0243,-0.0182 0.0243,-0.0182 4.8935,-4.5864 11.5333,-8.8395 26.9839,-11.1661 2.4619,-0.3695 9.6172,-2.8475 7.4342,-6.5009 -0.2911,-0.4847 -0.8004,-0.8663 -1.4189,-1.1693 -1.5099,-0.7452 -3.6808,-1.0421 -4.9056,-1.2844 -2.4134,-0.4786 -4.7541,-0.4908 -7.2038,-0.4908 -19.1798,0 -34.7334,15.5404 -34.7334,34.7039 0,9.2455 3.5533,17.8851 10.0598,24.4526 h 0.0667 v 0.0667 c 6.5731,6.5009 15.2201,10.0512 24.4735,10.0512 19.1737,0 34.7334,-15.5404 34.7334,-34.7038 z" fill="currentColor"/><path d="m 62.2045,68.057501 c 0.0545,-0.0485 0.1152,-0.103 0.1697,-0.1515 2.2497,-2.0418 3.4685,-4.2835 3.7778,-4.8893 1.9222,-4.2168 3.0258,-8.8456 3.7171,-13.3896 0.0061,-0.0606 1.0551,-6.0526 4.4448,-7.646 0.1273,-0.0606 0.2546,-0.1091 0.382,-0.1515 -1.0248,-2.2114 -2.4498,-4.2834 -4.275,-6.1071 -0.1334,-0.1333 -0.2668,-0.2544 -0.4002,-0.3877 -0.1274,-0.1333 -0.2547,-0.2727 -0.3881,-0.3999 -1.8252,-1.8236 -3.899,-3.2474 -6.1123,-4.2713 -0.0424,0.1272 -0.091,0.2544 -0.1516,0.3817 -1.6008,3.3867 -7.5979,4.4349 -7.6525,4.4409 -4.5478,0.6847 -9.1806,1.7934 -13.401,3.714 -0.5518,0.2787 -2.4437,1.3087 -4.3174,3.1687 -0.0243,0.0242 -0.0425,0.0424 -0.0667,0.0605 -0.0364,0.0364 -0.0728,0.0788 -0.1152,0.1212 -0.097,0.103 -0.2001,0.206 -0.2971,0.3151 -6.2639,6.719 -5.9608,17.4004 0.7943,24.1497 6.5732,6.5675 16.8816,7.028 23.6246,1.2783 0.0909,-0.0787 0.1819,-0.1514 0.2728,-0.2302 z" fill="currentColor" opacity="0.72"/></svg><span>Cinema 4D</span></button>
+        <button type="button" class="ma-batch-sw-item" role="menuitem" data-batch-eng="Maya"><svg class="ma-batch-sw-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.348 0 .69 2.203v16.875l3.657-2.203h17.297V1.219c0-.67-.551-1.219-1.22-1.219H4.349zm18.297 3.75v14.125H4.627l-1.943 1.17v3.736c0 .67.55 1.219 1.218 1.219H23.31V3.75h-.664zm-14.471.025h2.937l1.885 7.508 1.977-7.48-.012-.028h2.857v9.354h-2.216v-6.04l-1.565 6.026v.014h-2.203l-1.656-6.28v6.28H8.174V3.775zm1.33 14.762h1.18l1.068 3.543h-.902l-.217-.773H9.568l-.197.773h-.88l1.013-3.543zm1.918 0h.932l.648 1.494.643-1.494h.894l-1.113 2.133v1.41h-.887v-1.406l-1.117-2.137zm3.826 0h1.18l1.068 3.543h-.9l-.217-.773h-1.065l-.197.773h-.88l1.011-3.543zm-5.156.582-.362 1.53h.73l-.368-1.53zm5.744 0-.36 1.53h.73l-.37-1.53z"/></svg><span>Maya</span></button>
+      </div>
+    </div>
   </div>
 
   <!-- Figma-Style Compact MCP Share Popover -->
@@ -456,9 +835,206 @@ function openWorkshopWith(assetOrId) {
 }
 
 (function () {
-  var st = { tab: 'concept', view: 'list', q: '' };
+  var st = { tab: 'market_works', view: 'grid', kind: 'all', page: 1, q: '' };
   var selected3dIds = new Set();
   var mcpShareState = { open: false, kind: 'batch', title: '', items: [], target: 'ue5', copied: false, ptr: '' };
+
+  var SELF_PROF_KEY = 'pbrmax.profile.self.v1';
+  var DEFAULT_SELF_PROF = {
+    name: '林蔚',
+    headline: '3D 场景与硬表面材质美术师',
+    company: '独立创作者',
+    city: '上海 · 中国',
+    website: 'pbrmax.cn/linwei',
+    cover: 'assets/profile-default-cover.jpg?v=2'
+  };
+  function loadSelfProfile() {
+    try {
+      var raw = localStorage.getItem(SELF_PROF_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (!parsed.cover || parsed.cover === 'assets/live/banners/27_SC70m841.webp' || parsed.cover === 'assets/profile-default-cover.jpg') {
+            parsed.cover = DEFAULT_SELF_PROF.cover;
+          }
+          return Object.assign({}, DEFAULT_SELF_PROF, parsed);
+        }
+      }
+    } catch (_) {}
+    return Object.assign({}, DEFAULT_SELF_PROF);
+  }
+  function saveSelfProfile(p) {
+    try { localStorage.setItem(SELF_PROF_KEY, JSON.stringify(p)); } catch (_) {}
+  }
+  function loadMyMarketWorks() {
+    if (window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.getMyWorks) {
+      return window.PBRMAX_CREATOR.getMyWorks().filter(function (w) { return w.status !== 'offline'; });
+    }
+    try {
+      var raw = localStorage.getItem('pbrmax.market.published.v1');
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.filter(function (w) { return w && w.status !== 'offline'; });
+      }
+    } catch (_) {}
+    return [];
+  }
+  function readInboxUnreadCount() {
+    try {
+      var raw = localStorage.getItem('pbrmax.inbox.v2');
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.reduce(function (s, t) { return s + (t.unread || 0); }, 0);
+      }
+    } catch (_) {}
+    return 2;
+  }
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function openEditProfileModal() {
+    var prof = loadSelfProfile();
+    document.getElementById('pe-name').value = prof.name || '';
+    document.getElementById('pe-headline').value = prof.headline || '';
+    document.getElementById('pe-company').value = prof.company || '';
+    document.getElementById('pe-city').value = prof.city || '';
+    document.getElementById('pe-website').value = prof.website || '';
+    document.getElementById('prof-edit-ov').classList.add('open');
+    setTimeout(function () { var n = document.getElementById('pe-name'); if (n) n.focus(); }, 30);
+  }
+  function closeEditProfileModal() {
+    document.getElementById('prof-edit-ov').classList.remove('open');
+  }
+  function renderSelfSidebar(isEnt, crState) {
+    var prof = loadSelfProfile();
+    var displayName = isEnt
+      ? ((crState && crState.enterpriseProfile && crState.enterpriseProfile.company) || '青岚互娱工作室')
+      : (prof.name || ((crState && crState.personalProfile && crState.personalProfile.name) || '林蔚'));
+    var avEl = document.getElementById('ma-av');
+    if (avEl) avEl.textContent = displayName.slice(0, 1);
+    var pTitle = document.getElementById('ma-page-title');
+    if (pTitle) pTitle.textContent = displayName;
+    var isCreatorVerified = Boolean(!isEnt && window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isVerified());
+    var badgeEl = document.getElementById('ma-space-badge');
+    if (badgeEl) {
+      badgeEl.textContent = isEnt ? '企业空间' : (isCreatorVerified ? '认证创作者' : '个人空间');
+      badgeEl.style.color = isCreatorVerified ? '#8DE4C7' : '';
+      badgeEl.style.borderColor = isCreatorVerified ? 'rgba(76,200,155,0.28)' : '';
+    }
+    var covImg = document.getElementById('ma-cover-img');
+    if (covImg && prof.cover) covImg.src = prof.cover;
+
+    var metaEl = document.getElementById('ma-meta-list');
+    if (metaEl) {
+      var rows = isEnt
+        ? [
+            { ico: 'briefcase', txt: '企业级 PBR 扫描与项目商用授权空间', empty: false },
+            { ico: 'globe', txt: prof.city || '上海 · 中国', empty: false },
+            { ico: 'link', txt: prof.website || 'pbrmax.cn/enterprise', empty: false }
+          ]
+        : [
+            { ico: 'info', txt: prof.headline || '添加头衔或创作方向', empty: !prof.headline },
+            { ico: 'briefcase', txt: prof.company || '添加所属工作室 / 公司', empty: !prof.company },
+            { ico: 'globe', txt: prof.city || '添加所在地', empty: !prof.city },
+            { ico: 'link', txt: prof.website || '添加个人网站', empty: !prof.website }
+          ];
+      var svgs = {
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+        briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+        globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>',
+        link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
+      };
+      metaEl.innerHTML = rows.map(function (r) {
+        return '<button type="button" class="ma-meta-row editable' + (r.empty ? ' placeholder' : '') + '" data-open-prof-edit="1">' +
+          svgs[r.ico] + '<span>' + escHtml(r.txt) + '</span></button>';
+      }).join('');
+      metaEl.querySelectorAll('[data-open-prof-edit]').forEach(function (b) {
+        b.onclick = openEditProfileModal;
+      });
+    }
+
+    var pubBtn = document.getElementById('ma-publish-btn');
+    if (pubBtn) pubBtn.textContent = isEnt ? '＋ 新建工坊画布' : (isCreatorVerified ? '＋ 发布作品到市场' : '＋ 申请创作者并上架');
+    var verCard = document.getElementById('ma-verify-card');
+    if (verCard) {
+      verCard.hidden = isEnt;
+      if (!isEnt) {
+        var sum = (window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.getEarningsSummary) ? window.PBRMAX_CREATOR.getEarningsSummary() : { publishedCount: 0, withdrawable: 0 };
+        var vt = verCard.querySelector('.ma-verify-t');
+        var vp = verCard.querySelector('.ma-verify-p');
+        var vb = document.getElementById('ma-creator-btn');
+        if (isCreatorVerified) {
+          if (vt) vt.textContent = '创作者工作室 · 已认证';
+          if (vp) vp.textContent = '已上架 ' + sum.publishedCount + ' 件作品 · 可提现收益 ¥' + Number(sum.withdrawable || 0).toFixed(2) + '（80% 分成）。';
+          if (vb) vb.textContent = '进入创作者工作室';
+        } else {
+          if (vt) vt.textContent = '创作者认证与分成';
+          if (vp) vp.textContent = '通过创作者认证即可发布市场作品并享 80% 交易分成，点亮主页认证徽章。';
+          if (vb) vb.textContent = '申请创作者认证';
+        }
+      }
+    }
+
+    var unread = readInboxUnreadCount();
+    var inbPill = document.getElementById('ma-inbox-cnt');
+    if (inbPill) {
+      inbPill.textContent = String(unread);
+      inbPill.hidden = unread <= 0;
+    }
+  }
+  function renderMarketWorksTab(box, works) {
+    var list = works.filter(function (w) {
+      if (!st.q) return true;
+      return ((w.title || '') + ' ' + (w.id || '') + ' ' + (w.theme || '')).toLowerCase().indexOf(st.q.toLowerCase()) !== -1;
+    });
+    if (!works.length) {
+      var isCert = Boolean(window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isVerified());
+      box.innerHTML =
+        '<div class="ma-empty-drop">' +
+          '<span class="ma-empty-ico" aria-hidden="true">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
+          '</span>' +
+          '<h2 class="ma-empty-t">' + (isCert ? '上架您的第一个作品' : '完成创作者认证后即可发布作品') + '</h2>' +
+          '<p class="ma-empty-p">' + (isCert ? '在创作者工作室发布 3D 模型或 PBR 材质，上架后将自动同步至您的公开主页与创作者市场。' : '通过实名与收款方式认证后即可在创作者市场售卖 3D 模型与材质，享 80% 交易分成。') + '</p>' +
+          '<button type="button" class="ma-empty-btn" id="ma-empty-pub-btn">' + (isCert ? '＋ 前往工作室发布作品' : '申请创作者认证 →') + '</button>' +
+        '</div>';
+      var ep = document.getElementById('ma-empty-pub-btn');
+      if (ep) ep.onclick = function () { navTo('creator_studio', { publish: '1' }); };
+      return;
+    }
+    if (!list.length) {
+      box.innerHTML = '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">未找到匹配的市场作品。</div>';
+      return;
+    }
+    box.innerHTML = '<div class="ma-mkt-grid">' +
+      list.map(function (w) {
+        var pr = Number(w.priceCredits || w.pricePersonal || 0);
+        var hasAi = (w.originTier || w.origin) !== 'human';
+        return '<article class="ma-mkt-card" data-mkt-open="' + escHtml(w.id) + '">' +
+          '<div class="ma-mkt-thumb">' +
+            (w.image ? '<img src="' + escHtml(w.image) + '" alt="' + escHtml(w.title) + '" />' : '') +
+            (hasAi ? '<span class="ma-mkt-badge is-ai">AI</span>' : '') +
+          '</div>' +
+          '<div class="ma-mkt-foot">' +
+            '<div class="ma-mkt-title">' + escHtml(w.title || '未命名作品') + '</div>' +
+            '<div class="ma-mkt-meta"><span>' + escHtml(w.category || w.theme || '创作者市场') + '</span><span class="ma-mkt-price">' + (pr > 0 ? (pr + ' 积分') : '免费') + '</span></div>' +
+          '</div>' +
+        '</article>';
+      }).join('') +
+      '<button type="button" class="ws-add-card" id="ma-mkt-add-btn" style="min-height:220px;height:100%"><span style="font-size:22px;font-weight:500">＋</span><span style="font-size:13px;font-weight:500">上架新作品</span><span style="font-size:11.5px;color:#6E6E78">发布到创作者市场</span></button>' +
+    '</div>';
+    box.querySelectorAll('[data-mkt-open]').forEach(function (el) {
+      el.onclick = function () {
+        var mid = el.getAttribute('data-mkt-open');
+        if (window.parent && window.parent !== window) {
+          try { window.parent.postMessage({ type: 'pbrmax-open-asset-detail', assetId: mid }, '*'); return; } catch (_) {}
+        }
+        navTo('discover', { mode: 'market', assetId: mid });
+      };
+    });
+    var addB = document.getElementById('ma-mkt-add-btn');
+    if (addB) addB.onclick = function () { navTo('creator_studio', { publish: '1' }); };
+  }
 
   function getSpaceMode() {
     var crState = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
@@ -572,10 +1148,19 @@ function openWorkshopWith(assetOrId) {
     dock.classList.toggle('show', selected3dIds.size > 0 && (st.tab === '3d' || st.tab === 'all'));
   }
 
-  function toast(msg) {
+  function inferToastTone(msg) {
+    var s = String(msg || '');
+    if (/失败|错误|未能|无效|无法|异常|不足/.test(s)) return 'error';
+    if (/请先|重新确认|已变更|仅面向|无需重复|暂不支持|注意|警告/.test(s)) return 'warn';
+    if (/已切换|已筛选|已取消|已移除|已撤销|已打开/.test(s)) return 'info';
+    return 'success';
+  }
+  function toast(msg, tone) {
     var t = document.getElementById('ma-toast');
-    t.textContent = msg; t.classList.add('show');
-    clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    var kind = tone || inferToastTone(msg);
+    t.className = 'toast toast--' + kind + ' show';
+    t.textContent = msg;
+    clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
 
   function wsProjKey() { return 'pbrmax.workshop.projects.' + getSpaceMode() + '.v1'; }
@@ -810,15 +1395,47 @@ function openWorkshopWith(assetOrId) {
     return out;
   }
 
-  function getAssets() {
+  function inferAssetKind(it) {
+    var txt = ((it.polyCount || '') + ' ' + (it.typeZh || '') + ' ' + (it.resolution || '') + ' ' + (it.title || '')).toLowerCase();
+    if (/透贴|decal|污渍|痕迹|脱落|裂纹/.test(txt)) return 'decal';
+    if (/材质|贴图|surface|material|球/.test(txt)) return 'material';
+    return 'model';
+  }
+  function assetKindLabel(kind) {
+    return kind === 'decal' ? '透贴' : (kind === 'material' ? '材质' : '3D 模型');
+  }
+  function getAssets(ignoreKind) {
     var pool = collectUnifiedAssets();
     return pool.filter(function (it) {
       if (st.tab === 'refining' && it.stage !== 'refining') return false;
       if (st.tab === '3d' && !(it.stage === 'ai3d' || it.stage === 'scan')) return false;
       if (st.tab === 'concept' && it.stage !== 'concept') return false;
+      if (!ignoreKind && st.tab === '3d' && st.kind !== 'all' && inferAssetKind(it) !== st.kind) return false;
       if (st.q && (it.title + ' ' + it.id).toLowerCase().indexOf(st.q.toLowerCase()) === -1) return false;
       return true;
     });
+  }
+  function buildPagerHtml(total, curPage, totalPages) {
+    if (totalPages <= 1) return '';
+    var nums = [];
+    if (totalPages <= 7) {
+      for (var i = 1; i <= totalPages; i++) nums.push(i);
+    } else {
+      nums.push(1);
+      if (curPage > 3) nums.push('...');
+      for (var j = Math.max(2, curPage - 1); j <= Math.min(totalPages - 1, curPage + 1); j++) nums.push(j);
+      if (curPage < totalPages - 2) nums.push('...');
+      nums.push(totalPages);
+    }
+    return '<div class="ma-pager">' +
+      '<span class="ma-pager-info">' + curPage + '/' + totalPages + '</span>' +
+      '<div class="ma-pager-nums">' +
+        nums.map(function (n) {
+          if (n === '...') return '<span class="ma-pg-dots">…</span>';
+          return '<button type="button" class="ma-pg-btn' + (n === curPage ? ' active' : '') + '" data-ma-pg="' + n + '">' + n + '</button>';
+        }).join('') +
+      '</div>' +
+    '</div>';
   }
 
   function healSampleImg(src) {
@@ -839,28 +1456,21 @@ function openWorkshopWith(assetOrId) {
   function render() {
     var crState = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
     var isEnt = Boolean(crState && crState.accountType === 'enterprise');
-    var pTitle = document.getElementById('ma-page-title');
-    var pSub = document.getElementById('ma-page-sub');
-    if (pTitle) pTitle.textContent = isEnt ? '企业资产中心' : '个人中心';
-    if (pSub) pSub.textContent = isEnt
-      ? (((crState.enterpriseProfile && crState.enterpriseProfile.company) || '企业空间') + ' · 统一管理灵感、企业资产、工坊画布与项目授权证书')
-      : (((crState && crState.personalProfile && crState.personalProfile.name) || '林蔚') + ' · 管理你的灵感、我的资产与工坊画布');
+    renderSelfSidebar(isEnt, crState);
 
     var certTabBtn = document.querySelector('#ma-tabs [data-tab="certs"]');
-    var certKpiBtn = document.querySelector('.kpi-grid [data-kpi-tab="certs"]');
-    var kpiGridEl = document.querySelector('.kpi-grid');
+    var certStatRow = document.getElementById('stat-row-certs');
+    var mktTabBtn = document.getElementById('tab-mkt');
+    var mktSep = document.getElementById('tab-sep-mkt');
+    var mktStatRow = document.getElementById('stat-row-mkt');
     if (certTabBtn) certTabBtn.hidden = !isEnt;
-    if (certKpiBtn) certKpiBtn.hidden = !isEnt;
-    if (kpiGridEl) kpiGridEl.style.gridTemplateColumns = isEnt ? '' : 'repeat(3, minmax(0, 1fr))';
-    if (!isEnt && st.tab === 'certs') {
-      st.tab = '3d';
-      document.querySelectorAll('#ma-tabs [data-tab]').forEach(function (t) {
-        t.classList.toggle('active', t.getAttribute('data-tab') === '3d');
-      });
-    }
+    if (certStatRow) certStatRow.hidden = !isEnt;
+    if (mktTabBtn) mktTabBtn.hidden = isEnt;
+    if (mktSep) mktSep.hidden = isEnt;
+    if (mktStatRow) mktStatRow.hidden = isEnt;
+    if (!isEnt && st.tab === 'certs') st.tab = 'market_works';
+    if (isEnt && st.tab === 'market_works') st.tab = '3d';
 
-    var creatorBtn = document.getElementById('ma-creator-btn');
-    if (creatorBtn) creatorBtn.style.display = isEnt ? 'none' : '';
     var ordersSec = document.getElementById('ma-orders-sec');
     var orders = [];
     try { orders = JSON.parse(localStorage.getItem('pbrmax.studio.reviews.v1') || '[]'); } catch (_) {}
@@ -869,25 +1479,40 @@ function openWorkshopWith(assetOrId) {
     if (ordBox && orders.length) {
       ordBox.innerHTML = orders.slice(0, 4).map(function (o) {
         return '<div class="ord-row">' +
-          '<div><strong style="font-weight:500;color:var(--t1)">' + o.name + '</strong><span style="color:var(--t3);margin-left:8px;font-size:11.5px">' + (o.category || '扫描级') + ' · ' + (o.submittedAt || '刚刚') + '</span></div>' +
+          '<div><strong style="font-weight:500;color:var(--t1)">' + o.name + '</strong><span style="color:var(--t3);margin-left:8px;font-size:11.5px">' + (o.category || '资产精修') + ' · ' + (o.submittedAt || '刚刚') + '</span></div>' +
           '<span class="badge refining">处理中</span>' +
         '</div>';
       }).join('');
     }
-    var viewSeg = document.getElementById('ma-view-seg');
-    if (viewSeg) viewSeg.style.display = (st.tab === 'projects' || st.tab === 'certs') ? 'none' : '';
 
     var allMine = collectUnifiedAssets();
     var wsProjs = loadWorkshopProjects();
+    var myMarketWorks = loadMyMarketWorks();
     var cnt3d = allMine.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; }).length;
     var cnt2d = allMine.filter(function (x) { return x.stage === 'concept'; }).length;
     var certs = window.PBRMAX_CHECKOUT ? window.PBRMAX_CHECKOUT.getCertificates() : [];
-    document.getElementById('kpi-3d').textContent = String(cnt3d);
-    var projKpi = document.getElementById('kpi-proj');
-    if (projKpi) projKpi.textContent = String(wsProjs.length);
-    document.getElementById('kpi-2d').textContent = String(cnt2d);
-    var certEl = document.getElementById('kpi-certs');
-    if (certEl) certEl.textContent = String(certs.length);
+
+    var utilRow = document.getElementById('ma-util-row');
+    if (utilRow) utilRow.hidden = (st.tab === 'market_works' && !myMarketWorks.length);
+    var kindPillsEl = document.getElementById('ma-kind-pills');
+    if (kindPillsEl && st.tab !== '3d') kindPillsEl.hidden = true;
+    var viewSeg = document.getElementById('ma-view-seg');
+    if (viewSeg) viewSeg.style.display = (st.tab === 'projects' || st.tab === 'certs' || st.tab === 'market_works') ? 'none' : '';
+    var newWsBtn = document.getElementById('ma-new-ws-btn');
+    if (newWsBtn) newWsBtn.hidden = st.tab !== 'projects';
+
+    var setText = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = String(val); };
+    setText('kpi-mkt', myMarketWorks.length);
+    setText('tab-cnt-mkt', myMarketWorks.length);
+    setText('kpi-3d', cnt3d);
+    setText('tab-cnt-3d', cnt3d);
+    setText('kpi-proj', wsProjs.length);
+    setText('tab-cnt-proj', wsProjs.length);
+    setText('kpi-2d', cnt2d);
+    setText('tab-cnt-2d', cnt2d);
+    setText('kpi-certs', certs.length);
+    setText('tab-cnt-certs', certs.length);
+
     document.querySelectorAll('[data-kpi-tab]').forEach(function (c) {
       c.classList.toggle('active', c.getAttribute('data-kpi-tab') === st.tab);
     });
@@ -896,6 +1521,11 @@ function openWorkshopWith(assetOrId) {
     });
 
     var box = document.getElementById('ma-container');
+    if (st.tab === 'market_works') {
+      syncBatchBar([]);
+      renderMarketWorksTab(box, myMarketWorks);
+      return;
+    }
     if (st.tab === 'projects') {
       syncBatchBar([]);
       renderWorkshopProjectsTab(box);
@@ -952,69 +1582,112 @@ function openWorkshopWith(assetOrId) {
       return;
     }
 
-    var items = getAssets();
+    var itemsAll = getAssets(true);
+    var kindBar = document.getElementById('ma-kind-pills');
+    if (kindBar) {
+      kindBar.hidden = (st.tab !== '3d' || !itemsAll.length);
+      if (!kindBar.hidden) {
+        var cModel = itemsAll.filter(function (x) { return inferAssetKind(x) === 'model'; }).length;
+        var cMat = itemsAll.filter(function (x) { return inferAssetKind(x) === 'material'; }).length;
+        var cDecal = itemsAll.filter(function (x) { return inferAssetKind(x) === 'decal'; }).length;
+        var kindDefs = [
+          { k: 'all', lbl: '全部', cnt: itemsAll.length },
+          { k: 'model', lbl: '3D 模型', cnt: cModel },
+          { k: 'material', lbl: '材质', cnt: cMat },
+          { k: 'decal', lbl: '透贴', cnt: cDecal }
+        ].filter(function (d) { return d.k === 'all' || d.cnt > 0; });
+        kindBar.innerHTML = kindDefs.map(function (d) {
+          return '<button type="button" class="ma-kind-pill' + (st.kind === d.k ? ' active' : '') + '" data-kind="' + d.k + '">' +
+            '<span>' + d.lbl + '</span><span class="ma-kind-cnt">' + d.cnt + '</span></button>';
+        }).join('');
+        kindBar.querySelectorAll('[data-kind]').forEach(function (b) {
+          b.onclick = function () { st.kind = b.getAttribute('data-kind'); st.page = 1; render(); };
+        });
+      }
+    }
+
+    var items = getAssets(false);
+    var pageSize = st.view === 'list' ? 12 : 16;
+    var totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+    if (st.page > totalPages) st.page = totalPages;
+    if (st.page < 1) st.page = 1;
+    var pageItems = items.slice((st.page - 1) * pageSize, st.page * pageSize);
+
     var all3d = allMine.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
-    var showMultiChk = (st.tab === '3d' || st.tab === 'all') && items.some(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+    var showMultiChk = (st.tab === '3d' || st.tab === 'all') && pageItems.some(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+    var chkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     if (!items.length) {
-      box.innerHTML = '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">当前分组暂无资产。<button type="button" style="color:var(--amber);margin-left:8px;text-decoration:underline" onclick="navTo(\'' + (st.tab === 'concept' ? 'atlas' : 'discover') + '\')">' + (st.tab === 'concept' ? '去心灵宫殿收藏灵感 →' : '去资产库浏览 →') + '</button></div>';
+      box.innerHTML = '<div style="padding:44px 20px;text-align:center;border:1px solid rgba(255,255,255,0.06);border-radius:14px;background:var(--ui-surface);color:var(--t2);font-size:13px">当前分组暂无资产。<button type="button" style="color:#FFFFFF;margin-left:8px;text-decoration:underline" onclick="navTo(\'' + (st.tab === 'concept' ? 'atlas' : 'discover') + '\')">' + (st.tab === 'concept' ? '去心灵宫殿收藏灵感 →' : '去资产库浏览 →') + '</button></div>';
     } else if (st.view === 'list') {
-      var selectableInView = items.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+      var selectableInView = pageItems.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
       var allChecked = selectableInView.length > 0 && selectableInView.every(function (x) { return selected3dIds.has(x.id); });
       box.innerHTML = '<div class="list-wrap">' +
         '<div class="list-head' + (showMultiChk ? '' : ' no-chk') + '">' +
-          (showMultiChk ? '<input type="checkbox" class="ma-chk" id="ma-chk-all" title="全选 3D 资产"' + (allChecked ? ' checked' : '') + ' />' : '') +
-          '<span>资产</span><span>类型</span><span class="col-spec">规格</span><span style="text-align:right">操作</span>' +
+          (showMultiChk ? '<button type="button" class="ma-sel-box' + (allChecked ? ' checked' : '') + '" id="ma-chk-all" role="checkbox" aria-checked="' + allChecked + '" title="全选当前页资产">' + chkSvg + '</button>' : '') +
+          '<span>资产</span><span class="col-spec">类型与规格</span><span style="text-align:right">' + (st.tab === 'concept' ? '操作' : '状态') + '</span>' +
         '</div>' +
-        items.map(function (it) {
+        pageItems.map(function (it) {
           var is3d = it.stage === 'ai3d' || it.stage === 'scan';
           var isSel = is3d && selected3dIds.has(it.id);
-          var poly = (it.polyCount || '').trim();
-          var res = (it.resolution || '').trim();
-          var specText = (poly && res && res.indexOf(poly) !== -1)
-            ? res
-            : ((poly && res && poly.indexOf(res) !== -1) ? poly : ([poly, res].filter(Boolean).join(' · ') || '4K PBR'));
+          var kindLbl = it.isBookmark ? '灵感收藏' : assetKindLabel(inferAssetKind(it));
+          var res = (it.resolution || '').trim() || '8K PBR';
+          var specText = kindLbl + ' · ' + res;
+          var isAi = it.stage === 'ai3d';
           return '<div class="list-row' + (showMultiChk ? '' : ' no-chk') + (isSel ? ' selected' : '') + '" data-open="' + it.id + '">' +
-            (showMultiChk ? (is3d ? '<input type="checkbox" class="ma-chk" data-sel="' + it.id + '"' + (isSel ? ' checked' : '') + ' aria-label="选择 ' + it.title + '" />' : '<span></span>') : '') +
+            (showMultiChk ? (is3d ? '<button type="button" class="ma-sel-box' + (isSel ? ' checked' : '') + '" data-sel-btn="' + it.id + '" role="checkbox" aria-checked="' + isSel + '" aria-label="选择 ' + escHtml(it.title) + '">' + chkSvg + '</button>' : '<span></span>') : '') +
             '<div class="row-main">' +
               '<div class="thumb-sm">' + thumbHtml(it, false) + '</div>' +
-              '<div style="min-width:0"><div class="row-title">' + it.title + '</div><div class="row-meta">' + ((it.tags && it.tags.material && it.tags.material[0]) || 'PBR 资产') + '</div></div>' +
+              '<div style="min-width:0"><div class="row-title">' + escHtml(it.title) + (isAi ? ' <span style="font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:4px;background:#262626;color:#CCCCCC;margin-left:5px">AI</span>' : '') + '</div>' +
+              '<div class="row-meta">' + escHtml((it.tags && it.tags.material && it.tags.material[0]) || '已购资产') + '</div></div>' +
             '</div>' +
-            '<div><span class="badge ' + it.stage + '">' + (it.isBookmark ? '灵感收藏' : stageLabel(it.stage)) + '</span></div>' +
-            '<div class="col-spec" style="font-family:var(--mono);font-size:12px;color:var(--t2)">' + specText + '</div>' +
+            '<div class="col-spec" style="font-family:var(--mono);font-size:12px;color:#8E8E8E">' + escHtml(specText) + '</div>' +
             '<div class="row-acts">' +
               (is3d
-                ? ('<button type="button" class="act-btn ws" data-mcp-one="' + it.id + '">发给 Agent</button><button type="button" class="act-btn" data-dl="' + it.id + '">下载清单</button>')
+                ? '<span style="font-size:12px;color:#7C7C7C">查看详情 →</span>'
                 : ('<button type="button" class="act-btn ws" data-ws="' + it.id + '">去工坊生 3D →</button>' + (it.isBookmark ? '<button type="button" class="act-btn" data-unbm="' + it.id + '">取消收藏</button>' : ''))) +
             '</div>' +
           '</div>';
         }).join('') +
-      '</div>';
+      '</div>' + buildPagerHtml(items.length, st.page, totalPages);
     } else {
-      box.innerHTML = '<div class="grid-wrap">' + items.map(function (it) {
+      box.innerHTML = '<div class="grid-wrap">' + pageItems.map(function (it) {
         var is3d = it.stage === 'ai3d' || it.stage === 'scan';
         var isSel = is3d && selected3dIds.has(it.id);
+        var kindLbl = it.isBookmark ? '灵感收藏' : assetKindLabel(inferAssetKind(it));
+        var res = (it.resolution || '').trim() || '8K PBR';
+        var isAi = it.stage === 'ai3d';
         return '<div class="gcard' + (isSel ? ' selected' : '') + '" data-open="' + it.id + '">' +
           '<div class="gthumb">' + thumbHtml(it, true) +
-            '<span class="badge ' + it.stage + '" style="position:absolute;top:8px;left:8px;background:rgba(10,10,13,0.82)">' + (it.isBookmark ? '灵感收藏' : stageLabel(it.stage)) + '</span>' +
-            (is3d ? '<button type="button" class="gcard-chk" data-sel-btn="' + it.id + '" aria-label="选择">' + (isSel ? '✓' : '') + '</button>' : '') +
+            (isAi ? '<span class="gcard-ai">AI</span>' : '') +
+            (is3d ? '<button type="button" class="ma-sel-box' + (isSel ? ' checked' : '') + '" data-sel-btn="' + it.id + '" role="checkbox" aria-checked="' + isSel + '" aria-label="选择 ' + escHtml(it.title) + '">' + chkSvg + '</button>' : '') +
+            (!is3d ? '<div class="gcard-hover-acts"><button type="button" class="gcard-qbtn" data-ws="' + it.id + '">去工坊生 3D →</button></div>' : '') +
           '</div>' +
           '<div class="gfoot">' +
-            '<span class="row-title" style="font-size:12.5px">' + it.title + '</span>' +
-            (is3d
-              ? '<button type="button" class="act-btn ws" style="height:24px;padding:0 8px;font-size:11px" data-mcp-one="' + it.id + '">MCP</button>'
-              : '<button type="button" class="act-btn ws" style="height:24px;padding:0 8px;font-size:11px" data-ws="' + it.id + '">生 3D</button>') +
+            '<span class="row-title" style="font-size:13px">' + escHtml(it.title) + '</span>' +
+            '<span class="gfoot-sub">' + escHtml(kindLbl + ' · ' + res) + '</span>' +
           '</div>' +
         '</div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + buildPagerHtml(items.length, st.page, totalPages);
     }
+
+    box.querySelectorAll('[data-ma-pg]').forEach(function (b) {
+      b.onclick = function () {
+        st.page = Number(b.getAttribute('data-ma-pg')) || 1;
+        render();
+        var topEl = document.getElementById('ma-util-row');
+        if (topEl) topEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+    });
 
     syncBatchBar(all3d);
 
     var chkAll = document.getElementById('ma-chk-all');
     if (chkAll) {
-      chkAll.onchange = function () {
-        var list3d = items.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
-        if (chkAll.checked) list3d.forEach(function (x) { selected3dIds.add(x.id); });
+      chkAll.onclick = function (e) {
+        e.stopPropagation();
+        var list3d = pageItems.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+        var isAll = list3d.length > 0 && list3d.every(function (x) { return selected3dIds.has(x.id); });
+        if (!isAll) list3d.forEach(function (x) { selected3dIds.add(x.id); });
         else list3d.forEach(function (x) { selected3dIds.delete(x.id); });
         render();
       };
@@ -1057,8 +1730,14 @@ function openWorkshopWith(assetOrId) {
           if(found)window.PBRMAX_EXPORT.manifest([found],cfg);
           return;
         }
-        var targetPage = (found && found.stage === 'concept') ? 'atlas' : 'discover';
-        navTo(targetPage, { assetId: aid });
+        if (found && found.stage === 'concept') {
+          navTo('atlas', { assetId: aid });
+          return;
+        }
+        if (window.parent && window.parent !== window) {
+          try { window.parent.postMessage({ type: 'pbrmax-open-asset-detail', assetId: aid }, '*'); return; } catch (_) {}
+        }
+        navTo('discover', { assetId: aid, from: 'dashboard', returnTab: st.tab });
       };
     });
   }
@@ -1066,6 +1745,7 @@ function openWorkshopWith(assetOrId) {
   document.querySelectorAll('[data-kpi-tab]').forEach(function (b) {
     b.onclick = function () {
       st.tab = b.getAttribute('data-kpi-tab');
+      st.page = 1;
       document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-tab') === st.tab); });
       render();
     };
@@ -1073,13 +1753,13 @@ function openWorkshopWith(assetOrId) {
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     b.onclick = function () {
       document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.remove('active'); });
-      b.classList.add('active'); st.tab = b.getAttribute('data-tab'); render();
+      b.classList.add('active'); st.tab = b.getAttribute('data-tab'); st.page = 1; render();
     };
   });
   document.querySelectorAll('[data-view]').forEach(function (b) {
     b.onclick = function () {
       document.querySelectorAll('[data-view]').forEach(function (x) { x.classList.remove('active'); });
-      b.classList.add('active'); st.view = b.getAttribute('data-view'); render();
+      b.classList.add('active'); st.view = b.getAttribute('data-view'); st.page = 1; render();
     };
   });
   document.getElementById('ma-new-ws-btn').onclick = function () {
@@ -1089,21 +1769,107 @@ function openWorkshopWith(assetOrId) {
     var inp = document.getElementById('ws-new-name');
     if (inp) inp.focus();
   };
-  document.getElementById('ma-search').oninput = function (e) { st.q = e.target.value.trim(); render(); };
-  document.getElementById('ma-sel-clear').onclick = function () { selected3dIds.clear(); render(); };
+  document.getElementById('ma-edit-prof-btn').onclick = openEditProfileModal;
+  document.getElementById('prof-edit-close').onclick = closeEditProfileModal;
+  document.getElementById('prof-edit-cancel').onclick = closeEditProfileModal;
+  document.getElementById('prof-edit-ov').onclick = function (e) { if (e.target === this) closeEditProfileModal(); };
+  document.getElementById('prof-edit-form').onsubmit = function (e) {
+    e.preventDefault();
+    var prof = loadSelfProfile();
+    prof.name = (document.getElementById('pe-name').value || '').trim() || '林蔚';
+    prof.headline = (document.getElementById('pe-headline').value || '').trim();
+    prof.company = (document.getElementById('pe-company').value || '').trim();
+    prof.city = (document.getElementById('pe-city').value || '').trim();
+    prof.website = (document.getElementById('pe-website').value || '').trim();
+    saveSelfProfile(prof);
+    closeEditProfileModal();
+    render();
+    toast('已更新个人资料');
+  };
+  document.getElementById('ma-publish-btn').onclick = function () {
+    if (getSpaceMode() === 'enterprise') {
+      st.tab = 'projects';
+      addingWsProj = true;
+      render();
+      var inp = document.getElementById('ws-new-name');
+      if (inp) inp.focus();
+      return;
+    }
+    navTo('creator_studio', { publish: '1' });
+  };
+  document.getElementById('ma-cover-btn').onclick = function () {
+    var fi = document.getElementById('ma-cover-file');
+    if (fi) fi.click();
+  };
+  document.getElementById('ma-cover-file').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function (ev) {
+      var dataUrl = ev.target && ev.target.result;
+      if (!dataUrl) return;
+      var prof = loadSelfProfile();
+      prof.cover = dataUrl;
+      saveSelfProfile(prof);
+      var covImg = document.getElementById('ma-cover-img');
+      if (covImg) covImg.src = dataUrl;
+      toast('已更换个人主页横幅图像');
+    };
+    rd.readAsDataURL(f);
+  };
+  document.getElementById('ma-search').oninput = function (e) { st.q = e.target.value.trim(); st.page = 1; render(); };
+  document.getElementById('ma-sel-clear').onclick = function () {
+    selected3dIds.clear();
+    var swWrap = document.getElementById('ma-sw-wrap');
+    if (swWrap) swWrap.classList.remove('open');
+    render();
+  };
   document.getElementById('ma-sel-dl').onclick = function () {
     var cfg = window.PBRMAX_EXPORT ? window.PBRMAX_EXPORT.getActive() : { name: '通用标准', res: '4K', fmt: 'PNG' };
     const chosen=collectUnifiedAssets().filter(item=>selected3dIds.has(item.id));
-    if(chosen.length)window.PBRMAX_EXPORT.manifest(chosen,cfg);
+    if(chosen.length) {
+      if (window.PBRMAX_EXPORT && window.PBRMAX_EXPORT.manifest) window.PBRMAX_EXPORT.manifest(chosen, cfg);
+      toast('已打包下载 ' + chosen.length + ' 件资产包（' + (cfg.name || '通用标准') + '）');
+    }
   };
+  var swWrapEl = document.getElementById('ma-sw-wrap');
+  var swBtnEl = document.getElementById('ma-sel-sw');
+  if (swWrapEl && swBtnEl) {
+    swBtnEl.onclick = function (e) {
+      e.stopPropagation();
+      var open = !swWrapEl.classList.contains('open');
+      swWrapEl.classList.toggle('open', open);
+      swBtnEl.setAttribute('aria-expanded', String(open));
+    };
+    swWrapEl.querySelectorAll('[data-batch-eng]').forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        var eng = btn.getAttribute('data-batch-eng');
+        var cnt = selected3dIds.size;
+        swWrapEl.classList.remove('open');
+        swBtnEl.setAttribute('aria-expanded', 'false');
+        toast('已将 ' + cnt + ' 件资产批量推送至 ' + eng);
+      };
+    });
+    document.addEventListener('click', function (e) {
+      if (swWrapEl.classList.contains('open') && !swWrapEl.contains(e.target)) {
+        swWrapEl.classList.remove('open');
+        swBtnEl.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
   document.getElementById('ma-sel-mcp').onclick = function () {
+    if (swWrapEl) swWrapEl.classList.remove('open');
     var chosen = collectUnifiedAssets().filter(function (x) { return selected3dIds.has(x.id); });
     if (!chosen.length) return;
     openMcpShare({ kind: 'batch', items: chosen });
   };
   document.getElementById('ma-mcp-close').onclick = closeMcpShare;
   document.getElementById('ma-mcp-ov').onclick = function (e) { if (e.target === this) closeMcpShare(); };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mcpShareState.open) closeMcpShare(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.getElementById('prof-edit-ov').classList.contains('open')) closeEditProfileModal();
+    else if (e.key === 'Escape' && mcpShareState.open) closeMcpShare();
+  });
 
   function boot() {
     if (!window.PBRMAX_STORE) { setTimeout(boot, 25); return; }
@@ -1115,6 +1881,9 @@ function openWorkshopWith(assetOrId) {
     render();
     window.PBRMAX_STORE.subscribe(render);
     window.addEventListener('pbrmax:owned-changed', render);
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'pbrmax.creator.profile.v1' || e.key === 'pbrmax.market.published.v1' || e.key === 'pbrmax.creator.ledger.v1') render();
+    });
     if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.subscribe) window.PBRMAX_CREDITS.subscribe(render);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
