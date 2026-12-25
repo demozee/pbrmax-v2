@@ -1,5 +1,6 @@
 /* PBRMAX generation client: the only code in the pages that talks to the generation API (server/index.mjs).
-   Views of an object, one call per view; and a 3D model of it, as a job that is asked how it is. */
+   Views of an object, one call per view; a 3D model of it, as a job that is asked how it is; and the steps
+   after the model (retopo, material, export), each a job of the same kind. */
 (function () {
   if (window.PBRMAX_GEN) return;
 
@@ -162,11 +163,33 @@
   // job. Resolves with the job's result: { model_url, format, mime_type, bytes, stats, notes, … }.
   async function generate3D(options, hooks) {
     hooks = hooks || {};
-    var base = baseUrl();
-    var signal = hooks.signal;
     var body = { prompt: options.prompt || '', tags: options.tags || {} };
     if (options.views) body.views = options.views;
     if (options.images && options.images.length) body.images = options.images;
+    // What the workshop's「高精主体」step asks of the model beyond the pictures, when it asks.
+    if (options.quality) body.quality = options.quality;
+    if (options.polyTarget) body.poly_target = options.polyTarget;
+    if (options.seed) body.seed = options.seed;
+    return runJob('/api/gen3d', body, hooks, '');
+  }
+  var STEPS = ['retopo', 'material', 'export']; // the steps after the model, by the names of their routes
+  // One of the steps after the model on a model the service keeps: body.model is the address the model came
+  // under (model_url), and the rest is what the step is asked for — topology, poly_budget, tex_res; material,
+  // moss, weathering, zone; engine, name. Asked and waited for as a model is. Resolves with the job's
+  // result: { step, model_url (the model as it is now), package_url (the export's package), format,
+  // mime_type, bytes, stats, notes, files }.
+  async function modelStep(step, body, hooks) {
+    if (STEPS.indexOf(step) === -1) throw new Error('unknown step "' + step + '": ' + STEPS.join(', '));
+    return runJob('/api/gen3d/' + step, body, hooks || {}, step);
+  }
+  // A job of the service from its start to its end: `route` starts it with `body`, then this asks how it
+  // is until it is over. Aborting hooks.signal stops asking and cancels the job. Addresses in the result
+  // are made full. A job that did not end well is thrown as its failure, with `step` saying which step's
+  // job it was ('' for the model's).
+  async function runJob(route, body, hooks, step) {
+    hooks = hooks || {};
+    var base = baseUrl();
+    var signal = hooks.signal;
     if (signal && signal.aborted) throw stop(); // stopped before anything was asked for
     // A job can only be cancelled once it has a name. So the request that starts it is never cut off:
     // when the caller stops while it is on its way, the job is cancelled as soon as the answer names it.
@@ -175,7 +198,7 @@
     var noted = function () { stoppedOnTheWay = true; };
     if (signal) signal.addEventListener('abort', noted, { once: true });
     try {
-      job = (await request('/api/gen3d', body)).job;
+      job = (await request(route, body)).job;
       if (stoppedOnTheWay) throw stop();
       var told = '';
       var tell = function () {
@@ -195,9 +218,15 @@
     } finally {
       if (signal) signal.removeEventListener('abort', noted);
     }
-    if (job.status !== 'done') throw jobFailure(job);
-    // The model's address on the service, made full: the page may have been opened from elsewhere.
-    if (job.result && job.result.model_url) job.result.model_url = new URL(job.result.model_url, base).href;
+    if (job.status !== 'done') {
+      var failure = jobFailure(job);
+      failure.step = step;
+      throw failure;
+    }
+    // The addresses of the files on the service, made full: the page may have been opened from elsewhere.
+    ['model_url', 'package_url'].forEach(function (key) {
+      if (job.result && job.result[key]) job.result[key] = new URL(job.result[key], base).href;
+    });
     return job.result;
   }
 
@@ -218,14 +247,15 @@
     if (err && err.status === 500 && /GEMINI_API_KEY/.test(message)) {
       return '服务端还没有配置 key：在 server/.env 里填 GEMINI_API_KEY，然后重启服务。' + id;
     }
-    if (err && err.cancelled) return '已停止，模型没有生成。';
+    if (err && err.cancelled) return err.step ? '已停止，这一步没有做。' : '已停止，模型没有生成。';
     // A 3D job that did not end in a model. The service names it, and its log knows that name.
     var job = err && err.job ? '（任务 ' + String(err.job).replace(/^m3d-/, '').slice(0, 12) + '）' : '';
     if (/^model timeout/.test(message)) return '等了太久，模型没有生成出来。请再试一次。' + job;
     if (/^model network error/.test(message)) return '连不上出模型的服务，模型没有生成。稍后再试；一直这样的话，是服务端到模型的网络不通。' + job;
     if (/^model HTTP/.test(message)) return '出模型的服务返回了错误，模型没有生成。稍后再试；一直这样，就把任务编号发给管理员。' + job;
     if (/^model not saved/.test(message)) return '模型生成出来了，但服务端没有把它保存下来。请检查服务端的 generated 目录。' + job;
-    if (job) return '模型没有生成出来：' + message + (err.detail ? '（' + err.detail + '）' : '') + job;
+    // A job of a step after the model says what went wrong on its own; the page names the step.
+    if (job) return (err.step ? '' : '模型没有生成出来：') + message + (err.detail ? '（' + err.detail + '）' : '') + job;
     if (err && err.status === 404 && /no such job/.test(message)) return '这次生成在服务端找不到了（服务可能重启过），请重新生成。';
     // The service could not reach the gateway at all: nothing was generated, so nothing was spent.
     if (/^Gemini network error/.test(message)) {
@@ -245,6 +275,8 @@
     VIEW_STEPS: VIEW_STEPS,
     DEFAULT_STEPS: DEFAULT_STEPS,
     generate3D: generate3D,
+    modelStep: modelStep,
+    STEPS: STEPS,
     pictureAddress: pictureAddress,
     generateFourViews: generateFourViews,
     generateFourStep: generateFourStep,

@@ -3,9 +3,13 @@
 //   POST /api/genconcept      one concept image
 //   POST /api/genfour/step    one view of a multi-view run, step by step
 //   POST /api/gen3d           a 3D model, as a job: GET /api/gen3d/<id> asks how it is, DELETE cancels
+//   POST /api/gen3d/retopo    the steps after the model, each a job of the same kind: 拓扑规范,
+//   POST /api/gen3d/material  8K 材质, 引擎输出 (the file each gives back is under /generated/)
+//   POST /api/gen3d/export
 // The images are made through a Gemini-compatible gateway (by default the relay used in production);
 // no other proxy sits in between. Which model makes the 3D models is still open: a placeholder stands
-// in (model3d.mjs). Conventions follow image-generation-api.md in this folder.
+// in (model3d.mjs), and the steps after the model are a stand-in too (modelsteps.mjs). Conventions
+// follow image-generation-api.md in this folder.
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,6 +18,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from './log.mjs';
 import { createModel3D, ModelError } from './model3d.mjs';
+import { createModelSteps } from './modelsteps.mjs';
 import { IMAGE_SIZES, FOUR_STEPS, VIEW_STEPS, parsePlan, assembleFourFront, assembleFourView, assembleFourViewAnew, assembleFourVariantFront, assembleFourVariantView, assemblePrompt, createConfigStore, normalizeTags } from './prompt.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -40,6 +45,11 @@ const IMAGE_DIR = path.resolve(HERE, env.IMAGE_DIR ?? 'generated');
 const MODEL3D_TIMEOUT_MS = positiveInt(env.MODEL3D_TIMEOUT_MS, 600000);
 const MODEL3D_RATE_MAX = positiveInt(env.GEN3D_RATE_MAX, 6);
 const MODEL3D_RATE_WINDOW_MS = positiveInt(env.GEN3D_RATE_WINDOW_MS, 600000);
+// The steps after a model (retopo, material, export) take seconds; they have a time and a rate of their own.
+const MODEL3D_STEP_TIMEOUT_MS = positiveInt(env.MODEL3D_STEP_TIMEOUT_MS, 120000);
+const MODEL3D_STEP_RATE_MAX = positiveInt(env.GEN3D_STEP_RATE_MAX, 120);
+const MODEL3D_STEP_RATE_WINDOW_MS = positiveInt(env.GEN3D_STEP_RATE_WINDOW_MS, 60000);
+const MODEL_FILE_LIMIT = 256 * 1024 * 1024; // the largest model a step will read
 // A job that is over is remembered this long, for a page that asks for it once more.
 const JOB_KEEP_MS = positiveInt(env.GEN3D_KEEP_MS, 1800000);
 const MAX_IMAGES = 5;
@@ -65,10 +75,10 @@ const HOST_PATTERN = /\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b|\b(?:[a-z0-9-]+\.)+[a
 // finishReason values that mean the upstream refused the content rather than failed.
 const SAFETY_FINISH = new Set(['IMAGE_SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SAFETY']);
 const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
-const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', glb: 'model/gltf-binary', bin: 'application/octet-stream' };
-// Only files this service wrote itself can be fetched; no other path is accepted. Models end up in the
-// same place as pictures.
-const IMAGE_FILE = /^\/generated\/(gen-[A-Za-z0-9-]+\.(?:png|jpg|webp|glb|bin))$/;
+const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', glb: 'model/gltf-binary', bin: 'application/octet-stream', zip: 'application/zip' };
+// Only files this service wrote itself can be fetched; no other path is accepted. Models and the packages
+// of the export step end up in the same place as pictures.
+const IMAGE_FILE = /^\/generated\/(gen-[A-Za-z0-9-]+\.(?:png|jpg|webp|glb|bin|zip))$/;
 
 // What to do about each way the model behind the 3D route can fail. Shown with the warning in the log.
 const MODEL_HINTS = {
@@ -204,9 +214,11 @@ function makeLimiter(max, windowMs) {
 }
 const rateLimiter = makeLimiter(RATE_MAX, RATE_WINDOW_MS);
 const modelLimiter = makeLimiter(MODEL3D_RATE_MAX, MODEL3D_RATE_WINDOW_MS);
+const stepLimiter = makeLimiter(MODEL3D_STEP_RATE_MAX, MODEL3D_STEP_RATE_WINDOW_MS);
 setInterval(() => {
   rateLimiter.sweep();
   modelLimiter.sweep();
+  stepLimiter.sweep();
 }, RATE_WINDOW_MS).unref();
 
 function parseRefs(refs) {
@@ -304,8 +316,8 @@ function serveImage(req, res, name) {
   fs.readFile(path.join(IMAGE_DIR, name), (err, bytes) => {
     if (err) return send(res, 404, { error: 'not found' });
     const extension = name.slice(name.lastIndexOf('.') + 1);
-    // A model is a file to be saved; a picture is shown, and drawn onto a canvas.
-    const download = extension === 'glb' ? { 'Content-Disposition': `attachment; filename="${name}"` } : {};
+    // A model, and a package, are files to be saved; a picture is shown, and drawn onto a canvas.
+    const download = extension === 'glb' || extension === 'zip' ? { 'Content-Disposition': `attachment; filename="${name}"` } : {};
     // Names are unique per image, so the file never changes under its URL.
     res.writeHead(200, { 'Content-Type': IMAGE_TYPES[extension], 'Content-Length': bytes.length, 'Cache-Control': 'public, max-age=31536000, immutable', ...download });
     res.end(req.method === 'HEAD' ? undefined : bytes);
@@ -662,7 +674,10 @@ async function handleFourStep(req, res) {
 // -------------------------------------------------------------------------------------------
 
 const JOB_FILE = /^\/api\/gen3d\/(m3d-[0-9a-f-]{36})$/;
-const JOB_STAGES = new Set(['queued', 'shape', 'texture']); // what a model may report before it is done
+// What a job may report before it is done: a model says `shape`, then `texture`; the steps say
+// `retopo` + `uv`, `material` + `texture`, and `package`.
+const JOB_STAGES = new Set(['queued', 'shape', 'texture', 'retopo', 'uv', 'material', 'package']);
+const STEP_ROUTES = { '/api/gen3d/retopo': 'retopo', '/api/gen3d/material': 'material', '/api/gen3d/export': 'export' };
 const MODEL_EXTENSION = /^[a-z0-9]{1,8}$/;
 const jobs = new Map(); // id → job
 
@@ -700,6 +715,21 @@ function parsePicture(value, label) {
   }
   if (data.length > IMAGE_B64_LIMIT) throw new HttpError(413, `${label}: image too large (max ~7.5MB)`);
   return { mimeType: REF_MIME[match[1]], data, sent: true };
+}
+
+// A field that is a whole number from `least` to `greatest`; `fallback` when it is left out.
+function countField(body, name, least, greatest, fallback) {
+  const value = body[name];
+  if (value === undefined) return fallback;
+  if (!Number.isInteger(value) || value < least || value > greatest) throw new HttpError(400, `${name} must be a whole number from ${least} to ${greatest}`);
+  return value;
+}
+// A field that is one of `allowed`; `fallback` when it is left out.
+function choiceField(body, name, allowed, fallback) {
+  const value = body[name];
+  if (value === undefined || value === null) return fallback;
+  if (typeof value !== 'string' || !allowed.includes(value)) throw new HttpError(400, `invalid ${name} (${allowed.join('|')})`);
+  return value;
 }
 
 // The fields of POST /api/gen3d. Throws HttpError on the first problem, always in the same order.
@@ -740,7 +770,65 @@ function parseModelRequest(body, config) {
 
   const format = body.format === undefined ? model3d.formats[0] : body.format;
   if (typeof format !== 'string' || !model3d.formats.includes(format)) throw new HttpError(400, `invalid format (${model3d.formats.join('|')})`);
-  return { prompt, tags, pictures, format };
+  // What the workshop's「高精主体」step asks of the model beyond the pictures. They go on to the model,
+  // which does with them what it can.
+  const quality = choiceField(body, 'quality', ['standard', 'refine'], null);
+  const polyTarget = countField(body, 'poly_target', 100, 5000000, 0);
+  const seed = countField(body, 'seed', 0, 4294967295, 0);
+  return { prompt, tags, pictures, format, quality, polyTarget, seed };
+}
+
+// The model a step works on (POST /api/gen3d/retopo, /material, /export): a GLB file this service
+// made, by its address — as the answer of a job gives it (model_url), full or not.
+// → { file, address }. Throws HttpError on the first problem.
+function parseModelAddress(value) {
+  if (typeof value !== 'string' || !value) throw new HttpError(400, 'model is needed: the address a job answered for a model (model_url)');
+  let pathname = value;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) {
+    try {
+      pathname = new URL(value).pathname;
+    } catch {
+      pathname = ''; // no address at all: refused below as not one of this service's
+    }
+  }
+  const match = /^\/generated\/(gen-[A-Za-z0-9-]+\.glb)$/.exec(pathname);
+  if (!match) throw new HttpError(400, 'model must be the address of a GLB file this service made (/generated/gen-….glb)');
+  const file = path.join(IMAGE_DIR, match[1]);
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) throw new HttpError(400, 'model is not a file this service has: it may have been removed, or made by another service');
+  if (fs.statSync(file).size > MODEL_FILE_LIMIT) throw new HttpError(413, `model too large (max ~${Math.round(MODEL_FILE_LIMIT / 1048576)}MB)`);
+  return { file, address: `/generated/${match[1]}` };
+}
+
+// The fields of the step routes. Throws HttpError on the first problem, always in the same order:
+// the model, then what the step is asked for.
+//   retopo    { model, topology: quad|tri, poly_budget: triangles, tex_res: pixels }
+//   material  { model, material (an id the step knows), moss, weathering: 0..100, zone: top|all|bottom, tex_res }
+//   export    { model, engine (one the step knows), name: what the package is called }
+function parseStepRequest(step, body) {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    throw new HttpError(400, 'invalid request body (JSON object expected)');
+  }
+  const model = parseModelAddress(body.model);
+  const texRes = countField(body, 'tex_res', 64, 16384, 0);
+  if (step === 'retopo') {
+    return { model, input: { topology: choiceField(body, 'topology', modelSteps.topologies, 'tri'), polyBudget: countField(body, 'poly_budget', 12, 2000000, 0), texRes } };
+  }
+  if (step === 'material') {
+    return {
+      model,
+      input: {
+        material: choiceField(body, 'material', modelSteps.materials, modelSteps.materials[0]),
+        moss: countField(body, 'moss', 0, 100, 0),
+        weathering: countField(body, 'weathering', 0, 100, 0),
+        zone: choiceField(body, 'zone', modelSteps.zones, 'all'),
+        texRes
+      }
+    };
+  }
+  if (typeof body.name !== 'undefined' && body.name !== null && typeof body.name !== 'string') throw new HttpError(400, 'name must be a string');
+  const name = (body.name || '').trim();
+  if (name.length > 80) throw new HttpError(400, 'name too long (max 80 characters)');
+  return { model, input: { engine: choiceField(body, 'engine', modelSteps.engines, 'glb'), name } };
 }
 
 // What a caller is told about a job. The request itself, with the pictures, stays in the service.
@@ -752,6 +840,7 @@ const publicJob = (job) => ({
   created_at: job.createdAt,
   updated_at: job.updatedAt,
   provider: job.provider,
+  kind: job.kind, // generate, or one of the steps: retopo, material, export
   result: job.result,
   // Read as the errors of every route are: what went wrong, and what the model said about it.
   error: job.error && { error: job.error.error, ...(job.error.detail ? { detail: job.error.detail } : {}) }
@@ -782,6 +871,15 @@ async function saveModel(output) {
   return `/generated/${name}`;
 }
 
+// How the job's progress is kept while the model, or a step's file, is being made. Progress never
+// goes back, and never reaches 100 before the file is saved.
+const jobReport = (job) => (stage, progress) => {
+  if (job.status !== 'running') return; // cancelled: what is being said no longer matters
+  if (JOB_STAGES.has(stage)) job.stage = stage;
+  job.progress = Math.max(job.progress, Math.min(99, Math.round(Number(progress) || 0)));
+  job.updatedAt = Date.now();
+};
+
 // The job is over: remember when, and write its line. A job gets one, as a request does, with how long
 // it took and how it ended; a cancelled job counts as 499, like a caller that walked away.
 function finishJob(job) {
@@ -794,8 +892,9 @@ function finishJob(job) {
     status,
     durationMs: Date.now() - job.createdAt,
     ip: job.ip,
-    route: 'gen3d',
+    route: job.route,
     job: job.id,
+    kind: job.kind,
     provider: job.provider,
     views: job.views,
     images: job.images,
@@ -807,7 +906,7 @@ function finishJob(job) {
     detail: failed?.detail
   });
   if (job.status === 'failed' && failed.kind !== 'internal') {
-    logger.warn('3d model not made', { requestId: job.requestId, job: job.id, provider: job.provider, kind: failed.kind, status, error: failed.error, detail: failed.detail, hint: MODEL_HINTS[failed.kind] });
+    logger.warn(job.kind === 'generate' ? '3d model not made' : '3d step not done', { requestId: job.requestId, job: job.id, step: job.kind === 'generate' ? undefined : job.kind, provider: job.provider, kind: failed.kind, status, error: failed.error, detail: failed.detail, hint: MODEL_HINTS[failed.kind] });
   }
   job.finishedAt = Date.now();
 }
@@ -819,17 +918,8 @@ async function runJob(job) {
   job.timer = setTimeout(() => controller.abort('timeout'), MODEL3D_TIMEOUT_MS);
   try {
     const output = await model3d.generate(
-      { prompt: job.request.prompt, tags: job.request.tags, pictures: job.request.pictures, format: job.request.format },
-      {
-        signal: controller.signal,
-        report: (stage, progress) => {
-          if (job.status !== 'running') return; // cancelled: what the model says no longer matters
-          if (JOB_STAGES.has(stage)) job.stage = stage;
-          // Progress never goes back, and never reaches 100 before the model is saved.
-          job.progress = Math.max(job.progress, Math.min(99, Math.round(Number(progress) || 0)));
-          job.updatedAt = Date.now();
-        }
-      }
+      { prompt: job.request.prompt, tags: job.request.tags, pictures: job.request.pictures, format: job.request.format, quality: job.request.quality, polyTarget: job.request.polyTarget, seed: job.request.seed },
+      { signal: controller.signal, report: jobReport(job) }
     );
     if (job.status !== 'running') return; // cancelled just as it finished: the model is dropped
     // A model that comes after the time is up is not waited for any more, whatever the model does with
@@ -869,6 +959,57 @@ async function runJob(job) {
   }
 }
 
+// Runs one of the steps after the model on the job's model, and keeps the job up to date while the
+// file is being made. Nothing here answers a request: the caller asks with GET.
+async function runStepJob(job) {
+  const { controller } = job;
+  const step = job.kind;
+  const given = job.request.input;
+  job.timer = setTimeout(() => controller.abort('timeout'), MODEL3D_STEP_TIMEOUT_MS);
+  try {
+    const bytes = await fs.promises.readFile(job.request.model.file).catch(() => {
+      throw new ModelError('model', 'the model file is gone', 'it was there when the request was checked');
+    });
+    const output = await modelSteps.run(step, { ...given, bytes }, { signal: controller.signal, report: jobReport(job) });
+    if (job.status !== 'running') return; // cancelled just as it finished: the file is dropped
+    if (controller.signal.aborted) throw new ModelError('timeout', 'step timeout', `no file within ${MODEL3D_STEP_TIMEOUT_MS} ms`);
+    if (!output || !Buffer.isBuffer(output.bytes) || !output.bytes.length) throw new ModelError('model', `${step} gave no file`);
+    const url = await saveModel(output);
+    if (job.status !== 'running') {
+      await fs.promises.rm(path.join(IMAGE_DIR, path.basename(url)), { force: true }); // cancelled while saving
+      return;
+    }
+    // A step on the model answers the model as it is now; the export answers the package, and the model
+    // it was made of.
+    job.result = {
+      step,
+      model_url: step === 'export' ? job.request.model.address : url,
+      ...(step === 'export' ? { package_url: url, engine: given.engine } : {}),
+      format: output.extension,
+      mime_type: output.mimeType,
+      bytes: output.bytes.length,
+      files: output.files ?? null,
+      stats: output.stats ?? null,
+      notes: output.notes ?? [],
+      provider: modelSteps.name,
+      latency_ms: Date.now() - job.createdAt
+    };
+    job.stage = 'done';
+    job.progress = 100;
+    job.status = 'done';
+  } catch (err) {
+    if (job.status !== 'running') return; // cancelled: that is how it ended
+    job.status = 'failed';
+    job.stage = 'failed';
+    job.error = controller.signal.aborted ? { status: 504, kind: 'timeout', error: 'step timeout', detail: `no file within ${MODEL3D_STEP_TIMEOUT_MS} ms` } : modelFailure(err);
+    if (job.error.kind === 'internal') logger.error('3d step failed', { requestId: job.requestId, job: job.id, step, error: err.stack || String(err) });
+  } finally {
+    clearTimeout(job.timer);
+    job.controller = null;
+    finishJob(job);
+  }
+}
+
 // Cancelling is for a job that is still running; one that is over is left as it is.
 function cancelJob(job) {
   if (job.status !== 'running') return;
@@ -899,6 +1040,8 @@ async function handleGen3d(req, res) {
     if (!modelLimiter.allow(ip)) throw new HttpError(429, `too many 3D requests — retry in ~${Math.ceil(MODEL3D_RATE_WINDOW_MS / 60000)}min`);
     const job = {
       id: `m3d-${randomUUID()}`,
+      kind: 'generate',
+      route: 'gen3d',
       requestId: res.locals.requestId,
       ip,
       status: 'running',
@@ -926,16 +1069,65 @@ async function handleGen3d(req, res) {
   }
 }
 
+// POST /api/gen3d/<step>: starts the job of a step after the model. The request is checked before the
+// rate limit, so a bad request costs no slot; its failures are the job's, and are kept with it.
+function handleModelStep(step) {
+  return async (req, res) => {
+    const body = await readJsonBody(req, res);
+    if (body === null) return;
+    try {
+      const request = parseStepRequest(step, body);
+      res.locals.model = request.model.address;
+      Object.assign(res.locals, request.input);
+      const ip = clientIp(req);
+      if (!ip) throw new HttpError(400, 'unable to determine client IP');
+      if (!stepLimiter.allow(ip)) throw new HttpError(429, `too many requests — retry in ~${Math.ceil(MODEL3D_STEP_RATE_WINDOW_MS / 1000)}s`);
+      const job = {
+        id: `m3d-${randomUUID()}`,
+        kind: step,
+        route: `gen3d/${step}`,
+        requestId: res.locals.requestId,
+        ip,
+        status: 'running',
+        stage: 'queued',
+        progress: 0,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        finishedAt: 0,
+        provider: modelSteps.name,
+        request,
+        result: null,
+        error: null,
+        controller: new AbortController(),
+        timer: null
+      };
+      jobs.set(job.id, job);
+      res.locals.job = job.id;
+      runStepJob(job); // its failures are the job's, and are kept with it
+      send(res, 202, { job: publicJob(job) });
+    } catch (err) {
+      fail(res, err);
+    }
+  };
+}
+
 let prompts;
 let model3d;
+let modelSteps;
 try {
   prompts = createConfigStore(PROMPT_CONFIG, { log: (message) => logger.info(message) });
   model3d = createModel3D(env);
+  modelSteps = createModelSteps(env);
 } catch (err) {
-  logger.error('the prompt configuration or the 3D model cannot be used, so the service does not start', { error: err.message });
+  logger.error('the prompt configuration, the 3D model or the steps after it cannot be used, so the service does not start', { error: err.message });
   process.exit(1);
 }
-const ROUTES = { '/api/genconcept': handleGenconcept, '/api/genfour/step': handleFourStep, '/api/gen3d': handleGen3d };
+const ROUTES = {
+  '/api/genconcept': handleGenconcept,
+  '/api/genfour/step': handleFourStep,
+  '/api/gen3d': handleGen3d,
+  ...Object.fromEntries(Object.entries(STEP_ROUTES).map(([route, step]) => [route, handleModelStep(step)]))
+};
 try {
   fs.mkdirSync(IMAGE_DIR, { recursive: true });
 } catch (err) {
@@ -1039,6 +1231,7 @@ server.listen(PORT, () => {
   // What pictures will be asked from. The key itself is never written down.
   logger.info(`  gateway:        ${GEMINI_BASE_URL}  (model ${GEMINI_MODEL})`);
   logger.info(`  3d model:       ${model3d.name}  (formats ${model3d.formats.join(', ')})`);
+  logger.info(`  3d steps:       ${modelSteps.name}  (export for ${modelSteps.engines.join(', ')})`);
   if (!GEMINI_API_KEY) logger.warn('GEMINI_API_KEY is not set: every generation answers 500 until it is');
   if (logger.directory) logger.info(`  logs:           ${logger.directory}`);
 });

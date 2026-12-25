@@ -1,8 +1,9 @@
 // Writes a mesh as a GLB file (binary glTF 2.0), with no dependency. Used by the placeholder behind
 // the 3D route to hand over its stand-in model in the format every engine and the page's viewer read.
 //
-// One mesh, one material, triangles with positions, normals and texture coordinates. The file is the
-// usual two chunks: the glTF JSON, then the binary buffer that its accessors point into.
+// One mesh, one material, triangles with positions, normals and texture coordinates, and — with
+// `albedo` — one colour picture in the file that the material shows. The file is the usual two chunks:
+// the glTF JSON, then the binary buffer that its accessors point into.
 const FLOAT = 5126;
 const UNSIGNED_SHORT = 5123;
 const UNSIGNED_INT = 5125;
@@ -22,6 +23,7 @@ function view(type, bytes) {
 //     position: Float32Array (x, y, z per vertex), normal: Float32Array, uv: Float32Array (u, v per vertex),
 //     indices: Uint16Array | Uint32Array (three per triangle),
 //     material: { color: [r, g, b] linear 0..1, roughness, metallic },
+//     albedo: { bytes: Buffer, mimeType } — a picture the material shows instead of its colour, kept in the file,
 //     generator, extras
 //   }
 export function writeGlb(mesh) {
@@ -58,6 +60,14 @@ export function writeGlb(mesh) {
     accessors.push(accessor);
     offset += aligned(part.bytes.length);
   });
+  // The picture, after the accessors' data: an image of the file, which no accessor points into.
+  const picture = mesh.albedo && mesh.albedo.bytes;
+  if (picture) {
+    if (!/^image\/(png|jpeg|webp)$/.test(mesh.albedo.mimeType || '')) throw new Error('an albedo picture is PNG, JPEG or WebP');
+    bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: picture.length });
+    parts.push(view(0, picture));
+    offset += aligned(picture.length);
+  }
 
   const { color = [1, 1, 1], roughness = 0.6, metallic = 0 } = mesh.material || {};
   const json = {
@@ -81,6 +91,12 @@ export function writeGlb(mesh) {
     bufferViews,
     accessors
   };
+  if (picture) {
+    json.images = [{ bufferView: bufferViews.length - 1, mimeType: mesh.albedo.mimeType }];
+    json.textures = [{ sampler: 0, source: 0 }];
+    json.samplers = [{ wrapS: 33071, wrapT: 33071 }]; // clamp to the edge: an atlas is not to be repeated
+    json.materials[0].pbrMetallicRoughness.baseColorTexture = { index: 0 };
+  }
   if (mesh.extras) json.asset.extras = mesh.extras;
 
   const text = Buffer.from(JSON.stringify(json), 'utf8');

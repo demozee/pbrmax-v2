@@ -339,3 +339,44 @@ test('pbrmax_gen: stopping while a model is being made cancels it, and a job tha
   const unreachable = await away.PBRMAX_GEN.generate3D({ prompt: '一座石桥' }, { intervalMs: 1 }).catch((err) => err);
   assert.match(away.PBRMAX_GEN.describeError(unreachable), /连不上生成接口（http:\/\/127\.0\.0\.1:5500）。请先在 server 目录运行 node index\.mjs。/);
 });
+
+test('pbrmax_gen: a step after the model is asked for on its own route, waited for like a model, and given back with full addresses; one that fails names its step', async () => {
+  const file = fileURLToPath(new URL('../../pbrmax_gen.js', import.meta.url));
+  const name = 'm3d-abc12345-6789-def0-1234-567890abcdef';
+  const asking = `GET /api/gen3d/${name}`;
+  // An export: asked for once with what the page says, asked how it is until the package is there.
+  const polls = [job('running', 'package', 10), job('running', 'package', 90), job('done', 'done', 100, { kind: 'export', result: { step: 'export', model_url: '/generated/gen-m.glb', package_url: '/generated/gen-p.zip', engine: 'unity', format: 'zip' } })];
+  const service = fakeService({
+    'POST /api/gen3d/export': { status: 202, json: { job: job('running', 'queued', 0, { kind: 'export' }) } },
+    [asking]: () => ({ status: 200, json: { job: polls.shift() } })
+  });
+  const heard = [];
+  const body = { model: '/generated/gen-m.glb', engine: 'unity', name: '一只青花瓷鼓凳' };
+  const result = await run(file, { fetch: service.fetch }).PBRMAX_GEN.modelStep('export', body, { intervalMs: 1, onStage: (state) => heard.push(`${state.stage}:${state.progress}`) });
+  assert.deepEqual(service.calls[0], { route: 'POST /api/gen3d/export', body }); // as the page gives it
+  assert.deepEqual(service.calls.slice(1).map((call) => call.route), [asking, asking, asking]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), { step: 'export', model_url: `${API}/generated/gen-m.glb`, package_url: `${API}/generated/gen-p.zip`, engine: 'unity', format: 'zip' }); // both addresses, made full
+  assert.deepEqual(heard, ['queued:0', 'package:10', 'package:90', 'done:100']);
+
+  // A step the service does not have is not asked for at all.
+  const untouched = fakeService({});
+  await assert.rejects(run(file, { fetch: untouched.fetch }).PBRMAX_GEN.modelStep('texture', { model: '/generated/gen-m.glb' }), /unknown step "texture": retopo, material, export/);
+  assert.deepEqual(untouched.calls, []);
+
+  // A step's job that fails on the service's side: the error says whose job it was, and reads as one line —
+  // the page names the step, so the client does not say a model was not made.
+  const failing = fakeService({
+    'POST /api/gen3d/material': { status: 202, json: { job: job('running', 'queued', 0, { kind: 'material' }) } },
+    [asking]: { status: 200, json: { job: job('failed', 'failed', 48, { kind: 'material', error: { error: 'the model could not be read as triangles', detail: 'GLB version 7: only 2 is read' } }) } }
+  });
+  const client = run(file, { fetch: failing.fetch });
+  const error = await client.PBRMAX_GEN.modelStep('material', { model: '/generated/gen-m.glb', material: 'bronze' }, { intervalMs: 1 }).catch((err) => err);
+  assert.deepEqual([error.message, error.step, error.job, error.status, error.cancelled], ['the model could not be read as triangles', 'material', name, 502, false]);
+  assert.equal(client.PBRMAX_GEN.describeError(error), 'the model could not be read as triangles（GLB version 7: only 2 is read）（任务 abc12345-678）');
+  assert.equal(client.PBRMAX_GEN.describeError({ message: 'stopped', cancelled: true, step: 'retopo', job: name }), '已停止，这一步没有做。');
+
+  // What the「高精主体」step asks of the model beyond the pictures goes on to it, under the service's names.
+  const generating = fakeService({ 'POST /api/gen3d': { status: 202, json: { job: job('done', 'done', 100, { result: { model_url: '/generated/gen-m.glb' } }) } } });
+  await run(file, { fetch: generating.fetch }).PBRMAX_GEN.generate3D({ prompt: '一座石桥', quality: 'refine', polyTarget: 30000, seed: 7 }, { intervalMs: 1 });
+  assert.deepEqual(generating.calls[0].body, { prompt: '一座石桥', tags: {}, quality: 'refine', poly_target: 30000, seed: 7 });
+});

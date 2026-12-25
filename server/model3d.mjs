@@ -9,10 +9,12 @@
 // A real model goes in as another entry of PROVIDERS, with the same shape:
 //   formats:  the file extensions it can give, the first being the default
 //   generate(input, { signal, report }) → Promise<{ bytes, mimeType, extension, stats, usage }>
-//     input    { prompt, tags, pictures, format }
+//     input    { prompt, tags, pictures, format, quality, polyTarget, seed }
 //              pictures: [{ view, mimeType, data }], `data` being the picture as base64. `view` is
 //              front, left, right, back, top or bottom for a view Mind Palace named, and null for a
-//              picture without a name. `prompt` and `tags` are as on the image routes.
+//              picture without a name. `prompt` and `tags` are as on the image routes. quality
+//              ('standard' | 'refine'), polyTarget (triangles) and seed are what the workshop's「高精主体」
+//              step asks for; 0 or null when nothing was asked.
 //     signal   aborted when the caller cancels the job or the job runs out of time: stop, and throw.
 //     report(stage, progress)  tells the job how far it is: stage `shape`, then `texture`; 0 to 100.
 //     usage    what the model charged, passed on to the caller as it is (null when nothing is known).
@@ -382,8 +384,20 @@ export function standIn(input) {
     uv: mesh.uv,
     indices: mesh.indices,
     material: { color: average.map(linear), roughness: 0.62, metallic: 0 },
-    extras: { pbrmax: { provider: 'placeholder', views: carved.believed, prompt: (input.prompt || '').slice(0, 200) } }
+    extras: {
+      pbrmax: {
+        provider: 'placeholder',
+        views: carved.believed,
+        prompt: (input.prompt || '').slice(0, 200),
+        // What the caller asked the model for beyond the pictures. The placeholder goes by its grid alone:
+        // it writes them down, and says so.
+        ...(input.quality ? { quality: input.quality } : {}),
+        ...(input.polyTarget ? { poly_target: input.polyTarget } : {}),
+        ...(input.seed ? { seed: input.seed } : {})
+      }
+    }
   });
+  if (input.polyTarget) notes.push(`poly_target ${input.polyTarget} was asked for; the placeholder made ${mesh.indices.length / 3} triangles by its grid, and does not follow it`);
   return {
     bytes,
     mimeType: 'model/gltf-binary',

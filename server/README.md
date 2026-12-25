@@ -2,9 +2,10 @@
 
 本文说明 `server/` 下的生成接口：对外开放的路由、发往上游的请求、提示词怎么拼、日志、各项限制和已知问题，以及心灵宫殿和工坊怎么用它。约定与 [image-generation-api.md](image-generation-api.md) 里的 Inception 代理保持一致。
 
-- 对应代码：本仓库 `server/index.mjs`、`server/prompt.mjs`、`server/log.mjs`、`server/prompt-config.json`、`server/model3d.mjs`，2026-12-24。
+- 对应代码：本仓库 `server/index.mjs`、`server/prompt.mjs`、`server/log.mjs`、`server/prompt-config.json`、`server/model3d.mjs`、`server/modelsteps.mjs`、`server/mesh.mjs`，2026-12-25。
 - 状态：心灵宫殿「创作资产」已接到这些接口，目前只在本地联调（见第 12 节）。2026-12-17 换到新的中转站和模型之后，一组完整的四视图在真实链路上跑通了（第 13 节）。样例和记录在 `test/samples/`。
 - 3D 这条路由从工坊到模型文件是通的：工坊里照着参考图出整个模型的生成调它，其余的生成还是原型自带的模拟（第 12.5 节）。出模型的是一个占位符，真正的模型还没有接（第 6 节、第 15 节第 1 条）。
+- 模型出来之后的三步也有了接口：`POST /api/gen3d/retopo`、`/material`、`/export`，对应工坊的拓扑规范、8K 材质、引擎输出。做法是占位的，框架（任务、进度、取消、换实现的方式）和出模型的那条一样（第 6.7 节、第 15 节第 24 条）。
 
 ## 1. 概述
 
@@ -39,7 +40,7 @@ GET  /api/gen3d/…        ──▶  任务进行到哪一步、结果     （�
 - 静态文件只提供页面用到的几样，见 4.6。
 ## 2. 运行与配置
 
-需要 Node 20.12 或更高版本，没有 npm 依赖。读 PNG、写 GLB 也都是自己写的，不引第三方包。
+需要 Node 20.12 或更高版本，没有 npm 依赖。读 PNG、写 PNG、GLB 和 ZIP 也都是自己写的，不引第三方包。
 
 ```bash
 cd server
@@ -67,8 +68,12 @@ node index.mjs            # 监听 http://<本机>:5500
 | `MODEL3D_PROVIDER` | `placeholder` | 3D 路由用哪一方出模型。现在只有占位符（第 6 节） |
 | `MODEL3D_TIMEOUT_MS` | `600000` | 一个 3D 任务最多等多久，超过了任务以 `model timeout` 失败 |
 | `MODEL3D_PLACEHOLDER_DELAY_MS` | `3000` | 占位符出模型装用多久，分几个阶段报进度。`0` 是立刻出 |
+| `MODEL3D_STEPS` | `standin` | 模型之后的三步（拓扑规范、材质、引擎输出）用哪一套做法。现在只有占位的那一套（第 6.7 节） |
+| `MODEL3D_STEP_DELAY_MS` | `1200` | 占位的一步装用多久，分两个阶段报进度。`0` 是立刻出 |
+| `MODEL3D_STEP_TIMEOUT_MS` | `120000` | 三步里的一个任务最多等多久 |
 | `GEN3D_RATE_MAX` | `6` | 3D 路由的限流：时间窗口内每个客户端 IP 最多提交几个任务 |
 | `GEN3D_RATE_WINDOW_MS` | `600000` | 3D 限流的时间窗口 |
+| `GEN3D_STEP_RATE_MAX`、`GEN3D_STEP_RATE_WINDOW_MS` | `120`、`60000` | 三步的限流：时间窗口内每个客户端 IP 最多提交几个任务。和出模型的限流分开数 |
 | `GEN3D_KEEP_MS` | `1800000` | 结束的任务在内存里记多久，之后再来问就是 404。模型文件不受影响 |
 
 ### 中转站地址
@@ -402,6 +407,7 @@ DELETE /api/gen3d/<编号>   不要了：任务马上变成 cancelled，模型�
 - 任务只记在服务的内存里，服务重启就没了；已经出来的文件还在。
 - **和图片路由不一样：任务一旦提交就会做完，除非被取消。** 页面按「停止」时会取消，离开工坊页面时也会。只是不再来问（直接关掉浏览器、断网）的话，任务会做完，文件留在 `generated/` 里。
 - 结束的任务在内存里记 `GEN3D_KEEP_MS`（默认 30 分钟），之后再来问就是 404 `no such job`。
+- 模型出来之后的三步（6.7 节）用的是同一套：也是任务，也是这三个地址问和取消，只是提交到 `/api/gen3d/retopo`、`/material`、`/export`。
 
 ### 6.2 请求体
 
@@ -427,6 +433,9 @@ DELETE /api/gen3d/<编号>   不要了：任务马上变成 cancelled，模型�
 | `views` | 否 | **有名字的视图。** 键是 `front`、`left`、`right`、`back`、`top`、`bottom` 之一，值是一张图（见下）。心灵宫殿出的视图就这样传 |
 | `images` | 否 | **没有名字的图片**，最多 5 张：一张参考图、一张上传的图 |
 | `format` | 否 | 默认 `glb`。占位符只会出 `glb` |
+| `quality` | 否 | 工坊「高精主体」这一步的精度：`standard` 或 `refine`。转给模型；占位符只把它记进模型 |
+| `poly_target` | 否 | 希望多少个三角面，100 到 5000000 的整数。转给模型；占位符按自己的网格出，不跟着它，会在 `notes` 里说明 |
+| `seed` | 否 | 种子，0 到 4294967295 的整数。转给模型 |
 
 `prompt`、`tags`、`views`、`images` 至少要有一个。
 
@@ -475,18 +484,20 @@ DELETE /api/gen3d/<编号>   不要了：任务马上变成 cancelled，模型�
     "progress": 0,
     "created_at": 1766100000000,
     "updated_at": 1766100000001,
-    "provider": "placeholder",
+    "kind": "generate",
     "result": null,
     "error": null
   }
 }
 ```
 
+`kind` 说是哪一个任务：`generate` 是出模型，`retopo`、`material`、`export` 是之后的三步（6.7 节）。
+
 之后用 `GET /api/gen3d/<编号>` 问，每次都是同样的样子（200）：
 
 | `status` | 意思 | `stage` | 其他 |
 |---|---|---|---|
-| `running` | 在做 | `queued`、`shape`（理解形状、搭模型）、`texture`（铺材质） | `progress` 0–99，只增不减 |
+| `running` | 在做 | `queued`、`shape`（理解形状、搭模型）、`texture`（铺材质）。三步另有 `retopo`、`uv`、`material`、`package`（6.7 节） | `progress` 0–99，只增不减 |
 | `done` | 模型好了 | `done` | `progress` 100，`result` 见下 |
 | `failed` | 没出模型 | `failed` | `error`：`{ "error": "…", "detail": "…" }` |
 | `cancelled` | 被取消 | `cancelled` | `result`、`error` 都是 `null` |
@@ -567,6 +578,91 @@ const PROVIDERS = {
 - 材质只有一个颜色（图里不透明像素的平均色），没有贴图。一个模型 0.1–1 MB，三千到三万个顶点。
 - 出一个只要几毫秒到一百多毫秒。它故意按 `MODEL3D_PLACEHOLDER_DELAY_MS`（默认 3 秒）分成几个阶段报进度，好让页面上的等待和停止能试；设成 0 就立刻出。
 
+### 6.7 模型之后的三步：`POST /api/gen3d/retopo`、`/material`、`/export`
+
+**这三步现在是占位做法（`standin`）。** 接口、任务、进度、取消、存文件、页面上的显示和下载都通了，但每一步做的事是简单的（见下面「占位做法做了什么」）。它们对应工坊里「形态生成」之后的三步：拓扑规范、8K 材质、引擎输出。2026-12-25 之前这三步在工坊里只是标签：模型一出来就标成已完成，面数预算、材质、引擎这些设置不改变文件。
+
+```
+POST /api/gen3d/retopo     拓扑规范：按面数预算精简，重排 UV     → 新的模型文件（GLB）
+POST /api/gen3d/material   8K 材质：写进材质和一张贴图            → 新的模型文件（GLB）
+POST /api/gen3d/export     引擎输出：打包                          → 资产包（ZIP），或 GLB 本身
+```
+
+每一步都是任务，和 6.1 同一套：提交回答 202 和任务编号，`GET /api/gen3d/<编号>` 问进度，`DELETE` 取消。任务的 `kind` 是 `retopo`、`material` 或 `export`，`provider` 是 `standin`。每一步拿**上一步给的 `model_url`** 当输入，所以是串起来的：出模型 → retopo → material → export。
+
+**请求体。** 都要先给 `model`：本服务出的一个 GLB 文件的地址，就是某个任务结果里的 `model_url`（带域名的完整地址也可以）。其余的按步骤：
+
+| 步骤 | 字段 | 必填 | 说明 |
+|---|---|---|---|
+| retopo | `topology` | 否 | `quad` 或 `tri`，默认 `tri`。占位做法不做四边面，只记下来 |
+| | `poly_budget` | 否 | 面数预算，12 到 2000000 的整数。不给或 0 就不精简 |
+| | `tex_res` | 否 | 希望的贴图分辨率（像素），64 到 16384。记进模型；占位做法不按它出 |
+| material | `material` | 否 | `marble`、`granite`、`bronze`、`moss`、`ceramic`、`sandstone`（大理石、花岗岩、氧化青铜、青苔石、青绿釉、砂岩），默认 `marble` |
+| | `moss`、`weathering` | 否 | 青苔、风化，0 到 100 的整数，默认 0 |
+| | `zone` | 否 | 青苔长在哪：`top`（高处）、`all`、`bottom`（低处），默认 `all` |
+| | `tex_res` | 否 | 同上 |
+| export | `engine` | 否 | `glb`、`ue5`、`unity` 或 `blender`，默认 `glb`。**`fbx` 还没有做**，回 400 |
+| | `name` | 否 | 包和模型叫什么，最长 80 个字符。文件名里只留字母、数字、`_`、`-`；一个都没有时（比如中文名）叫 `model_<6 位哈希>` |
+
+校验的顺序：先是 `model`（没给、不是本服务出的 GLB、文件已经不在 → 400；超过 256 MB → 413），再是各自的字段，`retopo` 是 `tex_res`、`topology`、`poly_budget`，`material` 是 `tex_res`、`material`、`moss`、`weathering`、`zone`，`export` 是 `engine`、`name`。校验在限流之前，不合规的请求不占名额。
+
+**返回。** 和 6.4 同一个样子，`result` 多几项（拓扑规范，占位做法）：
+
+```json
+{
+  "step": "retopo",
+  "model_url": "/generated/gen-….glb",
+  "format": "glb",
+  "mime_type": "model/gltf-binary",
+  "bytes": 148212,
+  "files": null,
+  "stats": { "vertices": 2380, "triangles": 2988, "before": { "vertices": 22088, "triangles": 11044 }, "cell": 0.0552, "uv": "atlas", "topology": "tri", "asked": { "topology": "quad", "poly_budget": 3000, "tex_res": 4096 } },
+  "notes": ["reduced from 11044 to 2988 triangles, to stay within 3000", "quads were asked for and are not made: a GLB file has triangles only, and the stand-in does not retopologize"],
+  "provider": "standin",
+  "latency_ms": 1213
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `step` | 哪一步：`retopo`、`material`、`export` |
+| `model_url` | retopo、material：这一步出来的模型。export：它打包的那个模型，没有变 |
+| `package_url` | 只有 export 有：资产包的地址（`gen-<uuid>.zip`；`engine` 是 `glb` 时就是 `.glb`）。`GET` 时作为附件下载 |
+| `engine` | 只有 export 有：为哪个引擎打的包 |
+| `files` | export：包里有哪些文件（路径）。其他步骤是 `null` |
+| `stats`、`notes` | 这一步给的统计和说明，原样透传 |
+
+失败时的 `error` 和 6.4 一样读。模型文件里读不出三角面时是 `the model could not be read as triangles`，`detail` 里是读文件的那句话。
+
+**占位做法做了什么。** 都在 `server/modelsteps.mjs`，用的是 `server/mesh.mjs` 里几个不依赖任何库的网格操作：
+
+- **拓扑规范。** 面数超过预算时，把落在同一个网格小格里、而且朝向相同的顶点并成一个，面数就降下来：平面还在原处，棱角保得住。取能降到预算以内的最细的小格。然后重排 UV：每个三角面按它最朝向的那个轴做平面投影，六个方向各占一张 3×2 图集里的一块，互不重叠。**不做四边面**——GLB 里只有三角面；要了 `quad` 会在 `notes` 里说明。这是简单的做法，不是真正的重拓扑。
+- **8K 材质。** 把材质（底色、粗糙度、金属度）写进模型，并烤一张 **256×256** 的颜色贴图嵌在文件里：风化是压暗的噪点，青苔长在朝上的面上（`zone` 说偏高处还是低处）。要的分辨率（2K/4K/8K）只记进模型，贴图永远是 256。模型原来带的贴图会被换掉。
+- **引擎输出。** `glb` 就是模型本身。`ue5`、`unity`、`blender` 是一个 ZIP 包：模型 GLB、贴图（做过材质那步的话）、一份 `manifest.json`（格式、面数、文件清单、单位、朝向）、一份 `README.txt`（怎么导进引擎）。按引擎的习惯放目录（UE5 在 `Content/<名字>/`，Unity 在 `Assets/<名字>/`）。**包里没有引擎自己的工程文件**（`.uasset`、`.prefab`、`.blend`），要靠各引擎的 glTF 导入器。
+- 一步实际只要几十到一百多毫秒；它按 `MODEL3D_STEP_DELAY_MS`（默认 1.2 秒）分成两个阶段报进度，好让页面上的等待和取消能试。
+- 模型里有好几个材质时会并成一个；模型文件外的贴图、动画、蒙皮不读，和页面一样。
+
+**接真正的做法。** 改 `server/modelsteps.mjs` 的 `IMPLEMENTATIONS`，加一项，名字写进 `.env` 的 `MODEL3D_STEPS`：
+
+```js
+const IMPLEMENTATIONS = {
+  standin,
+  real: {
+    engines: ['glb', 'ue5', 'unity', 'blender'],          // export 认哪些引擎
+    materials: ['marble', 'granite', 'bronze', 'moss', 'ceramic', 'sandstone'],  // material 认哪些材质
+    topologies: ['quad', 'tri'], zones: ['top', 'all', 'bottom'],
+    async retopo(input, { signal, report }) { /* … */ }, // 和 6.5 的形状一样
+    async material(input, { signal, report }) { /* … */ },
+    async export(input, { signal, report }) { /* … */ }
+  }
+};
+```
+
+- `input`：`{ bytes }` 是模型文件的字节（Buffer），加上请求里的各个字段：`topology`、`polyBudget`、`texRes`；`material`、`moss`、`weathering`、`zone`；`engine`、`name`。
+- `report(stage, progress)`：retopo 报 `retopo` 再 `uv`，material 报 `material` 再 `texture`，export 报 `package`。
+- 返回 `{ bytes, mimeType, extension, stats, notes, files? }`，失败抛 `ModelError`，都和 6.5 一样。服务这边做好校验、限流、任务、超时（`MODEL3D_STEP_TIMEOUT_MS`）、取消、存文件、日志。
+- 可以只换其中一步：比如 `real.retopo` 写成自己的，`material` 和 `export` 先照用 `standin` 的。
+
 ## 7. 日志
 
 ### 7.1 写在哪
@@ -589,10 +685,11 @@ const PROVIDERS = {
 |---|---|
 | `requestId` | 请求编号，与响应头 `X-Request-Id` 相同 |
 | `message`、`status`、`durationMs`、`ip` | 方法与路径、状态码、耗时、客户端地址 |
-| `route` | `genconcept`、`genfour/step` 或 `gen3d`。静态文件和图片没有这一项 |
+| `route` | `genconcept`、`genfour/step`、`gen3d`，或三步的 `gen3d/retopo`、`gen3d/material`、`gen3d/export`。静态文件和图片没有这一项 |
 | `step`、`steps`、`views` | 一组视图的哪一步、这一次要出哪几个、这一步带上了哪些。3D 请求里 `views` 是带上的有名字的视图 |
 | `base` | 变体请求带了几张「现在的视图」。不是变体就没有这一项 |
-| `job`、`provider` | 3D 任务的编号、是谁出的模型。提交和结束两行都有 |
+| `job`、`provider`、`kind` | 3D 任务的编号、是谁出的模型、是哪一个任务（出模型，还是之后的三步）。提交和结束两行都有 |
+| `model`、`topology`、`polyBudget`、`texRes`、`material`、`moss`、`weathering`、`zone`、`engine`、`name` | 三步：处理的是哪个模型文件，要的是什么 |
 | `prompt`、`tags`、`refs` | 描述的前 80 个字符、标签、参考图张数 |
 | `promptVersion`、`imageBytes`、`inputTokens`、`imageTokens`、`saved` | 出图结果：配置版本、图片大小、输入和图片 token、有没有存成文件 |
 | `images`、`modelBytes`、`vertices`、`triangles` | 3D：没名字的图片有几张；模型文件多大、多少个顶点、多少个面 |
@@ -801,6 +898,13 @@ Content-Type: application/json
 | 3D 的限流 | 每个客户端 IP 十分钟 6 个任务 |
 | 3D 任务的时限 | 600 秒 |
 | 3D 任务的格式 | `glb` |
+| 三步读的模型 | 只能是本服务出的 GLB（`/generated/gen-….glb`），最大 256 MB |
+| 三步的限流 | 每个客户端 IP 一分钟 120 个任务，和出模型的限流分开数 |
+| 三步任务的时限 | 120 秒 |
+| `poly_budget` | 12 到 2000000 |
+| `tex_res` | 64 到 16384 |
+| `moss`、`weathering` | 0 到 100 |
+| export 的 `engine` | `glb`、`ue5`、`unity`、`blender`。`fbx` 还没有做 |
 
 ## 11. 调用示例
 
@@ -835,6 +939,17 @@ curl -s $BASE/api/gen3d/$JOB | jq '.job.status, .job.stage, .job.progress, .job.
 curl -s -X DELETE $BASE/api/gen3d/$JOB | jq .job.status
 ```
 
+```bash
+# 模型好了之后的三步（6.7 节）：每一步拿上一步给的 model_url。都是任务，问法和取消同上
+MODEL=$(curl -s $BASE/api/gen3d/$JOB | jq -r .job.result.model_url)
+TOPO=$(curl -s $BASE/api/gen3d/retopo -H 'Content-Type: application/json' \
+  -d "{\"model\":\"$MODEL\",\"topology\":\"quad\",\"poly_budget\":30000,\"tex_res\":4096}" | jq -r .job.id)
+curl -s $BASE/api/gen3d/$TOPO | jq '.job.status, .job.result.model_url, .job.result.notes'
+PACK=$(curl -s $BASE/api/gen3d/export -H 'Content-Type: application/json' \
+  -d "{\"model\":\"$MODEL\",\"engine\":\"ue5\",\"name\":\"宋代破损青瓷长颈瓶\"}" | jq -r .job.id)
+curl -s $BASE/api/gen3d/$PACK | jq '.job.status, .job.result.package_url, .job.result.files'
+```
+
 在页面或 Node 里用客户端 `pbrmax_gen.js`：
 
 ```js
@@ -853,6 +968,12 @@ const model = await PBRMAX_GEN.generate3D(
   { onStage: (job) => show(job.stage, job.progress), signal: controller.signal }
 );
 // model.model_url, model.format, model.bytes, model.stats
+
+// 模型之后的三步：每一步拿上一步的 model_url，等它好了才返回；中止 signal 时任务也被取消
+const topo = await PBRMAX_GEN.modelStep("retopo", { model: model.model_url, topology: "quad", poly_budget: 30000, tex_res: 4096 }, { signal: controller.signal });
+const mat = await PBRMAX_GEN.modelStep("material", { model: topo.model_url, material: "sandstone", moss: 18, weathering: 40, zone: "top", tex_res: 4096 });
+const pack = await PBRMAX_GEN.modelStep("export", { model: mat.model_url, engine: "ue5", name: "宋代破损青瓷长颈瓶" });
+// pack.package_url 是资产包（engine 是 "glb" 时就是模型本身），pack.files 是包里的文件
 ```
 
 ## 12. 本地联调：心灵宫殿「创作资产」与工坊「生成 3D」
@@ -932,31 +1053,36 @@ listening on port 5500
 
 ### 12.5 工坊：「形态生成」走 3D 接口
 
-工坊是 main 的新工坊（`workshop_v2.html`），界面和流程照 main。2026-12-24 起，其中**照着参考图出整个模型**的生成调真的接口（`POST /api/gen3d`），其余的生成仍是 main 的模拟。
+工坊是 main 的新工坊（`workshop_v2.html`），界面和流程照 main。2026-12-24 起，其中**照着参考图出整个模型**的生成调真的接口（`POST /api/gen3d`）；2026-12-25 起，模型出来之后的三步也调真的接口（`POST /api/gen3d/<step>`，第 6.7 节），资产详情页交过来的四视图资产也走同一条路。其余的生成仍是 main 的模拟。
 
 | 入口 | 结果 |
 |---|---|
 | 心灵宫殿点「去工坊创建 3D」 | `sessionStorage` 里一条 `pbrmax.handoff.v1`，带着描述、创作条件、一张拼好的缩略图（四个视图 2×2，六个 3×2）；有多个视图时，每个视图的地址**按名字**（`views`）一起交。工坊进入工作台，方案是「四视图参考 → 形态生成 → 拓扑规范 → 8K 表面材质 → 引擎输出」 |
+| 心灵宫殿里资产详情页点「去工坊创建 3D 资产 →」，资产有四视图（图库的资产，或自己做完发布的创作） | 和工作台交过来的一样：`pbrmax.handoff.v1` 带着标题、描述（图库对它的介绍，或做它时的描述）、创作条件、四个视图的地址（**按名字**，`views`）。工坊进入工作台，方案是「四视图参考 → 形态生成 → 拓扑规范 → 8K 表面材质 → 引擎输出」。2026-12-25 之前这条路是模拟的：按关键词分流，视口里放仓库自带的样例网格 |
 | 工坊首页放参考图，路线选「全新生成」，提交 | 首页的任务卡。服务端出模型，卡片上写着服务端报的进度（「正在理解形状… 4%」「正在搭建模型… 48%」「正在铺上材质… 94%」）。好了之后点卡片进入工作台，模型已经在视口里 |
-| 工作台里点「开始生成」，或对「形态生成」这一步点「重跑此步」 | 参考图交给接口：心灵宫殿交过来的视图**按名字**一张一张交（`views`），别的图片当作没名字的图（`images`，最多五张），描述和创作条件一起交。遮罩上写着服务端报的进度 |
+| 工作台里点「开始生成」，或对「形态生成」这一步点「重跑此步」 | 参考图交给接口：心灵宫殿交过来的视图**按名字**一张一张交（`views`），别的图片当作没名字的图（`images`，最多五张），描述和创作条件，以及这一步的精度、面数和种子（`quality`、`poly_target`、`seed`）一起交。模型出来后接着问三步。遮罩上写着服务端报的每一步进度 |
 
-有两处和 main 不一样：
+有三处和 main 不一样：
 
 - **心灵宫殿交过来的创作，一律是「照图出模型」。** main 会按关键词把瓶、杯这类分到「精准结构」，那样方案里没有「形态生成」，也就不出模型。首页选了「全新生成」的任务同理。
+- **资产详情页交过来的四视图资产，也一律是「照图出模型」。** main 在这里同样按关键词分流，而且模拟的视口里放的是仓库自带的两份样例网格（一块岩石、半个桃子），靠关键词挑：图库的「琉璃瓦方亭」材质列表里有「陶瓷」，于是成了「精准结构」，材质节点叫「青绿釉陶瓷」，视口里是半个桃子，和方亭的四视图没有关系。现在它带着四个视图交给接口。只有一张图、没有视图的资产（比如实扫母版）还是 main 的模拟，实扫母版显示的本来就是它自己的扫描网格。
 - **等模型的时候没有「暂停」。** 服务端的任务只能取消，不能暂停，所以遮罩上只剩「取消」。
 
 | 操作 | 结果 |
 |---|---|
-| 模型好了 | 视口里（流程视图右下角的小预览里也是）换成接口出的模型，先播一遍「长成 3D」：线框，灰白模，表面由下而上刷出来，四秒多。之后和原来一样可以拖动旋转、切通道、线框、白模。各步变成已完成，多一个版本，时间线里写着面数和文件大小，占位模型会标出来 |
+| 模型好了 | 紧接着「拓扑规范」「8K 表面材质」「引擎输出」一个接一个问接口（`retopo` → `material` → `export`），每一步拿上一步给的文件，遮罩上写着是哪一步、做到哪（「拓扑规范 · 正在展开 UV… 74%」）。都好了才算这一次生成完成：视口里（流程视图右下角的小预览里也是）换成材质那步出来的模型，先播一遍「长成 3D」：线框，灰白模，表面由下而上刷出来，四秒多。之后和原来一样可以拖动旋转、切通道、线框、白模。各步变成已完成，多一个版本，时间线里依次写着每一步出了什么（「模型 GLB 830 KB · 占位模型 · 拓扑 12,120 Tris · 四边面未做 · 砂岩 青苔 18%（贴图 256×256，占位）· UE5 资产包 449 KB（占位包）」） |
+| 改「拓扑规范」的面数、四边面/三角面、贴图分辨率，或「8K 材质」的材质、青苔、风化 | 松手就向接口重新要这一步和它后面的步骤（0 积分，不重新出模型），遮罩上同上。材质那步出来的模型带贴图，画的是接口给的样子，不再套材质节点的色调 |
 | 等模型时点「取消」 | 页面不再等，并让服务端取消任务（`DELETE`，日志里记成 499）。步骤回到「待更新」，原来的模型还在 |
-| 失败（接口没启动、任务超时、参考图读不到……） | 时间线里用红字写原因，带任务编号或请求编号，例如「模型没有生成出来：等了太久，模型没有生成出来。请再试一次。（任务 7f405678-fca）」。步骤回到没做之前，可以再点「开始生成」。首页的任务卡上同样写原因，积分退回 |
-| 导出菜单 | 「导出前质检」里写模型真实的面数、文件格式和大小、是谁出的（现在是「生成接口 · 占位模型」）。点「GLB」下载服务端存的那个文件（`gen-<uuid>.glb`）。其他格式还是原来的清单（`PBRMAX_EXPORT.manifest`），不是模型文件 |
+| 等三步中的某一步时点「取消」 | 同上取消那一步。**做完的步骤留着**：视口里换成最后一个做完的那步给的模型，它之前的各步算已完成；后面的回到「待更新」。再点「更新 · 0 积分」只补后面的，不重新出模型 |
+| 失败（接口没启动、任务超时、参考图读不到……） | 时间线里用红字写原因，带任务编号或请求编号，例如「模型没有生成出来：等了太久，模型没有生成出来。请再试一次。（任务 7f405678-fca）」。步骤回到没做之前，可以再点「开始生成」。首页的任务卡上同样写原因，积分退回。三步里失败的那一步也这样，红字写的是哪一步：「8K 材质没有完成：…」；做完的留着，和取消时一样 |
+| 导出菜单 | 「导出前质检」里写模型真实的面数、文件格式和大小、拓扑那步做了什么（「三角面（四边面未做）· 预算 30K」，没做过是「未做」）、有没有贴图、最后一次导出的包。点「GLB」下载模型文件（`gen-<uuid>.glb`）。点「UE5」「Unity」「Blender」下载资产包（`gen-<uuid>.zip`）：上一次导出不是这个引擎时，当场向接口要一个，几秒钟，好了自动下载。「FBX」还没有做，点了会提示 |
 | 模型好了之后 | 「我的资产」里这件资产记着模型文件的地址（`modelUrl`）、格式和是谁出的 |
-| 回退到某个版本 | 显示那个版本的模型。模型跟着版本走：只改材质、参数的那次更新不重新出模型，沿用上一个 |
-| 调「8K 材质」里的滑块、光照 | 对接口出的模型不起作用：它有自己的颜色，不套材质节点的色调。原来的网格照旧 |
+| 回退到某个版本 | 显示那个版本的模型和各步的结果：模型跟着版本走，只改材质的那次更新出的是新的模型文件，重新出模型的那次之前沿用上一个 |
+| 调光照、通道、线框、白模 | 和原来一样。材质是接口出的：模型带贴图时画的是接口给的样子，不套材质节点的色调 |
 
-- **还是模拟的**：「实扫改造」（在实扫母版上改）、「精准结构」（参数化）、「结构 + 生成」（只生成一个部件再装配）、批量流程（心灵宫殿的场景拆解）、在对话（Agent）里发一句话。接口只能照着图出整个模型，做不了这几样；这些流程和 main 一样是几秒钟的模拟。
+- **还是模拟的**：「实扫改造」（在实扫母版上改）、「精准结构」（参数化）、「结构 + 生成」（只生成一个部件再装配）、批量流程（心灵宫殿的场景拆解）、在对话（Agent）里发一句话、资产详情页里只有一张图的资产。接口只能照着图出整个模型，做不了这几样；这些流程和 main 一样是几秒钟的模拟。
 - **占位符出的不是真模型。** 它按视图的轮廓抠出一个方块样的东西，看得出大致的形状，没有贴图（6.6 节）。时间线和导出菜单里都写着「占位模型」。
+- **三步现在是占位做法。** 拓扑规范只按面数预算并顶点、重排 UV，不出四边面；材质写进材质和一张 256×256 的贴图，不是 8K；引擎输出是带清单的 ZIP，不是引擎自己的工程文件（6.7 节）。时间线和导出菜单里都标着「未做」「占位」。
 - **页面关掉再打开，正在做的任务找不回来。** 离开工坊页面时任务被取消；就算没取消（浏览器直接关掉），任务在服务端做完，页面也不会自动去找回它，文件在 `generated/` 里。
 - **要 WebGL。** 浏览器不给 WebGL 时模型画不出来，视口里只有背景，别的不受影响。
 
@@ -964,16 +1090,18 @@ listening on port 5500
 
 | 文件 | 作用 |
 |---|---|
-| `pbrmax_gen.js` | 页面里唯一和接口通信的脚本。心灵宫殿用它的 `generateFourStep` 一张一张出视图（含变体和重做）；工坊用它的 `generate3D` 要模型、等它、取消它 |
-| `atlas_v2.html` | 「创作资产」工作台，开始页和流程照 main。`generateSlot` 出一个视图：开始页的新创作（正面从描述、创作条件和造型参考出）、四视图和六视图的每一步、某一格的微调、某一格的重绘（其余的视图都带上）、材质预设的变体都走它；`runSlotsSequentially` 排队，暂停，失败后停下；`send` 把视图和描述交给工坊 |
-| `workshop_v2.html` | 工坊页，main 的新工坊，构建时整页放进去。`runBuild` 把一次生成分成两种：带「形态生成」且有参考图的问 3D 接口（`startModelBuild`，进度、取消、失败），其余的照 main 计时（`startTimedBuild`）；`mountViewers` 有接口出的模型时画它，没有时画原来的网格；首页「全新生成」带图的任务由 `startTaskModel` 交给接口 |
+| `pbrmax_gen.js` | 页面里唯一和接口通信的脚本。心灵宫殿用它的 `generateFourStep` 一张一张出视图（含变体和重做）；工坊用它的 `generate3D` 要模型、`modelStep` 要模型之后的三步，等它、取消它 |
+| `atlas_v2.html` | 「创作资产」工作台，开始页和流程照 main。资产详情页的「去工坊创建 3D 资产」把标题、描述、创作条件和四个视图的地址交给工坊（`send` 在工作台里做同样的事）。`generateSlot` 出一个视图：开始页的新创作（正面从描述、创作条件和造型参考出）、四视图和六视图的每一步、某一格的微调、某一格的重绘（其余的视图都带上）、材质预设的变体都走它；`runSlotsSequentially` 排队，暂停，失败后停下；`send` 把视图和描述交给工坊 |
+| `workshop_v2.html` | 工坊页，main 的新工坊，构建时整页放进去。`runBuild` 把一次生成分成两种：有接口能做的步骤的（带参考图的「形态生成」，和模型之后的三步），一次一个任务地交给接口（`servicePlan` 排出先后，`startServiceBuild` 跑：进度、取消、失败、做完的留着）；其余的照 main 计时（`startTimedBuild`）。改三步里哪一步的设置就重问那一步和它后面的；导出菜单按需向 `export` 要另一个引擎的包（`exportPackage`）。`mountViewers` 有接口出的模型时画它，没有时画原来的网格；首页「全新生成」带图的任务由 `startTaskModel` 交给接口 |
 | `build_merged_prototype.py` | 把 `pbrmax_gen.js` 注入心灵宫殿和工坊两页，`pbrmax_viewer.js` 注入用到查看器的几页，`pbrmax_model.js` 注入工坊；工坊页整体换成 `workshop_v2.html`。里面给旧工坊接 3D 接口的 `WORKSHOP_MODEL_JS` 是给 main 之前那一版工坊的，现在没有生效 |
 | `pbrmax_model.js` | 读 GLB 模型文件（位置、法线、UV、材质、贴图），给共享的查看器画。工坊用它读接口出的模型 |
 | `pbrmax_viewer.js` | 共享的 WebGL 查看器。`mount()` 画程序生成的网格，给它 `parts` 时画接口出的模型，转、通道、线框、「长成 3D」都一样。`mountModel()` 是给 main 之前那一版工坊的，现在没有页面在用 |
 | `pbrmax-workshop-merged.html` | 构建产物，浏览器打开的是它 |
 | `server/index.mjs` | 提供页面、接口、生成图和 3D 任务 |
 | `server/model3d.mjs` | 3D 路由背后出模型的那一方，现在是占位符。接真正的模型改这里 |
-| `server/png.mjs`、`server/glb.mjs` | 占位符用来读 PNG、写 GLB 的 |
+| `server/modelsteps.mjs` | 模型之后三步背后的做法，现在是占位的 `standin`（拓扑规范、材质、引擎输出）。接真正的做法改这里 |
+| `server/mesh.mjs` | 把 GLB 读成一个网格，按预算精简，重排 UV，往贴图上烤颜色。占位做法和它的测试用 |
+| `server/png.mjs`、`server/glb.mjs`、`server/zip.mjs`、`server/crc32.mjs` | 读 PNG、写 PNG、写 GLB（带贴图）、写 ZIP，和它们要的校验和。没有第三方包 |
 | `server/log.mjs` | 日志 |
 
 改了页面那几个文件（`atlas_v2.html`、`workshop_v2.html`、`pbrmax_gen.js`、`pbrmax_model.js`、`pbrmax_viewer.js`、`build_merged_prototype.py`）里的任何一个，都要重新构建：`python3 build_merged_prototype.py`。改了 `server/` 下的文件，重启服务即可。
@@ -1077,8 +1205,9 @@ API_PORT=5500 STATIC=api node server/test/studio-flow.mjs  # 同一个流程，�
 - 覆盖重做（`anew`）：背面、正面、顶部各从其余的视图出一次，图按生成的先后排；带的视图乱了顺序也照样排好；`anew: false` 等于没带；不是布尔值、带了描述、带了 `refs`、和 `base` 同带、带了自己这一张、一张其余的视图都不给、地址不对，都在到达模型之前被拒。提示词的单元测试另有一组（`prompt.test.mjs`）：各视图重做时的叫法和角度描述，`with` 里的话只在带上那张图时出现，正面重做时多一句相机规则，`four_view.anew` 可选、写错了会被指出。
 - 覆盖任选的一组视图：六个视图各带哪几张；只出其中几个时，后一步只带这一次出了的，提示词里也不提没带的那个视图；`steps` 的每种不合规；变体按原来的个数出（六个、两个），只有正面时走 `front_one`。
 - 覆盖 3D 路由（`gen3d.test.mjs`）：只给描述、给图库的视图地址、给生成的图片地址、给 data URL，各出一次；6.3 节的每种校验错误；任务被取消、超时、模型存不下来；3D 自己的限流，不和图片的共用；日志里提交一行、结束一行，中间的询问不写，没有 key 也没有图片数据；任务过了一阵被忘掉，文件还在；指定的那一方出不了模型时服务不启动。
-- 占位符和它用到的读写（`model3d.test.mjs`）：PNG 的每种通道布局和行过滤都读得对，和心灵宫殿页面里记下的图库图片边界逐个对上；抠出来的网格是封闭的、面朝外、居中的；视图对不上时怎么办；GLB 写出来读回去是一样的。
-- 页面那头的两个脚本（`page-client.test.mjs`）：`pbrmax_gen.js` 怎么提交、问、停止时取消（连任务编号都还没拿到时也不漏），失败时怎么说；`pbrmax_model.js` 怎么读节点、材质、嵌在文件里的贴图、镜子和缩放，读不了的怎么说。
+- 覆盖模型之后的三步（`gen3d-steps.test.mjs`）：出模型 → 拓扑规范 → 材质 → 引擎输出各出一次，后一步拿的是前一步给的文件；资产包取回来是 ZIP，里面就是 `files` 列的那些文件，作为附件下载；6.7 节的每种校验错误和它们的先后；模型文件读不出三角面时任务怎么失败、怎么说；一步做到一半取消（记成 499），不留下文件；三步自己的限流，不合规的请求不占名额；出模型时多带的 `quality`、`poly_target`、`seed` 的校验，占位符把它们记进模型。
+- 占位做法和它用到的读写（`modelsteps.test.mjs`）：网格读成一个面，按预算精简（降到了预算以内，又没有降得太狠），UV 落在各自的图集格子里、上下两面分在两行；烤出来的贴图上朝上的面和朝下的面是两种颜色；PNG 写出来读回去一样；ZIP 写出来解回去一样，改了一个字节会被校验和发现，想爬出目录的文件名被拒；三步各自给出的文件和 `notes`，读不了的文件算模型的错；名字里没有拉丁字母的包叫 `model_<哈希>`。
+- 页面那头的两个脚本（`page-client.test.mjs`）：`pbrmax_gen.js` 怎么提交、问、停止时取消（连任务编号都还没拿到时也不漏），失败时怎么说；`modelStep` 怎么把三步交给各自的地址、把地址补全，失败时带着是哪一步；出模型时怎么带上精度、面数和种子。`pbrmax_model.js` 怎么读节点、材质、嵌在文件里的贴图、镜子和缩放，读不了的怎么说。
 - 覆盖日志：每个请求在 `access.log` 里有一行，带编号、状态、步骤、token；中转站失败在 `app.log` 里有一行带建议；499；日志里没有 key 也没有图片数据。日志模块另有单元测试：控制台与文件的内容、按大小滚动、按级别过滤、目录建不出来时不停服。
 - 覆盖页面和静态文件：页面原样返回、没变的文件回 304，4.6 节说不提供的路径逐个都是 404；资产库的 792 张缩略图逐个都能取到，内容与磁盘上的文件一致。
 - 有一条检查中转站地址以 `/v1` 结尾时也能用：请求发到的是主机根路径下的 `/v1beta/models/<模型>:generateContent`。
@@ -1087,7 +1216,11 @@ API_PORT=5500 STATIC=api node server/test/studio-flow.mjs  # 同一个流程，�
 
 **工坊的流程**也在同一个脚本里，从心灵宫殿交过去之后走 12.5 的每一步：工作台点「开始生成」，发往 3D 接口的是按名字的四个视图；遮罩上写着服务端报的进度，没有「暂停」；模型画在视口里和小预览里——这一条是读回像素确认的（视口自己的画布每显示完一帧就清空，所以用同一个查看器把同一个模型再画到一张留着读的画布上，数它占了多少像素、中间占了多少）；「我的资产」里记着模型文件的地址，取回来是 GLB；导出菜单里写的是模型真实的面数和文件，点「GLB」给出的就是那个文件；等模型时点「取消」，服务端把任务记成 499；交过去的视图服务端没有时，原因留在时间线里，步骤等着再跑；首页选「全新生成」提交的任务由服务端出模型，卡片跟着走，打开就是带模型的工作台。工坊里其余的生成（实扫改造、精准结构、结构加生成、批量）没有接口调用，脚本不走。要先构建；加 `--shots <目录>` 会把截图存下来。`CHROME=/路径/chrome` 可以指定浏览器。
 
-默认的跑法把页面放在另一个小服务器上、地址带 `?api=`。加上 `API_PORT=5500 STATIC=api` 就完全按 12.1 和 12.3 的方式跑：页面由接口服务自己提供，用这台机器的局域网地址打开，不带参数。两种跑法 2026-12-24 都跑通过（38 步和 37 步：页面由接口服务提供时，没有「忘了带 `?api=`」那一步）。
+默认的跑法把页面放在另一个小服务器上、地址带 `?api=`。加上 `API_PORT=5500 STATIC=api` 就完全按 12.1 和 12.3 的方式跑：页面由接口服务自己提供，用这台机器的局域网地址打开，不带参数。模型出来后接着问三步（拓扑规范、8K 材质、引擎输出），后一步拿的是前一步给的文件，遮罩上跟着每一步的进度（记下遮罩说过的每一句话来确认）；导出菜单里写着拓扑那步做了什么、有没有贴图、最后一次的包，点「Unity」当场要一个 ZIP 并下载；换材质时只重问材质和导出两步（0 积分），不重新出模型；材质那步在页面里失败时，模型和拓扑那步的结果留着、视口换成拓扑那步的模型，再点「更新 · 0 积分」只补后面两步。
+
+资产详情页交过去两次：自己发布的创作，和图库的「琉璃瓦方亭」。两次的方案都是「形态生成」，不是按关键词分出来的「精准结构」；方亭那一次发往接口的是四个视图的名字和图库对它的描述，出来的模型文件里写着这两样，接着做完三步。
+
+两种跑法 2026-12-25 都跑通过（41 步和 40 步：页面由接口服务提供时，没有「忘了带 `?api=`」那一步）。
 
 **真实出图**的记录都在 `test/samples/`，每张图旁边有一个同名的 `.json`，记着请求、实际提示词、耗时和 token 用量。
 
@@ -1125,3 +1258,4 @@ API_PORT=5500 STATIC=api node server/test/studio-flow.mjs  # 同一个流程，�
 21. **变体的提示词只对四个视图实测过。** 2026-12-21 起提示词里写的是视图的个数（`{count}`），四个视图时和 2026-12-18 实测的那句逐字相同；六个、两个视图的说法没有在真实模型上试过。
 22. **3D 的积分是原型里的数字。** 工坊上标着「20 积分」「5 积分」，但模型还没有，价没有定。
 23. **重做的提示词没有在真实模型上试过。** 2026-12-24 加的（5.6 节）：正面从左、右、背重新出，其他视图从其余的视图重新出。角度描述里写的是别的视图和这张的关系，写对了没有、出来的图和其余几张对不对得上，要真实跑过、看过才知道。
+24. **模型之后的三步是占位做法。** `POST /api/gen3d/retopo`、`/material`、`/export` 的框架（任务、进度、取消、换实现）和出模型的那条一样，但做法是简单的（6.7 节）：拓扑规范只并顶点降面数、重排 UV，不出四边面，投影分不出前后重叠的两个面；材质是一张 256×256 的贴图，不是 8K，也只有一个材质（模型里原有的贴图会被换掉）；引擎输出是带清单的 ZIP，不是 `.uasset`、`.prefab`、`.blend`，FBX 没有做。真正接的时候按 6.7 节在 `IMPLEMENTATIONS` 里加一项。

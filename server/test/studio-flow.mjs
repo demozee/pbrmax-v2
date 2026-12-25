@@ -8,8 +8,13 @@
 // not running, the page opened as a file).
 // Then the workshop (the main branch's own, workshop_v2.html) takes what the studio hands over, and asks
 // the 3D API (POST /api/gen3d) for the model: the service's progress, the model in the viewport, export,
-// cancel, a failure, and a task of its welcome page made the same way. Its other ways of making a model
-// stay the main branch's simulation.
+// cancel, a failure, and a task of its welcome page made the same way. The steps after the model (拓扑规范,
+// 8K 材质, 引擎输出) are the service's too (POST /api/gen3d/<step>), since 2026-12-25: one after the other
+// in a run, again when a setting of theirs changes, a package on demand, and a step that fails half-way.
+// The detail page of an asset in Mind Palace hands a four-view asset over to the same road: a creation of
+// one's own, and one of the library (which the keywords alone would have made a precise structure, shown by
+// the sample peach).
+// Its other ways of making a model stay the main branch's simulation.
 // The page is opened from another little web server, with the API address on the page URL.
 // STATIC=api instead opens the page from the API server itself, at the machine's LAN address and
 // without any parameter. API_PORT=5500 STATIC=api is exactly what server/README.md tells a user to do.
@@ -25,6 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { startMockGemini, TEST_KEY } from './mock-gemini.mjs';
+import { readGlb } from '../glb.mjs';
 
 const SERVER = fileURLToPath(new URL('../index.mjs', import.meta.url));
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)); // the repository, with a trailing slash
@@ -253,7 +259,7 @@ try {
   if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
   mock.setMode('sample');
   // The stand-in model takes three seconds over its stages, so that waiting for it, and stopping it, can be tried.
-  server = await startServer({ PORT: API_PORT, GEMINI_API_KEY: TEST_KEY, GEMINI_BASE_URL: mock.url, IMAGE_DIR: path.join(tmp, 'images'), GENCONCEPT_RATE_MAX: '1000', GEMINI_MODEL: 'gemini-3.1-flash-image-preview', LOG_DIR: '', MODEL3D_PLACEHOLDER_DELAY_MS: '3000' });
+  server = await startServer({ PORT: API_PORT, GEMINI_API_KEY: TEST_KEY, GEMINI_BASE_URL: mock.url, IMAGE_DIR: path.join(tmp, 'images'), GENCONCEPT_RATE_MAX: '1000', GEMINI_MODEL: 'gemini-3.1-flash-image-preview', LOG_DIR: '', MODEL3D_PLACEHOLDER_DELAY_MS: '3000', MODEL3D_STEP_DELAY_MS: '400' });
   // Either the API server provides the page itself (at its LAN address), or a separate web server does.
   const served = STATIC === 'api';
   const lan = served ? lanAddress() : '';
@@ -442,7 +448,14 @@ try {
     // What「去工坊创建 3D 资产」leaves for the workshop: read on its way to the storage, before the workshop takes it.
     const handed = await frame(`const proto = Object.getPrototypeOf(w.sessionStorage); const setItem = proto.setItem; let hand = null; proto.setItem = function (key, value) { if (String(key).indexOf('pbrmax.handoff.v1') !== -1) hand = JSON.parse(value); return setItem.call(this, key, value); }; d.querySelector('#mp-pv-ws').click(); proto.setItem = setItem; return hand`);
     if (!handed || handed.assetId !== assetId || handed.mode !== 'four_view' || handed.views?.front !== assetViews[0] || handed.views?.back !== assetViews[3] || handed.viewNames.join() !== ORDER.join() || !String(handed.image).startsWith(apiBase + '/generated/')) throw new Error(`the hand-off: ${JSON.stringify(handed).slice(0, 400)}`);
+    // The description it was made from goes along.
+    if (typeof handed.prompt !== 'string' || !handed.prompt) throw new Error(`the hand-off: ${JSON.stringify(handed).slice(0, 400)}`);
     await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'generate'`, 'the workshop', 30000);
+    // From the detail page too, a creation with its views by name is a model from pictures — whoever it looks
+    // like: this vase, which the keywords would make a「精准结构」named after its material.
+    await until(`d.getElementById('ws-studio') && !d.getElementById('ws-studio').classList.contains('hidden') && d.querySelector('#rt-timeline .tl-step-name')`, 'the studio of the workshop with the plan', 30000);
+    const plan = await frame(`return { steps: [...d.querySelectorAll('#rt-timeline .tl-step-name')].map((el) => el.textContent), cta: d.getElementById('main-cta-txt').textContent, said: d.getElementById('ws-studio').innerText.includes('青绿釉陶瓷') }`);
+    if (!plan.steps.includes('高精主体') || plan.steps.includes('器皿结构') || !plan.cta.startsWith('开始生成 · ⚡20') || plan.said) throw new Error(JSON.stringify(plan));
   });
 
   await step('after a reload the creation is still there, among「我的项目」', async () => {
@@ -482,16 +495,26 @@ try {
     // A creation of Mind Palace is image to model whoever it looks like: a vase here, which the workshop's own
     // routing would make a precise structure, with nothing generated.
     if (!plan.steps.includes('高精主体') || plan.steps.includes('器皿结构') || !plan.cta.startsWith('开始生成')) throw new Error(JSON.stringify(plan));
-    await frame(`d.getElementById('btn-main-cta').click()`);
+    // Every word the overlay says is kept: a step of the stand-in is over in a moment, and its stage may be gone before it is looked for.
+    await frame(`w.__labels = []; const label = d.getElementById('vp-gen-label'); new w.MutationObserver(() => w.__labels.push(label.textContent)).observe(label, { childList: true, characterData: true, subtree: true }); d.getElementById('btn-main-cta').click();`);
     const running = await frame(`return { overlay: d.getElementById('vp-gen-overlay').classList.contains('open'), label: d.getElementById('vp-gen-label').textContent, pill: d.getElementById('st-pill-txt').textContent, pause: d.getElementById('btn-gen-pause').classList.contains('hidden'), cancel: d.getElementById('btn-gen-cancel').offsetParent !== null }`);
     // A job on the service cannot be paused, only given up: there is no pause button while it is waited for.
-    if (!running.overlay || running.label !== '正在提交…' || !running.pill.startsWith('生成中') || !running.pause || !running.cancel) throw new Error(JSON.stringify(running));
+    if (!running.overlay || running.label !== '形态生成 · 正在提交…' || !running.pill.startsWith('生成中') || !running.pause || !running.cancel) throw new Error(JSON.stringify(running));
     await eventually(() => /POST \/api\/gen3d .*views=\["front","left","right","back"\] images=0/.test(server.output().slice(before)), 'the 3D API to be asked for the model');
     await until(`/正在理解形状|正在搭建模型|正在铺上材质/.test(d.getElementById('vp-gen-label').textContent)`, 'the service to say how its job is');
     await until(`!d.getElementById('vp-gen-overlay').classList.contains('open') && d.getElementById('vp-canvas').hasAttribute('data-model') && d.querySelector('#rt-timeline .tl-result')`, 'the model in the viewport', 30000);
+    // The steps after the model, in the order the graph has them, each on the file the one before gave back.
+    const posts = server.output().slice(before).split('\n').filter((line) => /POST \/api\/gen3d\//.test(line));
+    const modelOf = (line) => /model=(\S+)/.exec(line)?.[1];
     const done = await frame(`return { model: d.getElementById('vp-canvas').getAttribute('data-model'), pip: d.getElementById('pip-canvas').getAttribute('data-model'), pill: d.getElementById('st-pill-txt').textContent, result: d.querySelector('#rt-timeline .tl-result').textContent.replace(/\\s+/g, ' ').trim(), error: d.querySelector('#rt-timeline .tl-error')?.textContent ?? null }`);
-    if (!done.model.startsWith(apiBase + '/generated/gen-') || done.pip !== done.model || !done.pill.startsWith('已是最新') || !done.result.includes('Tris') || !done.result.includes('占位模型') || done.error) throw new Error(JSON.stringify(done));
+    if (!done.model.startsWith(apiBase + '/generated/gen-') || done.pip !== done.model || !done.pill.startsWith('已是最新') || !done.result.includes('Tris') || !done.result.includes('占位模型') || !done.result.includes('拓扑') || !done.result.includes('UE5 资产包') || done.error) throw new Error(JSON.stringify(done));
+    if (posts.length !== 3 || !/\/retopo .*topology=quad polyBudget=30000 texRes=4096/.test(posts[0]) || !/\/material .*material=sandstone moss=18 weathering=40 zone=top/.test(posts[1]) || !/\/export .*engine=ue5/.test(posts[2])) throw new Error(posts.join('\n'));
+    // The topology step works on the model, the material on what it left, and the export on what the material left — which is the model in the viewport.
+    if (modelOf(posts[0]) === modelOf(posts[1]) || modelOf(posts[1]) === modelOf(posts[2]) || !done.model.endsWith(modelOf(posts[2]))) throw new Error(posts.map(modelOf).join('\n') + '\n' + done.model);
     modelUrl = done.model;
+    // The overlay followed the service's account of the steps, not a timer of the page's.
+    const labels = await frame(`return w.__labels;`);
+    if (!labels.some((text) => /拓扑规范 · 正在展开 UV|8K 材质 · 正在烤贴图|引擎输出 · 正在打包/.test(text)) || !labels.includes('形态生成 · 正在提交…') || !labels.some((text) => /^拓扑规范 · 正在提交…$/.test(text))) throw new Error(JSON.stringify(labels));
     // The file is the service's: a GLB.
     const file = await fetch(modelUrl);
     const bytes = Buffer.from(await file.arrayBuffer());
@@ -525,11 +548,62 @@ try {
     await frame(`d.getElementById('btn-export-toggle').click()`);
     await until(`d.getElementById('exp-menu').classList.contains('open')`, 'the export menu');
     const menu = await frame(`return { title: d.querySelector('#exp-menu .qa-title').textContent.replace(/\\s+/g, ' ').trim(), rows: [...d.querySelectorAll('#exp-menu .qa-row')].map((row) => row.textContent.replace(/\\s+/g, ' ').trim()) }`);
-    if (!menu.title.includes('生成接口') || !menu.rows[0].includes('Tris') || !menu.rows[1].includes('GLB')) throw new Error(JSON.stringify(menu));
+    // What the steps left: triangles (quads were asked for and are not made), a texture, the package of the last export.
+    if (!menu.title.includes('生成接口') || !menu.rows[0].includes('Tris') || !menu.rows[1].includes('GLB') || !menu.rows[2].includes('三角面') || !menu.rows[2].includes('四边面未做') || !menu.rows[3].includes('带贴图') || !menu.rows[4].includes('UE5 资产包')) throw new Error(JSON.stringify(menu));
     // The link is made to be clicked at once: catch it instead of letting the browser download.
     const link = await frame(`const proto = d.createElement('a').constructor.prototype; const click = proto.click; let seen = null; proto.click = function () { seen = { href: this.href, download: this.download }; }; d.querySelector('#exp-menu [data-exp="GLB"]').click(); proto.click = click; return seen;`);
     if (!link || link.href !== modelUrl || !/\.glb$/.test(link.download)) throw new Error(JSON.stringify(link));
     await until(`[...d.querySelectorAll('#rt-timeline .tl-note')].some((el) => el.textContent.includes('已下载模型文件'))`, 'the download to be noted');
+    // Another engine than the last run packaged for: the service makes that package now, and it is downloaded when it is there.
+    const before = server.output().length;
+    await frame(`d.getElementById('btn-export-toggle').click()`);
+    await until(`d.getElementById('exp-menu').classList.contains('open')`, 'the export menu again');
+    await frame(`const proto = d.createElement('a').constructor.prototype; w.__dlClick = proto.click; w.__dl = null; proto.click = function () { w.__dl = { href: this.href, download: this.download }; }; d.querySelector('#exp-menu [data-exp="Unity"]').click();`);
+    await eventually(() => /POST \/api\/gen3d\/export .*engine=unity/.test(server.output().slice(before)), 'the Unity package to be asked for');
+    await until(`[...d.querySelectorAll('#rt-timeline .tl-note')].some((el) => el.textContent.includes('已下载 Unity 资产包'))`, 'the package to be downloaded', 15000);
+    const unity = await frame(`const proto = d.createElement('a').constructor.prototype; proto.click = w.__dlClick; return w.__dl;`);
+    if (!unity || !unity.href.startsWith(apiBase + '/generated/gen-') || !unity.href.endsWith('.zip') || !unity.download.endsWith('.zip')) throw new Error(JSON.stringify(unity));
+  });
+
+  await step('a change to the material is made by the service: the material step and the export again, at 0 积分, and the model is not made again', async () => {
+    const before = server.output().length;
+    const versions = await frame(`return d.querySelectorAll('#ver-menu [data-rollback]').length`);
+    await frame(`d.querySelector('#rt-timeline .tl-step:nth-child(4)').click()`);
+    await until(`d.querySelector('#ws-studio .sw-btn[data-val="bronze"]')`, 'the swatches of the material step');
+    await frame(`d.querySelector('#ws-studio .sw-btn[data-val="bronze"]').click()`);
+    await until(`/拓扑规范|8K 材质|引擎输出/.test(d.getElementById('vp-gen-label').textContent)`, 'the run of the change to begin');
+    await until(`!d.getElementById('vp-gen-overlay').classList.contains('open') && d.getElementById('st-pill-txt').textContent.startsWith('已是最新')`, 'the change to be made', 30000);
+    const out = server.output().slice(before).split('\n').filter((line) => /POST \/api\/gen3d/.test(line));
+    // The material again, and the export again for the engine the output step is set to; neither the model nor the topology.
+    if (out.length !== 2 || !/\/material .*material=bronze/.test(out[0]) || !/\/export .*engine=ue5/.test(out[1])) throw new Error(out.join('\n'));
+    const after = await frame(`return { model: d.getElementById('vp-canvas').getAttribute('data-model'), result: [...d.querySelectorAll('#rt-timeline .tl-result')].at(-1).textContent.replace(/\\\\s+/g, ' ').trim(), versions: d.querySelectorAll('#ver-menu [data-rollback]').length, rows: [...d.querySelectorAll('#exp-menu .qa-row')].map((row) => row.textContent.replace(/\\\\s+/g, ' ').trim()) };`);
+    if (!after.model.startsWith(apiBase + '/generated/gen-') || after.model === modelUrl || !after.result.includes('氧化青铜') || !after.result.includes('0 积分') || after.versions !== versions + 1 || !after.rows[4].includes('UE5 资产包')) throw new Error(JSON.stringify(after));
+    modelUrl = after.model;
+    await shot('05b-workshop-material-again');
+  });
+
+  await step('a step after the model that fails: what the service finished is kept and shown, and going on makes the rest without the model again', async () => {
+    const before = server.output().length;
+    // The client is made to fail the material step once, as a service that cannot be reached would.
+    await frame(`const real = w.PBRMAX_GEN.modelStep; w.__stepFails = 1; w.PBRMAX_GEN.modelStep = function (step, body, hooks) { if (step === 'material' && w.__stepFails > 0) { w.__stepFails -= 1; return Promise.reject(Object.assign(new Error('连不上生成接口（试出来的失败）'), { code: 'network' })); } return real(step, body, hooks); };`);
+    await frame(`d.querySelector('#rt-timeline .tl-step:nth-child(2)').click()`);
+    await until(`d.querySelector('#ws-studio [data-act="rerun"]')`, 'the「重跑此步」of the step');
+    await frame(`d.querySelector('#ws-studio [data-act="rerun"]').click()`);
+    await until(`d.querySelector('#rt-timeline .tl-error') && !d.getElementById('vp-gen-overlay').classList.contains('open')`, 'the failure to be said', 30000);
+    const failed = await frame(`const errors = [...d.querySelectorAll('#rt-timeline .tl-error')]; return { error: errors.at(-1).textContent, pill: d.getElementById('st-pill-txt').textContent, cta: d.getElementById('main-cta-txt').textContent, model: d.getElementById('vp-canvas').getAttribute('data-model') };`);
+    const out = server.output().slice(before).split('\n').filter((line) => /POST \/api\/gen3d/.test(line));
+    // The model and the topology step were made and are kept — the model shown is the one the topology step left — the material failed in the client, and the export was not asked for.
+    if (!failed.error.startsWith('8K 材质没有完成') || !failed.pill.includes('待更新') || !failed.cta.startsWith('更新 · 0 积分') || !failed.model || failed.model === modelUrl || out.length !== 2 || !/POST \/api\/gen3d /.test(out[0]) || !/\/retopo /.test(out[1])) throw new Error(JSON.stringify(failed) + '\n' + out.join('\n'));
+    // The topology step's own file (it was given the model as it was generated, and left another): not that raw model.
+    if (failed.model.endsWith(/model=(\S+)/.exec(out[1])[1])) throw new Error(failed.model + ' is the model as it was generated, not what the topology step left');
+    const again = server.output().length;
+    await frame(`d.getElementById('btn-main-cta').click()`);
+    await until(`!d.getElementById('vp-gen-overlay').classList.contains('open') && d.getElementById('st-pill-txt').textContent.startsWith('已是最新')`, 'the rest to be made', 30000);
+    const rest = server.output().slice(again).split('\n').filter((line) => /POST \/api\/gen3d/.test(line));
+    // Going on makes the two that waited, and nothing else: neither the model nor the topology again.
+    if (rest.length !== 2 || !/\/material /.test(rest[0]) || !/\/export /.test(rest[1])) throw new Error(rest.join('\n'));
+    modelUrl = await frame(`return d.getElementById('vp-canvas').getAttribute('data-model')`);
+    if (!modelUrl.startsWith(apiBase + '/generated/gen-')) throw new Error(modelUrl);
   });
 
   await step('「取消」while the model is being made gives the job up: the service stops it, and what was there stays', async () => {
@@ -560,6 +634,34 @@ try {
     const failed = await frame(`return { error: d.querySelector('#rt-timeline .tl-error').textContent, pill: d.getElementById('st-pill-txt').textContent, cta: d.getElementById('main-cta-txt').textContent, model: d.getElementById('vp-canvas').hasAttribute('data-model'), pause: d.getElementById('btn-gen-pause').classList.contains('hidden'), result: Boolean(d.querySelector('#rt-timeline .tl-result')) }`);
     if (!failed.error.includes('views.front') || !failed.pill.startsWith('方案就绪') || !failed.cta.startsWith('开始生成') || failed.model || failed.pause || failed.result) throw new Error(JSON.stringify(failed));
     await shot('06-workshop-failed');
+  });
+
+  await step('from the detail page of a four-view asset of the library,「去工坊创建 3D 资产」makes its model through the 3D API, not a sample mesh picked by a keyword', async () => {
+    const summary = await frame(`return w.PBRMAX_STORE.get('landmark-pavilion').encyclopedia.summary;`);
+    await chrome.send('Runtime.evaluate', { expression: `document.querySelector('.top-nav-item[data-nav="atlas"]').click()` }, sessionId);
+    await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'atlas' && d.querySelector('#mp-masonry .pin[data-asset-id="landmark-pavilion"]')`, '心灵宫殿 with the pavilion of the library', 30000);
+    await frame(`d.querySelector('#mp-masonry .pin[data-asset-id="landmark-pavilion"]').click()`);
+    await until(`d.querySelector('#mp-pin-view.open #mp-pv-ws')`, 'the detail page of the pavilion');
+    const before = server.output().length;
+    await frame(`d.querySelector('#mp-pv-ws').click()`);
+    await until(`w.__IRISE_EXPORT_CURRENT_PAGE__ === 'generate' && d.getElementById('ws-studio') && !d.getElementById('ws-studio').classList.contains('hidden') && d.querySelector('#rt-timeline .tl-step-name')`, 'the workshop with the pavilion', 30000);
+    // The pavilion of the library is tagged 建筑、古风、石砖、釉面、木材、陶瓷. By keywords that is a「精准结构」named
+    // after its material (青绿釉陶瓷), shown by the sample peach. With its four views by name it is a model from pictures.
+    const plan = await frame(`return { steps: [...d.querySelectorAll('#rt-timeline .tl-step-name')].map((el) => el.textContent), cta: d.getElementById('main-cta-txt').textContent, said: d.getElementById('ws-studio').innerText.includes('青绿釉陶瓷') }`);
+    if (!plan.steps.includes('高精主体') || plan.steps.includes('器皿结构') || !plan.cta.startsWith('开始生成 · ⚡20') || plan.said) throw new Error(JSON.stringify(plan));
+    await frame(`d.getElementById('btn-main-cta').click()`);
+    await eventually(() => /POST \/api\/gen3d .*views=\[\"front\",\"left\",\"right\",\"back\"\] images=0/.test(server.output().slice(before)), 'the 3D API to be asked for the pavilion from its four views');
+    // What it was asked with: the four views of the library by name, and the library's own description of it.
+    const asked = server.output().slice(before).split('\n').find((line) => /POST \/api\/gen3d /.test(line));
+    if (!asked || !asked.includes(`prompt=${summary.slice(0, 12)}`)) throw new Error(String(asked));
+    await until(`!d.getElementById('vp-gen-overlay').classList.contains('open') && d.getElementById('vp-canvas').hasAttribute('data-model') && d.querySelector('#rt-timeline .tl-result')`, 'the model in the viewport', 30000);
+    const done = await frame(`return { pill: d.getElementById('st-pill-txt').textContent, result: d.querySelector('#rt-timeline .tl-result').textContent.replace(/\\s+/g, ' ').trim(), error: d.querySelector('#rt-timeline .tl-error')?.textContent ?? null, model: d.getElementById('vp-canvas').getAttribute('data-model') };`);
+    if (!done.pill.startsWith('已是最新') || !done.result.includes('Tris') || !done.result.includes('UE5 资产包') || done.error || !done.model.startsWith(apiBase + '/generated/gen-')) throw new Error(JSON.stringify(done));
+    // The model says what it was made of: the four views, and the description — written into the file by the stand-in, and kept by the steps after it.
+    const { json } = readGlb(Buffer.from(await (await fetch(done.model)).arrayBuffer()));
+    const kept = json.asset.extras.pbrmax;
+    if (JSON.stringify(kept.views) !== JSON.stringify(ORDER) || kept.prompt !== summary || JSON.stringify(kept.steps) !== JSON.stringify(['retopo', 'material'])) throw new Error(JSON.stringify(kept));
+    await shot('06b-workshop-library-pavilion');
   });
 
   await step('on the welcome page, a「形态生成」task with pictures is made by the service: the card follows it, and opening it shows the model', async () => {

@@ -1,10 +1,11 @@
-// Reads PNG pictures into their pixels, with no dependency (the service has none).
+// Reads and writes PNG pictures in their pixels, with no dependency (the service has none).
 // The placeholder behind the 3D route carves its stand-in model out of the silhouettes of the views it
 // is given, so it has to see their alpha channel itself.
 //
 // What is read: 8-bit pixels, not interlaced, in grey, grey + alpha, RGB, palette (with or without a
 // transparency table) or RGBA. Anything else is refused by name. A JPEG or a WebP is not a PNG.
 import zlib from 'node:zlib';
+import { crc32 } from './crc32.mjs';
 
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const SIGNATURE_ERROR = 'not a PNG';
@@ -116,4 +117,31 @@ export function decodePng(bytes) {
     [previous, current] = [current, previous];
   }
   return { width, height, data: out, hasAlpha: color === 4 || color === 6 || (color === 3 && transparency !== null) };
+}
+
+// encodePng(width, height, rgba) → Buffer
+//   rgba: width × height × 4 bytes, RGBA, one row after the other from the top — what decodePng gives.
+//   Written as 8-bit RGBA, every row left as it is, and deflated: small, and read by every engine.
+export function encodePng(width, height, rgba) {
+  if (!(width > 0 && height > 0) || rgba.length !== width * height * 4) throw new Error('PNG: the pixels do not match the size');
+  const stride = width * 4 + 1;
+  const raw = Buffer.alloc(stride * height);
+  for (let row = 0; row < height; row++) {
+    raw[row * stride] = 0; // filter: none
+    Buffer.from(rgba.buffer, rgba.byteOffset + row * width * 4, width * 4).copy(raw, row * stride + 1);
+  }
+  const chunk = (type, data) => {
+    const out = Buffer.alloc(data.length + 12);
+    out.writeUInt32BE(data.length, 0);
+    out.write(type, 4, 'latin1');
+    data.copy(out, 8);
+    out.writeUInt32BE(crc32(Buffer.concat([Buffer.from(type, 'latin1'), data])), data.length + 8);
+    return out;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // depth
+  header[9] = 6; // colour type: RGBA
+  return Buffer.concat([SIGNATURE, chunk('IHDR', header), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
