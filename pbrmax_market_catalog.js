@@ -528,6 +528,279 @@
     }
   ];
 
+  var CREATOR_PROFILE_KEY = 'pbrmax.creator.profile.v1';
+  var MARKET_PUB_KEY = 'pbrmax.market.published.v1';
+  var CREATOR_LEDGER_KEY = 'pbrmax.creator.ledger.v1';
+
+  var DEFAULT_CREATOR_PROFILE = {
+    status: 'unverified', // 'unverified' | 'verified'
+    displayName: '林蔚',
+    realName: '',
+    idMask: '',
+    specialty: '写实建筑道具 · 硬表面 3D',
+    portfolioUrl: '',
+    payoutMethod: 'alipay', // 'alipay' | 'bank'
+    payoutAccount: '',
+    agreedTerms: false,
+    revenueShare: 80,
+    certifiedAt: ''
+  };
+
+  function loadCreatorProfile() {
+    try {
+      var raw = localStorage.getItem(CREATOR_PROFILE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return Object.assign({}, DEFAULT_CREATOR_PROFILE, parsed);
+        }
+      }
+    } catch (_) {}
+    return Object.assign({}, DEFAULT_CREATOR_PROFILE);
+  }
+
+  function saveCreatorProfile(next) {
+    var merged = Object.assign({}, DEFAULT_CREATOR_PROFILE, next || {});
+    try { localStorage.setItem(CREATOR_PROFILE_KEY, JSON.stringify(merged)); } catch (_) {}
+    syncSelfCreatorEntry();
+    return merged;
+  }
+
+  function loadMyWorks() {
+    try {
+      var raw = localStorage.getItem(MARKET_PUB_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (x) { return x && x.id && (x.glbUrl || x.materialMaps); }).map(function (x) {
+        if (!x.status) x.status = 'published';
+        return x;
+      });
+    } catch (_) { return []; }
+  }
+
+  function saveMyWorks(arr) {
+    try { localStorage.setItem(MARKET_PUB_KEY, JSON.stringify(arr || [])); } catch (_) {}
+    syncSelfCreatorEntry();
+  }
+
+  function loadLedger() {
+    try {
+      var raw = localStorage.getItem(CREATOR_LEDGER_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  function saveLedger(arr) {
+    try { localStorage.setItem(CREATOR_LEDGER_KEY, JSON.stringify(arr || [])); } catch (_) {}
+  }
+
+  function syncSelfCreatorEntry() {
+    var prof = loadCreatorProfile();
+    var works = loadMyWorks().filter(function (w) { return w.status !== 'offline'; });
+    var nm = prof.displayName || '林蔚';
+    var totalSales = works.reduce(function (acc, w) { return acc + (Number(w.salesCount) || 0); }, 0);
+    CREATORS['cr-me'] = {
+      id: 'cr-me',
+      name: nm,
+      handle: '@linwei_3d',
+      avatar: nm.charAt(0) || '林',
+      badge: prof.status === 'verified' ? '认证创作者' : '个人创作者',
+      verified: prof.status === 'verified',
+      location: '上海',
+      joined: '2026 年加入',
+      followers: 128,
+      bio: prof.specialty || 'PBRMAX 3D 资产与材质创作者',
+      cover: 'assets/profile-default-cover.jpg?v=2',
+      specialty: prof.specialty || '写实建筑道具 · 硬表面 3D',
+      worksCount: works.length,
+      salesCount: totalSales,
+      rating: '5.0'
+    };
+  }
+
+  function getEarningsSummary() {
+    var works = loadMyWorks();
+    var ledger = loadLedger();
+    var publishedCount = works.filter(function (w) { return w.status === 'published'; }).length;
+    var offlineCount = works.filter(function (w) { return w.status === 'offline'; }).length;
+    var reviewCount = works.filter(function (w) { return w.status === 'reviewing'; }).length;
+    var totalSales = works.reduce(function (s, w) { return s + (Number(w.salesCount) || 0); }, 0);
+    var totalIncome = ledger.filter(function (x) { return x.kind === 'sale'; }).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+    var totalWithdrawn = ledger.filter(function (x) { return x.kind === 'withdraw'; }).reduce(function (s, x) { return s + Math.abs(Number(x.amount) || 0); }, 0);
+    var withdrawable = Math.max(0, Math.round((totalIncome - totalWithdrawn) * 100) / 100);
+    return {
+      totalWorks: works.length,
+      publishedCount: publishedCount,
+      offlineCount: offlineCount,
+      reviewCount: reviewCount,
+      totalSales: totalSales,
+      totalIncome: Math.round(totalIncome * 100) / 100,
+      withdrawable: withdrawable,
+      ledger: ledger
+    };
+  }
+
+  var PBRMAX_CREATOR = {
+    PROFILE_KEY: CREATOR_PROFILE_KEY,
+    WORKS_KEY: MARKET_PUB_KEY,
+    LEDGER_KEY: CREATOR_LEDGER_KEY,
+    CATEGORIES: ['建筑与场景', '道具与器物', '角色与生物', '自然与环境', '交通与载具', '其他'],
+    getProfile: loadCreatorProfile,
+    saveProfile: saveCreatorProfile,
+    isVerified: function () { return loadCreatorProfile().status === 'verified'; },
+    certify: function (payload) {
+      var cur = loadCreatorProfile();
+      var today = new Date().toISOString().slice(0, 10);
+      var updated = saveCreatorProfile(Object.assign({}, cur, payload || {}, {
+        status: 'verified',
+        agreedTerms: true,
+        revenueShare: 80,
+        certifiedAt: cur.certifiedAt || today
+      }));
+      try { window.dispatchEvent(new CustomEvent('pbrmax:creator-changed', { detail: updated })); } catch (_) {}
+      return updated;
+    },
+    resetCertification: function () {
+      var cur = loadCreatorProfile();
+      var updated = saveCreatorProfile(Object.assign({}, cur, {
+        status: 'unverified',
+        agreedTerms: false,
+        certifiedAt: ''
+      }));
+      try { window.dispatchEvent(new CustomEvent('pbrmax:creator-changed', { detail: updated })); } catch (_) {}
+      return updated;
+    },
+    getMyWorks: loadMyWorks,
+    saveMyWorks: saveMyWorks,
+    publishWork: function (item) {
+      var list = loadMyWorks();
+      var now = new Date().toISOString().slice(0, 10);
+      var prof = loadCreatorProfile();
+      var isAi = Boolean(item.isAi || (item.originTier && item.originTier !== 'human'));
+      var isMat = item.type === 'Materials';
+      var priceP = Math.max(0, parseInt(item.pricePersonal, 10) || 0);
+      var priceE = isAi ? priceP : (priceP > 0 ? Math.max(priceP, parseInt(item.priceEnterprise, 10) || priceP * 5) : 0);
+      var rec = {
+        id: item.id || ('mkt-u-' + Date.now()),
+        isMarket: true,
+        originTier: isAi ? 'ai_assisted' : 'human',
+        originLabel: isAi ? '含 AI' : '不含 AI',
+        aiPercent: isAi ? '含 AI（创作者声明含 AI 辅助或生成，支持 AI 训练，不签发授权证书）' : '不含 AI（创作者声明纯原创制作，支持项目商用授权）',
+        title: (item.title || '').trim() || (isMat ? '未命名 PBR 材质' : '未命名 3D 资产'),
+        en: item.en || '',
+        category: item.category || '道具与器物',
+        categoryPath: '创作者市场 / ' + (item.category || '道具与器物'),
+        type: isMat ? 'Materials' : 'Models',
+        typeZh: isMat ? '材质' : '3D 模型',
+        stage: isAi ? 'workshop_ai' : 'creator',
+        source: isAi ? 'ai_assisted' : 'creator',
+        creatorId: 'cr-me',
+        creatorName: prof.displayName || '林蔚',
+        image: item.image || (isMat ? 'assets/market-materials/mat_01/thumb.png' : 'assets/hero-models/thumb_01.png'),
+        glbUrl: isMat ? '' : (item.glbUrl || 'assets/hero-models/hero_01_stone_lantern.glb'),
+        materialMaps: isMat ? (item.materialMaps || {
+          albedo: 'assets/market-materials/mat_01/albedo.jpg',
+          normal: 'assets/market-materials/mat_01/normal.jpg',
+          roughness: 'assets/market-materials/mat_01/roughness.jpg',
+          ao: 'assets/market-materials/mat_01/ao.jpg',
+          disp: 'assets/market-materials/mat_01/disp.jpg'
+        }) : null,
+        maps: isMat ? ['Albedo', 'Normal', 'Roughness', 'AO', 'Displacement'] : ['Albedo', 'Normal', 'Roughness', 'AO'],
+        alpha: true,
+        ratio: 1.0,
+        resolution: item.resolution || '4K PBR',
+        pricePersonal: priceP,
+        priceEnterprise: priceE,
+        downloads: 0,
+        salesCount: 0,
+        status: 'published',
+        publishedAt: now,
+        topoPassed: true,
+        qa: {
+          polys: item.polys || (isMat ? '无缝平铺 · 2×2 m' : '24.0k Tris'),
+          topology: isMat ? 'PBR 材质球' : '规范四边面拓扑',
+          uv: isMat ? 'Albedo / Normal / Roughness / AO / Disp' : '无重叠 UV · 4K PBR',
+          manifold: isMat ? '无缝平铺' : '封闭流形',
+          tools: item.tools || (isAi ? 'PBRMAX 工坊 + Blender' : 'Blender + Substance 3D Painter'),
+          dims: item.dims || (isMat ? '2.00 × 2.00 m' : '0.80 × 0.80 × 1.00 m')
+        },
+        summary: (item.summary || '').trim() || (isMat ? '创作者上传的无缝 4K PBR 材质包。' : '创作者上传的 3D 资产模型。'),
+        tags: [item.category || '道具与器物', isMat ? '材质' : '3D模型', isAi ? '含 AI' : '不含 AI']
+      };
+      list.unshift(rec);
+      saveMyWorks(list);
+      return rec;
+    },
+    updateWork: function (id, patch) {
+      var list = loadMyWorks();
+      var found = null;
+      list.forEach(function (w) {
+        if (w.id === id) {
+          Object.assign(w, patch || {});
+          found = w;
+        }
+      });
+      if (found) saveMyWorks(list);
+      return found;
+    },
+    deleteWork: function (id) {
+      var next = loadMyWorks().filter(function (w) { return w.id !== id; });
+      saveMyWorks(next);
+      return next;
+    },
+    recordDemoSale: function (workId) {
+      var list = loadMyWorks();
+      var w = list.find(function (x) { return x.id === workId; });
+      if (!w) return null;
+      var unitPts = Math.max(10, Number(w.pricePersonal) || 20);
+      var grossYuan = Math.round(unitPts * 0.5 * 100) / 100; // 1 积分 ≈ ¥0.5
+      var netYuan = Math.round(grossYuan * 0.8 * 100) / 100; // 80% 创作者分成
+      w.salesCount = (Number(w.salesCount) || 0) + 1;
+      w.downloads = (Number(w.downloads) || 0) + 1;
+      saveMyWorks(list);
+      var ledger = loadLedger();
+      var row = {
+        id: 'led-' + Date.now(),
+        kind: 'sale',
+        time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        title: w.title,
+        workId: w.id,
+        buyer: '个人非商业授权',
+        gross: grossYuan,
+        amount: netYuan,
+        status: '已入账'
+      };
+      ledger.unshift(row);
+      saveLedger(ledger);
+      return row;
+    },
+    requestWithdrawal: function (amount) {
+      var sum = getEarningsSummary();
+      var amt = Math.min(sum.withdrawable, Math.round((Number(amount) || 0) * 100) / 100);
+      if (amt <= 0) return null;
+      var prof = loadCreatorProfile();
+      var ledger = loadLedger();
+      var row = {
+        id: 'wd-' + Date.now(),
+        kind: 'withdraw',
+        time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        title: '提现至 ' + (prof.payoutMethod === 'bank' ? '银行卡' : '支付宝') + (prof.payoutAccount ? (' (' + prof.payoutAccount + ')') : ''),
+        workId: '',
+        buyer: '平台结算',
+        gross: amt,
+        amount: -amt,
+        status: '处理中（1–3 工作日）'
+      };
+      ledger.unshift(row);
+      saveLedger(ledger);
+      return row;
+    },
+    getEarningsSummary: getEarningsSummary
+  };
+
+  syncSelfCreatorEntry();
+  window.PBRMAX_CREATOR = PBRMAX_CREATOR;
   window.PBRMAX_MARKET_CREATORS = CREATORS;
   window.PBRMAX_MARKET_ASSETS = ASSETS;
   window.PBRMAX_MARKET_CATALOG = ASSETS;

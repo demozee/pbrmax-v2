@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PBRMAX · 创作者工作室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="pbrmax_credits.js"></script>
+<script src="pbrmax_market_catalog.js"></script>
+<link rel="stylesheet" href="pbrmax_ui_tokens.css?v=2" />
+<style>
+:root {
+  --bg: #0B0B0B;
+  --canvas: #121212;
+  --card: #1A1A1A;
+  --card-hover: #202020;
+  --recess: #111111;
+  --btn: #2A2A2A;
+  --btn-hover: #363636;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-hover: rgba(255, 255, 255, 0.16);
+  --t1: #FFFFFF;
+  --t2: #B4B4B4;
+  --t3: #7E7E7E;
+  --ok: #8DE4C7;
+  --ok-dot: #4CC89B;
+  --amber: #FAE319;
+  --sans: "Geist", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  background: var(--bg); color: var(--t1);
+  font-family: var(--sans); -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; background: none; border: none; color: inherit; cursor: pointer; padding: 0; }
+input, select, textarea { font-family: inherit; }
+
+/* Page Container */
+.cs-page {
+  max-width: 1120px; margin: 0 auto;
+  padding: 28px 28px 72px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+@media (max-width: 720px) { .cs-page { padding: 18px 16px 56px; } }
+
+/* Top Header */
+.cs-hd {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.cs-hd-l { display: flex; flex-direction: column; gap: 6px; }
+.cs-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cs-h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: #FFFFFF; }
+.cs-badge {
+  height: 24px; padding: 0 10px; border-radius: 999px;
+  background: #1A1A1A; border: 1px solid var(--line);
+  font-size: 11.5px; font-weight: 500; color: #D4D4D4;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.cs-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok-dot); }
+.cs-sub { margin: 0; font-size: 13px; color: var(--t3); line-height: 1.5; }
+.cs-hd-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* Unified Tonal Pill Buttons */
+.cs-btn-pri {
+  height: 36px; padding: 0 18px; border-radius: 999px;
+  background: var(--btn); color: #F0F0F0;
+  font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 130ms, color 130ms; white-space: nowrap;
+}
+.cs-btn-pri:hover:not(:disabled) { background: var(--btn-hover); color: #FFFFFF; }
+.cs-btn-pri:disabled { opacity: 0.42; cursor: not-allowed; }
+.cs-btn-sec {
+  height: 34px; padding: 0 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); color: #D4D4D4;
+  font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 130ms, color 130ms; white-space: nowrap;
+}
+.cs-btn-sec:hover { background: rgba(255, 255, 255, 0.11); color: #FFFFFF; }
+.cs-btn-txt {
+  height: 30px; padding: 0 10px; border-radius: 999px;
+  background: transparent; color: #8C8C8C; font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: background 120ms, color 120ms; white-space: nowrap;
+}
+.cs-btn-txt:hover { background: rgba(255, 255, 255, 0.06); color: #EFEFEF; }
+.cs-btn-txt.danger:hover { background: rgba(239, 68, 68, 0.12); color: #FCA5A5; }
+
+/* Floating Rounded Cards */
+.cs-card {
+  padding: 20px 22px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.cs-card-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.cs-card-title { font-size: 14.5px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.01em; }
+.cs-card-desc { font-size: 12.5px; color: var(--t3); margin-top: 3px; line-height: 1.5; }
+
+/* Onboarding View (Uncertified) */
+.cs-onboard {
+  max-width: 780px; width: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.cs-step-num {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: #242424; color: #DCDCDC; font-family: var(--mono); font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cs-step-hd { display: flex; align-items: center; gap: 10px; }
+.cs-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .cs-grid-2 { grid-template-columns: 1fr; } }
+.cs-field { display: flex; flex-direction: column; gap: 7px; }
+.cs-field label { font-size: 12px; color: #A6A6A6; font-weight: 500; }
+.cs-input, .cs-textarea {
+  width: 100%; border-radius: 10px; padding: 0 13px;
+  background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #FFFFFF; font-size: 13px; outline: none; transition: border-color 130ms;
+}
+.cs-input { height: 38px; }
+.cs-textarea { min-height: 76px; padding: 10px 13px; resize: vertical; line-height: 1.55; }
+.cs-input:focus, .cs-textarea:focus { border-color: rgba(255, 255, 255, 0.26); }
+.cs-input::placeholder, .cs-textarea::placeholder { color: #5E5E5E; }
+.cs-hint { font-size: 11.5px; color: #747474; line-height: 1.5; }
+
+/* Segmented Control */
+.cs-seg {
+  display: inline-flex; padding: 3px; border-radius: 10px;
+  background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.06);
+  width: fit-content;
+}
+.cs-seg button {
+  height: 30px; padding: 0 14px; border-radius: 7px;
+  font-size: 12.5px; color: #8A8A8A; font-weight: 500;
+  transition: background 120ms, color 120ms;
+}
+.cs-seg button:hover { color: #DCDCDC; }
+.cs-seg button.active { background: #2C2C2C; color: #FFFFFF; }
+
+/* Rules List */
+.cs-rules { display: flex; flex-direction: column; gap: 10px; }
+.cs-rule-row {
+  padding: 11px 14px; border-radius: 10px; background: var(--recess);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; line-height: 1.55; color: #B4B4B4;
+}
+.cs-rule-row strong { color: #FFFFFF; font-weight: 500; }
+.cs-rule-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok-dot); margin-top: 7px; flex-shrink: 0; }
+.cs-agree {
+  display: flex; align-items: center; gap: 9px; cursor: pointer;
+  font-size: 12.5px; color: #D4D4D4; user-select: none;
+}
+.cs-agree input { width: 15px; height: 15px; accent-color: #4CC89B; cursor: pointer; }
+.cs-onboard-ft {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding-top: 8px; border-top: 1px solid var(--line);
+}
+
+/* Certified Studio KPI Grid */
+.cs-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .cs-kpi-grid { grid-template-columns: 1fr; } }
+.cs-kpi {
+  padding: 18px 20px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.cs-kpi-k { font-size: 12px; color: var(--t3); font-weight: 500; }
+.cs-kpi-v { font-family: var(--mono); font-size: 26px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.02em; }
+.cs-kpi-s { font-size: 11.5px; color: #7C7C7C; }
+
+/* Studio Tabs */
+.cs-tabs {
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.cs-tab {
+  position: relative; height: 42px; padding: 0 12px;
+  font-size: 13.5px; font-weight: 500; color: #848484;
+  display: inline-flex; align-items: center; gap: 7px; transition: color 130ms;
+}
+.cs-tab:hover { color: #DCDCDC; }
+.cs-tab.active { color: #FFFFFF; font-weight: 600; }
+.cs-tab.active::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px;
+  background: #FFFFFF; border-radius: 2px 2px 0 0;
+}
+.cs-tab-cnt {
+  font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); color: #A0A0A0;
+}
+.cs-tab.active .cs-tab-cnt { background: #2A2A2A; color: #EFEFEF; }
+
+/* Works List */
+.cs-works { display: flex; flex-direction: column; gap: 12px; }
+.cs-work-card {
+  padding: 14px 18px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  transition: border-color 130ms;
+}
+.cs-work-card:hover { border-color: var(--line-hover); }
+.cs-work-l { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+.cs-work-thumb {
+  width: 60px; height: 60px; border-radius: 10px; flex-shrink: 0;
+  background: #121212; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.cs-work-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; display: block; }
+.cs-work-info { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.cs-work-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.cs-work-title { font-size: 14px; font-weight: 600; color: #FFFFFF; }
+.cs-pill {
+  height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 500;
+  display: inline-flex; align-items: center; white-space: nowrap;
+}
+.cs-pill.live { background: rgba(76, 200, 155, 0.14); color: #8DE4C7; }
+.cs-pill.off { background: rgba(255, 255, 255, 0.07); color: #9A9A9A; }
+.cs-pill.ai { background: #262626; color: #D4D4D4; font-family: var(--mono); }
+.cs-work-meta { font-size: 12px; color: #848484; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cs-work-price { font-family: var(--mono); color: #E4E4E4; font-weight: 500; }
+.cs-work-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+
+/* Empty Box */
+.cs-empty {
+  padding: 52px 24px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+}
+.cs-empty-ico {
+  width: 48px; height: 48px; border-radius: 14px; background: #222222; color: #CCCCCC;
+  display: inline-flex; align-items: center; justify-content: center; margin-bottom: 4px;
+}
+.cs-empty-t { margin: 0; font-size: 15.5px; font-weight: 600; color: #FFFFFF; }
+.cs-empty-p { margin: 0; max-width: 380px; font-size: 12.5px; color: #828282; line-height: 1.6; }
+
+/* Ledger Table */
+.cs-tbl-wrap {
+  border-radius: 10px; background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.06); overflow: hidden;
+}
+.cs-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cs-tbl th {
+  text-align: left; padding: 10px 14px; background: #161616; color: #7C7C7C;
+  font-size: 11.5px; font-weight: 500; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.cs-tbl td {
+  padding: 11px 14px; color: #D4D4D4; border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+.cs-tbl tr:last-child td { border-bottom: none; }
+.cs-mono { font-family: var(--mono); }
+
+/* Publish Modal */
+.cs-ov {
+  position: fixed; inset: 0; z-index: 95; background: rgba(0, 0, 0, 0.72);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.cs-ov.open { display: flex; }
+.cs-modal {
+  width: min(640px, 94vw); max-height: min(88vh, 760px);
+  background: var(--canvas); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 16px;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.88);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.cs-modal-hd {
+  padding: 18px 22px 14px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.cs-modal-hd h2 { margin: 0; font-size: 16px; font-weight: 600; color: #FFFFFF; }
+.cs-modal-x {
+  width: 32px; height: 32px; border-radius: 999px; color: #8A8A8A;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms, color 120ms;
+}
+.cs-modal-x:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.cs-modal-bd {
+  padding: 18px 22px 22px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+}
+.cs-modal-bd::-webkit-scrollbar { width: 4px; }
+.cs-modal-bd::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
+.cs-modal-ft {
+  padding: 14px 22px; border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+}
+
+/* Sample Preset Asset Picker inside Publish Modal */
+.cs-sample-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cs-sample-opt {
+  padding: 8px; border-radius: 10px; background: var(--recess);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex; align-items: center; gap: 8px; text-align: left;
+  transition: border-color 120ms, background 120ms;
+}
+.cs-sample-opt:hover { border-color: rgba(255, 255, 255, 0.16); }
+.cs-sample-opt.active { background: #222222; border-color: rgba(255, 255, 255, 0.28); }
+.cs-sample-opt img { width: 34px; height: 34px; object-fit: contain; border-radius: 6px; background: #161616; padding: 2px; flex-shrink: 0; }
+.cs-sample-opt span { font-size: 11.5px; color: #D4D4D4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* AI Switch Row */
+.cs-switch-card {
+  padding: 14px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.cs-switch-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cs-switch-t { font-size: 13px; font-weight: 500; color: #FFFFFF; }
+.cs-switch-note {
+  padding: 9px 11px; border-radius: 8px; background: var(--recess);
+  font-size: 12px; color: #9A9A9A; line-height: 1.5;
+}
+.cs-switch-note strong { color: #E4E4E4; font-weight: 500; }
+.cs-toggle {
+  position: relative; width: 40px; height: 22px; border-radius: 999px;
+  background: #2C2C2C; transition: background 150ms; flex-shrink: 0;
+}
+.cs-toggle::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+  border-radius: 50%; background: #A0A0A0; transition: transform 150ms, background 150ms;
+}
+.cs-toggle.on { background: #4CC89B; }
+.cs-toggle.on::after { transform: translateX(18px); background: #FFFFFF; }
+
+/* Category Pills inside Publish Modal */
+.cs-cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-cat-pill {
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px; color: #9A9A9A; transition: all 120ms;
+}
+.cs-cat-pill:hover { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.16); }
+.cs-cat-pill.active { background: #2C2C2C; border-color: rgba(255, 255, 255, 0.22); color: #FFFFFF; font-weight: 500; }
+
+/* Top-Center Toast (Unified Figma Semantic Colors, White Text on Green) */
+.cs-toast {
+  position: fixed; top: 16px; left: 50%; transform: translate(-50%, -14px); z-index: 9999;
+  max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
+  background: #49CC76; color: #FFFFFF; font-size: 13.5px; font-weight: 500; line-height: 20px;
+  text-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cs-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.cs-toast.toast--info { background: #4487DC; color: #F9F9F9; }
+.cs-toast.toast--warn { background: #FBE94E; color: #363636; }
+.cs-toast.toast--error { background: #E35947; color: #F9F9F9; }
+</style>
+</head>
+<body>
+  <main class="cs-page" id="cs-root"></main>
+
+  <!-- Unified Market Publish Modal -->
+  <div class="cs-ov" id="cs-pub-ov" role="dialog" aria-modal="true" aria-label="发布作品到市场">
+    <div class="cs-modal">
+      <div class="cs-modal-hd">
+        <h2>发布作品到创作者市场</h2>
+        <button type="button" class="cs-modal-x" id="cs-pub-x" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="cs-modal-bd" id="cs-pub-bd"></div>
+      <div class="cs-modal-ft">
+        <button type="button" class="cs-btn-sec" id="cs-pub-cancel">取消</button>
+        <button type="button" class="cs-btn-pri" id="cs-pub-submit">立即上架到市场</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cs-toast" id="cs-toast"></div>
+
+<script>
+function navTo(page, params) {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'navigate', name: 'navigate', data: { targetPageId: page, params: params || {} } }, '*');
+      return;
+    }
+  } catch (_) {}
+  var map = { discover: 'assets_v2.html', dashboard: 'my_assets_v2.html', generate: 'workshop_v2.html', atlas: 'atlas_v2.html' };
+  if (map[page]) window.location.href = map[page];
+}
+
+(function () {
+  var st = {
+    tab: 'works', // 'works' | 'earnings' | 'cert'
+    obPayoutMethod: 'alipay',
+    pubOpen: false,
+    pubType: 'Models', // 'Models' | 'Materials'
+    pubSampleIdx: 0,
+    pubTitle: '',
+    pubCategory: '道具与器物',
+    pubSummary: '',
+    pubIsAi: false,
+    pubPriceMode: 'paid', // 'free' | 'paid'
+    pubPricePersonal: 28,
+    pubPriceEnterprise: 140
+  };
+
+  var MODEL_SAMPLES = [
+    { name: '东方庭院石灯笼.glb', img: 'assets/hero-models/thumb_01.png', glbUrl: 'assets/hero-models/hero_01_stone_lantern.glb', polys: '24.2k Tris', res: '4K PBR' },
+    { name: '青铜三足圆鼎.glb', img: 'assets/hero-models/thumb_02.png', glbUrl: 'assets/hero-models/hero_02_bronze_ding.glb', polys: '23.9k Tris', res: '4K PBR' },
+    { name: '手提探照灯.glb', img: 'assets/hero-models/thumb_03.png', glbUrl: 'assets/hero-models/hero_03_scifi_lantern.glb', polys: '23.2k Tris', res: '4K PBR' }
+  ];
+
+  var MATERIAL_SAMPLES = [
+    {
+      name: '苔藓风化岩石 4K.zip', img: 'assets/market-materials/mat_01/thumb.png', res: '4K PBR',
+      maps: { albedo: 'assets/market-materials/mat_01/albedo.jpg', normal: 'assets/market-materials/mat_01/normal.jpg', roughness: 'assets/market-materials/mat_01/roughness.jpg', ao: 'assets/market-materials/mat_01/ao.jpg', disp: 'assets/market-materials/mat_01/disp.jpg' }
+    },
+    {
+      name: '湿润裂纹岩面 4K.zip', img: 'assets/market-materials/mat_02/thumb.png', res: '4K PBR',
+      maps: { albedo: 'assets/market-materials/mat_02/albedo.jpg', normal: 'assets/market-materials/mat_02/normal.jpg', roughness: 'assets/market-materials/mat_02/roughness.jpg', ao: 'assets/market-materials/mat_02/ao.jpg', disp: 'assets/market-materials/mat_02/disp.jpg' }
+    },
+    {
+      name: '粗粒花岗岩 4K.zip', img: 'assets/market-materials/mat_03/thumb.png', res: '4K PBR',
+      maps: { albedo: 'assets/market-materials/mat_03/albedo.jpg', normal: 'assets/market-materials/mat_03/normal.jpg', roughness: 'assets/market-materials/mat_03/roughness.jpg', ao: 'assets/market-materials/mat_03/ao.jpg', disp: 'assets/market-materials/mat_03/disp.jpg' }
+    }
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  var toastTm = null;
+  function toast(msg, tone) {
+    var el = document.getElementById('cs-toast');
+    if (!el) return;
+    var kind = tone || 'success';
+    el.className = 'cs-toast toast--' + kind + ' show';
+    el.textContent = msg;
+    clearTimeout(toastTm);
+    toastTm = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+
+  function renderOnboarding(prof) {
+    var root = document.getElementById('cs-root');
+    st.obPayoutMethod = prof.payoutMethod || st.obPayoutMethod || 'alipay';
+    root.innerHTML =
+      '<div class="cs-onboard">' +
+        '<div class="cs-hd">' +
+          '<div class="cs-hd-l">' +
+            '<div class="cs-title-row">' +
+              '<h1 class="cs-h1">申请创作者认证</h1>' +
+              '<span class="cs-badge"><span class="cs-badge-dot"></span>80% 交易分成</span>' +
+            '</div>' +
+            '<p class="cs-sub">完成认证即可在创作者市场上架 3D 模型与 PBR 材质，并在个人主页展示认证徽章。</p>' +
+          '</div>' +
+          '<div class="cs-hd-r">' +
+            '<button type="button" class="cs-btn-sec" id="cs-back-dash">← 返回个人中心</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<form id="cs-ob-form" style="display:flex;flex-direction:column;gap:14px">' +
+          '<div class="cs-card">' +
+            '<div class="cs-step-hd"><span class="cs-step-num">1</span><div><div class="cs-card-title">创作者身份与主页信息</div><div class="cs-card-desc">用于市场创作者署名展示与分成税务核验</div></div></div>' +
+            '<div class="cs-grid-2">' +
+              '<div class="cs-field"><label for="ob-name">创作者昵称 *</label><input id="ob-name" class="cs-input" type="text" required value="' + esc(prof.displayName || '林蔚') + '" placeholder="展示在个人主页与市场卡片" /></div>' +
+              '<div class="cs-field"><label for="ob-spec">擅长方向</label><input id="ob-spec" class="cs-input" type="text" value="' + esc(prof.specialty || '写实建筑道具 · 硬表面 3D') + '" placeholder="如：古建构件 · PBR 材质" /></div>' +
+            '</div>' +
+            '<div class="cs-grid-2">' +
+              '<div class="cs-field"><label for="ob-real">实名姓名 *</label><input id="ob-real" class="cs-input" type="text" required value="' + esc(prof.realName || '林蔚') + '" placeholder="与收款账户一致，不对外公开" /></div>' +
+              '<div class="cs-field"><label for="ob-port">作品集链接（选填）</label><input id="ob-port" class="cs-input" type="url" value="' + esc(prof.portfolioUrl || '') + '" placeholder="https://artstation.com/..." /></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="cs-card">' +
+            '<div class="cs-step-hd"><span class="cs-step-num">2</span><div><div class="cs-card-title">收益结算账户</div><div class="cs-card-desc">每笔订单按 80% 结算给创作者，支持随时申请提现</div></div></div>' +
+            '<div class="cs-seg" role="group" aria-label="收款方式">' +
+              '<button type="button" data-ob-pay="alipay"' + (st.obPayoutMethod === 'alipay' ? ' class="active"' : '') + '>支付宝</button>' +
+              '<button type="button" data-ob-pay="bank"' + (st.obPayoutMethod === 'bank' ? ' class="active"' : '') + '>银行储蓄卡</button>' +
+            '</div>' +
+            '<div class="cs-field">' +
+              '<label for="ob-acc">' + (st.obPayoutMethod === 'bank' ? '银行卡号 *' : '支付宝账号 *') + '</label>' +
+              '<input id="ob-acc" class="cs-input" type="text" required value="' + esc(prof.payoutAccount || (st.obPayoutMethod === 'bank' ? '6222 **** **** 8819' : 'linwei@pbrmax.cn')) + '" placeholder="' + (st.obPayoutMethod === 'bank' ? '请输入储蓄卡号' : '请输入支付宝手机号或邮箱') + '" />' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="cs-card">' +
+            '<div class="cs-step-hd"><span class="cs-step-num">3</span><div><div class="cs-card-title">发布规范与分成协议</div></div></div>' +
+            '<div class="cs-rules">' +
+              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>如实申报 AI 参与：</strong>含 AI 辅助或生成的作品须开启「含 AI」标识；含 AI 作品按现状分发、支持 AI 训练、不签发商用授权证书。</div></div>' +
+              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>原创作品商用授权：</strong>不含 AI 的原创 3D 模型与材质支持个人与企业商用授权，平台按 80% 比例实时计入你的创作者收益。</div></div>' +
+              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>版权合规承诺：</strong>严禁搬运盗模或误标来源，平台保留核查与下架违规作品的权利。</div></div>' +
+            '</div>' +
+            '<div class="cs-onboard-ft">' +
+              '<label class="cs-agree"><input type="checkbox" id="ob-agree" checked /><span>我已阅读并同意《PBRMAX 创作者发布与分成协议》</span></label>' +
+              '<button type="submit" class="cs-btn-pri">提交认证并开通工作室</button>' +
+            '</div>' +
+          '</div>' +
+        '</form>' +
+      '</div>';
+
+    document.getElementById('cs-back-dash').onclick = function () { navTo('dashboard'); };
+    root.querySelectorAll('[data-ob-pay]').forEach(function (b) {
+      b.onclick = function () {
+        st.obPayoutMethod = b.getAttribute('data-ob-pay');
+        var cur = window.PBRMAX_CREATOR.getProfile();
+        cur.payoutMethod = st.obPayoutMethod;
+        cur.displayName = (document.getElementById('ob-name') && document.getElementById('ob-name').value) || cur.displayName;
+        cur.specialty = (document.getElementById('ob-spec') && document.getElementById('ob-spec').value) || cur.specialty;
+        cur.realName = (document.getElementById('ob-real') && document.getElementById('ob-real').value) || cur.realName;
+        cur.portfolioUrl = (document.getElementById('ob-port') && document.getElementById('ob-port').value) || '';
+        renderOnboarding(cur);
+      };
+    });
+    document.getElementById('cs-ob-form').onsubmit = function (e) {
+      e.preventDefault();
+      if (!document.getElementById('ob-agree').checked) {
+        toast('请先勾选同意创作者发布与分成协议', 'warn');
+        return;
+      }
+      window.PBRMAX_CREATOR.certify({
+        displayName: document.getElementById('ob-name').value.trim() || '林蔚',
+        specialty: document.getElementById('ob-spec').value.trim(),
+        realName: document.getElementById('ob-real').value.trim() || '林蔚',
+        portfolioUrl: document.getElementById('ob-port').value.trim(),
+        payoutMethod: st.obPayoutMethod,
+        payoutAccount: document.getElementById('ob-acc').value.trim()
+      });
+      toast('认证已通过！已开通创作者工作室与市场发布权限');
+      render();
+      var qp = window.__QUERY_PARAMS__ || {};
+      if (qp.publish === '1') {
+        qp.publish = '';
+        setTimeout(openPublishModal, 120);
+      }
+    };
+  }
+
+  function renderStudio(prof) {
+    var root = document.getElementById('cs-root');
+    var works = window.PBRMAX_CREATOR.getMyWorks();
+    var sum = window.PBRMAX_CREATOR.getEarningsSummary();
+
+    var tabBodyHtml = '';
+    if (st.tab === 'works') {
+      if (!works.length) {
+        tabBodyHtml =
+          '<div class="cs-empty">' +
+            '<div class="cs-empty-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>' +
+            '<h3 class="cs-empty-t">还没有上架市场作品</h3>' +
+            '<p class="cs-empty-p">上传你的 3D 模型或无缝 PBR 材质包，上架后将实时同步至「资产库 · 市场」与你的个人主页。</p>' +
+            '<button type="button" class="cs-btn-pri" id="cs-empty-pub" style="margin-top:6px">+ 发布第一件作品</button>' +
+          '</div>';
+      } else {
+        tabBodyHtml = '<div class="cs-works">' + works.map(function (w) {
+          var isLive = w.status !== 'offline';
+          var isAi = w.originTier && w.originTier !== 'human';
+          var priceTxt = Number(w.pricePersonal) > 0
+            ? (isAi ? (w.pricePersonal + ' 积分') : ('个人 ' + w.pricePersonal + ' / 企业 ' + w.priceEnterprise + ' 积分'))
+            : '免费共享';
+          return '<div class="cs-work-card">' +
+            '<div class="cs-work-l">' +
+              '<div class="cs-work-thumb"><img src="' + esc(w.image) + '" alt="' + esc(w.title) + '" /></div>' +
+              '<div class="cs-work-info">' +
+                '<div class="cs-work-top">' +
+                  '<span class="cs-work-title">' + esc(w.title) + '</span>' +
+                  '<span class="cs-pill ' + (isLive ? 'live' : 'off') + '">' + (isLive ? '已上架' : '已下架') + '</span>' +
+                  (isAi ? '<span class="cs-pill ai">AI</span>' : '') +
+                '</div>' +
+                '<div class="cs-work-meta">' +
+                  '<span>' + esc(w.typeZh || '3D 模型') + ' · ' + esc(w.category || '道具与器物') + '</span>' +
+                  '<span class="cs-work-price">' + priceTxt + '</span>' +
+                  '<span>成交 ' + (Number(w.salesCount) || 0) + ' 次 · 上架于 ' + esc(w.publishedAt || '今天') + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cs-work-acts">' +
+              (isLive ? '<button type="button" class="cs-btn-sec" data-view-mkt="' + w.id + '">市场查看</button>' : '') +
+              '<button type="button" class="cs-btn-txt" data-reprice="' + w.id + '">改价</button>' +
+              '<button type="button" class="cs-btn-txt" data-toggle-live="' + w.id + '">' + (isLive ? '下架' : '重新上架') + '</button>' +
+              (isLive ? '<button type="button" class="cs-btn-txt" data-demo-sale="' + w.id + '" title="模拟一笔市场成交，验证 80% 收益入账">模拟成交</button>' : '') +
+              '<button type="button" class="cs-btn-txt danger" data-del-work="' + w.id + '">删除</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+      }
+    } else if (st.tab === 'earnings') {
+      var payTxt = (prof.payoutMethod === 'bank' ? '银行卡' : '支付宝') + (prof.payoutAccount ? (' · ' + prof.payoutAccount) : '');
+      tabBodyHtml =
+        '<div class="cs-card">' +
+          '<div class="cs-card-hd">' +
+            '<div>' +
+              '<div class="cs-card-title">收益结算与提现</div>' +
+              '<div class="cs-card-desc">当前收款账户：' + esc(payTxt) + ' · 创作者分成比例 80%</div>' +
+            '</div>' +
+            '<button type="button" class="cs-btn-pri" id="cs-withdraw-btn"' + (sum.withdrawable <= 0 ? ' disabled' : '') + '>申请提现 ¥' + sum.withdrawable.toFixed(2) + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cs-card">' +
+          '<div class="cs-card-title">收支明细</div>' +
+          '<div class="cs-tbl-wrap">' +
+            '<table class="cs-tbl"><thead><tr><th>时间</th><th>作品 / 事项</th><th>类型</th><th>状态</th><th style="text-align:right">入账金额 (80%)</th></tr></thead><tbody>' +
+              (sum.ledger.length ? sum.ledger.map(function (r) {
+                var pos = Number(r.amount) >= 0;
+                return '<tr>' +
+                  '<td class="cs-mono" style="color:#7E7E7E">' + esc(r.time) + '</td>' +
+                  '<td>' + esc(r.title) + '</td>' +
+                  '<td style="color:#9A9A9A">' + esc(r.buyer) + '</td>' +
+                  '<td><span class="cs-pill ' + (r.kind === 'sale' ? 'live' : 'off') + '">' + esc(r.status) + '</span></td>' +
+                  '<td class="cs-mono" style="text-align:right;color:' + (pos ? '#8DE4C7' : '#D4D4D4') + '">' + (pos ? ('+¥' + Number(r.amount).toFixed(2)) : ('-¥' + Math.abs(Number(r.amount)).toFixed(2))) + '</td>' +
+                '</tr>';
+              }).join('') : '<tr><td colspan="5" style="text-align:center;color:#7A7A7A;padding:30px">暂无成交与提现记录。上架作品后可在「作品管理」点击「模拟成交」体验收益结算。</td></tr>') +
+            '</tbody></table>' +
+          '</div>' +
+        '</div>';
+    } else {
+      tabBodyHtml =
+        '<form class="cs-card" id="cs-cert-edit-form">' +
+          '<div class="cs-card-hd">' +
+            '<div>' +
+              '<div class="cs-card-title">创作者认证资料</div>' +
+              '<div class="cs-card-desc">已于 ' + esc(prof.certifiedAt || '2026-12-25') + ' 通过认证 · 享有市场发布权限与 80% 交易分成</div>' +
+            '</div>' +
+            '<span class="cs-badge"><span class="cs-badge-dot"></span>已认证</span>' +
+          '</div>' +
+          '<div class="cs-grid-2">' +
+            '<div class="cs-field"><label for="ce-name">创作者昵称</label><input id="ce-name" class="cs-input" type="text" required value="' + esc(prof.displayName) + '" /></div>' +
+            '<div class="cs-field"><label for="ce-spec">擅长方向</label><input id="ce-spec" class="cs-input" type="text" value="' + esc(prof.specialty) + '" /></div>' +
+          '</div>' +
+          '<div class="cs-grid-2">' +
+            '<div class="cs-field"><label for="ce-acc">结算收款账号（' + (prof.payoutMethod === 'bank' ? '银行卡' : '支付宝') + '）</label><input id="ce-acc" class="cs-input" type="text" value="' + esc(prof.payoutAccount) + '" /></div>' +
+            '<div class="cs-field"><label for="ce-port">作品集链接</label><input id="ce-port" class="cs-input" type="url" value="' + esc(prof.portfolioUrl) + '" placeholder="https://..." /></div>' +
+          '</div>' +
+          '<div class="cs-onboard-ft">' +
+            '<button type="button" class="cs-btn-txt danger" id="cs-reset-cert">切换为未认证态（重新体验认证流程）</button>' +
+            '<button type="submit" class="cs-btn-pri">保存资料</button>' +
+          '</div>' +
+        '</form>';
+    }
+
+    root.innerHTML =
+      '<div class="cs-hd">' +
+        '<div class="cs-hd-l">' +
+          '<div class="cs-title-row">' +
+            '<h1 class="cs-h1">创作者工作室</h1>' +
+            '<span class="cs-badge"><span class="cs-badge-dot"></span>认证创作者 · 80% 分成</span>' +
+          '</div>' +
+          '<p class="cs-sub">管理你在创作者市场上架的 3D 模型与材质作品，实时同步至个人主页与市场列表。</p>' +
+        '</div>' +
+        '<div class="cs-hd-r">' +
+          '<button type="button" class="cs-btn-sec" id="cs-go-profile">个人主页 →</button>' +
+          '<button type="button" class="cs-btn-pri" id="cs-open-pub">+ 发布新作品</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cs-kpi-grid">' +
+        '<div class="cs-kpi">' +
+          '<span class="cs-kpi-k">已上架作品</span>' +
+          '<span class="cs-kpi-v">' + sum.publishedCount + '</span>' +
+          '<span class="cs-kpi-s">' + (sum.offlineCount ? ('另有 ' + sum.offlineCount + ' 件已下架') : '与个人主页及市场实时同步') + '</span>' +
+        '</div>' +
+        '<div class="cs-kpi">' +
+          '<span class="cs-kpi-k">累计成交笔数</span>' +
+          '<span class="cs-kpi-v">' + sum.totalSales + '</span>' +
+          '<span class="cs-kpi-s">个人非商业与企业商用订单合计</span>' +
+        '</div>' +
+        '<div class="cs-kpi">' +
+          '<span class="cs-kpi-k">可提现收益</span>' +
+          '<span class="cs-kpi-v">¥' + sum.withdrawable.toFixed(2) + '</span>' +
+          '<span class="cs-kpi-s">累计分成 ¥' + sum.totalIncome.toFixed(2) + ' · 80% 比例</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cs-tabs" role="tablist">' +
+        '<button type="button" class="cs-tab' + (st.tab === 'works' ? ' active' : '') + '" data-cs-tab="works" role="tab">作品管理 <span class="cs-tab-cnt">' + works.length + '</span></button>' +
+        '<button type="button" class="cs-tab' + (st.tab === 'earnings' ? ' active' : '') + '" data-cs-tab="earnings" role="tab">收益与提现</button>' +
+        '<button type="button" class="cs-tab' + (st.tab === 'cert' ? ' active' : '') + '" data-cs-tab="cert" role="tab">认证与协议</button>' +
+      '</div>' +
+
+      tabBodyHtml;
+
+    document.getElementById('cs-go-profile').onclick = function () { navTo('dashboard', { tab: 'market_works' }); };
+    document.getElementById('cs-open-pub').onclick = openPublishModal;
+    var emptyPub = document.getElementById('cs-empty-pub');
+    if (emptyPub) emptyPub.onclick = openPublishModal;
+
+    root.querySelectorAll('[data-cs-tab]').forEach(function (b) {
+      b.onclick = function () { st.tab = b.getAttribute('data-cs-tab'); render(); };
+    });
+
+    root.querySelectorAll('[data-view-mkt]').forEach(function (b) {
+      b.onclick = function () { navTo('discover', { mode: 'market', assetId: b.getAttribute('data-view-mkt') }); };
+    });
+    root.querySelectorAll('[data-reprice]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-reprice');
+        var w = works.find(function (x) { return x.id === id; });
+        if (!w) return;
+        var val = window.prompt('输入新的个人定价（积分，输入 0 表示免费共享）：', String(w.pricePersonal || 0));
+        if (val === null) return;
+        var p = Math.max(0, parseInt(val, 10) || 0);
+        var isAi = w.originTier && w.originTier !== 'human';
+        window.PBRMAX_CREATOR.updateWork(id, { pricePersonal: p, priceEnterprise: isAi ? p : (p > 0 ? p * 5 : 0) });
+        toast('已更新作品定价');
+        render();
+      };
+    });
+    root.querySelectorAll('[data-toggle-live]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-toggle-live');
+        var w = works.find(function (x) { return x.id === id; });
+        if (!w) return;
+        var next = w.status === 'offline' ? 'published' : 'offline';
+        window.PBRMAX_CREATOR.updateWork(id, { status: next });
+        toast(next === 'published' ? '已重新上架到市场' : '已下架该作品', next === 'published' ? 'success' : 'info');
+        render();
+      };
+    });
+    root.querySelectorAll('[data-demo-sale]').forEach(function (b) {
+      b.onclick = function () {
+        var row = window.PBRMAX_CREATOR.recordDemoSale(b.getAttribute('data-demo-sale'));
+        if (row) {
+          toast('模拟成交成功：80% 收益 +¥' + row.amount.toFixed(2) + ' 已计入可提现余额');
+          render();
+        }
+      };
+    });
+    root.querySelectorAll('[data-del-work]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-del-work');
+        window.PBRMAX_CREATOR.deleteWork(id);
+        toast('已删除该市场作品', 'info');
+        render();
+      };
+    });
+
+    var wdBtn = document.getElementById('cs-withdraw-btn');
+    if (wdBtn) {
+      wdBtn.onclick = function () {
+        var row = window.PBRMAX_CREATOR.requestWithdrawal(sum.withdrawable);
+        if (row) {
+          toast('已提交提现申请 ¥' + Math.abs(row.amount).toFixed(2) + '，预计 1–3 个工作日到账');
+          render();
+        }
+      };
+    }
+
+    var certForm = document.getElementById('cs-cert-edit-form');
+    if (certForm) {
+      certForm.onsubmit = function (e) {
+        e.preventDefault();
+        window.PBRMAX_CREATOR.saveProfile(Object.assign({}, prof, {
+          displayName: document.getElementById('ce-name').value.trim() || '林蔚',
+          specialty: document.getElementById('ce-spec').value.trim(),
+          payoutAccount: document.getElementById('ce-acc').value.trim(),
+          portfolioUrl: document.getElementById('ce-port').value.trim()
+        }));
+        toast('已保存创作者资料');
+        render();
+      };
+    }
+    var resetBtn = document.getElementById('cs-reset-cert');
+    if (resetBtn) {
+      resetBtn.onclick = function () {
+        window.PBRMAX_CREATOR.resetCertification();
+        toast('已切换回未认证态，可重新体验创作者认证流程', 'info');
+        render();
+      };
+    }
+  }
+
+  function renderPublishModal() {
+    var bd = document.getElementById('cs-pub-bd');
+    if (!bd) return;
+    var samples = st.pubType === 'Materials' ? MATERIAL_SAMPLES : MODEL_SAMPLES;
+    if (st.pubSampleIdx >= samples.length) st.pubSampleIdx = 0;
+    var cats = window.PBRMAX_CREATOR.CATEGORIES;
+    var netEst = st.pubPriceMode === 'paid' ? ((Number(st.pubPricePersonal) || 0) * 0.5 * 0.8).toFixed(2) : '0.00';
+
+    bd.innerHTML =
+      '<div class="cs-field">' +
+        '<label>作品类型</label>' +
+        '<div class="cs-seg" role="group" aria-label="作品类型">' +
+          '<button type="button" data-pub-type="Models"' + (st.pubType === 'Models' ? ' class="active"' : '') + '>3D 模型</button>' +
+          '<button type="button" data-pub-type="Materials"' + (st.pubType === 'Materials' ? ' class="active"' : '') + '>PBR 材质</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cs-field">' +
+        '<label>' + (st.pubType === 'Materials' ? '选择示例材质包（或上传 PBR 贴图包）' : '选择示例模型文件（或上传 GLB / FBX）') + '</label>' +
+        '<div class="cs-sample-grid">' +
+          samples.map(function (s, idx) {
+            return '<button type="button" class="cs-sample-opt' + (idx === st.pubSampleIdx ? ' active' : '') + '" data-pub-sample="' + idx + '">' +
+              '<img src="' + esc(s.img) + '" alt="" />' +
+              '<span>' + esc(s.name) + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cs-field">' +
+        '<label for="pub-title">作品名称 *</label>' +
+        '<input id="pub-title" class="cs-input" type="text" maxlength="40" value="' + esc(st.pubTitle) + '" placeholder="' + (st.pubType === 'Materials' ? '例如：湿润苔藓风化石墙材质' : '例如：宋代青瓷莲瓣香炉') + '" />' +
+      '</div>' +
+
+      '<div class="cs-field">' +
+        '<label>资产分类</label>' +
+        '<div class="cs-cat-pills">' +
+          cats.map(function (c) {
+            return '<button type="button" class="cs-cat-pill' + (st.pubCategory === c ? ' active' : '') + '" data-pub-cat="' + esc(c) + '">' + esc(c) + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cs-switch-card">' +
+        '<div class="cs-switch-top">' +
+          '<div>' +
+            '<div class="cs-switch-t">包含 AI 生成或 AI 辅助内容</div>' +
+            '<div class="cs-hint">请如实申报，将决定市场卡片 AI 标识与授权方式</div>' +
+          '</div>' +
+          '<button type="button" class="cs-toggle' + (st.pubIsAi ? ' on' : '') + '" id="pub-ai-tog" role="switch" aria-checked="' + st.pubIsAi + '" aria-label="包含 AI 内容"></button>' +
+        '</div>' +
+        '<div class="cs-switch-note">' +
+          (st.pubIsAi
+            ? '<strong>含 AI 规则：</strong>市场卡片显示「AI」标识 · 按现状使用，不签发授权证书 · 默认支持 AI 训练。'
+            : '<strong>不含 AI 规则：</strong>市场卡片无 AI 标签 · 支持个人非商业与企业项目商用授权 · 80% 交易分成。') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cs-field">' +
+        '<label>定价方式</label>' +
+        '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+          '<div class="cs-seg" role="group" aria-label="定价方式">' +
+            '<button type="button" data-pub-pm="paid"' + (st.pubPriceMode === 'paid' ? ' class="active"' : '') + '>积分定价</button>' +
+            '<button type="button" data-pub-pm="free"' + (st.pubPriceMode === 'free' ? ' class="active"' : '') + '>免费共享</button>' +
+          '</div>' +
+          (st.pubPriceMode === 'paid' ? '<span class="cs-hint">每笔个人成交预计分成 <strong style="color:#8DE4C7">¥' + netEst + '</strong>（80%）</span>' : '<span class="cs-hint">所有用户可免费下载使用</span>') +
+        '</div>' +
+      '</div>' +
+
+      (st.pubPriceMode === 'paid'
+        ? '<div class="cs-grid-2">' +
+            '<div class="cs-field"><label for="pub-p-per">' + (st.pubIsAi ? '定价（积分）' : '个人非商业定价（积分）') + '</label><input id="pub-p-per" class="cs-input" type="number" min="1" max="5000" value="' + st.pubPricePersonal + '" /></div>' +
+            (!st.pubIsAi ? '<div class="cs-field"><label for="pub-p-ent">企业商用授权定价（积分）</label><input id="pub-p-ent" class="cs-input" type="number" min="1" max="20000" value="' + st.pubPriceEnterprise + '" /></div>' : '<div></div>') +
+          '</div>'
+        : '') +
+
+      '<div class="cs-field">' +
+        '<label for="pub-sum">一句话简介（选填）</label>' +
+        '<textarea id="pub-sum" class="cs-textarea" placeholder="简述作品适用场景、贴图规格或拓扑特点">' + esc(st.pubSummary) + '</textarea>' +
+      '</div>';
+
+    bd.querySelectorAll('[data-pub-type]').forEach(function (b) {
+      b.onclick = function () {
+        st.pubType = b.getAttribute('data-pub-type');
+        st.pubSampleIdx = 0;
+        if (st.pubType === 'Materials' && st.pubCategory === '道具与器物') st.pubCategory = '自然与环境';
+        renderPublishModal();
+      };
+    });
+    bd.querySelectorAll('[data-pub-sample]').forEach(function (b) {
+      b.onclick = function () { st.pubSampleIdx = Number(b.getAttribute('data-pub-sample')) || 0; renderPublishModal(); };
+    });
+    bd.querySelectorAll('[data-pub-cat]').forEach(function (b) {
+      b.onclick = function () { st.pubCategory = b.getAttribute('data-pub-cat'); renderPublishModal(); };
+    });
+    bd.querySelectorAll('[data-pub-pm]').forEach(function (b) {
+      b.onclick = function () { st.pubPriceMode = b.getAttribute('data-pub-pm'); renderPublishModal(); };
+    });
+    var aiTog = document.getElementById('pub-ai-tog');
+    if (aiTog) aiTog.onclick = function () { st.pubIsAi = !st.pubIsAi; renderPublishModal(); };
+
+    var tInp = document.getElementById('pub-title');
+    if (tInp) tInp.oninput = function () { st.pubTitle = tInp.value; };
+    var sInp = document.getElementById('pub-sum');
+    if (sInp) sInp.oninput = function () { st.pubSummary = sInp.value; };
+    var pPer = document.getElementById('pub-p-per');
+    if (pPer) pPer.oninput = function () {
+      st.pubPricePersonal = Math.max(1, parseInt(pPer.value, 10) || 1);
+      st.pubPriceEnterprise = st.pubPricePersonal * 5;
+      var pEntEl = document.getElementById('pub-p-ent');
+      if (pEntEl) pEntEl.value = st.pubPriceEnterprise;
+    };
+    var pEnt = document.getElementById('pub-p-ent');
+    if (pEnt) pEnt.oninput = function () { st.pubPriceEnterprise = Math.max(1, parseInt(pEnt.value, 10) || 1); };
+  }
+
+  function openPublishModal() {
+    if (!window.PBRMAX_CREATOR.isVerified()) {
+      toast('请先完成创作者认证后再发布作品', 'warn');
+      return;
+    }
+    st.pubOpen = true;
+    st.pubTitle = '';
+    st.pubSummary = '';
+    st.pubIsAi = false;
+    st.pubPriceMode = 'paid';
+    st.pubPricePersonal = 28;
+    st.pubPriceEnterprise = 140;
+    document.getElementById('cs-pub-ov').classList.add('open');
+    renderPublishModal();
+  }
+
+  function closePublishModal() {
+    st.pubOpen = false;
+    document.getElementById('cs-pub-ov').classList.remove('open');
+  }
+
+  document.getElementById('cs-pub-x').onclick = closePublishModal;
+  document.getElementById('cs-pub-cancel').onclick = closePublishModal;
+  document.getElementById('cs-pub-ov').onclick = function (e) { if (e.target === this) closePublishModal(); };
+  document.getElementById('cs-pub-submit').onclick = function () {
+    var title = (st.pubTitle || '').trim();
+    if (!title) {
+      toast('请填写作品名称', 'warn');
+      var el = document.getElementById('pub-title');
+      if (el) el.focus();
+      return;
+    }
+    var samples = st.pubType === 'Materials' ? MATERIAL_SAMPLES : MODEL_SAMPLES;
+    var smp = samples[st.pubSampleIdx] || samples[0];
+    var created = window.PBRMAX_CREATOR.publishWork({
+      title: title,
+      type: st.pubType,
+      category: st.pubCategory,
+      isAi: st.pubIsAi,
+      pricePersonal: st.pubPriceMode === 'free' ? 0 : st.pubPricePersonal,
+      priceEnterprise: st.pubPriceMode === 'free' ? 0 : (st.pubIsAi ? st.pubPricePersonal : st.pubPriceEnterprise),
+      image: smp.img,
+      glbUrl: smp.glbUrl || '',
+      materialMaps: smp.maps || null,
+      polys: smp.polys || '',
+      resolution: smp.res || '4K PBR',
+      summary: st.pubSummary
+    });
+    closePublishModal();
+    st.tab = 'works';
+    render();
+    toast('已上架「' + created.title + '」，同步展示至市场与个人主页');
+  };
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && st.pubOpen) closePublishModal();
+  });
+
+  function render() {
+    if (!window.PBRMAX_CREATOR) return;
+    var prof = window.PBRMAX_CREATOR.getProfile();
+    if (prof.status === 'verified') renderStudio(prof);
+    else renderOnboarding(prof);
+  }
+
+  function boot() {
+    if (!window.PBRMAX_CREATOR) { setTimeout(boot, 30); return; }
+    var qp = window.__QUERY_PARAMS__ || {};
+    if (qp.tab === 'earnings' || qp.tab === 'cert' || qp.tab === 'works') st.tab = qp.tab;
+    render();
+    if (qp.publish === '1' && window.PBRMAX_CREATOR.isVerified()) {
+      qp.publish = '';
+      setTimeout(openPublishModal, 80);
+    }
+    window.addEventListener('storage', function (e) {
+      if (e.key === window.PBRMAX_CREATOR.PROFILE_KEY || e.key === window.PBRMAX_CREATOR.WORKS_KEY || e.key === window.PBRMAX_CREATOR.LEDGER_KEY) {
+        render();
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="pbrmax_market_catalog.js"></script>
 <style>
 :root {
   --bg: #0F0F0F; --surface: #141414; --elevated: #1A1A1A; --hover: #242424;
@@ -146,11 +147,11 @@ button { background: none; border: none; cursor: pointer; }
 .ma-verify-p { margin: 0; font-size: 12px; line-height: 1.55; color: #8A8A96; }
 .ma-verify-btn {
   width: 100%; height: 34px; border-radius: 999px;
-  background: #1D1D1D; border: 1px solid rgba(255,255,255,0.12);
-  color: #E8E8F0; font-size: 12.5px; font-weight: 500;
-  transition: background 120ms, border-color 120ms, color 120ms;
+  background: var(--grey-5); border: none;
+  color: #F0F0F0; font-size: 12.5px; font-weight: 500;
+  transition: background 130ms, color 130ms;
 }
-.ma-verify-btn:hover { background: #262626; border-color: rgba(255,255,255,0.24); color: #FFFFFF; }
+.ma-verify-btn:hover { background: var(--grey-6); color: #FFFFFF; }
 
 .ma-stat-table {
   display: flex; flex-direction: column; gap: 4px;
@@ -226,10 +227,10 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 .ma-empty-p { margin: 0; max-width: 380px; font-size: 13px; line-height: 1.6; color: #84848E; }
 .ma-empty-btn {
   margin-top: 6px; height: 38px; padding: 0 22px; border-radius: 999px;
-  background: #FFFFFF; color: #0A0A0A; font-size: 13px; font-weight: 600;
-  display: inline-flex; align-items: center; gap: 6px; transition: background 130ms;
+  background: var(--grey-5); color: #F0F0F0; font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; transition: background 130ms, color 130ms;
 }
-.ma-empty-btn:hover { background: #EAEAEF; }
+.ma-empty-btn:hover { background: var(--grey-6); color: #FFFFFF; }
 
 /* Published Market Works Grid */
 .ma-mkt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -758,11 +759,14 @@ function openWorkshopWith(assetOrId) {
     try { localStorage.setItem(SELF_PROF_KEY, JSON.stringify(p)); } catch (_) {}
   }
   function loadMyMarketWorks() {
+    if (window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.getMyWorks) {
+      return window.PBRMAX_CREATOR.getMyWorks().filter(function (w) { return w.status !== 'offline'; });
+    }
     try {
       var raw = localStorage.getItem('pbrmax.market.published.v1');
       if (raw) {
         var arr = JSON.parse(raw);
-        if (Array.isArray(arr)) return arr;
+        if (Array.isArray(arr)) return arr.filter(function (w) { return w && w.status !== 'offline'; });
       }
     } catch (_) {}
     return [];
@@ -802,8 +806,13 @@ function openWorkshopWith(assetOrId) {
     if (avEl) avEl.textContent = displayName.slice(0, 1);
     var pTitle = document.getElementById('ma-page-title');
     if (pTitle) pTitle.textContent = displayName;
+    var isCreatorVerified = Boolean(!isEnt && window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isVerified());
     var badgeEl = document.getElementById('ma-space-badge');
-    if (badgeEl) badgeEl.textContent = isEnt ? '企业空间' : '个人空间';
+    if (badgeEl) {
+      badgeEl.textContent = isEnt ? '企业空间' : (isCreatorVerified ? '认证创作者' : '个人空间');
+      badgeEl.style.color = isCreatorVerified ? '#8DE4C7' : '';
+      badgeEl.style.borderColor = isCreatorVerified ? 'rgba(76,200,155,0.28)' : '';
+    }
     var covImg = document.getElementById('ma-cover-img');
     if (covImg && prof.cover) covImg.src = prof.cover;
 
@@ -837,9 +846,26 @@ function openWorkshopWith(assetOrId) {
     }
 
     var pubBtn = document.getElementById('ma-publish-btn');
-    if (pubBtn) pubBtn.textContent = isEnt ? '＋ 新建工坊画布' : '＋ 上架作品到市场';
+    if (pubBtn) pubBtn.textContent = isEnt ? '＋ 新建工坊画布' : (isCreatorVerified ? '＋ 发布作品到市场' : '＋ 申请创作者并上架');
     var verCard = document.getElementById('ma-verify-card');
-    if (verCard) verCard.hidden = isEnt;
+    if (verCard) {
+      verCard.hidden = isEnt;
+      if (!isEnt) {
+        var sum = (window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.getEarningsSummary) ? window.PBRMAX_CREATOR.getEarningsSummary() : { publishedCount: 0, withdrawable: 0 };
+        var vt = verCard.querySelector('.ma-verify-t');
+        var vp = verCard.querySelector('.ma-verify-p');
+        var vb = document.getElementById('ma-creator-btn');
+        if (isCreatorVerified) {
+          if (vt) vt.textContent = '创作者工作室 · 已认证';
+          if (vp) vp.textContent = '已上架 ' + sum.publishedCount + ' 件作品 · 可提现收益 ¥' + Number(sum.withdrawable || 0).toFixed(2) + '（80% 分成）。';
+          if (vb) vb.textContent = '进入创作者工作室';
+        } else {
+          if (vt) vt.textContent = '创作者认证与分成';
+          if (vp) vp.textContent = '通过创作者认证即可发布市场作品并享 80% 交易分成，点亮主页认证徽章。';
+          if (vb) vb.textContent = '申请创作者认证';
+        }
+      }
+    }
 
     var unread = readInboxUnreadCount();
     var inbPill = document.getElementById('ma-inbox-cnt');
@@ -854,17 +880,18 @@ function openWorkshopWith(assetOrId) {
       return ((w.title || '') + ' ' + (w.id || '') + ' ' + (w.theme || '')).toLowerCase().indexOf(st.q.toLowerCase()) !== -1;
     });
     if (!works.length) {
+      var isCert = Boolean(window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isVerified());
       box.innerHTML =
         '<div class="ma-empty-drop">' +
           '<span class="ma-empty-ico" aria-hidden="true">' +
             '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
           '</span>' +
-          '<h2 class="ma-empty-t">上架您的第一个作品</h2>' +
-          '<p class="ma-empty-p">在创作者市场发布原创或工坊 3D 资产，作品将自动展示在您的公开主页，并支持项目授权与私信合作。</p>' +
-          '<button type="button" class="ma-empty-btn" id="ma-empty-pub-btn">＋ 上架作品到市场</button>' +
+          '<h2 class="ma-empty-t">' + (isCert ? '上架您的第一个作品' : '完成创作者认证后即可发布作品') + '</h2>' +
+          '<p class="ma-empty-p">' + (isCert ? '在创作者工作室发布 3D 模型或 PBR 材质，上架后将自动同步至您的公开主页与创作者市场。' : '通过实名与收款方式认证后即可在创作者市场售卖 3D 模型与材质，享 80% 交易分成。') + '</p>' +
+          '<button type="button" class="ma-empty-btn" id="ma-empty-pub-btn">' + (isCert ? '＋ 前往工作室发布作品' : '申请创作者认证 →') + '</button>' +
         '</div>';
       var ep = document.getElementById('ma-empty-pub-btn');
-      if (ep) ep.onclick = function () { navTo('discover', { mode: 'market', publish: '1' }); };
+      if (ep) ep.onclick = function () { navTo('creator_studio', { publish: '1' }); };
       return;
     }
     if (!list.length) {
@@ -894,7 +921,7 @@ function openWorkshopWith(assetOrId) {
       };
     });
     var addB = document.getElementById('ma-mkt-add-btn');
-    if (addB) addB.onclick = function () { navTo('discover', { mode: 'market', publish: '1' }); };
+    if (addB) addB.onclick = function () { navTo('creator_studio', { publish: '1' }); };
   }
 
   function getSpaceMode() {
@@ -1572,7 +1599,7 @@ function openWorkshopWith(assetOrId) {
       if (inp) inp.focus();
       return;
     }
-    navTo('discover', { mode: 'market', publish: '1' });
+    navTo('creator_studio', { publish: '1' });
   };
   document.getElementById('ma-cover-btn').onclick = function () {
     var fi = document.getElementById('ma-cover-file');
@@ -1623,6 +1650,9 @@ function openWorkshopWith(assetOrId) {
     render();
     window.PBRMAX_STORE.subscribe(render);
     window.addEventListener('pbrmax:owned-changed', render);
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'pbrmax.creator.profile.v1' || e.key === 'pbrmax.market.published.v1' || e.key === 'pbrmax.creator.ledger.v1') render();
+    });
     if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.subscribe) window.PBRMAX_CREDITS.subscribe(render);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

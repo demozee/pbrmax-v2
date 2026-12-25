@@ -5011,30 +5011,11 @@ function inPort(n) {
     assert seps == 1, f"expected the viewport toolbar's separator in the workshop, found {seps}"
     data["frames"][2]["content"] = gen
 
-    # 3. Connect Frame 4 (creator_studio) reviews state to localStorage['pbrmax.studio.reviews.v1']
-    cs = data["frames"][4]["content"]
-    old_cs_reviews = "var _useState9 = source_sliced_to_array((0,react.useState)(SEED_REVIEWS), 2), reviews = _useState9[0], setReviews = _useState9[1];"
-    assert old_cs_reviews in cs, "Could not find SEED_REVIEWS useState in creator_studio"
-    new_cs_reviews = """var _useState9 = source_sliced_to_array((0,react.useState)(function() {
-        try {
-            var extra = JSON.parse(localStorage.getItem('pbrmax.studio.reviews.v1') || '[]');
-            if (Array.isArray(extra) && extra.length) return extra.concat(SEED_REVIEWS);
-        } catch (_) {}
-        return SEED_REVIEWS;
-    }), 2), reviews = _useState9[0], setReviews = _useState9[1];"""
-    cs = cs.replace(old_cs_reviews, new_cs_reviews, 1)
-    # Update TIER_INFO & align creator_studio with PBRMAX 2.0 login + licensing terms
-    cs = cs.replace("isLoggedIn: false,", "isLoggedIn: true,", 1)
-    cs = cs.replace("标准商用", "个人项目授权")
-    cs = cs.replace("扩展商用", "企业商用授权")
-    cs = cs.replace("name: '扫描级',\n        en: 'Scan-grade',", "name: 'PBRMAX 扫描级',\n        en: 'Scan-grade',", 1)
-    cs = cs.replace("name: '社区级',\n        en: 'Community-grade',", "name: '原创资产',\n        en: 'Original',", 1)
-    cs = cs.replace("name: '生成级',\n        en: 'Generated',", "name: 'AI 生成',\n        en: 'AI Generated',", 1)
-    # no divider lines: the 1 px accent rule across the top of a creator-studio card
-    cs, card_tops = re.subn(r'/\*#__PURE__\*/ _?jsxDEV\("span", \{\s*"aria-hidden": true,\s*className: "absolute inset-x-0 top-0 h-px",'
-                            r'\s*style: \{\s*backgroundColor: color\s*\}\s*\}, void 0, false, \{[^{}]*\}, \w+\),\s*', "", cs)
-    assert card_tops == 1, f"expected the creator studio's card-top rule once, found {card_tops}"
-    data["frames"][4]["content"] = cs
+    # 3. Replace Frame 4 (creator_studio) with brand-new creator_studio_v2.html (Certification + Unified Seller Studio)
+    creator_studio_v2_html = (ROOT / "creator_studio_v2.html").read_text(encoding="utf-8")
+    data["frames"][4]["name"] = "creator_studio"
+    data["frames"][4]["aliases"] = ["creator_studio", "studio", "page-5"]
+    data["frames"][4]["content"] = creator_studio_v2_html
 
     # Replace Frame 1 (discover -> 「资产库」 pure 3D library) with assets_v2.html
     assets_v2_html = (ROOT / "assets_v2.html").read_text(encoding="utf-8")
@@ -5076,57 +5057,7 @@ function inPort(n) {
         "content": mcp_v2_html
     })
 
-    # Unify TopNav in remaining React frame (creator_studio) -> 资产库 | 图谱 | 工坊 | 我的资产
-    for fi in (4,):
-        fc = data["frames"][fi]["content"]
-        fc = fc.replace("返回资产库", "返回")
-        for fn_name in ("jsxDEV", "_jsxDEV"):
-            anchor_nav = f"""/*#__PURE__*/ {fn_name}(NavItem, {{
-                            active: currentPageId === 'discover',
-                            label: "资产库",
-                            onClick: function onClick() {{
-                                return onNavigate('discover');
-                            }}
-                        }}"""
-            if anchor_nav in fc:
-                extra_atlas = anchor_nav + f""", void 0, false),
-                        /*#__PURE__*/ {fn_name}(NavItem, {{
-                            active: currentPageId === 'atlas',
-                            label: "图谱",
-                            onClick: function onClick() {{
-                                return onNavigate('atlas');
-                            }}
-                        }}"""
-                # Match carefully with the trailing comma/args after anchor_nav by inserting right before the second NavItem (工坊)
-                break
-        # Cleanly insert 图谱 before 工坊 and 我的资产 after 工坊
-        for fn_name in ("jsxDEV", "_jsxDEV"):
-            target_ws = f"""/*#__PURE__*/ {fn_name}(NavItem, {{
-                            active: currentPageId === 'generate',
-                            label: "工坊","""
-            if target_ws in fc:
-                fc = fc.replace(
-                    target_ws,
-                    f"""/*#__PURE__*/ {fn_name}(NavItem, {{
-                            active: currentPageId === 'atlas',
-                            label: "图谱",
-                            onClick: function onClick() {{ return onNavigate('atlas'); }}
-                        }}, void 0, false),
-                        """ + target_ws,
-                    1
-                )
-                break
-        # Append 我的资产 tab right after 工坊 tab inside GlobalNav
-        fc = re.sub(
-            r'(\}\s*,\s*this\)\s*\n\s*\]\s*\n\s*\},\s*void 0,\s*true,\s*\{\s*\n\s*fileName:\s*"/workspace/prototype/src/components/GlobalNav\.tsx",\s*\n\s*lineNumber:\s*87)',
-            r'}, this), /*#__PURE__*/ jsxDEV(NavItem, { active: currentPageId === "dashboard", label: "我的资产", onClick: function() { return onNavigate("dashboard"); } }, void 0, false) ]\n                }, void 0, true, {\n                    fileName: "/workspace/prototype/src/components/GlobalNav.tsx",\n                    lineNumber: 87',
-            fc,
-            count=1
-        )
-        # Frame 2 uses _jsxDEV inside GlobalNav scope
-        if fi == 2:
-            fc = fc.replace('/*#__PURE__*/ jsxDEV(NavItem, { active: currentPageId === "dashboard"', '/*#__PURE__*/ _jsxDEV(NavItem, { active: currentPageId === "dashboard"')
-        data["frames"][fi]["content"] = fc
+    # Legacy React TopNav patch no longer needed (creator_studio is now standalone creator_studio_v2.html)
 
     # Inject shared scripts cleanly across frames: store -> export -> viewer (home/discover/atlas) -> credits -> checkout
     store_js = (ROOT / "pbrmax_store.js").read_text(encoding="utf-8")
@@ -5160,7 +5091,7 @@ function inPort(n) {
     # the first version's palette → the grayscale kit, on the pages that still carried it (the two React frames and
     # the creator program with its gold; the dashboard and the shell with blue-tinted near-blacks)
     for f in data["frames"]:
-        if f["name"] in ("creator_studio", "creator_program", "dashboard"):
+        if f["name"] in ("creator_program", "dashboard"):
             f["content"], stats = unify_palette(f["content"])
             print(f"Palette → kit in '{f['name']}': {stats['text']} text, {stats['surface']} surface, "
                   f"{stats['line']} line, {stats['token']} stated token values")

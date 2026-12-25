@@ -2710,7 +2710,7 @@ function navTo(page, params) {
       var raw = localStorage.getItem(MARKET_PUB_KEY);
       var arr = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(arr)) return [];
-      return arr.filter(function (x) { return x && x.glbUrl; });
+      return arr.filter(function (x) { return x && (x.glbUrl || x.materialMaps) && x.status !== 'offline'; });
     } catch (_) { return []; }
   }
   function savePublishedMarketAssets(arr) {
@@ -5895,6 +5895,8 @@ function navTo(page, params) {
   }
 
   function openPublishModal() {
+    navTo('creator_studio', { publish: '1' });
+    return;
     var ov = document.getElementById('pub-ov');
     var card = document.getElementById('pub-card');
     if (!ov || !card) return;
