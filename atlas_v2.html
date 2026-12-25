@@ -1991,6 +1991,13 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
   transition: opacity 180ms ease, transform 220ms cubic-bezier(.22,1,.36,1);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.show.has-link { pointer-events: auto; }
+.toast-link {
+  display: inline; margin: 0 1px; padding: 0; border: none; background: transparent;
+  color: inherit; font: inherit; font-weight: 700; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer;
+}
+.toast-link:hover { opacity: 0.78; }
 .toast.toast--success { background: #49CC76; color: #141414; }
 .toast.toast--info { background: #4487DC; color: #F9F9F9; }
 .toast.toast--warn { background: #FBE94E; color: #363636; }
@@ -4143,9 +4150,33 @@ function navTo(page, params) {
       /已切换|已筛选|已取消|已移出|已移除|已撤销|已清空|正在/.test(s) ? 'info' :
       'success'
     );
-    el.className = 'toast toast--' + kind + ' show';
-    el.textContent = msg;
-    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+    var text = String(msg || '');
+    var hasLink = text.indexOf('我的资产') !== -1;
+    el.className = 'toast toast--' + kind + ' show' + (hasLink ? ' has-link' : '');
+    el.innerHTML = '';
+    if (hasLink) {
+      text.split(/(「我的资产」|我的资产)/).forEach(function (part) {
+        if (part === '「我的资产」' || part === '我的资产') {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'toast-link'; b.textContent = part;
+          b.onclick = function () { el.classList.remove('show', 'has-link'); navTo('dashboard'); };
+          el.appendChild(b);
+        } else if (part) el.appendChild(document.createTextNode(part));
+      });
+    } else {
+      el.textContent = text;
+    }
+    if (!el._hoverWired) {
+      el._hoverWired = true;
+      el.addEventListener('mouseenter', function () { clearTimeout(el._t); });
+      el.addEventListener('mouseleave', function () {
+        if (el.classList.contains('show')) {
+          clearTimeout(el._t);
+          el._t = setTimeout(function () { el.classList.remove('show', 'has-link'); }, 1800);
+        }
+      });
+    }
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show', 'has-link'); }, hasLink ? 4500 : 2600);
   }
 
   /* =========================================================
