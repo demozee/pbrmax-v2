@@ -1102,7 +1102,7 @@ function navTo(page, params) {
       '<div class="cs-gate">' +
         '<div class="cs-gate-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>' +
         '<h1>尚未开通创作者工作室</h1>' +
-        '<p>点击下方按钮打开创作者开通弹窗，完善展示名与专属短链即可开始发布 3D 模型与 PBR 材质（上架免身份证 · 80% 分成 · T+7 账期）。</p>' +
+        '<p>完成主页设置、实名认证与收款账户绑定后，即可发布 3D 模型与 PBR 材质并享 80% 分成。</p>' +
         '<div class="cs-gate-acts">' +
           '<button type="button" class="cs-btn-sec" id="cs-gate-back">← 返回创作者市场</button>' +
           '<button type="button" class="cs-btn-accent" id="cs-gate-open">开通创作者工作室</button>' +
@@ -1334,7 +1334,7 @@ function navTo(page, params) {
                 : (ed.isAi
                     ? '<div class="ed-payout-row"><span>单笔定价</span><strong>' + pPer + ' 积分</strong></div><div class="ed-payout-row"><span>创作者实得</span><strong class="ok">¥' + netPer + '</strong></div>'
                     : '<div class="ed-payout-row"><span>个人非商实得</span><strong class="ok">¥' + netPer + '</strong></div><div class="ed-payout-row"><span>企业商用实得</span><strong class="ok">¥' + netEnt + '</strong></div>')) +
-              '<div class="cs-hint">1 积分 = ¥1.00，提现时再按需核验实名。</div>' +
+              '<div class="cs-hint">1 积分 = ¥1.00，成交满 T+7 自动转入可提现余额。</div>' +
             '</div>' +
           '</aside>' +
 
@@ -1780,6 +1780,7 @@ function navTo(page, params) {
     var pubCount = works.filter(function (w) { return w.status === 'published' || (!w.status && w.status !== 'offline'); }).length;
 
     var tabBodyHtml = '';
+    var payoutLabel = { bank: '银行卡', alipay: '支付宝', paypal: 'PayPal', wise: 'Bank / Wise (SWIFT)', payoneer: 'Payoneer' }[prof.payoutMethod] || '收款账户';
     if (st.tab === 'works') {
       if (!works.length) {
         tabBodyHtml =
@@ -1830,8 +1831,8 @@ function navTo(page, params) {
       }
     } else if (st.tab === 'earnings') {
       var payTxt = kycDone
-        ? ((prof.payoutMethod === 'bank' ? '银行卡' : '支付宝') + ' · ' + (prof.payoutAccount || '') + '（实名：' + esc(prof.realName) + ' ' + esc(prof.idMask) + '）')
-        : '尚未绑定收款账户与实名（申请提现时按需完成，不影响作品售卖）';
+        ? (payoutLabel + ' · ' + (prof.payoutAccount || '') + '（实名：' + esc(prof.realName) + ' ' + esc(prof.idMask) + (prof.taxForm ? (' · ' + esc(prof.taxForm)) : '') + '）')
+        : '尚未绑定收款账户与实名';
       tabBodyHtml =
         '<div class="cs-card">' +
           '<div class="cs-card-hd">' +
@@ -1870,7 +1871,7 @@ function navTo(page, params) {
           '<div class="cs-card-hd">' +
             '<div>' +
               '<div class="cs-card-title">提现实名与收款账户 KYC</div>' +
-              '<div class="cs-card-desc">' + (kycDone ? ('已于 ' + esc(prof.payoutKycAt) + ' 完成实名核验：' + esc(prof.realName) + ' · ' + esc(prof.idMask) + ' · ' + (prof.payoutMethod === 'bank' ? '银行卡 ' : '支付宝 ') + esc(prof.payoutAccount)) : '当前处于「上架免实名」状态，可正常发布与售卖作品；仅需在申请提现前完成实名与同名收款账户核验。') + '</div>' +
+              '<div class="cs-card-desc">' + (kycDone ? ('已于 ' + esc(prof.payoutKycAt) + ' 完成实名与收款核验：' + esc(prof.realName) + ' · ' + esc(prof.idMask) + ' · ' + payoutLabel + ' ' + esc(prof.payoutAccount) + (prof.taxForm ? (' · 税表 ' + esc(prof.taxForm)) : '')) : '尚未完成创作者实名与收款账户绑定。') + '</div>' +
             '</div>' +
             '<div style="display:flex;align-items:center;gap:8px">' +
               (kycDone ? '<button type="button" class="cs-btn-txt" id="cs-reset-kyc">重置提现实名</button>' : '') +
@@ -1916,7 +1917,7 @@ function navTo(page, params) {
         '<div class="cs-hd-l">' +
           '<div class="cs-title-row">' +
             '<h1 class="cs-h1">创作者工作室</h1>' +
-            '<span class="cs-badge"><span class="cs-badge-dot"></span>' + (kycDone ? '已实名 · 可提现' : '已开通上架 · 提现待实名') + ' · 80% 分成</span>' +
+            '<span class="cs-badge"><span class="cs-badge-dot"></span>' + (kycDone ? '已实名认证 · 可提现' : '待完善收款实名') + ' · 80% 分成</span>' +
             '<span class="cs-handle-tag">pbrmax.cn/@' + esc(prof.handle || 'linwei_3d') + '</span>' +
           '</div>' +
           '<p class="cs-sub">管理你在创作者市场上架的 3D 模型、PBR 材质与草稿，成交收益按 T+7 账期自动转入可提现余额。</p>' +

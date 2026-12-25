@@ -1379,50 +1379,133 @@ body.topbar-light .ud-sec-label {
   transition: background 120ms, color 120ms;
 }
 .ent-btn-pri:hover { background: var(--grey-6); color: #FFFFFF; }
-.cr-ob-chips {
-  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+/* === SPACIOUS 2-STEP CREATOR CERTIFICATION MODAL (ONE-TIME FLOW, ZERO FLUFF, CN + GLOBAL) === */
+.cr-ob-dlg {
+  width: min(760px, 94vw); max-height: calc(100vh - 44px);
+  border-radius: 18px; background: var(--grey-1);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.88);
+  display: flex; flex-direction: column; overflow: hidden;
+  color: var(--ui-text-1); font-family: "PingFang SC", "Geist", system-ui, sans-serif;
 }
-.cr-ob-chip {
-  height: 24px; padding: 0 10px; border-radius: 999px;
+.cr-ob-hd {
+  padding: 26px 32px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex; flex-direction: column; gap: 18px; flex-shrink: 0;
+}
+.cr-ob-hd-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+}
+.cr-ob-hd h2 { margin: 0; font-size: 20px; font-weight: 600; color: var(--ui-text-1); letter-spacing: -0.02em; }
+.cr-ob-hd p { margin: 6px 0 0; font-size: 13px; color: var(--grey-8); line-height: 1.5; }
+.cr-ob-hd-r { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.cr-ob-reg {
+  display: inline-flex; padding: 3px; border-radius: 999px;
   background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.07);
-  font-size: 11.5px; font-weight: 500; color: #CFCFCF;
-  display: inline-flex; align-items: center; gap: 6px;
 }
-.cr-ob-chip-dot { width: 6px; height: 6px; border-radius: 50%; background: #33CD96; flex-shrink: 0; }
+.cr-ob-reg button {
+  height: 26px; padding: 0 11px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 500; color: var(--grey-8); transition: background 120ms, color 120ms;
+}
+.cr-ob-reg button.active { background: var(--grey-5); color: var(--ui-text-1); }
+.cr-ob-steps {
+  display: flex; align-items: center; gap: 12px;
+}
+.cr-ob-step {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500; color: var(--grey-8);
+  background: transparent; border: 0; padding: 0; cursor: pointer; transition: color 120ms;
+}
+.cr-ob-step.active { color: var(--ui-text-1); font-weight: 600; }
+.cr-ob-step.done { color: #33CD96; }
+.cr-ob-snum {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--grey-4); color: var(--grey-8);
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cr-ob-step.active .cr-ob-snum { background: var(--ui-text-1); color: var(--grey-0); }
+.cr-ob-step.done .cr-ob-snum { background: rgba(51, 205, 150, 0.16); color: #33CD96; }
+.cr-ob-sline { flex: 1; height: 1px; background: rgba(255, 255, 255, 0.08); max-width: 120px; }
+.cr-ob-bd {
+  padding: 26px 32px 28px; overflow-y: auto; flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.cr-ob-sec { display: flex; flex-direction: column; gap: 14px; }
+.cr-ob-sec-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.cr-ob-sec-t { font-size: 14px; font-weight: 600; color: var(--ui-text-1); }
+.cr-ob-sec-s { font-size: 12px; color: var(--grey-8); }
+.cr-ob-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media(max-width: 600px) { .cr-ob-grid2 { grid-template-columns: 1fr; } .cr-ob-hd, .cr-ob-bd, .cr-ob-ft { padding-left: 20px; padding-right: 20px; } }
+.cr-ob-field { display: flex; flex-direction: column; gap: 8px; }
+.cr-ob-field label { font-size: 12.5px; font-weight: 500; color: #B8B8B8; }
+.cr-ob-in {
+  width: 100%; height: 42px; padding: 0 14px; border-radius: 10px;
+  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--ui-text-1); font-size: 13.5px; outline: none; transition: border-color 130ms;
+}
+.cr-ob-in:focus { border-color: rgba(255, 255, 255, 0.28); }
+.cr-ob-in::placeholder { color: var(--grey-7); }
 .cr-ob-handle {
-  display: flex; align-items: center; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; height: 42px; border-radius: 10px;
   background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden; transition: border-color 130ms;
 }
 .cr-ob-handle:focus-within { border-color: rgba(255, 255, 255, 0.28); }
 .cr-ob-prefix {
-  padding: 0 10px 0 12px; height: 100%; display: inline-flex; align-items: center;
-  font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; color: #7C7C7C;
+  padding: 0 11px 0 13px; height: 100%; display: inline-flex; align-items: center;
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 12.5px; color: var(--grey-8);
   border-right: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap; flex-shrink: 0;
 }
 .cr-ob-handle input {
-  flex: 1; min-width: 0; height: 100%; padding: 0 11px; border: 0; background: transparent;
-  color: #FFFFFF; font-family: "Geist Mono", ui-monospace, monospace; font-size: 12.5px; outline: none;
+  flex: 1; min-width: 0; height: 100%; padding: 0 12px; border: 0; background: transparent;
+  color: var(--ui-text-1); font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; outline: none;
 }
-.cr-ob-rules {
-  padding: 12px 14px; border-radius: 11px;
-  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex; flex-direction: column; gap: 8px;
+.cr-ob-idcard {
+  padding: 18px 16px; border-radius: 12px;
+  background: var(--grey-2); border: 1px dashed rgba(255, 255, 255, 0.16);
+  display: flex; align-items: center; gap: 14px; text-align: left; cursor: pointer;
+  transition: border-color 140ms, background 140ms;
 }
-.cr-ob-rule {
-  display: flex; align-items: flex-start; gap: 9px;
-  font-size: 12px; line-height: 1.55; color: #A6A6A6;
+.cr-ob-idcard:hover { border-color: rgba(255, 255, 255, 0.34); background: var(--grey-3); }
+.cr-ob-idcard.uploaded { border-style: solid; border-color: rgba(51, 205, 150, 0.45); }
+.cr-ob-id-ico {
+  width: 44px; height: 34px; border-radius: 8px; flex-shrink: 0;
+  background: var(--grey-4); color: #CFCFCF;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.cr-ob-rule strong { color: #EFEFEF; font-weight: 500; }
-.cr-ob-rule i {
-  width: 5px; height: 5px; border-radius: 50%; background: #33CD96;
-  margin-top: 7px; flex-shrink: 0; display: block;
+.cr-ob-idcard.uploaded .cr-ob-id-ico { background: rgba(51, 205, 150, 0.16); color: #33CD96; }
+.cr-ob-id-t { font-size: 13.5px; font-weight: 500; color: var(--ui-text-1); }
+.cr-ob-id-s { font-size: 11.5px; color: var(--grey-8); margin-top: 3px; }
+.cr-ob-idcard.uploaded .cr-ob-id-s { color: #33CD96; }
+.cr-ob-tax-opt {
+  padding: 12px 14px; border-radius: 10px; text-align: left; cursor: pointer;
+  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex; flex-direction: column; gap: 3px; transition: border-color 120ms, background 120ms;
 }
+.cr-ob-tax-opt:hover { border-color: rgba(255, 255, 255, 0.18); }
+.cr-ob-tax-opt.active { background: var(--grey-4); border-color: rgba(51, 205, 150, 0.45); }
+.cr-ob-tax-t { font-size: 13px; font-weight: 600; color: var(--ui-text-1); }
+.cr-ob-tax-s { font-size: 11.5px; color: var(--grey-8); }
+.cr-ob-div { height: 1px; background: rgba(255, 255, 255, 0.06); }
 .cr-ob-agree {
-  display: flex; align-items: center; gap: 9px; cursor: pointer;
-  font-size: 12.5px; color: #D4D4D4; user-select: none; padding-top: 2px;
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  font-size: 12.5px; color: #CCCCCC; user-select: none;
 }
 .cr-ob-agree input { width: 15px; height: 15px; accent-color: #33CD96; cursor: pointer; }
+.cr-ob-ft {
+  padding: 18px 32px 22px; border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
+}
+.cr-ob-btn-white {
+  height: 40px; padding: 0 24px; border-radius: 999px;
+  background: var(--ui-text-1); color: var(--grey-0);
+  font-size: 13.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: opacity 130ms;
+}
+.cr-ob-btn-white:hover { opacity: 0.9; }
 .shell-toast {
   position: fixed; top: 16px; left: 50%; transform: translate(-50%, -14px); z-index: 9999;
   max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
@@ -1644,23 +1727,36 @@ body.topbar-light .ud-sec-label {
     </div>
   </div>
 
-  <!-- CREATOR STUDIO ACTIVATION MODAL (ALWAYS CLOSABLE, OVERLAYS CURRENT PAGE WITHOUT BLACKOUT) -->
+  <!-- SPACIOUS 2-STEP CREATOR CERTIFICATION MODAL (ALWAYS CLOSABLE, CN + GLOBAL) -->
   <div class="ent-ov" id="creator-onboard-ov" role="dialog" aria-modal="true" aria-labelledby="cr-ob-title">
-    <div class="ent-dlg" style="width:min(540px, 100%)">
-      <div class="ent-hd">
-        <div>
-          <h2 id="cr-ob-title">开通创作者工作室</h2>
-          <p>完善主页署名与专属短链即可上架 3D 模型与 PBR 材质，提现绑定收款账户时再完成实名核验。</p>
+    <div class="cr-ob-dlg">
+      <div class="cr-ob-hd">
+        <div class="cr-ob-hd-top">
+          <div>
+            <h2 id="cr-ob-title">开通创作者工作室</h2>
+            <p id="cr-ob-sub">完成主页设置与实名收款认证后即可上架作品并提现 · 80% 交易分成</p>
+          </div>
+          <div class="cr-ob-hd-r">
+            <div class="cr-ob-reg" role="group" aria-label="站点合规流程切换">
+              <button type="button" id="cr-ob-reg-cn" class="active">国内站</button>
+              <button type="button" id="cr-ob-reg-global">海外站</button>
+            </div>
+            <button type="button" class="ent-close" id="cr-ob-close" aria-label="关闭">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
         </div>
-        <button type="button" class="ent-close" id="cr-ob-close" aria-label="关闭">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
+        <div class="cr-ob-steps" id="cr-ob-steps">
+          <button type="button" class="cr-ob-step active" data-crob-step="1"><span class="cr-ob-snum">1</span><span id="cr-ob-s1-lbl">主页信息</span></button>
+          <span class="cr-ob-sline" aria-hidden="true"></span>
+          <button type="button" class="cr-ob-step" data-crob-step="2"><span class="cr-ob-snum">2</span><span id="cr-ob-s2-lbl">实名与收款认证</span></button>
+        </div>
       </div>
       <form id="cr-ob-form" style="display:flex;flex-direction:column;min-height:0;flex:1">
-        <div class="ent-bd" id="cr-ob-bd"></div>
-        <div class="ent-ft">
+        <div class="cr-ob-bd" id="cr-ob-bd"></div>
+        <div class="cr-ob-ft">
           <button type="button" class="ent-btn-sec" id="cr-ob-cancel">暂不开通</button>
-          <button type="submit" class="ent-btn-pri" id="cr-ob-submit">同意并立即开通</button>
+          <button type="submit" class="cr-ob-btn-white" id="cr-ob-submit">下一步：实名与收款</button>
         </div>
       </form>
     </div>
@@ -2984,7 +3080,7 @@ body.topbar-light .ud-sec-label {
     });
   }
 
-  // === CREATOR STUDIO ACTIVATION MODAL (CLOSABLE OVERLAY, FAB-STYLE LIGHTWEIGHT ONBOARDING) ===
+  // === SPACIOUS 2-STEP CREATOR CERTIFICATION MODAL (UPFRONT KYC + PAYOUT, CN & GLOBAL) ===
   function readCreatorProfileShell() {
     try {
       var raw = localStorage.getItem('pbrmax.creator.profile.v1');
@@ -2995,6 +3091,7 @@ body.topbar-light .ud-sec-label {
     } catch (_) {}
     return {
       status: 'unverified',
+      region: 'cn',
       displayName: '林蔚',
       handle: 'linwei_3d',
       specialty: '写实建筑道具 · 硬表面 3D',
@@ -3002,6 +3099,7 @@ body.topbar-light .ud-sec-label {
       payoutKycStatus: 'unverified',
       realName: '',
       idMask: '',
+      taxForm: 'W-8BEN',
       payoutMethod: 'bank',
       payoutAccount: '',
       agreedTerms: false,
@@ -3009,45 +3107,279 @@ body.topbar-light .ud-sec-label {
       payoutKycAt: ''
     };
   }
-  var crObSt = { open: false, afterPublish: false, reason: '' };
+  var crObSt = {
+    open: false,
+    step: 1, // 1: Profile | 2: KYC & Payout
+    region: 'cn', // 'cn' | 'global'
+    afterPublish: false,
+    displayName: '林蔚',
+    handle: 'linwei_3d',
+    specialty: '写实建筑道具 · 硬表面 3D',
+    portfolioUrl: '',
+    // Domestic KYC & Payout
+    idFrontDone: false,
+    idBackDone: false,
+    realName: '',
+    idCard: '',
+    cnPayoutMethod: 'bank', // 'bank' | 'alipay'
+    cnPayoutAccount: '',
+    // Global KYC, Tax & Payout
+    globalDocType: 'passport', // 'passport' | 'driver' | 'nid'
+    globalDocDone: false,
+    globalLegalName: '',
+    globalCountry: 'United Kingdom',
+    taxForm: 'W-8BEN', // 'W-8BEN' | 'W-9'
+    globalPayoutMethod: 'paypal', // 'paypal' | 'wise' | 'payoneer'
+    globalPayoutAccount: '',
+    agreed: true
+  };
   function closeCreatorOnboardModal() {
     crObSt.open = false;
     var ov = document.getElementById('creator-onboard-ov');
     if (ov) ov.classList.remove('open');
   }
+  function maskIdShell(raw) {
+    var s = String(raw || '').replace(/\s+/g, '').toUpperCase();
+    if (s.length >= 10) return s.slice(0, 3) + '***********' + s.slice(-4);
+    return s || '310***********1234';
+  }
   function renderCreatorOnboardModal() {
     var bd = document.getElementById('cr-ob-bd');
     var sub = document.getElementById('cr-ob-submit');
+    var cancel = document.getElementById('cr-ob-cancel');
+    var titleEl = document.getElementById('cr-ob-title');
+    var subEl = document.getElementById('cr-ob-sub');
+    var s1Lbl = document.getElementById('cr-ob-s1-lbl');
+    var s2Lbl = document.getElementById('cr-ob-s2-lbl');
+    var regCnBtn = document.getElementById('cr-ob-reg-cn');
+    var regGlBtn = document.getElementById('cr-ob-reg-global');
     if (!bd) return;
-    var prof = readCreatorProfileShell();
-    if (sub) sub.textContent = crObSt.afterPublish ? '开通并前往发布作品' : '同意并立即开通';
+    var isCn = crObSt.region === 'cn';
     var escA = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-    bd.innerHTML =
-      (crObSt.reason ? '<div class="ent-reason">' + escA(crObSt.reason) + '</div>' : '') +
-      '<div class="cr-ob-chips">' +
-        '<span class="cr-ob-chip"><span class="cr-ob-chip-dot"></span>上架免身份证</span>' +
-        '<span class="cr-ob-chip"><span class="cr-ob-chip-dot"></span>80% 交易分成</span>' +
-        '<span class="cr-ob-chip"><span class="cr-ob-chip-dot"></span>T+7 账期托管</span>' +
-      '</div>' +
-      '<div class="ent-grid2">' +
-        '<div class="ent-field"><label for="crob-name">创作者展示名 *</label><input id="crob-name" class="ent-input" type="text" required value="' + escA(prof.displayName || '林蔚') + '" placeholder="展示在个人主页与市场卡片" /></div>' +
-        '<div class="ent-field"><label for="crob-handle">创作者主页短链 *</label><div class="cr-ob-handle"><span class="cr-ob-prefix">pbrmax.cn/@</span><input id="crob-handle" type="text" required value="' + escA(prof.handle || 'linwei_3d') + '" placeholder="your_handle" /></div></div>' +
-      '</div>' +
-      '<div class="ent-grid2">' +
-        '<div class="ent-field"><label for="crob-spec">擅长方向</label><input id="crob-spec" class="ent-input" type="text" value="' + escA(prof.specialty || '写实建筑道具 · 硬表面 3D') + '" placeholder="如：古建构件 · PBR 材质" /></div>' +
-        '<div class="ent-field"><label for="crob-port">作品集链接（选填）</label><input id="crob-port" class="ent-input" type="url" value="' + escA(prof.portfolioUrl || '') + '" placeholder="https://artstation.com/..." /></div>' +
-      '</div>' +
-      '<div class="cr-ob-rules">' +
-        '<div class="cr-ob-rule"><i></i><div><strong>上架免实名，提现再核验：</strong>无需上传身份证即可发布作品；仅在申请提现绑定同名收款账户时完成实名核验。</div></div>' +
-        '<div class="cr-ob-rule"><i></i><div><strong>AI 透明申报与版权规范：</strong>含 AI 生成或辅助的作品须如实标注「含 AI」；严禁搬运侵权模型或贴图。</div></div>' +
-        '<div class="cr-ob-rule"><i></i><div><strong>80% 分成 · T+7 结算：</strong>每笔成交按 80% 计入创作者钱包，7 天无争议后自动转入可提现余额。</div></div>' +
-      '</div>' +
-      '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree" checked /><span>我已阅读并同意《PBRMAX 创作者原创版权与 AI 透明披露协议》</span></label>';
+
+    if (regCnBtn) regCnBtn.classList.toggle('active', isCn);
+    if (regGlBtn) regGlBtn.classList.toggle('active', !isCn);
+    if (titleEl) titleEl.textContent = isCn ? '开通创作者工作室' : 'Become a PBRMAX Creator';
+    if (subEl) subEl.textContent = isCn ? '完成主页设置与实名收款认证后，即可上架作品并直接提现 · 80% 交易分成' : 'Complete your profile, identity & payout setup to publish assets and withdraw earnings · 80% revenue share';
+    if (s1Lbl) s1Lbl.textContent = isCn ? '主页信息' : 'Creator Profile';
+    if (s2Lbl) s2Lbl.textContent = isCn ? '实名与收款认证' : 'Identity & Payout';
+
+    document.querySelectorAll('[data-crob-step]').forEach(function (el) {
+      var n = Number(el.getAttribute('data-crob-step'));
+      el.classList.toggle('active', crObSt.step === n);
+      el.classList.toggle('done', crObSt.step > n);
+      var numEl = el.querySelector('.cr-ob-snum');
+      if (numEl) numEl.textContent = crObSt.step > n ? '✓' : String(n);
+    });
+
+    if (crObSt.step === 1) {
+      if (cancel) cancel.textContent = isCn ? '暂不开通' : 'Cancel';
+      if (sub) sub.textContent = isCn ? '下一步：实名与收款' : 'Next: Identity & Payout';
+      bd.innerHTML =
+        '<div class="cr-ob-sec">' +
+          '<div class="cr-ob-grid2">' +
+            '<div class="cr-ob-field">' +
+              '<label for="crob-name">' + (isCn ? '创作者名称 *' : 'Display Name *') + '</label>' +
+              '<input id="crob-name" class="cr-ob-in" type="text" required value="' + escA(crObSt.displayName) + '" placeholder="' + (isCn ? '展示在个人主页与市场卡片' : 'Shown on your store & asset cards') + '" />' +
+            '</div>' +
+            '<div class="cr-ob-field">' +
+              '<label for="crob-handle">' + (isCn ? '创作者主页短链 *' : 'Creator Handle *') + '</label>' +
+              '<div class="cr-ob-handle"><span class="cr-ob-prefix">' + (isCn ? 'pbrmax.cn/@' : 'pbrmax.com/@') + '</span><input id="crob-handle" type="text" required value="' + escA(crObSt.handle) + '" placeholder="your_handle" /></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cr-ob-grid2">' +
+            '<div class="cr-ob-field">' +
+              '<label for="crob-spec">' + (isCn ? '擅长方向' : 'Specialty') + '</label>' +
+              '<input id="crob-spec" class="cr-ob-in" type="text" value="' + escA(crObSt.specialty) + '" placeholder="' + (isCn ? '如：写实建筑道具 · PBR 材质' : 'e.g. Photoreal Props · PBR Materials') + '" />' +
+            '</div>' +
+            '<div class="cr-ob-field">' +
+              '<label for="crob-port">' + (isCn ? '作品集链接（选填）' : 'Portfolio URL (Optional)') + '</label>' +
+              '<input id="crob-port" class="cr-ob-in" type="url" value="' + escA(crObSt.portfolioUrl) + '" placeholder="https://artstation.com/..." />' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      var nIn = document.getElementById('crob-name');
+      if (nIn) nIn.oninput = function () { crObSt.displayName = nIn.value; };
+      var hIn = document.getElementById('crob-handle');
+      if (hIn) hIn.oninput = function () { crObSt.handle = hIn.value; };
+      var sIn = document.getElementById('crob-spec');
+      if (sIn) sIn.oninput = function () { crObSt.specialty = sIn.value; };
+      var pIn = document.getElementById('crob-port');
+      if (pIn) pIn.oninput = function () { crObSt.portfolioUrl = pIn.value; };
+      return;
+    }
+
+    // Step 2: Identity & Payout (CN vs Global)
+    if (cancel) cancel.textContent = isCn ? '← 上一步' : '← Back';
+    if (sub) sub.textContent = isCn
+      ? (crObSt.afterPublish ? '完成认证并前往发布' : '完成认证并开通')
+      : (crObSt.afterPublish ? 'Verify & Publish Asset' : 'Complete Verification');
+
+    var idSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6.5 16c.6-1.2 1.6-1.8 2.5-1.8s1.9.6 2.5 1.8"/></svg>';
+    var okSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
+
+    if (isCn) {
+      var isBank = crObSt.cnPayoutMethod === 'bank';
+      bd.innerHTML =
+        '<div class="cr-ob-sec">' +
+          '<div class="cr-ob-sec-hd"><span class="cr-ob-sec-t">实名身份认证</span><span class="cr-ob-sec-s">用于版权归属核验与提现个税合规</span></div>' +
+          '<div class="cr-ob-grid2">' +
+            '<button type="button" class="cr-ob-idcard' + (crObSt.idFrontDone ? ' uploaded' : '') + '" id="crob-id-front">' +
+              '<span class="cr-ob-id-ico">' + (crObSt.idFrontDone ? okSvg : idSvg) + '</span>' +
+              '<div><div class="cr-ob-id-t">身份证人像面</div><div class="cr-ob-id-s">' + (crObSt.idFrontDone ? '已上传并自动识别' : '点击上传（支持 OCR 自动识别）') + '</div></div>' +
+            '</button>' +
+            '<button type="button" class="cr-ob-idcard' + (crObSt.idBackDone ? ' uploaded' : '') + '" id="crob-id-back">' +
+              '<span class="cr-ob-id-ico">' + (crObSt.idBackDone ? okSvg : idSvg) + '</span>' +
+              '<div><div class="cr-ob-id-t">身份证国徽面</div><div class="cr-ob-id-s">' + (crObSt.idBackDone ? '已上传并校验有效期' : '点击上传国徽面照片') + '</div></div>' +
+            '</button>' +
+          '</div>' +
+          '<div class="cr-ob-grid2">' +
+            '<div class="cr-ob-field"><label for="crob-real">真实姓名 *</label><input id="crob-real" class="cr-ob-in" type="text" required value="' + escA(crObSt.realName) + '" placeholder="与身份证及收款户名一致" /></div>' +
+            '<div class="cr-ob-field"><label for="crob-idnum">身份证号 *</label><input id="crob-idnum" class="cr-ob-in" type="text" required value="' + escA(crObSt.idCard) + '" placeholder="18 位居民身份证号" style="font-family:Geist Mono,monospace" /></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cr-ob-div"></div>' +
+        '<div class="cr-ob-sec">' +
+          '<div class="cr-ob-sec-hd">' +
+            '<span class="cr-ob-sec-t">收款账户</span>' +
+            '<div class="ent-seg" role="group" aria-label="国内收款方式">' +
+              '<button type="button" data-cnpay="bank"' + (isBank ? ' class="active"' : '') + '>本人银行储蓄卡</button>' +
+              '<button type="button" data-cnpay="alipay"' + (!isBank ? ' class="active"' : '') + '>本人实名支付宝</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cr-ob-field">' +
+            '<label for="crob-cnacc">' + (isBank ? '银行储蓄卡号（须与实名姓名一致）*' : '本人实名支付宝账号 *') + '</label>' +
+            '<input id="crob-cnacc" class="cr-ob-in" type="text" required value="' + escA(crObSt.cnPayoutAccount) + '" placeholder="' + (isBank ? '请输入本人一类储蓄卡号（如 6222 0210 ...）' : '请输入本人实名支付宝手机号或邮箱') + '" style="font-family:Geist Mono,monospace" />' +
+          '</div>' +
+        '</div>' +
+        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (crObSt.agreed ? ' checked' : '') + ' /><span>我已阅读并同意《PBRMAX 创作者原创版权与 AI 透明披露协议》</span></label>';
+
+      var triggerOcr = function (side) {
+        if (side === 'front') crObSt.idFrontDone = true;
+        if (side === 'back') crObSt.idBackDone = true;
+        if (!crObSt.realName) crObSt.realName = crObSt.displayName || '林蔚';
+        if (!crObSt.idCard) crObSt.idCard = '310104199608121234';
+        if (!crObSt.cnPayoutAccount) crObSt.cnPayoutAccount = crObSt.cnPayoutMethod === 'bank' ? '6222 0210 0112 8819' : 'linwei@pbrmax.cn';
+        renderCreatorOnboardModal();
+      };
+      document.getElementById('crob-id-front').onclick = function () { triggerOcr('front'); };
+      document.getElementById('crob-id-back').onclick = function () { triggerOcr('back'); };
+      var rIn = document.getElementById('crob-real');
+      if (rIn) rIn.oninput = function () { crObSt.realName = rIn.value; };
+      var iIn = document.getElementById('crob-idnum');
+      if (iIn) iIn.oninput = function () { crObSt.idCard = iIn.value; };
+      var aIn = document.getElementById('crob-cnacc');
+      if (aIn) aIn.oninput = function () { crObSt.cnPayoutAccount = aIn.value; };
+      bd.querySelectorAll('[data-cnpay]').forEach(function (b) {
+        b.onclick = function () {
+          crObSt.cnPayoutMethod = b.getAttribute('data-cnpay');
+          crObSt.cnPayoutAccount = crObSt.cnPayoutMethod === 'bank' ? '6222 0210 0112 8819' : 'linwei@pbrmax.cn';
+          renderCreatorOnboardModal();
+        };
+      });
+    } else {
+      var pm = crObSt.globalPayoutMethod;
+      var accLbl = pm === 'paypal' ? 'PayPal Account Email *' : (pm === 'wise' ? 'IBAN / Bank Account & SWIFT/BIC *' : 'Payoneer Account Email *');
+      var accPh = pm === 'paypal' ? 'creator@studio.io' : (pm === 'wise' ? 'GB29 NWBK 6016 1331 9268 19 · NWBKGB2L' : 'payout@studio.io');
+      bd.innerHTML =
+        '<div class="cr-ob-sec">' +
+          '<div class="cr-ob-sec-hd">' +
+            '<span class="cr-ob-sec-t">Identity Verification (KYC)</span>' +
+            '<div class="ent-seg" role="group" aria-label="Document Type">' +
+              '<button type="button" data-gdoc="passport"' + (crObSt.globalDocType === 'passport' ? ' class="active"' : '') + '>Passport</button>' +
+              '<button type="button" data-gdoc="driver"' + (crObSt.globalDocType === 'driver' ? ' class="active"' : '') + '>Driver\'s License</button>' +
+              '<button type="button" data-gdoc="nid"' + (crObSt.globalDocType === 'nid' ? ' class="active"' : '') + '>National ID</button>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="cr-ob-idcard' + (crObSt.globalDocDone ? ' uploaded' : '') + '" id="crob-gdoc-up">' +
+            '<span class="cr-ob-id-ico">' + (crObSt.globalDocDone ? okSvg : idSvg) + '</span>' +
+            '<div><div class="cr-ob-id-t">' + (crObSt.globalDocType === 'passport' ? 'Upload Passport Photo Page' : (crObSt.globalDocType === 'driver' ? 'Upload Driver\'s License' : 'Upload National ID Card')) + '</div><div class="cr-ob-id-s">' + (crObSt.globalDocDone ? 'Verified via Stripe Identity / Hyperwallet' : 'Click to upload · Encrypted third-party verification') + '</div></div>' +
+          '</button>' +
+          '<div class="cr-ob-grid2">' +
+            '<div class="cr-ob-field"><label for="crob-glname">Legal Full Name *</label><input id="crob-glname" class="cr-ob-in" type="text" required value="' + escA(crObSt.globalLegalName) + '" placeholder="Exact name on your ID" /></div>' +
+            '<div class="cr-ob-field"><label for="crob-gctry">Country / Region *</label><input id="crob-gctry" class="cr-ob-in" type="text" required value="' + escA(crObSt.globalCountry) + '" placeholder="e.g. United Kingdom, Japan, Germany" /></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cr-ob-div"></div>' +
+        '<div class="cr-ob-sec">' +
+          '<div class="cr-ob-sec-hd"><span class="cr-ob-sec-t">Tax Form</span><span class="cr-ob-sec-s">Required for international USD payouts</span></div>' +
+          '<div class="cr-ob-grid2">' +
+            '<button type="button" class="cr-ob-tax-opt' + (crObSt.taxForm === 'W-8BEN' ? ' active' : '') + '" data-gtax="W-8BEN">' +
+              '<span class="cr-ob-tax-t">W-8BEN</span><span class="cr-ob-tax-s">Non-U.S. individual creator</span>' +
+            '</button>' +
+            '<button type="button" class="cr-ob-tax-opt' + (crObSt.taxForm === 'W-9' ? ' active' : '') + '" data-gtax="W-9">' +
+              '<span class="cr-ob-tax-t">W-9</span><span class="cr-ob-tax-s">U.S. person or tax resident</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cr-ob-div"></div>' +
+        '<div class="cr-ob-sec">' +
+          '<div class="cr-ob-sec-hd">' +
+            '<span class="cr-ob-sec-t">Payout Method</span>' +
+            '<div class="ent-seg" role="group" aria-label="Global Payout Method">' +
+              '<button type="button" data-gpay="paypal"' + (pm === 'paypal' ? ' class="active"' : '') + '>PayPal</button>' +
+              '<button type="button" data-gpay="wise"' + (pm === 'wise' ? ' class="active"' : '') + '>Bank / Wise (SWIFT)</button>' +
+              '<button type="button" data-gpay="payoneer"' + (pm === 'payoneer' ? ' class="active"' : '') + '>Payoneer</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cr-ob-field">' +
+            '<label for="crob-gacc">' + accLbl + '</label>' +
+            '<input id="crob-gacc" class="cr-ob-in" type="text" required value="' + escA(crObSt.globalPayoutAccount) + '" placeholder="' + accPh + '" style="font-family:Geist Mono,monospace" />' +
+          '</div>' +
+        '</div>' +
+        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (crObSt.agreed ? ' checked' : '') + ' /><span>I agree to the PBRMAX Creator Distribution &amp; AI Disclosure Agreement</span></label>';
+
+      bd.querySelectorAll('[data-gdoc]').forEach(function (b) {
+        b.onclick = function () { crObSt.globalDocType = b.getAttribute('data-gdoc'); renderCreatorOnboardModal(); };
+      });
+      document.getElementById('crob-gdoc-up').onclick = function () {
+        crObSt.globalDocDone = true;
+        if (!crObSt.globalLegalName) crObSt.globalLegalName = 'Alex Lin';
+        if (!crObSt.globalPayoutAccount) crObSt.globalPayoutAccount = crObSt.globalPayoutMethod === 'wise' ? 'GB29 NWBK 6016 1331 9268 19' : 'alex.lin@studio.io';
+        renderCreatorOnboardModal();
+      };
+      bd.querySelectorAll('[data-gtax]').forEach(function (b) {
+        b.onclick = function () { crObSt.taxForm = b.getAttribute('data-gtax'); renderCreatorOnboardModal(); };
+      });
+      bd.querySelectorAll('[data-gpay]').forEach(function (b) {
+        b.onclick = function () {
+          crObSt.globalPayoutMethod = b.getAttribute('data-gpay');
+          crObSt.globalPayoutAccount = crObSt.globalPayoutMethod === 'wise' ? 'GB29 NWBK 6016 1331 9268 19' : 'alex.lin@studio.io';
+          renderCreatorOnboardModal();
+        };
+      });
+      var glIn = document.getElementById('crob-glname');
+      if (glIn) glIn.oninput = function () { crObSt.globalLegalName = glIn.value; };
+      var gcIn = document.getElementById('crob-gctry');
+      if (gcIn) gcIn.oninput = function () { crObSt.globalCountry = gcIn.value; };
+      var gaIn = document.getElementById('crob-gacc');
+      if (gaIn) gaIn.oninput = function () { crObSt.globalPayoutAccount = gaIn.value; };
+    }
+    var agEl = document.getElementById('crob-agree');
+    if (agEl) agEl.onchange = function () { crObSt.agreed = agEl.checked; };
   }
   function openCreatorOnboardModal(opts) {
+    var prof = readCreatorProfileShell();
     crObSt.open = true;
+    crObSt.step = 1;
+    crObSt.region = (opts && opts.region) || detectSiteRegion();
     crObSt.afterPublish = Boolean(opts && opts.afterPublish);
-    crObSt.reason = (opts && opts.reason) || '';
+    crObSt.displayName = prof.displayName || '林蔚';
+    crObSt.handle = prof.handle || 'linwei_3d';
+    crObSt.specialty = prof.specialty || '写实建筑道具 · 硬表面 3D';
+    crObSt.portfolioUrl = prof.portfolioUrl || '';
+    crObSt.idFrontDone = false;
+    crObSt.idBackDone = false;
+    crObSt.realName = prof.realName || '';
+    crObSt.idCard = '';
+    crObSt.cnPayoutMethod = (prof.payoutMethod === 'alipay') ? 'alipay' : 'bank';
+    crObSt.cnPayoutAccount = prof.payoutAccount || '';
+    crObSt.globalDocDone = false;
+    crObSt.globalLegalName = '';
+    crObSt.globalPayoutMethod = 'paypal';
+    crObSt.globalPayoutAccount = '';
+    crObSt.agreed = true;
     renderCreatorOnboardModal();
     var ov = document.getElementById('creator-onboard-ov');
     if (ov) ov.classList.add('open');
@@ -3056,36 +3388,83 @@ body.topbar-light .ud-sec-label {
   if (crObOv) crObOv.addEventListener('click', function (e) { if (e.target === crObOv) closeCreatorOnboardModal(); });
   var crObClose = document.getElementById('cr-ob-close');
   if (crObClose) crObClose.addEventListener('click', closeCreatorOnboardModal);
+  var crObRegCn = document.getElementById('cr-ob-reg-cn');
+  if (crObRegCn) crObRegCn.addEventListener('click', function () { crObSt.region = 'cn'; renderCreatorOnboardModal(); });
+  var crObRegGl = document.getElementById('cr-ob-reg-global');
+  if (crObRegGl) crObRegGl.addEventListener('click', function () { crObSt.region = 'global'; renderCreatorOnboardModal(); });
+  document.querySelectorAll('[data-crob-step]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var target = Number(el.getAttribute('data-crob-step'));
+      if (target === 1 || (target === 2 && (crObSt.displayName || '').trim())) {
+        crObSt.step = target;
+        renderCreatorOnboardModal();
+      }
+    });
+  });
   var crObCancel = document.getElementById('cr-ob-cancel');
-  if (crObCancel) crObCancel.addEventListener('click', closeCreatorOnboardModal);
+  if (crObCancel) {
+    crObCancel.addEventListener('click', function () {
+      if (crObSt.step === 2) {
+        crObSt.step = 1;
+        renderCreatorOnboardModal();
+      } else {
+        closeCreatorOnboardModal();
+      }
+    });
+  }
   var crObForm = document.getElementById('cr-ob-form');
   if (crObForm) {
     crObForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      var agreeEl = document.getElementById('crob-agree');
-      if (agreeEl && !agreeEl.checked) {
-        showShellToast('请先勾选同意创作者原创版权与 AI 透明披露协议', 'warn');
+      var isCn = crObSt.region === 'cn';
+      if (crObSt.step === 1) {
+        if (!(crObSt.displayName || '').trim()) {
+          showShellToast(isCn ? '请填写创作者名称' : 'Please enter your display name', 'warn');
+          return;
+        }
+        crObSt.step = 2;
+        renderCreatorOnboardModal();
         return;
       }
+      if (!crObSt.agreed) {
+        showShellToast(isCn ? '请先勾选同意创作者原创版权与 AI 透明披露协议' : 'Please agree to the Creator Agreement first', 'warn');
+        return;
+      }
+      if (isCn) {
+        if (!crObSt.realName.trim() || !crObSt.idCard.trim() || !crObSt.cnPayoutAccount.trim()) {
+          showShellToast('请上传身份证照片或完整填写实名信息与收款账户', 'warn');
+          return;
+        }
+      } else {
+        if (!crObSt.globalLegalName.trim() || !crObSt.globalPayoutAccount.trim()) {
+          showShellToast('Please upload your ID and complete legal name & payout details', 'warn');
+          return;
+        }
+      }
       var cur = readCreatorProfileShell();
-      var dName = (document.getElementById('crob-name') && document.getElementById('crob-name').value || '').trim() || '林蔚';
-      var rawHandle = (document.getElementById('crob-handle') && document.getElementById('crob-handle').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'linwei_3d';
-      var spec = (document.getElementById('crob-spec') && document.getElementById('crob-spec').value || '').trim();
-      var port = (document.getElementById('crob-port') && document.getElementById('crob-port').value || '').trim();
+      var rawHandle = (crObSt.handle || '').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'linwei_3d';
       var today = new Date().toISOString().slice(0, 10);
       var next = Object.assign({}, cur, {
         status: 'verified',
-        displayName: dName,
+        region: crObSt.region,
+        displayName: crObSt.displayName.trim() || '林蔚',
         handle: rawHandle,
-        specialty: spec,
-        portfolioUrl: port,
+        specialty: (crObSt.specialty || '').trim(),
+        portfolioUrl: (crObSt.portfolioUrl || '').trim(),
+        payoutKycStatus: 'verified',
+        realName: isCn ? crObSt.realName.trim() : crObSt.globalLegalName.trim(),
+        idMask: isCn ? maskIdShell(crObSt.idCard) : (crObSt.globalDocType.toUpperCase() + ' · Verified'),
+        taxForm: isCn ? '' : crObSt.taxForm,
+        payoutMethod: isCn ? crObSt.cnPayoutMethod : crObSt.globalPayoutMethod,
+        payoutAccount: isCn ? crObSt.cnPayoutAccount.trim() : crObSt.globalPayoutAccount.trim(),
         agreedTerms: true,
-        certifiedAt: today
+        certifiedAt: today,
+        payoutKycAt: today
       });
       try { localStorage.setItem('pbrmax.creator.profile.v1', JSON.stringify(next)); } catch (_) {}
       var goPub = crObSt.afterPublish;
       closeCreatorOnboardModal();
-      showShellToast('已开通创作者工作室！现在即可发布作品到市场（提现时再完成实名即可）');
+      showShellToast(isCn ? '创作者实名与收款认证通过！现在即可上架作品并直接提现' : 'Creator identity & payout verified! Ready to publish and withdraw.');
       navigateTo('creator_studio', goPub ? { publish: '1' } : {});
     });
   }
