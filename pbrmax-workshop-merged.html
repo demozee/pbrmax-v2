@@ -930,12 +930,46 @@ body.topbar-light .ud-sec-label {
 }
 .mcp-seg button:hover { color:var(--ui-text-2); }
 .mcp-seg button.active { background: var(--grey-5); color:var(--ui-text-1); font-weight: 500; }
-.mcp-select {
-  height: 32px; max-width: 220px; padding: 0 11px; border-radius: 999px;
+.mcp-dd { position: relative; display: inline-flex; }
+.mcp-dd-btn {
+  height: 32px; max-width: 260px; padding: 0 11px 0 12px; border-radius: 999px;
   border:1px solid var(--ui-tint-10); background: var(--grey-1); color:var(--ui-text-2);
-  font-size: 12px; outline: none;
+  font-size: 12px; display: inline-flex; align-items: center; gap: 7px;
+  transition: border-color 130ms, background 130ms; white-space: nowrap;
 }
-.mcp-select:focus { border-color:var(--ui-tint-25); }
+.mcp-dd-btn:hover { border-color:var(--ui-tint-15); background: var(--ui-surface); }
+.mcp-dd.open .mcp-dd-btn { border-color:var(--ui-tint-25); background: var(--ui-surface); }
+.mcp-dd-k { color:var(--ui-text-muted); font-size: 11.5px; flex-shrink: 0; }
+.mcp-dd-v { color:var(--ui-text-2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
+.mcp-dd-tail { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; color:var(--ui-text-muted); flex-shrink: 0; }
+.mcp-dd-chev { width: 14px; height: 14px; color:var(--ui-text-muted); flex-shrink: 0; transition: transform 150ms; }
+.mcp-dd.open .mcp-dd-chev { transform: rotate(180deg); color:var(--ui-text-2); }
+.mcp-dd-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; min-width: 256px; z-index: 30;
+  padding: 5px; border-radius: 12px;
+  background: var(--grey-3); border:1px solid var(--ui-tint-10);
+  box-shadow:0 16px 40px rgba(0, 0, 0, 0.68);
+  display: none; flex-direction: column; gap: 2px;
+}
+.mcp-dd.open .mcp-dd-menu { display: flex; }
+.mcp-dd-hd { padding: 6px 10px 4px; font-size: 11px; color:var(--ui-text-muted); }
+.mcp-dd-opt {
+  width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  color:var(--ui-text-2); font-size: 12.5px; transition: background 120ms, color 120ms;
+}
+.mcp-dd-opt:hover { background:var(--ui-tint-05); color:var(--ui-text-1); }
+.mcp-dd-opt.active { background:var(--ui-tint-10); color:var(--ui-text-1); }
+.mcp-dd-opt-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mcp-dd-opt-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.mcp-dd-opt-sub { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; color:var(--ui-text-muted); flex-shrink: 0; }
+.mcp-dd-div { height: 1px; background:var(--ui-tint-05); margin: 4px 6px; }
+.mcp-dd-add {
+  width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left;
+  display: flex; align-items: center; gap: 7px;
+  color:var(--ui-text-3); font-size: 12px; font-weight: 500; transition: background 120ms, color 120ms;
+}
+.mcp-dd-add:hover { background:var(--ui-tint-05); color:var(--ui-text-1); }
 .mcp-code-wrap {
   border-radius: 10px; border:1px solid var(--ui-tint-05); background: var(--grey-1); overflow: hidden;
 }
@@ -3666,7 +3700,7 @@ body.topbar-light .ud-sec-label {
       personal: {
         tokens: [
           {
-            id: 'tok-p1', name: 'Blender MCP 本地创作助手',
+            id: 'tok-p1', name: '个人默认密钥',
             prefix: 'pmx_per_live_7d1c', suffix: '3e94',
             scopes: ['assets:read', 'assets:download_owned', 'assets:purchase'],
             perOrderCap: 50, dailyCap: 200, usedToday: 30,
@@ -3675,9 +3709,9 @@ body.topbar-light .ud-sec-label {
         ],
         approvals: [],
         logs: [
-          { time: '14:18', tok: 'Blender MCP 本地创作助手', tool: 'preview_in_scene', detail: '风化砂岩巨石 · 场景预览 (182×94×210cm)', status: 'ok', statusText: '已预览', credits: '0' },
-          { time: '14:05', tok: 'Blender MCP 本地创作助手', tool: 'import_asset', detail: '老旧铁皮信箱 · Blender GLB 4K', status: 'ok', statusText: '已导入', credits: '-30' },
-          { time: '13:42', tok: 'Blender MCP 本地创作助手', tool: 'sync_scene_pack', detail: '同步个人资产库 3 件已拥有资产', status: 'ok', statusText: '已导入', credits: '0' }
+          { time: '14:18', tok: '个人默认密钥', tool: 'preview_in_scene', detail: '风化砂岩巨石 · 场景预览 (182×94×210cm)', status: 'ok', statusText: '已预览', credits: '0' },
+          { time: '14:05', tok: '个人默认密钥', tool: 'import_asset', detail: '老旧铁皮信箱 · Blender GLB 4K', status: 'ok', statusText: '已导入', credits: '-30' },
+          { time: '13:42', tok: '个人默认密钥', tool: 'sync_scene_pack', detail: '同步个人资产库 3 件已拥有资产', status: 'ok', statusText: '已导入', credits: '0' }
         ]
       },
       enterprise: {
@@ -3719,7 +3753,17 @@ body.topbar-light .ud-sec-label {
       var raw = localStorage.getItem(MCP_STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.personal && parsed.enterprise) return parsed;
+        if (parsed && parsed.personal && parsed.enterprise) {
+          var migrated = false;
+          (parsed.personal.tokens || []).forEach(function (t) {
+            if (t.id === 'tok-p1' && t.name === 'Blender MCP 本地创作助手') { t.name = '个人默认密钥'; migrated = true; }
+          });
+          (parsed.personal.logs || []).forEach(function (l) {
+            if (l.tok === 'Blender MCP 本地创作助手') { l.tok = '个人默认密钥'; migrated = true; }
+          });
+          if (migrated) { try { localStorage.setItem(MCP_STORAGE_KEY, JSON.stringify(parsed)); } catch (_) {} }
+          return parsed;
+        }
       }
     } catch (_) {}
     var def = defaultMcpData();
@@ -3786,7 +3830,7 @@ body.topbar-light .ud-sec-label {
     } else {
       mcpUi.creating = true;
       mcpUi.editingId = null;
-      mcpUi.formName = mode === 'enterprise' ? 'Unreal / Blender 场景管线 Agent' : 'Cursor / Blender 本地助手';
+      mcpUi.formName = mode === 'enterprise' ? '企业场景管线密钥' : '我的创作密钥';
       mcpUi.formPreset = 'readonly';
       mcpUi.formScopes = MCP_PRESETS.readonly.scopes.slice();
       mcpUi.formPer = mode === 'enterprise' ? 100 : 50;
@@ -4168,6 +4212,29 @@ body.topbar-light .ud-sec-label {
       var cfgCode = buildMcpClientConfig(mcpUi.client, activeTok, mode);
       var clientLabelMap = { cursor: '.cursor/mcp.json', claude: 'claude_desktop_config.json', blender: 'Blender MCP Bridge', unreal: 'Unreal Engine 5 MCP Plugin' };
 
+      var tokDdTriggerHtml = activeTok
+        ? '<span class="mcp-dd-k">密钥</span>' +
+          '<span class="mcp-dd-v">' + mcpEsc(activeTok.name) + '</span>' +
+          '<span class="mcp-dd-tail">···' + mcpEsc(activeTok.suffix) + '</span>'
+        : '<span class="mcp-dd-k">密钥</span><span class="mcp-dd-v">未创建</span>';
+
+      var tokDdOptsHtml = space.tokens.length
+        ? space.tokens.map(function (t) {
+            var isSel = activeTok && t.id === activeTok.id;
+            var isPaused = t.status !== 'active';
+            return '<button type="button" class="mcp-dd-opt' + (isSel ? ' active' : '') + '" data-mcp-pick-tok="' + t.id + '">' +
+              '<span class="mcp-dd-opt-l">' +
+                '<span class="mcp-status-dot" style="background:' + (isPaused ? 'var(--grey-7)' : '#4CC89B') + '"></span>' +
+                '<span class="mcp-dd-opt-name">' + mcpEsc(t.name) + (isPaused ? '（已停用）' : '') + '</span>' +
+              '</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px">' +
+                '<span class="mcp-dd-opt-sub">···' + mcpEsc(t.suffix) + '</span>' +
+                (isSel ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8DE4C7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>' : '') +
+              '</span>' +
+            '</button>';
+          }).join('')
+        : '<div style="padding:8px 10px;font-size:12px;color:var(--ui-text-muted)">当前空间暂无可用密钥</div>';
+
       body.innerHTML =
         '<div class="mcp-card">' +
           '<div class="mcp-client-bar">' +
@@ -4178,12 +4245,21 @@ body.topbar-light .ud-sec-label {
               '<button type="button" data-mcp-cli="unreal"' + (mcpUi.client === 'unreal' ? ' class="active"' : '') + '>UE5</button>' +
             '</div>' +
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-              '<select class="mcp-select" id="mcp-tok-sel" aria-label="选择密钥">' +
-                (space.tokens.length ? space.tokens.map(function (t) {
-                  return '<option value="' + t.id + '"' + (activeTok && t.id === activeTok.id ? ' selected' : '') + '>' + mcpEsc(t.name) + (t.status !== 'active' ? ' (已停用)' : '') + '</option>';
-                }).join('') : '<option value="">暂无密钥</option>') +
-                '<option value="__new__">+ 创建新密钥…</option>' +
-              '</select>' +
+              '<div class="mcp-dd" id="mcp-tok-dd">' +
+                '<button type="button" class="mcp-dd-btn" id="mcp-tok-dd-btn" aria-haspopup="listbox" aria-expanded="false" title="选择填入配置中的 API 密钥">' +
+                  tokDdTriggerHtml +
+                  '<svg class="mcp-dd-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>' +
+                '</button>' +
+                '<div class="mcp-dd-menu" id="mcp-tok-dd-menu" role="listbox">' +
+                  '<div class="mcp-dd-hd">选择填入配置中的 API 密钥</div>' +
+                  tokDdOptsHtml +
+                  '<div class="mcp-dd-div"></div>' +
+                  '<button type="button" class="mcp-dd-add" id="mcp-dd-create-tok">' +
+                    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
+                    '<span>创建新密钥</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
               '<button type="button" class="mcp-btn-w" id="mcp-copy-cfg">复制配置</button>' +
             '</div>' +
           '</div>' +
@@ -4219,12 +4295,25 @@ body.topbar-light .ud-sec-label {
       body.querySelectorAll('[data-mcp-cli]').forEach(function (b) {
         b.onclick = function () { mcpUi.client = b.getAttribute('data-mcp-cli'); renderMcpModal(); };
       });
-      var tokSel = document.getElementById('mcp-tok-sel');
-      if (tokSel) tokSel.onchange = function () {
-        if (tokSel.value === '__new__') { openMcpCreateForm(mode, null); return; }
-        mcpUi.selectedTokId = tokSel.value;
-        renderMcpModal();
-      };
+      var tokDd = document.getElementById('mcp-tok-dd');
+      var tokDdBtn = document.getElementById('mcp-tok-dd-btn');
+      if (tokDd && tokDdBtn) {
+        tokDdBtn.onclick = function (e) {
+          e.stopPropagation();
+          var open = !tokDd.classList.contains('open');
+          tokDd.classList.toggle('open', open);
+          tokDdBtn.setAttribute('aria-expanded', String(open));
+        };
+      }
+      body.querySelectorAll('[data-mcp-pick-tok]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          mcpUi.selectedTokId = b.getAttribute('data-mcp-pick-tok');
+          renderMcpModal();
+        };
+      });
+      var ddCreateBtn = document.getElementById('mcp-dd-create-tok');
+      if (ddCreateBtn) ddCreateBtn.onclick = function (e) { e.stopPropagation(); openMcpCreateForm(mode, null); };
       document.getElementById('mcp-copy-cfg').onclick = function () { copyMcpText(cfgCode, '已复制客户端配置'); };
       document.getElementById('mcp-copy-ep').onclick = function () { copyMcpText('https://mcp.pbrmax.cn/v1/sse', '已复制远程端点地址'); };
       var clrSim = document.getElementById('mcp-clear-sim');
@@ -4387,7 +4476,13 @@ body.topbar-light .ud-sec-label {
   }
   document.getElementById('mcp-close-btn').addEventListener('click', closeMcpModal);
   document.getElementById('mcp-modal-ov').addEventListener('click', function (e) {
-    if (e.target === this) closeMcpModal();
+    if (e.target === this) { closeMcpModal(); return; }
+    var dd = document.getElementById('mcp-tok-dd');
+    if (dd && dd.classList.contains('open') && !dd.contains(e.target)) {
+      dd.classList.remove('open');
+      var btn = document.getElementById('mcp-tok-dd-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
   });
   document.querySelectorAll('[data-mcp-tab]').forEach(function (b) {
     b.addEventListener('click', function () {
