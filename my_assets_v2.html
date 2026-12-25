@@ -980,7 +980,11 @@ function openWorkshopWith(assetOrId) {
     '</div>';
     box.querySelectorAll('[data-mkt-open]').forEach(function (el) {
       el.onclick = function () {
-        navTo('discover', { mode: 'market', assetId: el.getAttribute('data-mkt-open') });
+        var mid = el.getAttribute('data-mkt-open');
+        if (window.parent && window.parent !== window) {
+          try { window.parent.postMessage({ type: 'pbrmax-open-asset-detail', assetId: mid }, '*'); return; } catch (_) {}
+        }
+        navTo('discover', { mode: 'market', assetId: mid });
       };
     });
     var addB = document.getElementById('ma-mkt-add-btn');
@@ -1683,8 +1687,14 @@ function openWorkshopWith(assetOrId) {
           if(found)window.PBRMAX_EXPORT.manifest([found],cfg);
           return;
         }
-        var targetPage = (found && found.stage === 'concept') ? 'atlas' : 'discover';
-        navTo(targetPage, { assetId: aid, from: 'dashboard', returnTab: st.tab });
+        if (found && found.stage === 'concept') {
+          navTo('atlas', { assetId: aid });
+          return;
+        }
+        if (window.parent && window.parent !== window) {
+          try { window.parent.postMessage({ type: 'pbrmax-open-asset-detail', assetId: aid }, '*'); return; } catch (_) {}
+        }
+        navTo('discover', { assetId: aid, from: 'dashboard', returnTab: st.tab });
       };
     });
   }

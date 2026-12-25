@@ -899,6 +899,9 @@ input, select { font: inherit; color: inherit; }
   display: none; align-items: center; justify-content: center;
   overflow: hidden;
 }
+html.detail-only-mode, html.detail-only-mode body { background: transparent !important; overflow: hidden !important; }
+html.detail-only-mode .px-nav, html.detail-only-mode .lib-shell { display: none !important; }
+html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv.open { display: flex; }
 @keyframes dvModalIn {
   from { opacity: 0; transform: scale(0.985) translateY(8px); }
@@ -5606,6 +5609,10 @@ function navTo(page, params) {
     expAdvOpen = false;
     document.getElementById('dv').classList.remove('open');
     try { window.parent.postMessage({ type: 'pbrmax-detail-state', open: false }, '*'); } catch (_) {}
+    if (!stayHere && document.documentElement.classList.contains('detail-only-mode')) {
+      try { window.parent.postMessage({ type: 'pbrmax-detail-overlay-close' }, '*'); } catch (_) {}
+      return;
+    }
     if (!stayHere && returnToPageAfterDetail) {
       var ret = returnToPageAfterDetail;
       returnToPageAfterDetail = null;
@@ -7771,6 +7778,9 @@ function navTo(page, params) {
       }
     },true);
     var p = window.__QUERY_PARAMS__ || {};
+    if (p.detailOnly === '1') {
+      document.documentElement.classList.add('detail-only-mode');
+    }
     if (p.mode === 'profile' && p.creatorId) openCreatorProfile(p.creatorId);
     else if (p.mode === 'market') {
       setLibMode('market', { origin: p.origin, creatorId: p.creatorId });
@@ -7799,6 +7809,14 @@ function navTo(page, params) {
 
     window.addEventListener('message', function (e) {
       var d = e.data || {};
+      if (d.type === 'pbrmax-open-detail' && d.assetId) {
+        var nextItem = findAnyAsset(d.assetId);
+        if (nextItem) {
+          if (nextItem.isMarket && libMode !== 'market') setLibMode('market', {});
+          else if (!nextItem.isMarket && libMode !== 'official') setLibMode('official', {});
+          openDetail(d.assetId);
+        }
+      }
       if (d.type === 'pbrmax-toggle-filter') setFilterOpen(!st.filterOpen);
       if (d.type === 'pbrmax-open-profile' && d.creatorId) {
         returnToPageAfterDetail = null;

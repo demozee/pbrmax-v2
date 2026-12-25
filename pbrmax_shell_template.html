@@ -658,6 +658,14 @@ body.topbar-light .ud-sec-label {
 .pq-frame {
   width: 100%; height: 100%; border: 0; display: block; background: #0E0E0E;
 }
+.dv-host-ov {
+  position: fixed; inset: 0; z-index: 92;
+  display: none; background: transparent;
+}
+.dv-host-ov.open { display: block; }
+.dv-host-frame {
+  width: 100%; height: 100%; border: 0; display: block; background: transparent;
+}
 @media (max-width: 760px) {
   .pq-ov { padding: 0; }
   .pq-modal { width: 100vw; height: 100dvh; border-radius: 0; }
@@ -1199,6 +1207,11 @@ body.topbar-light .ud-sec-label {
     </div>
   </main>
 
+  <!-- IN-PLACE ASSET DETAIL OVERLAY (keeps Personal Center / My Assets intact behind modal) -->
+  <div class="dv-host-ov" id="dv-host-ov" role="dialog" aria-modal="true" aria-label="资产详情">
+    <iframe class="dv-host-frame" id="dv-host-frame" allowtransparency="true" title="资产详情"></iframe>
+  </div>
+
   <!-- POINTS QUOTA V2 CENTERED MODAL -->
   <div class="pq-ov" id="pq-modal-ov" role="dialog" aria-modal="true" aria-label="PBRMAX 积分方案">
     <div class="pq-modal">
@@ -1421,7 +1434,45 @@ body.topbar-light .ud-sec-label {
     const scroll=doc?.querySelector('.lib-main')?.scrollTop ?? iframe.contentWindow.scrollY;
     return {page:currentFrameName,params:{...history.state?.params,...(query!==undefined?{q:query}:{})},scroll,space:activeSpace};
   }
+  var dvHostReady = false;
+  var dvHostPendingId = '';
+  function closeAssetDetailOverlay() {
+    var ov = document.getElementById('dv-host-ov');
+    if (ov) ov.classList.remove('open');
+  }
+  function openAssetDetailOverlay(assetId) {
+    if (!assetId) return;
+    var ov = document.getElementById('dv-host-ov');
+    var fr = document.getElementById('dv-host-frame');
+    if (!ov || !fr) {
+      if (aliases['discover'] !== undefined) render(aliases['discover'], { assetId: assetId });
+      return;
+    }
+    ov.classList.add('open');
+    if (dvHostReady && fr.contentWindow) {
+      try {
+        fr.contentWindow.postMessage({ type: 'pbrmax-open-detail', assetId: assetId }, '*');
+        return;
+      } catch (_) {}
+    }
+    dvHostPendingId = assetId;
+    var dIdx = aliases['discover'];
+    var dFrame = dIdx !== undefined ? data.frames[dIdx] : null;
+    if (!dFrame) return;
+    var args = JSON.stringify(['discover', { assetId: assetId, detailOnly: '1' }]).replace(/</g, '\\u003c');
+    var baseHref = '';
+    try { baseHref = new URL('./', window.location.href).href; } catch (_) {}
+    var baseTag = baseHref ? ('<base href="' + baseHref.replace(/"/g, '&quot;') + '">') : '';
+    var script = baseTag + '<script>(' + installNavigation.toString() + ').apply(null,' + args + ');<\/script>' + SHELL_EMBED_CSS;
+    var html = dFrame.content.replace(/<!--pbr-shared:(\d+)-->/g, function (_, id) { return data.sharedScripts[id]; });
+    if (/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i, function (head) { return head + script; });
+    else html = script + html;
+    fr.onload = function () { dvHostReady = true; };
+    fr.srcdoc = html;
+  }
+
   function render(index,params,restore=false,scroll=0) {
+    closeAssetDetailOverlay();
     var frame = data.frames[index];
     if(!frame) return;
     if ((frame.name === 'creator_studio' || frame.name === 'creator_program') && readCreditsState().accountType === 'enterprise') {
@@ -1543,6 +1594,14 @@ body.topbar-light .ud-sec-label {
     }
     if(message.type === 'pbrmax-recent-add' && message.item) {
       pushRecent(message.item);
+      return;
+    }
+    if(message.type === 'pbrmax-open-asset-detail' && message.assetId) {
+      openAssetDetailOverlay(message.assetId);
+      return;
+    }
+    if(message.type === 'pbrmax-detail-overlay-close') {
+      closeAssetDetailOverlay();
       return;
     }
     if(message.type === 'pbrmax-open-mcp-modal') {
