@@ -1358,6 +1358,50 @@ body.topbar-light .ud-sec-label {
   transition: background 120ms, color 120ms;
 }
 .ent-btn-pri:hover { background: var(--grey-6); color: #FFFFFF; }
+.cr-ob-chips {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.cr-ob-chip {
+  height: 24px; padding: 0 10px; border-radius: 999px;
+  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 11.5px; font-weight: 500; color: #CFCFCF;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.cr-ob-chip-dot { width: 6px; height: 6px; border-radius: 50%; background: #33CD96; flex-shrink: 0; }
+.cr-ob-handle {
+  display: flex; align-items: center; height: 38px; border-radius: 10px;
+  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden; transition: border-color 130ms;
+}
+.cr-ob-handle:focus-within { border-color: rgba(255, 255, 255, 0.28); }
+.cr-ob-prefix {
+  padding: 0 10px 0 12px; height: 100%; display: inline-flex; align-items: center;
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; color: #7C7C7C;
+  border-right: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap; flex-shrink: 0;
+}
+.cr-ob-handle input {
+  flex: 1; min-width: 0; height: 100%; padding: 0 11px; border: 0; background: transparent;
+  color: #FFFFFF; font-family: "Geist Mono", ui-monospace, monospace; font-size: 12.5px; outline: none;
+}
+.cr-ob-rules {
+  padding: 12px 14px; border-radius: 11px;
+  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.cr-ob-rule {
+  display: flex; align-items: flex-start; gap: 9px;
+  font-size: 12px; line-height: 1.55; color: #A6A6A6;
+}
+.cr-ob-rule strong { color: #EFEFEF; font-weight: 500; }
+.cr-ob-rule i {
+  width: 5px; height: 5px; border-radius: 50%; background: #33CD96;
+  margin-top: 7px; flex-shrink: 0; display: block;
+}
+.cr-ob-agree {
+  display: flex; align-items: center; gap: 9px; cursor: pointer;
+  font-size: 12.5px; color: #D4D4D4; user-select: none; padding-top: 2px;
+}
+.cr-ob-agree input { width: 15px; height: 15px; accent-color: #33CD96; cursor: pointer; }
 .shell-toast {
   position: fixed; top: 16px; left: 50%; transform: translate(-50%, -14px); z-index: 9999;
   max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
@@ -1576,6 +1620,28 @@ body.topbar-light .ud-sec-label {
     <div class="inbox-dlg">
       <button type="button" class="inbox-close" id="inbox-close-btn" aria-label="关闭">×</button>
       <div class="inbox-body" id="inbox-body"></div>
+    </div>
+  </div>
+
+  <!-- CREATOR STUDIO ACTIVATION MODAL (ALWAYS CLOSABLE, OVERLAYS CURRENT PAGE WITHOUT BLACKOUT) -->
+  <div class="ent-ov" id="creator-onboard-ov" role="dialog" aria-modal="true" aria-labelledby="cr-ob-title">
+    <div class="ent-dlg" style="width:min(540px, 100%)">
+      <div class="ent-hd">
+        <div>
+          <h2 id="cr-ob-title">开通创作者工作室</h2>
+          <p>完善主页署名与专属短链即可上架 3D 模型与 PBR 材质，提现绑定收款账户时再完成实名核验。</p>
+        </div>
+        <button type="button" class="ent-close" id="cr-ob-close" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <form id="cr-ob-form" style="display:flex;flex-direction:column;min-height:0;flex:1">
+        <div class="ent-bd" id="cr-ob-bd"></div>
+        <div class="ent-ft">
+          <button type="button" class="ent-btn-sec" id="cr-ob-cancel">暂不开通</button>
+          <button type="submit" class="ent-btn-pri" id="cr-ob-submit">同意并立即开通</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2004,6 +2070,22 @@ body.topbar-light .ud-sec-label {
       openEnterpriseCertModal({ reason: message.reason || '', pendingAssetId: message.assetId || '' });
       return;
     }
+    if(message.type === 'pbrmax-open-creator-onboard') {
+      if (!isLoggedIn()) {
+        openAuthModal({ reason: '登录后即可开通创作者工作室并发布作品（国内手机号注册免身份证）' });
+        return;
+      }
+      if (readCreditsState().accountType === 'enterprise') {
+        showShellToast('创作者工作室仅支持个人空间使用，请先切换回个人空间', 'info');
+        return;
+      }
+      if (readCreatorProfileShell().status === 'verified') {
+        navigateTo('creator_studio', message.afterPublish ? { publish: '1' } : {});
+        return;
+      }
+      openCreatorOnboardModal({ afterPublish: Boolean(message.afterPublish), reason: message.reason || '' });
+      return;
+    }
     if(message.type === 'pbrmax-reset-enterprise-cert') {
       try { localStorage.removeItem('pbrmax.enterprise.cert.v1'); } catch (_) {}
       try { iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'personal' }, '*'); } catch (_) {}
@@ -2186,6 +2268,16 @@ body.topbar-light .ud-sec-label {
       var assetId = el.getAttribute('data-asset');
       var tab = el.getAttribute('data-tab');
       setUserMenuOpen(false);
+      if (target === 'creator_studio') {
+        if (!isLoggedIn()) {
+          openAuthModal({ reason: '登录后即可进入创作者工作室' });
+          return;
+        }
+        if (readCreditsState().accountType !== 'enterprise' && readCreatorProfileShell().status !== 'verified') {
+          openCreatorOnboardModal({ afterPublish: false });
+          return;
+        }
+      }
       var params = {};
       if (assetId) params.assetId = assetId;
       if (tab) params.tab = tab;
@@ -2844,6 +2936,112 @@ body.topbar-light .ud-sec-label {
       } catch (_) {}
       updateRailCredits(undefined, 'enterprise');
       showShellToast('企业主体工商核验通过！已切换至「' + nameVal + '」企业空间');
+    });
+  }
+
+  // === CREATOR STUDIO ACTIVATION MODAL (CLOSABLE OVERLAY, FAB-STYLE LIGHTWEIGHT ONBOARDING) ===
+  function readCreatorProfileShell() {
+    try {
+      var raw = localStorage.getItem('pbrmax.creator.profile.v1');
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === 'object') return p;
+      }
+    } catch (_) {}
+    return {
+      status: 'unverified',
+      displayName: '林蔚',
+      handle: 'linwei_3d',
+      specialty: '写实建筑道具 · 硬表面 3D',
+      portfolioUrl: '',
+      payoutKycStatus: 'unverified',
+      realName: '',
+      idMask: '',
+      payoutMethod: 'bank',
+      payoutAccount: '',
+      agreedTerms: false,
+      certifiedAt: '',
+      payoutKycAt: ''
+    };
+  }
+  var crObSt = { open: false, afterPublish: false, reason: '' };
+  function closeCreatorOnboardModal() {
+    crObSt.open = false;
+    var ov = document.getElementById('creator-onboard-ov');
+    if (ov) ov.classList.remove('open');
+  }
+  function renderCreatorOnboardModal() {
+    var bd = document.getElementById('cr-ob-bd');
+    var sub = document.getElementById('cr-ob-submit');
+    if (!bd) return;
+    var prof = readCreatorProfileShell();
+    if (sub) sub.textContent = crObSt.afterPublish ? '开通并前往发布作品' : '同意并立即开通';
+    var escA = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    bd.innerHTML =
+      (crObSt.reason ? '<div class="ent-reason">' + escA(crObSt.reason) + '</div>' : '') +
+      '<div class="cr-ob-chips">' +
+        '<span class="cr-ob-chip"><span class="cr-ob-chip-dot"></span>上架免身份证</span>' +
+        '<span class="cr-ob-chip"><span class="cr-ob-chip-dot"></span>80% 交易分成</span>' +
+        '<span class="cr-ob-chip"><span class="cr-ob-chip-dot"></span>T+7 账期托管</span>' +
+      '</div>' +
+      '<div class="ent-grid2">' +
+        '<div class="ent-field"><label for="crob-name">创作者展示名 *</label><input id="crob-name" class="ent-input" type="text" required value="' + escA(prof.displayName || '林蔚') + '" placeholder="展示在个人主页与市场卡片" /></div>' +
+        '<div class="ent-field"><label for="crob-handle">创作者主页短链 *</label><div class="cr-ob-handle"><span class="cr-ob-prefix">pbrmax.cn/@</span><input id="crob-handle" type="text" required value="' + escA(prof.handle || 'linwei_3d') + '" placeholder="your_handle" /></div></div>' +
+      '</div>' +
+      '<div class="ent-grid2">' +
+        '<div class="ent-field"><label for="crob-spec">擅长方向</label><input id="crob-spec" class="ent-input" type="text" value="' + escA(prof.specialty || '写实建筑道具 · 硬表面 3D') + '" placeholder="如：古建构件 · PBR 材质" /></div>' +
+        '<div class="ent-field"><label for="crob-port">作品集链接（选填）</label><input id="crob-port" class="ent-input" type="url" value="' + escA(prof.portfolioUrl || '') + '" placeholder="https://artstation.com/..." /></div>' +
+      '</div>' +
+      '<div class="cr-ob-rules">' +
+        '<div class="cr-ob-rule"><i></i><div><strong>上架免实名，提现再核验：</strong>无需上传身份证即可发布作品；仅在申请提现绑定同名收款账户时完成实名核验。</div></div>' +
+        '<div class="cr-ob-rule"><i></i><div><strong>AI 透明申报与版权规范：</strong>含 AI 生成或辅助的作品须如实标注「含 AI」；严禁搬运侵权模型或贴图。</div></div>' +
+        '<div class="cr-ob-rule"><i></i><div><strong>80% 分成 · T+7 结算：</strong>每笔成交按 80% 计入创作者钱包，7 天无争议后自动转入可提现余额。</div></div>' +
+      '</div>' +
+      '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree" checked /><span>我已阅读并同意《PBRMAX 创作者原创版权与 AI 透明披露协议》</span></label>';
+  }
+  function openCreatorOnboardModal(opts) {
+    crObSt.open = true;
+    crObSt.afterPublish = Boolean(opts && opts.afterPublish);
+    crObSt.reason = (opts && opts.reason) || '';
+    renderCreatorOnboardModal();
+    var ov = document.getElementById('creator-onboard-ov');
+    if (ov) ov.classList.add('open');
+  }
+  var crObOv = document.getElementById('creator-onboard-ov');
+  if (crObOv) crObOv.addEventListener('click', function (e) { if (e.target === crObOv) closeCreatorOnboardModal(); });
+  var crObClose = document.getElementById('cr-ob-close');
+  if (crObClose) crObClose.addEventListener('click', closeCreatorOnboardModal);
+  var crObCancel = document.getElementById('cr-ob-cancel');
+  if (crObCancel) crObCancel.addEventListener('click', closeCreatorOnboardModal);
+  var crObForm = document.getElementById('cr-ob-form');
+  if (crObForm) {
+    crObForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var agreeEl = document.getElementById('crob-agree');
+      if (agreeEl && !agreeEl.checked) {
+        showShellToast('请先勾选同意创作者原创版权与 AI 透明披露协议', 'warn');
+        return;
+      }
+      var cur = readCreatorProfileShell();
+      var dName = (document.getElementById('crob-name') && document.getElementById('crob-name').value || '').trim() || '林蔚';
+      var rawHandle = (document.getElementById('crob-handle') && document.getElementById('crob-handle').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'linwei_3d';
+      var spec = (document.getElementById('crob-spec') && document.getElementById('crob-spec').value || '').trim();
+      var port = (document.getElementById('crob-port') && document.getElementById('crob-port').value || '').trim();
+      var today = new Date().toISOString().slice(0, 10);
+      var next = Object.assign({}, cur, {
+        status: 'verified',
+        displayName: dName,
+        handle: rawHandle,
+        specialty: spec,
+        portfolioUrl: port,
+        agreedTerms: true,
+        certifiedAt: today
+      });
+      try { localStorage.setItem('pbrmax.creator.profile.v1', JSON.stringify(next)); } catch (_) {}
+      var goPub = crObSt.afterPublish;
+      closeCreatorOnboardModal();
+      showShellToast('已开通创作者工作室！现在即可发布作品到市场（提现时再完成实名即可）');
+      navigateTo('creator_studio', goPub ? { publish: '1' } : {});
     });
   }
 
@@ -4075,6 +4273,8 @@ body.topbar-light .ud-sec-label {
     if (e.key === 'Escape') {
       if (document.getElementById('auth-modal-ov') && document.getElementById('auth-modal-ov').classList.contains('open')) {
         closeAuthModal();
+      } else if (document.getElementById('creator-onboard-ov') && document.getElementById('creator-onboard-ov').classList.contains('open')) {
+        closeCreatorOnboardModal();
       } else if (document.getElementById('ent-cert-ov') && document.getElementById('ent-cert-ov').classList.contains('open')) {
         closeEnterpriseCertModal();
       } else if (document.getElementById('mcp-modal-ov').classList.contains('open')) {

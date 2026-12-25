@@ -2715,7 +2715,7 @@ function navTo(page, params) {
       var raw = localStorage.getItem(MARKET_PUB_KEY);
       var arr = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(arr)) return [];
-      return arr.filter(function (x) { return x && (x.glbUrl || x.materialMaps) && x.status !== 'offline'; });
+      return arr.filter(function (x) { return x && (x.glbUrl || x.materialMaps) && x.status !== 'offline' && x.status !== 'draft'; });
     } catch (_) { return []; }
   }
   function savePublishedMarketAssets(arr) {
@@ -5954,6 +5954,31 @@ function navTo(page, params) {
   }
 
   function openPublishModal() {
+    try {
+      var authRaw = localStorage.getItem('pbrmax.auth.v1');
+      if (authRaw) {
+        var authObj = JSON.parse(authRaw);
+        if (authObj && authObj.loggedIn === false) {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'pbrmax-open-auth-modal', reason: '登录后即可开通创作者工作室并上架作品（国内手机号注册免身份证）' }, '*');
+          }
+          return;
+        }
+      }
+    } catch (_) {}
+    var verified = Boolean(window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isVerified && window.PBRMAX_CREATOR.isVerified());
+    if (!verified) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'pbrmax-open-creator-onboard',
+            afterPublish: true,
+            reason: '完成轻量创作者开通（免身份证）后，即可立即进入专业资产发布页上架 3D 模型或 PBR 材质。'
+          }, '*');
+          return;
+        }
+      } catch (_) {}
+    }
     navTo('creator_studio', { publish: '1' });
     return;
     var ov = document.getElementById('pub-ov');

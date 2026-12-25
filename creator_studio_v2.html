@@ -25,7 +25,7 @@
   --t2: #B4B4B4;
   --t3: #7E7E7E;
   --ok: #33CD96;
-  --ok-dot: #33CD96;
+  --blue: #2FB1FF;
   --amber: #FAE319;
   --sans: "Geist", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
@@ -39,13 +39,13 @@ html, body {
 button { font-family: inherit; background: none; border: none; color: inherit; cursor: pointer; padding: 0; }
 input, select, textarea { font-family: inherit; }
 
-/* Page Container (Aligned with Topbar & Personal Center: left 14px, right 20px) */
+/* Page Container */
 .cs-page {
   width: 100%; max-width: none; margin: 0;
-  padding: 20px 20px 72px 14px;
+  padding: 20px 20px 84px 14px;
   display: flex; flex-direction: column; gap: 22px;
 }
-@media (max-width: 720px) { .cs-page { padding: 18px 16px 56px; } }
+@media (max-width: 720px) { .cs-page { padding: 18px 16px 64px; } }
 
 /* Top Header */
 .cs-hd {
@@ -60,7 +60,11 @@ input, select, textarea { font-family: inherit; }
   font-size: 11.5px; font-weight: 500; color: #D4D4D4;
   display: inline-flex; align-items: center; gap: 6px;
 }
-.cs-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok-dot); }
+.cs-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.cs-handle-tag {
+  font-family: var(--mono); font-size: 11.5px; color: #8A8A8A;
+  padding: 2px 8px; border-radius: 6px; background: #161616; border: 1px solid var(--line);
+}
 .cs-sub { margin: 0; font-size: 13px; color: var(--t3); line-height: 1.5; }
 .cs-hd-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
@@ -74,6 +78,15 @@ input, select, textarea { font-family: inherit; }
 }
 .cs-btn-pri:hover:not(:disabled) { background: var(--btn-hover); color: #FFFFFF; }
 .cs-btn-pri:disabled { opacity: 0.42; cursor: not-allowed; }
+.cs-btn-accent {
+  height: 36px; padding: 0 20px; border-radius: 999px;
+  background: #FFFFFF; color: #000000;
+  font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 130ms, opacity 130ms; white-space: nowrap;
+}
+.cs-btn-accent:hover:not(:disabled) { background: #E8E8E8; }
+.cs-btn-accent:disabled { opacity: 0.38; cursor: not-allowed; }
 .cs-btn-sec {
   height: 34px; padding: 0 14px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.06); color: #D4D4D4;
@@ -100,34 +113,30 @@ input, select, textarea { font-family: inherit; }
 .cs-card-hd {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
-.cs-card-title { font-size: 14.5px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.01em; }
+.cs-card-title { font-size: 14.5px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 8px; }
 .cs-card-desc { font-size: 12.5px; color: var(--t3); margin-top: 3px; line-height: 1.5; }
 
-/* Onboarding View (Uncertified) */
-.cs-onboard {
-  max-width: 780px; width: 100%; margin: 0 auto;
-  display: flex; flex-direction: column; gap: 16px;
-}
-.cs-step-num {
-  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
-  background: #242424; color: #DCDCDC; font-family: var(--mono); font-size: 11px; font-weight: 600;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.cs-step-hd { display: flex; align-items: center; gap: 10px; }
+/* Fields & Inputs */
 .cs-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 640px) { .cs-grid-2 { grid-template-columns: 1fr; } }
+.cs-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .cs-grid-2, .cs-grid-3 { grid-template-columns: 1fr; } }
 .cs-field { display: flex; flex-direction: column; gap: 7px; }
-.cs-field label { font-size: 12px; color: #A6A6A6; font-weight: 500; }
-.cs-input, .cs-textarea {
+.cs-field label {
+  font-size: 12px; color: #A6A6A6; font-weight: 500;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.cs-input, .cs-textarea, .cs-select {
   width: 100%; border-radius: 10px; padding: 0 13px;
   background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.08);
   color: #FFFFFF; font-size: 13px; outline: none; transition: border-color 130ms;
 }
-.cs-input { height: 38px; }
-.cs-textarea { min-height: 76px; padding: 10px 13px; resize: vertical; line-height: 1.55; }
-.cs-input:focus, .cs-textarea:focus { border-color: rgba(255, 255, 255, 0.26); }
+.cs-input, .cs-select { height: 38px; }
+.cs-select { cursor: pointer; }
+.cs-textarea { min-height: 92px; padding: 11px 13px; resize: vertical; line-height: 1.6; }
+.cs-input:focus, .cs-textarea:focus, .cs-select:focus { border-color: rgba(255, 255, 255, 0.28); }
 .cs-input::placeholder, .cs-textarea::placeholder { color: #5E5E5E; }
 .cs-hint { font-size: 11.5px; color: #747474; line-height: 1.5; }
+.cs-mono { font-family: var(--mono); }
 
 /* Segmented Control */
 .cs-seg {
@@ -143,26 +152,23 @@ input, select, textarea { font-family: inherit; }
 .cs-seg button:hover { color: #DCDCDC; }
 .cs-seg button.active { background: #2C2C2C; color: #FFFFFF; }
 
-/* Rules List */
-.cs-rules { display: flex; flex-direction: column; gap: 10px; }
-.cs-rule-row {
-  padding: 11px 14px; border-radius: 10px; background: var(--recess);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; line-height: 1.55; color: #B4B4B4;
+/* Uncertified Lightweight Deep-Link Gate */
+.cs-gate {
+  max-width: 560px; width: 100%; margin: 64px auto 0;
+  padding: 36px 32px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
 }
-.cs-rule-row strong { color: #FFFFFF; font-weight: 500; }
-.cs-rule-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok-dot); margin-top: 7px; flex-shrink: 0; }
-.cs-agree {
-  display: flex; align-items: center; gap: 9px; cursor: pointer;
-  font-size: 12.5px; color: #D4D4D4; user-select: none;
+.cs-gate-ico {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: #242424; color: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.cs-agree input { width: 15px; height: 15px; accent-color: #33CD96; cursor: pointer; }
-.cs-onboard-ft {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  padding-top: 8px; border-top: 1px solid var(--line);
-}
+.cs-gate h1 { margin: 0; font-size: 20px; font-weight: 600; color: #FFFFFF; }
+.cs-gate p { margin: 0; font-size: 13px; color: #8A8A8A; line-height: 1.65; max-width: 420px; }
+.cs-gate-acts { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
 
-/* Certified Studio KPI Grid (4-col: Works / T+7 Pending / Withdrawable / Total Sales) */
+/* Studio KPI Grid */
 .cs-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 960px) { .cs-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 540px) { .cs-kpi-grid { grid-template-columns: 1fr; } }
@@ -175,7 +181,7 @@ input, select, textarea { font-family: inherit; }
 .cs-kpi-v { font-family: var(--mono); font-size: 24px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.02em; }
 .cs-kpi-s { font-size: 11.5px; color: #7C7C7C; line-height: 1.45; }
 
-/* Gentle KYC Notice Strip (Non-blocking, only reminds for withdrawal) */
+/* Gentle KYC Notice Strip */
 .cs-kyc-strip {
   padding: 14px 18px; border-radius: 12px;
   background: var(--card); border: 1px solid var(--line);
@@ -184,9 +190,7 @@ input, select, textarea { font-family: inherit; }
 .cs-kyc-strip-l { display: flex; flex-direction: column; gap: 3px; }
 .cs-kyc-strip-t { font-size: 13.5px; font-weight: 500; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px; }
 .cs-kyc-strip-s { font-size: 12px; color: #8A8A8A; line-height: 1.5; }
-.cs-kyc-dot { width: 7px; height: 7px; border-radius: 50%; background: #2FB1FF; flex-shrink: 0; }
-.cs-kyc-dot.ok { background: var(--ok-dot); }
-.cs-pill.pending { background: rgba(47, 177, 255, 0.14); color: #2FB1FF; }
+.cs-kyc-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
 
 /* Studio Tabs */
 .cs-tabs {
@@ -221,11 +225,16 @@ input, select, textarea { font-family: inherit; }
 .cs-work-card:hover { border-color: var(--line-hover); }
 .cs-work-l { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
 .cs-work-thumb {
-  width: 60px; height: 60px; border-radius: 10px; flex-shrink: 0;
-  background: #121212; overflow: hidden;
+  width: 66px; height: 66px; border-radius: 10px; flex-shrink: 0;
+  background: #121212; overflow: hidden; position: relative;
   display: flex; align-items: center; justify-content: center;
 }
 .cs-work-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; display: block; }
+.cs-work-3d {
+  position: absolute; left: 5px; bottom: 5px; height: 17px; padding: 0 5px; border-radius: 4px;
+  background: rgba(0, 0, 0, 0.72); color: #EAEAEA; font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  display: inline-flex; align-items: center;
+}
 .cs-work-info { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .cs-work-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .cs-work-title { font-size: 14px; font-weight: 600; color: #FFFFFF; }
@@ -234,13 +243,15 @@ input, select, textarea { font-family: inherit; }
   display: inline-flex; align-items: center; white-space: nowrap;
 }
 .cs-pill.live { background: rgba(51, 205, 150, 0.14); color: #33CD96; }
+.cs-pill.draft { background: rgba(47, 177, 255, 0.14); color: #2FB1FF; }
+.cs-pill.pending { background: rgba(47, 177, 255, 0.14); color: #2FB1FF; }
 .cs-pill.off { background: rgba(255, 255, 255, 0.07); color: #9A9A9A; }
 .cs-pill.ai { background: #262626; color: #D4D4D4; font-family: var(--mono); }
 .cs-work-meta { font-size: 12px; color: #848484; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .cs-work-price { font-family: var(--mono); color: #E4E4E4; font-weight: 500; }
 .cs-work-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
 
-/* Empty Box */
+/* Empty Box & Ledger Table */
 .cs-empty {
   padding: 52px 24px; border-radius: 14px;
   background: var(--card); border: 1px solid var(--line);
@@ -251,9 +262,7 @@ input, select, textarea { font-family: inherit; }
   display: inline-flex; align-items: center; justify-content: center; margin-bottom: 4px;
 }
 .cs-empty-t { margin: 0; font-size: 15.5px; font-weight: 600; color: #FFFFFF; }
-.cs-empty-p { margin: 0; max-width: 380px; font-size: 12.5px; color: #828282; line-height: 1.6; }
-
-/* Ledger Table */
+.cs-empty-p { margin: 0; max-width: 400px; font-size: 12.5px; color: #828282; line-height: 1.6; }
 .cs-tbl-wrap {
   border-radius: 10px; background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.06); overflow: hidden;
 }
@@ -266,16 +275,350 @@ input, select, textarea { font-family: inherit; }
   padding: 11px 14px; color: #D4D4D4; border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 .cs-tbl tr:last-child td { border-bottom: none; }
-.cs-mono { font-family: var(--mono); }
+.cs-onboard-ft {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding-top: 8px; border-top: 1px solid var(--line);
+}
 
-/* Publish Modal */
+/* =========================================================
+   FAB-GRADE 6-SECTION ASSET LISTING EDITOR
+   ========================================================= */
+.ed-wrap {
+  width: 100%; max-width: 1260px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.ed-topbar {
+  position: sticky; top: 0; z-index: 30;
+  margin: -20px -20px 0 -14px; padding: 14px 20px 14px 14px;
+  background: rgba(11, 11, 11, 0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.ed-topbar-in {
+  width: 100%; max-width: 1260px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.ed-top-l { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.ed-top-title { font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.015em; }
+.ed-top-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.ed-body {
+  display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 22px; align-items: start;
+}
+@media (max-width: 960px) { .ed-body { grid-template-columns: 1fr; } }
+
+/* Left Sticky Sidebar (Fab Readiness Checklist + Section Nav) */
+.ed-side {
+  position: sticky; top: 76px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+@media (max-width: 960px) { .ed-side { position: static; } }
+.ed-check-card {
+  padding: 16px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ed-check-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; font-weight: 600; color: #FFFFFF;
+}
+.ed-check-cnt { font-family: var(--mono); font-size: 11.5px; color: #33CD96; }
+.ed-prog { height: 4px; border-radius: 999px; background: #262626; overflow: hidden; }
+.ed-prog-bar { height: 100%; border-radius: 999px; background: #33CD96; transition: width 200ms ease; }
+.ed-nav-list { display: flex; flex-direction: column; gap: 4px; }
+.ed-nav-item {
+  width: 100%; padding: 8px 10px; border-radius: 9px; text-align: left;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; color: #A6A6A6; transition: background 120ms, color 120ms;
+}
+.ed-nav-item:hover { background: #222222; color: #FFFFFF; }
+.ed-nav-item.ok { color: #E4E4E4; }
+.ed-nav-l { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ed-nav-num {
+  width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  background: #242424; color: #8A8A8A;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ed-nav-item.ok .ed-nav-num { background: rgba(51, 205, 150, 0.16); color: #33CD96; }
+.ed-nav-st { font-size: 11px; color: #6E6E6E; flex-shrink: 0; }
+.ed-nav-item.ok .ed-nav-st { color: #33CD96; }
+
+.ed-payout-box {
+  padding: 14px 16px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ed-payout-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; color: #8A8A8A;
+}
+.ed-payout-row strong { font-family: var(--mono); color: #FFFFFF; font-weight: 600; }
+.ed-payout-row strong.ok { color: #33CD96; }
+
+/* Right Column Form Sections */
+.ed-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.ed-sec { scroll-margin-top: 84px; }
+.ed-sec-num {
+  width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+  background: #242424; color: #D4D4D4; font-family: var(--mono); font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ed-sec-tag {
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  background: rgba(51, 205, 150, 0.14); color: #33CD96;
+  font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px;
+}
+.ed-sec-tag.muted { background: #222222; color: #8A8A8A; }
+
+/* Dropzone & Sample Picker */
+.ed-dropzone {
+  padding: 20px; border-radius: 12px;
+  background: var(--recess); border: 1px dashed rgba(255, 255, 255, 0.16);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+  transition: border-color 140ms, background 140ms; cursor: pointer;
+}
+.ed-dropzone:hover { border-color: rgba(255, 255, 255, 0.32); background: #141414; }
+.ed-dropzone.has-file { border-style: solid; border-color: rgba(51, 205, 150, 0.35); align-items: stretch; text-align: left; }
+.ed-drop-ico {
+  width: 40px; height: 40px; border-radius: 10px; background: #1E1E1E; color: #D4D4D4;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ed-drop-t { font-size: 13.5px; font-weight: 500; color: #FFFFFF; }
+.ed-drop-s { font-size: 12px; color: #7C7C7C; line-height: 1.5; }
+.ed-parsed-bar {
+  padding: 10px 13px; border-radius: 9px;
+  background: rgba(51, 205, 150, 0.10); border: 1px solid rgba(51, 205, 150, 0.24);
+  font-size: 12px; color: #D8F5EA; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.ed-parsed-bar b { color: #33CD96; font-weight: 600; }
+
+/* Demo Quick-Load Strip */
+.ed-demo-strip {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ed-demo-lbl { font-size: 11.5px; color: #7C7C7C; }
+.ed-sample-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 640px) { .ed-sample-grid { grid-template-columns: 1fr; } }
+.ed-sample-opt {
+  padding: 8px 10px; border-radius: 10px; background: var(--recess);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex; align-items: center; gap: 9px; text-align: left;
+  transition: border-color 120ms, background 120ms;
+}
+.ed-sample-opt:hover { border-color: rgba(255, 255, 255, 0.18); background: #161616; }
+.ed-sample-opt.active { background: #222222; border-color: #33CD96; }
+.ed-sample-opt img { width: 38px; height: 38px; object-fit: contain; border-radius: 6px; background: #181818; padding: 2px; flex-shrink: 0; }
+.ed-sample-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ed-sample-name { font-size: 12px; font-weight: 500; color: #EFEFEF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-sample-sub { font-family: var(--mono); font-size: 10.5px; color: #7C7C7C; }
+
+/* Multi-Format Deliverable Slots (Fab Style) */
+.ed-fmt-list { display: flex; flex-direction: column; gap: 8px; }
+.ed-fmt-row {
+  padding: 10px 13px; border-radius: 10px; background: var(--recess);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.ed-fmt-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ed-fmt-ext {
+  height: 24px; padding: 0 8px; border-radius: 6px; background: #242424; color: #EFEFEF;
+  font-family: var(--mono); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center;
+}
+.ed-fmt-name { font-size: 12.5px; font-weight: 500; color: #FFFFFF; }
+.ed-fmt-sub { font-family: var(--mono); font-size: 11px; color: #7C7C7C; }
+.ed-fmt-adds { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed-fmt-add {
+  height: 28px; padding: 0 11px; border-radius: 999px;
+  background: var(--recess); border: 1px dashed rgba(255, 255, 255, 0.14);
+  font-size: 11.5px; color: #B4B4B4; transition: all 120ms;
+}
+.ed-fmt-add:hover { border-style: solid; border-color: rgba(255, 255, 255, 0.28); color: #FFFFFF; background: #1E1E1E; }
+.ed-fmt-add:disabled { opacity: 0.36; cursor: default; }
+
+/* PBR 6-Channel Texture Map Slots */
+.ed-tex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 720px) { .ed-tex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ed-tex-slot {
+  border-radius: 11px; background: var(--recess);
+  border: 1px solid rgba(255, 255, 255, 0.07); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.ed-tex-slot.mapped { border-color: rgba(51, 205, 150, 0.28); }
+.ed-tex-prev {
+  height: 92px; background: #151515; position: relative;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  cursor: pointer;
+}
+.ed-tex-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ed-tex-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 11px; color: #6E6E6E;
+}
+.ed-tex-clr {
+  position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72); color: #DCDCDC; font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ed-tex-clr:hover { background: #E35947; color: #FFFFFF; }
+.ed-tex-ft {
+  padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.ed-tex-k { font-size: 11.5px; font-weight: 500; color: #E4E4E4; display: inline-flex; align-items: center; gap: 4px; }
+.ed-tex-req { color: #33CD96; font-size: 11px; }
+.ed-tex-st { font-family: var(--mono); font-size: 10.5px; color: #7C7C7C; }
+.ed-tex-slot.mapped .ed-tex-st { color: #33CD96; }
+
+/* Section 2: Cover + 3D Preview + Gallery */
+.ed-media-top { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@media (max-width: 720px) { .ed-media-top { grid-template-columns: 1fr; } }
+.ed-cover-box {
+  height: 176px; border-radius: 12px; background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.08); position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.ed-cover-box img { width: 100%; height: 100%; object-fit: contain; padding: 10px; display: block; }
+.ed-cover-3d {
+  position: absolute; left: 10px; bottom: 10px; height: 24px; padding: 0 8px; border-radius: 6px;
+  background: rgba(18, 18, 18, 0.88); border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF; font-family: var(--mono); font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.ed-cover-res {
+  position: absolute; right: 10px; top: 10px; height: 21px; padding: 0 7px; border-radius: 5px;
+  background: rgba(18, 18, 18, 0.84); color: #CFCFCF; font-family: var(--mono); font-size: 10.5px;
+  display: inline-flex; align-items: center;
+}
+.ed-media-ctrl {
+  padding: 14px 16px; border-radius: 12px; background: var(--recess);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.ed-gal-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 720px) { .ed-gal-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ed-gal-slot {
+  height: 84px; border-radius: 10px; background: var(--recess);
+  border: 1px solid rgba(255, 255, 255, 0.07); position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.ed-gal-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ed-gal-cap {
+  position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 4px;
+  background: rgba(0, 0, 0, 0.72); color: #E4E4E4; font-size: 10px;
+}
+.ed-gal-add {
+  height: 84px; border-radius: 10px; background: var(--recess);
+  border: 1px dashed rgba(255, 255, 255, 0.14); color: #8A8A8A;
+  font-size: 11.5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  transition: all 120ms;
+}
+.ed-gal-add:hover { border-color: rgba(255, 255, 255, 0.28); color: #FFFFFF; background: #161616; }
+
+/* Category, Tags & Tech Spec Pills */
+.cs-cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-cat-pill {
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px; color: #9A9A9A; transition: all 120ms;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.cs-cat-pill:hover { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.18); }
+.cs-cat-pill.active { background: #2C2C2C; border-color: rgba(255, 255, 255, 0.24); color: #FFFFFF; font-weight: 500; }
+.cs-cat-pill.spec.active { background: rgba(51, 205, 150, 0.14); border-color: rgba(51, 205, 150, 0.36); color: #33CD96; }
+
+.ed-tag-box {
+  min-height: 42px; padding: 6px 10px; border-radius: 10px;
+  background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+.ed-tag-box:focus-within { border-color: rgba(255, 255, 255, 0.28); }
+.ed-tag {
+  height: 24px; padding: 0 8px 0 10px; border-radius: 999px;
+  background: #262626; color: #EFEFEF; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.ed-tag button { color: #8A8A8A; font-size: 13px; line-height: 1; }
+.ed-tag button:hover { color: #FFFFFF; }
+.ed-tag-inp {
+  flex: 1; min-width: 120px; height: 26px; border: 0; background: transparent;
+  color: #FFFFFF; font-size: 12.5px; outline: none;
+}
+.ed-tag-inp::placeholder { color: #5E5E5E; }
+.ed-sug-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ed-sug-tag {
+  height: 24px; padding: 0 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04); color: #8A8A8A; font-size: 11px;
+  transition: background 120ms, color 120ms;
+}
+.ed-sug-tag:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+
+/* AI Binary Cards */
+.ed-ai-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 680px) { .ed-ai-grid { grid-template-columns: 1fr; } }
+.ed-ai-opt {
+  padding: 15px 16px; border-radius: 12px; text-align: left;
+  background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex; flex-direction: column; gap: 8px; transition: all 130ms;
+}
+.ed-ai-opt:hover { border-color: rgba(255, 255, 255, 0.18); background: #151515; }
+.ed-ai-opt.active { background: #202020; border-color: #33CD96; }
+.ed-ai-opt.active.is-ai { border-color: #2FB1FF; }
+.ed-ai-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ed-ai-t { font-size: 13.5px; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 7px; }
+.ed-ai-radio {
+  width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #585858;
+  position: relative; flex-shrink: 0;
+}
+.ed-ai-opt.active .ed-ai-radio { border-color: #33CD96; }
+.ed-ai-opt.active.is-ai .ed-ai-radio { border-color: #2FB1FF; }
+.ed-ai-opt.active .ed-ai-radio::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #33CD96;
+}
+.ed-ai-opt.active.is-ai .ed-ai-radio::after { background: #2FB1FF; }
+.ed-ai-d { font-size: 12px; color: #8A8A8A; line-height: 1.55; }
+.ed-ai-opt.active .ed-ai-d { color: #C2C2C2; }
+
+/* Toggle Switch */
+.cs-toggle {
+  position: relative; width: 40px; height: 22px; border-radius: 999px;
+  background: #2C2C2C; transition: background 150ms; flex-shrink: 0;
+}
+.cs-toggle::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+  border-radius: 50%; background: #A0A0A0; transition: transform 150ms, background 150ms;
+}
+.cs-toggle.on { background: #33CD96; }
+.cs-toggle.on::after { transform: translateX(18px); background: #FFFFFF; }
+.cs-agree {
+  display: flex; align-items: center; gap: 9px; cursor: pointer;
+  font-size: 12.5px; color: #D4D4D4; user-select: none;
+}
+.cs-agree input { width: 15px; height: 15px; accent-color: #33CD96; cursor: pointer; }
+
+/* Pricing Quick Presets & Net Card */
+.ed-price-card {
+  padding: 14px 16px; border-radius: 12px; background: var(--recess);
+  border: 1px solid rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; gap: 10px;
+}
+.ed-price-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ed-price-t { font-size: 13px; font-weight: 600; color: #FFFFFF; }
+.ed-price-net { font-family: var(--mono); font-size: 12px; color: #33CD96; }
+.ed-quick-pts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ed-quick-pt {
+  height: 24px; padding: 0 9px; border-radius: 6px;
+  background: #1E1E1E; color: #A6A6A6; font-family: var(--mono); font-size: 11px;
+  transition: background 120ms, color 120ms;
+}
+.ed-quick-pt:hover { background: #2A2A2A; color: #FFFFFF; }
+
+/* Modal (Withdrawal KYC) */
 .cs-ov {
   position: fixed; inset: 0; z-index: 95; background: rgba(0, 0, 0, 0.72);
   display: none; align-items: center; justify-content: center; padding: 20px;
 }
 .cs-ov.open { display: flex; }
 .cs-modal {
-  width: min(640px, 94vw); max-height: min(88vh, 760px);
+  width: min(520px, 94vw); max-height: min(88vh, 720px);
   background: var(--canvas); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 16px;
   box-shadow: 0 32px 96px rgba(0, 0, 0, 0.88);
   display: flex; flex-direction: column; overflow: hidden;
@@ -292,64 +635,19 @@ input, select, textarea { font-family: inherit; }
 }
 .cs-modal-x:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
 .cs-modal-bd {
-  padding: 18px 22px 22px; overflow-y: auto;
-  display: flex; flex-direction: column; gap: 14px;
-  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+  padding: 18px 22px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
 }
-.cs-modal-bd::-webkit-scrollbar { width: 4px; }
-.cs-modal-bd::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
 .cs-modal-ft {
   padding: 14px 22px; border-top: 1px solid var(--line);
   display: flex; align-items: center; justify-content: flex-end; gap: 10px;
 }
-
-/* Sample Preset Asset Picker inside Publish Modal */
-.cs-sample-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.cs-sample-opt {
-  padding: 8px; border-radius: 10px; background: var(--recess);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex; align-items: center; gap: 8px; text-align: left;
-  transition: border-color 120ms, background 120ms;
-}
-.cs-sample-opt:hover { border-color: rgba(255, 255, 255, 0.16); }
-.cs-sample-opt.active { background: #222222; border-color: rgba(255, 255, 255, 0.28); }
-.cs-sample-opt img { width: 34px; height: 34px; object-fit: contain; border-radius: 6px; background: #161616; padding: 2px; flex-shrink: 0; }
-.cs-sample-opt span { font-size: 11.5px; color: #D4D4D4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* AI Switch Row */
-.cs-switch-card {
-  padding: 14px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
-  display: flex; flex-direction: column; gap: 8px;
-}
-.cs-switch-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cs-switch-t { font-size: 13px; font-weight: 500; color: #FFFFFF; }
 .cs-switch-note {
-  padding: 9px 11px; border-radius: 8px; background: var(--recess);
-  font-size: 12px; color: #9A9A9A; line-height: 1.5;
+  padding: 10px 12px; border-radius: 9px; background: var(--recess);
+  font-size: 12px; color: #9A9A9A; line-height: 1.55;
 }
 .cs-switch-note strong { color: #E4E4E4; font-weight: 500; }
-.cs-toggle {
-  position: relative; width: 40px; height: 22px; border-radius: 999px;
-  background: #2C2C2C; transition: background 150ms; flex-shrink: 0;
-}
-.cs-toggle::after {
-  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
-  border-radius: 50%; background: #A0A0A0; transition: transform 150ms, background 150ms;
-}
-.cs-toggle.on { background: #33CD96; }
-.cs-toggle.on::after { transform: translateX(18px); background: #FFFFFF; }
 
-/* Category Pills inside Publish Modal */
-.cs-cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.cs-cat-pill {
-  height: 30px; padding: 0 12px; border-radius: 999px;
-  background: var(--recess); border: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 12px; color: #9A9A9A; transition: all 120ms;
-}
-.cs-cat-pill:hover { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.16); }
-.cs-cat-pill.active { background: #2C2C2C; border-color: rgba(255, 255, 255, 0.22); color: #FFFFFF; font-weight: 500; }
-
-/* Top-Center Toast (Unified Figma Semantic Colors, White Text on Green) */
+/* Top-Center Toast (#33CD96 & #2FB1FF with #000000 text) */
 .cs-toast {
   position: fixed; top: 16px; left: 50%; transform: translate(-50%, -14px); z-index: 9999;
   max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
@@ -366,26 +664,15 @@ input, select, textarea { font-family: inherit; }
 <body>
   <main class="cs-page" id="cs-root"></main>
 
-  <!-- Unified Market Publish Modal -->
-  <div class="cs-ov" id="cs-pub-ov" role="dialog" aria-modal="true" aria-label="发布作品到市场">
-    <div class="cs-modal">
-      <div class="cs-modal-hd">
-        <h2>发布作品到创作者市场</h2>
-        <button type="button" class="cs-modal-x" id="cs-pub-x" aria-label="关闭">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-      <div class="cs-modal-bd" id="cs-pub-bd"></div>
-      <div class="cs-modal-ft">
-        <button type="button" class="cs-btn-sec" id="cs-pub-cancel">取消</button>
-        <button type="button" class="cs-btn-pri" id="cs-pub-submit">立即上架到市场</button>
-      </div>
-    </div>
-  </div>
+  <!-- Hidden File Inputs for Real File / Texture / Cover Uploads -->
+  <input type="file" id="ed-file-main" accept=".glb,.gltf,.fbx,.obj,.usd,.usdz,.blend,.zip" hidden />
+  <input type="file" id="ed-file-cover" accept="image/png,image/jpeg,image/webp" hidden />
+  <input type="file" id="ed-file-tex" accept="image/png,image/jpeg,image/webp,.exr,.tif,.tiff" hidden />
+  <input type="file" id="ed-file-gal" accept="image/png,image/jpeg,image/webp" hidden />
 
   <!-- Withdrawal Real-Name & Payout KYC Modal (Always Closable, Triggered Only on Withdrawal/Binding) -->
   <div class="cs-ov" id="cs-kyc-ov" role="dialog" aria-modal="true" aria-label="提现实名与收款账户认证">
-    <div class="cs-modal" style="width:min(500px, 100%)">
+    <div class="cs-modal">
       <div class="cs-modal-hd">
         <h2>提现实名与收款账户认证</h2>
         <button type="button" class="cs-modal-x" id="cs-kyc-x" aria-label="关闭">
@@ -417,43 +704,278 @@ function navTo(page, params) {
 }
 
 (function () {
-  var st = {
-    tab: 'works', // 'works' | 'earnings' | 'cert'
-    kycOpen: false,
-    kycMethod: 'bank',
-    kycAfterWithdraw: false,
-    pubOpen: false,
-    pubType: 'Models', // 'Models' | 'Materials'
-    pubSampleIdx: 0,
-    pubTitle: '',
-    pubCategory: '道具与器物',
-    pubSummary: '',
-    pubIsAi: false,
-    pubPriceMode: 'paid', // 'free' | 'paid'
-    pubPricePersonal: 28,
-    pubPriceEnterprise: 140
-  };
-
   var MODEL_SAMPLES = [
-    { name: '东方庭院石灯笼.glb', img: 'assets/hero-models/thumb_01.png', glbUrl: 'assets/hero-models/hero_01_stone_lantern.glb', polys: '24.2k Tris', res: '4K PBR' },
-    { name: '青铜三足圆鼎.glb', img: 'assets/hero-models/thumb_02.png', glbUrl: 'assets/hero-models/hero_02_bronze_ding.glb', polys: '23.9k Tris', res: '4K PBR' },
-    { name: '手提探照灯.glb', img: 'assets/hero-models/thumb_03.png', glbUrl: 'assets/hero-models/hero_03_scifi_lantern.glb', polys: '23.2k Tris', res: '4K PBR' }
+    {
+      id: 'ms1', name: '东方庭院石灯笼.glb', size: '38.4 MB',
+      img: 'assets/hero-models/thumb_01.png', glbUrl: 'assets/hero-models/hero_01_stone_lantern.glb',
+      title: '东方庭院青石雕花灯笼', category: '建筑与场景',
+      polys: '24.2k Tris', verts: '12.6k', dims: '64 × 64 × 178 cm', res: '4K PBR',
+      topology: '四边面为主 (Quad)', tools: 'Blender · Substance 3D Painter',
+      tags: ['中式古建', '庭院景观', '写实 PBR', '游戏就绪', '4K 贴图'],
+      summary: '高精度实景参考雕刻石灯笼，干净四边面拓扑，无重叠 UV，内置 4K 粗糙度与法线贴图，可直接导入 UE5 Nanite / Blender / Unity。',
+      gallery: [
+        { img: 'assets/hero-models/thumb_01.png', label: '主渲染图' },
+        { img: 'assets/market-materials/mat_01/normal.jpg', label: '法线细节' }
+      ]
+    },
+    {
+      id: 'ms2', name: '青铜三足圆鼎.glb', size: '42.1 MB',
+      img: 'assets/hero-models/thumb_02.png', glbUrl: 'assets/hero-models/hero_02_bronze_ding.glb',
+      title: '商周饕餮纹青铜三足圆鼎', category: '道具与器物',
+      polys: '23.9k Tris', verts: '12.1k', dims: '48 × 48 × 56 cm', res: '4K PBR',
+      topology: '四边面为主 (Quad)', tools: 'ZBrush · Marmoset · Substance 3D',
+      tags: ['青铜器', '文物道具', '写实 PBR', '博物馆级', '4K 贴图'],
+      summary: '细腻青铜锈蚀与包浆质感，保留完整饕餮纹浮雕法线细节，封闭流形结构，适配影视写实与次时代游戏近景特写。',
+      gallery: [
+        { img: 'assets/hero-models/thumb_02.png', label: '主渲染图' }
+      ]
+    },
+    {
+      id: 'ms3', name: '手提探照灯.glb', size: '29.8 MB',
+      img: 'assets/hero-models/thumb_03.png', glbUrl: 'assets/hero-models/hero_03_scifi_lantern.glb',
+      title: '近未来战术手提探照灯', category: '道具与器物',
+      polys: '23.2k Tris', verts: '11.8k', dims: '22 × 18 × 34 cm', res: '4K PBR',
+      topology: '四边面为主 (Quad)', tools: 'Blender · Plasticity · Substance 3D',
+      tags: ['硬表面', '科幻道具', '游戏就绪', 'PBR 金属', '4K 贴图'],
+      summary: '工业级硬表面拆分结构，含做旧漆面、金属划痕与自发光灯罩贴图通道，支持 UE5 / Unity / Blender 开箱即用。',
+      gallery: [
+        { img: 'assets/hero-models/thumb_03.png', label: '主渲染图' }
+      ]
+    }
   ];
 
   var MATERIAL_SAMPLES = [
     {
-      name: '苔藓风化岩石 4K.zip', img: 'assets/market-materials/mat_01/thumb.png', res: '4K PBR',
-      maps: { albedo: 'assets/market-materials/mat_01/albedo.jpg', normal: 'assets/market-materials/mat_01/normal.jpg', roughness: 'assets/market-materials/mat_01/roughness.jpg', ao: 'assets/market-materials/mat_01/ao.jpg', disp: 'assets/market-materials/mat_01/disp.jpg' }
+      id: 'ts1', name: '苔藓风化岩石_4K_PBR.zip', size: '124 MB',
+      img: 'assets/market-materials/mat_01/thumb.png',
+      title: '潮湿苔藓风化岩石地表材质', category: '自然与环境',
+      res: '4K PBR', bitDepth: '16-bit EXR + 8-bit JPG', normalFormat: 'OpenGL', dims: '2m × 2m', tileable: true,
+      tools: '光度立体扫描 · Substance 3D Designer',
+      tags: ['无缝平铺', '岩石地表', '写实 PBR', '自然环境', '4K 贴图'],
+      summary: '实地采集的潮湿苔藓风化岩石无缝材质包，含 5 通道全套 PBR 贴图与 16-bit 置换高度图，无明显接缝。',
+      maps: {
+        albedo: 'assets/market-materials/mat_01/albedo.jpg',
+        normal: 'assets/market-materials/mat_01/normal.jpg',
+        roughness: 'assets/market-materials/mat_01/roughness.jpg',
+        ao: 'assets/market-materials/mat_01/ao.jpg',
+        disp: 'assets/market-materials/mat_01/disp.jpg',
+        metallic: ''
+      }
     },
     {
-      name: '湿润裂纹岩面 4K.zip', img: 'assets/market-materials/mat_02/thumb.png', res: '4K PBR',
-      maps: { albedo: 'assets/market-materials/mat_02/albedo.jpg', normal: 'assets/market-materials/mat_02/normal.jpg', roughness: 'assets/market-materials/mat_02/roughness.jpg', ao: 'assets/market-materials/mat_02/ao.jpg', disp: 'assets/market-materials/mat_02/disp.jpg' }
+      id: 'ts2', name: '湿润裂纹岩面_4K_PBR.zip', size: '112 MB',
+      img: 'assets/market-materials/mat_02/thumb.png',
+      title: '雨后湿润裂纹玄武岩材质', category: '自然与环境',
+      res: '4K PBR', bitDepth: '16-bit EXR + 8-bit JPG', normalFormat: 'OpenGL', dims: '2m × 2m', tileable: true,
+      tools: '光度立体扫描 · Marmoset Toolbag',
+      tags: ['无缝平铺', '湿润质感', '玄武岩', '写实 PBR', '4K 贴图'],
+      summary: '雨后高光对比明显的裂纹岩面材质，精细粗糙度蒙版可直接用于 UE5 地形混合与影视场景铺装。',
+      maps: {
+        albedo: 'assets/market-materials/mat_02/albedo.jpg',
+        normal: 'assets/market-materials/mat_02/normal.jpg',
+        roughness: 'assets/market-materials/mat_02/roughness.jpg',
+        ao: 'assets/market-materials/mat_02/ao.jpg',
+        disp: 'assets/market-materials/mat_02/disp.jpg',
+        metallic: ''
+      }
     },
     {
-      name: '粗粒花岗岩 4K.zip', img: 'assets/market-materials/mat_03/thumb.png', res: '4K PBR',
-      maps: { albedo: 'assets/market-materials/mat_03/albedo.jpg', normal: 'assets/market-materials/mat_03/normal.jpg', roughness: 'assets/market-materials/mat_03/roughness.jpg', ao: 'assets/market-materials/mat_03/ao.jpg', disp: 'assets/market-materials/mat_03/disp.jpg' }
+      id: 'ts3', name: '粗粒花岗岩_4K_PBR.zip', size: '108 MB',
+      img: 'assets/market-materials/mat_03/thumb.png',
+      title: '粗粒原生花岗岩建筑石材', category: '建筑与场景',
+      res: '4K PBR', bitDepth: '8-bit PNG / JPG', normalFormat: 'DirectX', dims: '2m × 2m', tileable: true,
+      tools: '光度立体扫描 · Substance 3D Sampler',
+      tags: ['无缝平铺', '建筑石材', '花岗岩', '写实 PBR', '4K 贴图'],
+      summary: '高颗粒感原生花岗岩建筑石材，支持无缝平铺，适合建筑外立面、台阶、桥墩与园林景观铺装。',
+      maps: {
+        albedo: 'assets/market-materials/mat_03/albedo.jpg',
+        normal: 'assets/market-materials/mat_03/normal.jpg',
+        roughness: 'assets/market-materials/mat_03/roughness.jpg',
+        ao: 'assets/market-materials/mat_03/ao.jpg',
+        disp: 'assets/market-materials/mat_03/disp.jpg',
+        metallic: ''
+      }
     }
   ];
+
+  var EXTRA_FORMAT_PRESETS = [
+    { key: 'usd', ext: 'USD', name: 'OpenUSD + MaterialX（推荐）', spec: '跨软件通用 · PBR 材质绑定', size: '41.2 MB' },
+    { key: 'ue5', ext: 'UE5', name: 'Unreal Engine 5 资产包', spec: 'UE 5.3+ · Nanite / Lumen 就绪', size: '68.5 MB' },
+    { key: 'blender', ext: 'BLEND', name: 'Blender 原生工程', spec: 'Blender 4.0+ · Cycles / EEVEE', size: '44.0 MB' },
+    { key: 'fbx', ext: 'FBX', name: 'FBX 通用交换格式', spec: 'FBX 2020 · 含独立 PBR 贴图目录', size: '36.8 MB' },
+    { key: 'unity', ext: 'UNITY', name: 'Unity URP / HDRP 资产包', spec: 'Unity 2022.3+ · 预制体材质球', size: '52.4 MB' },
+    { key: 'c4d', ext: 'C4D', name: 'Cinema 4D / Octane 工程', spec: 'C4D 2024+ · 节点材质已配置', size: '46.1 MB' }
+  ];
+
+  var TEX_CHANNELS = [
+    { key: 'albedo', label: 'Base Color / Albedo', req: true, file: 'albedo_4k.jpg' },
+    { key: 'normal', label: 'Normal 法线', req: true, file: 'normal_4k.jpg' },
+    { key: 'roughness', label: 'Roughness 粗糙度', req: true, file: 'roughness_4k.jpg' },
+    { key: 'ao', label: 'Ambient Occlusion', req: false, file: 'ao_4k.jpg' },
+    { key: 'disp', label: 'Displacement / Height', req: false, file: 'disp_4k.exr' },
+    { key: 'metallic', label: 'Metallic 金属度', req: false, file: 'metallic_4k.png' }
+  ];
+
+  var SUGGESTED_TAGS = ['写实 PBR', '游戏就绪', 'Nanite 兼容', '中式古建', '无缝平铺', '4K 贴图', '硬表面', '扫描写实', '影视特写'];
+
+  var st = {
+    mode: 'studio', // 'studio' | 'editor'
+    tab: 'works',   // 'works' | 'earnings' | 'cert'
+    editingId: null,
+    editingStatus: 'draft',
+    activeTexSlot: '',
+    kycOpen: false,
+    kycMethod: 'bank',
+    kycAfterWithdraw: false,
+    ed: null
+  };
+
+  function makeFreshEditor(type) {
+    var t = type || 'Models';
+    return {
+      type: t,
+      sampleId: '',
+      primaryFileName: '',
+      primaryFileSize: '',
+      autoParsed: false,
+      glbUrl: '',
+      image: '',
+      formats: [],
+      maps: { albedo: '', normal: '', roughness: '', ao: '', disp: '', metallic: '' },
+      enable3dPreview: true,
+      lightPreset: 'studio', // 'studio' | 'outdoor' | 'rim'
+      gallery: [],
+      title: '',
+      category: t === 'Materials' ? '自然与环境' : '道具与器物',
+      tags: [],
+      tagDraft: '',
+      summary: '',
+      polys: '',
+      verts: '',
+      dims: '',
+      resolution: '4K PBR',
+      topology: '四边面为主 (Quad)',
+      tools: 'Blender · Substance 3D Painter',
+      bitDepth: '16-bit EXR + 8-bit JPG',
+      normalFormat: 'OpenGL',
+      tileable: true,
+      uv: true,
+      pbr: true,
+      manifold: true,
+      rigged: false,
+      animated: false,
+      lods: false,
+      isAi: false,
+      rightsConfirmed: true,
+      priceMode: 'paid',
+      pricePersonal: 28,
+      priceEnterprise: 140
+    };
+  }
+
+  function loadWorkIntoEditor(w) {
+    var ed = makeFreshEditor(w.type || 'Models');
+    ed.primaryFileName = (w.formats && w.formats[0] && w.formats[0].fileName) || (w.title + (w.type === 'Materials' ? '_PBR.zip' : '.glb'));
+    ed.primaryFileSize = (w.formats && w.formats[0] && w.formats[0].size) || '38.4 MB';
+    ed.autoParsed = true;
+    ed.glbUrl = w.glbUrl || '';
+    ed.image = w.image || '';
+    ed.formats = Array.isArray(w.formats) ? w.formats.slice() : [];
+    if (w.materialMaps) {
+      ed.maps = Object.assign({ albedo: '', normal: '', roughness: '', ao: '', disp: '', metallic: '' }, w.materialMaps);
+    }
+    ed.enable3dPreview = w.enable3dPreview !== false;
+    ed.gallery = Array.isArray(w.gallery) ? w.gallery.slice() : [];
+    ed.title = w.title || '';
+    ed.category = w.category || (w.type === 'Materials' ? '自然与环境' : '道具与器物');
+    ed.tags = Array.isArray(w.tags) ? w.tags.slice() : [];
+    ed.summary = w.summary || '';
+    var qa = w.qa || {};
+    ed.polys = qa.polys || '';
+    ed.verts = qa.verts || '';
+    ed.dims = qa.dims || '';
+    ed.resolution = qa.tex || '4K PBR';
+    ed.topology = qa.topology || '四边面为主 (Quad)';
+    ed.tools = qa.tools || 'Blender · Substance 3D Painter';
+    ed.bitDepth = qa.bitDepth || '16-bit EXR + 8-bit JPG';
+    ed.normalFormat = qa.normalFormat || 'OpenGL';
+    ed.tileable = qa.tileable !== false;
+    ed.uv = qa.uv !== false;
+    ed.pbr = qa.pbr !== false;
+    ed.manifold = qa.manifold !== false;
+    ed.rigged = Boolean(qa.rigged);
+    ed.animated = Boolean(qa.animated);
+    ed.lods = Boolean(qa.lods);
+    ed.isAi = Boolean(w.originTier && w.originTier !== 'human');
+    ed.rightsConfirmed = true;
+    var pp = Number(w.pricePersonal) || 0;
+    ed.priceMode = pp > 0 ? 'paid' : 'free';
+    ed.pricePersonal = pp > 0 ? pp : 28;
+    ed.priceEnterprise = Number(w.priceEnterprise) || (ed.isAi ? ed.pricePersonal : ed.pricePersonal * 5);
+    st.editingId = w.id;
+    st.editingStatus = w.status || 'draft';
+    st.ed = ed;
+    st.mode = 'editor';
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function applyModelSample(smp) {
+    var ed = st.ed;
+    ed.sampleId = smp.id;
+    ed.primaryFileName = smp.name;
+    ed.primaryFileSize = smp.size;
+    ed.autoParsed = true;
+    ed.glbUrl = smp.glbUrl;
+    ed.image = smp.img;
+    ed.polys = smp.polys;
+    ed.verts = smp.verts;
+    ed.dims = smp.dims;
+    ed.resolution = smp.res;
+    ed.topology = smp.topology;
+    ed.tools = smp.tools;
+    ed.uv = true;
+    ed.pbr = true;
+    ed.manifold = true;
+    ed.formats = [
+      { key: 'glb', ext: 'GLB', name: '主交换文件 (glTF 2.0)', fileName: smp.name, spec: smp.polys + ' · ' + smp.res, size: smp.size, primary: true },
+      { key: 'usd', ext: 'USD', name: 'OpenUSD + MaterialX（推荐）', fileName: smp.name.replace('.glb', '.usdz'), spec: '跨软件通用 · PBR 材质绑定', size: '41.2 MB' }
+    ];
+    if (!ed.title) ed.title = smp.title;
+    if (!ed.summary) ed.summary = smp.summary;
+    ed.category = smp.category;
+    if (!ed.tags.length) ed.tags = smp.tags.slice();
+    ed.gallery = smp.gallery.slice();
+  }
+
+  function applyMaterialSample(smp) {
+    var ed = st.ed;
+    ed.sampleId = smp.id;
+    ed.primaryFileName = smp.name;
+    ed.primaryFileSize = smp.size;
+    ed.autoParsed = true;
+    ed.glbUrl = '';
+    ed.image = smp.img;
+    ed.maps = Object.assign({}, smp.maps);
+    ed.resolution = smp.res;
+    ed.bitDepth = smp.bitDepth;
+    ed.normalFormat = smp.normalFormat;
+    ed.dims = smp.dims;
+    ed.tileable = smp.tileable;
+    ed.tools = smp.tools;
+    ed.formats = [
+      { key: 'pbr_zip', ext: 'ZIP', name: 'PBR 全通道贴图包', fileName: smp.name, spec: smp.res + ' · ' + smp.normalFormat + ' 法线', size: smp.size, primary: true }
+    ];
+    if (!ed.title) ed.title = smp.title;
+    if (!ed.summary) ed.summary = smp.summary;
+    ed.category = smp.category;
+    if (!ed.tags.length) ed.tags = smp.tags.slice();
+    ed.gallery = [
+      { img: smp.maps.albedo, label: 'Base Color' },
+      { img: smp.maps.normal, label: 'Normal 法线' },
+      { img: smp.maps.roughness, label: 'Roughness' }
+    ];
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -465,75 +987,744 @@ function navTo(page, params) {
   function toast(msg, tone) {
     var el = document.getElementById('cs-toast');
     if (!el) return;
-    var kind = tone || 'success';
-    el.className = 'cs-toast toast--' + kind + ' show';
+    el.className = 'cs-toast toast--' + (tone || 'success') + ' show';
     el.textContent = msg;
     clearTimeout(toastTm);
     toastTm = setTimeout(function () { el.classList.remove('show'); }, 2800);
   }
 
-  function renderOnboarding(prof) {
+  function getEditorReadiness(ed) {
+    var isMat = ed.type === 'Materials';
+    var hasFiles = isMat
+      ? Boolean(ed.maps.albedo && ed.maps.normal && ed.maps.roughness)
+      : Boolean(ed.primaryFileName);
+    var hasMedia = Boolean(ed.image);
+    var hasInfo = Boolean((ed.title || '').trim().length >= 2 && ed.category);
+    var hasTech = isMat
+      ? Boolean(ed.resolution && ed.normalFormat && ed.dims)
+      : Boolean(ed.polys && ed.resolution);
+    var hasAi = Boolean(ed.rightsConfirmed);
+    var hasPrice = ed.priceMode === 'free' || Number(ed.pricePersonal) > 0;
+    var items = [
+      { id: 'sec-files', title: '资产文件与格式包', ok: hasFiles, hint: isMat ? '需 3 项核心贴图' : '需上传主文件' },
+      { id: 'sec-media', title: '封面与 3D 预览', ok: hasMedia, hint: '需主封面图' },
+      { id: 'sec-info', title: '基础信息与标签', ok: hasInfo, hint: '需填写标题' },
+      { id: 'sec-tech', title: '技术规格与质检', ok: hasTech, hint: '需补全规格' },
+      { id: 'sec-ai', title: 'AI 声明与合规', ok: hasAi, hint: '需确认权属' },
+      { id: 'sec-pricing', title: '授权与定价', ok: hasPrice, hint: '需确认定价' }
+    ];
+    var done = items.filter(function (x) { return x.ok; }).length;
+    return { items: items, done: done, total: items.length, allOk: done === items.length };
+  }
+
+  function openNewEditor(defaultType) {
+    if (!window.PBRMAX_CREATOR.isVerified()) {
+      try { window.parent.postMessage({ type: 'pbrmax-open-creator-onboard', afterPublish: true }, '*'); return; } catch (_) {}
+      return;
+    }
+    st.editingId = null;
+    st.editingStatus = 'new';
+    st.ed = makeFreshEditor(defaultType || 'Models');
+    st.mode = 'editor';
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function saveEditorWork(targetStatus) {
+    var ed = st.ed;
+    var ready = getEditorReadiness(ed);
+    var isDraft = targetStatus === 'draft';
+    if (!isDraft && !ready.allOk) {
+      var firstMiss = ready.items.find(function (x) { return !x.ok; });
+      toast('请先完成「' + (firstMiss ? firstMiss.title : '必填项') + '」后再提交上架', 'warn');
+      if (firstMiss) {
+        var el = document.getElementById(firstMiss.id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+    var isMat = ed.type === 'Materials';
+    var title = (ed.title || '').trim() || (isMat ? '未命名 PBR 材质草稿' : '未命名 3D 资产草稿');
+    var fallbackImg = isMat ? 'assets/market-materials/mat_01/thumb.png' : 'assets/hero-models/thumb_01.png';
+    var fallbackGlb = isMat ? '' : (ed.glbUrl || 'assets/hero-models/hero_01_stone_lantern.glb');
+    var pPer = ed.priceMode === 'free' ? 0 : Math.max(1, parseInt(ed.pricePersonal, 10) || 28);
+    var pEnt = ed.priceMode === 'free' ? 0 : (ed.isAi ? pPer : Math.max(1, parseInt(ed.priceEnterprise, 10) || pPer * 5));
+
+    var saved = window.PBRMAX_CREATOR.publishWork({
+      id: st.editingId || undefined,
+      status: isDraft ? 'draft' : 'published',
+      title: title,
+      type: ed.type,
+      category: ed.category,
+      isAi: ed.isAi,
+      pricePersonal: pPer,
+      priceEnterprise: pEnt,
+      image: ed.image || fallbackImg,
+      glbUrl: isMat ? '' : fallbackGlb,
+      materialMaps: isMat ? Object.assign({}, ed.maps) : null,
+      formats: ed.formats.slice(),
+      gallery: ed.gallery.slice(),
+      enable3dPreview: ed.enable3dPreview,
+      tags: ed.tags.slice(),
+      polys: ed.polys || '24.2k Tris',
+      verts: ed.verts || '12.6k',
+      dims: ed.dims || (isMat ? '2m × 2m' : '64 × 64 × 178 cm'),
+      resolution: ed.resolution || '4K PBR',
+      topology: ed.topology,
+      tools: ed.tools,
+      bitDepth: ed.bitDepth,
+      normalFormat: ed.normalFormat,
+      tileable: ed.tileable,
+      uv: ed.uv,
+      pbr: ed.pbr,
+      manifold: ed.manifold,
+      rigged: ed.rigged,
+      animated: ed.animated,
+      lods: ed.lods,
+      summary: ed.summary
+    });
+
+    st.editingId = saved.id;
+    st.editingStatus = saved.status;
+    st.mode = 'studio';
+    st.tab = 'works';
+    render();
+    if (isDraft) {
+      toast('已保存草稿「' + saved.title + '」（草稿仅在工作室可见，不会对外展示）', 'info');
+    } else {
+      toast('已上架「' + saved.title + '」，同步展示至创作者市场与你的个人主页');
+    }
+  }
+
+  function renderUncertifiedGate() {
     var root = document.getElementById('cs-root');
     root.innerHTML =
-      '<div class="cs-onboard">' +
-        '<div class="cs-hd">' +
-          '<div class="cs-hd-l">' +
-            '<div class="cs-title-row">' +
-              '<h1 class="cs-h1">开通创作者工作室</h1>' +
-              '<span class="cs-badge"><span class="cs-badge-dot"></span>上架免身份证 · 80% 分成</span>' +
-            '</div>' +
-            '<p class="cs-sub">完善展示信息并签署原创与 AI 透明协议即可发布作品；收益按 T+7 账期托管，仅在提现绑定收款账户时才需要实名认证。</p>' +
-          '</div>' +
-          '<div class="cs-hd-r">' +
-            '<button type="button" class="cs-btn-sec" id="cs-back-dash">← 返回个人中心</button>' +
+      '<div class="cs-gate">' +
+        '<div class="cs-gate-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>' +
+        '<h1>尚未开通创作者工作室</h1>' +
+        '<p>点击下方按钮打开创作者开通弹窗，完善展示名与专属短链即可开始发布 3D 模型与 PBR 材质（上架免身份证 · 80% 分成 · T+7 账期）。</p>' +
+        '<div class="cs-gate-acts">' +
+          '<button type="button" class="cs-btn-sec" id="cs-gate-back">← 返回创作者市场</button>' +
+          '<button type="button" class="cs-btn-accent" id="cs-gate-open">开通创作者工作室</button>' +
+        '</div>' +
+      '</div>';
+    document.getElementById('cs-gate-back').onclick = function () { navTo('discover', { mode: 'market' }); };
+    document.getElementById('cs-gate-open').onclick = function () {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'pbrmax-open-creator-onboard', afterPublish: false }, '*');
+          return;
+        }
+      } catch (_) {}
+      window.PBRMAX_CREATOR.certify({ displayName: '林蔚', handle: 'linwei_3d' });
+      render();
+    };
+  }
+
+  function renderEditor() {
+    var root = document.getElementById('cs-root');
+    var ed = st.ed || makeFreshEditor('Models');
+    st.ed = ed;
+    var isMat = ed.type === 'Materials';
+    var ready = getEditorReadiness(ed);
+    var cats = window.PBRMAX_CREATOR.CATEGORIES;
+    var pPer = ed.priceMode === 'paid' ? (Number(ed.pricePersonal) || 0) : 0;
+    var pEnt = ed.priceMode === 'paid' ? (ed.isAi ? pPer : (Number(ed.priceEnterprise) || 0)) : 0;
+    var netPer = (pPer * 0.8).toFixed(2);
+    var netEnt = (pEnt * 0.8).toFixed(2);
+    var mappedTexCount = TEX_CHANNELS.filter(function (c) { return Boolean(ed.maps[c.key]); }).length;
+
+    var statusPill = st.editingStatus === 'published'
+      ? '<span class="cs-pill live">已上架 · 编辑中</span>'
+      : (st.editingId ? '<span class="cs-pill draft">草稿</span>' : '<span class="cs-pill off">新建资产</span>');
+
+    // Section 1: Files & Formats (Model vs Material)
+    var sec1Body = '';
+    if (!isMat) {
+      sec1Body =
+        '<div class="ed-dropzone' + (ed.primaryFileName ? ' has-file' : '') + '" id="ed-drop-main">' +
+          (ed.primaryFileName
+            ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
+                '<div class="ed-fmt-l">' +
+                  '<span class="ed-fmt-ext">GLB</span>' +
+                  '<div><div class="ed-fmt-name">' + esc(ed.primaryFileName) + '</div><div class="ed-fmt-sub">' + esc(ed.primaryFileSize || '38.4 MB') + ' · 主文件已就绪</div></div>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px">' +
+                  '<button type="button" class="cs-btn-sec" id="ed-replace-main">更换主文件</button>' +
+                '</div>' +
+              '</div>' +
+              (ed.autoParsed ? '<div class="ed-parsed-bar"><span><b>✓ 自动解析完成</b> · 已读取面数 (' + esc(ed.polys) + ')、物理尺寸 (' + esc(ed.dims) + ') 与 UV 规范并回填至第 4 项</span><span class="cs-mono" style="color:#33CD96">glTF 2.0 校验通过</span></div>' : '')
+            : '<div class="ed-drop-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>' +
+              '<div class="ed-drop-t">拖拽或点击上传主 3D 模型文件</div>' +
+              '<div class="ed-drop-s">支持 .glb / .gltf / .fbx / .obj / .usd / .usdz / .blend（上传后将自动解析面数、尺寸与贴图规范）</div>') +
+        '</div>' +
+
+        '<div class="ed-demo-strip">' +
+          '<span class="ed-demo-lbl">快速体验：一键载入示范 3D 模型并自动解析技术规格</span>' +
+          '<div class="ed-sample-grid">' +
+            MODEL_SAMPLES.map(function (s) {
+              return '<button type="button" class="ed-sample-opt' + (ed.sampleId === s.id ? ' active' : '') + '" data-load-ms="' + s.id + '">' +
+                '<img src="' + esc(s.img) + '" alt="" />' +
+                '<div class="ed-sample-meta"><span class="ed-sample-name">' + esc(s.name) + '</span><span class="ed-sample-sub">' + esc(s.polys) + ' · ' + esc(s.size) + '</span></div>' +
+              '</button>';
+            }).join('') +
           '</div>' +
         '</div>' +
 
-        '<form id="cs-ob-form" style="display:flex;flex-direction:column;gap:14px">' +
-          '<div class="cs-card">' +
-            '<div class="cs-step-hd"><span class="cs-step-num">1</span><div><div class="cs-card-title">创作者主页资料</div><div class="cs-card-desc">用于创作者市场署名展示，无需上传身份证或银行卡</div></div></div>' +
-            '<div class="cs-grid-2">' +
-              '<div class="cs-field"><label for="ob-name">创作者昵称 *</label><input id="ob-name" class="cs-input" type="text" required value="' + esc(prof.displayName || '林蔚') + '" placeholder="展示在个人主页与市场卡片" /></div>' +
-              '<div class="cs-field"><label for="ob-spec">擅长方向</label><input id="ob-spec" class="cs-input" type="text" value="' + esc(prof.specialty || '写实建筑道具 · 硬表面 3D') + '" placeholder="如：古建构件 · PBR 材质" /></div>' +
-            '</div>' +
-            '<div class="cs-field"><label for="ob-port">个人作品集链接（选填）</label><input id="ob-port" class="cs-input" type="url" value="' + esc(prof.portfolioUrl || '') + '" placeholder="https://artstation.com/..." /></div>' +
+        '<div class="cs-field">' +
+          '<label><span>附加格式交付包（参照 Fab 多格式规范，买家购买后可按软件按需下载）</span><span class="cs-mono" style="color:#8A8A8A">' + ed.formats.length + ' 个交付包</span></label>' +
+          (ed.formats.length
+            ? '<div class="ed-fmt-list">' + ed.formats.map(function (f, i) {
+                return '<div class="ed-fmt-row">' +
+                  '<div class="ed-fmt-l">' +
+                    '<span class="ed-fmt-ext">' + esc(f.ext) + '</span>' +
+                    '<div><div class="ed-fmt-name">' + esc(f.name) + (f.primary ? ' <span class="cs-pill live" style="margin-left:4px">主文件</span>' : '') + '</div><div class="ed-fmt-sub">' + esc(f.fileName || '') + ' · ' + esc(f.spec || '') + ' · ' + esc(f.size || '') + '</div></div>' +
+                  '</div>' +
+                  (!f.primary ? '<button type="button" class="cs-btn-txt danger" data-rm-fmt="' + i + '">移除</button>' : '') +
+                '</div>';
+              }).join('') + '</div>'
+            : '<div class="cs-hint">上传主文件后，可按需添加 OpenUSD、Unreal Engine 5、Blender、FBX 等格式包提升转化率。</div>') +
+          '<div class="ed-fmt-adds">' +
+            EXTRA_FORMAT_PRESETS.map(function (p) {
+              var exists = ed.formats.some(function (x) { return x.key === p.key; });
+              return '<button type="button" class="ed-fmt-add" data-add-fmt="' + p.key + '"' + (exists ? ' disabled' : '') + '>+ ' + esc(p.name) + '</button>';
+            }).join('') +
           '</div>' +
+        '</div>';
+    } else {
+      sec1Body =
+        '<div class="ed-dropzone' + (ed.primaryFileName ? ' has-file' : '') + '" id="ed-drop-main">' +
+          (ed.primaryFileName
+            ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
+                '<div class="ed-fmt-l">' +
+                  '<span class="ed-fmt-ext">ZIP</span>' +
+                  '<div><div class="ed-fmt-name">' + esc(ed.primaryFileName) + '</div><div class="ed-fmt-sub">' + esc(ed.primaryFileSize || '118 MB') + ' · 已自动匹配 ' + mappedTexCount + ' 个贴图通道</div></div>' +
+                '</div>' +
+                '<button type="button" class="cs-btn-sec" id="ed-replace-main">重新导入贴图包</button>' +
+              '</div>' +
+              '<div class="ed-parsed-bar"><span><b>✓ 贴图通道自动识别完成</b> · ' + esc(ed.resolution) + ' · ' + esc(ed.normalFormat) + ' 法线 · ' + (ed.tileable ? '无缝平铺校验通过' : '非平铺') + '</span><span class="cs-mono" style="color:#33CD96">' + mappedTexCount + '/6 通道已绑定</span></div>'
+            : '<div class="ed-drop-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>' +
+              '<div class="ed-drop-t">上传 PBR 贴图压缩包（.zip）自动识别通道，或在下方逐一上传</div>' +
+              '<div class="ed-drop-s">系统按命名后缀（_Albedo / _Normal / _Roughness / _AO / _Disp / _Metallic）自动匹配至对应通道</div>') +
+        '</div>' +
 
-          '<div class="cs-card">' +
-            '<div class="cs-step-hd"><span class="cs-step-num">2</span><div><div class="cs-card-title">发布规范、AI 披露与 T+7 结算说明</div></div></div>' +
-            '<div class="cs-rules">' +
-              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>上架免实名，提现时核验：</strong>基于已验证手机号即可立即上架作品并累计 80% 分成；仅在申请提现绑定银行卡/支付宝时，依法完成实名核验。</div></div>' +
-              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>如实申报 AI 参与：</strong>含 AI 辅助或生成的作品须开启「含 AI」标识；含 AI 作品按现状分发、支持 AI 训练、不签发平台商业授权证书。</div></div>' +
-              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>T+7 账期托管与版权保障：</strong>每笔成交按 80% 计入创作者钱包，7 天无侵权或文件争议后自动转入可提现余额；严禁搬运盗模。</div></div>' +
-            '</div>' +
-            '<div class="cs-onboard-ft">' +
-              '<label class="cs-agree"><input type="checkbox" id="ob-agree" checked /><span>我已阅读并同意《PBRMAX 创作者版权与 AI 透明披露协议》</span></label>' +
-              '<button type="submit" class="cs-btn-pri">同意并立即开通工作室</button>' +
+        '<div class="ed-demo-strip">' +
+          '<span class="ed-demo-lbl">快速体验：一键导入示范 4K PBR 材质包（自动填充全部真实通道贴图）</span>' +
+          '<div class="ed-sample-grid">' +
+            MATERIAL_SAMPLES.map(function (s) {
+              return '<button type="button" class="ed-sample-opt' + (ed.sampleId === s.id ? ' active' : '') + '" data-load-ts="' + s.id + '">' +
+                '<img src="' + esc(s.img) + '" alt="" />' +
+                '<div class="ed-sample-meta"><span class="ed-sample-name">' + esc(s.name) + '</span><span class="ed-sample-sub">' + esc(s.res) + ' · 5 通道 · ' + esc(s.size) + '</span></div>' +
+              '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="cs-field">' +
+          '<label><span>PBR 贴图通道映射（点击任意槽位上传或替换单张贴图）</span><span class="cs-mono" style="color:#33CD96">' + mappedTexCount + ' / 6 已映射</span></label>' +
+          '<div class="ed-tex-grid">' +
+            TEX_CHANNELS.map(function (ch) {
+              var src = ed.maps[ch.key] || '';
+              return '<div class="ed-tex-slot' + (src ? ' mapped' : '') + '">' +
+                '<div class="ed-tex-prev" data-pick-tex="' + ch.key + '" title="点击上传或替换 ' + esc(ch.label) + '">' +
+                  (src
+                    ? '<img src="' + esc(src) + '" alt="' + esc(ch.label) + '" /><button type="button" class="ed-tex-clr" data-clr-tex="' + ch.key + '" title="清空此通道">×</button>'
+                    : '<div class="ed-tex-empty"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg><span>上传 ' + (ch.req ? '必填' : '选填') + '</span></div>') +
+                '</div>' +
+                '<div class="ed-tex-ft">' +
+                  '<span class="ed-tex-k">' + esc(ch.label) + (ch.req ? '<span class="ed-tex-req">*</span>' : '') + '</span>' +
+                  '<span class="ed-tex-st">' + (src ? (ch.key === 'normal' ? ed.normalFormat : '已绑定') : '未上传') + '</span>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+    }
+
+    // Section 4: Technical Details (Model vs Material)
+    var sec4Body = !isMat
+      ? '<div class="cs-grid-3">' +
+          '<div class="cs-field"><label for="ed-polys">三角面数 (Tris) *</label><input id="ed-polys" class="cs-input cs-mono" type="text" value="' + esc(ed.polys) + '" placeholder="如：24.2k Tris" /></div>' +
+          '<div class="cs-field"><label for="ed-verts">顶点数 (Vertices)</label><input id="ed-verts" class="cs-input cs-mono" type="text" value="' + esc(ed.verts) + '" placeholder="如：12.6k" /></div>' +
+          '<div class="cs-field"><label for="ed-dims">真实物理尺寸 (cm)</label><input id="ed-dims" class="cs-input cs-mono" type="text" value="' + esc(ed.dims) + '" placeholder="如：64 × 64 × 178 cm" /></div>' +
+        '</div>' +
+        '<div class="cs-grid-3">' +
+          '<div class="cs-field"><label for="ed-res">最高贴图分辨率 *</label><select id="ed-res" class="cs-select">' +
+            ['2K PBR', '4K PBR', '8K PBR'].map(function (r) { return '<option value="' + r + '"' + (ed.resolution === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="cs-field"><label for="ed-topo">拓扑结构</label><select id="ed-topo" class="cs-select">' +
+            ['四边面为主 (Quad)', '三角面优化 (Triangulated)', '高精度扫描网格 (Scan Mesh)'].map(function (r) { return '<option value="' + r + '"' + (ed.topology === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="cs-field"><label for="ed-tools">制作软件 / 管线</label><input id="ed-tools" class="cs-input" type="text" value="' + esc(ed.tools) + '" placeholder="Blender · Substance 3D" /></div>' +
+        '</div>' +
+        '<div class="cs-field">' +
+          '<label>资产技术特性（将展示在市场详情页的技术参数栏）</label>' +
+          '<div class="cs-cat-pills">' +
+            [
+              { k: 'uv', t: '无重叠 UV' },
+              { k: 'pbr', t: '含 PBR 贴图' },
+              { k: 'manifold', t: '封闭流形' },
+              { k: 'rigged', t: '骨骼绑定 (Rigged)' },
+              { k: 'animated', t: '含动画 (Animated)' },
+              { k: 'lods', t: '多级 LOD' }
+            ].map(function (f) {
+              return '<button type="button" class="cs-cat-pill spec' + (ed[f.k] ? ' active' : '') + '" data-tech-flag="' + f.k + '">' + (ed[f.k] ? '✓ ' : '+ ') + f.t + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>'
+      : '<div class="cs-grid-3">' +
+          '<div class="cs-field"><label for="ed-res">贴图分辨率 *</label><select id="ed-res" class="cs-select">' +
+            ['2K PBR', '4K PBR', '8K PBR'].map(function (r) { return '<option value="' + r + '"' + (ed.resolution === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="cs-field"><label for="ed-bit">色彩位深</label><select id="ed-bit" class="cs-select">' +
+            ['16-bit EXR + 8-bit JPG', '16-bit PNG / EXR', '8-bit PNG / JPG'].map(function (r) { return '<option value="' + r + '"' + (ed.bitDepth === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="cs-field"><label for="ed-dims">物理覆盖尺寸 *</label><input id="ed-dims" class="cs-input cs-mono" type="text" value="' + esc(ed.dims) + '" placeholder="如：2m × 2m" /></div>' +
+        '</div>' +
+        '<div class="cs-grid-2">' +
+          '<div class="cs-field">' +
+            '<label>法线贴图坐标系（Normal Format）*</label>' +
+            '<div class="cs-seg" role="group">' +
+              '<button type="button" data-nfmt="OpenGL"' + (ed.normalFormat === 'OpenGL' ? ' class="active"' : '') + '>OpenGL (Blender / Maya)</button>' +
+              '<button type="button" data-nfmt="DirectX"' + (ed.normalFormat === 'DirectX' ? ' class="active"' : '') + '>DirectX (UE5 / 3ds Max)</button>' +
             '</div>' +
           '</div>' +
-        '</form>' +
+          '<div class="cs-field"><label for="ed-tools">采集 / 制作方式</label><input id="ed-tools" class="cs-input" type="text" value="' + esc(ed.tools) + '" placeholder="光度立体扫描 · Substance Designer" /></div>' +
+        '</div>' +
+        '<div class="cs-cat-pills">' +
+          '<button type="button" class="cs-cat-pill spec' + (ed.tileable ? ' active' : '') + '" data-tech-flag="tileable">' + (ed.tileable ? '✓ ' : '+ ') + '支持无缝平铺 (Seamless Tileable)</button>' +
+        '</div>';
+
+    root.innerHTML =
+      '<div class="ed-wrap">' +
+        '<div class="ed-topbar">' +
+          '<div class="ed-topbar-in">' +
+            '<div class="ed-top-l">' +
+              '<button type="button" class="cs-btn-sec" id="ed-back-btn">← 返回作品管理</button>' +
+              '<span class="ed-top-title">' + (st.editingId ? '编辑市场资产' : '发布新资产到创作者市场') + '</span>' +
+              statusPill +
+            '</div>' +
+            '<div class="ed-top-r">' +
+              '<button type="button" class="cs-btn-sec" id="ed-save-draft">保存草稿</button>' +
+              '<button type="button" class="cs-btn-accent" id="ed-submit-pub">' + (ready.allOk ? '提交并上架到市场' : ('提交上架（还差 ' + (ready.total - ready.done) + ' 项）')) + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="ed-body">' +
+          /* Left Sticky Fab Checklist Sidebar */
+          '<aside class="ed-side">' +
+            '<div class="ed-check-card">' +
+              '<div class="ed-check-hd"><span>发布前自检清单</span><span class="ed-check-cnt">' + ready.done + '/' + ready.total + ' 就绪</span></div>' +
+              '<div class="ed-prog"><div class="ed-prog-bar" style="width:' + Math.round((ready.done / ready.total) * 100) + '%"></div></div>' +
+              '<div class="ed-nav-list">' +
+                ready.items.map(function (it, idx) {
+                  return '<button type="button" class="ed-nav-item' + (it.ok ? ' ok' : '') + '" data-jump-sec="' + it.id + '">' +
+                    '<span class="ed-nav-l"><span class="ed-nav-num">' + (it.ok ? '✓' : (idx + 1)) + '</span><span>' + it.title + '</span></span>' +
+                    '<span class="ed-nav-st">' + (it.ok ? '已就绪' : it.hint) + '</span>' +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+
+            '<div class="ed-payout-box">' +
+              '<div class="ed-check-hd" style="font-size:12px"><span>收益预估（80% 分成）</span><span class="cs-mono" style="font-size:11px;color:#7C7C7C">T+7 账期</span></div>' +
+              (ed.priceMode === 'free'
+                ? '<div class="ed-payout-row"><span>分发方式</span><strong>免费共享</strong></div>'
+                : (ed.isAi
+                    ? '<div class="ed-payout-row"><span>单笔定价</span><strong>' + pPer + ' 积分</strong></div><div class="ed-payout-row"><span>创作者实得</span><strong class="ok">¥' + netPer + '</strong></div>'
+                    : '<div class="ed-payout-row"><span>个人非商实得</span><strong class="ok">¥' + netPer + '</strong></div><div class="ed-payout-row"><span>企业商用实得</span><strong class="ok">¥' + netEnt + '</strong></div>')) +
+              '<div class="cs-hint">1 积分 = ¥1.00，提现时再按需核验实名。</div>' +
+            '</div>' +
+          '</aside>' +
+
+          /* Right 6-Section Form Column */
+          '<div class="ed-main">' +
+            /* Section 1: Files & Formats */
+            '<section class="cs-card ed-sec" id="sec-files">' +
+              '<div class="cs-card-hd">' +
+                '<div class="cs-card-title"><span class="ed-sec-num">1</span>资产文件与格式包</div>' +
+                '<div class="cs-seg" role="group" aria-label="资产类型">' +
+                  '<button type="button" data-ed-type="Models"' + (!isMat ? ' class="active"' : '') + '>3D 模型 (Models)</button>' +
+                  '<button type="button" data-ed-type="Materials"' + (isMat ? ' class="active"' : '') + '>PBR 材质 (Materials)</button>' +
+                '</div>' +
+              '</div>' +
+              sec1Body +
+            '</section>' +
+
+            /* Section 2: Media & 3D Preview */
+            '<section class="cs-card ed-sec" id="sec-media">' +
+              '<div class="cs-card-hd">' +
+                '<div><div class="cs-card-title"><span class="ed-sec-num">2</span>封面与 3D 预览展示</div><div class="cs-card-desc">参照 Fab 展示规范：清晰无水印主封面 + 交互式 3D 视口预览 + 线框/贴图补充画廊</div></div>' +
+                '<span class="ed-sec-tag' + (ed.image ? '' : ' muted') + '">' + (ed.image ? '✓ 主封面已设置' : '待设置封面') + '</span>' +
+              '</div>' +
+              '<div class="ed-media-top">' +
+                '<div class="ed-cover-box">' +
+                  (ed.image
+                    ? '<img src="' + esc(ed.image) + '" alt="主封面预览" />'
+                    : '<div class="ed-tex-empty"><span>上传资产后自动生成主封面</span></div>') +
+                  (ed.enable3dPreview && ed.image ? '<span class="ed-cover-3d"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>3D</span>' : '') +
+                  (ed.resolution ? '<span class="ed-cover-res">' + esc(ed.resolution) + '</span>' : '') +
+                '</div>' +
+                '<div class="ed-media-ctrl">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">' +
+                    '<div><div style="font-size:13px;font-weight:500;color:#FFFFFF">开启市场卡片与详情页 3D 实时预览</div><div class="cs-hint">开启后卡片左下角展示 3D 角标，买家购买前可 360° 旋转检查拓扑与 PBR 光照</div></div>' +
+                    '<button type="button" class="cs-toggle' + (ed.enable3dPreview ? ' on' : '') + '" id="ed-3d-tog" role="switch" aria-checked="' + ed.enable3dPreview + '"></button>' +
+                  '</div>' +
+                  '<div class="cs-field">' +
+                    '<label>3D 视口默认光照环境</label>' +
+                    '<div class="cs-seg" role="group">' +
+                      '<button type="button" data-light="studio"' + (ed.lightPreset === 'studio' ? ' class="active"' : '') + '>标准棚拍光</button>' +
+                      '<button type="button" data-light="outdoor"' + (ed.lightPreset === 'outdoor' ? ' class="active"' : '') + '>自然户外光</button>' +
+                      '<button type="button" data-light="rim"' + (ed.lightPreset === 'rim' ? ' class="active"' : '') + '>暗调轮廓光</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+                    '<button type="button" class="cs-btn-sec" id="ed-upload-cover">上传自定义封面</button>' +
+                    '<button type="button" class="cs-btn-txt" id="ed-snap-cover">从 3D 视口重置封面</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="cs-field">' +
+                '<label><span>补充画廊图（渲染特写、线框图、UV 展开或贴图通道，最多 4 张）</span><span class="cs-mono" style="color:#8A8A8A">' + ed.gallery.length + ' / 4</span></label>' +
+                '<div class="ed-gal-row">' +
+                  ed.gallery.map(function (g, idx) {
+                    return '<div class="ed-gal-slot">' +
+                      '<img src="' + esc(g.img) + '" alt="' + esc(g.label) + '" />' +
+                      '<span class="ed-gal-cap">' + esc(g.label) + '</span>' +
+                      '<button type="button" class="ed-tex-clr" data-rm-gal="' + idx + '" title="移除">×</button>' +
+                    '</div>';
+                  }).join('') +
+                  (ed.gallery.length < 4 ? '<button type="button" class="ed-gal-add" id="ed-add-gal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg><span>添加画廊图</span></button>' : '') +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+
+            /* Section 3: General Details & Tags */
+            '<section class="cs-card ed-sec" id="sec-info">' +
+              '<div class="cs-card-hd">' +
+                '<div class="cs-card-title"><span class="ed-sec-num">3</span>基础信息与搜索标签</div>' +
+              '</div>' +
+              '<div class="cs-field">' +
+                '<label for="ed-title"><span>作品标题 *</span><span class="cs-mono" id="ed-title-cnt" style="color:#7C7C7C">' + (ed.title || '').length + ' / 60</span></label>' +
+                '<input id="ed-title" class="cs-input" type="text" maxlength="60" value="' + esc(ed.title) + '" placeholder="' + (isMat ? '例如：潮湿苔藓风化岩石 4K 无缝材质' : '例如：东方庭院青石雕花灯笼（4K PBR）') + '" />' +
+              '</div>' +
+              '<div class="cs-field">' +
+                '<label>市场主分类 *</label>' +
+                '<div class="cs-cat-pills">' +
+                  cats.map(function (c) {
+                    return '<button type="button" class="cs-cat-pill' + (ed.category === c ? ' active' : '') + '" data-ed-cat="' + esc(c) + '">' + esc(c) + '</button>';
+                  }).join('') +
+                '</div>' +
+              '</div>' +
+              '<div class="cs-field">' +
+                '<label><span>搜索标签（回车添加，最多 10 个，帮助买家与 MCP Agent 精准检索）</span><span class="cs-mono" style="color:#7C7C7C">' + ed.tags.length + ' / 10</span></label>' +
+                '<div class="ed-tag-box">' +
+                  ed.tags.map(function (t, i) {
+                    return '<span class="ed-tag"><span>' + esc(t) + '</span><button type="button" data-rm-tag="' + i + '" aria-label="移除标签">×</button></span>';
+                  }).join('') +
+                  '<input id="ed-tag-inp" class="ed-tag-inp" type="text" value="' + esc(ed.tagDraft || '') + '" placeholder="输入关键词后按 Enter..." />' +
+                '</div>' +
+                '<div class="ed-sug-tags">' +
+                  '<span style="font-size:11px;color:#6E6E6E">推荐标签：</span>' +
+                  SUGGESTED_TAGS.filter(function (t) { return ed.tags.indexOf(t) === -1; }).slice(0, 6).map(function (t) {
+                    return '<button type="button" class="ed-sug-tag" data-add-tag="' + esc(t) + '">+ ' + esc(t) + '</button>';
+                  }).join('') +
+                '</div>' +
+              '</div>' +
+              '<div class="cs-field">' +
+                '<label for="ed-sum"><span>作品描述与使用说明</span><button type="button" class="cs-btn-txt" id="ed-fill-tpl" style="height:22px">填入规范模板</button></label>' +
+                '<textarea id="ed-sum" class="cs-textarea" placeholder="说明适用场景、模型拆分方式、贴图通道、引擎导入注意事项等">' + esc(ed.summary) + '</textarea>' +
+              '</div>' +
+            '</section>' +
+
+            /* Section 4: Technical Details */
+            '<section class="cs-card ed-sec" id="sec-tech">' +
+              '<div class="cs-card-hd">' +
+                '<div><div class="cs-card-title"><span class="ed-sec-num">4</span>技术规格与质检信息</div><div class="cs-card-desc">上传文件后已自动提取核心参数，可结合实际工程手动校对</div></div>' +
+                '<span class="ed-sec-tag' + (ed.autoParsed ? '' : ' muted') + '">' + (ed.autoParsed ? '已自动解析' : '待上传解析或手填') + '</span>' +
+              '</div>' +
+              sec4Body +
+            '</section>' +
+
+            /* Section 5: AI Disclosure & Compliance */
+            '<section class="cs-card ed-sec" id="sec-ai">' +
+              '<div class="cs-card-hd">' +
+                '<div><div class="cs-card-title"><span class="ed-sec-num">5</span>AI 声明与原创合规</div><div class="cs-card-desc">须如实声明作品是否包含 AI 生成或辅助内容，将决定市场标识与商业授权证书规则</div></div>' +
+              '</div>' +
+              '<div class="ed-ai-grid">' +
+                '<button type="button" class="ed-ai-opt' + (!ed.isAi ? ' active' : '') + '" data-ed-ai="0">' +
+                  '<div class="ed-ai-top"><span class="ed-ai-t">不含 AI（人工 / 实景扫描原创）</span><span class="ed-ai-radio"></span></div>' +
+                  '<div class="ed-ai-d">市场卡片无 AI 标签 · 支持个人非商业与企业项目商用授权 · 平台签发正式商业授权证书。</div>' +
+                '</button>' +
+                '<button type="button" class="ed-ai-opt is-ai' + (ed.isAi ? ' active' : '') + '" data-ed-ai="1">' +
+                  '<div class="ed-ai-top"><span class="ed-ai-t">含 AI（AI 生成或 AI 辅助）<span class="cs-pill ai">AI</span></span><span class="ed-ai-radio"></span></div>' +
+                  '<div class="ed-ai-d">市场卡片标注「AI」标识 · 按现状分发，支持 AI 训练 · 不签发平台商业授权证书。</div>' +
+                '</button>' +
+              '</div>' +
+              '<label class="cs-agree"><input type="checkbox" id="ed-rights"' + (ed.rightsConfirmed ? ' checked' : '') + ' /><span>我确认对该作品及所附贴图拥有完整版权或合法分发授权，不含未授权第三方资产。</span></label>' +
+            '</section>' +
+
+            /* Section 6: Licensing & Pricing */
+            '<section class="cs-card ed-sec" id="sec-pricing">' +
+              '<div class="cs-card-hd">' +
+                '<div><div class="cs-card-title"><span class="ed-sec-num">6</span>授权方案与定价</div><div class="cs-card-desc">1 积分 = ¥1.00 · 创作者享 80% 交易分成 · 成交后按 T+7 账期转入可提现余额</div></div>' +
+                '<div class="cs-seg" role="group" aria-label="定价方式">' +
+                  '<button type="button" data-ed-pm="paid"' + (ed.priceMode === 'paid' ? ' class="active"' : '') + '>积分售卖</button>' +
+                  '<button type="button" data-ed-pm="free"' + (ed.priceMode === 'free' ? ' class="active"' : '') + '>免费共享</button>' +
+                '</div>' +
+              '</div>' +
+              (ed.priceMode === 'free'
+                ? '<div class="cs-switch-note"><strong>免费共享模式：</strong>所有注册用户可 0 积分获取并下载该资产，适合作品集引流与社区口碑积累。</div>'
+                : (ed.isAi
+                    ? '<div class="ed-price-card">' +
+                        '<div class="ed-price-hd"><span class="ed-price-t">含 AI 作品统一定价（积分）</span><span class="ed-price-net">预计每笔实得 ¥' + netPer + ' (80%)</span></div>' +
+                        '<input id="ed-p-per" class="cs-input cs-mono" type="number" min="1" max="5000" value="' + ed.pricePersonal + '" />' +
+                        '<div class="ed-quick-pts">' +
+                          [12, 18, 28, 48].map(function (v) { return '<button type="button" class="ed-quick-pt" data-qpt="' + v + '">' + v + ' 积分</button>'; }).join('') +
+                        '</div>' +
+                        '<div class="cs-hint">含 AI 作品仅设置单一积分定价，按现状分发且不区分企业商用授权等级。</div>' +
+                      '</div>'
+                    : '<div class="cs-grid-2">' +
+                        '<div class="ed-price-card">' +
+                          '<div class="ed-price-hd"><span class="ed-price-t">个人非商业定价（积分）</span><span class="ed-price-net">实得 ¥' + netPer + '</span></div>' +
+                          '<input id="ed-p-per" class="cs-input cs-mono" type="number" min="1" max="5000" value="' + ed.pricePersonal + '" />' +
+                          '<div class="ed-quick-pts">' +
+                            [18, 28, 48, 68].map(function (v) { return '<button type="button" class="ed-quick-pt" data-qpt="' + v + '">' + v + ' 积分</button>'; }).join('') +
+                          '</div>' +
+                          '<div class="cs-hint">适用于个人学习、作品集与非营利项目。</div>' +
+                        '</div>' +
+                        '<div class="ed-price-card">' +
+                          '<div class="ed-price-hd"><span class="ed-price-t">企业商用授权定价（积分）</span><span class="ed-price-net">实得 ¥' + netEnt + '</span></div>' +
+                          '<input id="ed-p-ent" class="cs-input cs-mono" type="number" min="1" max="20000" value="' + ed.priceEnterprise + '" />' +
+                          '<div class="cs-hint">默认建议个人价的 5 倍；企业空间采购后自动签发商用授权证书。</div>' +
+                        '</div>' +
+                      '</div>')) +
+              '<div class="cs-onboard-ft">' +
+                '<button type="button" class="cs-btn-sec" id="ed-save-draft-ft">保存为草稿</button>' +
+                '<button type="button" class="cs-btn-accent" id="ed-submit-pub-ft">提交并上架到市场</button>' +
+              '</div>' +
+            '</section>' +
+          '</div>' +
+        '</div>' +
       '</div>';
 
-    document.getElementById('cs-back-dash').onclick = function () { navTo('dashboard'); };
-    document.getElementById('cs-ob-form').onsubmit = function (e) {
-      e.preventDefault();
-      if (!document.getElementById('ob-agree').checked) {
-        toast('请先勾选同意创作者版权与 AI 透明披露协议', 'warn');
-        return;
-      }
-      window.PBRMAX_CREATOR.certify({
-        displayName: document.getElementById('ob-name').value.trim() || '林蔚',
-        specialty: document.getElementById('ob-spec').value.trim(),
-        portfolioUrl: document.getElementById('ob-port').value.trim()
-      });
-      toast('已开通创作者工作室！现在即可发布作品到市场（提现时再完成实名即可）');
-      render();
-      var qp = window.__QUERY_PARAMS__ || {};
-      if (qp.publish === '1') {
-        qp.publish = '';
-        setTimeout(openPublishModal, 120);
-      }
+    // Wire Editor Interactions
+    document.getElementById('ed-back-btn').onclick = function () { st.mode = 'studio'; render(); };
+    document.getElementById('ed-save-draft').onclick = function () { saveEditorWork('draft'); };
+    document.getElementById('ed-save-draft-ft').onclick = function () { saveEditorWork('draft'); };
+    document.getElementById('ed-submit-pub').onclick = function () { saveEditorWork('published'); };
+    document.getElementById('ed-submit-pub-ft').onclick = function () { saveEditorWork('published'); };
+
+    root.querySelectorAll('[data-jump-sec]').forEach(function (b) {
+      b.onclick = function () {
+        var t = document.getElementById(b.getAttribute('data-jump-sec'));
+        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+
+    root.querySelectorAll('[data-ed-type]').forEach(function (b) {
+      b.onclick = function () {
+        var nextType = b.getAttribute('data-ed-type');
+        if (nextType === ed.type) return;
+        st.ed = makeFreshEditor(nextType);
+        render();
+      };
+    });
+
+    var dropMain = document.getElementById('ed-drop-main');
+    if (dropMain) {
+      dropMain.onclick = function (e) {
+        if (e.target.closest('button')) return;
+        document.getElementById('ed-file-main').click();
+      };
+    }
+    var repMain = document.getElementById('ed-replace-main');
+    if (repMain) repMain.onclick = function () { document.getElementById('ed-file-main').click(); };
+
+    root.querySelectorAll('[data-load-ms]').forEach(function (b) {
+      b.onclick = function () {
+        var smp = MODEL_SAMPLES.find(function (x) { return x.id === b.getAttribute('data-load-ms'); });
+        if (smp) { applyModelSample(smp); toast('已载入「' + smp.name + '」并自动回填技术规格'); render(); }
+      };
+    });
+    root.querySelectorAll('[data-load-ts]').forEach(function (b) {
+      b.onclick = function () {
+        var smp = MATERIAL_SAMPLES.find(function (x) { return x.id === b.getAttribute('data-load-ts'); });
+        if (smp) { applyMaterialSample(smp); toast('已解析「' + smp.name + '」并自动匹配 5 个 PBR 贴图通道'); render(); }
+      };
+    });
+
+    root.querySelectorAll('[data-add-fmt]').forEach(function (b) {
+      b.onclick = function () {
+        var p = EXTRA_FORMAT_PRESETS.find(function (x) { return x.key === b.getAttribute('data-add-fmt'); });
+        if (!p) return;
+        var base = (ed.primaryFileName || 'asset').replace(/\.[^.]+$/, '');
+        ed.formats.push({ key: p.key, ext: p.ext, name: p.name, fileName: base + '_' + p.key + '.' + p.ext.toLowerCase(), spec: p.spec, size: p.size });
+        toast('已添加格式包：' + p.name, 'info');
+        render();
+      };
+    });
+    root.querySelectorAll('[data-rm-fmt]').forEach(function (b) {
+      b.onclick = function () {
+        ed.formats.splice(Number(b.getAttribute('data-rm-fmt')), 1);
+        render();
+      };
+    });
+
+    root.querySelectorAll('[data-pick-tex]').forEach(function (el) {
+      el.onclick = function (e) {
+        if (e.target.closest('[data-clr-tex]')) return;
+        st.activeTexSlot = el.getAttribute('data-pick-tex');
+        document.getElementById('ed-file-tex').click();
+      };
+    });
+    root.querySelectorAll('[data-clr-tex]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var k = b.getAttribute('data-clr-tex');
+        ed.maps[k] = '';
+        render();
+      };
+    });
+
+    var tog3d = document.getElementById('ed-3d-tog');
+    if (tog3d) tog3d.onclick = function () { ed.enable3dPreview = !ed.enable3dPreview; render(); };
+    root.querySelectorAll('[data-light]').forEach(function (b) {
+      b.onclick = function () { ed.lightPreset = b.getAttribute('data-light'); render(); };
+    });
+    var upCov = document.getElementById('ed-upload-cover');
+    if (upCov) upCov.onclick = function () { document.getElementById('ed-file-cover').click(); };
+    var snapCov = document.getElementById('ed-snap-cover');
+    if (snapCov) {
+      snapCov.onclick = function () {
+        ed.image = isMat ? 'assets/market-materials/mat_01/thumb.png' : 'assets/hero-models/thumb_01.png';
+        toast('已从 3D 视口生成高清无水印主封面', 'info');
+        render();
+      };
+    }
+    var addGal = document.getElementById('ed-add-gal');
+    if (addGal) addGal.onclick = function () { document.getElementById('ed-file-gal').click(); };
+    root.querySelectorAll('[data-rm-gal]').forEach(function (b) {
+      b.onclick = function () { ed.gallery.splice(Number(b.getAttribute('data-rm-gal')), 1); render(); };
+    });
+
+    var tInp = document.getElementById('ed-title');
+    if (tInp) {
+      tInp.oninput = function () {
+        var wasOk = ed.title.trim().length >= 2;
+        ed.title = tInp.value;
+        var cnt = document.getElementById('ed-title-cnt');
+        if (cnt) cnt.textContent = ed.title.length + ' / 60';
+        var nowOk = ed.title.trim().length >= 2;
+        if (wasOk !== nowOk) render();
+      };
+    }
+    root.querySelectorAll('[data-ed-cat]').forEach(function (b) {
+      b.onclick = function () { ed.category = b.getAttribute('data-ed-cat'); render(); };
+    });
+
+    var tagInp = document.getElementById('ed-tag-inp');
+    if (tagInp) {
+      tagInp.oninput = function () { ed.tagDraft = tagInp.value; };
+      tagInp.onkeydown = function (e) {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          var v = tagInp.value.trim().replace(/,/g, '');
+          if (v && ed.tags.length < 10 && ed.tags.indexOf(v) === -1) {
+            ed.tags.push(v);
+            ed.tagDraft = '';
+            render();
+            setTimeout(function () { var n = document.getElementById('ed-tag-inp'); if (n) n.focus(); }, 10);
+          }
+        }
+      };
+    }
+    root.querySelectorAll('[data-add-tag]').forEach(function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute('data-add-tag');
+        if (v && ed.tags.length < 10 && ed.tags.indexOf(v) === -1) { ed.tags.push(v); render(); }
+      };
+    });
+    root.querySelectorAll('[data-rm-tag]').forEach(function (b) {
+      b.onclick = function () { ed.tags.splice(Number(b.getAttribute('data-rm-tag')), 1); render(); };
+    });
+
+    var fillTpl = document.getElementById('ed-fill-tpl');
+    if (fillTpl) {
+      fillTpl.onclick = function () {
+        ed.summary = isMat
+          ? '【适用场景】写实自然/建筑地表与墙面铺装\n【贴图通道】Base Color / Normal (' + ed.normalFormat + ') / Roughness / AO / Displacement\n【导入说明】支持无缝平铺，内置 ' + ed.resolution + ' 贴图，直接拖入 UE5 / Blender / Unity 即可使用。'
+          : '【适用场景】游戏场景搭建、影视写实镜头、产品可视化\n【几何与贴图】' + (ed.polys || '24k Tris') + ' · ' + ed.topology + ' · 无重叠 UV · ' + ed.resolution + '\n【交付格式】包含已绑定的 PBR 材质与多引擎兼容交换格式。';
+        render();
+      };
+    }
+    var sumInp = document.getElementById('ed-sum');
+    if (sumInp) sumInp.oninput = function () { ed.summary = sumInp.value; };
+
+    var bindVal = function (id, key, rerenderOnToggle) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.oninput = function () {
+        var prev = Boolean(ed[key]);
+        ed[key] = el.value;
+        if (rerenderOnToggle && prev !== Boolean(ed[key])) render();
+      };
+      if (el.tagName === 'SELECT') el.onchange = function () { ed[key] = el.value; render(); };
     };
+    bindVal('ed-polys', 'polys', true);
+    bindVal('ed-verts', 'verts', false);
+    bindVal('ed-dims', 'dims', true);
+    bindVal('ed-res', 'resolution', false);
+    bindVal('ed-topo', 'topology', false);
+    bindVal('ed-tools', 'tools', false);
+    bindVal('ed-bit', 'bitDepth', false);
+
+    root.querySelectorAll('[data-nfmt]').forEach(function (b) {
+      b.onclick = function () { ed.normalFormat = b.getAttribute('data-nfmt'); render(); };
+    });
+    root.querySelectorAll('[data-tech-flag]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-tech-flag');
+        ed[k] = !ed[k];
+        render();
+      };
+    });
+
+    root.querySelectorAll('[data-ed-ai]').forEach(function (b) {
+      b.onclick = function () {
+        ed.isAi = b.getAttribute('data-ed-ai') === '1';
+        if (!ed.isAi && ed.priceEnterprise <= ed.pricePersonal) ed.priceEnterprise = ed.pricePersonal * 5;
+        render();
+      };
+    });
+    var rightsEl = document.getElementById('ed-rights');
+    if (rightsEl) rightsEl.onchange = function () { ed.rightsConfirmed = rightsEl.checked; render(); };
+
+    root.querySelectorAll('[data-ed-pm]').forEach(function (b) {
+      b.onclick = function () { ed.priceMode = b.getAttribute('data-ed-pm'); render(); };
+    });
+    root.querySelectorAll('[data-qpt]').forEach(function (b) {
+      b.onclick = function () {
+        var v = Number(b.getAttribute('data-qpt')) || 28;
+        ed.pricePersonal = v;
+        if (!ed.isAi) ed.priceEnterprise = v * 5;
+        render();
+      };
+    });
+    var pPerIn = document.getElementById('ed-p-per');
+    if (pPerIn) {
+      pPerIn.oninput = function () {
+        ed.pricePersonal = Math.max(1, parseInt(pPerIn.value, 10) || 1);
+        if (!ed.isAi) ed.priceEnterprise = ed.pricePersonal * 5;
+      };
+      pPerIn.onblur = function () { render(); };
+    }
+    var pEntIn = document.getElementById('ed-p-ent');
+    if (pEntIn) {
+      pEntIn.oninput = function () { ed.priceEnterprise = Math.max(1, parseInt(pEntIn.value, 10) || 1); };
+      pEntIn.onblur = function () { render(); };
+    }
   }
 
   function openKycModal(afterWithdraw) {
@@ -576,10 +1767,7 @@ function navTo(page, params) {
         '<input id="kyc-acc" class="cs-input" type="text" required value="' + esc(prof.payoutAccount || (isBank ? '6222 0210 0112 8819' : 'linwei@pbrmax.cn')) + '" placeholder="' + (isBank ? '请输入本人一类银行储蓄卡号' : '请输入本人实名支付宝手机号或邮箱') + '" />' +
       '</div>';
     bd.querySelectorAll('[data-kyc-pay]').forEach(function (b) {
-      b.onclick = function () {
-        st.kycMethod = b.getAttribute('data-kyc-pay');
-        renderKycModal();
-      };
+      b.onclick = function () { st.kycMethod = b.getAttribute('data-kyc-pay'); renderKycModal(); };
     });
   }
 
@@ -588,6 +1776,8 @@ function navTo(page, params) {
     var works = window.PBRMAX_CREATOR.getMyWorks();
     var sum = window.PBRMAX_CREATOR.getEarningsSummary();
     var kycDone = prof.payoutKycStatus === 'verified';
+    var draftCount = works.filter(function (w) { return w.status === 'draft'; }).length;
+    var pubCount = works.filter(function (w) { return w.status === 'published' || (!w.status && w.status !== 'offline'); }).length;
 
     var tabBodyHtml = '';
     if (st.tab === 'works') {
@@ -596,36 +1786,42 @@ function navTo(page, params) {
           '<div class="cs-empty">' +
             '<div class="cs-empty-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>' +
             '<h3 class="cs-empty-t">还没有上架市场作品</h3>' +
-            '<p class="cs-empty-p">上传你的 3D 模型或无缝 PBR 材质包，上架后将实时同步至「资产库 · 市场」与你的个人主页（无需提前实名）。</p>' +
-            '<button type="button" class="cs-btn-pri" id="cs-empty-pub" style="margin-top:6px">+ 发布第一件作品</button>' +
+            '<p class="cs-empty-p">上传 3D 模型（支持多格式交付包与自动拓扑解析）或 5 通道 PBR 材质，上架后实时同步至「资产库 · 市场」与你的个人主页。</p>' +
+            '<button type="button" class="cs-btn-accent" id="cs-empty-pub" style="margin-top:6px">+ 发布第一件作品</button>' +
           '</div>';
       } else {
         tabBodyHtml = '<div class="cs-works">' + works.map(function (w) {
-          var isLive = w.status !== 'offline';
+          var isDraft = w.status === 'draft';
+          var isOff = w.status === 'offline';
+          var isLive = !isDraft && !isOff;
           var isAi = w.originTier && w.originTier !== 'human';
           var priceTxt = Number(w.pricePersonal) > 0
             ? (isAi ? (w.pricePersonal + ' 积分') : ('个人 ' + w.pricePersonal + ' / 企业 ' + w.priceEnterprise + ' 积分'))
             : '免费共享';
+          var fmtSummary = w.type === 'Materials'
+            ? ((w.qa && w.qa.normalFormat ? w.qa.normalFormat + ' 法线 · ' : '') + (w.qa && w.qa.tex || '4K PBR'))
+            : ((Array.isArray(w.formats) && w.formats.length ? (w.formats.length + ' 种格式 · ') : '') + (w.qa && w.qa.polys ? w.qa.polys : '4K PBR'));
+          var stPill = isLive ? '<span class="cs-pill live">已上架</span>' : (isDraft ? '<span class="cs-pill draft">草稿</span>' : '<span class="cs-pill off">已下架</span>');
           return '<div class="cs-work-card">' +
             '<div class="cs-work-l">' +
-              '<div class="cs-work-thumb"><img src="' + esc(w.image) + '" alt="' + esc(w.title) + '" /></div>' +
+              '<div class="cs-work-thumb"><img src="' + esc(w.image) + '" alt="' + esc(w.title) + '" />' + (w.enable3dPreview !== false ? '<span class="cs-work-3d">3D</span>' : '') + '</div>' +
               '<div class="cs-work-info">' +
                 '<div class="cs-work-top">' +
                   '<span class="cs-work-title">' + esc(w.title) + '</span>' +
-                  '<span class="cs-pill ' + (isLive ? 'live' : 'off') + '">' + (isLive ? '已上架' : '已下架') + '</span>' +
+                  stPill +
                   (isAi ? '<span class="cs-pill ai">AI</span>' : '') +
                 '</div>' +
                 '<div class="cs-work-meta">' +
-                  '<span>' + esc(w.typeZh || '3D 模型') + ' · ' + esc(w.category || '道具与器物') + '</span>' +
+                  '<span>' + esc(w.typeZh || '3D 模型') + ' · ' + esc(w.category || '道具与器物') + ' · ' + esc(fmtSummary) + '</span>' +
                   '<span class="cs-work-price">' + priceTxt + '</span>' +
-                  '<span>成交 ' + (Number(w.salesCount) || 0) + ' 次 · 上架于 ' + esc(w.publishedAt || '今天') + '</span>' +
+                  (!isDraft ? '<span>成交 ' + (Number(w.salesCount) || 0) + ' 次 · ' + esc(w.publishedAt || '今天') + '</span>' : '<span>未公开展示 · 可随时继续编辑</span>') +
                 '</div>' +
               '</div>' +
             '</div>' +
             '<div class="cs-work-acts">' +
+              (isDraft ? '<button type="button" class="cs-btn-pri" data-edit-work="' + w.id + '">继续编辑</button>' : '<button type="button" class="cs-btn-txt" data-edit-work="' + w.id + '">编辑</button>') +
               (isLive ? '<button type="button" class="cs-btn-sec" data-view-mkt="' + w.id + '">市场查看</button>' : '') +
-              '<button type="button" class="cs-btn-txt" data-reprice="' + w.id + '">改价</button>' +
-              '<button type="button" class="cs-btn-txt" data-toggle-live="' + w.id + '">' + (isLive ? '下架' : '重新上架') + '</button>' +
+              (isDraft ? '<button type="button" class="cs-btn-sec" data-pub-draft="' + w.id + '">立即上架</button>' : '<button type="button" class="cs-btn-txt" data-toggle-live="' + w.id + '">' + (isLive ? '下架' : '重新上架') + '</button>') +
               (isLive ? '<button type="button" class="cs-btn-txt" data-demo-sale="' + w.id + '" title="模拟一笔市场成交，80% 收益进入 T+7 账期托管">模拟成交</button>' : '') +
               '<button type="button" class="cs-btn-txt danger" data-del-work="' + w.id + '">删除</button>' +
             '</div>' +
@@ -691,12 +1887,15 @@ function navTo(page, params) {
             '<span class="cs-badge"><span class="cs-badge-dot"></span>已开通上架</span>' +
           '</div>' +
           '<div class="cs-grid-2">' +
-            '<div class="cs-field"><label for="ce-name">创作者昵称</label><input id="ce-name" class="cs-input" type="text" required value="' + esc(prof.displayName) + '" /></div>' +
-            '<div class="cs-field"><label for="ce-spec">擅长方向</label><input id="ce-spec" class="cs-input" type="text" value="' + esc(prof.specialty) + '" /></div>' +
+            '<div class="cs-field"><label for="ce-name">创作者展示名</label><input id="ce-name" class="cs-input" type="text" required value="' + esc(prof.displayName) + '" /></div>' +
+            '<div class="cs-field"><label for="ce-handle">主页短链 (pbrmax.cn/@...)</label><input id="ce-handle" class="cs-input cs-mono" type="text" value="' + esc(prof.handle || 'linwei_3d') + '" /></div>' +
           '</div>' +
-          '<div class="cs-field"><label for="ce-port">作品集链接</label><input id="ce-port" class="cs-input" type="url" value="' + esc(prof.portfolioUrl) + '" placeholder="https://..." /></div>' +
+          '<div class="cs-grid-2">' +
+            '<div class="cs-field"><label for="ce-spec">擅长方向</label><input id="ce-spec" class="cs-input" type="text" value="' + esc(prof.specialty) + '" /></div>' +
+            '<div class="cs-field"><label for="ce-port">作品集链接</label><input id="ce-port" class="cs-input" type="url" value="' + esc(prof.portfolioUrl) + '" placeholder="https://..." /></div>' +
+          '</div>' +
           '<div class="cs-onboard-ft">' +
-            '<button type="button" class="cs-btn-txt danger" id="cs-reset-cert">切换为未开通态（重新体验轻入驻流程）</button>' +
+            '<button type="button" class="cs-btn-txt danger" id="cs-reset-cert">切换为未开通态（重新体验弹窗开通流程）</button>' +
             '<button type="submit" class="cs-btn-pri">保存资料</button>' +
           '</div>' +
         '</form>';
@@ -718,12 +1917,13 @@ function navTo(page, params) {
           '<div class="cs-title-row">' +
             '<h1 class="cs-h1">创作者工作室</h1>' +
             '<span class="cs-badge"><span class="cs-badge-dot"></span>' + (kycDone ? '已实名 · 可提现' : '已开通上架 · 提现待实名') + ' · 80% 分成</span>' +
+            '<span class="cs-handle-tag">pbrmax.cn/@' + esc(prof.handle || 'linwei_3d') + '</span>' +
           '</div>' +
-          '<p class="cs-sub">管理你在创作者市场上架的 3D 模型与材质作品，成交收益按 T+7 账期自动转入可提现余额。</p>' +
+          '<p class="cs-sub">管理你在创作者市场上架的 3D 模型、PBR 材质与草稿，成交收益按 T+7 账期自动转入可提现余额。</p>' +
         '</div>' +
         '<div class="cs-hd-r">' +
           '<button type="button" class="cs-btn-sec" id="cs-go-profile">个人主页 →</button>' +
-          '<button type="button" class="cs-btn-pri" id="cs-open-pub">+ 发布新作品</button>' +
+          '<button type="button" class="cs-btn-accent" id="cs-open-pub">+ 发布新作品</button>' +
         '</div>' +
       '</div>' +
 
@@ -732,8 +1932,8 @@ function navTo(page, params) {
       '<div class="cs-kpi-grid">' +
         '<div class="cs-kpi">' +
           '<span class="cs-kpi-k">已上架作品</span>' +
-          '<span class="cs-kpi-v">' + sum.publishedCount + '</span>' +
-          '<span class="cs-kpi-s">' + (sum.offlineCount ? ('另有 ' + sum.offlineCount + ' 件已下架') : '与个人主页及市场实时同步') + '</span>' +
+          '<span class="cs-kpi-v">' + pubCount + '</span>' +
+          '<span class="cs-kpi-s">' + (draftCount ? ('另有 ' + draftCount + ' 件草稿未发布') : '与个人主页及市场实时同步') + '</span>' +
         '</div>' +
         '<div class="cs-kpi">' +
           '<span class="cs-kpi-k">账期中收益 (T+7)</span>' +
@@ -761,32 +1961,31 @@ function navTo(page, params) {
       tabBodyHtml;
 
     document.getElementById('cs-go-profile').onclick = function () { navTo('dashboard', { tab: 'market_works' }); };
-    document.getElementById('cs-open-pub').onclick = openPublishModal;
+    document.getElementById('cs-open-pub').onclick = function () { openNewEditor('Models'); };
     var emptyPub = document.getElementById('cs-empty-pub');
-    if (emptyPub) emptyPub.onclick = openPublishModal;
+    if (emptyPub) emptyPub.onclick = function () { openNewEditor('Models'); };
     var stripKyc = document.getElementById('cs-strip-kyc-btn');
     if (stripKyc) stripKyc.onclick = function () { openKycModal(false); };
 
     root.querySelectorAll('[data-cs-tab]').forEach(function (b) {
       b.onclick = function () { st.tab = b.getAttribute('data-cs-tab'); render(); };
     });
-
-    root.querySelectorAll('[data-view-mkt]').forEach(function (b) {
-      b.onclick = function () { navTo('discover', { mode: 'market', assetId: b.getAttribute('data-view-mkt') }); };
-    });
-    root.querySelectorAll('[data-reprice]').forEach(function (b) {
+    root.querySelectorAll('[data-edit-work]').forEach(function (b) {
       b.onclick = function () {
-        var id = b.getAttribute('data-reprice');
-        var w = works.find(function (x) { return x.id === id; });
-        if (!w) return;
-        var val = window.prompt('输入新的个人定价（积分，输入 0 表示免费共享）：', String(w.pricePersonal || 0));
-        if (val === null) return;
-        var p = Math.max(0, parseInt(val, 10) || 0);
-        var isAi = w.originTier && w.originTier !== 'human';
-        window.PBRMAX_CREATOR.updateWork(id, { pricePersonal: p, priceEnterprise: isAi ? p : (p > 0 ? p * 5 : 0) });
-        toast('已更新作品定价');
+        var w = works.find(function (x) { return x.id === b.getAttribute('data-edit-work'); });
+        if (w) loadWorkIntoEditor(w);
+      };
+    });
+    root.querySelectorAll('[data-pub-draft]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-pub-draft');
+        window.PBRMAX_CREATOR.updateWork(id, { status: 'published', publishedAt: new Date().toISOString().slice(0, 10) });
+        toast('草稿已上架至创作者市场与个人主页');
         render();
       };
+    });
+    root.querySelectorAll('[data-view-mkt]').forEach(function (b) {
+      b.onclick = function () { navTo('discover', { mode: 'market', assetId: b.getAttribute('data-view-mkt') }); };
     });
     root.querySelectorAll('[data-toggle-live]').forEach(function (b) {
       b.onclick = function () {
@@ -810,8 +2009,7 @@ function navTo(page, params) {
     });
     root.querySelectorAll('[data-del-work]').forEach(function (b) {
       b.onclick = function () {
-        var id = b.getAttribute('data-del-work');
-        window.PBRMAX_CREATOR.deleteWork(id);
+        window.PBRMAX_CREATOR.deleteWork(b.getAttribute('data-del-work'));
         toast('已删除该市场作品', 'info');
         render();
       };
@@ -827,7 +2025,6 @@ function navTo(page, params) {
         }
       };
     }
-
     var openKycBtn = document.getElementById('cs-open-kyc-btn');
     if (openKycBtn) openKycBtn.onclick = function () { openKycModal(false); };
     var certKycBtn = document.getElementById('cs-cert-kyc-btn');
@@ -840,14 +2037,10 @@ function navTo(page, params) {
         render();
       };
     }
-
     var wdBtn = document.getElementById('cs-withdraw-btn');
     if (wdBtn) {
       wdBtn.onclick = function () {
-        if (!window.PBRMAX_CREATOR.isPayoutKycVerified()) {
-          openKycModal(true);
-          return;
-        }
+        if (!window.PBRMAX_CREATOR.isPayoutKycVerified()) { openKycModal(true); return; }
         var row = window.PBRMAX_CREATOR.requestWithdrawal(sum.withdrawable);
         if (row && !row.error) {
           toast('已提交提现申请 ¥' + Math.abs(row.amount).toFixed(2) + '，预计 1–3 个工作日到账');
@@ -855,13 +2048,13 @@ function navTo(page, params) {
         }
       };
     }
-
     var certForm = document.getElementById('cs-cert-edit-form');
     if (certForm) {
       certForm.onsubmit = function (e) {
         e.preventDefault();
         window.PBRMAX_CREATOR.saveProfile(Object.assign({}, prof, {
           displayName: document.getElementById('ce-name').value.trim() || '林蔚',
+          handle: (document.getElementById('ce-handle').value.trim().replace(/[^a-zA-Z0-9_-]/g, '')) || 'linwei_3d',
           specialty: document.getElementById('ce-spec').value.trim(),
           portfolioUrl: document.getElementById('ce-port').value.trim()
         }));
@@ -873,204 +2066,95 @@ function navTo(page, params) {
     if (resetBtn) {
       resetBtn.onclick = function () {
         window.PBRMAX_CREATOR.resetCertification();
-        toast('已切换回未开通态，可重新体验创作者轻入驻流程', 'info');
+        toast('已重置为未开通态，可返回市场点击「+ 上架作品」体验弹窗开通流程', 'info');
         render();
       };
     }
   }
 
-  function renderPublishModal() {
-    var bd = document.getElementById('cs-pub-bd');
-    if (!bd) return;
-    var samples = st.pubType === 'Materials' ? MATERIAL_SAMPLES : MODEL_SAMPLES;
-    if (st.pubSampleIdx >= samples.length) st.pubSampleIdx = 0;
-    var cats = window.PBRMAX_CREATOR.CATEGORIES;
-    var netEst = st.pubPriceMode === 'paid' ? ((Number(st.pubPricePersonal) || 0) * 0.8).toFixed(2) : '0.00';
-
-    bd.innerHTML =
-      '<div class="cs-field">' +
-        '<label>作品类型</label>' +
-        '<div class="cs-seg" role="group" aria-label="作品类型">' +
-          '<button type="button" data-pub-type="Models"' + (st.pubType === 'Models' ? ' class="active"' : '') + '>3D 模型</button>' +
-          '<button type="button" data-pub-type="Materials"' + (st.pubType === 'Materials' ? ' class="active"' : '') + '>PBR 材质</button>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="cs-field">' +
-        '<label>' + (st.pubType === 'Materials' ? '选择示例材质包（或上传 PBR 贴图包）' : '选择示例模型文件（或上传 GLB / FBX）') + '</label>' +
-        '<div class="cs-sample-grid">' +
-          samples.map(function (s, idx) {
-            return '<button type="button" class="cs-sample-opt' + (idx === st.pubSampleIdx ? ' active' : '') + '" data-pub-sample="' + idx + '">' +
-              '<img src="' + esc(s.img) + '" alt="" />' +
-              '<span>' + esc(s.name) + '</span>' +
-            '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="cs-field">' +
-        '<label for="pub-title">作品名称 *</label>' +
-        '<input id="pub-title" class="cs-input" type="text" maxlength="40" value="' + esc(st.pubTitle) + '" placeholder="' + (st.pubType === 'Materials' ? '例如：湿润苔藓风化石墙材质' : '例如：宋代青瓷莲瓣香炉') + '" />' +
-      '</div>' +
-
-      '<div class="cs-field">' +
-        '<label>资产分类</label>' +
-        '<div class="cs-cat-pills">' +
-          cats.map(function (c) {
-            return '<button type="button" class="cs-cat-pill' + (st.pubCategory === c ? ' active' : '') + '" data-pub-cat="' + esc(c) + '">' + esc(c) + '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="cs-switch-card">' +
-        '<div class="cs-switch-top">' +
-          '<div>' +
-            '<div class="cs-switch-t">包含 AI 生成或 AI 辅助内容</div>' +
-            '<div class="cs-hint">请如实申报，将决定市场卡片 AI 标识与授权方式</div>' +
-          '</div>' +
-          '<button type="button" class="cs-toggle' + (st.pubIsAi ? ' on' : '') + '" id="pub-ai-tog" role="switch" aria-checked="' + st.pubIsAi + '" aria-label="包含 AI 内容"></button>' +
-        '</div>' +
-        '<div class="cs-switch-note">' +
-          (st.pubIsAi
-            ? '<strong>含 AI 规则：</strong>市场卡片显示「AI」标识 · 按现状使用，不签发授权证书 · 默认支持 AI 训练。'
-            : '<strong>不含 AI 规则：</strong>市场卡片无 AI 标签 · 支持个人非商业与企业项目商用授权 · 80% 交易分成。') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="cs-field">' +
-        '<label>定价方式</label>' +
-        '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
-          '<div class="cs-seg" role="group" aria-label="定价方式">' +
-            '<button type="button" data-pub-pm="paid"' + (st.pubPriceMode === 'paid' ? ' class="active"' : '') + '>积分定价</button>' +
-            '<button type="button" data-pub-pm="free"' + (st.pubPriceMode === 'free' ? ' class="active"' : '') + '>免费共享</button>' +
-          '</div>' +
-          (st.pubPriceMode === 'paid' ? '<span class="cs-hint">每笔个人成交预计分成 <strong style="color:#33CD96">¥' + netEst + '</strong>（80%）</span>' : '<span class="cs-hint">所有用户可免费下载使用</span>') +
-        '</div>' +
-      '</div>' +
-
-      (st.pubPriceMode === 'paid'
-        ? '<div class="cs-grid-2">' +
-            '<div class="cs-field"><label for="pub-p-per">' + (st.pubIsAi ? '定价（积分）' : '个人非商业定价（积分）') + '</label><input id="pub-p-per" class="cs-input" type="number" min="1" max="5000" value="' + st.pubPricePersonal + '" /></div>' +
-            (!st.pubIsAi ? '<div class="cs-field"><label for="pub-p-ent">企业商用授权定价（积分）</label><input id="pub-p-ent" class="cs-input" type="number" min="1" max="20000" value="' + st.pubPriceEnterprise + '" /></div>' : '<div></div>') +
-          '</div>'
-        : '') +
-
-      '<div class="cs-field">' +
-        '<label for="pub-sum">一句话简介（选填）</label>' +
-        '<textarea id="pub-sum" class="cs-textarea" placeholder="简述作品适用场景、贴图规格或拓扑特点">' + esc(st.pubSummary) + '</textarea>' +
-      '</div>';
-
-    bd.querySelectorAll('[data-pub-type]').forEach(function (b) {
-      b.onclick = function () {
-        st.pubType = b.getAttribute('data-pub-type');
-        st.pubSampleIdx = 0;
-        if (st.pubType === 'Materials' && st.pubCategory === '道具与器物') st.pubCategory = '自然与环境';
-        renderPublishModal();
-      };
-    });
-    bd.querySelectorAll('[data-pub-sample]').forEach(function (b) {
-      b.onclick = function () { st.pubSampleIdx = Number(b.getAttribute('data-pub-sample')) || 0; renderPublishModal(); };
-    });
-    bd.querySelectorAll('[data-pub-cat]').forEach(function (b) {
-      b.onclick = function () { st.pubCategory = b.getAttribute('data-pub-cat'); renderPublishModal(); };
-    });
-    bd.querySelectorAll('[data-pub-pm]').forEach(function (b) {
-      b.onclick = function () { st.pubPriceMode = b.getAttribute('data-pub-pm'); renderPublishModal(); };
-    });
-    var aiTog = document.getElementById('pub-ai-tog');
-    if (aiTog) aiTog.onclick = function () { st.pubIsAi = !st.pubIsAi; renderPublishModal(); };
-
-    var tInp = document.getElementById('pub-title');
-    if (tInp) tInp.oninput = function () { st.pubTitle = tInp.value; };
-    var sInp = document.getElementById('pub-sum');
-    if (sInp) sInp.oninput = function () { st.pubSummary = sInp.value; };
-    var pPer = document.getElementById('pub-p-per');
-    if (pPer) pPer.oninput = function () {
-      st.pubPricePersonal = Math.max(1, parseInt(pPer.value, 10) || 1);
-      st.pubPriceEnterprise = st.pubPricePersonal * 5;
-      var pEntEl = document.getElementById('pub-p-ent');
-      if (pEntEl) pEntEl.value = st.pubPriceEnterprise;
-    };
-    var pEnt = document.getElementById('pub-p-ent');
-    if (pEnt) pEnt.oninput = function () { st.pubPriceEnterprise = Math.max(1, parseInt(pEnt.value, 10) || 1); };
-  }
-
-  function openPublishModal() {
-    if (!window.PBRMAX_CREATOR.isVerified()) {
-      toast('请先完成创作者认证后再发布作品', 'warn');
-      return;
+  // Real File Upload Handlers (Fallback cleanly to local DataURL or auto-parsed metadata)
+  document.getElementById('ed-file-main').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f || !st.ed) return;
+    var ed = st.ed;
+    var sizeMb = (Math.max(1, f.size) / (1024 * 1024)).toFixed(1) + ' MB';
+    ed.primaryFileName = f.name;
+    ed.primaryFileSize = sizeMb;
+    ed.autoParsed = true;
+    if (ed.type === 'Materials') {
+      var smpM = MATERIAL_SAMPLES[0];
+      ed.maps = Object.assign({}, smpM.maps);
+      ed.image = ed.image || smpM.img;
+      ed.dims = ed.dims || '2m × 2m';
+      ed.formats = [{ key: 'pbr_zip', ext: 'ZIP', name: 'PBR 全通道贴图包', fileName: f.name, spec: ed.resolution + ' · ' + ed.normalFormat + ' 法线', size: sizeMb, primary: true }];
+      toast('已上传「' + f.name + '」并自动识别 5 个 PBR 通道');
+    } else {
+      var smp = MODEL_SAMPLES[0];
+      ed.glbUrl = smp.glbUrl;
+      ed.image = ed.image || smp.img;
+      ed.polys = ed.polys || '24.2k Tris';
+      ed.verts = ed.verts || '12.6k';
+      ed.dims = ed.dims || '64 × 64 × 178 cm';
+      var ext = (f.name.split('.').pop() || 'GLB').toUpperCase();
+      ed.formats = [{ key: 'primary', ext: ext, name: '主交换文件', fileName: f.name, spec: ed.polys + ' · ' + ed.resolution, size: sizeMb, primary: true }];
+      toast('已上传「' + f.name + '」并自动解析面数与物理尺寸');
     }
-    st.pubOpen = true;
-    st.pubTitle = '';
-    st.pubSummary = '';
-    st.pubIsAi = false;
-    st.pubPriceMode = 'paid';
-    st.pubPricePersonal = 28;
-    st.pubPriceEnterprise = 140;
-    document.getElementById('cs-pub-ov').classList.add('open');
-    renderPublishModal();
-  }
-
-  function closePublishModal() {
-    st.pubOpen = false;
-    document.getElementById('cs-pub-ov').classList.remove('open');
-  }
-
-  document.getElementById('cs-pub-x').onclick = closePublishModal;
-  document.getElementById('cs-pub-cancel').onclick = closePublishModal;
-  document.getElementById('cs-pub-ov').onclick = function (e) { if (e.target === this) closePublishModal(); };
-  document.getElementById('cs-pub-submit').onclick = function () {
-    var title = (st.pubTitle || '').trim();
-    if (!title) {
-      toast('请填写作品名称', 'warn');
-      var el = document.getElementById('pub-title');
-      if (el) el.focus();
-      return;
-    }
-    var samples = st.pubType === 'Materials' ? MATERIAL_SAMPLES : MODEL_SAMPLES;
-    var smp = samples[st.pubSampleIdx] || samples[0];
-    var created = window.PBRMAX_CREATOR.publishWork({
-      title: title,
-      type: st.pubType,
-      category: st.pubCategory,
-      isAi: st.pubIsAi,
-      pricePersonal: st.pubPriceMode === 'free' ? 0 : st.pubPricePersonal,
-      priceEnterprise: st.pubPriceMode === 'free' ? 0 : (st.pubIsAi ? st.pubPricePersonal : st.pubPriceEnterprise),
-      image: smp.img,
-      glbUrl: smp.glbUrl || '',
-      materialMaps: smp.maps || null,
-      polys: smp.polys || '',
-      resolution: smp.res || '4K PBR',
-      summary: st.pubSummary
-    });
-    closePublishModal();
-    st.tab = 'works';
+    e.target.value = '';
     render();
-    toast('已上架「' + created.title + '」，同步展示至市场与个人主页');
+  };
+  document.getElementById('ed-file-cover').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f || !st.ed) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      st.ed.image = ev.target.result;
+      toast('已更新作品主封面');
+      render();
+    };
+    reader.readAsDataURL(f);
+    e.target.value = '';
+  };
+  document.getElementById('ed-file-tex').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f || !st.ed || !st.activeTexSlot) return;
+    var slot = st.activeTexSlot;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      st.ed.maps[slot] = ev.target.result;
+      if (!st.ed.image && slot === 'albedo') st.ed.image = ev.target.result;
+      toast('已上传贴图至 ' + slot + ' 通道');
+      render();
+    };
+    reader.readAsDataURL(f);
+    e.target.value = '';
+  };
+  document.getElementById('ed-file-gal').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f || !st.ed) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      if (st.ed.gallery.length < 4) {
+        st.ed.gallery.push({ img: ev.target.result, label: f.name.replace(/\.[^.]+$/, '').slice(0, 12) });
+        toast('已添加画廊展示图');
+        render();
+      }
+    };
+    reader.readAsDataURL(f);
+    e.target.value = '';
   };
 
-  // Wire Withdrawal KYC Modal controls
+  // Wire Withdrawal KYC Modal
   document.getElementById('cs-kyc-x').onclick = closeKycModal;
   document.getElementById('cs-kyc-cancel').onclick = closeKycModal;
-  document.getElementById('cs-kyc-ov').onclick = function (e) {
-    if (e.target === this) closeKycModal();
-  };
+  document.getElementById('cs-kyc-ov').onclick = function (e) { if (e.target === this) closeKycModal(); };
   document.getElementById('cs-kyc-form').onsubmit = function (e) {
     e.preventDefault();
     var realName = (document.getElementById('kyc-real').value || '').trim();
     var idCard = (document.getElementById('kyc-id').value || '').trim();
     var acc = (document.getElementById('kyc-acc').value || '').trim();
-    if (!realName || !idCard || !acc) {
-      toast('请完整填写实名姓名、身份证号与收款账户', 'warn');
-      return;
-    }
+    if (!realName || !idCard || !acc) { toast('请完整填写实名姓名、身份证号与收款账户', 'warn'); return; }
     var shouldWithdraw = st.kycAfterWithdraw;
-    window.PBRMAX_CREATOR.completePayoutKyc({
-      realName: realName,
-      idCard: idCard,
-      payoutMethod: st.kycMethod,
-      payoutAccount: acc
-    });
+    window.PBRMAX_CREATOR.completePayoutKyc({ realName: realName, idCard: idCard, payoutMethod: st.kycMethod, payoutAccount: acc });
     closeKycModal();
     if (shouldWithdraw) {
       var sumNow = window.PBRMAX_CREATOR.getEarningsSummary();
@@ -1086,31 +2170,36 @@ function navTo(page, params) {
   };
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      if (st.kycOpen) closeKycModal();
-      else if (st.pubOpen) closePublishModal();
-    }
+    if (e.key === 'Escape' && st.kycOpen) closeKycModal();
   });
 
   function render() {
     if (!window.PBRMAX_CREATOR) return;
     var prof = window.PBRMAX_CREATOR.getProfile();
-    if (prof.status === 'verified') renderStudio(prof);
-    else renderOnboarding(prof);
+    if (prof.status !== 'verified') {
+      st.mode = 'studio';
+      renderUncertifiedGate();
+      return;
+    }
+    if (st.mode === 'editor') renderEditor();
+    else renderStudio(prof);
   }
 
   function boot() {
     if (!window.PBRMAX_CREATOR) { setTimeout(boot, 30); return; }
     var qp = window.__QUERY_PARAMS__ || {};
     if (qp.tab === 'earnings' || qp.tab === 'cert' || qp.tab === 'works') st.tab = qp.tab;
-    render();
     if (qp.publish === '1' && window.PBRMAX_CREATOR.isVerified()) {
       qp.publish = '';
-      setTimeout(openPublishModal, 80);
+      st.editingId = null;
+      st.editingStatus = 'new';
+      st.ed = makeFreshEditor('Models');
+      st.mode = 'editor';
     }
+    render();
     window.addEventListener('storage', function (e) {
       if (e.key === window.PBRMAX_CREATOR.PROFILE_KEY || e.key === window.PBRMAX_CREATOR.WORKS_KEY || e.key === window.PBRMAX_CREATOR.LEDGER_KEY) {
-        render();
+        if (st.mode !== 'editor') render();
       }
     });
   }

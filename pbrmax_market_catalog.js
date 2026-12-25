@@ -536,6 +536,7 @@
   var DEFAULT_CREATOR_PROFILE = {
     status: 'unverified', // 'unverified' | 'verified' (轻入驻：签协议即可上架，免身份证)
     displayName: '林蔚',
+    handle: 'linwei_3d',
     specialty: '写实建筑道具 · 硬表面 3D',
     portfolioUrl: '',
     agreedTerms: false,
@@ -628,7 +629,7 @@
       bio: prof.specialty || 'PBRMAX 3D 资产与材质创作者',
       cover: 'assets/profile-default-cover.jpg?v=2',
       specialty: prof.specialty || '写实建筑道具 · 硬表面 3D',
-      worksCount: works.length,
+      worksCount: works.filter(function (w) { return w && w.status === 'published'; }).length,
       salesCount: totalSales,
       rating: '5.0'
     };
@@ -822,21 +823,40 @@
         priceEnterprise: priceE,
         downloads: 0,
         salesCount: 0,
-        status: 'published',
+        status: item.status || 'published',
         publishedAt: now,
         topoPassed: true,
+        formats: Array.isArray(item.formats) ? item.formats : (isMat ? ['4K PBR Textures (PNG)', 'OpenUSD + MaterialX'] : ['GLB / glTF', 'FBX', 'OpenUSD + MaterialX']),
+        gallery: Array.isArray(item.gallery) ? item.gallery : [],
+        enable3dPreview: item.enable3dPreview !== false,
         qa: {
           polys: item.polys || (isMat ? '无缝平铺 · 2×2 m' : '24.0k Tris'),
-          topology: isMat ? 'PBR 材质球' : '规范四边面拓扑',
-          uv: isMat ? 'Albedo / Normal / Roughness / AO / Disp' : '无重叠 UV · 4K PBR',
-          manifold: isMat ? '无缝平铺' : '封闭流形',
+          verts: item.verts || (isMat ? 'PBR 贴图包' : '12.6k Verts'),
+          tex: item.resolution || '4K PBR',
+          topology: item.topology || (isMat ? 'PBR 材质球' : '规范四边面拓扑'),
+          uv: item.uv !== undefined ? item.uv : (isMat ? 'Albedo / Normal / Roughness / AO / Disp' : '无重叠 UV · 4K PBR'),
+          pbr: item.pbr !== false,
+          manifold: item.manifold !== undefined ? item.manifold : (isMat ? '无缝平铺' : '封闭流形'),
+          tileable: item.tileable !== false,
+          rigged: Boolean(item.rigged),
+          animated: Boolean(item.animated),
+          lods: Boolean(item.lods),
+          normalFormat: item.normalFormat || 'OpenGL',
+          bitDepth: item.bitDepth || '16-bit PNG',
           tools: item.tools || (isAi ? 'PBRMAX 工坊 + Blender' : 'Blender + Substance 3D Painter'),
           dims: item.dims || (isMat ? '2.00 × 2.00 m' : '0.80 × 0.80 × 1.00 m')
         },
         summary: (item.summary || '').trim() || (isMat ? '创作者上传的无缝 4K PBR 材质包。' : '创作者上传的 3D 资产模型。'),
-        tags: [item.category || '道具与器物', isMat ? '材质' : '3D模型', isAi ? '含 AI' : '不含 AI']
+        tags: Array.isArray(item.tags) && item.tags.length ? item.tags : [item.category || '道具与器物', isMat ? '材质' : '3D模型', isAi ? '含 AI' : '不含 AI']
       };
-      list.unshift(rec);
+      var existIdx = list.findIndex(function (x) { return x.id === rec.id; });
+      if (existIdx >= 0) {
+        rec.downloads = list[existIdx].downloads || 0;
+        rec.salesCount = list[existIdx].salesCount || 0;
+        list[existIdx] = rec;
+      } else {
+        list.unshift(rec);
+      }
       saveMyWorks(list);
       return rec;
     },
