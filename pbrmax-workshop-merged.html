@@ -269,7 +269,7 @@ body.topbar-light .ud-sec-label {
 .auth-x:hover { background: var(--grey-6); color:var(--ui-text-1); }
 .auth-visual {
   position: relative; background:var(--ui-bg); overflow: hidden;
-  display: flex; flex-direction: column; justify-content: flex-end;
+  display: flex; align-items: center; justify-content: center;
 }
 .auth-visual-bg {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -277,16 +277,17 @@ body.topbar-light .ud-sec-label {
 }
 .auth-visual::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background:linear-gradient(180deg, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, 0.78) 100%);
+  background:rgba(0, 0, 0, 0.28);
 }
 .auth-visual-foot {
-  position: relative; z-index: 2; padding: 0 20px 26px;
+  position: relative; z-index: 2; padding: 0 20px;
   display: flex; align-items: center; justify-content: center;
 }
 .auth-slogan {
   font-family: "PBRMAXSans", "Geist", sans-serif;
-  font-size: 16px; font-weight: 400; letter-spacing: 0.03em; line-height: 1.2;
-  color:var(--ui-tint-50); white-space: nowrap; text-align: center;
+  font-size: 13.5px; font-weight: 400; letter-spacing: 0.05em; line-height: 1.2;
+  color: var(--ui-text-1); white-space: nowrap; text-align: center;
+  text-shadow:0 2px 16px rgba(0, 0, 0, 0.72);
 }
 .auth-panel {
   position: relative; background: var(--auth-light-bg); color: var(--auth-light-ink);
@@ -4416,7 +4417,7 @@ body.topbar-light .ud-sec-label {
         '</form>' +
         '<div class="auth-div-row">其他登录方式</div>' +
         '<button type="button" class="auth-sec-pill" id="auth-go-wechat">' + wechatSvg + '<span>使用微信登录</span></button>' +
-        '<div class="auth-terms">继续即表示你同意我们的 <span class="lnk">使用条款</span> 和 <span class="lnk">隐私政策</span><br>手机号验证即完成个人认证，浏览与个人购买免身份证</div>';
+        '<div class="auth-terms">继续即表示你同意我们的 <span class="lnk">使用条款</span> 和 <span class="lnk">隐私政策</span></div>';
     } else if (authUi.globalView === 'email') {
       bodyHtml =
         '<h2 class="auth-title">Continue with Email</h2>' +
@@ -4435,7 +4436,6 @@ body.topbar-light .ud-sec-label {
     } else {
       bodyHtml =
         '<h2 class="auth-title">Welcome to PBRMAX</h2>' +
-        '<div class="auth-badge-row"><span class="auth-soft-badge">Free to browse · No ID card required</span></div>' +
         (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') +
         '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
         '<div class="auth-div-row">or</div>' +
