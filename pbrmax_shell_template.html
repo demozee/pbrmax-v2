@@ -1463,10 +1463,17 @@ body.topbar-light .ud-sec-label {
     var baseHref = '';
     try { baseHref = new URL('./', window.location.href).href; } catch (_) {}
     var baseTag = baseHref ? ('<base href="' + baseHref.replace(/"/g, '&quot;') + '">') : '';
+    var DETAIL_ONLY_CSS = '<style id="pbrmax-detail-only">' +
+      'html, body { background: transparent !important; overflow: hidden !important; }' +
+      '.px-nav, .lib-layout, .lib-search-dock { display: none !important; }' +
+      '.dv { background: rgba(0, 0, 0, 0.68) !important; }' +
+      '</style>';
     var script = baseTag + '<script>(' + installNavigation.toString() + ').apply(null,' + args + ');<\/script>' + SHELL_EMBED_CSS;
     var html = dFrame.content.replace(/<!--pbr-shared:(\d+)-->/g, function (_, id) { return data.sharedScripts[id]; });
     if (/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i, function (head) { return head + script; });
     else html = script + html;
+    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, DETAIL_ONLY_CSS + '</head>');
+    else html += DETAIL_ONLY_CSS;
     fr.onload = function () { dvHostReady = true; };
     fr.srcdoc = html;
   }
@@ -1534,7 +1541,16 @@ body.topbar-light .ud-sec-label {
       if(message.type==='pbrmax-close-points-modal')closeCreditsModal();
       return;
     }
-    if(event.source !== iframe.contentWindow) return;
+    var dvHostEl = document.getElementById('dv-host-frame');
+    var fromDvHost = Boolean(dvHostEl && event.source === dvHostEl.contentWindow);
+    if(event.source !== iframe.contentWindow && !fromDvHost) return;
+    if(fromDvHost && (message.type === 'pbrmax-detail-overlay-close' || (message.type === 'pbrmax-detail-state' && message.open === false))) {
+      closeAssetDetailOverlay();
+      return;
+    }
+    if(fromDvHost && (message.type === 'pbrmax-filter-state' || message.type === 'pbrmax-topbar-theme' || message.type === 'pbrmax-cart-count' || message.type === 'pbrmax-detail-state')) {
+      return;
+    }
     if(message.type === 'pbrmax-topbar-theme') {
       var mode = message.mode || (message.light ? 'light' : 'transparent');
       document.body.classList.toggle('topbar-light', mode === 'light');
@@ -3138,8 +3154,12 @@ body.topbar-light .ud-sec-label {
     });
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && document.getElementById('mcp-modal-ov').classList.contains('open')) {
-      closeMcpModal();
+    if (e.key === 'Escape') {
+      if (document.getElementById('mcp-modal-ov').classList.contains('open')) {
+        closeMcpModal();
+      } else if (document.getElementById('dv-host-ov') && document.getElementById('dv-host-ov').classList.contains('open')) {
+        closeAssetDetailOverlay();
+      }
     }
   });
 

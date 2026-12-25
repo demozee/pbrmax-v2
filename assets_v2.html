@@ -900,7 +900,7 @@ input, select { font: inherit; color: inherit; }
   overflow: hidden;
 }
 html.detail-only-mode, html.detail-only-mode body { background: transparent !important; overflow: hidden !important; }
-html.detail-only-mode .px-nav, html.detail-only-mode .lib-shell { display: none !important; }
+html.detail-only-mode .px-nav, html.detail-only-mode .lib-layout, html.detail-only-mode .lib-search-dock { display: none !important; }
 html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv.open { display: flex; }
 @keyframes dvModalIn {
@@ -5602,6 +5602,7 @@ function navTo(page, params) {
   }
 
   function closeDetail(stayHere) {
+    var keepOpen = stayHere === true;
     unmountTurntable();
     if (st.viewer) { st.viewer.dispose(); st.viewer = null; }
     st.activeId = null;
@@ -5609,11 +5610,11 @@ function navTo(page, params) {
     expAdvOpen = false;
     document.getElementById('dv').classList.remove('open');
     try { window.parent.postMessage({ type: 'pbrmax-detail-state', open: false }, '*'); } catch (_) {}
-    if (!stayHere && document.documentElement.classList.contains('detail-only-mode')) {
+    if (!keepOpen && (document.documentElement.classList.contains('detail-only-mode') || (window.__QUERY_PARAMS__ && window.__QUERY_PARAMS__.detailOnly === '1'))) {
       try { window.parent.postMessage({ type: 'pbrmax-detail-overlay-close' }, '*'); } catch (_) {}
       return;
     }
-    if (!stayHere && returnToPageAfterDetail) {
+    if (!keepOpen && returnToPageAfterDetail) {
       var ret = returnToPageAfterDetail;
       returnToPageAfterDetail = null;
       navTo(ret.page, ret.params || {});
@@ -7652,7 +7653,7 @@ function navTo(page, params) {
       var mapCls = { 1: 'f-albedo', 2: 'f-rough', 3: 'f-normal', 4: 'f-ao' };
       if (mapCls[st.ch]) imgStage.classList.add(mapCls[st.ch]);
     }
-    document.getElementById('dv-back').onclick = closeDetail;
+    document.getElementById('dv-back').onclick = function () { closeDetail(false); };
     document.getElementById('dv').addEventListener('click', function (e) {
       if (e.target.id === 'dv') closeDetail();
     });
