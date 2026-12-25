@@ -6592,8 +6592,14 @@ function navTo(page, params) {
           '<span class="exp-bar-r"><span class="exp-bar-r-txt">' + (expDrawerOpen ? '收起' : '预设') + '</span><svg class="exp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15L12 9L18 15"/></svg></span>' +
         '</button>' +
       '</div>';
+    var entCertVerified = Boolean(window.PBRMAX_ENTERPRISE && window.PBRMAX_ENTERPRISE.isVerified && window.PBRMAX_ENTERPRISE.isVerified());
     if(previewing && !dp.isIp && !isMarketAi){
-      primaryActionHtml='<button type="button" class="dv-buy" id="dv-switch-space">'+(isEnt && ownedInPersonal ? '切换至企业空间购买商用授权' : ('切换至'+(isEnt?'企业':'个人')+'空间继续'))+'</button>';
+      var swTxt = isEnt
+        ? (entCertVerified
+            ? (ownedInPersonal ? '切换至企业空间购买商用授权' : '切换至企业空间继续')
+            : (ownedInPersonal ? '开通企业空间并升级商用授权' : '开通企业空间采购商用授权'))
+        : '切换至个人空间继续';
+      primaryActionHtml='<button type="button" class="dv-buy" id="dv-switch-space">'+swTxt+'</button>';
     }
     var dvActions = document.getElementById('dv-actions');
     dvActions.innerHTML=
@@ -6613,6 +6619,20 @@ function navTo(page, params) {
     const switchSpace=document.getElementById('dv-switch-space');
     if(switchSpace)switchSpace.onclick=()=>{
       window.pendingLicenseAsset=it.id;
+      if (acctMode === 'enterprise' && !(window.PBRMAX_ENTERPRISE && window.PBRMAX_ENTERPRISE.isVerified && window.PBRMAX_ENTERPRISE.isVerified())) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: 'pbrmax-open-enterprise-cert',
+              assetId: it.id,
+              reason: ownedInPersonal
+                ? '您已在个人空间拥有「' + it.title + '」（个人非商）。商业项目使用须在企业空间采购并签发《企业项目商用授权证书》，完成营业执照核验后即可自动切换升级。'
+                : '「' + it.title + '」的企业商用授权须在企业空间采购并签发授权证书。完成营业执照核验即可开通企业空间（随时可关闭继续在个人空间浏览）。'
+            }, '*');
+            return;
+          }
+        } catch (_) {}
+      }
       window.PBRMAX_CREDITS.setAccountType(acctMode);
     };
 

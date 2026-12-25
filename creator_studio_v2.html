@@ -162,17 +162,31 @@ input, select, textarea { font-family: inherit; }
   padding-top: 8px; border-top: 1px solid var(--line);
 }
 
-/* Certified Studio KPI Grid */
-.cs-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 760px) { .cs-kpi-grid { grid-template-columns: 1fr; } }
+/* Certified Studio KPI Grid (4-col: Works / T+7 Pending / Withdrawable / Total Sales) */
+.cs-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 960px) { .cs-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .cs-kpi-grid { grid-template-columns: 1fr; } }
 .cs-kpi {
   padding: 18px 20px; border-radius: 14px;
   background: var(--card); border: 1px solid var(--line);
   display: flex; flex-direction: column; gap: 8px;
 }
-.cs-kpi-k { font-size: 12px; color: var(--t3); font-weight: 500; }
-.cs-kpi-v { font-family: var(--mono); font-size: 26px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.02em; }
-.cs-kpi-s { font-size: 11.5px; color: #7C7C7C; }
+.cs-kpi-k { font-size: 12px; color: var(--t3); font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cs-kpi-v { font-family: var(--mono); font-size: 24px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.02em; }
+.cs-kpi-s { font-size: 11.5px; color: #7C7C7C; line-height: 1.45; }
+
+/* Gentle KYC Notice Strip (Non-blocking, only reminds for withdrawal) */
+.cs-kyc-strip {
+  padding: 14px 18px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.cs-kyc-strip-l { display: flex; flex-direction: column; gap: 3px; }
+.cs-kyc-strip-t { font-size: 13.5px; font-weight: 500; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px; }
+.cs-kyc-strip-s { font-size: 12px; color: #8A8A8A; line-height: 1.5; }
+.cs-kyc-dot { width: 7px; height: 7px; border-radius: 50%; background: #4487DC; flex-shrink: 0; }
+.cs-kyc-dot.ok { background: var(--ok-dot); }
+.cs-pill.pending { background: rgba(68, 135, 220, 0.14); color: #86B5F2; }
 
 /* Studio Tabs */
 .cs-tabs {
@@ -369,6 +383,25 @@ input, select, textarea { font-family: inherit; }
     </div>
   </div>
 
+  <!-- Withdrawal Real-Name & Payout KYC Modal (Always Closable, Triggered Only on Withdrawal/Binding) -->
+  <div class="cs-ov" id="cs-kyc-ov" role="dialog" aria-modal="true" aria-label="提现实名与收款账户认证">
+    <div class="cs-modal" style="width:min(500px, 100%)">
+      <div class="cs-modal-hd">
+        <h2>提现实名与收款账户认证</h2>
+        <button type="button" class="cs-modal-x" id="cs-kyc-x" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <form id="cs-kyc-form">
+        <div class="cs-modal-bd" id="cs-kyc-bd"></div>
+        <div class="cs-modal-ft">
+          <button type="button" class="cs-btn-sec" id="cs-kyc-cancel">暂不认证</button>
+          <button type="submit" class="cs-btn-pri" id="cs-kyc-submit">完成实名核验</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="cs-toast" id="cs-toast"></div>
 
 <script>
@@ -386,7 +419,9 @@ function navTo(page, params) {
 (function () {
   var st = {
     tab: 'works', // 'works' | 'earnings' | 'cert'
-    obPayoutMethod: 'alipay',
+    kycOpen: false,
+    kycMethod: 'bank',
+    kycAfterWithdraw: false,
     pubOpen: false,
     pubType: 'Models', // 'Models' | 'Materials'
     pubSampleIdx: 0,
@@ -439,16 +474,15 @@ function navTo(page, params) {
 
   function renderOnboarding(prof) {
     var root = document.getElementById('cs-root');
-    st.obPayoutMethod = prof.payoutMethod || st.obPayoutMethod || 'alipay';
     root.innerHTML =
       '<div class="cs-onboard">' +
         '<div class="cs-hd">' +
           '<div class="cs-hd-l">' +
             '<div class="cs-title-row">' +
-              '<h1 class="cs-h1">申请创作者认证</h1>' +
-              '<span class="cs-badge"><span class="cs-badge-dot"></span>80% 交易分成</span>' +
+              '<h1 class="cs-h1">开通创作者工作室</h1>' +
+              '<span class="cs-badge"><span class="cs-badge-dot"></span>上架免身份证 · 80% 分成</span>' +
             '</div>' +
-            '<p class="cs-sub">完成认证即可在创作者市场上架 3D 模型与 PBR 材质，并在个人主页展示认证徽章。</p>' +
+            '<p class="cs-sub">完善展示信息并签署原创与 AI 透明协议即可发布作品；收益按 T+7 账期托管，仅在提现绑定收款账户时才需要实名认证。</p>' +
           '</div>' +
           '<div class="cs-hd-r">' +
             '<button type="button" class="cs-btn-sec" id="cs-back-dash">← 返回个人中心</button>' +
@@ -457,72 +491,42 @@ function navTo(page, params) {
 
         '<form id="cs-ob-form" style="display:flex;flex-direction:column;gap:14px">' +
           '<div class="cs-card">' +
-            '<div class="cs-step-hd"><span class="cs-step-num">1</span><div><div class="cs-card-title">创作者身份与主页信息</div><div class="cs-card-desc">用于市场创作者署名展示与分成税务核验</div></div></div>' +
+            '<div class="cs-step-hd"><span class="cs-step-num">1</span><div><div class="cs-card-title">创作者主页资料</div><div class="cs-card-desc">用于创作者市场署名展示，无需上传身份证或银行卡</div></div></div>' +
             '<div class="cs-grid-2">' +
               '<div class="cs-field"><label for="ob-name">创作者昵称 *</label><input id="ob-name" class="cs-input" type="text" required value="' + esc(prof.displayName || '林蔚') + '" placeholder="展示在个人主页与市场卡片" /></div>' +
               '<div class="cs-field"><label for="ob-spec">擅长方向</label><input id="ob-spec" class="cs-input" type="text" value="' + esc(prof.specialty || '写实建筑道具 · 硬表面 3D') + '" placeholder="如：古建构件 · PBR 材质" /></div>' +
             '</div>' +
-            '<div class="cs-grid-2">' +
-              '<div class="cs-field"><label for="ob-real">实名姓名 *</label><input id="ob-real" class="cs-input" type="text" required value="' + esc(prof.realName || '林蔚') + '" placeholder="与收款账户一致，不对外公开" /></div>' +
-              '<div class="cs-field"><label for="ob-port">作品集链接（选填）</label><input id="ob-port" class="cs-input" type="url" value="' + esc(prof.portfolioUrl || '') + '" placeholder="https://artstation.com/..." /></div>' +
-            '</div>' +
+            '<div class="cs-field"><label for="ob-port">个人作品集链接（选填）</label><input id="ob-port" class="cs-input" type="url" value="' + esc(prof.portfolioUrl || '') + '" placeholder="https://artstation.com/..." /></div>' +
           '</div>' +
 
           '<div class="cs-card">' +
-            '<div class="cs-step-hd"><span class="cs-step-num">2</span><div><div class="cs-card-title">收益结算账户</div><div class="cs-card-desc">每笔订单按 80% 结算给创作者，支持随时申请提现</div></div></div>' +
-            '<div class="cs-seg" role="group" aria-label="收款方式">' +
-              '<button type="button" data-ob-pay="alipay"' + (st.obPayoutMethod === 'alipay' ? ' class="active"' : '') + '>支付宝</button>' +
-              '<button type="button" data-ob-pay="bank"' + (st.obPayoutMethod === 'bank' ? ' class="active"' : '') + '>银行储蓄卡</button>' +
-            '</div>' +
-            '<div class="cs-field">' +
-              '<label for="ob-acc">' + (st.obPayoutMethod === 'bank' ? '银行卡号 *' : '支付宝账号 *') + '</label>' +
-              '<input id="ob-acc" class="cs-input" type="text" required value="' + esc(prof.payoutAccount || (st.obPayoutMethod === 'bank' ? '6222 **** **** 8819' : 'linwei@pbrmax.cn')) + '" placeholder="' + (st.obPayoutMethod === 'bank' ? '请输入储蓄卡号' : '请输入支付宝手机号或邮箱') + '" />' +
-            '</div>' +
-          '</div>' +
-
-          '<div class="cs-card">' +
-            '<div class="cs-step-hd"><span class="cs-step-num">3</span><div><div class="cs-card-title">发布规范与分成协议</div></div></div>' +
+            '<div class="cs-step-hd"><span class="cs-step-num">2</span><div><div class="cs-card-title">发布规范、AI 披露与 T+7 结算说明</div></div></div>' +
             '<div class="cs-rules">' +
-              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>如实申报 AI 参与：</strong>含 AI 辅助或生成的作品须开启「含 AI」标识；含 AI 作品按现状分发、支持 AI 训练、不签发商用授权证书。</div></div>' +
-              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>原创作品商用授权：</strong>不含 AI 的原创 3D 模型与材质支持个人与企业商用授权，平台按 80% 比例实时计入你的创作者收益。</div></div>' +
-              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>版权合规承诺：</strong>严禁搬运盗模或误标来源，平台保留核查与下架违规作品的权利。</div></div>' +
+              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>上架免实名，提现时核验：</strong>基于已验证手机号即可立即上架作品并累计 80% 分成；仅在申请提现绑定银行卡/支付宝时，依法完成实名核验。</div></div>' +
+              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>如实申报 AI 参与：</strong>含 AI 辅助或生成的作品须开启「含 AI」标识；含 AI 作品按现状分发、支持 AI 训练、不签发平台商业授权证书。</div></div>' +
+              '<div class="cs-rule-row"><span class="cs-rule-dot"></span><div><strong>T+7 账期托管与版权保障：</strong>每笔成交按 80% 计入创作者钱包，7 天无侵权或文件争议后自动转入可提现余额；严禁搬运盗模。</div></div>' +
             '</div>' +
             '<div class="cs-onboard-ft">' +
-              '<label class="cs-agree"><input type="checkbox" id="ob-agree" checked /><span>我已阅读并同意《PBRMAX 创作者发布与分成协议》</span></label>' +
-              '<button type="submit" class="cs-btn-pri">提交认证并开通工作室</button>' +
+              '<label class="cs-agree"><input type="checkbox" id="ob-agree" checked /><span>我已阅读并同意《PBRMAX 创作者版权与 AI 透明披露协议》</span></label>' +
+              '<button type="submit" class="cs-btn-pri">同意并立即开通工作室</button>' +
             '</div>' +
           '</div>' +
         '</form>' +
       '</div>';
 
     document.getElementById('cs-back-dash').onclick = function () { navTo('dashboard'); };
-    root.querySelectorAll('[data-ob-pay]').forEach(function (b) {
-      b.onclick = function () {
-        st.obPayoutMethod = b.getAttribute('data-ob-pay');
-        var cur = window.PBRMAX_CREATOR.getProfile();
-        cur.payoutMethod = st.obPayoutMethod;
-        cur.displayName = (document.getElementById('ob-name') && document.getElementById('ob-name').value) || cur.displayName;
-        cur.specialty = (document.getElementById('ob-spec') && document.getElementById('ob-spec').value) || cur.specialty;
-        cur.realName = (document.getElementById('ob-real') && document.getElementById('ob-real').value) || cur.realName;
-        cur.portfolioUrl = (document.getElementById('ob-port') && document.getElementById('ob-port').value) || '';
-        renderOnboarding(cur);
-      };
-    });
     document.getElementById('cs-ob-form').onsubmit = function (e) {
       e.preventDefault();
       if (!document.getElementById('ob-agree').checked) {
-        toast('请先勾选同意创作者发布与分成协议', 'warn');
+        toast('请先勾选同意创作者版权与 AI 透明披露协议', 'warn');
         return;
       }
       window.PBRMAX_CREATOR.certify({
         displayName: document.getElementById('ob-name').value.trim() || '林蔚',
         specialty: document.getElementById('ob-spec').value.trim(),
-        realName: document.getElementById('ob-real').value.trim() || '林蔚',
-        portfolioUrl: document.getElementById('ob-port').value.trim(),
-        payoutMethod: st.obPayoutMethod,
-        payoutAccount: document.getElementById('ob-acc').value.trim()
+        portfolioUrl: document.getElementById('ob-port').value.trim()
       });
-      toast('认证已通过！已开通创作者工作室与市场发布权限');
+      toast('已开通创作者工作室！现在即可发布作品到市场（提现时再完成实名即可）');
       render();
       var qp = window.__QUERY_PARAMS__ || {};
       if (qp.publish === '1') {
@@ -532,10 +536,58 @@ function navTo(page, params) {
     };
   }
 
+  function openKycModal(afterWithdraw) {
+    var prof = window.PBRMAX_CREATOR.getProfile();
+    st.kycOpen = true;
+    st.kycAfterWithdraw = Boolean(afterWithdraw);
+    st.kycMethod = prof.payoutMethod || 'bank';
+    renderKycModal();
+    document.getElementById('cs-kyc-ov').classList.add('open');
+  }
+  function closeKycModal() {
+    st.kycOpen = false;
+    st.kycAfterWithdraw = false;
+    document.getElementById('cs-kyc-ov').classList.remove('open');
+  }
+  function renderKycModal() {
+    var bd = document.getElementById('cs-kyc-bd');
+    var sub = document.getElementById('cs-kyc-submit');
+    if (!bd) return;
+    var prof = window.PBRMAX_CREATOR.getProfile();
+    var isBank = st.kycMethod === 'bank';
+    if (sub) sub.textContent = st.kycAfterWithdraw ? '核验实名并继续提现' : '完成实名核验并绑定';
+    bd.innerHTML =
+      '<div class="cs-switch-note">' +
+        '<strong>为什么提现需要实名？</strong> 根据国家金融反洗钱及个税代扣代缴规定，收款账户户名必须与本人实名一致。您的信息全程加密，仅用于提现结算。' +
+      '</div>' +
+      '<div class="cs-grid-2">' +
+        '<div class="cs-field"><label for="kyc-real">真实姓名 *</label><input id="kyc-real" class="cs-input" type="text" required value="' + esc(prof.realName || '林蔚') + '" placeholder="与收款账户户名一致" /></div>' +
+        '<div class="cs-field"><label for="kyc-id">身份证号 *</label><input id="kyc-id" class="cs-input" type="text" required value="' + (prof.idMask ? '' : '310104199608121234') + '" placeholder="18 位居民身份证号" /></div>' +
+      '</div>' +
+      '<div class="cs-field">' +
+        '<label>收款方式</label>' +
+        '<div class="cs-seg" role="group" aria-label="收款方式">' +
+          '<button type="button" data-kyc-pay="bank"' + (isBank ? ' class="active"' : '') + '>本人银行储蓄卡</button>' +
+          '<button type="button" data-kyc-pay="alipay"' + (!isBank ? ' class="active"' : '') + '>本人实名支付宝</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cs-field">' +
+        '<label for="kyc-acc">' + (isBank ? '储蓄卡号（支持四要素实时核验）*' : '支付宝账号 *') + '</label>' +
+        '<input id="kyc-acc" class="cs-input" type="text" required value="' + esc(prof.payoutAccount || (isBank ? '6222 0210 0112 8819' : 'linwei@pbrmax.cn')) + '" placeholder="' + (isBank ? '请输入本人一类银行储蓄卡号' : '请输入本人实名支付宝手机号或邮箱') + '" />' +
+      '</div>';
+    bd.querySelectorAll('[data-kyc-pay]').forEach(function (b) {
+      b.onclick = function () {
+        st.kycMethod = b.getAttribute('data-kyc-pay');
+        renderKycModal();
+      };
+    });
+  }
+
   function renderStudio(prof) {
     var root = document.getElementById('cs-root');
     var works = window.PBRMAX_CREATOR.getMyWorks();
     var sum = window.PBRMAX_CREATOR.getEarningsSummary();
+    var kycDone = prof.payoutKycStatus === 'verified';
 
     var tabBodyHtml = '';
     if (st.tab === 'works') {
@@ -544,7 +596,7 @@ function navTo(page, params) {
           '<div class="cs-empty">' +
             '<div class="cs-empty-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>' +
             '<h3 class="cs-empty-t">还没有上架市场作品</h3>' +
-            '<p class="cs-empty-p">上传你的 3D 模型或无缝 PBR 材质包，上架后将实时同步至「资产库 · 市场」与你的个人主页。</p>' +
+            '<p class="cs-empty-p">上传你的 3D 模型或无缝 PBR 材质包，上架后将实时同步至「资产库 · 市场」与你的个人主页（无需提前实名）。</p>' +
             '<button type="button" class="cs-btn-pri" id="cs-empty-pub" style="margin-top:6px">+ 发布第一件作品</button>' +
           '</div>';
       } else {
@@ -574,80 +626,108 @@ function navTo(page, params) {
               (isLive ? '<button type="button" class="cs-btn-sec" data-view-mkt="' + w.id + '">市场查看</button>' : '') +
               '<button type="button" class="cs-btn-txt" data-reprice="' + w.id + '">改价</button>' +
               '<button type="button" class="cs-btn-txt" data-toggle-live="' + w.id + '">' + (isLive ? '下架' : '重新上架') + '</button>' +
-              (isLive ? '<button type="button" class="cs-btn-txt" data-demo-sale="' + w.id + '" title="模拟一笔市场成交，验证 80% 收益入账">模拟成交</button>' : '') +
+              (isLive ? '<button type="button" class="cs-btn-txt" data-demo-sale="' + w.id + '" title="模拟一笔市场成交，80% 收益进入 T+7 账期托管">模拟成交</button>' : '') +
               '<button type="button" class="cs-btn-txt danger" data-del-work="' + w.id + '">删除</button>' +
             '</div>' +
           '</div>';
         }).join('') + '</div>';
       }
     } else if (st.tab === 'earnings') {
-      var payTxt = (prof.payoutMethod === 'bank' ? '银行卡' : '支付宝') + (prof.payoutAccount ? (' · ' + prof.payoutAccount) : '');
+      var payTxt = kycDone
+        ? ((prof.payoutMethod === 'bank' ? '银行卡' : '支付宝') + ' · ' + (prof.payoutAccount || '') + '（实名：' + esc(prof.realName) + ' ' + esc(prof.idMask) + '）')
+        : '尚未绑定收款账户与实名（申请提现时按需完成，不影响作品售卖）';
       tabBodyHtml =
         '<div class="cs-card">' +
           '<div class="cs-card-hd">' +
             '<div>' +
-              '<div class="cs-card-title">收益结算与提现</div>' +
-              '<div class="cs-card-desc">当前收款账户：' + esc(payTxt) + ' · 创作者分成比例 80%</div>' +
+              '<div class="cs-card-title">收益结算与提现（T+7 账期托管 · 80% 分成）</div>' +
+              '<div class="cs-card-desc">' + payTxt + '</div>' +
             '</div>' +
-            '<button type="button" class="cs-btn-pri" id="cs-withdraw-btn"' + (sum.withdrawable <= 0 ? ' disabled' : '') + '>申请提现 ¥' + sum.withdrawable.toFixed(2) + '</button>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+              (sum.pendingBalance > 0 ? '<button type="button" class="cs-btn-sec" id="cs-settle-demo">模拟满 7 天入可提现 (+¥' + sum.pendingBalance.toFixed(2) + ')</button>' : '') +
+              (!kycDone ? '<button type="button" class="cs-btn-sec" id="cs-open-kyc-btn">绑定收款与实名</button>' : '') +
+              '<button type="button" class="cs-btn-pri" id="cs-withdraw-btn"' + (sum.withdrawable <= 0 ? ' disabled' : '') + '>申请提现 ¥' + sum.withdrawable.toFixed(2) + '</button>' +
+            '</div>' +
           '</div>' +
         '</div>' +
         '<div class="cs-card">' +
           '<div class="cs-card-title">收支明细</div>' +
           '<div class="cs-tbl-wrap">' +
-            '<table class="cs-tbl"><thead><tr><th>时间</th><th>作品 / 事项</th><th>类型</th><th>状态</th><th style="text-align:right">入账金额 (80%)</th></tr></thead><tbody>' +
+            '<table class="cs-tbl"><thead><tr><th>时间</th><th>作品 / 事项</th><th>类型</th><th>账期与状态</th><th style="text-align:right">入账金额 (80%)</th></tr></thead><tbody>' +
               (sum.ledger.length ? sum.ledger.map(function (r) {
                 var pos = Number(r.amount) >= 0;
+                var pillCls = r.kind === 'withdraw' ? 'off' : (r.settled === false ? 'pending' : 'live');
                 return '<tr>' +
                   '<td class="cs-mono" style="color:#7E7E7E">' + esc(r.time) + '</td>' +
                   '<td>' + esc(r.title) + '</td>' +
                   '<td style="color:#9A9A9A">' + esc(r.buyer) + '</td>' +
-                  '<td><span class="cs-pill ' + (r.kind === 'sale' ? 'live' : 'off') + '">' + esc(r.status) + '</span></td>' +
+                  '<td><span class="cs-pill ' + pillCls + '">' + esc(r.status) + '</span></td>' +
                   '<td class="cs-mono" style="text-align:right;color:' + (pos ? '#8DE4C7' : '#D4D4D4') + '">' + (pos ? ('+¥' + Number(r.amount).toFixed(2)) : ('-¥' + Math.abs(Number(r.amount)).toFixed(2))) + '</td>' +
                 '</tr>';
-              }).join('') : '<tr><td colspan="5" style="text-align:center;color:#7A7A7A;padding:30px">暂无成交与提现记录。上架作品后可在「作品管理」点击「模拟成交」体验收益结算。</td></tr>') +
+              }).join('') : '<tr><td colspan="5" style="text-align:center;color:#7A7A7A;padding:30px">暂无成交与提现记录。上架作品后可在「作品管理」点击「模拟成交」体验 T+7 账期与提现实名流程。</td></tr>') +
             '</tbody></table>' +
           '</div>' +
         '</div>';
     } else {
       tabBodyHtml =
+        '<div class="cs-card">' +
+          '<div class="cs-card-hd">' +
+            '<div>' +
+              '<div class="cs-card-title">提现实名与收款账户 KYC</div>' +
+              '<div class="cs-card-desc">' + (kycDone ? ('已于 ' + esc(prof.payoutKycAt) + ' 完成实名核验：' + esc(prof.realName) + ' · ' + esc(prof.idMask) + ' · ' + (prof.payoutMethod === 'bank' ? '银行卡 ' : '支付宝 ') + esc(prof.payoutAccount)) : '当前处于「上架免实名」状态，可正常发布与售卖作品；仅需在申请提现前完成实名与同名收款账户核验。') + '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px">' +
+              (kycDone ? '<button type="button" class="cs-btn-txt" id="cs-reset-kyc">重置提现实名</button>' : '') +
+              '<button type="button" class="cs-btn-pri" id="cs-cert-kyc-btn">' + (kycDone ? '修改收款账户' : '去完成提现实名') + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
         '<form class="cs-card" id="cs-cert-edit-form">' +
           '<div class="cs-card-hd">' +
             '<div>' +
-              '<div class="cs-card-title">创作者认证资料</div>' +
-              '<div class="cs-card-desc">已于 ' + esc(prof.certifiedAt || '2026-12-25') + ' 通过认证 · 享有市场发布权限与 80% 交易分成</div>' +
+              '<div class="cs-card-title">创作者主页资料与协议</div>' +
+              '<div class="cs-card-desc">已于 ' + esc(prof.certifiedAt || '2026-12-25') + ' 签署《原创版权与 AI 透明披露协议》 · 享有 80% 交易分成</div>' +
             '</div>' +
-            '<span class="cs-badge"><span class="cs-badge-dot"></span>已认证</span>' +
+            '<span class="cs-badge"><span class="cs-badge-dot"></span>已开通上架</span>' +
           '</div>' +
           '<div class="cs-grid-2">' +
             '<div class="cs-field"><label for="ce-name">创作者昵称</label><input id="ce-name" class="cs-input" type="text" required value="' + esc(prof.displayName) + '" /></div>' +
             '<div class="cs-field"><label for="ce-spec">擅长方向</label><input id="ce-spec" class="cs-input" type="text" value="' + esc(prof.specialty) + '" /></div>' +
           '</div>' +
-          '<div class="cs-grid-2">' +
-            '<div class="cs-field"><label for="ce-acc">结算收款账号（' + (prof.payoutMethod === 'bank' ? '银行卡' : '支付宝') + '）</label><input id="ce-acc" class="cs-input" type="text" value="' + esc(prof.payoutAccount) + '" /></div>' +
-            '<div class="cs-field"><label for="ce-port">作品集链接</label><input id="ce-port" class="cs-input" type="url" value="' + esc(prof.portfolioUrl) + '" placeholder="https://..." /></div>' +
-          '</div>' +
+          '<div class="cs-field"><label for="ce-port">作品集链接</label><input id="ce-port" class="cs-input" type="url" value="' + esc(prof.portfolioUrl) + '" placeholder="https://..." /></div>' +
           '<div class="cs-onboard-ft">' +
-            '<button type="button" class="cs-btn-txt danger" id="cs-reset-cert">切换为未认证态（重新体验认证流程）</button>' +
+            '<button type="button" class="cs-btn-txt danger" id="cs-reset-cert">切换为未开通态（重新体验轻入驻流程）</button>' +
             '<button type="submit" class="cs-btn-pri">保存资料</button>' +
           '</div>' +
         '</form>';
     }
+
+    var kycStripHtml = !kycDone && (sum.totalIncome > 0 || sum.withdrawable > 0)
+      ? '<div class="cs-kyc-strip">' +
+          '<div class="cs-kyc-strip-l">' +
+            '<div class="cs-kyc-strip-t"><span class="cs-kyc-dot"></span>已有成交收益入账，绑定实名与收款账户即可提现</div>' +
+            '<div class="cs-kyc-strip-s">当前账期中 ¥' + sum.pendingBalance.toFixed(2) + '、可提现 ¥' + sum.withdrawable.toFixed(2) + '。不影响继续发布作品，随时可按需完成。</div>' +
+          '</div>' +
+          '<button type="button" class="cs-btn-sec" id="cs-strip-kyc-btn">去绑定收款实名 →</button>' +
+        '</div>'
+      : '';
 
     root.innerHTML =
       '<div class="cs-hd">' +
         '<div class="cs-hd-l">' +
           '<div class="cs-title-row">' +
             '<h1 class="cs-h1">创作者工作室</h1>' +
-            '<span class="cs-badge"><span class="cs-badge-dot"></span>认证创作者 · 80% 分成</span>' +
+            '<span class="cs-badge"><span class="cs-badge-dot"></span>' + (kycDone ? '已实名 · 可提现' : '已开通上架 · 提现待实名') + ' · 80% 分成</span>' +
           '</div>' +
-          '<p class="cs-sub">管理你在创作者市场上架的 3D 模型与材质作品，实时同步至个人主页与市场列表。</p>' +
+          '<p class="cs-sub">管理你在创作者市场上架的 3D 模型与材质作品，成交收益按 T+7 账期自动转入可提现余额。</p>' +
         '</div>' +
         '<div class="cs-hd-r">' +
           '<button type="button" class="cs-btn-sec" id="cs-go-profile">个人主页 →</button>' +
           '<button type="button" class="cs-btn-pri" id="cs-open-pub">+ 发布新作品</button>' +
         '</div>' +
       '</div>' +
+
+      kycStripHtml +
 
       '<div class="cs-kpi-grid">' +
         '<div class="cs-kpi">' +
@@ -656,21 +736,26 @@ function navTo(page, params) {
           '<span class="cs-kpi-s">' + (sum.offlineCount ? ('另有 ' + sum.offlineCount + ' 件已下架') : '与个人主页及市场实时同步') + '</span>' +
         '</div>' +
         '<div class="cs-kpi">' +
-          '<span class="cs-kpi-k">累计成交笔数</span>' +
-          '<span class="cs-kpi-v">' + sum.totalSales + '</span>' +
-          '<span class="cs-kpi-s">个人非商业与企业商用订单合计</span>' +
+          '<span class="cs-kpi-k">账期中收益 (T+7)</span>' +
+          '<span class="cs-kpi-v">¥' + sum.pendingBalance.toFixed(2) + '</span>' +
+          '<span class="cs-kpi-s">售出满 7 天无争议后自动转入可提现</span>' +
         '</div>' +
         '<div class="cs-kpi">' +
           '<span class="cs-kpi-k">可提现收益</span>' +
           '<span class="cs-kpi-v">¥' + sum.withdrawable.toFixed(2) + '</span>' +
-          '<span class="cs-kpi-s">累计分成 ¥' + sum.totalIncome.toFixed(2) + ' · 80% 比例</span>' +
+          '<span class="cs-kpi-s">' + (kycDone ? '已绑定实名账户，随时可提现' : '首次提现时触发实名与银行卡核验') + '</span>' +
+        '</div>' +
+        '<div class="cs-kpi">' +
+          '<span class="cs-kpi-k">累计成交与分成</span>' +
+          '<span class="cs-kpi-v">' + sum.totalSales + ' 笔</span>' +
+          '<span class="cs-kpi-s">累计 80% 分成 ¥' + sum.totalIncome.toFixed(2) + '</span>' +
         '</div>' +
       '</div>' +
 
       '<div class="cs-tabs" role="tablist">' +
         '<button type="button" class="cs-tab' + (st.tab === 'works' ? ' active' : '') + '" data-cs-tab="works" role="tab">作品管理 <span class="cs-tab-cnt">' + works.length + '</span></button>' +
         '<button type="button" class="cs-tab' + (st.tab === 'earnings' ? ' active' : '') + '" data-cs-tab="earnings" role="tab">收益与提现</button>' +
-        '<button type="button" class="cs-tab' + (st.tab === 'cert' ? ' active' : '') + '" data-cs-tab="cert" role="tab">认证与协议</button>' +
+        '<button type="button" class="cs-tab' + (st.tab === 'cert' ? ' active' : '') + '" data-cs-tab="cert" role="tab">入驻与实名</button>' +
       '</div>' +
 
       tabBodyHtml;
@@ -679,6 +764,8 @@ function navTo(page, params) {
     document.getElementById('cs-open-pub').onclick = openPublishModal;
     var emptyPub = document.getElementById('cs-empty-pub');
     if (emptyPub) emptyPub.onclick = openPublishModal;
+    var stripKyc = document.getElementById('cs-strip-kyc-btn');
+    if (stripKyc) stripKyc.onclick = function () { openKycModal(false); };
 
     root.querySelectorAll('[data-cs-tab]').forEach(function (b) {
       b.onclick = function () { st.tab = b.getAttribute('data-cs-tab'); render(); };
@@ -716,7 +803,7 @@ function navTo(page, params) {
       b.onclick = function () {
         var row = window.PBRMAX_CREATOR.recordDemoSale(b.getAttribute('data-demo-sale'));
         if (row) {
-          toast('模拟成交成功：80% 收益 +¥' + row.amount.toFixed(2) + ' 已计入可提现余额');
+          toast('模拟成交成功：80% 收益 +¥' + row.amount.toFixed(2) + ' 已进入 T+7 账期托管');
           render();
         }
       };
@@ -730,11 +817,39 @@ function navTo(page, params) {
       };
     });
 
+    var settleBtn = document.getElementById('cs-settle-demo');
+    if (settleBtn) {
+      settleBtn.onclick = function () {
+        var moved = window.PBRMAX_CREATOR.settlePendingDemo();
+        if (moved > 0) {
+          toast('已模拟 T+7 账期届满：¥' + moved.toFixed(2) + ' 已转入可提现余额');
+          render();
+        }
+      };
+    }
+
+    var openKycBtn = document.getElementById('cs-open-kyc-btn');
+    if (openKycBtn) openKycBtn.onclick = function () { openKycModal(false); };
+    var certKycBtn = document.getElementById('cs-cert-kyc-btn');
+    if (certKycBtn) certKycBtn.onclick = function () { openKycModal(false); };
+    var resetKycBtn = document.getElementById('cs-reset-kyc');
+    if (resetKycBtn) {
+      resetKycBtn.onclick = function () {
+        window.PBRMAX_CREATOR.resetPayoutKyc();
+        toast('已重置提现实名状态，再次提现将重新弹出实名认证', 'info');
+        render();
+      };
+    }
+
     var wdBtn = document.getElementById('cs-withdraw-btn');
     if (wdBtn) {
       wdBtn.onclick = function () {
+        if (!window.PBRMAX_CREATOR.isPayoutKycVerified()) {
+          openKycModal(true);
+          return;
+        }
         var row = window.PBRMAX_CREATOR.requestWithdrawal(sum.withdrawable);
-        if (row) {
+        if (row && !row.error) {
           toast('已提交提现申请 ¥' + Math.abs(row.amount).toFixed(2) + '，预计 1–3 个工作日到账');
           render();
         }
@@ -748,7 +863,6 @@ function navTo(page, params) {
         window.PBRMAX_CREATOR.saveProfile(Object.assign({}, prof, {
           displayName: document.getElementById('ce-name').value.trim() || '林蔚',
           specialty: document.getElementById('ce-spec').value.trim(),
-          payoutAccount: document.getElementById('ce-acc').value.trim(),
           portfolioUrl: document.getElementById('ce-port').value.trim()
         }));
         toast('已保存创作者资料');
@@ -759,7 +873,7 @@ function navTo(page, params) {
     if (resetBtn) {
       resetBtn.onclick = function () {
         window.PBRMAX_CREATOR.resetCertification();
-        toast('已切换回未认证态，可重新体验创作者认证流程', 'info');
+        toast('已切换回未开通态，可重新体验创作者轻入驻流程', 'info');
         render();
       };
     }
@@ -771,7 +885,7 @@ function navTo(page, params) {
     var samples = st.pubType === 'Materials' ? MATERIAL_SAMPLES : MODEL_SAMPLES;
     if (st.pubSampleIdx >= samples.length) st.pubSampleIdx = 0;
     var cats = window.PBRMAX_CREATOR.CATEGORIES;
-    var netEst = st.pubPriceMode === 'paid' ? ((Number(st.pubPricePersonal) || 0) * 0.5 * 0.8).toFixed(2) : '0.00';
+    var netEst = st.pubPriceMode === 'paid' ? ((Number(st.pubPricePersonal) || 0) * 0.8).toFixed(2) : '0.00';
 
     bd.innerHTML =
       '<div class="cs-field">' +
@@ -935,8 +1049,47 @@ function navTo(page, params) {
     toast('已上架「' + created.title + '」，同步展示至市场与个人主页');
   };
 
+  // Wire Withdrawal KYC Modal controls
+  document.getElementById('cs-kyc-x').onclick = closeKycModal;
+  document.getElementById('cs-kyc-cancel').onclick = closeKycModal;
+  document.getElementById('cs-kyc-ov').onclick = function (e) {
+    if (e.target === this) closeKycModal();
+  };
+  document.getElementById('cs-kyc-form').onsubmit = function (e) {
+    e.preventDefault();
+    var realName = (document.getElementById('kyc-real').value || '').trim();
+    var idCard = (document.getElementById('kyc-id').value || '').trim();
+    var acc = (document.getElementById('kyc-acc').value || '').trim();
+    if (!realName || !idCard || !acc) {
+      toast('请完整填写实名姓名、身份证号与收款账户', 'warn');
+      return;
+    }
+    var shouldWithdraw = st.kycAfterWithdraw;
+    window.PBRMAX_CREATOR.completePayoutKyc({
+      realName: realName,
+      idCard: idCard,
+      payoutMethod: st.kycMethod,
+      payoutAccount: acc
+    });
+    closeKycModal();
+    if (shouldWithdraw) {
+      var sumNow = window.PBRMAX_CREATOR.getEarningsSummary();
+      var row = window.PBRMAX_CREATOR.requestWithdrawal(sumNow.withdrawable);
+      if (row && !row.error) {
+        toast('实名核验通过！已自动提交提现申请 ¥' + Math.abs(row.amount).toFixed(2) + '（1–3 个工作日到账）');
+        render();
+        return;
+      }
+    }
+    toast('实名与收款账户核验通过！现在可随时提现收益');
+    render();
+  };
+
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && st.pubOpen) closePublishModal();
+    if (e.key === 'Escape') {
+      if (st.kycOpen) closeKycModal();
+      else if (st.pubOpen) closePublishModal();
+    }
   });
 
   function render() {

@@ -1058,6 +1058,124 @@ body.topbar-light .ud-sec-label {
 .inbox-body::-webkit-scrollbar-track, .fd-pop-body::-webkit-scrollbar-track, .mcp-main::-webkit-scrollbar-track, .mcp-side::-webkit-scrollbar-track { background: transparent; }
 .inbox-body::-webkit-scrollbar-thumb, .fd-pop-body::-webkit-scrollbar-thumb, .mcp-main::-webkit-scrollbar-thumb, .mcp-side::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
 .inbox-body::-webkit-scrollbar-thumb:hover, .fd-pop-body::-webkit-scrollbar-thumb:hover, .mcp-main::-webkit-scrollbar-thumb:hover, .mcp-side::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* === ENTERPRISE WORKSPACE CERTIFICATION MODAL (ALWAYS CLOSABLE, PURE NEUTRAL DARK UI) === */
+.ent-ov {
+  position: fixed; inset: 0; z-index: 9500; display: none;
+  align-items: center; justify-content: center; padding: 20px;
+  background: rgba(0, 0, 0, 0.74);
+}
+.ent-ov.open { display: flex; }
+.ent-dlg {
+  width: min(560px, 100%); max-height: calc(100vh - 40px);
+  border-radius: 16px; background: var(--grey-1);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 28px 84px rgba(0, 0, 0, 0.88);
+  display: flex; flex-direction: column; overflow: hidden;
+  color: #FFFFFF; font-family: "PingFang SC", "Geist", system-ui, sans-serif;
+}
+.ent-hd {
+  padding: 20px 24px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+}
+.ent-hd h2 { margin: 0; font-size: 17px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.015em; }
+.ent-hd p { margin: 5px 0 0; font-size: 12.5px; color: #8A8A8A; line-height: 1.55; }
+.ent-close {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  color: #8A8A8A; display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms, color 120ms;
+}
+.ent-close:hover { background: var(--grey-5); color: #FFFFFF; }
+.ent-bd {
+  padding: 18px 24px 20px; overflow-y: auto; flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.ent-reason {
+  padding: 10px 13px; border-radius: 10px;
+  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px; color: #C2C2C2; line-height: 1.55;
+}
+.ent-seg {
+  display: inline-flex; padding: 3px; border-radius: 10px;
+  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.06);
+  width: fit-content;
+}
+.ent-seg button {
+  height: 30px; padding: 0 14px; border-radius: 7px;
+  font-size: 12.5px; font-weight: 500; color: #8A8A8A; transition: background 120ms, color 120ms;
+}
+.ent-seg button:hover { color: #DCDCDC; }
+.ent-seg button.active { background: var(--grey-5); color: #FFFFFF; }
+.ent-drop {
+  width: 100%; padding: 15px 16px; border-radius: 12px;
+  background: var(--grey-2); border: 1px dashed rgba(255, 255, 255, 0.16);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  text-align: left; transition: border-color 140ms, background 140ms; cursor: pointer;
+}
+.ent-drop:hover { border-color: rgba(255, 255, 255, 0.32); background: var(--grey-3); }
+.ent-drop.uploaded { border-style: solid; border-color: rgba(76, 200, 155, 0.42); }
+.ent-drop-l { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.ent-drop-ico {
+  width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+  background: var(--grey-4); color: #D4D4D4;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ent-drop-t { font-size: 13px; font-weight: 500; color: #FFFFFF; }
+.ent-drop-s { font-size: 11.5px; color: #848484; margin-top: 2px; }
+.ent-ocr-tag {
+  height: 24px; padding: 0 10px; border-radius: 999px; flex-shrink: 0;
+  background: var(--grey-5); color: #E4E4E4; font-size: 11.5px; font-weight: 500;
+  display: inline-flex; align-items: center;
+}
+.ent-drop.uploaded .ent-ocr-tag { background: rgba(76, 200, 155, 0.16); color: #8DE4C7; }
+.ent-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media(max-width: 520px) { .ent-grid2 { grid-template-columns: 1fr; } }
+.ent-field { display: flex; flex-direction: column; gap: 6px; }
+.ent-field label { font-size: 12px; font-weight: 500; color: #A6A6A6; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ent-input {
+  width: 100%; height: 38px; padding: 0 13px; border-radius: 10px;
+  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #FFFFFF; font-size: 13px; outline: none; transition: border-color 130ms;
+}
+.ent-input:focus { border-color: rgba(255, 255, 255, 0.28); }
+.ent-input::placeholder { color: #5E5E5E; }
+.ent-hint { font-size: 11.5px; color: #747474; line-height: 1.5; }
+.ent-link-btn { font-size: 11.5px; color: #86B5F2; text-decoration: underline; text-underline-offset: 2px; }
+.ent-link-btn:hover { color: #B4D2FA; }
+.ent-conflict {
+  padding: 12px 14px; border-radius: 10px;
+  background: var(--grey-2); border: 1px solid rgba(68, 135, 220, 0.36);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ent-conflict-t { font-size: 12.5px; font-weight: 600; color: #FFFFFF; }
+.ent-conflict-d { font-size: 12px; color: #A6A6A6; line-height: 1.55; }
+.ent-conflict-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ent-ft {
+  padding: 14px 24px 18px; border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.ent-btn-sec {
+  height: 36px; padding: 0 16px; border-radius: 999px;
+  background: transparent; color: #9A9A9A; font-size: 13px; font-weight: 500;
+  transition: background 120ms, color 120ms;
+}
+.ent-btn-sec:hover { background: var(--grey-3); color: #FFFFFF; }
+.ent-btn-pri {
+  height: 36px; padding: 0 20px; border-radius: 999px;
+  background: var(--grey-5); color: #F2F2F2; font-size: 13px; font-weight: 500;
+  transition: background 120ms, color 120ms;
+}
+.ent-btn-pri:hover { background: var(--grey-6); color: #FFFFFF; }
+.shell-toast {
+  position: fixed; top: 16px; left: 50%; transform: translate(-50%, -14px); z-index: 9999;
+  max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
+  background: #49CC76; color: #FFFFFF; font-size: 13.5px; font-weight: 500; line-height: 20px;
+  text-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shell-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.shell-toast.toast--info { background: #4487DC; color: #F9F9F9; }
+.shell-toast.toast--warn { background: #FBE94E; color: #363636; }
 </style>
 </template>
 </head>
@@ -1258,6 +1376,30 @@ body.topbar-light .ud-sec-label {
       <div class="inbox-body" id="inbox-body"></div>
     </div>
   </div>
+
+  <!-- ENTERPRISE WORKSPACE CERTIFICATION MODAL (ALWAYS CLOSABLE) -->
+  <div class="ent-ov" id="ent-cert-ov" role="dialog" aria-modal="true" aria-labelledby="ent-cert-title">
+    <div class="ent-dlg">
+      <div class="ent-hd">
+        <div>
+          <h2 id="ent-cert-title">开通企业空间 · 主体认证</h2>
+          <p>个人空间用于个人非商浏览与采购（免身份证）；完成企业/工作室营业执照认证后，即可切换至独立企业空间采购商用授权与开具专票。</p>
+        </div>
+        <button type="button" class="ent-close" id="ent-cert-close" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <form id="ent-cert-form" style="display:flex;flex-direction:column;min-height:0;flex:1">
+        <div class="ent-bd" id="ent-cert-bd"></div>
+        <div class="ent-ft">
+          <button type="button" class="ent-btn-sec" id="ent-cert-cancel">暂不认证，继续浏览</button>
+          <button type="submit" class="ent-btn-pri" id="ent-cert-submit">提交并完成工商核验</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="shell-toast" id="shell-toast"></div>
 </div>
 
 </template>
@@ -1311,8 +1453,9 @@ body.topbar-light .ud-sec-label {
     var swLbl = document.getElementById('ud-acct-toggle-label');
     var swPill = document.getElementById('ud-acct-toggle-pill');
 
+    var entCert = readEnterpriseCert();
     if (mode === 'enterprise') {
-      var coFull = (st.enterpriseProfile && st.enterpriseProfile.company) || '企业账号';
+      var coFull = (entCert && entCert.entityName) || (st.enterpriseProfile && st.enterpriseProfile.company) || '企业账号';
       if (av) av.textContent = '企';
       if (avLg) avLg.textContent = '企';
       if (udNm) udNm.textContent = coFull;
@@ -1325,9 +1468,9 @@ body.topbar-light .ud-sec-label {
       if (av) av.textContent = pInit;
       if (avLg) avLg.textContent = pInit;
       if (udNm) udNm.textContent = pName;
-      if (bg) bg.textContent = '个人空间';
-      if (swLbl) swLbl.textContent = '切换至企业空间';
-      if (swPill) swPill.textContent = '企业';
+      if (bg) bg.textContent = '个人空间 · 手机号已认证';
+      if (swLbl) swLbl.textContent = entCert.status === 'verified' ? '切换至企业空间' : '开通企业空间';
+      if (swPill) swPill.textContent = entCert.status === 'verified' ? '企业' : '认证';
     }
     var creatorSec = document.getElementById('ud-creator-section');
     if (creatorSec) creatorSec.style.display = (mode === 'enterprise') ? 'none' : '';
@@ -1630,6 +1773,17 @@ body.topbar-light .ud-sec-label {
     }
     if(message.type === 'pbrmax-open-inbox') {
       openInboxModal(message.creator || null);
+      return;
+    }
+    if(message.type === 'pbrmax-open-enterprise-cert') {
+      openEnterpriseCertModal({ reason: message.reason || '', pendingAssetId: message.assetId || '' });
+      return;
+    }
+    if(message.type === 'pbrmax-reset-enterprise-cert') {
+      try { localStorage.removeItem('pbrmax.enterprise.cert.v1'); } catch (_) {}
+      try { iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'personal' }, '*'); } catch (_) {}
+      updateRailCredits(undefined, 'personal');
+      showShellToast('已重置企业认证状态，可重新点击右上角「开通企业空间」体验认证流程', 'info');
       return;
     }
     if(message.type === 'pbrmax-mcp-share-log') {
@@ -2264,15 +2418,222 @@ body.topbar-light .ud-sec-label {
   if (udInboxBtn) udInboxBtn.addEventListener('click', function () { openInboxModal(null); });
   syncInboxBadges();
 
+  // === ENTERPRISE WORKSPACE CERTIFICATION FLOW ===
+  var ENT_CERT_KEY = 'pbrmax.enterprise.cert.v1';
+  var entModalSt = {
+    open: false,
+    entityType: 'enterprise',
+    uploaded: false,
+    licenseFileName: '',
+    entityName: '',
+    creditCode: '',
+    contactName: '林蔚',
+    contactPhone: '138****6620',
+    conflictDemo: false,
+    reason: '',
+    pendingAssetId: ''
+  };
+  var shellToastTm = null;
+  function showShellToast(msg, tone) {
+    var el = document.getElementById('shell-toast');
+    if (!el) return;
+    el.className = 'shell-toast toast--' + (tone || 'success') + ' show';
+    el.textContent = msg;
+    clearTimeout(shellToastTm);
+    shellToastTm = setTimeout(function () { el.classList.remove('show'); }, 3200);
+  }
+  function readEnterpriseCert() {
+    try {
+      var raw = localStorage.getItem('pbrmax.enterprise.cert.v1');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return { status: 'unverified', entityType: 'enterprise', entityName: '', creditCode: '', licenseFileName: '', contactName: '林蔚', contactPhone: '138****6620', certifiedAt: '' };
+  }
+  function saveEnterpriseCert(next) {
+    var merged = Object.assign(readEnterpriseCert(), next || {});
+    try { localStorage.setItem('pbrmax.enterprise.cert.v1', JSON.stringify(merged)); } catch (_) {}
+    if (merged.entityName) {
+      try {
+        var crRaw = localStorage.getItem('pbrmax.credits.v1');
+        var crObj = crRaw ? JSON.parse(crRaw) : {};
+        crObj.enterpriseProfile = Object.assign({}, crObj.enterpriseProfile || {}, { company: merged.entityName });
+        localStorage.setItem('pbrmax.credits.v1', JSON.stringify(crObj));
+      } catch (_) {}
+    }
+    return merged;
+  }
+  function closeEnterpriseCertModal() {
+    entModalSt.open = false;
+    var ov = document.getElementById('ent-cert-ov');
+    if (ov) ov.classList.remove('open');
+  }
+  function renderEnterpriseCertModal() {
+    var bd = document.getElementById('ent-cert-bd');
+    var sub = document.getElementById('ent-cert-submit');
+    if (!bd) return;
+    var isStudio = entModalSt.entityType === 'studio';
+    if (sub) sub.style.display = entModalSt.conflictDemo ? 'none' : '';
+    bd.innerHTML =
+      (entModalSt.reason ? '<div class="ent-reason">' + entModalSt.reason + '</div>' : '') +
+      '<div class="ent-field">' +
+        '<label>主体类型</label>' +
+        '<div class="ent-seg" role="group" aria-label="主体类型">' +
+          '<button type="button" data-ent-type="enterprise"' + (!isStudio ? ' class="active"' : '') + '>企业主体</button>' +
+          '<button type="button" data-ent-type="studio"' + (isStudio ? ' class="active"' : '') + '>工作室（个体工商户）</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ent-field">' +
+        '<label>营业执照上传（支持 OCR 自动识别）</label>' +
+        '<button type="button" class="ent-drop' + (entModalSt.uploaded ? ' uploaded' : '') + '" id="ent-ocr-drop">' +
+          '<div class="ent-drop-l">' +
+            '<span class="ent-drop-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>' +
+            '<div>' +
+              '<div class="ent-drop-t">' + (entModalSt.uploaded ? entModalSt.licenseFileName : '点击上传营业执照照片或 PDF') + '</div>' +
+              '<div class="ent-drop-s">' + (entModalSt.uploaded ? '已通过 OCR 自动识别主体全称与信用代码' : '点击可一键模拟上传并自动识别回填') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="ent-ocr-tag">' + (entModalSt.uploaded ? 'OCR 已识别' : '模拟上传') + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="ent-field">' +
+        '<label for="ent-name">' + (isStudio ? '工作室全称（与营业执照一致）*' : '企业全称（与营业执照一致）*') + '</label>' +
+        '<input id="ent-name" class="ent-input" type="text" required value="' + (entModalSt.entityName || '').replace(/"/g, '&quot;') + '" placeholder="' + (isStudio ? '例如：上海青瓦视觉设计工作室' : '例如：深空互动娱乐有限公司') + '" />' +
+        '<span class="ent-hint">将作为《企业项目商用授权证书》与增值税专用发票抬头</span>' +
+      '</div>' +
+      '<div class="ent-field">' +
+        '<label for="ent-code"><span>统一社会信用代码 *</span><button type="button" class="ent-link-btn" id="ent-conflict-tog">' + (entModalSt.conflictDemo ? '返回正常认证' : '演示：同公司已被同事认证') + '</button></label>' +
+        '<input id="ent-code" class="ent-input" type="text" required value="' + (entModalSt.creditCode || '').replace(/"/g, '&quot;') + '" placeholder="18 位统一社会信用代码" />' +
+      '</div>' +
+      (entModalSt.conflictDemo
+        ? '<div class="ent-conflict">' +
+            '<div class="ent-conflict-t">该统一社会信用代码已开通企业空间</div>' +
+            '<div class="ent-conflict-d">「深空互动娱乐有限公司」已由管理员 138****1234 完成认证。为避免资产库与授权证书割裂，您可以直接申请加入该企业空间，或提交公章函变更离职管理员。</div>' +
+            '<div class="ent-conflict-acts">' +
+              '<button type="button" class="ent-btn-pri" id="ent-req-join">申请加入该企业空间</button>' +
+              '<button type="button" class="ent-btn-sec" id="ent-appeal-admin">管理员离职申诉 →</button>' +
+            '</div>' +
+          '</div>'
+        : '<div class="ent-grid2">' +
+            '<div class="ent-field"><label for="ent-cname">授权联系人姓名 *</label><input id="ent-cname" class="ent-input" type="text" required value="' + (entModalSt.contactName || '林蔚').replace(/"/g, '&quot;') + '" /></div>' +
+            '<div class="ent-field"><label for="ent-cphone">联系手机号（默认复用注册号）</label><input id="ent-cphone" class="ent-input" type="text" value="' + (entModalSt.contactPhone || '138****6620').replace(/"/g, '&quot;') + '" /></div>' +
+          '</div>');
+
+    bd.querySelectorAll('[data-ent-type]').forEach(function (b) {
+      b.onclick = function () {
+        entModalSt.entityType = b.getAttribute('data-ent-type');
+        if (entModalSt.uploaded) {
+          entModalSt.entityName = entModalSt.entityType === 'studio' ? '上海青瓦视觉设计工作室' : '深空互动娱乐有限公司';
+        }
+        renderEnterpriseCertModal();
+      };
+    });
+    var drop = document.getElementById('ent-ocr-drop');
+    if (drop) {
+      drop.onclick = function () {
+        entModalSt.uploaded = true;
+        entModalSt.licenseFileName = entModalSt.entityType === 'studio' ? '青瓦工作室_营业执照副本.pdf' : '深空互动娱乐_营业执照副本.pdf';
+        entModalSt.entityName = entModalSt.entityType === 'studio' ? '上海青瓦视觉设计工作室' : '深空互动娱乐有限公司';
+        entModalSt.creditCode = '91310104MA1FR8X29B';
+        renderEnterpriseCertModal();
+      };
+    }
+    var cTog = document.getElementById('ent-conflict-tog');
+    if (cTog) {
+      cTog.onclick = function () {
+        entModalSt.conflictDemo = !entModalSt.conflictDemo;
+        if (entModalSt.conflictDemo) {
+          entModalSt.entityName = '深空互动娱乐有限公司';
+          entModalSt.creditCode = '91310104MA1FR8X29B';
+        }
+        renderEnterpriseCertModal();
+      };
+    }
+    var reqJoin = document.getElementById('ent-req-join');
+    if (reqJoin) {
+      reqJoin.onclick = function () {
+        closeEnterpriseCertModal();
+        showShellToast('已向管理员 138****1234 发送加入申请，通过后即可切换至「深空互动娱乐有限公司」共享企业资产库', 'info');
+      };
+    }
+    var appealBtn = document.getElementById('ent-appeal-admin');
+    if (appealBtn) {
+      appealBtn.onclick = function () {
+        closeEnterpriseCertModal();
+        showShellToast('已生成《企业管理员变更公章函》模板，提交审核后 1 个工作日内完成交接', 'info');
+      };
+    }
+  }
+  function openEnterpriseCertModal(opts) {
+    var cur = readEnterpriseCert();
+    entModalSt.open = true;
+    entModalSt.entityType = cur.entityType || 'enterprise';
+    entModalSt.uploaded = Boolean(cur.licenseFileName);
+    entModalSt.licenseFileName = cur.licenseFileName || '';
+    entModalSt.entityName = cur.entityName || '';
+    entModalSt.creditCode = cur.creditCode || '';
+    entModalSt.contactName = cur.contactName || '林蔚';
+    entModalSt.contactPhone = cur.contactPhone || '138****6620';
+    entModalSt.conflictDemo = false;
+    entModalSt.reason = (opts && opts.reason) || '';
+    entModalSt.pendingAssetId = (opts && opts.pendingAssetId) || '';
+    renderEnterpriseCertModal();
+    var ov = document.getElementById('ent-cert-ov');
+    if (ov) ov.classList.add('open');
+  }
+  var entOv = document.getElementById('ent-cert-ov');
+  if (entOv) entOv.addEventListener('click', function (e) { if (e.target === entOv) closeEnterpriseCertModal(); });
+  var entClose = document.getElementById('ent-cert-close');
+  if (entClose) entClose.addEventListener('click', closeEnterpriseCertModal);
+  var entCancel = document.getElementById('ent-cert-cancel');
+  if (entCancel) entCancel.addEventListener('click', closeEnterpriseCertModal);
+  var entForm = document.getElementById('ent-cert-form');
+  if (entForm) {
+    entForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (entModalSt.conflictDemo) return;
+      var nameVal = (document.getElementById('ent-name') && document.getElementById('ent-name').value || '').trim();
+      var codeVal = (document.getElementById('ent-code') && document.getElementById('ent-code').value || '').trim();
+      var cNameVal = (document.getElementById('ent-cname') && document.getElementById('ent-cname').value || '').trim() || '林蔚';
+      var cPhoneVal = (document.getElementById('ent-cphone') && document.getElementById('ent-cphone').value || '').trim() || '138****6620';
+      if (!nameVal || !codeVal) {
+        showShellToast('请点击上方上传营业执照（或填写企业全称与统一社会信用代码）', 'warn');
+        return;
+      }
+      var today = new Date().toISOString().slice(0, 10);
+      saveEnterpriseCert({
+        status: 'verified',
+        entityType: entModalSt.entityType,
+        entityName: nameVal,
+        creditCode: codeVal,
+        licenseFileName: entModalSt.licenseFileName || (nameVal + '_营业执照.pdf'),
+        contactName: cNameVal,
+        contactPhone: cPhoneVal,
+        certifiedAt: today
+      });
+      closeEnterpriseCertModal();
+      try {
+        iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'enterprise' }, '*');
+      } catch (_) {}
+      updateRailCredits(undefined, 'enterprise');
+      showShellToast('企业主体工商核验通过！已切换至「' + nameVal + '」企业空间');
+    });
+  }
+
   // Wire Account Type toggle inside user dropdown (个人账号 <-> 企业账号)
   document.getElementById('rail-acct-toggle').addEventListener('click', function () {
     setUserMenuOpen(false);
     var st = readCreditsState();
     var next = st.accountType === 'enterprise' ? 'personal' : 'enterprise';
+    if (next === 'enterprise' && readEnterpriseCert().status !== 'verified') {
+      openEnterpriseCertModal({ reason: '当前账号尚未认证企业主体。完成营业执照核验后即可开通独立企业空间（随时可关闭继续在个人空间浏览）。' });
+      return;
+    }
     try {
       iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: next }, '*');
     } catch (_) {}
-
   });
 
   // Wire right-edge Floating Utility Dock: 购物车 / 浏览记录 (atomic same-frame sync, zero flash/race)
@@ -3159,7 +3520,9 @@ body.topbar-light .ud-sec-label {
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (document.getElementById('mcp-modal-ov').classList.contains('open')) {
+      if (document.getElementById('ent-cert-ov') && document.getElementById('ent-cert-ov').classList.contains('open')) {
+        closeEnterpriseCertModal();
+      } else if (document.getElementById('mcp-modal-ov').classList.contains('open')) {
         closeMcpModal();
       } else if (document.getElementById('dv-host-ov') && document.getElementById('dv-host-ov').classList.contains('open')) {
         closeAssetDetailOverlay();
@@ -3167,15 +3530,36 @@ body.topbar-light .ud-sec-label {
     }
   });
 
-  // Support one-click creator certification reset via ?resetCreator=1
+  // Support one-click creator / enterprise certification reset via URL params (?resetCreator=1, ?resetEnterprise=1, ?resetAll=1)
   var initSearch = new URLSearchParams(location.search);
-  if (initSearch.get('resetCreator') === '1') {
+  var didReset = false;
+  if (initSearch.get('resetCreator') === '1' || initSearch.get('resetAll') === '1') {
     try {
       localStorage.removeItem('pbrmax.creator.profile.v1');
       localStorage.removeItem('pbrmax.market.published.v1');
       localStorage.removeItem('pbrmax.creator.ledger.v1');
     } catch (_) {}
     initSearch.delete('resetCreator');
+    didReset = true;
+  }
+  if (initSearch.get('resetEnterprise') === '1' || initSearch.get('resetAll') === '1') {
+    try {
+      localStorage.removeItem('pbrmax.enterprise.cert.v1');
+      var crRawReset = localStorage.getItem('pbrmax.credits.v1');
+      if (crRawReset) {
+        var crObjReset = JSON.parse(crRawReset);
+        crObjReset.accountType = 'personal';
+        localStorage.setItem('pbrmax.credits.v1', JSON.stringify(crObjReset));
+      }
+    } catch (_) {}
+    initSearch.delete('resetEnterprise');
+    didReset = true;
+  }
+  if (initSearch.get('resetAll') === '1') {
+    initSearch.delete('resetAll');
+    didReset = true;
+  }
+  if (didReset) {
     try {
       var cleanSearch = initSearch.toString();
       history.replaceState(history.state, '', location.pathname + (cleanSearch ? ('?' + cleanSearch) : '') + location.hash);

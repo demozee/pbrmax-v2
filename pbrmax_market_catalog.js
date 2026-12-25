@@ -531,18 +531,33 @@
   var CREATOR_PROFILE_KEY = 'pbrmax.creator.profile.v1';
   var MARKET_PUB_KEY = 'pbrmax.market.published.v1';
   var CREATOR_LEDGER_KEY = 'pbrmax.creator.ledger.v1';
+  var ENTERPRISE_CERT_KEY = 'pbrmax.enterprise.cert.v1';
 
   var DEFAULT_CREATOR_PROFILE = {
-    status: 'unverified', // 'unverified' | 'verified'
+    status: 'unverified', // 'unverified' | 'verified' (轻入驻：签协议即可上架，免身份证)
     displayName: '林蔚',
-    realName: '',
-    idMask: '',
     specialty: '写实建筑道具 · 硬表面 3D',
     portfolioUrl: '',
-    payoutMethod: 'alipay', // 'alipay' | 'bank'
-    payoutAccount: '',
     agreedTerms: false,
     revenueShare: 80,
+    certifiedAt: '',
+    // 提现强实名 KYC（仅绑定收款账户/提现时触发）
+    payoutKycStatus: 'unverified', // 'unverified' | 'verified'
+    payoutKycAt: '',
+    realName: '',
+    idMask: '',
+    payoutMethod: 'bank', // 'bank' | 'alipay'
+    payoutAccount: ''
+  };
+
+  var DEFAULT_ENTERPRISE_CERT = {
+    status: 'unverified', // 'unverified' | 'pending' | 'verified'
+    entityType: 'enterprise', // 'enterprise' | 'studio'
+    entityName: '',
+    creditCode: '',
+    licenseFileName: '',
+    contactName: '林蔚',
+    contactPhone: '138****6620',
     certifiedAt: ''
   };
 
@@ -626,20 +641,84 @@
     var offlineCount = works.filter(function (w) { return w.status === 'offline'; }).length;
     var reviewCount = works.filter(function (w) { return w.status === 'reviewing'; }).length;
     var totalSales = works.reduce(function (s, w) { return s + (Number(w.salesCount) || 0); }, 0);
-    var totalIncome = ledger.filter(function (x) { return x.kind === 'sale'; }).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+    var pendingBalance = ledger
+      .filter(function (x) { return x.kind === 'sale' && x.settled === false; })
+      .reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+    var settledIncome = ledger
+      .filter(function (x) { return x.kind === 'sale' && x.settled !== false; })
+      .reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+    var totalIncome = pendingBalance + settledIncome;
     var totalWithdrawn = ledger.filter(function (x) { return x.kind === 'withdraw'; }).reduce(function (s, x) { return s + Math.abs(Number(x.amount) || 0); }, 0);
-    var withdrawable = Math.max(0, Math.round((totalIncome - totalWithdrawn) * 100) / 100);
+    var withdrawable = Math.max(0, Math.round((settledIncome - totalWithdrawn) * 100) / 100);
     return {
       totalWorks: works.length,
       publishedCount: publishedCount,
       offlineCount: offlineCount,
       reviewCount: reviewCount,
       totalSales: totalSales,
+      pendingBalance: Math.round(pendingBalance * 100) / 100,
+      settledIncome: Math.round(settledIncome * 100) / 100,
       totalIncome: Math.round(totalIncome * 100) / 100,
       withdrawable: withdrawable,
       ledger: ledger
     };
   }
+
+  function maskIdCard(raw) {
+    var s = String(raw || '').replace(/\s+/g, '').toUpperCase();
+    if (s.length >= 10) return s.slice(0, 3) + '***********' + s.slice(-4);
+    if (s.length >= 4) return '***' + s.slice(-4);
+    return '310***********1234';
+  }
+
+  function loadEnterpriseCert() {
+    try {
+      var raw = localStorage.getItem(ENTERPRISE_CERT_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return Object.assign({}, DEFAULT_ENTERPRISE_CERT, parsed);
+        }
+      }
+    } catch (_) {}
+    return Object.assign({}, DEFAULT_ENTERPRISE_CERT);
+  }
+
+  function saveEnterpriseCert(next) {
+    var merged = Object.assign({}, DEFAULT_ENTERPRISE_CERT, next || {});
+    try { localStorage.setItem(ENTERPRISE_CERT_KEY, JSON.stringify(merged)); } catch (_) {}
+    if (merged.entityName) {
+      try {
+        var crRaw = localStorage.getItem('pbrmax.credits.v1');
+        var crObj = crRaw ? JSON.parse(crRaw) : {};
+        crObj.enterpriseProfile = Object.assign({}, crObj.enterpriseProfile || {}, { company: merged.entityName });
+        localStorage.setItem('pbrmax.credits.v1', JSON.stringify(crObj));
+      } catch (_) {}
+    }
+    try { window.dispatchEvent(new CustomEvent('pbrmax:enterprise-changed', { detail: merged })); } catch (_) {}
+    return merged;
+  }
+
+  var PBRMAX_ENTERPRISE = {
+    CERT_KEY: ENTERPRISE_CERT_KEY,
+    getCert: loadEnterpriseCert,
+    saveCert: saveEnterpriseCert,
+    isVerified: function () { return loadEnterpriseCert().status === 'verified'; },
+    certify: function (payload) {
+      var cur = loadEnterpriseCert();
+      var today = new Date().toISOString().slice(0, 10);
+      return saveEnterpriseCert(Object.assign({}, cur, payload || {}, {
+        status: 'verified',
+        certifiedAt: cur.certifiedAt || today
+      }));
+    },
+    resetCert: function () {
+      try { localStorage.removeItem(ENTERPRISE_CERT_KEY); } catch (_) {}
+      var updated = Object.assign({}, DEFAULT_ENTERPRISE_CERT);
+      try { window.dispatchEvent(new CustomEvent('pbrmax:enterprise-changed', { detail: updated })); } catch (_) {}
+      return updated;
+    }
+  };
 
   var PBRMAX_CREATOR = {
     PROFILE_KEY: CREATOR_PROFILE_KEY,
@@ -649,6 +728,7 @@
     getProfile: loadCreatorProfile,
     saveProfile: saveCreatorProfile,
     isVerified: function () { return loadCreatorProfile().status === 'verified'; },
+    isPayoutKycVerified: function () { return loadCreatorProfile().payoutKycStatus === 'verified'; },
     certify: function (payload) {
       var cur = loadCreatorProfile();
       var today = new Date().toISOString().slice(0, 10);
@@ -657,6 +737,33 @@
         agreedTerms: true,
         revenueShare: 80,
         certifiedAt: cur.certifiedAt || today
+      }));
+      try { window.dispatchEvent(new CustomEvent('pbrmax:creator-changed', { detail: updated })); } catch (_) {}
+      return updated;
+    },
+    completePayoutKyc: function (payload) {
+      var cur = loadCreatorProfile();
+      var today = new Date().toISOString().slice(0, 10);
+      var p = payload || {};
+      var updated = saveCreatorProfile(Object.assign({}, cur, {
+        realName: (p.realName || cur.realName || '林蔚').trim(),
+        idMask: p.idCard ? maskIdCard(p.idCard) : (cur.idMask || '310***********1234'),
+        payoutMethod: p.payoutMethod || cur.payoutMethod || 'bank',
+        payoutAccount: (p.payoutAccount || cur.payoutAccount || '').trim(),
+        payoutKycStatus: 'verified',
+        payoutKycAt: today
+      }));
+      try { window.dispatchEvent(new CustomEvent('pbrmax:creator-changed', { detail: updated })); } catch (_) {}
+      return updated;
+    },
+    resetPayoutKyc: function () {
+      var cur = loadCreatorProfile();
+      var updated = saveCreatorProfile(Object.assign({}, cur, {
+        payoutKycStatus: 'unverified',
+        payoutKycAt: '',
+        realName: '',
+        idMask: '',
+        payoutAccount: ''
       }));
       try { window.dispatchEvent(new CustomEvent('pbrmax:creator-changed', { detail: updated })); } catch (_) {}
       return updated;
@@ -755,7 +862,7 @@
       var w = list.find(function (x) { return x.id === workId; });
       if (!w) return null;
       var unitPts = Math.max(10, Number(w.pricePersonal) || 20);
-      var grossYuan = Math.round(unitPts * 0.5 * 100) / 100; // 1 积分 ≈ ¥0.5
+      var grossYuan = Math.round(unitPts * 100) / 100; // 1 积分 = ¥1
       var netYuan = Math.round(grossYuan * 0.8 * 100) / 100; // 80% 创作者分成
       w.salesCount = (Number(w.salesCount) || 0) + 1;
       w.downloads = (Number(w.downloads) || 0) + 1;
@@ -764,19 +871,36 @@
       var row = {
         id: 'led-' + Date.now(),
         kind: 'sale',
+        settled: false,
         time: new Date().toISOString().slice(0, 16).replace('T', ' '),
         title: w.title,
         workId: w.id,
         buyer: '个人非商业授权',
         gross: grossYuan,
         amount: netYuan,
-        status: '已入账'
+        status: '账期中（T+7）'
       };
       ledger.unshift(row);
       saveLedger(ledger);
       return row;
     },
+    settlePendingDemo: function () {
+      var ledger = loadLedger();
+      var moved = 0;
+      ledger.forEach(function (r) {
+        if (r.kind === 'sale' && r.settled === false) {
+          r.settled = true;
+          r.status = '已过账期 · 可提现';
+          moved += Number(r.amount) || 0;
+        }
+      });
+      if (moved > 0) saveLedger(ledger);
+      return Math.round(moved * 100) / 100;
+    },
     requestWithdrawal: function (amount) {
+      if (loadCreatorProfile().payoutKycStatus !== 'verified') {
+        return { error: 'KYC_REQUIRED' };
+      }
       var sum = getEarningsSummary();
       var amt = Math.min(sum.withdrawable, Math.round((Number(amount) || 0) * 100) / 100);
       if (amt <= 0) return null;
@@ -788,10 +912,10 @@
         time: new Date().toISOString().slice(0, 16).replace('T', ' '),
         title: '提现至 ' + (prof.payoutMethod === 'bank' ? '银行卡' : '支付宝') + (prof.payoutAccount ? (' (' + prof.payoutAccount + ')') : ''),
         workId: '',
-        buyer: '平台结算',
+        buyer: '实名结算打款',
         gross: amt,
         amount: -amt,
-        status: '处理中（1–3 工作日）'
+        status: '打款中（1–3 工作日）'
       };
       ledger.unshift(row);
       saveLedger(ledger);
@@ -802,6 +926,7 @@
 
   syncSelfCreatorEntry();
   window.PBRMAX_CREATOR = PBRMAX_CREATOR;
+  window.PBRMAX_ENTERPRISE = PBRMAX_ENTERPRISE;
   window.PBRMAX_MARKET_CREATORS = CREATORS;
   window.PBRMAX_MARKET_ASSETS = ASSETS;
   window.PBRMAX_MARKET_CATALOG = ASSETS;
