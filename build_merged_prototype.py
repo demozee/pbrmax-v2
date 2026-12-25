@@ -2411,8 +2411,9 @@ def _kit(role, token):
     if a < 0.999:
         if fam == "FFFFFF":
             return "var(--ui-tint-%02d)" % round(min(_TINTS, key=lambda t: abs(t - a)) * 100)
-        if fam in ("FE6E6E", "78D390"):
-            return "rgba(%d, %d, %d, %s)" % (_rgb(fam) + (_num(a),))
+        if fam in ("FE6E6E", "78D390", "33CD96", "2FB1FF"):
+            eff = "33CD96" if fam == "78D390" else fam
+            return "rgba(%d, %d, %d, %s)" % (_rgb(eff) + (_num(a),))
         return ("rgba(0, 0, 0, %s)" if _lum(h) < 96 else "rgba(255, 255, 255, %s)") % _num(a)
     table = {"text": _PALETTE_TEXT, "surface": _PALETTE_SURFACE, "line": _PALETTE_LINE}[role]
     if h in table:

@@ -612,7 +612,7 @@
     closeModal();
     var isEnt = cert.licenseType === 'enterprise';
     var isClean = cert.provenance !== 'ai_assisted';
-    var okSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8DE4C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M5 13l4 4L19 7"/></svg>';
+    var okSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#33CD96" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M5 13l4 4L19 7"/></svg>';
     var noSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C97A7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M18 6L6 18M6 6l12 12"/></svg>';
     var assetNames = (cert.items || []).map(function (i) { return i.name; }).join('、');
     var firstImg = (cert.items && cert.items[0] && cert.items[0].image) || '';
@@ -635,7 +635,7 @@
           '<div class="pco-dlg-asub">共 ' + (cert.items ? cert.items.length : 1) + ' 件资产 · 实付 ' + cert.totalPaid + ' 积分 · ' + cert.issuedAt + '</div>' +
         '</div>' +
         '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.05);font-size:11.5px;font-weight:500;color:#D4D4DC;white-space:nowrap">' +
-          '<span style="width:6px;height:6px;border-radius:50%;background:' + (isClean ? '#8DE4C7' : '#C8B874') + '"></span>' + (isClean ? '实景扫描 · 非 AI 生成' : 'AI 辅助标注') +
+          '<span style="width:6px;height:6px;border-radius:50%;background:' + (isClean ? '#33CD96' : '#C8B874') + '"></span>' + (isClean ? '实景扫描 · 非 AI 生成' : 'AI 辅助标注') +
         '</span>' +
       '</div>' +
       '<div style="border-radius:12px;background:#1B1B1B;border:1px solid rgba(255,255,255,0.06);overflow:hidden">' +

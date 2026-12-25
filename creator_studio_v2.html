@@ -24,8 +24,8 @@
   --t1: #FFFFFF;
   --t2: #B4B4B4;
   --t3: #7E7E7E;
-  --ok: #8DE4C7;
-  --ok-dot: #4CC89B;
+  --ok: #33CD96;
+  --ok-dot: #33CD96;
   --amber: #FAE319;
   --sans: "Geist", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
@@ -156,7 +156,7 @@ input, select, textarea { font-family: inherit; }
   display: flex; align-items: center; gap: 9px; cursor: pointer;
   font-size: 12.5px; color: #D4D4D4; user-select: none;
 }
-.cs-agree input { width: 15px; height: 15px; accent-color: #4CC89B; cursor: pointer; }
+.cs-agree input { width: 15px; height: 15px; accent-color: #33CD96; cursor: pointer; }
 .cs-onboard-ft {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   padding-top: 8px; border-top: 1px solid var(--line);
@@ -184,9 +184,9 @@ input, select, textarea { font-family: inherit; }
 .cs-kyc-strip-l { display: flex; flex-direction: column; gap: 3px; }
 .cs-kyc-strip-t { font-size: 13.5px; font-weight: 500; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px; }
 .cs-kyc-strip-s { font-size: 12px; color: #8A8A8A; line-height: 1.5; }
-.cs-kyc-dot { width: 7px; height: 7px; border-radius: 50%; background: #4487DC; flex-shrink: 0; }
+.cs-kyc-dot { width: 7px; height: 7px; border-radius: 50%; background: #2FB1FF; flex-shrink: 0; }
 .cs-kyc-dot.ok { background: var(--ok-dot); }
-.cs-pill.pending { background: rgba(68, 135, 220, 0.14); color: #86B5F2; }
+.cs-pill.pending { background: rgba(47, 177, 255, 0.14); color: #2FB1FF; }
 
 /* Studio Tabs */
 .cs-tabs {
@@ -233,7 +233,7 @@ input, select, textarea { font-family: inherit; }
   height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 500;
   display: inline-flex; align-items: center; white-space: nowrap;
 }
-.cs-pill.live { background: rgba(76, 200, 155, 0.14); color: #8DE4C7; }
+.cs-pill.live { background: rgba(51, 205, 150, 0.14); color: #33CD96; }
 .cs-pill.off { background: rgba(255, 255, 255, 0.07); color: #9A9A9A; }
 .cs-pill.ai { background: #262626; color: #D4D4D4; font-family: var(--mono); }
 .cs-work-meta { font-size: 12px; color: #848484; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -336,7 +336,7 @@ input, select, textarea { font-family: inherit; }
   content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
   border-radius: 50%; background: #A0A0A0; transition: transform 150ms, background 150ms;
 }
-.cs-toggle.on { background: #4CC89B; }
+.cs-toggle.on { background: #33CD96; }
 .cs-toggle.on::after { transform: translateX(18px); background: #FFFFFF; }
 
 /* Category Pills inside Publish Modal */
@@ -353,12 +353,12 @@ input, select, textarea { font-family: inherit; }
 .cs-toast {
   position: fixed; top: 16px; left: 50%; transform: translate(-50%, -14px); z-index: 9999;
   max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
-  background: #49CC76; color: #FFFFFF; font-size: 13.5px; font-weight: 500; line-height: 20px;
+  background: #33CD96; color: #000000; font-size: 13.5px; font-weight: 500; line-height: 20px;
   text-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cs-toast.show { opacity: 1; transform: translate(-50%, 0); }
-.cs-toast.toast--info { background: #4487DC; color: #F9F9F9; }
+.cs-toast.toast--info { background: #2FB1FF; color: #000000; }
 .cs-toast.toast--warn { background: #FBE94E; color: #363636; }
 .cs-toast.toast--error { background: #E35947; color: #F9F9F9; }
 </style>
@@ -662,7 +662,7 @@ function navTo(page, params) {
                   '<td>' + esc(r.title) + '</td>' +
                   '<td style="color:#9A9A9A">' + esc(r.buyer) + '</td>' +
                   '<td><span class="cs-pill ' + pillCls + '">' + esc(r.status) + '</span></td>' +
-                  '<td class="cs-mono" style="text-align:right;color:' + (pos ? '#8DE4C7' : '#D4D4D4') + '">' + (pos ? ('+¥' + Number(r.amount).toFixed(2)) : ('-¥' + Math.abs(Number(r.amount)).toFixed(2))) + '</td>' +
+                  '<td class="cs-mono" style="text-align:right;color:' + (pos ? '#33CD96' : '#D4D4D4') + '">' + (pos ? ('+¥' + Number(r.amount).toFixed(2)) : ('-¥' + Math.abs(Number(r.amount)).toFixed(2))) + '</td>' +
                 '</tr>';
               }).join('') : '<tr><td colspan="5" style="text-align:center;color:#7A7A7A;padding:30px">暂无成交与提现记录。上架作品后可在「作品管理」点击「模拟成交」体验 T+7 账期与提现实名流程。</td></tr>') +
             '</tbody></table>' +
@@ -944,7 +944,7 @@ function navTo(page, params) {
             '<button type="button" data-pub-pm="paid"' + (st.pubPriceMode === 'paid' ? ' class="active"' : '') + '>积分定价</button>' +
             '<button type="button" data-pub-pm="free"' + (st.pubPriceMode === 'free' ? ' class="active"' : '') + '>免费共享</button>' +
           '</div>' +
-          (st.pubPriceMode === 'paid' ? '<span class="cs-hint">每笔个人成交预计分成 <strong style="color:#8DE4C7">¥' + netEst + '</strong>（80%）</span>' : '<span class="cs-hint">所有用户可免费下载使用</span>') +
+          (st.pubPriceMode === 'paid' ? '<span class="cs-hint">每笔个人成交预计分成 <strong style="color:#33CD96">¥' + netEst + '</strong>（80%）</span>' : '<span class="cs-hint">所有用户可免费下载使用</span>') +
         '</div>' +
       '</div>' +
 

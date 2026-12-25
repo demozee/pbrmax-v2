@@ -187,8 +187,8 @@
       'success'
     );
     var map = {
-      success: { bg: '#49CC76', fg: '#FFFFFF' },
-      info:    { bg: '#4487DC', fg: '#F9F9F9' },
+      success: { bg: '#33CD96', fg: '#000000' },
+      info:    { bg: '#2FB1FF', fg: '#000000' },
       warn:    { bg: '#FBE94E', fg: '#363636' },
       error:   { bg: '#E35947', fg: '#F9F9F9' }
     };
