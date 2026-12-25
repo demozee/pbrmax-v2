@@ -19,13 +19,16 @@
     'attribute vec3 aNorm;',
     'attribute vec2 aUv;',
     'attribute vec3 aTan;',
+    'attribute float aPartId;',
     'uniform mat4 uProj, uView, uModel;',
     'uniform int uWireBias;',
-    'varying vec3 vWorldPos, vNormal, vTan;',
+    'varying vec3 vWorldPos, vNormal, vTan, vLocalPos;',
     'varying vec2 vUv;',
-    'varying float vScreenX, vLocalY;',
+    'varying float vScreenX, vLocalY, vPartId;',
     'void main(){',
+    '  vLocalPos = aPos;',
     '  vLocalY = aPos.y;',
+    '  vPartId = aPartId;',
     '  vec4 wp = uModel * vec4(aPos, 1.0);',
     '  vWorldPos = wp.xyz;',
     '  mat3 nm = mat3(uModel);',
@@ -41,13 +44,21 @@
 
   var FS = [
     'precision highp float;',
-    'varying vec3 vWorldPos, vNormal, vTan;',
+    'varying vec3 vWorldPos, vNormal, vTan, vLocalPos;',
     'varying vec2 vUv;',
-    'varying float vScreenX, vLocalY;',
+    'varying float vScreenX, vLocalY, vPartId;',
     'uniform vec3 uCamPos, uTint;',
     'uniform float uHasTex, uRoughOverride, uPaintY, uSplitX;',
-    'uniform int uInspect, uWirePass, uClayPass, uClipSide;',
+    'uniform int uInspect, uWirePass, uClayPass, uClipSide, uPartPass, uPartCount, uSelectedPart;',
     'uniform sampler2D uAlbedo, uNormal, uRough, uAo;',
+    'vec3 partPalette(int idx){',
+    '  if(idx == 0) return vec3(0.32, 0.53, 0.76);',
+    '  if(idx == 1) return vec3(0.24, 0.70, 0.56);',
+    '  if(idx == 2) return vec3(0.84, 0.59, 0.33);',
+    '  if(idx == 3) return vec3(0.62, 0.48, 0.78);',
+    '  if(idx == 4) return vec3(0.78, 0.44, 0.48);',
+    '  return vec3(0.42, 0.72, 0.76);',
+    '}',
     'void main(){',
     '  if(uClipSide==1 && vScreenX > uSplitX) discard;',
     '  if(uClipSide==2 && vScreenX < uSplitX) discard;',
@@ -61,12 +72,46 @@
     '  vec3 B = cross(N0, T);',
     '  vec3 tsN = mapN * 2.0 - 1.0;',
     '  vec3 N = uHasTex > 0.5 ? normalize(T * tsN.x + B * tsN.y + N0 * tsN.z) : N0;',
-    '  // Clay / Paint-sweep stage',
+    '  int pCnt = uPartCount > 1 ? uPartCount : 1;',
+    '  float ny = clamp((vLocalY + 0.92) / 1.84, 0.0, 0.999);',
+    '  int pIdx = 0;',
+    '  float seamDist = 1.0;',
+    '  if(vPartId >= -0.5){',
+    '    pIdx = int(floor(vPartId + 0.5));',
+    '    if(pIdx >= pCnt) pIdx = pCnt - 1;',
+    '    if(pIdx < 0) pIdx = 0;',
+    '  } else if(pCnt <= 1){ pIdx = 0; }',
+    '  else if(pCnt <= 4){',
+    '    float band = ny * float(pCnt);',
+    '    pIdx = int(floor(band));',
+    '    float fr = fract(band);',
+    '    seamDist = min(fr, 1.0 - fr);',
+    '  } else {',
+    '    float band = ny * 3.0;',
+    '    int row = int(floor(band));',
+    '    float side = vLocalPos.x >= 0.0 ? 1.0 : 0.0;',
+    '    pIdx = row * 2 + int(side);',
+    '    if(pIdx >= pCnt) pIdx = pCnt - 1;',
+    '    float fr = fract(band);',
+    '    seamDist = min(min(fr, 1.0 - fr), abs(vLocalPos.x) * 2.2);',
+    '  }',
+    '  // Clay / Paint-sweep / NaCo Semantic Part-ID stage',
     '  bool isClay = (uClayPass == 1) || (uPaintY < 1.9 && vLocalY > uPaintY);',
-    '  if(isClay){',
+    '  if(uPartPass == 1){',
+    '    albSrgb = partPalette(pIdx);',
+    '    if(seamDist < 0.032) albSrgb *= 0.42;',
+    '    rough = 0.72;',
+    '    N = N0;',
+    '    isClay = true;',
+    '  } else if(isClay){',
     '    albSrgb = vec3(0.56, 0.56, 0.58);',
+    '    if(pCnt > 1 && seamDist < 0.022) albSrgb *= 0.76;',
     '    rough = 0.78;',
     '    N = N0;',
+    '  }',
+    '  if(uSelectedPart > 0){',
+    '    if(pIdx + 1 == uSelectedPart) albSrgb = min(vec3(1.0), albSrgb * 1.18 + vec3(0.04));',
+    '    else albSrgb *= 0.46;',
     '  }',
     '  vec3 alb = pow(max(albSrgb, vec3(0.001)), vec3(2.2));',
     '  vec3 V = normalize(uCamPos - vWorldPos);',
@@ -142,12 +187,14 @@
     var slot = {
       cfg: cfg,
       ready: false,
+      hasPartAttr: false,
       idxCount: 0,
       wireCount: 0,
       bPos: gl.createBuffer(),
       bNorm: gl.createBuffer(),
       bUv: gl.createBuffer(),
       bTan: gl.createBuffer(),
+      bPart: gl.createBuffer(),
       bIdx: gl.createBuffer(),
       bWire: gl.createBuffer(),
       tAlb: loadTex(gl, cfg.albedo || null, [200, 195, 188, 255]),
@@ -155,14 +202,21 @@
       tRough: loadTex(gl, cfg.roughness || null, [180, 180, 180, 255]),
       tAo: loadTex(gl, cfg.ao || null, [255, 255, 255, 255])
     };
-    fetchMeshJson(cfg.url).then(function (m) {
-      if (gl.isContextLost && gl.isContextLost()) return;
-      gl.bindBuffer(gl.ARRAY_BUFFER, slot.bPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.pos), gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, slot.bNorm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.norm), gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, slot.bUv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.uv), gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, slot.bTan); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.tan), gl.STATIC_DRAW);
+    slot.upload = function (m) {
+      if (!m || (gl.isContextLost && gl.isContextLost())) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, slot.bPos); gl.bufferData(gl.ARRAY_BUFFER, m.pos instanceof Float32Array ? m.pos : new Float32Array(m.pos), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, slot.bNorm); gl.bufferData(gl.ARRAY_BUFFER, m.norm instanceof Float32Array ? m.norm : new Float32Array(m.norm), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, slot.bUv); gl.bufferData(gl.ARRAY_BUFFER, m.uv instanceof Float32Array ? m.uv : new Float32Array(m.uv), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, slot.bTan); gl.bufferData(gl.ARRAY_BUFFER, m.tan instanceof Float32Array ? m.tan : new Float32Array(m.tan), gl.STATIC_DRAW);
+      if (m.part && m.part.length) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, slot.bPart);
+        gl.bufferData(gl.ARRAY_BUFFER, m.part instanceof Float32Array ? m.part : new Float32Array(m.part), gl.STATIC_DRAW);
+        slot.hasPartAttr = true;
+      } else {
+        slot.hasPartAttr = false;
+      }
       slot.idxCount = m.idx.length;
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, slot.bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.idx), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, slot.bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx instanceof Uint16Array ? m.idx : new Uint16Array(m.idx), gl.STATIC_DRAW);
       var wi = [];
       var step = m.idx.length > 60000 ? 2 : 1;
       for (var i = 0; i < m.idx.length; i += 3 * step) {
@@ -172,7 +226,12 @@
       slot.wireCount = wi.length;
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, slot.bWire); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(wi), gl.STATIC_DRAW);
       slot.ready = true;
-    }).catch(function () {});
+    };
+    if (cfg.meshData) {
+      slot.upload(cfg.meshData);
+    } else if (cfg.url) {
+      fetchMeshJson(cfg.url).then(slot.upload).catch(function () {});
+    }
     return slot;
   }
 
@@ -199,7 +258,11 @@
       wire: !!opts.wire,
       tint: opts.mesh.tint ? opts.mesh.tint.slice() : [1, 1, 1],
       roughOverride: opts.mesh.albedo ? -1 : (opts.mesh.rough || 0.68),
-      phase: 'final', // 'wire' | 'clay' | 'paint' | 'final'
+      phase: 'final', // 'wire' | 'clay' | 'parts' | 'paint' | 'final'
+      partPass: false,
+      partCount: 4,
+      selectedPart: 0,
+      scaleVec: [1, 1, 1],
       paintY: 2.0,
       compare: false,
       splitX: 0.5,
@@ -233,12 +296,15 @@
     function drawSlot(slot, clipSide, tint, roughOv, forceWireOnly, clayPass, paintY) {
       if (!slot || !slot.ready) return;
       var sc = (slot.cfg.scale || 1.0) * (opts.scale || 1.0);
+      var sx0 = sc * (clipSide === 2 ? 1 : st.scaleVec[0]);
+      var sy0 = sc * (clipSide === 2 ? 1 : st.scaleVec[1]);
+      var sz0 = sc * (clipSide === 2 ? 1 : st.scaleVec[2]);
       var pitch = (clipSide === 2 && slot.cfg.defaultPitch !== undefined) ? slot.cfg.defaultPitch : st.pitch;
       var cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
       var model = new Float32Array([
-        cy * sc, sx * sy * sc, cx * sy * sc, 0,
-        0, cx * sc, -sx * sc, 0,
-        -sy * sc, sx * cy * sc, cx * cy * sc, 0,
+        cy * sx0, sx * sy * sx0, cx * sy * sx0, 0,
+        0, cx * sy0, -sx * sy0, 0,
+        -sy * sz0, sx * cy * sz0, cx * cy * sz0, 0,
         0, 0, 0, 1
       ]);
       gl.uniformMatrix4fv(U('uModel'), false, model);
@@ -249,6 +315,9 @@
       gl.uniform1f(U('uSplitX'), st.splitX);
       gl.uniform1i(U('uInspect'), clipSide === 2 ? 0 : st.channel);
       gl.uniform1i(U('uClayPass'), clayPass ? 1 : 0);
+      gl.uniform1i(U('uPartPass'), (clipSide !== 2 && (st.partPass || st.phase === 'parts')) ? 1 : 0);
+      gl.uniform1i(U('uPartCount'), st.partCount || 4);
+      gl.uniform1i(U('uSelectedPart'), clipSide === 2 ? 0 : (st.selectedPart || 0));
       gl.uniform1i(U('uClipSide'), clipSide);
 
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, slot.tAlb);
@@ -265,6 +334,17 @@
         if (l >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, sz, gl.FLOAT, false, 0, 0); }
       };
       ba('aPos', slot.bPos, 3); ba('aNorm', slot.bNorm, 3); ba('aUv', slot.bUv, 2); ba('aTan', slot.bTan, 3);
+      var lPart = A('aPartId');
+      if (lPart >= 0) {
+        if (slot.hasPartAttr) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, slot.bPart);
+          gl.enableVertexAttribArray(lPart);
+          gl.vertexAttribPointer(lPart, 1, gl.FLOAT, false, 0, 0);
+        } else {
+          gl.disableVertexAttribArray(lPart);
+          gl.vertexAttrib1f(lPart, -1.0);
+        }
+      }
 
       if (!forceWireOnly) {
         gl.uniform1i(U('uWireBias'), 0);
@@ -327,6 +407,17 @@
       setTint: function (rgb, roughOv) {
         if (rgb) st.tint = rgb.slice();
         if (roughOv !== undefined) st.roughOverride = roughOv;
+      },
+      setPartMode: function (on, partCount, selectedOneBased) {
+        st.partPass = !!on;
+        if (typeof partCount === 'number' && partCount >= 1) st.partCount = partCount;
+        if (typeof selectedOneBased === 'number') st.selectedPart = selectedOneBased;
+      },
+      setScale: function (sx, sy, sz) {
+        st.scaleVec = [sx || 1, sy || 1, (sz !== undefined ? sz : (sx || 1))];
+      },
+      updateMeshData: function (m) {
+        if (m && primary && primary.upload) primary.upload(m);
       },
       setProgress: function (phase, t) {
         st.phase = phase;
@@ -437,6 +528,11 @@
         if (l >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, sz, gl.FLOAT, false, 0, 0); }
       };
       ba('aPos', slot.bPos, 3); ba('aNorm', slot.bNorm, 3); ba('aUv', slot.bUv, 2); ba('aTan', slot.bTan, 3);
+      var hlPart = gl.getAttribLocation(hoverProg, 'aPartId');
+      if (hlPart >= 0) { gl.disableVertexAttribArray(hlPart); gl.vertexAttrib1f(hlPart, -1.0); }
+      gl.uniform1i(gl.getUniformLocation(hoverProg, 'uPartPass'), 0);
+      gl.uniform1i(gl.getUniformLocation(hoverProg, 'uPartCount'), 1);
+      gl.uniform1i(gl.getUniformLocation(hoverProg, 'uSelectedPart'), 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, slot.bIdx);
       gl.drawElements(gl.TRIANGLES, slot.idxCount, gl.UNSIGNED_SHORT, 0);
 
