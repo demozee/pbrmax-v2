@@ -112,22 +112,22 @@ button { background: none; border: none; cursor: pointer; }
 .ma-btn-stack { display: flex; flex-direction: column; gap: 9px; }
 .ma-btn-pri {
   width: 100%; height: 40px; padding: 0 18px; border-radius: 999px;
-  background: #FFFFFF; color: #0A0A0A; font-size: 13.5px; font-weight: 600;
+  background: var(--grey-5); color: #F0F0F0; font-size: 13.5px; font-weight: 500;
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  transition: background 130ms;
+  transition: background 130ms, color 130ms;
 }
-.ma-btn-pri:hover { background: #EAEAEF; }
+.ma-btn-pri:hover { background: var(--grey-6); color: #FFFFFF; }
 .ma-btn-sec {
   width: 100%; height: 40px; padding: 0 16px; border-radius: 999px;
-  background: #1A1A1A; border: 1px solid rgba(255,255,255,0.11);
-  color: #E2E2EC; font-size: 13.5px; font-weight: 500;
+  background: #1A1A1A; border: 1px solid rgba(255,255,255,0.08);
+  color: #E2E2E2; font-size: 13.5px; font-weight: 500;
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   transition: background 130ms, border-color 130ms, color 130ms;
 }
-.ma-btn-sec:hover { background: #242424; border-color: rgba(255,255,255,0.22); color: #FFFFFF; }
+.ma-btn-sec:hover { background: #222222; border-color: rgba(255,255,255,0.18); color: #FFFFFF; }
 .ma-inbox-pill {
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-  background: #FFFFFF; color: #0A0A0A; font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+  background: var(--grey-5); color: #F0F0F0; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .ma-inbox-pill[hidden] { display: none; }
@@ -196,20 +196,33 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 .ma-util-row[hidden] { display: none; }
+.ma-util-l { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tb-search {
-  height: 32px; width: 220px; padding: 0 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
-  background: #141414; font-size: 12.5px; color: var(--t1); outline: none;
+  height: 34px; width: 220px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08);
+  background: #141414; font-size: 12.5px; color: var(--t1); outline: none; transition: border-color 130ms;
 }
-.tb-search:focus { border-color: rgba(255,255,255,0.28); }
-.seg { display: inline-flex; padding: 2px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #141414; }
-.seg button { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 11.5px; color: var(--t2); }
-.seg button.active { background: #262626; color: var(--t1); font-weight: 500; }
+.tb-search:focus { border-color: rgba(255,255,255,0.24); }
+.ma-kind-pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ma-kind-pills[hidden] { display: none; }
+.ma-kind-pill {
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  background: transparent; color: #8A8A8A; font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px; transition: background 120ms, color 120ms;
+}
+.ma-kind-pill:hover { background: rgba(255,255,255,0.06); color: #E2E2E2; }
+.ma-kind-pill.active { background: var(--grey-5); color: #FFFFFF; }
+.ma-kind-cnt { font-family: var(--mono); font-size: 10.5px; opacity: 0.65; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.07); background: #141414; }
+.seg button { height: 26px; padding: 0 12px; border-radius: 999px; font-size: 12px; color: #8A8A8A; transition: background 120ms, color 120ms; }
+.seg button:hover { color: #DCDCDC; }
+.seg button.active { background: var(--grey-5); color: #FFFFFF; font-weight: 500; }
 .btn-p {
-  height: 32px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; color: #0A0A0A;
-  font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
+  height: 32px; padding: 0 14px; border-radius: 999px; background: var(--grey-5); color: #F0F0F0;
+  font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px;
+  transition: background 130ms, color 130ms;
 }
-.btn-p:hover { background: #EAEAEF; }
+.btn-p:hover { background: var(--grey-6); color: #FFFFFF; }
 
 /* Behance Empty Upload Box for Public Market Works */
 .ma-empty-drop {
@@ -327,30 +340,33 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 
 /* Asset Toolbar legacy stub kept minimal */
 
-/* Compact Linear-Style List View (Default: zero bloated giant cards) */
+/* Modern Clean List View */
 .list-wrap {
-  border-radius: 12px; background: var(--surface); overflow: hidden;
+  border-radius: 14px; background: var(--ui-surface); border: 1px solid rgba(255,255,255,0.06); overflow: hidden;
 }
 .list-head, .list-row {
-  display: grid; grid-template-columns: 28px 1.85fr 0.72fr 0.88fr 1.25fr; align-items: center; gap: 12px;
-  padding: 10px 16px;
+  display: grid; grid-template-columns: 28px 1.9fr 1fr 1.2fr; align-items: center; gap: 12px;
+  padding: 11px 16px;
 }
 .list-head.no-chk, .list-row.no-chk {
-  grid-template-columns: 1.85fr 0.75fr 0.9fr 1.2fr;
+  grid-template-columns: 1.9fr 1fr 1.2fr;
 }
 .ma-chk {
-  width: 15px; height: 15px; border-radius: 4px; accent-color: #FFFFFF; cursor: pointer;
+  width: 15px; height: 15px; border-radius: 4px; accent-color: #4CC89B; cursor: pointer;
   margin: 0; display: block;
 }
-.list-row.selected { background: #191919; }
-.gcard { position: relative; }
+.list-row { border-top: 1px solid rgba(255,255,255,0.045); cursor: pointer; transition: background 120ms; }
+.list-row.selected { background: rgba(76,200,155,0.06); }
 .gcard-chk {
-  position: absolute; top: 9px; right: 9px; z-index: 3;
-  width: 24px; height: 24px; border-radius: 6px;
-  background: rgba(12,12,14,0.78); border: 1px solid rgba(255,255,255,0.2);
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(18,18,18,0.78); border: 1px solid rgba(255,255,255,0.22);
+  color: transparent; font-size: 12px; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 140ms, background 130ms, border-color 130ms;
 }
-.gcard.selected .gcard-chk { background: #FFFFFF; border-color: #FFFFFF; color: #000000; }
+.gcard:hover .gcard-chk, .gcard.selected .gcard-chk { opacity: 1; }
+.gcard.selected .gcard-chk { background: #4CC89B; border-color: #4CC89B; color: #111111; }
 
 /* Minimalist Floating Bottom Batch MCP Capsule */
 .ma-batch-dock {
@@ -464,25 +480,69 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 
 .row-acts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .act-btn {
-  height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--b-def); background: var(--elevated);
-  font-size: 11.5px; color: var(--t2); transition: all 130ms;
+  height: 28px; padding: 0 11px; border-radius: 999px; border: none;
+  background: rgba(255,255,255,0.06); font-size: 12px; font-weight: 500; color: #D4D4D4;
+  display: inline-flex; align-items: center; gap: 4px; transition: background 120ms, color 120ms;
 }
-.act-btn:hover { border-color: var(--b-str); color: var(--t1); background: var(--hover); }
-.act-btn.ws { border-color: #484848; color: #FFFFFF; }
-.act-btn.ws:hover { background: #262626; }
+.act-btn:hover { background: rgba(255,255,255,0.12); color: #FFFFFF; }
+.act-btn.ws { background: var(--grey-5); color: #F0F0F0; }
+.act-btn.ws:hover { background: var(--grey-6); color: #FFFFFF; }
 
-/* Compact Optional Grid View */
-.grid-wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 900px) { .grid-wrap { grid-template-columns: repeat(2, 1fr); } .list-head, .list-row { grid-template-columns: 1.6fr 0.8fr 1fr; } .col-spec { display: none; } }
+/* Asset Library 2.0 Style Visual Grid (Clean, Borderless Rest, Hover Reveal) */
+.grid-wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1080px) { .grid-wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 780px) { .grid-wrap { grid-template-columns: repeat(2, 1fr); } .list-head, .list-row { grid-template-columns: 1.6fr 1fr; } .col-spec { display: none; } }
 .gcard {
-  border-radius: 12px; background: var(--surface); overflow: hidden; cursor: pointer;
+  position: relative; border-radius: 12px; background: var(--ui-surface);
+  border: 1px solid transparent; overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; transition: border-color 140ms, background 140ms;
 }
-.gcard:hover { border-color: var(--b-str); }
+.gcard:hover { border-color: rgba(255,255,255,0.16); background: #1B1B1B; }
+.gcard.selected { border-color: rgba(76,200,155,0.45); }
 .gthumb {
-  height: 132px; background: radial-gradient(circle at 50% 42%, #1D1D1D, #0A0A0A);
-  display: flex; align-items: center; justify-content: center; position: relative;
+  aspect-ratio: 4 / 3; background: transparent; padding: 14px;
+  display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
 }
-.gfoot { padding: 10px 11px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.gthumb img { transition: transform 220ms cubic-bezier(.22,1,.36,1); }
+.gcard:hover .gthumb img { transform: scale(1.04); }
+.gcard-ai {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  padding: 2px 7px; border-radius: 6px; background: rgba(18,18,18,0.82);
+  font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: #D4D4D4;
+}
+.gcard-hover-acts {
+  position: absolute; right: 10px; bottom: 10px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 5px;
+  opacity: 0; transform: translateY(4px); transition: opacity 140ms, transform 140ms;
+}
+.gcard:hover .gcard-hover-acts { opacity: 1; transform: translateY(0); }
+.gcard-qbtn {
+  height: 26px; padding: 0 10px; border-radius: 999px;
+  background: rgba(26,26,26,0.92); color: #EFEFEF; font-size: 11px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 4px; transition: background 120ms, color 120ms;
+}
+.gcard-qbtn:hover { background: var(--grey-6); color: #FFFFFF; }
+.gcard-qbtn.ico { width: 26px; padding: 0; justify-content: center; }
+.gfoot { padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
+.gfoot-sub { font-size: 11.5px; color: #7C7C7C; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Minimal Numeric-Only Pager (Unified with My Messages) */
+.ma-pager {
+  margin-top: 18px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.ma-pager-info { font-family: var(--mono); font-size: 12px; color: #787878; }
+.ma-pager-nums { display: inline-flex; align-items: center; gap: 5px; }
+.ma-pg-btn {
+  min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.05); color: #B4B4B4;
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms, color 120ms;
+}
+.ma-pg-btn:hover { background: rgba(255,255,255,0.11); color: #FFFFFF; }
+.ma-pg-btn.active { background: var(--grey-5); color: #FFFFFF; font-weight: 600; }
+.ma-pg-dots { color: #666666; font-size: 12px; padding: 0 4px; user-select: none; }
 
 /* Bottom Studio Orders & Creator Strip */
 .sub-sec {
@@ -615,12 +675,15 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
         </div>
 
         <div class="ma-util-row" id="ma-util-row">
-          <input id="ma-search" class="tb-search" type="text" placeholder="搜索作品、资产或工坊画布…" />
+          <div class="ma-util-l">
+            <input id="ma-search" class="tb-search" type="text" placeholder="搜索作品、资产或工坊画布…" />
+            <div class="ma-kind-pills" id="ma-kind-pills" hidden></div>
+          </div>
           <div class="tb-right">
             <button type="button" class="btn-p" id="ma-new-ws-btn" hidden>＋ 新建工坊画布</button>
             <div class="seg" id="ma-view-seg" role="group" aria-label="视图切换">
-              <button type="button" class="active" data-view="list">列表</button>
-              <button type="button" data-view="grid">网格</button>
+              <button type="button" class="active" data-view="grid">网格</button>
+              <button type="button" data-view="list">列表</button>
             </div>
           </div>
         </div>
@@ -680,10 +743,10 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
     <span class="ma-batch-cnt">已选 <b id="ma-sel-cnt">0</b> 件 3D</span>
     <span class="ma-batch-div"></span>
     <button type="button" class="ma-batch-ghost" id="ma-sel-clear">取消选择</button>
-    <button type="button" class="ma-batch-ghost" id="ma-sel-dl">导出所选清单</button>
+    <button type="button" class="ma-batch-ghost" id="ma-sel-dl">下载资产包</button>
     <button type="button" class="ma-batch-primary" id="ma-sel-mcp">
       <svg width="14" height="14" aria-hidden="true" data-iconoir="link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 11.9976C14 9.5059 11.683 7 8.85714 7C8.52241 7 7.41904 7.00001 7.14286 7.00001C4.30254 7.00001 2 9.23752 2 11.9976C2 14.376 3.70973 16.3664 6 16.8714C6.36756 16.9525 6.75006 16.9952 7.14286 16.9952" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M10 11.9976C10 14.4893 12.317 16.9952 15.1429 16.9952C15.4776 16.9952 16.581 16.9952 16.8571 16.9952C19.6975 16.9952 22 14.7577 22 11.9976C22 9.6192 20.2903 7.62884 18 7.12383C17.6324 7.04278 17.2499 6.99999 16.8571 6.99999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>发送给 Agent (MCP)</span>
+      <span>MCP 导出</span>
     </button>
   </div>
 
@@ -727,7 +790,7 @@ function openWorkshopWith(assetOrId) {
 }
 
 (function () {
-  var st = { tab: 'market_works', view: 'list', q: '' };
+  var st = { tab: 'market_works', view: 'grid', kind: 'all', page: 1, q: '' };
   var selected3dIds = new Set();
   var mcpShareState = { open: false, kind: 'batch', title: '', items: [], target: 'ue5', copied: false, ptr: '' };
 
@@ -1283,15 +1346,47 @@ function openWorkshopWith(assetOrId) {
     return out;
   }
 
-  function getAssets() {
+  function inferAssetKind(it) {
+    var txt = ((it.polyCount || '') + ' ' + (it.typeZh || '') + ' ' + (it.resolution || '') + ' ' + (it.title || '')).toLowerCase();
+    if (/透贴|decal|污渍|痕迹|脱落|裂纹/.test(txt)) return 'decal';
+    if (/材质|贴图|surface|material|球/.test(txt)) return 'material';
+    return 'model';
+  }
+  function assetKindLabel(kind) {
+    return kind === 'decal' ? '透贴' : (kind === 'material' ? '材质' : '3D 模型');
+  }
+  function getAssets(ignoreKind) {
     var pool = collectUnifiedAssets();
     return pool.filter(function (it) {
       if (st.tab === 'refining' && it.stage !== 'refining') return false;
       if (st.tab === '3d' && !(it.stage === 'ai3d' || it.stage === 'scan')) return false;
       if (st.tab === 'concept' && it.stage !== 'concept') return false;
+      if (!ignoreKind && st.tab === '3d' && st.kind !== 'all' && inferAssetKind(it) !== st.kind) return false;
       if (st.q && (it.title + ' ' + it.id).toLowerCase().indexOf(st.q.toLowerCase()) === -1) return false;
       return true;
     });
+  }
+  function buildPagerHtml(total, curPage, totalPages) {
+    if (totalPages <= 1) return '';
+    var nums = [];
+    if (totalPages <= 7) {
+      for (var i = 1; i <= totalPages; i++) nums.push(i);
+    } else {
+      nums.push(1);
+      if (curPage > 3) nums.push('...');
+      for (var j = Math.max(2, curPage - 1); j <= Math.min(totalPages - 1, curPage + 1); j++) nums.push(j);
+      if (curPage < totalPages - 2) nums.push('...');
+      nums.push(totalPages);
+    }
+    return '<div class="ma-pager">' +
+      '<span class="ma-pager-info">共 ' + total + ' 件 · 第 ' + curPage + ' / ' + totalPages + ' 页</span>' +
+      '<div class="ma-pager-nums">' +
+        nums.map(function (n) {
+          if (n === '...') return '<span class="ma-pg-dots">…</span>';
+          return '<button type="button" class="ma-pg-btn' + (n === curPage ? ' active' : '') + '" data-ma-pg="' + n + '">' + n + '</button>';
+        }).join('') +
+      '</div>' +
+    '</div>';
   }
 
   function healSampleImg(src) {
@@ -1335,7 +1430,7 @@ function openWorkshopWith(assetOrId) {
     if (ordBox && orders.length) {
       ordBox.innerHTML = orders.slice(0, 4).map(function (o) {
         return '<div class="ord-row">' +
-          '<div><strong style="font-weight:500;color:var(--t1)">' + o.name + '</strong><span style="color:var(--t3);margin-left:8px;font-size:11.5px">' + (o.category || '扫描级') + ' · ' + (o.submittedAt || '刚刚') + '</span></div>' +
+          '<div><strong style="font-weight:500;color:var(--t1)">' + o.name + '</strong><span style="color:var(--t3);margin-left:8px;font-size:11.5px">' + (o.category || '资产精修') + ' · ' + (o.submittedAt || '刚刚') + '</span></div>' +
           '<span class="badge refining">处理中</span>' +
         '</div>';
       }).join('');
@@ -1350,6 +1445,8 @@ function openWorkshopWith(assetOrId) {
 
     var utilRow = document.getElementById('ma-util-row');
     if (utilRow) utilRow.hidden = (st.tab === 'market_works' && !myMarketWorks.length);
+    var kindPillsEl = document.getElementById('ma-kind-pills');
+    if (kindPillsEl && st.tab !== '3d') kindPillsEl.hidden = true;
     var viewSeg = document.getElementById('ma-view-seg');
     if (viewSeg) viewSeg.style.display = (st.tab === 'projects' || st.tab === 'certs' || st.tab === 'market_works') ? 'none' : '';
     var newWsBtn = document.getElementById('ma-new-ws-btn');
@@ -1436,68 +1533,113 @@ function openWorkshopWith(assetOrId) {
       return;
     }
 
-    var items = getAssets();
+    var itemsAll = getAssets(true);
+    var kindBar = document.getElementById('ma-kind-pills');
+    if (kindBar) {
+      kindBar.hidden = (st.tab !== '3d' || !itemsAll.length);
+      if (!kindBar.hidden) {
+        var cModel = itemsAll.filter(function (x) { return inferAssetKind(x) === 'model'; }).length;
+        var cMat = itemsAll.filter(function (x) { return inferAssetKind(x) === 'material'; }).length;
+        var cDecal = itemsAll.filter(function (x) { return inferAssetKind(x) === 'decal'; }).length;
+        var kindDefs = [
+          { k: 'all', lbl: '全部', cnt: itemsAll.length },
+          { k: 'model', lbl: '3D 模型', cnt: cModel },
+          { k: 'material', lbl: '材质', cnt: cMat },
+          { k: 'decal', lbl: '透贴', cnt: cDecal }
+        ].filter(function (d) { return d.k === 'all' || d.cnt > 0; });
+        kindBar.innerHTML = kindDefs.map(function (d) {
+          return '<button type="button" class="ma-kind-pill' + (st.kind === d.k ? ' active' : '') + '" data-kind="' + d.k + '">' +
+            '<span>' + d.lbl + '</span><span class="ma-kind-cnt">' + d.cnt + '</span></button>';
+        }).join('');
+        kindBar.querySelectorAll('[data-kind]').forEach(function (b) {
+          b.onclick = function () { st.kind = b.getAttribute('data-kind'); st.page = 1; render(); };
+        });
+      }
+    }
+
+    var items = getAssets(false);
+    var pageSize = st.view === 'list' ? 12 : 16;
+    var totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+    if (st.page > totalPages) st.page = totalPages;
+    if (st.page < 1) st.page = 1;
+    var pageItems = items.slice((st.page - 1) * pageSize, st.page * pageSize);
+
     var all3d = allMine.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
-    var showMultiChk = (st.tab === '3d' || st.tab === 'all') && items.some(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+    var showMultiChk = (st.tab === '3d' || st.tab === 'all') && pageItems.some(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
     if (!items.length) {
-      box.innerHTML = '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">当前分组暂无资产。<button type="button" style="color:var(--amber);margin-left:8px;text-decoration:underline" onclick="navTo(\'' + (st.tab === 'concept' ? 'atlas' : 'discover') + '\')">' + (st.tab === 'concept' ? '去心灵宫殿收藏灵感 →' : '去资产库浏览 →') + '</button></div>';
+      box.innerHTML = '<div style="padding:44px 20px;text-align:center;border:1px solid rgba(255,255,255,0.06);border-radius:14px;background:var(--ui-surface);color:var(--t2);font-size:13px">当前分组暂无资产。<button type="button" style="color:#FFFFFF;margin-left:8px;text-decoration:underline" onclick="navTo(\'' + (st.tab === 'concept' ? 'atlas' : 'discover') + '\')">' + (st.tab === 'concept' ? '去心灵宫殿收藏灵感 →' : '去资产库浏览 →') + '</button></div>';
     } else if (st.view === 'list') {
-      var selectableInView = items.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+      var selectableInView = pageItems.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
       var allChecked = selectableInView.length > 0 && selectableInView.every(function (x) { return selected3dIds.has(x.id); });
       box.innerHTML = '<div class="list-wrap">' +
         '<div class="list-head' + (showMultiChk ? '' : ' no-chk') + '">' +
-          (showMultiChk ? '<input type="checkbox" class="ma-chk" id="ma-chk-all" title="全选 3D 资产"' + (allChecked ? ' checked' : '') + ' />' : '') +
-          '<span>资产</span><span>类型</span><span class="col-spec">规格</span><span style="text-align:right">操作</span>' +
+          (showMultiChk ? '<input type="checkbox" class="ma-chk" id="ma-chk-all" title="全选当前页 3D 资产"' + (allChecked ? ' checked' : '') + ' />' : '') +
+          '<span>资产</span><span class="col-spec">类型与规格</span><span style="text-align:right">操作</span>' +
         '</div>' +
-        items.map(function (it) {
+        pageItems.map(function (it) {
           var is3d = it.stage === 'ai3d' || it.stage === 'scan';
           var isSel = is3d && selected3dIds.has(it.id);
-          var poly = (it.polyCount || '').trim();
-          var res = (it.resolution || '').trim();
-          var specText = (poly && res && res.indexOf(poly) !== -1)
-            ? res
-            : ((poly && res && poly.indexOf(res) !== -1) ? poly : ([poly, res].filter(Boolean).join(' · ') || '4K PBR'));
+          var kindLbl = it.isBookmark ? '灵感收藏' : assetKindLabel(inferAssetKind(it));
+          var res = (it.resolution || '').trim() || '8K PBR';
+          var specText = kindLbl + ' · ' + res;
+          var isAi = it.stage === 'ai3d';
           return '<div class="list-row' + (showMultiChk ? '' : ' no-chk') + (isSel ? ' selected' : '') + '" data-open="' + it.id + '">' +
             (showMultiChk ? (is3d ? '<input type="checkbox" class="ma-chk" data-sel="' + it.id + '"' + (isSel ? ' checked' : '') + ' aria-label="选择 ' + it.title + '" />' : '<span></span>') : '') +
             '<div class="row-main">' +
               '<div class="thumb-sm">' + thumbHtml(it, false) + '</div>' +
-              '<div style="min-width:0"><div class="row-title">' + it.title + '</div><div class="row-meta">' + ((it.tags && it.tags.material && it.tags.material[0]) || 'PBR 资产') + '</div></div>' +
+              '<div style="min-width:0"><div class="row-title">' + escHtml(it.title) + (isAi ? ' <span style="font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:4px;background:#262626;color:#CCCCCC;margin-left:5px">AI</span>' : '') + '</div>' +
+              '<div class="row-meta">' + escHtml((it.tags && it.tags.material && it.tags.material[0]) || '已购资产') + '</div></div>' +
             '</div>' +
-            '<div><span class="badge ' + it.stage + '">' + (it.isBookmark ? '灵感收藏' : stageLabel(it.stage)) + '</span></div>' +
-            '<div class="col-spec" style="font-family:var(--mono);font-size:12px;color:var(--t2)">' + specText + '</div>' +
+            '<div class="col-spec" style="font-family:var(--mono);font-size:12px;color:#8E8E8E">' + escHtml(specText) + '</div>' +
             '<div class="row-acts">' +
               (is3d
-                ? ('<button type="button" class="act-btn ws" data-mcp-one="' + it.id + '">发给 Agent</button><button type="button" class="act-btn" data-dl="' + it.id + '">下载清单</button>')
+                ? ('<button type="button" class="act-btn ws" data-mcp-one="' + it.id + '">MCP 导出</button><button type="button" class="act-btn" data-dl="' + it.id + '">下载资产包</button>')
                 : ('<button type="button" class="act-btn ws" data-ws="' + it.id + '">去工坊生 3D →</button>' + (it.isBookmark ? '<button type="button" class="act-btn" data-unbm="' + it.id + '">取消收藏</button>' : ''))) +
             '</div>' +
           '</div>';
         }).join('') +
-      '</div>';
+      '</div>' + buildPagerHtml(items.length, st.page, totalPages);
     } else {
-      box.innerHTML = '<div class="grid-wrap">' + items.map(function (it) {
+      box.innerHTML = '<div class="grid-wrap">' + pageItems.map(function (it) {
         var is3d = it.stage === 'ai3d' || it.stage === 'scan';
         var isSel = is3d && selected3dIds.has(it.id);
+        var kindLbl = it.isBookmark ? '灵感收藏' : assetKindLabel(inferAssetKind(it));
+        var res = (it.resolution || '').trim() || '8K PBR';
+        var isAi = it.stage === 'ai3d';
         return '<div class="gcard' + (isSel ? ' selected' : '') + '" data-open="' + it.id + '">' +
           '<div class="gthumb">' + thumbHtml(it, true) +
-            '<span class="badge ' + it.stage + '" style="position:absolute;top:8px;left:8px;background:rgba(10,10,13,0.82)">' + (it.isBookmark ? '灵感收藏' : stageLabel(it.stage)) + '</span>' +
+            (isAi ? '<span class="gcard-ai">AI</span>' : '') +
             (is3d ? '<button type="button" class="gcard-chk" data-sel-btn="' + it.id + '" aria-label="选择">' + (isSel ? '✓' : '') + '</button>' : '') +
+            '<div class="gcard-hover-acts">' +
+              (is3d
+                ? ('<button type="button" class="gcard-qbtn" data-mcp-one="' + it.id + '">MCP 导出</button>' +
+                   '<button type="button" class="gcard-qbtn ico" data-dl="' + it.id + '" title="下载资产包" aria-label="下载资产包"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>')
+                : '<button type="button" class="gcard-qbtn" data-ws="' + it.id + '">去工坊生 3D →</button>') +
+            '</div>' +
           '</div>' +
           '<div class="gfoot">' +
-            '<span class="row-title" style="font-size:12.5px">' + it.title + '</span>' +
-            (is3d
-              ? '<button type="button" class="act-btn ws" style="height:24px;padding:0 8px;font-size:11px" data-mcp-one="' + it.id + '">MCP</button>'
-              : '<button type="button" class="act-btn ws" style="height:24px;padding:0 8px;font-size:11px" data-ws="' + it.id + '">生 3D</button>') +
+            '<span class="row-title" style="font-size:13px">' + escHtml(it.title) + '</span>' +
+            '<span class="gfoot-sub">' + escHtml(kindLbl + ' · ' + res) + '</span>' +
           '</div>' +
         '</div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + buildPagerHtml(items.length, st.page, totalPages);
     }
+
+    box.querySelectorAll('[data-ma-pg]').forEach(function (b) {
+      b.onclick = function () {
+        st.page = Number(b.getAttribute('data-ma-pg')) || 1;
+        render();
+        var topEl = document.getElementById('ma-util-row');
+        if (topEl) topEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+    });
 
     syncBatchBar(all3d);
 
     var chkAll = document.getElementById('ma-chk-all');
     if (chkAll) {
       chkAll.onchange = function () {
-        var list3d = items.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
+        var list3d = pageItems.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
         if (chkAll.checked) list3d.forEach(function (x) { selected3dIds.add(x.id); });
         else list3d.forEach(function (x) { selected3dIds.delete(x.id); });
         render();
@@ -1550,6 +1692,7 @@ function openWorkshopWith(assetOrId) {
   document.querySelectorAll('[data-kpi-tab]').forEach(function (b) {
     b.onclick = function () {
       st.tab = b.getAttribute('data-kpi-tab');
+      st.page = 1;
       document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-tab') === st.tab); });
       render();
     };
@@ -1557,13 +1700,13 @@ function openWorkshopWith(assetOrId) {
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     b.onclick = function () {
       document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.remove('active'); });
-      b.classList.add('active'); st.tab = b.getAttribute('data-tab'); render();
+      b.classList.add('active'); st.tab = b.getAttribute('data-tab'); st.page = 1; render();
     };
   });
   document.querySelectorAll('[data-view]').forEach(function (b) {
     b.onclick = function () {
       document.querySelectorAll('[data-view]').forEach(function (x) { x.classList.remove('active'); });
-      b.classList.add('active'); st.view = b.getAttribute('data-view'); render();
+      b.classList.add('active'); st.view = b.getAttribute('data-view'); st.page = 1; render();
     };
   });
   document.getElementById('ma-new-ws-btn').onclick = function () {
@@ -1621,7 +1764,7 @@ function openWorkshopWith(assetOrId) {
     };
     rd.readAsDataURL(f);
   };
-  document.getElementById('ma-search').oninput = function (e) { st.q = e.target.value.trim(); render(); };
+  document.getElementById('ma-search').oninput = function (e) { st.q = e.target.value.trim(); st.page = 1; render(); };
   document.getElementById('ma-sel-clear').onclick = function () { selected3dIds.clear(); render(); };
   document.getElementById('ma-sel-dl').onclick = function () {
     var cfg = window.PBRMAX_EXPORT ? window.PBRMAX_EXPORT.getActive() : { name: '通用标准', res: '4K', fmt: 'PNG' };
