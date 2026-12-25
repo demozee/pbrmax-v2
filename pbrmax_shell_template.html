@@ -249,13 +249,13 @@ body.topbar-light .ud-sec-label {
 }
 .auth-ov.open { display: flex; }
 .auth-shell {
-  position: relative; width: min(1020px, 94vw);
+  position: relative; width: min(840px, 94vw);
   display: flex; align-items: stretch;
 }
 .auth-card {
-  width: 100%; min-height: 580px; max-height: calc(100vh - 48px);
+  width: 100%; min-height: 550px; max-height: calc(100vh - 48px);
   border-radius: 22px; overflow: hidden;
-  display: grid; grid-template-columns: 55% 45%;
+  display: grid; grid-template-columns: 380px minmax(0, 1fr);
   box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85);
   background: var(--auth-light-bg);
 }
@@ -269,42 +269,25 @@ body.topbar-light .ud-sec-label {
 .auth-x:hover { background: var(--grey-6); color: #FFFFFF; }
 .auth-visual {
   position: relative; background: #0A0A0A; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: space-between;
+  display: flex; flex-direction: column; justify-content: flex-end;
 }
 .auth-visual-bg {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: 46% 50%; display: block;
+  object-fit: cover; object-position: 41% 50%; display: block;
 }
 .auth-visual::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.04) 24%, rgba(0, 0, 0, 0.04) 64%, rgba(0, 0, 0, 0.80) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, 0.78) 100%);
 }
-.auth-visual-top {
-  position: relative; z-index: 2; padding: 28px 28px 0;
-  display: flex; align-items: center;
-}
-.auth-visual-logo { height: 18px; width: auto; display: block; filter: brightness(0) invert(1); }
 .auth-visual-foot {
-  position: relative; z-index: 2; padding: 0 28px 26px;
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  position: relative; z-index: 2; padding: 0 20px 26px;
+  display: flex; align-items: center; justify-content: center;
 }
-.auth-visual-copy { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .auth-slogan {
   font-family: "PBRMAXSans", "Geist", sans-serif;
-  font-size: 24px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.2;
-  color: #FFFFFF;
+  font-size: 16px; font-weight: 400; letter-spacing: 0.03em; line-height: 1.2;
+  color: rgba(255, 255, 255, 0.92); white-space: nowrap; text-align: center;
 }
-.auth-slogan-sub {
-  font-size: 12px; color: rgba(255, 255, 255, 0.66); letter-spacing: 0.01em;
-}
-.auth-vid-ctrl {
-  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-  background: rgba(16, 16, 16, 0.72); border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  transition: background 130ms, border-color 130ms, transform 130ms;
-}
-.auth-vid-ctrl:hover { background: rgba(34, 34, 34, 0.90); border-color: rgba(255, 255, 255, 0.36); transform: scale(1.05); }
 .auth-panel {
   position: relative; background: var(--auth-light-bg); color: var(--auth-light-ink);
   padding: 24px 44px 28px;
@@ -429,7 +412,7 @@ body.topbar-light .ud-sec-label {
   font-size: 11px; color: var(--auth-light-muted); cursor: pointer; user-select: none;
 }
 .auth-demo-reset input { width: 13px; height: 13px; accent-color: #2FB1FF; cursor: pointer; }
-@media (max-width: 1140px) {
+@media (max-width: 960px) {
   .auth-x { top: 14px; right: 14px; background: var(--auth-light-field); color: var(--auth-light-ink); }
   .auth-x:hover { background: var(--auth-light-field-hover); color: var(--auth-light-ink); }
 }
@@ -1626,17 +1609,8 @@ body.topbar-light .ud-sec-label {
       <div class="auth-card">
         <div class="auth-visual">
           <video class="auth-visual-bg" id="auth-visual-video" src="assets/pbrmax-login-motion.mp4" poster="assets/pbrmax-login-poster.jpg" muted playsinline preload="auto"></video>
-          <div class="auth-visual-top">
-            <img class="auth-visual-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" />
-          </div>
           <div class="auth-visual-foot">
-            <div class="auth-visual-copy">
-              <div class="auth-slogan" translate="no">Enlighten your creativity</div>
-              <div class="auth-slogan-sub" id="auth-visual-foot">8K 超写实数字资产 · 3D 创作空间</div>
-            </div>
-            <button type="button" class="auth-vid-ctrl" id="auth-vid-ctrl" aria-label="播放或重播动画" title="播放 / 重播动画">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-            </button>
+            <div class="auth-slogan" translate="no">Enlighten your creativity</div>
           </div>
         </div>
         <div class="auth-panel" id="auth-modal-panel"></div>
@@ -3137,24 +3111,6 @@ body.topbar-light .ud-sec-label {
       };
     }
   }
-  function syncAuthVideoBtn() {
-    var vid = document.getElementById('auth-visual-video');
-    var btn = document.getElementById('auth-vid-ctrl');
-    if (!vid || !btn) return;
-    if (vid.ended) {
-      btn.title = '重播动画';
-      btn.setAttribute('aria-label', '重播动画');
-      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
-    } else if (!vid.paused) {
-      btn.title = '暂停动画';
-      btn.setAttribute('aria-label', '暂停动画');
-      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-    } else {
-      btn.title = '播放动画';
-      btn.setAttribute('aria-label', '播放动画');
-      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-    }
-  }
   function playAuthVideoFromStart() {
     var vid = document.getElementById('auth-visual-video');
     if (!vid) return;
@@ -3164,12 +3120,8 @@ body.topbar-light .ud-sec-label {
       try {
         vid.currentTime = 0;
         var p = vid.play();
-        if (p && p.then) {
-          p.then(syncAuthVideoBtn).catch(syncAuthVideoBtn);
-        } else {
-          syncAuthVideoBtn();
-        }
-      } catch (_) { syncAuthVideoBtn(); }
+        if (p && p.catch) p.catch(function () {});
+      } catch (_) {}
     };
     if (vid.readyState >= 2) {
       tryPlay();
@@ -3181,30 +3133,6 @@ body.topbar-light .ud-sec-label {
       try { vid.load(); } catch (_) {}
     }
   }
-  (function wireAuthVideoCtrl() {
-    var vid = document.getElementById('auth-visual-video');
-    var btn = document.getElementById('auth-vid-ctrl');
-    if (vid) {
-      vid.addEventListener('play', syncAuthVideoBtn);
-      vid.addEventListener('pause', syncAuthVideoBtn);
-      vid.addEventListener('ended', syncAuthVideoBtn);
-    }
-    if (btn && vid) {
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        if (vid.ended || vid.paused) {
-          if (vid.ended) playAuthVideoFromStart();
-          else {
-            vid.muted = true;
-            var p = vid.play();
-            if (p && p.catch) p.catch(function () {});
-          }
-        } else {
-          vid.pause();
-        }
-      });
-    }
-  })();
 
   function openAuthModal(opts) {
     authUi.open = true;
