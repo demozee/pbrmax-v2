@@ -240,38 +240,187 @@ body.topbar-light .ud-sec-label {
 .top-auth-btn[hidden] { display: none; }
 .topbar-light .top-auth-btn { background: #141414; color: #FFFFFF; }
 .topbar-light .top-auth-btn:hover { background: #2A2A2A; color: #FFFFFF; }
-.auth-code-row { display: flex; align-items: center; gap: 8px; }
-.auth-code-row .ent-input { flex: 1; min-width: 0; }
-.auth-code-btn {
-  height: 38px; padding: 0 14px; border-radius: 10px; flex-shrink: 0;
-  background: var(--grey-4); color: #E4E4E4; font-size: 12.5px; font-weight: 500;
-  white-space: nowrap; transition: background 120ms, color 120ms;
+
+/* === TRIPO-STYLE SPLIT LOGIN / REGISTER MODAL (LEFT: PBRMAX OFFICIAL SIGNIN ART, RIGHT: CRISP WHITE FORM) === */
+.auth-ov {
+  position: fixed; inset: 0; z-index: 9550; display: none;
+  align-items: center; justify-content: center; padding: 24px;
+  background: rgba(0, 0, 0, 0.76);
 }
-.auth-code-btn:hover:not(:disabled) { background: var(--grey-5); color: #FFFFFF; }
-.auth-code-btn:disabled { opacity: 0.52; cursor: not-allowed; }
-.auth-phone-wrap {
-  display: flex; align-items: center; border-radius: 10px; overflow: hidden;
-  background: var(--grey-2); border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: border-color 130ms;
+.auth-ov.open { display: flex; }
+.auth-shell {
+  position: relative; width: min(860px, 100%);
+  display: flex; align-items: stretch;
 }
-.auth-phone-wrap:focus-within { border-color: rgba(255, 255, 255, 0.28); }
-.auth-prefix {
-  height: 38px; padding: 0 11px 0 13px; display: inline-flex; align-items: center;
-  font-family: "Geist Mono", ui-monospace, monospace; font-size: 12.5px; color: #9A9A9A;
-  border-right: 1px solid rgba(255, 255, 255, 0.07); flex-shrink: 0;
+.auth-card {
+  width: 100%; min-height: 540px; max-height: calc(100vh - 48px);
+  border-radius: 22px; overflow: hidden;
+  display: grid; grid-template-columns: 45% 55%;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85);
+  background: var(--auth-light-bg);
 }
-.auth-phone-wrap .ent-input { border: none; border-radius: 0; background: transparent; }
-.auth-chk-row {
-  display: flex; align-items: flex-start; gap: 8px; cursor: pointer; user-select: none;
-  font-size: 12px; color: #A6A6A6; line-height: 1.5;
+.auth-x {
+  position: absolute; top: 0; right: -48px; z-index: 5;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--grey-4); color: #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 130ms, color 130ms;
 }
-.auth-chk-row input { width: 14px; height: 14px; margin-top: 2px; accent-color: #33CD96; flex-shrink: 0; cursor: pointer; }
-.auth-reassure {
-  padding: 10px 12px; border-radius: 10px; background: var(--grey-2);
-  font-size: 11.5px; color: #9A9A9A; line-height: 1.55;
-  display: flex; align-items: center; gap: 8px;
+.auth-x:hover { background: var(--grey-6); color: #FFFFFF; }
+.auth-visual {
+  position: relative; background: #0A0A0A; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
 }
-.auth-reassure-dot { width: 6px; height: 6px; border-radius: 50%; background: #33CD96; flex-shrink: 0; }
+.auth-visual-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center; display: block;
+}
+.auth-visual::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.04) 26%, rgba(0, 0, 0, 0.04) 74%, rgba(0, 0, 0, 0.68) 100%);
+}
+.auth-visual-top {
+  position: relative; z-index: 2; padding: 26px 26px 0;
+  display: flex; align-items: center;
+}
+.auth-visual-logo { height: 17px; width: auto; display: block; filter: brightness(0) invert(1); }
+.auth-visual-foot {
+  position: relative; z-index: 2; padding: 0 26px 24px;
+  font-size: 12px; color: rgba(255, 255, 255, 0.68); letter-spacing: 0.01em;
+}
+.auth-panel {
+  position: relative; background: var(--auth-light-bg); color: var(--auth-light-ink);
+  padding: 24px 44px 28px;
+  display: flex; flex-direction: column; justify-content: center;
+  overflow-y: auto;
+}
+.auth-site-bar {
+  position: absolute; top: 18px; right: 20px;
+  display: inline-flex; padding: 2px; border-radius: 999px;
+  background: var(--auth-light-field);
+}
+.auth-site-btn {
+  height: 24px; padding: 0 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 500; color: var(--auth-light-sub);
+  transition: background 120ms, color 120ms;
+}
+.auth-site-btn.active {
+  background: var(--auth-light-bg); color: var(--auth-light-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+.auth-inner {
+  width: 100%; max-width: 344px; margin: 16px auto 0;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.auth-title {
+  margin: 0 0 2px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
+  color: var(--auth-light-ink); text-align: center; line-height: 1.3;
+}
+.auth-badge-row {
+  display: flex; justify-content: center; margin-top: -6px; margin-bottom: 4px;
+}
+.auth-soft-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 24px; padding: 0 11px; border-radius: 999px;
+  background: var(--auth-light-field); color: var(--auth-light-sub);
+  font-size: 11.5px; font-weight: 500;
+}
+.auth-reason-light {
+  padding: 9px 13px; border-radius: 12px;
+  background: var(--auth-light-field); color: var(--auth-light-sub);
+  font-size: 12px; line-height: 1.5; text-align: center;
+}
+.auth-pill-wrap {
+  display: flex; align-items: center; height: 46px; border-radius: 999px;
+  background: var(--auth-light-field); padding: 0 18px;
+  border: 1.5px solid transparent; transition: border-color 140ms, background 140ms;
+}
+.auth-pill-wrap:focus-within {
+  background: var(--auth-light-bg); border-color: var(--auth-light-ink);
+}
+.auth-pill-prefix {
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 13.5px; font-weight: 600;
+  color: var(--auth-light-ink); padding-right: 11px; margin-right: 11px;
+  border-right: 1px solid var(--auth-light-line); flex-shrink: 0;
+}
+.auth-pill-input {
+  width: 100%; height: 100%; border: none; background: transparent; outline: none;
+  color: var(--auth-light-ink); font-size: 14px; font-family: inherit;
+}
+.auth-pill-input::placeholder { color: var(--auth-light-muted); }
+.auth-otp-row { display: flex; align-items: center; gap: 10px; }
+.auth-otp-row .auth-pill-wrap { flex: 1; min-width: 0; }
+.auth-send-pill {
+  height: 46px; padding: 0 18px; border-radius: 999px; flex-shrink: 0;
+  background: #33CD96; color: var(--grey-0); font-size: 13.5px; font-weight: 600;
+  white-space: nowrap; transition: filter 130ms, opacity 130ms;
+}
+.auth-send-pill:hover:not(:disabled) { filter: brightness(0.95); }
+.auth-send-pill:disabled { opacity: 0.55; cursor: not-allowed; }
+.auth-pri-pill {
+  width: 100%; height: 46px; border-radius: 999px;
+  background: #33CD96; color: var(--grey-0); font-size: 14.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: filter 130ms;
+}
+.auth-pri-pill:hover { filter: brightness(0.95); }
+.auth-sec-pill {
+  width: 100%; height: 46px; border-radius: 999px;
+  background: var(--auth-light-field); color: var(--auth-light-ink);
+  font-size: 14px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  transition: background 130ms;
+}
+.auth-sec-pill:hover { background: var(--auth-light-field-hover); }
+.auth-google-pill {
+  width: 100%; height: 46px; border-radius: 999px;
+  background: var(--auth-light-bg); color: var(--auth-light-ink);
+  border: 1px solid var(--auth-light-line);
+  font-size: 14px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  transition: background 130ms, border-color 130ms;
+}
+.auth-google-pill:hover { background: var(--auth-light-field); border-color: var(--auth-light-muted); }
+.auth-div-row {
+  display: flex; align-items: center; gap: 12px; margin: 2px 0;
+  font-size: 12px; color: var(--auth-light-muted);
+}
+.auth-div-row::before, .auth-div-row::after {
+  content: ""; flex: 1; height: 1px; background: var(--auth-light-line);
+}
+.auth-qr-box {
+  width: 184px; height: 184px; margin: 4px auto; padding: 12px;
+  border-radius: 16px; background: var(--auth-light-bg);
+  border: 1px solid var(--auth-light-line);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: border-color 140ms, transform 140ms;
+}
+.auth-qr-box:hover { border-color: #33CD96; transform: scale(1.02); }
+.auth-qr-hint { font-size: 12.5px; color: var(--auth-light-sub); text-align: center; line-height: 1.5; }
+.auth-back-link {
+  margin: 0 auto; font-size: 12.5px; font-weight: 500; color: var(--auth-light-sub);
+  transition: color 120ms;
+}
+.auth-back-link:hover { color: var(--auth-light-ink); }
+.auth-terms {
+  margin-top: 6px; font-size: 11.5px; color: var(--auth-light-muted);
+  text-align: center; line-height: 1.6;
+}
+.auth-terms a, .auth-terms span.lnk { color: var(--auth-light-link); text-decoration: none; }
+.auth-demo-reset {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11px; color: var(--auth-light-muted); cursor: pointer; user-select: none;
+}
+.auth-demo-reset input { width: 13px; height: 13px; accent-color: #33CD96; cursor: pointer; }
+@media (max-width: 960px) {
+  .auth-x { top: 14px; right: 14px; background: var(--auth-light-field); color: var(--auth-light-ink); }
+  .auth-x:hover { background: var(--auth-light-field-hover); color: var(--auth-light-ink); }
+}
+@media (max-width: 720px) {
+  .auth-card { grid-template-columns: 1fr; min-height: auto; }
+  .auth-visual { display: none; }
+  .auth-panel { padding: 48px 24px 28px; }
+}
 @media(max-width:530px) {
   .top-mcp-btn { width:30px; height:30px; }
 }
@@ -1451,25 +1600,22 @@ body.topbar-light .ud-sec-label {
     </div>
   </div>
 
-  <!-- LOGIN / REGISTER MODAL (ZERO-FRICTION PHONE/EMAIL AUTH, ALWAYS CLOSABLE, NO ID CARD) -->
-  <div class="ent-ov" id="auth-modal-ov" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="ent-dlg" style="width:min(440px, 100%)">
-      <div class="ent-hd">
-        <div>
-          <h2 id="auth-modal-title">登录 / 注册 PBRMAX</h2>
-          <p>国内手机号验证即默认完成个人认证，注册后直接返回浏览，全程免填身份证。</p>
+  <!-- SPLIT LOGIN / REGISTER MODAL (LEFT: PBRMAX OFFICIAL SIGNIN ARTWORK, RIGHT: DOMESTIC PHONE+WECHAT / OVERSEAS GOOGLE+EMAIL) -->
+  <div class="auth-ov" id="auth-modal-ov" role="dialog" aria-modal="true" aria-label="登录或注册 PBRMAX">
+    <div class="auth-shell">
+      <button type="button" class="auth-x" id="auth-modal-close" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="auth-card">
+        <div class="auth-visual">
+          <img class="auth-visual-bg" src="assets/pbrmax-login-banner.png" alt="PBRMAX 8K 3D 资产" />
+          <div class="auth-visual-top">
+            <img class="auth-visual-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" />
+          </div>
+          <div class="auth-visual-foot" id="auth-visual-foot">8K 超写实数字资产 · 3D 创作空间</div>
         </div>
-        <button type="button" class="ent-close" id="auth-modal-close" aria-label="关闭">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
+        <div class="auth-panel" id="auth-modal-panel"></div>
       </div>
-      <form id="auth-modal-form" style="display:flex;flex-direction:column;min-height:0;flex:1">
-        <div class="ent-bd" id="auth-modal-bd"></div>
-        <div class="ent-ft">
-          <button type="button" class="ent-btn-sec" id="auth-modal-cancel">暂不登录，继续逛</button>
-          <button type="submit" class="ent-btn-pri" id="auth-modal-submit">登录 / 注册</button>
-        </div>
-      </form>
     </div>
   </div>
 
@@ -2701,8 +2847,27 @@ body.topbar-light .ud-sec-label {
     });
   }
 
-  // === AUTH / LOGOUT / GUEST MODE FLOW ===
-  var authUi = { open: false, region: 'cn', phone: '13800138000', email: 'alex@studio.io', code: '', freshAccount: true, agree: true, reason: '', cd: 0, cdTm: null };
+  // === AUTH / LOGOUT / GUEST MODE FLOW (DOMESTIC: PHONE + WECHAT | OVERSEAS: GOOGLE + EMAIL) ===
+  var authUi = {
+    open: false,
+    region: 'cn', // 'cn' | 'global' (auto-synced with pbrmax.ui.language on open)
+    cnView: 'phone', // 'phone' | 'wechat'
+    globalView: 'main', // 'main' | 'email'
+    phone: '',
+    email: '',
+    code: '',
+    freshAccount: true,
+    reason: '',
+    cd: 0,
+    cdTm: null
+  };
+  function detectSiteRegion() {
+    try {
+      var lang = localStorage.getItem('pbrmax.ui.language') || '';
+      if (lang && lang !== 'zh') return 'global';
+    } catch (_) {}
+    return 'cn';
+  }
   function readAuthState() {
     try {
       var raw = localStorage.getItem('pbrmax.auth.v1');
@@ -2742,69 +2907,214 @@ body.topbar-light .ud-sec-label {
     if (d.length >= 7) return d.slice(0, 3) + '****' + d.slice(-4);
     return '138****8000';
   }
+  function completeAuthSignIn(opts) {
+    var o = opts || {};
+    if (authUi.freshAccount) {
+      try {
+        localStorage.removeItem('pbrmax.creator.profile.v1');
+        localStorage.removeItem('pbrmax.market.published.v1');
+        localStorage.removeItem('pbrmax.creator.ledger.v1');
+        localStorage.removeItem('pbrmax.enterprise.cert.v1');
+        var crR = localStorage.getItem('pbrmax.credits.v2');
+        if (crR) {
+          var crO = JSON.parse(crR);
+          crO.accountType = 'personal';
+          localStorage.setItem('pbrmax.credits.v2', JSON.stringify(crO));
+        }
+      } catch (_) {}
+    }
+    saveAuthState({
+      loggedIn: true,
+      region: o.region || authUi.region,
+      phone: o.phone || '',
+      email: o.email || ''
+    });
+    closeAuthModal();
+    try {
+      iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'personal' }, '*');
+    } catch (_) {}
+    updateRailCredits(undefined, 'personal');
+    showShellToast(o.toastMsg || '登录成功！可直接浏览与购买个人资产');
+  }
+  function startAuthOtpTimer() {
+    if (authUi.cd > 0) return;
+    authUi.cd = 60;
+    authUi.code = '886620';
+    renderAuthModal();
+    showShellToast(authUi.region === 'cn' ? '演示验证码 886620 已自动填入，可直接点击登录 / 注册' : 'Demo code 886620 filled in — click Continue to sign in', 'info');
+    clearInterval(authUi.cdTm);
+    authUi.cdTm = setInterval(function () {
+      authUi.cd = Math.max(0, authUi.cd - 1);
+      var btn = document.getElementById('auth-send-code');
+      if (btn) {
+        btn.disabled = authUi.cd > 0;
+        btn.textContent = authUi.cd > 0 ? (authUi.cd + 's') : (authUi.region === 'cn' ? '发送验证码' : 'Send Code');
+      }
+      if (authUi.cd <= 0) clearInterval(authUi.cdTm);
+    }, 1000);
+  }
   function renderAuthModal() {
-    var bd = document.getElementById('auth-modal-bd');
-    if (!bd) return;
+    var panel = document.getElementById('auth-modal-panel');
+    var foot = document.getElementById('auth-visual-foot');
+    if (!panel) return;
     var isCn = authUi.region === 'cn';
-    bd.innerHTML =
-      (authUi.reason ? '<div class="ent-reason">' + authUi.reason + '</div>' : '') +
-      '<div class="ent-seg" role="group" aria-label="登录方式">' +
-        '<button type="button" data-auth-reg="cn"' + (isCn ? ' class="active"' : '') + '>国内手机号</button>' +
-        '<button type="button" data-auth-reg="global"' + (!isCn ? ' class="active"' : '') + '>海外邮箱</button>' +
-      '</div>' +
-      (isCn
-        ? '<div class="ent-field"><label for="auth-phone">手机号码（未注册将自动创建个人账号）</label><div class="auth-phone-wrap"><span class="auth-prefix">+86</span><input id="auth-phone" class="ent-input" type="tel" maxlength="15" required value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="请输入 11 位手机号" /></div></div>'
-        : '<div class="ent-field"><label for="auth-email">邮箱地址（Global Email）</label><input id="auth-email" class="ent-input" type="email" required value="' + authUi.email.replace(/"/g, '&quot;') + '" placeholder="name@studio.com" /></div>') +
-      '<div class="ent-field">' +
-        '<label for="auth-code">' + (isCn ? '短信验证码' : '邮箱验证码') + '</label>' +
-        '<div class="auth-code-row">' +
-          '<input id="auth-code" class="ent-input" type="text" maxlength="6" required value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="输入 6 位验证码（点击右侧演示获取）" />' +
-          '<button type="button" class="auth-code-btn" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's 后重发') : '获取验证码') + '</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="auth-reassure"><span class="auth-reassure-dot" aria-hidden="true"></span><span>' + (isCn ? '手机号验证即默认完成个人认证 · 浏览与个人非商购买全程免身份证' : '海外邮箱验证即可浏览与购买个人资产 · 结算时自动记录账单主体') + '</span></div>' +
-      '<label class="auth-chk-row"><input type="checkbox" id="auth-fresh"' + (authUi.freshAccount ? ' checked' : '') + ' /><span>以全新账号注册体验（重置企业认证与创作者状态，从零体验）</span></label>' +
-      '<label class="auth-chk-row"><input type="checkbox" id="auth-agree"' + (authUi.agree ? ' checked' : '') + ' /><span>我已阅读并同意《PBRMAX 用户服务协议》与《隐私政策》</span></label>';
+    if (foot) foot.textContent = isCn ? '8K 超写实数字资产 · 3D 创作空间' : '8K Photorealistic 3D Assets & Studio';
 
-    bd.querySelectorAll('[data-auth-reg]').forEach(function (b) {
+    var wechatSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.69 4C4.99 4 2 6.57 2 9.74c0 1.8.97 3.41 2.49 4.46-.11.4-.41 1.49-.47 1.72-.07.29.11.28.23.2.09-.06 1.52-1.03 2.13-1.45.73.21 1.51.33 2.31.33.31 0 .61-.02.91-.05-.2-.59-.31-1.22-.31-1.87 0-3.09 2.91-5.6 6.5-5.6.3 0 .59.02.88.06C15.86 5.5 12.6 4 8.69 4zm-2.3 3.7a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.6 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.8 1.58c-3.06 0-5.54 2.12-5.54 4.74s2.48 4.74 5.54 4.74c.67 0 1.32-.1 1.91-.28.51.35 1.7.115 1.77 1.2.1.06.24.07.18-.17-.05-.19-.3-.109-.39-1.42 1.25-.86 2.07-2.2 2.07-3.71 0-2.62-2.48-4.74-5.54-4.74zm-1.86 3.1a.76.76 0 1 1 0 1.52.76.76 0 0 1 0-1.52zm3.72 0a.76.76 0 1 1 0 1.52.76.76 0 0 1 0-1.52z"/></svg>';
+    var googleSvg = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>';
+    var mailSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>';
+    var qrSvg = '<svg width="154" height="154" viewBox="0 0 154 154" fill="none" aria-hidden="true">' +
+      '<rect x="6" y="6" width="40" height="40" rx="4" stroke="#111111" stroke-width="6"/>' +
+      '<rect x="18" y="18" width="16" height="16" rx="2" fill="#111111"/>' +
+      '<rect x="108" y="6" width="40" height="40" rx="4" stroke="#111111" stroke-width="6"/>' +
+      '<rect x="120" y="18" width="16" height="16" rx="2" fill="#111111"/>' +
+      '<rect x="6" y="108" width="40" height="40" rx="4" stroke="#111111" stroke-width="6"/>' +
+      '<rect x="18" y="120" width="16" height="16" rx="2" fill="#111111"/>' +
+      '<path d="M58 10h10v10H58zM76 10h10v10H76zM58 28h28v10H58zM92 28h8v18h-8zM10 58h18v10H10zM38 58h10v28H38zM58 58h10v10H58zM86 58h10v10H86zM108 58h24v10h-24zM138 58h10v22h-10zM10 78h16v18H10zM108 78h10v20h-10zM126 84h22v12h-22zM58 108h10v26H58zM76 108h20v10H76zM108 108h18v10h-18zM136 108h12v18h-12zM76 126h10v22H76zM96 126h28v10H96zM126 136h22v12h-22z" fill="#111111"/>' +
+      '<rect x="60" y="60" width="34" height="34" rx="8" fill="#33CD96"/>' +
+      '<path d="M71 77l4 4 8-8" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+
+    var bodyHtml = '';
+    if (isCn && authUi.cnView === 'wechat') {
+      bodyHtml =
+        '<h2 class="auth-title">微信扫码登录</h2>' +
+        '<div class="auth-qr-box" id="auth-qr-demo" title="点击模拟微信扫码登录">' + qrSvg + '</div>' +
+        '<div class="auth-qr-hint">打开微信扫一扫，一键登录 PBRMAX<br><span style="font-size:11.5px;opacity:0.78">（点击上方二维码可直接模拟扫码登录）</span></div>' +
+        '<button type="button" class="auth-back-link" id="auth-back-phone">← 返回手机号登录</button>';
+    } else if (isCn) {
+      bodyHtml =
+        '<h2 class="auth-title">欢迎使用 PBRMAX</h2>' +
+        (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') +
+        '<form id="auth-cn-form" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="auth-pill-wrap">' +
+            '<span class="auth-pill-prefix">+86</span>' +
+            '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" required value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="输入电话号码" />' +
+          '</div>' +
+          '<div class="auth-otp-row">' +
+            '<div class="auth-pill-wrap"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="验证码" /></div>' +
+            '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : '发送验证码') + '</button>' +
+          '</div>' +
+          '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">登录 / 注册</button>' +
+        '</form>' +
+        '<div class="auth-div-row">其他登录方式</div>' +
+        '<button type="button" class="auth-sec-pill" id="auth-go-wechat">' + wechatSvg + '<span>使用微信登录</span></button>' +
+        '<div class="auth-terms">继续即表示你同意我们的 <span class="lnk">使用条款</span> 和 <span class="lnk">隐私政策</span><br>手机号验证即完成个人认证，浏览与个人购买免身份证</div>';
+    } else if (authUi.globalView === 'email') {
+      bodyHtml =
+        '<h2 class="auth-title">Continue with Email</h2>' +
+        '<form id="auth-em-form" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="auth-pill-wrap">' +
+            '<input id="auth-email" class="auth-pill-input" type="email" required value="' + authUi.email.replace(/"/g, '&quot;') + '" placeholder="name@studio.com" />' +
+          '</div>' +
+          '<div class="auth-otp-row">' +
+            '<div class="auth-pill-wrap"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="Verification code" /></div>' +
+            '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : 'Send Code') + '</button>' +
+          '</div>' +
+          '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">Continue</button>' +
+        '</form>' +
+        '<button type="button" class="auth-back-link" id="auth-back-global">← Back to Google / Email</button>' +
+        '<div class="auth-terms">By continuing, you agree to our <span class="lnk">Terms of Service</span> and <span class="lnk">Privacy Policy</span>.</div>';
+    } else {
+      bodyHtml =
+        '<h2 class="auth-title">Welcome to PBRMAX</h2>' +
+        '<div class="auth-badge-row"><span class="auth-soft-badge">Free to browse · No ID card required</span></div>' +
+        (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') +
+        '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
+        '<div class="auth-div-row">or</div>' +
+        '<button type="button" class="auth-sec-pill" id="auth-go-email">' + mailSvg + '<span>Continue with Email</span></button>' +
+        '<div class="auth-terms">By continuing, you agree to our <span class="lnk">Terms of Service</span> and <span class="lnk">Privacy Policy</span>.</div>';
+    }
+
+    panel.innerHTML =
+      '<div class="auth-site-bar" role="group" aria-label="站点登录样式预览">' +
+        '<button type="button" class="auth-site-btn' + (isCn ? ' active' : '') + '" data-auth-reg="cn">国内站</button>' +
+        '<button type="button" class="auth-site-btn' + (!isCn ? ' active' : '') + '" data-auth-reg="global">海外站</button>' +
+      '</div>' +
+      '<div class="auth-inner">' +
+        bodyHtml +
+        '<label class="auth-demo-reset"><input type="checkbox" id="auth-fresh"' + (authUi.freshAccount ? ' checked' : '') + ' /><span>' + (isCn ? '演示：登录时重置为全新未认证账号' : 'Demo: start as fresh uncertified account') + '</span></label>' +
+      '</div>';
+
+    panel.querySelectorAll('[data-auth-reg]').forEach(function (b) {
       b.onclick = function () {
         authUi.region = b.getAttribute('data-auth-reg');
+        authUi.cnView = 'phone';
+        authUi.globalView = 'main';
         renderAuthModal();
       };
     });
+    var frIn = document.getElementById('auth-fresh');
+    if (frIn) frIn.onchange = function () { authUi.freshAccount = frIn.checked; };
     var phIn = document.getElementById('auth-phone');
     if (phIn) phIn.oninput = function () { authUi.phone = phIn.value; };
     var emIn = document.getElementById('auth-email');
     if (emIn) emIn.oninput = function () { authUi.email = emIn.value; };
     var cdIn = document.getElementById('auth-code');
     if (cdIn) cdIn.oninput = function () { authUi.code = cdIn.value; };
-    var frIn = document.getElementById('auth-fresh');
-    if (frIn) frIn.onchange = function () { authUi.freshAccount = frIn.checked; };
-    var agIn = document.getElementById('auth-agree');
-    if (agIn) agIn.onchange = function () { authUi.agree = agIn.checked; };
     var sendBtn = document.getElementById('auth-send-code');
-    if (sendBtn) {
-      sendBtn.onclick = function () {
-        if (authUi.cd > 0) return;
-        authUi.cd = 60;
-        authUi.code = '886620';
-        renderAuthModal();
-        showShellToast('演示验证码 886620 已自动填入，点击「登录 / 注册」即可进入', 'info');
-        clearInterval(authUi.cdTm);
-        authUi.cdTm = setInterval(function () {
-          authUi.cd = Math.max(0, authUi.cd - 1);
-          var btn = document.getElementById('auth-send-code');
-          if (btn) {
-            btn.disabled = authUi.cd > 0;
-            btn.textContent = authUi.cd > 0 ? (authUi.cd + 's 后重发') : '获取验证码';
-          }
-          if (authUi.cd <= 0) clearInterval(authUi.cdTm);
-        }, 1000);
+    if (sendBtn) sendBtn.onclick = startAuthOtpTimer;
+
+    var goWechat = document.getElementById('auth-go-wechat');
+    if (goWechat) goWechat.onclick = function () { authUi.cnView = 'wechat'; renderAuthModal(); };
+    var backPhone = document.getElementById('auth-back-phone');
+    if (backPhone) backPhone.onclick = function () { authUi.cnView = 'phone'; renderAuthModal(); };
+    var qrDemo = document.getElementById('auth-qr-demo');
+    if (qrDemo) {
+      qrDemo.onclick = function () {
+        completeAuthSignIn({
+          region: 'cn',
+          phone: '138****8000',
+          toastMsg: '微信扫码登录成功！可自由浏览全站（首次购买前按需绑定手机号即可）'
+        });
+      };
+    }
+
+    var cnForm = document.getElementById('auth-cn-form');
+    if (cnForm) {
+      cnForm.onsubmit = function (e) {
+        e.preventDefault();
+        var ph = (authUi.phone || '').trim() || '13800138000';
+        completeAuthSignIn({
+          region: 'cn',
+          phone: maskPhone(ph),
+          toastMsg: '注册/登录成功！手机号已默认完成个人认证，可直接浏览与购买个人资产'
+        });
+      };
+    }
+
+    var goEmail = document.getElementById('auth-go-email');
+    if (goEmail) goEmail.onclick = function () { authUi.globalView = 'email'; renderAuthModal(); };
+    var backGlobal = document.getElementById('auth-back-global');
+    if (backGlobal) backGlobal.onclick = function () { authUi.globalView = 'main'; renderAuthModal(); };
+    var googleBtn = document.getElementById('auth-google-btn');
+    if (googleBtn) {
+      googleBtn.onclick = function () {
+        completeAuthSignIn({
+          region: 'global',
+          email: 'creator@gmail.com',
+          toastMsg: 'Signed in with Google! Ready to browse and download personal assets.'
+        });
+      };
+    }
+    var emForm = document.getElementById('auth-em-form');
+    if (emForm) {
+      emForm.onsubmit = function (e) {
+        e.preventDefault();
+        var em = (authUi.email || '').trim() || 'alex@studio.io';
+        completeAuthSignIn({
+          region: 'global',
+          email: em,
+          toastMsg: 'Signed in via email (' + em + ')! Ready to browse and purchase.'
+        });
       };
     }
   }
   function openAuthModal(opts) {
     authUi.open = true;
+    authUi.region = (opts && opts.region) || detectSiteRegion();
+    authUi.cnView = 'phone';
+    authUi.globalView = 'main';
     authUi.reason = (opts && opts.reason) || '';
     renderAuthModal();
     var ov = document.getElementById('auth-modal-ov');
@@ -2814,51 +3124,8 @@ body.topbar-light .ud-sec-label {
   if (authOvEl) authOvEl.addEventListener('click', function (e) { if (e.target === authOvEl) closeAuthModal(); });
   var authCloseBtn = document.getElementById('auth-modal-close');
   if (authCloseBtn) authCloseBtn.addEventListener('click', closeAuthModal);
-  var authCancelBtn = document.getElementById('auth-modal-cancel');
-  if (authCancelBtn) authCancelBtn.addEventListener('click', closeAuthModal);
   var topAuthBtn = document.getElementById('top-auth-btn');
   if (topAuthBtn) topAuthBtn.addEventListener('click', function () { openAuthModal({}); });
-  var authFormEl = document.getElementById('auth-modal-form');
-  if (authFormEl) {
-    authFormEl.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!authUi.agree) {
-        showShellToast('请先勾选同意用户服务协议与隐私政策', 'warn');
-        return;
-      }
-      if (!authUi.code || authUi.code.trim().length < 4) {
-        authUi.code = '886620';
-      }
-      if (authUi.freshAccount) {
-        try {
-          localStorage.removeItem('pbrmax.creator.profile.v1');
-          localStorage.removeItem('pbrmax.market.published.v1');
-          localStorage.removeItem('pbrmax.creator.ledger.v1');
-          localStorage.removeItem('pbrmax.enterprise.cert.v1');
-          var crR = localStorage.getItem('pbrmax.credits.v2');
-          if (crR) {
-            var crO = JSON.parse(crR);
-            crO.accountType = 'personal';
-            localStorage.setItem('pbrmax.credits.v2', JSON.stringify(crO));
-          }
-        } catch (_) {}
-      }
-      saveAuthState({
-        loggedIn: true,
-        region: authUi.region,
-        phone: authUi.region === 'cn' ? maskPhone(authUi.phone) : '',
-        email: authUi.region === 'global' ? authUi.email : ''
-      });
-      closeAuthModal();
-      try {
-        iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'personal' }, '*');
-      } catch (_) {}
-      updateRailCredits(undefined, 'personal');
-      showShellToast(authUi.region === 'cn'
-        ? '注册/登录成功！手机号已默认完成个人认证，可直接浏览与购买个人资产'
-        : '登录成功！海外邮箱账号已激活，可直接浏览与购买个人资产');
-    });
-  }
   var udLogoutBtn = document.getElementById('ud-logout-btn');
   if (udLogoutBtn) {
     udLogoutBtn.addEventListener('click', function () {
