@@ -173,21 +173,84 @@ input, select { font: inherit; color: inherit; }
 .fr-mkt-bridge-v { font-size: 12.5px; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 4px; }
 .fr-mkt-bridge:hover .fr-bridge-arrow { transform: translateX(3px); }
 
-/* Marketplace Hero Banner (Figma 3797:4300 floating-3D dot-matrix style + Official Banner left-aligned typography) */
+/* Marketplace Hero Banner (Figma 3797:4300 floating-3D dot-matrix style + Restrained Studio Micro-Motion) */
 .mkt-bar {
   position: relative; min-height: 268px; margin: 14px 0 20px;
   border-radius: 12px; overflow: hidden;
   background: #070709; border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex; align-items: stretch;
+  --mx: 74%; --my: 46%; --px: 0px; --py: 0px;
 }
 .mkt-bar[hidden] { display: none; }
-.mkt-banner-dots {
+.mkt-banner-dots,
+.mkt-banner-dots-lit {
   position: absolute; inset: -80px; z-index: 0; pointer-events: none;
-  background-image: radial-gradient(rgba(220, 225, 235, 0.24) 1.1px, transparent 1.1px);
-  background-size: 12px 12px; opacity: 1;
+  background-size: 12px 12px;
   transform: rotate(-7deg); transform-origin: center center;
 }
-/* Tilted 2-row staggered background-free 3D showcase wall (mirrors .ch-daily-wall geometry without tile backgrounds) */
+.mkt-banner-dots {
+  background-image: radial-gradient(rgba(220, 225, 235, 0.22) 1.1px, transparent 1.1px);
+  opacity: 1;
+}
+/* Restrained dot-matrix specular highlight following ambient/cursor softbox */
+.mkt-banner-dots-lit {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.52) 1.15px, transparent 1.15px);
+  opacity: 0.36;
+  transition: opacity 420ms ease;
+  -webkit-mask-image: radial-gradient(240px circle at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.32) 45%, transparent 74%);
+  mask-image: radial-gradient(240px circle at var(--mx) var(--my), #000 0%, rgba(0, 0, 0, 0.32) 45%, transparent 74%);
+}
+.mkt-bar.is-hovering .mkt-banner-dots-lit { opacity: 0.72; }
+/* Slow-breathing dark-studio ambient softbox lighting (ultra-low opacity, museum-grade restraint) */
+.mkt-banner-glow {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.mkt-banner-glow::before,
+.mkt-banner-glow::after {
+  content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+  will-change: transform, opacity;
+}
+.mkt-banner-glow::before {
+  width: 520px; height: 380px; right: 6%; top: -110px;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.068) 0%, rgba(47, 177, 255, 0.048) 42%, transparent 72%);
+  animation: mktGlowDriftA 16s ease-in-out infinite;
+}
+.mkt-banner-glow::after {
+  width: 460px; height: 340px; right: 24%; bottom: -140px;
+  background: radial-gradient(ellipse at center, rgba(51, 205, 150, 0.052) 0%, rgba(255, 255, 255, 0.025) 45%, transparent 72%);
+  animation: mktGlowDriftB 20s ease-in-out infinite;
+}
+/* Subtle cursor softlight over the showcase */
+.mkt-banner-cursor {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(300px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.065) 0%, rgba(47, 177, 255, 0.025) 38%, transparent 72%);
+  opacity: 0; transition: opacity 380ms ease;
+}
+.mkt-bar.is-hovering .mkt-banner-cursor { opacity: 1; }
+/* Ultra-restrained 1px top-edge specular sweep every 14s */
+.mkt-banner-sheen {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px; z-index: 4; pointer-events: none; overflow: hidden;
+}
+.mkt-banner-sheen::after {
+  content: ""; position: absolute; top: 0; left: -30%; width: 28%; height: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+  animation: mktEdgeSweep 14s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes mktGlowDriftA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.78; }
+  50% { transform: translate3d(-26px, 18px, 0) scale(1.06); opacity: 1; }
+}
+@keyframes mktGlowDriftB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+  50% { transform: translate3d(28px, -16px, 0) scale(1.08); opacity: 1; }
+}
+@keyframes mktEdgeSweep {
+  0%, 62% { transform: translateX(0); opacity: 0; }
+  70% { opacity: 1; }
+  94% { transform: translateX(480%); opacity: 0; }
+  100% { transform: translateX(480%); opacity: 0; }
+}
+/* Tilted 2-row staggered background-free 3D showcase wall (with dual-depth micro-parallax) */
 .mkt-wall {
   position: absolute; top: -44px; bottom: -44px; right: -26px; width: 64%; z-index: 1;
   display: flex; flex-direction: column; justify-content: center; gap: 18px;
@@ -195,8 +258,12 @@ input, select { font: inherit; color: inherit; }
 }
 .mkt-wall-row {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px;
+  transform: translate3d(var(--px), var(--py), 0);
+  will-change: transform;
 }
-.mkt-wall-row.is-offset { transform: translateX(48px); }
+.mkt-wall-row.is-offset {
+  transform: translate3d(calc(48px + var(--px) * 1.55), calc(var(--py) * 1.4), 0);
+}
 .mkt-wall-cell {
   aspect-ratio: 1 / 1; background: transparent; border: 0;
   display: flex; align-items: center; justify-content: center; padding: 6px;
@@ -204,6 +271,60 @@ input, select { font: inherit; color: inherit; }
 .mkt-wall-cell img {
   width: 100%; height: 100%; object-fit: contain; display: block; user-select: none;
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.58));
+  will-change: transform;
+  animation: mktFloatA var(--fd, 9s) ease-in-out var(--fdel, 0s) infinite;
+}
+.mkt-wall-row .mkt-wall-cell:nth-child(2n) img { animation-name: mktFloatB; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(1) img { --fd: 8.6s; --fdel: -1.2s; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(2) img { --fd: 10.2s; --fdel: -4.1s; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(3) img { --fd: 9.0s; --fdel: -2.6s; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(4) img { --fd: 11.2s; --fdel: -6.0s; }
+.mkt-wall-row:first-child .mkt-wall-cell:nth-child(5) img { --fd: 8.2s; --fdel: -3.4s; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(1) img { --fd: 9.8s; --fdel: -5.2s; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(2) img { --fd: 8.8s; --fdel: -1.8s; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(3) img { --fd: 10.8s; --fdel: -6.8s; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(4) img { --fd: 9.4s; --fdel: -3.0s; }
+.mkt-wall-row.is-offset .mkt-wall-cell:nth-child(5) img { --fd: 11.6s; --fdel: -4.6s; }
+@keyframes mktFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -4.5px, 0) rotate(0.7deg); }
+}
+@keyframes mktFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, 4px, 0) rotate(-0.65deg); }
+}
+/* Clean, subtle entrance reveal when landing on Creator Marketplace */
+.mkt-bar.is-entered .mkt-banner-text,
+.mkt-bar.is-entered .mkt-banner-actions {
+  animation: mktCopyReveal 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mkt-bar.is-entered .mkt-banner-actions { animation-delay: 80ms; }
+.mkt-bar.is-entered .mkt-wall-cell {
+  animation: mktCellReveal 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mkt-bar.is-entered .mkt-wall-row:first-child .mkt-wall-cell:nth-child(1) { animation-delay: 30ms; }
+.mkt-bar.is-entered .mkt-wall-row:first-child .mkt-wall-cell:nth-child(2) { animation-delay: 70ms; }
+.mkt-bar.is-entered .mkt-wall-row:first-child .mkt-wall-cell:nth-child(3) { animation-delay: 110ms; }
+.mkt-bar.is-entered .mkt-wall-row:first-child .mkt-wall-cell:nth-child(4) { animation-delay: 150ms; }
+.mkt-bar.is-entered .mkt-wall-row:first-child .mkt-wall-cell:nth-child(5) { animation-delay: 190ms; }
+.mkt-bar.is-entered .mkt-wall-row.is-offset .mkt-wall-cell:nth-child(1) { animation-delay: 60ms; }
+.mkt-bar.is-entered .mkt-wall-row.is-offset .mkt-wall-cell:nth-child(2) { animation-delay: 100ms; }
+.mkt-bar.is-entered .mkt-wall-row.is-offset .mkt-wall-cell:nth-child(3) { animation-delay: 140ms; }
+.mkt-bar.is-entered .mkt-wall-row.is-offset .mkt-wall-cell:nth-child(4) { animation-delay: 180ms; }
+.mkt-bar.is-entered .mkt-wall-row.is-offset .mkt-wall-cell:nth-child(5) { animation-delay: 220ms; }
+@keyframes mktCopyReveal {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes mktCellReveal {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.95); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkt-banner-glow::before, .mkt-banner-glow::after,
+  .mkt-banner-sheen::after, .mkt-wall-cell img,
+  .mkt-bar.is-entered .mkt-banner-text, .mkt-bar.is-entered .mkt-banner-actions,
+  .mkt-bar.is-entered .mkt-wall-cell { animation: none !important; }
 }
 .mkt-banner-scrim {
   position: absolute; inset: 0; z-index: 2; pointer-events: none;
@@ -2506,6 +2627,8 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
       <section id="features" aria-label="精选场景包与运营专题"></section>
       <section class="mkt-bar" id="mkt-bar" aria-label="创作者市场" hidden>
         <div class="mkt-banner-dots" aria-hidden="true"></div>
+        <div class="mkt-banner-dots-lit" aria-hidden="true"></div>
+        <div class="mkt-banner-glow" aria-hidden="true"></div>
         <div class="mkt-wall" aria-hidden="true">
           <div class="mkt-wall-row">
             <div class="mkt-wall-cell"><img src="assets/market-banner/art_89.png" alt="" /></div>
@@ -2523,6 +2646,8 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
           </div>
         </div>
         <div class="mkt-banner-scrim" aria-hidden="true"></div>
+        <div class="mkt-banner-cursor" aria-hidden="true"></div>
+        <div class="mkt-banner-sheen" aria-hidden="true"></div>
         <div class="mkt-banner-body">
           <div class="mkt-banner-text">
             <div class="mkt-bar-top">
@@ -4628,7 +4753,15 @@ function navTo(page, params) {
     var dockEl = document.getElementById('lib-search-dock');
     if (dockEl) dockEl.hidden = isProfile;
     var mktBar = document.getElementById('mkt-bar');
-    if (mktBar) mktBar.hidden = !isMarket;
+    if (mktBar) {
+      var wasHidden = mktBar.hidden;
+      mktBar.hidden = !isMarket;
+      if (isMarket && wasHidden) {
+        mktBar.classList.remove('is-entered');
+        void mktBar.offsetWidth;
+        mktBar.classList.add('is-entered');
+      }
+    }
     var mktBackOff = document.getElementById('mkt-back-official');
     if (mktBackOff) mktBackOff.hidden = !(isMarket && !st.filterOpen);
     var hasMktFilters = mktSt.origin !== 'all' || Boolean(mktSt.assetType) || Boolean(mktSt.category) || Boolean(mktSt.creatorId);
@@ -7378,6 +7511,49 @@ function navTo(page, params) {
     if (mktBackOffBtn) mktBackOffBtn.onclick = function () { setLibMode('official'); };
     var mktPubBtn = document.getElementById('mkt-pub-btn');
     if (mktPubBtn) mktPubBtn.onclick = openPublishModal;
+    // Restrained studio spotlight & dual-depth micro-parallax on Marketplace Hero Banner
+    (function initMktBannerMotion() {
+      var bar = document.getElementById('mkt-bar');
+      if (!bar || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      var curX = 74, curY = 46, tgtX = 74, tgtY = 46;
+      var curPx = 0, curPy = 0, tgtPx = 0, tgtPy = 0;
+      var rafId = 0;
+      function tick() {
+        curX += (tgtX - curX) * 0.1;
+        curY += (tgtY - curY) * 0.1;
+        curPx += (tgtPx - curPx) * 0.08;
+        curPy += (tgtPy - curPy) * 0.08;
+        bar.style.setProperty('--mx', curX.toFixed(2) + '%');
+        bar.style.setProperty('--my', curY.toFixed(2) + '%');
+        bar.style.setProperty('--px', curPx.toFixed(2) + 'px');
+        bar.style.setProperty('--py', curPy.toFixed(2) + 'px');
+        var settled = Math.abs(tgtX - curX) < 0.05 && Math.abs(tgtY - curY) < 0.05 && Math.abs(tgtPx - curPx) < 0.03 && Math.abs(tgtPy - curPy) < 0.03;
+        if (!settled) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          rafId = 0;
+        }
+      }
+      function kick() { if (!rafId) rafId = requestAnimationFrame(tick); }
+      bar.addEventListener('pointermove', function (e) {
+        var r = bar.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        var ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+        tgtX = nx * 100;
+        tgtY = ny * 100;
+        tgtPx = (nx - 0.5) * -10;
+        tgtPy = (ny - 0.5) * -7;
+        bar.classList.add('is-hovering');
+        kick();
+      });
+      bar.addEventListener('pointerleave', function () {
+        bar.classList.remove('is-hovering');
+        tgtX = 74; tgtY = 46;
+        tgtPx = 0; tgtPy = 0;
+        kick();
+      });
+    })();
     var frMktBridge = document.getElementById('fr-mkt-bridge');
     if (frMktBridge) frMktBridge.onclick = openPublishModal;
     var mktCrChipX = document.getElementById('mkt-creator-chip-x');
