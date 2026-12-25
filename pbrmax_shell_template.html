@@ -3163,12 +3163,27 @@ body.topbar-light .ud-sec-label {
     }
   });
 
+  // Support one-click creator certification reset via ?resetCreator=1
+  var initSearch = new URLSearchParams(location.search);
+  if (initSearch.get('resetCreator') === '1') {
+    try {
+      localStorage.removeItem('pbrmax.creator.profile.v1');
+      localStorage.removeItem('pbrmax.market.published.v1');
+      localStorage.removeItem('pbrmax.creator.ledger.v1');
+    } catch (_) {}
+    initSearch.delete('resetCreator');
+    try {
+      var cleanSearch = initSearch.toString();
+      history.replaceState(history.state, '', location.pathname + (cleanSearch ? ('?' + cleanSearch) : '') + location.hash);
+    } catch (_) {}
+  }
+
   // Initial route: respect URL hash, otherwise land on 心灵宫殿 (atlas)
   var initHash = (window.location.hash || '').replace(/^#/, '');
   var initIdx = initHash && aliases[normalize(initHash)] !== undefined ? aliases[normalize(initHash)] : (aliases['atlas'] !== undefined ? aliases['atlas'] : (Number(data.entryFrameIndex) || 0));
-  var section = new URLSearchParams(location.search).get('section');
+  var section = initSearch.get('section');
   var firstParams = ['everyday','gallery'].includes(section) ? { section: section } : {};
-  var studio = new URLSearchParams(location.search).get('studio');
+  var studio = initSearch.get('studio');
   if (['a','b','c'].includes(studio)) {
     firstParams.studio = studio;
     document.body.classList.add('studio-preview');

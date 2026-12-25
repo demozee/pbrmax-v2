@@ -662,12 +662,13 @@
       return updated;
     },
     resetCertification: function () {
-      var cur = loadCreatorProfile();
-      var updated = saveCreatorProfile(Object.assign({}, cur, {
-        status: 'unverified',
-        agreedTerms: false,
-        certifiedAt: ''
-      }));
+      try {
+        localStorage.removeItem(CREATOR_PROFILE_KEY);
+        localStorage.removeItem(MARKET_PUB_KEY);
+        localStorage.removeItem(CREATOR_LEDGER_KEY);
+      } catch (_) {}
+      var updated = Object.assign({}, DEFAULT_CREATOR_PROFILE);
+      syncSelfCreatorEntry();
       try { window.dispatchEvent(new CustomEvent('pbrmax:creator-changed', { detail: updated })); } catch (_) {}
       return updated;
     },
