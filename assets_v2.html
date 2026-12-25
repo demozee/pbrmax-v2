@@ -6919,9 +6919,26 @@ function navTo(page, params) {
     var ipBtn = document.getElementById('dv-ip-btn');
     if (ipBtn) ipBtn.onclick = function () { if (window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.openIpInquiry(buildCheckoutPayload()); };
 
+    function requireLoginForAction(reason) {
+      try {
+        var raw = localStorage.getItem('pbrmax.auth.v1');
+        if (raw) {
+          var obj = JSON.parse(raw);
+          if (obj && obj.loggedIn === false) {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'pbrmax-open-auth-modal', reason: reason || '登录后即可继续操作（国内手机号注册即默认完成个人认证，免身份证）' }, '*');
+            }
+            return true;
+          }
+        }
+      } catch (_) {}
+      return false;
+    }
+
     var freeBtn = document.getElementById('dv-free-claim-btn');
     if (freeBtn) {
       freeBtn.onclick = function () {
+        if (requireLoginForAction('登录后即可免费领取个人非商资产（手机号注册即默认完成个人认证，免身份证）')) return;
         if (it.isRealSample || it.isMarket) {
           markRealOwned(it.id);
           it.owner = 'me';
@@ -6941,6 +6958,7 @@ function navTo(page, params) {
     var buyBtn = document.getElementById('dv-buy-btn');
     if (buyBtn) {
       buyBtn.onclick = function () {
+        if (requireLoginForAction('登录后即可购买个人资产（手机号注册即默认完成个人认证，全程免身份证）')) return;
         if (isOwned) { doDownload('dl'); return; }
         if (window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.buyNow(buildCheckoutPayload());
       };
@@ -6948,6 +6966,7 @@ function navTo(page, params) {
     var cartBtn = document.getElementById('dv-cart-btn');
     if (cartBtn) {
       cartBtn.onclick = function () {
+        if (requireLoginForAction('登录后即可加入购物车（手机号注册即默认完成个人认证，免身份证）')) return;
         var alreadyIn = cartIdList().indexOf(it.id) !== -1;
         if (alreadyIn) {
           if (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.removeFromCart) {

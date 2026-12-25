@@ -689,10 +689,10 @@
     try { localStorage.setItem(ENTERPRISE_CERT_KEY, JSON.stringify(merged)); } catch (_) {}
     if (merged.entityName) {
       try {
-        var crRaw = localStorage.getItem('pbrmax.credits.v1');
+        var crRaw = localStorage.getItem('pbrmax.credits.v2');
         var crObj = crRaw ? JSON.parse(crRaw) : {};
         crObj.enterpriseProfile = Object.assign({}, crObj.enterpriseProfile || {}, { company: merged.entityName });
-        localStorage.setItem('pbrmax.credits.v1', JSON.stringify(crObj));
+        localStorage.setItem('pbrmax.credits.v2', JSON.stringify(crObj));
       } catch (_) {}
     }
     try { window.dispatchEvent(new CustomEvent('pbrmax:enterprise-changed', { detail: merged })); } catch (_) {}
