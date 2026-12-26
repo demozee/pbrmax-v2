@@ -821,14 +821,19 @@ function openWorkshopWith(assetOrId) {
   var image = typeof assetOrId === 'object' && assetOrId ? (assetOrId.image || '') : '';
   if (id) {
     try {
-      sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
+      var payload = JSON.stringify({
         assetId: id,
+        referenceId: id,
+        assetKind: 'scan_3d',
+        from: 'my_assets',
+        mode: 'scan_modify',
         title: title,
         image: image,
-        from: 'my_assets',
-        mode: 'single_reference',
+        tier: (typeof assetOrId === 'object' && assetOrId && (assetOrId.priceTier || assetOrId.tier)) || 'l2',
         ts: Date.now()
-      }));
+      });
+      sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2'), payload);
+      sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), payload);
     } catch (_) {}
   }
   navTo('generate', id ? { assetId: id } : {});
@@ -1290,13 +1295,17 @@ function openWorkshopWith(assetOrId) {
         var pr = list.find(function (x) { return x.id === el.getAttribute('data-ws-open'); });
         if (!pr) return;
         try {
-          sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
+          var payload = JSON.stringify({
             assetId: pr.assetId || '',
-            title: pr.name,
+            referenceId: pr.assetId || '',
+            assetKind: 'workshop_project',
             projectId: pr.id,
+            title: pr.name,
             from: 'workshop_project',
             ts: Date.now()
-          }));
+          });
+          sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2'), payload);
+          sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), payload);
         } catch (_) {}
         navTo('generate', pr.assetId ? { assetId: pr.assetId } : {});
       };
