@@ -5010,7 +5010,7 @@ body.in-shell .wel-drawer { top: 76px; }
     state.messages.push({ role: 'user', text: displayMsg });
     var locked = state.nodes.filter(function (n) { return n.locked && (!focusedPart || n.id !== focusedPart.id); }).map(function (n) { return n.title; });
 
-    if (/细|拆更多|更多部件/.test(text) && state.partGranularity !== 'fine') {
+    if (/拆细|更细|拆更多|更多部件/.test(text) && state.partGranularity !== 'fine') {
       setPartGranularity('fine');
       return;
     }
@@ -6713,6 +6713,12 @@ body.in-shell .wel-drawer { top: 76px; }
     state.projectId = null;
     state.partGranularity = 'standard';
 
+    /* Pure text prompt from Welcome ALWAYS routes through reuse-first candidate comparison */
+    if (!imgs.length && !scanAtt && !meshAtt && txt) {
+      startFromInput({ prompt: txt });
+      return;
+    }
+
     enterStudio({
       fromWelcome: true,
       title: title,
@@ -7979,19 +7985,21 @@ body.in-shell .wel-drawer { top: 76px; }
             }
             return '<div class="sd-fv-slot" data-fv-slot="' + k + '"><span style="font-size:14px;color:#6E6E78">＋</span><span>' + lbl + '</span></div>';
           }).join('') + '</div>' +
-          '<div class="sd-match-card">' +
-            '<div class="sd-match-top">' +
-              '<img src="' + resolveUrl(matchInfo.thumb) + '" alt="" />' +
-              '<div class="sd-match-meta">' +
-                '<span class="sd-match-kicker">✦ 实扫母库优先命中 · 省 80% 积分</span>' +
-                '<span class="sd-match-title">' + escapeHtml(matchInfo.scanTitle) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="sd-match-acts">' +
-              '<button type="button" class="sd-match-btn pri" id="btn-sd-match-reuse">复用母版 · ⚡0</button>' +
-              '<button type="button" class="sd-match-btn" id="btn-sd-match-gen">四视图重建 · ⚡12</button>' +
-            '</div>' +
-          '</div>';
+          (hasNodeType('scan_asset')
+            ? '<div class="sd-match-card"><div class="sd-match-meta"><span class="sd-match-kicker">✓ 已锁定当前实扫母版</span><span class="sd-match-title">' + escapeHtml(state.projectTitle + (state.sourceAssetId ? (' · ' + state.sourceAssetId) : '')) + '</span></div></div>'
+            : '<div class="sd-match-card">' +
+                '<div class="sd-match-top">' +
+                  '<img src="' + resolveUrl(matchInfo.thumb) + '" alt="" />' +
+                  '<div class="sd-match-meta">' +
+                    '<span class="sd-match-kicker">✦ 实扫库候选示例</span>' +
+                    '<span class="sd-match-title">' + escapeHtml(matchInfo.scanTitle) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="sd-match-acts">' +
+                  '<button type="button" class="sd-match-btn pri" id="btn-sd-match-reuse">复用母版 · ⚡0</button>' +
+                  '<button type="button" class="sd-match-btn" id="btn-sd-match-gen">四视图重建 · ⚡12</button>' +
+                '</div>' +
+              '</div>');
       } else {
         mBodyHtml =
           (has3dMesh ? '<div class="sd-precheck"><span><i>✓</i>Y-Up 坐标</span><span><i>✓</i>流形网格</span><span><i>✓</i>' + escapeHtml(computePolyLabel()) + '</span></div>' : '') +
