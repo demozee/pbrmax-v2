@@ -648,27 +648,6 @@ body.pin-view-open:not(.studio-open):not(.bd-open) .mp-cl-dock {
 .mp-cl-title-txt {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 155px;
 }
-.mp-cl-tabs {
-  display: flex; align-items: center; gap: 5px; padding: 8px 14px;
-  border-bottom: 1px solid #F0F2F5; overflow-x: auto; flex-shrink: 0;
-}
-.mp-cl-tabs::-webkit-scrollbar { height: 0; }
-.mp-cl-tab {
-  height: 26px; padding: 0 10px; border-radius: 999px; flex-shrink: 0;
-  background: #F4F5F7; color: #5A6272; font-size: 12px; font-weight: 500;
-  display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent;
-  transition: background 140ms, color 140ms, border-color 140ms;
-}
-.mp-cl-tab:hover { background: #EAEDF2; color: #0B0C0E; }
-.mp-cl-tab.active { background: #0B0C0E; color: #FFFFFF; }
-.mp-cl-tab em { font-style: normal; font-size: 10.5px; opacity: 0.72; font-family: var(--mono); }
-.mp-cl-tab-new {
-  height: 26px; padding: 0 9px; border-radius: 999px; flex-shrink: 0;
-  background: transparent; color: #5A6272; font-size: 12px; font-weight: 500;
-  border: 1px dashed rgba(15, 18, 28, 0.18); display: inline-flex; align-items: center; gap: 3px;
-  transition: background 140ms, color 140ms, border-color 140ms;
-}
-.mp-cl-tab-new:hover { background: #F4F5F7; color: #0B0C0E; border-color: rgba(15, 18, 28, 0.32); }
 .mp-cl-edit-btn {
   width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0; color: #9AA1AF;
   display: inline-flex; align-items: center; justify-content: center;
@@ -2005,15 +1984,22 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 .toast {
   position: fixed; top: 68px; left: 50%; transform: translate(-50%, -12px); z-index: 220;
   max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
-  background: #49CC76; border: none; color: #141414;
+  background: #33CD96; border: none; color: #000000;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   font-size: 13.5px; font-weight: 500; line-height: 20px; text-align: center;
   opacity: 0; pointer-events: none;
   transition: opacity 180ms ease, transform 220ms cubic-bezier(.22,1,.36,1);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-.toast.toast--success { background: #49CC76; color: #141414; }
-.toast.toast--info { background: #4487DC; color: #F9F9F9; }
+.toast.show.has-link { pointer-events: auto; }
+.toast-link {
+  display: inline; margin: 0 1px; padding: 0; border: none; background: transparent;
+  color: inherit; font: inherit; font-weight: 700; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer;
+}
+.toast-link:hover { opacity: 0.78; }
+.toast.toast--success { background: #33CD96; color: #000000; }
+.toast.toast--info { background: #2FB1FF; color: #000000; }
 .toast.toast--warn { background: #FBE94E; color: #363636; }
 .toast.toast--error { background: #E35947; color: #F9F9F9; }
 
@@ -4164,9 +4150,33 @@ function navTo(page, params) {
       /已切换|已筛选|已取消|已移出|已移除|已撤销|已清空|正在/.test(s) ? 'info' :
       'success'
     );
-    el.className = 'toast toast--' + kind + ' show';
-    el.textContent = msg;
-    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+    var text = String(msg || '');
+    var hasLink = text.indexOf('我的资产') !== -1;
+    el.className = 'toast toast--' + kind + ' show' + (hasLink ? ' has-link' : '');
+    el.innerHTML = '';
+    if (hasLink) {
+      text.split(/(「我的资产」|我的资产)/).forEach(function (part) {
+        if (part === '「我的资产」' || part === '我的资产') {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'toast-link'; b.textContent = part;
+          b.onclick = function () { el.classList.remove('show', 'has-link'); navTo('dashboard'); };
+          el.appendChild(b);
+        } else if (part) el.appendChild(document.createTextNode(part));
+      });
+    } else {
+      el.textContent = text;
+    }
+    if (!el._hoverWired) {
+      el._hoverWired = true;
+      el.addEventListener('mouseenter', function () { clearTimeout(el._t); });
+      el.addEventListener('mouseleave', function () {
+        if (el.classList.contains('show')) {
+          clearTimeout(el._t);
+          el._t = setTimeout(function () { el.classList.remove('show', 'has-link'); }, 1800);
+        }
+      });
+    }
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show', 'has-link'); }, hasLink ? 4500 : 2600);
   }
 
   /* =========================================================
@@ -5171,63 +5181,23 @@ function navTo(page, params) {
     } catch (_) { return 'personal'; }
   }
   function bmStorageKey() { return 'pbrmax.atlas.bookmarks.' + getAtlasSpaceMode() + '.v1'; }
-  function clUnifiedStorageKey() { return 'pbrmax.creationLists.' + getAtlasSpaceMode() + '.v1'; }
-  function clLegacyNameKey() { return window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.atlas.creationListName.v1') : 'pbrmax.atlas.creationListName.v1'; }
   var MAX_CREATION_LIST = 10;
-  function loadUnifiedClStore() {
-    var key = clUnifiedStorageKey();
+  function loadBookmarks() {
+    var key = bmStorageKey();
     try {
       var raw = localStorage.getItem(key);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.lists) && parsed.lists.length) {
-          if (!parsed.lists.some(function (l) { return l && l.id === parsed.activeId; })) parsed.activeId = parsed.lists[0].id;
-          return parsed;
-        }
+      if (raw !== null) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.slice(0, MAX_CREATION_LIST);
       }
     } catch (_) {}
     var seeds = getAtlasSpaceMode() === 'enterprise' ? ['landmark-pump', 'landmark-clocktower'] : ['landmark-gate', 'scene-lamp'];
-    try {
-      var oldRaw = localStorage.getItem(bmStorageKey());
-      if (oldRaw !== null) {
-        var oldArr = JSON.parse(oldRaw);
-        if (Array.isArray(oldArr)) seeds = oldArr.slice(0, MAX_CREATION_LIST);
-      }
-    } catch (_) {}
-    var initName = '创作清单';
-    try {
-      var nm = localStorage.getItem(clLegacyNameKey());
-      if (nm && nm.trim()) initName = nm.trim().slice(0, 20);
-    } catch (_) {}
-    var store = { activeId: 'cl-default', lists: [{ id: 'cl-default', name: initName, source: 'mind_palace', updatedAt: Date.now(), itemIds: seeds }] };
-    try { localStorage.setItem(key, JSON.stringify(store)); } catch (_) {}
-    return store;
-  }
-  function saveUnifiedClStore(store) {
-    if (!store || !Array.isArray(store.lists) || !store.lists.length) store = loadUnifiedClStore();
-    if (!store.lists.some(function (l) { return l && l.id === store.activeId; })) store.activeId = store.lists[0].id;
-    try { localStorage.setItem(clUnifiedStorageKey(), JSON.stringify(store)); } catch (_) {}
-    var act = store.lists.find(function (l) { return l.id === store.activeId; }) || store.lists[0];
-    try {
-      localStorage.setItem(bmStorageKey(), JSON.stringify((act.itemIds || []).slice(0, MAX_CREATION_LIST)));
-      localStorage.setItem(clLegacyNameKey(), act.name || '创作清单');
-    } catch (_) {}
-    return store;
-  }
-  function getActiveClEntry() {
-    var store = loadUnifiedClStore();
-    return store.lists.find(function (l) { return l.id === store.activeId; }) || store.lists[0];
-  }
-  function loadBookmarks() {
-    return (getActiveClEntry().itemIds || []).slice(0, MAX_CREATION_LIST);
+    try { localStorage.setItem(key, JSON.stringify(seeds)); } catch (_) {}
+    return seeds;
   }
   function saveCreationList(list) {
     var clean = (list || []).slice(0, MAX_CREATION_LIST);
-    var store = loadUnifiedClStore();
-    var act = store.lists.find(function (l) { return l.id === store.activeId; }) || store.lists[0];
-    act.itemIds = clean;
-    act.updatedAt = Date.now();
-    saveUnifiedClStore(store);
+    try { localStorage.setItem(bmStorageKey(), JSON.stringify(clean)); } catch (_) {}
     return clean;
   }
   function isBookmarked(id) { return loadBookmarks().indexOf(id) !== -1; }
@@ -9208,52 +9178,19 @@ function navTo(page, params) {
     var pop = document.getElementById('mp-cl-pop');
     if (!dock || !pill || !pop) return;
 
+    var nameKey = window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.atlas.creationListName.v1') : 'pbrmax.atlas.creationListName.v1';
+    var clName = '创作清单';
+    try {
+      var savedName = localStorage.getItem(nameKey);
+      if (savedName && savedName.trim()) clName = savedName.trim().slice(0, 20);
+    } catch (_) {}
     var editingName = false;
     var pillLblEl = pill.querySelector('.mp-cl-lbl');
-    function currentClName() {
-      return (getActiveClEntry().name || '创作清单').slice(0, 20);
-    }
     function saveClName(nextName) {
       var v = String(nextName || '').trim().slice(0, 20) || '创作清单';
-      var store = loadUnifiedClStore();
-      var act = store.lists.find(function (l) { return l.id === store.activeId; }) || store.lists[0];
-      act.name = v;
-      act.updatedAt = Date.now();
-      saveUnifiedClStore(store);
-      if (pillLblEl) pillLblEl.textContent = v;
-    }
-    function refreshAllCardBadges() {
-      var idSet = {};
-      loadBookmarks().forEach(function (id) { idSet[id] = true; });
-      document.querySelectorAll('#mp-masonry .pin[data-asset-id]').forEach(function (pin) {
-        var aid = pin.getAttribute('data-asset-id');
-        syncCardCreationBadges(aid, Boolean(idSet[aid]));
-      });
-      if (st.activeId) syncCardCreationBadges(st.activeId, Boolean(idSet[st.activeId]));
-    }
-    function switchClTab(lid) {
-      var store = loadUnifiedClStore();
-      if (!store.lists.some(function (l) { return l.id === lid; })) return;
-      store.activeId = lid;
-      saveUnifiedClStore(store);
-      editingName = false;
-      refreshAllCardBadges();
-      syncDock(false);
-    }
-    function createAtlasList() {
-      var store = loadUnifiedClStore();
-      var base = '新建创作清单', idx = 1, nm = base;
-      while (store.lists.some(function (l) { return l.name === nm; })) { idx++; nm = base + ' ' + idx; }
-      var nl = { id: 'cl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: nm, source: 'manual', updatedAt: Date.now(), itemIds: [] };
-      store.lists.push(nl);
-      store.activeId = nl.id;
-      saveUnifiedClStore(store);
-      editingName = true;
-      refreshAllCardBadges();
-      syncDock(false);
-      var tin = pop.querySelector('#mp-cl-title-in');
-      if (tin) { tin.focus(); tin.select(); }
-      toast('已新建清单「' + nm + '」（已同步至工坊）');
+      clName = v;
+      try { localStorage.setItem(nameKey, clName); } catch (_) {}
+      if (pillLblEl) pillLblEl.textContent = clName;
     }
 
     function getListItems() {
@@ -9304,7 +9241,7 @@ function navTo(page, params) {
         batchId: batchId,
         from: anchorItem ? 'atlas_breakdown' : 'atlas_creation_list',
         projectId: (anchorItem && anchorItem.bdProjectId) || ('cl_proj_' + Date.now()),
-        projectTitle: currentClName() + '（' + payloadItems.length + ' 项）',
+        projectTitle: clName + '（' + payloadItems.length + ' 项）',
         sourceConceptThumb: (anchorItem && anchorItem.bdSourceConceptThumb) || '',
         styleAnchor: (anchorItem && anchorItem.bdStyleAnchor) || {
           era: '多资产混编',
@@ -9322,16 +9259,7 @@ function navTo(page, params) {
       navTo('generate', { batchId: batchId });
     }
     function renderPop() {
-      var store = loadUnifiedClStore();
-      var clName = currentClName();
       var items = getListItems();
-      var tabsHtml = '<div class="mp-cl-tabs">' +
-        store.lists.map(function (lst) {
-          var isAct = lst.id === store.activeId;
-          return '<button type="button" class="mp-cl-tab' + (isAct ? ' active' : '') + '" data-cl-tab="' + escapeAtlasText(lst.id) + '"><span>' + escapeAtlasText(lst.name) + '</span><em>' + ((lst.itemIds && lst.itemIds.length) || 0) + '</em></button>';
-        }).join('') +
-        '<button type="button" class="mp-cl-tab-new" id="mp-cl-tab-new" title="新建创作清单">+ 新建</button>' +
-      '</div>';
       pop.innerHTML =
         '<div class="mp-cl-pop-head">' +
           '<span class="mp-cl-pop-title">' +
@@ -9346,7 +9274,6 @@ function navTo(page, params) {
             '<button type="button" class="mp-cl-close" id="mp-cl-close" aria-label="关闭创作清单"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>' +
           '</div>' +
         '</div>' +
-        tabsHtml +
         '<div class="mp-cl-list">' +
           (items.length
             ? items.map(function (it) {
@@ -9422,11 +9349,6 @@ function navTo(page, params) {
           syncDock(false);
         };
       });
-      pop.querySelectorAll('[data-cl-tab]').forEach(function (btn) {
-        btn.onclick = function (e) { e.stopPropagation(); switchClTab(btn.getAttribute('data-cl-tab')); };
-      });
-      var newTabBtn = pop.querySelector('#mp-cl-tab-new');
-      if (newTabBtn) newTabBtn.onclick = function (e) { e.stopPropagation(); createAtlasList(); };
       pop.querySelectorAll('[data-cl-open]').forEach(function (el) {
         el.onclick = function () {
           var id = el.getAttribute('data-cl-open');
@@ -9436,10 +9358,8 @@ function navTo(page, params) {
       });
     }
     function syncDock(bump) {
-      var store = loadUnifiedClStore();
-      var clName = currentClName();
       var items = getListItems();
-      if (pillLblEl) pillLblEl.textContent = store.lists.length > 1 ? (clName + ' (' + store.lists.length + ')') : clName;
+      if (pillLblEl) pillLblEl.textContent = clName;
       cntEl.textContent = items.length + '/' + MAX_CREATION_LIST;
       cntEl.classList.toggle('has-items', items.length > 0);
       if (items.length) {
@@ -9469,19 +9389,27 @@ function navTo(page, params) {
     });
     window.addEventListener('storage', function (e) {
       if (!e || !e.key) return;
-      if (e.key === bmStorageKey() || e.key === clUnifiedStorageKey() || e.key === clLegacyNameKey()) {
-        refreshAllCardBadges();
+      if (e.key === bmStorageKey()) {
+        var idSet = {};
+        loadBookmarks().forEach(function (id) { idSet[id] = true; });
+        document.querySelectorAll('#mp-masonry .pin[data-asset-id]').forEach(function (pin) {
+          var aid = pin.getAttribute('data-asset-id');
+          syncCardCreationBadges(aid, Boolean(idSet[aid]));
+        });
+        if (st.activeId) syncCardCreationBadges(st.activeId, Boolean(idSet[st.activeId]));
+        syncDock(false);
+      } else if (e.key === nameKey) {
+        try {
+          var fresh = localStorage.getItem(nameKey);
+          clName = (fresh && fresh.trim()) ? fresh.trim().slice(0, 20) : '创作清单';
+        } catch (_) { clName = '创作清单'; }
         syncDock(false);
       }
-    });
-    window.addEventListener('focus', function () {
-      refreshAllCardBadges();
-      syncDock(false);
     });
     window.__syncCreationListDock = syncDock;
     window.__sendCreationListToWorkshop = sendCreationListToWorkshop;
     window.__openCreationListPop = function () { setPopOpen(true); };
-    window.__getCreationListMeta = function () { return { name: currentClName(), items: getListItems() }; };
+    window.__getCreationListMeta = function () { return { name: clName, items: getListItems() }; };
     syncDock(false);
   }
 

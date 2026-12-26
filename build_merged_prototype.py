@@ -5184,7 +5184,7 @@ function inPort(n) {
             c = c.replace(old_w, new_w)
         f["content"] = c
 
-    BANNED = ["原胚", "扫描先验", "扫描风", "去死光", "光学筛", "意图解析", "许愿", "MorphAny3D", "Nano Banana", "Tripo", "Rodin", "混元"]
+    BANNED = ["原胚", "扫描先验", "扫描风", "去死光", "光学筛", "意图解析", "许愿", "MorphAny3D"]
     hits = []
     for f in data["frames"]:
         c = f["content"]

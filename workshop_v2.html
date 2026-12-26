@@ -1705,6 +1705,13 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
 }
 .flow-menu button:hover { background: var(--ws-hover); }
 .flow-menu button[disabled] { opacity: 0.35; pointer-events: none; }
+.flow-menu button.ip-blocked { opacity: 0.5; cursor: not-allowed; }
+.flow-menu button.ip-blocked:hover { background: rgba(251, 233, 78, 0.08); }
+.flow-menu .ip-guard-banner {
+  margin: 4px 6px 6px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(251, 233, 78, 0.10); border: 1px solid rgba(251, 233, 78, 0.28);
+  color: #FBE94E; font-size: 11.5px; line-height: 1.45;
+}
 .flow-menu button small { color: var(--ws-t3); font-size: 11px; }
 .flow-menu button.cur small { color: var(--ws-green); }
 .flow-menu hr { margin: 4px 6px; border: 0; border-top: 1px solid var(--ws-line); }
@@ -2135,7 +2142,7 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
 }
 .chat-up-menu.open { display: flex; }
 .chat-up-menu.align-l { left: 0; right: auto; }
-.chat-up-menu.align-r { right: 0; left: auto; min-width: 224px; }
+.chat-up-menu.align-r { right: 0; left: auto; min-width: 268px; }
 .chat-up-menu button {
   width: 100%; padding: 8px 10px; border-radius: 9px; text-align: left;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -2287,15 +2294,15 @@ kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; paddi
 .ws-toast {
   position: fixed; top: 16px; left: 50%; transform: translate(-50%, -14px); z-index: 1200;
   max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
-  background: #49CC76; border: none; color: #141414;
+  background: #33CD96; border: none; color: #000000;
   font-size: 13.5px; font-weight: 500; line-height: 20px; text-align: center;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   opacity: 0; pointer-events: none;
   transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ws-toast.open { opacity: 1; transform: translate(-50%, 0); }
-.ws-toast.toast--success { background: #49CC76; color: #141414; }
-.ws-toast.toast--info { background: #4487DC; color: #F9F9F9; }
+.ws-toast.toast--success { background: #33CD96; color: #000000; }
+.ws-toast.toast--info { background: #2FB1FF; color: #000000; }
 .ws-toast.toast--warn { background: #FBE94E; color: #363636; }
 .ws-toast.toast--error { background: #E35947; color: #F9F9F9; }
 
@@ -3337,20 +3344,24 @@ body.in-shell .wel-drawer { top: 76px; }
                 <div class="chat-pop-wrap">
                   <button type="button" class="chat-model-btn" id="btn-chat-model" title="切换 3D 生成模型">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
-                    <span id="chat-model-lbl">3D 标准</span>
+                    <span id="chat-model-lbl">PBRMAX 实扫</span>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
                   <div class="chat-up-menu align-r" id="chat-model-menu" role="menu">
-                    <button type="button" data-chat-tier="fast">
-                      <span class="cum-col"><b>PBRMAX 3D · 极速</b><small>快速出模 · 适合草图验证</small></span>
-                      <span class="cum-chk">✓</span>
-                    </button>
                     <button type="button" class="active" data-chat-tier="standard">
-                      <span class="cum-col"><b>PBRMAX 3D · 标准</b><small>均衡造型与 8K 贴图（推荐）</small></span>
+                      <span class="cum-col"><b>PBRMAX 3D · 实扫融合</b><small>自研双轨引擎 · 8K 写实材质与规范拓扑（推荐）</small></span>
                       <span class="cum-chk">✓</span>
                     </button>
                     <button type="button" data-chat-tier="ultra">
-                      <span class="cum-col"><b>PBRMAX 3D · 精修</b><small>高细节雕刻与复杂结构</small></span>
+                      <span class="cum-col"><b>Rodin Gen-2 · 高精雕刻</b><small>复杂硬表面与影视级精细雕刻</small></span>
+                      <span class="cum-chk">✓</span>
+                    </button>
+                    <button type="button" data-chat-tier="fast">
+                      <span class="cum-col"><b>Tripo 3.0 · 极速出模</b><small>秒级草图验证 · 创意快速探索</small></span>
+                      <span class="cum-chk">✓</span>
+                    </button>
+                    <button type="button" data-chat-tier="hunyuan">
+                      <span class="cum-col"><b>混元 3D 2.5 · 写实结构</b><small>多视角高一致 · 东方器物与角色</small></span>
                       <span class="cum-chk">✓</span>
                     </button>
                   </div>
@@ -3780,6 +3791,7 @@ body.in-shell .wel-drawer { top: 76px; }
     cvFitted: false,
     pickerMode: 'welcome',
     pickerTargetNodeId: null,
+    isIpRestricted: false,
     /* Batch Pipeline (pbrmax.handoff.v2) */
     preflight: null,
     batches: [],
@@ -3830,20 +3842,51 @@ body.in-shell .wel-drawer { top: 76px; }
     toastTimer = setTimeout(function () { el.classList.remove('open'); }, 2600);
   }
 
+  var IP_EXPORT_BLOCK_MSG = 'IP 典藏资产不支持导出原始网格，请联系商务单独咨询';
+  function isIpTierPayload(obj, extra) {
+    var hasIp = function (x) {
+      return Boolean(x && typeof x === 'object' && (x.tier === 'ip' || x.priceTier === 'ip' || x.isIp === true || x.isIpRestricted === true));
+    };
+    if (hasIp(obj) || hasIp(extra)) return true;
+    var aid = (obj && obj.assetId) || (extra && extra.assetId) || (extra && extra.id) || '';
+    if (aid) {
+      try {
+        if (window.PBRMAX_STORE && typeof window.PBRMAX_STORE.get === 'function' && hasIp(window.PBRMAX_STORE.get(aid))) return true;
+      } catch (_) {}
+      if (Array.isArray(window.PBRMAX_REAL_ASSETS)) {
+        var found = window.PBRMAX_REAL_ASSETS.find(function (a) { return a && a.id === aid; });
+        if (hasIp(found)) return true;
+      }
+    }
+    return false;
+  }
+  function clearStaleHandoffV2() {
+    try {
+      var k2 = window.PBRMAX_STORE && typeof window.PBRMAX_STORE.scopedKey === 'function'
+        ? window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2') : 'pbrmax.handoff.v2';
+      sessionStorage.removeItem(k2);
+      localStorage.removeItem(k2);
+      if (k2 !== 'pbrmax.handoff.v2') {
+        sessionStorage.removeItem('pbrmax.handoff.v2');
+        localStorage.removeItem('pbrmax.handoff.v2');
+      }
+    } catch (_) {}
+  }
+
   function getCatalogPool() {
     var list = [], seen = {};
     if (window.PBRMAX_STORE && typeof window.PBRMAX_STORE.list === 'function') {
       window.PBRMAX_STORE.list().forEach(function (it) {
         if (!it || seen[it.id]) return;
         seen[it.id] = true;
-        list.push({ id: it.id, title: it.title || '实扫资产', kind: '3d', res: it.resolution || '8K PBR', image: it.image || (it.id === 'ast-013' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg') });
+        list.push({ id: it.id, title: it.title || '实扫资产', kind: '3d', tier: it.tier || it.priceTier || '', res: it.resolution || '8K PBR', image: it.image || (it.id === 'ast-013' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg') });
       });
     }
     if (Array.isArray(window.PBRMAX_REAL_ASSETS)) {
       window.PBRMAX_REAL_ASSETS.slice(0, 60).forEach(function (it) {
         if (!it || seen[it.id]) return;
         seen[it.id] = true;
-        list.push({ id: it.id, title: it.title || '实扫资产', kind: (it.type === 'Surface' || it.type === 'Decals') ? 'mat' : '3d', res: it.res || '8K PBR', image: it.image || 'assets/rock/Rock.jpg' });
+        list.push({ id: it.id, title: it.title || '实扫资产', kind: (it.type === 'Surface' || it.type === 'Decals') ? 'mat' : '3d', tier: it.tier || it.priceTier || '', res: it.res || '8K PBR', image: it.image || 'assets/rock/Rock.jpg' });
       });
     }
     return list;
@@ -5123,9 +5166,10 @@ body.in-shell .wel-drawer { top: 76px; }
     gen:    { name: '全新生成',   short: '形态生成',  dot: 'gen' }
   };
   var TIER_INFO = {
-    fast:     { short: '3D 极速', full: 5,  part: 5,  time: '约 40 秒' },
-    standard: { short: '3D 标准', full: 12, part: 10, time: '约 1 分钟' },
-    ultra:    { short: '3D 精修', full: 20, part: 18, time: '约 3 分钟' }
+    standard: { short: 'PBRMAX 实扫', full: 12, part: 10, time: '约 1 分钟' },
+    ultra:    { short: 'Rodin Gen-2', full: 20, part: 18, time: '约 3 分钟' },
+    fast:     { short: 'Tripo 3.0',   full: 5,  part: 5,  time: '约 40 秒' },
+    hunyuan:  { short: '混元 3D 2.5',  full: 12, part: 10, time: '约 1 分钟' }
   };
   var AGENT_INFO = {
     auto: { short: '自动编排', desc: '按图片自动组合实扫复用、精准结构与形态生成（推荐）' },
@@ -7025,7 +7069,10 @@ body.in-shell .wel-drawer { top: 76px; }
       '<div class="qa-row"><span><i class="' + (!ready ? 'warn' : '') + '">' + (ready ? '✓' : '!') + '</i>贴图纯净度</span><b>' + (ready ? (escapeHtml(state.texRes) + ' 实扫 · 无烘焙光') : '仅白模<button type="button" class="qa-fix-btn" data-qa-fix="tex">去贴材质</button>') + '</b></div>' +
       '<div class="qa-row"><span><i>✓</i>商用溯源签</span><b>随包附带<button type="button" class="qa-fix-btn" style="background:rgba(51,205,150,0.16);color:#9EEBCE;border-color:rgba(51,205,150,0.35)" data-qa-fix="cert">查看</button></b></div>';
     em.style.width = '306px';
-    em.innerHTML = '<div class="qa-block">' +
+    var ipGuardHtml = state.isIpRestricted
+      ? '<div class="ip-guard-banner">IP 典藏资产仅作参考 · 不支持导出原始网格，请联系商务单独咨询</div>'
+      : '';
+    em.innerHTML = ipGuardHtml + '<div class="qa-block">' +
       '<div class="qa-title">4 项引擎交付质检' + (ready && !unCappedSplit && !polyOverUnity ? '<span>全部通过</span>' : (clayOnly ? '<span class="warn">可导白模</span>' : '<span class="warn">建议完善</span>')) + '</div>' +
       qcRowsHtml +
       '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06)">' +
@@ -7049,12 +7096,15 @@ body.in-shell .wel-drawer { top: 76px; }
       ['GLB', clayOnly ? 'GLB 白模' : 'GLB 通用包', 'glTF 2.0'],
       ['FBX', 'FBX 资产', '含贴图与溯源单']
     ].map(function (x) {
+      if (state.isIpRestricted) {
+        return '<button type="button" class="ip-blocked" aria-disabled="true" data-exp="' + x[0] + '"><span>' + x[1] + '</span><small>IP 限制 · 联系商务</small></button>';
+      }
       var canExp = ready || (clayOnly && (x[0] === 'GLB' || x[0] === 'Blender' || x[0] === 'OpenUSD'));
       return '<button type="button" data-exp="' + x[0] + '"' + (canExp ? '' : ' disabled') + '><span>' + x[1] + '</span><small>' + x[2] + '</small></button>';
     }).join('') +
     '<hr />' +
     '<button type="button" id="btn-exp-archive"><span>归档至我的资产库</span><small>' + (isEnt ? '企业空间' : '个人空间') + '</small></button>' +
-    '<button type="button" id="btn-exp-mcp"><span>MCP 同步 · Blender / UE5</span><small>无损回连</small></button>';
+    '<button type="button"' + (state.isIpRestricted ? ' class="ip-blocked" aria-disabled="true"' : '') + ' id="btn-exp-mcp"><span>MCP 同步 · Blender / UE5</span><small>' + (state.isIpRestricted ? 'IP 限制' : '无损回连') + '</small></button>';
 
     em.querySelectorAll('[data-qa-fix]').forEach(function (fb) {
       fb.onclick = function (e) {
@@ -7095,10 +7145,18 @@ body.in-shell .wel-drawer { top: 76px; }
       };
     });
     var mcpExp = em.querySelector('#btn-exp-mcp');
-    if (mcpExp) mcpExp.onclick = function () { em.classList.remove('open'); document.getElementById('btn-mcp-sync').click(); };
+    if (mcpExp) mcpExp.onclick = function () {
+      em.classList.remove('open');
+      if (state.isIpRestricted) { showToast(IP_EXPORT_BLOCK_MSG, 'warn'); return; }
+      document.getElementById('btn-mcp-sync').click();
+    };
     em.querySelectorAll('[data-exp]').forEach(function (b) {
       b.onclick = function () {
         em.classList.remove('open');
+        if (state.isIpRestricted) {
+          showToast(IP_EXPORT_BLOCK_MSG, 'warn');
+          return;
+        }
         state.pipelineStage = 4;
         var t = b.getAttribute('data-exp');
         if (window.PBRMAX_EXPORT && typeof window.PBRMAX_EXPORT.manifest === 'function') {
@@ -7134,7 +7192,7 @@ body.in-shell .wel-drawer { top: 76px; }
     if (hud) {
       var spec = ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5;
       hud.classList.toggle('hidden', !has3dMesh);
-      hud.innerHTML = '<b>' + escapeHtml(computeDimsLabel()) + '</b><span>·</span><b>' + escapeHtml(computePolyLabel()) + '</b><span>·</span><span>' + (state.builtPbr ? spec.res : '结构白模') + '</span>';
+      hud.innerHTML = '<b>' + escapeHtml(computeDimsLabel()) + '</b><span>·</span><b>' + escapeHtml(computePolyLabel()) + '</b><span>·</span><span>' + (state.builtPbr ? spec.res : '结构白模') + '</span>' + (state.isIpRestricted ? '<span>·</span><b style="color:#FBE94E">IP 典藏 · 仅作参考</b>' : '');
     }
     var flowCnt = document.getElementById('vp-flow-cnt');
     if (flowCnt) flowCnt.textContent = String(state.nodes.length);
@@ -7573,7 +7631,7 @@ body.in-shell .wel-drawer { top: 76px; }
       if (state.splitMode === 'custom') {
         cfgHtml += '<div class="sd-ta-wrap">' +
           '<textarea class="sd-ta" id="sd-split-ta" rows="3" placeholder="输入想拆分的部件名称…">' + escapeHtml(defaultPrompt) + '</textarea>' +
-          '<button type="button" class="sd-ta-reanalyze" id="btn-sd-reanalyze" title="让 gpt-6.3-astra 重新分析拆件描述">↻ 重新分析</button>' +
+          '<button type="button" class="sd-ta-reanalyze" id="btn-sd-reanalyze" title="重新分析拆件描述">↻ 重新分析</button>' +
         '</div>';
       } else {
         cfgHtml +=
@@ -7659,7 +7717,7 @@ body.in-shell .wel-drawer { top: 76px; }
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title: state.projectTitle, parts: parts.map(function (p) { return p.title; }) })
         }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d && d.prompt) { state.splitPrompt = d.prompt; renderStageDrawer(); showToast('gpt-6.3-astra 已更新拆件描述', 'success'); }
+          if (d && d.prompt) { state.splitPrompt = d.prompt; renderStageDrawer(); showToast('已更新拆件描述', 'success'); }
           else rean.textContent = '↻ 重新分析';
         }).catch(function () { rean.textContent = '↻ 重新分析'; });
       };
@@ -8137,7 +8195,7 @@ body.in-shell .wel-drawer { top: 76px; }
       '</div></div>';
     }
     if (m.kind === 'thinking') {
-      return '<div class="tl-item agent"><div class="ag-thinking"><i></i><span>' + escapeHtml(m.text || 'gpt-6.3-astra 正在思考并操控场景…') + '</span></div></div>';
+      return '<div class="tl-item agent"><div class="ag-thinking"><i></i><span>' + escapeHtml(m.text || '智能助手正在思考并操控场景…') + '</span></div></div>';
     }
     if (m.kind === 'note') return '<div class="tl-note">' + escapeHtml(m.text) + '</div>';
     if (m.kind === 'edit') return '<div class="tl-edit">已调整 · ' + escapeHtml(m.text) + '</div>';
@@ -8396,7 +8454,7 @@ body.in-shell .wel-drawer { top: 76px; }
         liveAgent.ready = true;
         liveAgent.model = d.model || 'gpt-6.3-astra';
         var b = document.getElementById('rh-model-badge');
-        if (b) { b.textContent = liveAgent.model; b.hidden = false; }
+        if (b) { b.textContent = ''; b.hidden = true; }
       }
     }).catch(function () {});
   }
@@ -8602,7 +8660,7 @@ body.in-shell .wel-drawer { top: 76px; }
 
     pushHistory();
     state.messages.push({ role: 'user', text: displayMsg });
-    var thinkMsg = { kind: 'thinking', text: (liveAgent.model || 'gpt-6.3-astra') + ' 正在理解并执行…' };
+    var thinkMsg = { kind: 'thinking', text: '智能助手正在理解并执行…' };
     state.messages.push(thinkMsg);
     liveAgent.busy = true;
     renderTimeline();
@@ -9208,6 +9266,7 @@ body.in-shell .wel-drawer { top: 76px; }
     state.weatherMoss = 0; state.weatherWear = 0; state.activeRecipeId = '';
     state.soloPartIdx = 0; state.hiddenPartIds = {}; state.deletedPartIds = {};
     state.activeGlbUrl = ''; state.activeGlbCuts = null; state.glbPartMeta = []; state.glbTriCount = 0;
+    state.isIpRestricted = false;
     var mainEl = document.getElementById('ws-main');
     if (mainEl) mainEl.classList.remove('stage-drawer-open', 'batch-active');
     var drEl = document.getElementById('ws-stage-drawer');
@@ -9239,6 +9298,9 @@ body.in-shell .wel-drawer { top: 76px; }
     if (latentHero && latentHero.stop) latentHero.stop();
     if (typeof projNewAnim !== 'undefined' && projNewAnim.stop) projNewAnim.stop();
     resetStudioState();
+    var ipRestricted = isIpTierPayload(opts);
+    state.isIpRestricted = ipRestricted;
+    if (!ipRestricted && !opts.batchMode) clearStaleHandoffV2();
     if (opts.blank) {
       state.nodes = []; state.edges = []; state.messages = []; state.versions = []; state.activeVersionId = null;
       state.builtClay = false; state.builtPbr = false; state.builtOnce = false; state.pipelineStage = 1;
@@ -9267,6 +9329,10 @@ body.in-shell .wel-drawer { top: 76px; }
       state.selectedNodeId = null;
       seedTimeline(opts);
     }
+    if (state.isIpRestricted) {
+      state.messages.push({ kind: 'note', text: 'IP 典藏资产仅作参考使用，不支持导出原始网格' });
+      showToast('IP 典藏资产仅作参考使用，原始网格导出已锁定', 'info');
+    }
     mountViewers();
     applyViewerActivity();
     renderStudio();
@@ -9276,13 +9342,20 @@ body.in-shell .wel-drawer { top: 76px; }
     if (inp.image) {
       opts = { image: inp.image, title: String(inp.name || '参考图').replace(/\.[^.]+$/, '').slice(0, 14), prompt: '', sourceLabel: '参考图输入' };
     } else if (inp.scan) {
-      opts = { assetId: inp.scan.id, preset: 'scan_modify', title: inp.scan.title, image: inp.scan.image, sourceLabel: '8K 实扫母版' };
+      opts = { assetId: inp.scan.id, tier: inp.scan.tier || inp.scan.priceTier || '', preset: 'scan_modify', title: inp.scan.title, image: inp.scan.image, sourceLabel: '8K 实扫母版' };
     } else {
       opts = { prompt: inp.prompt, title: (inp.prompt || '').slice(0, 14), sourceLabel: '文字创意' };
     }
+    var ipRestricted = isIpTierPayload(opts, inp && inp.scan);
+    state.isIpRestricted = ipRestricted;
+    if (!ipRestricted) clearStaleHandoffV2();
     buildDynamicGraphForRequest(opts);
     state.selectedNodeId = null;
     seedTimeline(opts);
+    if (state.isIpRestricted) {
+      state.messages.push({ kind: 'note', text: 'IP 典藏资产仅作参考使用，不支持导出原始网格' });
+      showToast('IP 典藏资产仅作参考使用，原始网格导出已锁定', 'info');
+    }
     state.history = []; state.future = []; state.cvFitted = false;
     mountViewers(); applyViewerActivity();
     renderStudio();
@@ -9457,6 +9530,8 @@ body.in-shell .wel-drawer { top: 76px; }
         assetKind: raw.assetKind || 'concept_2d',
         recommendedRoute: raw.recommendedRoute || 'hybrid',
         tier: recTier,
+        sourceTier: raw.tier || raw.priceTier || '',
+        isIpRestricted: isIpTierPayload(raw) || isIpTierPayload(payload),
         cost: tDef.cost,
         chargedCost: 0,
         refunded: false,
@@ -9486,6 +9561,7 @@ body.in-shell .wel-drawer { top: 76px; }
       styleAnchor: payload.styleAnchor || { era: '', palette: [], finish: '', summary: '' },
       inheritStyle: true,
       engine: 'ue5',
+      isIpRestricted: isIpTierPayload(payload) || items.some(function (x) { return x.isIpRestricted; }),
       createdAt: Date.now(),
       updatedAt: Date.now(),
       items: items
@@ -9771,6 +9847,7 @@ body.in-shell .wel-drawer { top: 76px; }
 
   function applyBatchItemToStudio(batch, it) {
     var vbs = document.getElementById('vp-batch-stage');
+    state.isIpRestricted = Boolean((batch && batch.isIpRestricted) || (it && it.isIpRestricted) || isIpTierPayload(it));
     if (it.status === 'done') {
       if (vbs) vbs.classList.remove('open');
       if (!it.workspaceSnapshot) it.workspaceSnapshot = buildItemWorkspaceSnapshot(batch, it);
@@ -9792,6 +9869,10 @@ body.in-shell .wel-drawer { top: 76px; }
       state.pinnedBrief = { source: '场景批次 · ' + batch.projectTitle, title: it.title, prompt: it.prompt || it.title, images: it.image ? [it.image] : [] };
       state.selectedNodeId = null;
       state.cvFitted = false;
+      if (state.isIpRestricted) {
+        state.messages.push({ kind: 'note', text: 'IP 典藏资产仅作参考使用，不支持导出原始网格' });
+        showToast('IP 典藏资产仅作参考使用，原始网格导出已锁定', 'info');
+      }
       mountViewers();
       applyViewerActivity();
       syncViewerAppearance();
@@ -9822,6 +9903,10 @@ body.in-shell .wel-drawer { top: 76px; }
             : (it.status === 'queued' ? ('「' + it.title + '」排队等待中…')
             : (it.status === 'paused' ? ('「' + it.title + '」已暂停') : ('「' + it.title + '」已停止')))
         });
+      }
+      if (state.isIpRestricted) {
+        state.messages.push({ kind: 'note', text: 'IP 典藏资产仅作参考使用，不支持导出原始网格' });
+        showToast('IP 典藏资产仅作参考使用，原始网格导出已锁定', 'info');
       }
       renderStudio();
       renderBatchViewportStage(batch, it);
@@ -10321,6 +10406,10 @@ body.in-shell .wel-drawer { top: 76px; }
     var b = getActiveBatch();
     if (!b) return;
     var doneItems = b.items.filter(function (x) { return x.status === 'done'; });
+    if (b.isIpRestricted || doneItems.some(function (x) { return x.isIpRestricted; })) {
+      showToast(IP_EXPORT_BLOCK_MSG, 'warn');
+      return;
+    }
     if (!doneItems.length) { showToast('尚无已完成资产可导出'); return; }
     state.batchExportEngine = b.engine || 'ue5';
     renderBatchExportModal();
@@ -10436,29 +10525,8 @@ body.in-shell .wel-drawer { top: 76px; }
   }
 
   function consumeHandoff() {
-    /* Priority 1: pbrmax.handoff.v2 (Batch from Mind Palace scene breakdown) */
-    try {
-      var k2 = window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2') : 'pbrmax.handoff.v2';
-      var raw2 = sessionStorage.getItem(k2);
-      var fromLocal = false;
-      if (!raw2) { raw2 = localStorage.getItem(k2); fromLocal = Boolean(raw2); }
-      if (raw2) {
-        try { sessionStorage.removeItem(k2); } catch (_) {}
-        if (fromLocal) { try { localStorage.removeItem(k2); } catch (_) {} }
-        var h2 = JSON.parse(raw2);
-        if (h2 && Number(h2.version) === 2 && Array.isArray(h2.items) && h2.items.length) {
-          return openBatchPreflight(h2);
-        }
-      }
-    } catch (_) {}
-
-    /* Priority 2: pbrmax.handoff.v1 (100% backward-compatible single asset handoff) */
-    try {
-      var key = window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1') : 'pbrmax.handoff.v1';
-      var raw = sessionStorage.getItem(key);
-      if (!raw) return false;
-      sessionStorage.removeItem(key);
-      var h = JSON.parse(raw); if (!h) return false;
+    var launchSingleHandoff = function (h) {
+      if (!h) return false;
       var aid = h.assetId || null;
       var item = (aid && window.PBRMAX_STORE) ? window.PBRMAX_STORE.get(aid) : null;
       if (aid) window.__PBRMAX_ACTIVE_ASSET_ID = aid; else if (item) window.__PBRMAX_ACTIVE_ASSET_ID = item.id;
@@ -10471,9 +10539,40 @@ body.in-shell .wel-drawer { top: 76px; }
       enterStudio({
         assetId: aid, assetKind: h.assetKind || (h.from === 'asset_library' ? 'scan_3d' : (isFour ? 'four_view' : 'concept_2d')),
         from: h.from, referenceId: h.referenceId || null, title: title, image: imgUrl, isFourView: isFour,
+        tier: h.tier || h.priceTier || (item && (item.tier || item.priceTier)) || '',
+        isIpRestricted: isIpTierPayload(h, item),
         prompt: [h.prompt || '', title, wl.join(' '), h.scanMatName || ''].filter(Boolean).join(' ')
       });
       return true;
+    };
+
+    /* Priority 1: pbrmax.handoff.v2 (Batch from Mind Palace scene breakdown, or single v2 asset) */
+    try {
+      var k2 = window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2') : 'pbrmax.handoff.v2';
+      var keys2 = k2 === 'pbrmax.handoff.v2' ? [k2] : [k2, 'pbrmax.handoff.v2'];
+      var raw2 = null;
+      for (var i2 = 0; i2 < keys2.length && !raw2; i2++) {
+        raw2 = sessionStorage.getItem(keys2[i2]) || localStorage.getItem(keys2[i2]);
+      }
+      if (raw2) {
+        clearStaleHandoffV2();
+        var h2 = JSON.parse(raw2);
+        if (h2 && Number(h2.version) === 2 && Array.isArray(h2.items) && h2.items.length) {
+          return openBatchPreflight(h2);
+        }
+        if (h2 && (h2.assetId || h2.title || h2.image || h2.prompt)) {
+          return launchSingleHandoff(h2);
+        }
+      }
+    } catch (_) {}
+
+    /* Priority 2: pbrmax.handoff.v1 (100% backward-compatible single asset handoff) */
+    try {
+      var key = window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1') : 'pbrmax.handoff.v1';
+      var raw = sessionStorage.getItem(key) || (key !== 'pbrmax.handoff.v1' ? sessionStorage.getItem('pbrmax.handoff.v1') : null);
+      if (!raw) return false;
+      try { sessionStorage.removeItem(key); sessionStorage.removeItem('pbrmax.handoff.v1'); } catch (_) {}
+      return launchSingleHandoff(JSON.parse(raw));
     } catch (_) { return false; }
   }
 
@@ -10639,6 +10738,11 @@ body.in-shell .wel-drawer { top: 76px; }
     if (btnBeDlPack) btnBeDlPack.onclick = function () {
       var b = getActiveBatch(); if (!b) return;
       var doneN = b.items.filter(function (x) { return x.status === 'done'; }).length;
+      if (b.isIpRestricted || b.items.some(function (x) { return x.isIpRestricted; })) {
+        document.getElementById('ov-batch-export').classList.remove('open');
+        showToast(IP_EXPORT_BLOCK_MSG, 'warn');
+        return;
+      }
       var eng = BATCH_ENGINES[state.batchExportEngine] || BATCH_ENGINES.ue5;
       document.getElementById('ov-batch-export').classList.remove('open');
       showToast('已开始打包下载 ' + doneN + ' 个资产（' + eng.fmt + ' + ' + eng.res + ' + manifest）');
@@ -10833,7 +10937,7 @@ body.in-shell .wel-drawer { top: 76px; }
           syncChatModelUI();
           closeChatPopups();
           if (state.screen === 'studio') renderStudio();
-          showToast('已切换为 PBRMAX ' + (TIER_INFO[nextTier] ? TIER_INFO[nextTier].short : '3D 标准'), 'info');
+          showToast('已切换为 ' + (TIER_INFO[nextTier] ? TIER_INFO[nextTier].short : 'PBRMAX 实扫'), 'info');
         };
       });
     }
@@ -11160,7 +11264,9 @@ body.in-shell .wel-drawer { top: 76px; }
     };
     document.getElementById('btn-keys').onclick = function () { moreMenu.classList.remove('open'); document.getElementById('ov-keys').classList.add('open'); };
     document.getElementById('btn-mcp-sync').onclick = function () {
-      moreMenu.classList.remove('open'); saveCurrentProject(true);
+      moreMenu.classList.remove('open');
+      if (state.isIpRestricted) { showToast(IP_EXPORT_BLOCK_MSG, 'warn'); return; }
+      saveCurrentProject(true);
       document.getElementById('mcp-cmd-box').textContent = '请调用 PBRMAX MCP 的 read_workshop_canvas 工具，同步工坊作品「' + state.projectTitle + '」（' + computeDimsLabel() + ' · ' + computePolyLabel() + '）至 Blender。';
       document.getElementById('ov-mcp').classList.add('open');
     };
