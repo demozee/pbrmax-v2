@@ -2430,7 +2430,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:680px){.packs-grid{grid-template-columns:1fr}}
 
 .pack-card{
-  border-radius:12px;overflow:hidden;background:#0F0F12;
+  border-radius:12px;overflow:hidden;background:#0F0F0F;
   display:flex;flex-direction:column;text-align:left;cursor:pointer;
   transition:transform 160ms;
 }
@@ -7210,13 +7210,16 @@ function navTo(page, params) {
     var wsBtn = document.getElementById('dv-ws-btn');
     if (wsBtn) wsBtn.onclick = function () {
       try {
-        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
+        var payload = JSON.stringify({
           assetId: it.id,
+          referenceId: it.id,
           assetKind: 'scan_3d',
           from: 'asset_library',
           mode: 'scan_modify',
           title: it.title,
           image: it.image || '',
+          resolution: it.resolution || '8K PBR',
+          tier: it.priceTier || it.tier || 'l2',
           priceTier: it.priceTier || 'm',
           isFree: Boolean(it.isFree),
           polyCount: it.polyCount || '',
@@ -7224,7 +7227,9 @@ function navTo(page, params) {
           scanMatName: it.resolution || '8K PBR 实扫',
           scanLightName: '无烘焙光照',
           ts: Date.now()
-        }));
+        });
+        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2'), payload);
+        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), payload);
       } catch (_) {}
       navTo('generate', { assetId: it.id });
     };
