@@ -1663,6 +1663,51 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
 .ag-scan-tip img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
 .ag-scan-tip span { flex: 1; min-width: 0; line-height: 1.4; }
 .ag-scan-tip b { color: #E8E8E8; font-weight: 500; }
+.ag-reuse-card {
+  margin-top: 8px; padding: 10px 11px; border-radius: 12px;
+  background: #141414; border: 1px solid #2A2A2A;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ag-reuse-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11.5px; color: #A8A8A8;
+}
+.ag-reuse-hd b { color: #FFFFFF; font-weight: 600; }
+.ag-reuse-item {
+  display: flex; gap: 10px; padding: 9px; border-radius: 10px;
+  background: #1A1A1A; border: 1px solid #2A2A2A; align-items: flex-start;
+}
+.ag-reuse-item img {
+  width: 52px; height: 52px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #0F0F0F;
+}
+.ag-reuse-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ag-reuse-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ag-reuse-top b { font-size: 12.5px; color: #FFFFFF; }
+.ag-reuse-tag {
+  font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 500;
+  border: 1px solid rgba(51, 205, 150, 0.35); color: #8DE4C7; background: rgba(51, 205, 150, 0.10);
+}
+.ag-reuse-tag.warn {
+  border-color: rgba(251, 233, 78, 0.35); color: #FBE94E; background: rgba(251, 233, 78, 0.10);
+}
+.ag-reuse-tag.muted {
+  border-color: #363636; color: #B8B8B8; background: rgba(255, 255, 255, 0.04);
+}
+.ag-reuse-sub { font-size: 11px; color: #8F8F8F; line-height: 1.4; }
+.ag-reuse-reason { font-size: 11.5px; color: #C6C6C6; line-height: 1.45; }
+.ag-reuse-acts { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; align-items: center; }
+.ag-blocked-card {
+  margin-top: 6px; padding: 12px 13px; border-radius: 12px;
+  background: #1A1212; border: 1px solid rgba(240, 128, 128, 0.42);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.ag-blocked-card b { font-size: 13px; color: #FFFFFF; }
+.ag-blocked-card p { margin: 0; font-size: 12px; line-height: 1.55; color: #D4B5B5; }
+.ag-blocked-code {
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 10.5px;
+  color: #F5A398; background: rgba(245, 163, 152, 0.10); border: 1px solid rgba(245, 163, 152, 0.25);
+  padding: 2px 7px; border-radius: 6px; align-self: flex-start;
+}
 .ag-cta-row {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 2px;
 }
@@ -1940,6 +1985,7 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
   background: rgba(51, 205, 150, 0.12); border: 1px solid rgba(51, 205, 150, 0.28);
   color: #8DE4C7; font-family: "Geist Mono", ui-monospace, monospace; font-size: 10px;
 }
+.rh-model-badge[hidden] { display: none !important; }
 .rh-model-badge::before {
   content: ''; width: 5px; height: 5px; border-radius: 50%; background: #33CD96;
   box-shadow: 0 0 6px rgba(51, 205, 150, 0.8);
@@ -3034,13 +3080,13 @@ body.in-shell .wel-drawer { top: 76px; }
       </div>
 
       <div class="sub-c">
-        <button type="button" class="ws-lineage-pill" id="ws-lineage-pill" title="查看资产血统与商用授权溯源单">
-          <i></i><span id="ws-lineage-txt">就绪 · 商业授权可溯源</span><span class="ws-lin-act">溯源单 ▾</span>
+        <button type="button" class="ws-lineage-pill" id="ws-lineage-pill" title="查看资产血统与溯源记录">
+          <i></i><span id="ws-lineage-txt">空白 3D 空间 · 拖入白模 / 参考图或右侧输入需求</span><span class="ws-lin-act">溯源单 ▾</span>
         </button>
       </div>
 
       <div class="sub-r">
-        <span class="save-state" id="save-state">已保存</span>
+        <span class="save-state" id="save-state">空白画布</span>
         <button type="button" class="ws-icon-btn" id="btn-undo" title="撤销 ⌘Z" aria-label="撤销">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
         </button>
@@ -3399,13 +3445,13 @@ body.in-shell .wel-drawer { top: 76px; }
   <div class="ws-ov" id="ov-lineage">
     <div class="ws-modal" style="max-width:520px">
       <div class="wm-hd">
-        <span class="wm-title">资产血统与商用授权溯源单</span>
+        <span class="wm-title">资产血统与溯源记录</span>
         <button type="button" class="ws-icon-btn" data-close="ov-lineage" aria-label="关闭">×</button>
       </div>
       <div class="wm-body" id="ov-lineage-body"></div>
       <div class="wm-foot" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--ws-line)">
-        <button type="button" class="ws-btn ws-btn-sm" id="btn-cert-copy">复制合规摘要</button>
-        <button type="button" class="ws-cta" id="btn-cert-dl" style="height:32px;padding:0 14px;font-size:12px"><span>下载溯源凭证 (.json)</span></button>
+        <button type="button" class="ws-btn ws-btn-sm" id="btn-cert-copy">复制溯源摘要</button>
+        <button type="button" class="ws-cta" id="btn-cert-dl" style="height:32px;padding:0 14px;font-size:12px"><span>下载溯源记录 (.json)</span></button>
       </div>
     </div>
   </div>
@@ -3474,7 +3520,7 @@ body.in-shell .wel-drawer { top: 76px; }
       <button type="button" class="ws-icon-btn" data-close="ov-mcp">×</button>
     </div>
     <div class="wm-body">
-      <div style="font-size:12.5px;color:var(--ws-t2)">复制下方指令发送给本地 Blender / UE5 助手即可同步当前模型与 8K 贴图：</div>
+      <div style="font-size:12.5px;color:var(--ws-t2)">复制下方 MCP 调用指令后，请在本地 Blender / UE5 客户端粘贴执行，待目标软件回传确认后完成同步。</div>
       <div class="code-box" id="mcp-cmd-box"></div>
     </div>
     <div class="wm-foot">
@@ -3716,6 +3762,10 @@ body.in-shell .wel-drawer { top: 76px; }
     mpExpanded: false,
     commFilter: 'all',
     projectId: null,
+    sourceAssetId: null,
+    derivedAssetId: null,
+    blockedAssetError: null,
+    reuseCandidates: null,
     projectTitle: '未命名作品',
     originFrom: null,
     refImageUrl: '',
@@ -3873,34 +3923,190 @@ body.in-shell .wel-drawer { top: 76px; }
     } catch (_) {}
   }
 
+  function isDerivedStoreItem(it) {
+    return Boolean(it && (it.isDerived === true || (typeof it.id === 'string' && it.id.indexOf('ws-out-') === 0)));
+  }
+
+  function normalizeCatalogEntry(it, defaultSource) {
+    var isMat = it.type === 'Surface' || it.type === 'Decals' || it.kind === 'mat';
+    return {
+      id: String(it.id),
+      title: it.title || it.name || '实扫资产',
+      kind: isMat ? 'mat' : '3d',
+      type: it.type || (isMat ? 'Surface' : '3D Assets'),
+      tier: it.tier || it.priceTier || '',
+      priceTier: it.priceTier || it.tier || '',
+      res: it.resolution || it.res || '8K PBR',
+      image: it.image || (it.id === 'ast-013' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg'),
+      dims: it.dims || it.dimensions || '',
+      source: it.source || defaultSource || 'catalog',
+      revoked: Boolean(it.revoked),
+      unauthorized: Boolean(it.unauthorized),
+      entitled: it.entitled === false ? false : true,
+      authorized: it.authorized === false ? false : true,
+      isDerived: isDerivedStoreItem(it)
+    };
+  }
+
   function getCatalogPool() {
     var list = [], seen = {};
-    if (window.PBRMAX_STORE && typeof window.PBRMAX_STORE.list === 'function') {
-      window.PBRMAX_STORE.list().forEach(function (it) {
-        if (!it || seen[it.id]) return;
-        seen[it.id] = true;
-        list.push({ id: it.id, title: it.title || '实扫资产', kind: '3d', tier: it.tier || it.priceTier || '', res: it.resolution || '8K PBR', image: it.image || (it.id === 'ast-013' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg') });
+    if (Array.isArray(window.PBRMAX_REAL_ASSETS)) {
+      window.PBRMAX_REAL_ASSETS.forEach(function (it) {
+        if (!it || !it.id || seen[String(it.id)]) return;
+        var norm = normalizeCatalogEntry(it, 'catalog');
+        seen[norm.id] = true;
+        list.push(norm);
       });
     }
-    if (Array.isArray(window.PBRMAX_REAL_ASSETS)) {
-      window.PBRMAX_REAL_ASSETS.slice(0, 60).forEach(function (it) {
-        if (!it || seen[it.id]) return;
-        seen[it.id] = true;
-        list.push({ id: it.id, title: it.title || '实扫资产', kind: (it.type === 'Surface' || it.type === 'Decals') ? 'mat' : '3d', tier: it.tier || it.priceTier || '', res: it.res || '8K PBR', image: it.image || 'assets/rock/Rock.jpg' });
+    if (window.PBRMAX_STORE && typeof window.PBRMAX_STORE.list === 'function') {
+      window.PBRMAX_STORE.list().forEach(function (it) {
+        if (!it || !it.id || isDerivedStoreItem(it)) return;
+        var sid = String(it.id);
+        if (seen[sid]) return;
+        seen[sid] = true;
+        list.push(normalizeCatalogEntry(it, 'store'));
       });
     }
     return list;
   }
+
+  function findCatalogItemExact(id) {
+    if (id === null || id === undefined || String(id).trim() === '') return null;
+    var target = String(id);
+    if (Array.isArray(window.PBRMAX_REAL_ASSETS)) {
+      for (var i = 0; i < window.PBRMAX_REAL_ASSETS.length; i++) {
+        var r = window.PBRMAX_REAL_ASSETS[i];
+        if (r && String(r.id) === target) return normalizeCatalogEntry(r, 'catalog');
+      }
+    }
+    if (window.PBRMAX_STORE && typeof window.PBRMAX_STORE.list === 'function') {
+      var sList = window.PBRMAX_STORE.list();
+      for (var j = 0; j < sList.length; j++) {
+        var s = sList[j];
+        if (s && !isDerivedStoreItem(s) && String(s.id) === target) return normalizeCatalogEntry(s, 'store');
+      }
+    }
+    if (window.PBRMAX_STORE && typeof window.PBRMAX_STORE.get === 'function') {
+      var g = window.PBRMAX_STORE.get(target);
+      if (g && !isDerivedStoreItem(g) && String(g.id) === target) return normalizeCatalogEntry(g, 'store');
+    }
+    return null;
+  }
+
   function findCatalogItem(idOrQuery) {
-    var pool = getCatalogPool();
-    if (!idOrQuery) return pool[0] || { id: 'ast-004', title: '风化砂岩巨石', image: 'assets/rock/Rock.jpg', res: '8K PBR' };
-    var exact = pool.find(function (x) { return x.id === idOrQuery; });
+    var exact = findCatalogItemExact(idOrQuery);
     if (exact) return exact;
+    if (!idOrQuery) return null;
     var q = String(idOrQuery).toLowerCase();
-    return pool.find(function (x) { return x.title && x.title.toLowerCase().indexOf(q) !== -1; }) || pool[0] || { id: 'ast-004', title: '风化砂岩巨石', image: 'assets/rock/Rock.jpg', res: '8K PBR' };
+    var pool = getCatalogPool();
+    return pool.find(function (x) { return x.title && x.title.toLowerCase().indexOf(q) !== -1; }) || null;
+  }
+
+  function validateAssetAccess(opts, matched) {
+    var reqId = opts && opts.assetId ? String(opts.assetId) : '';
+    var deniedByOpts = Boolean(opts && (opts.authorized === false || opts.entitled === false || opts.accessDenied === true || opts.revoked === true || opts.status === 'revoked'));
+    var deniedByItem = Boolean(matched && (matched.revoked === true || matched.unauthorized === true || matched.entitled === false || matched.authorized === false));
+    if (deniedByOpts || deniedByItem) {
+      return { ok: false, code: 'UNAUTHORIZED', reason: '当前账号对该资产（' + (reqId || '未知编号') + '）的访问权限已失效或未获授权。' };
+    }
+    if (!matched) {
+      return { ok: false, code: 'NOT_FOUND', reason: '未在资产目录中找到指定编号（' + (reqId || '空') + '），可能已下架或目录尚未同步。' };
+    }
+    return { ok: true, item: matched };
+  }
+
+  function findReuseCandidates(query) {
+    var q = String(query || '').trim();
+    if (!q) return [];
+    var pool = getCatalogPool();
+    var tokens = [];
+    var kws = ['砂岩', '巨石', '岩石', '石头', '石柱', '柱础', '大理石', '花岗岩', '青苔', '青铜', '方鼎', '鼎', '石灯笼', '灯笼', '提灯', '台灯', '石狮', '狮子', '佛像', '院门', '古建', '方亭', '宝塔', '瓷', '茶壶', '桃', '木', '金属', '机甲', '头盔', '相机', '废墟', '浮雕', '砖', '瓦', '墙'];
+    kws.forEach(function (k) { if (q.indexOf(k) !== -1) tokens.push(k); });
+    if (!tokens.length) {
+      q.split(/[\s,，。；;、·]+/).forEach(function (seg) { if (seg.length >= 2) tokens.push(seg); });
+    }
+    var qLower = q.toLowerCase();
+    var scored = [];
+    pool.forEach(function (it) {
+      if (!it || !it.title) return;
+      var t = String(it.title);
+      var tl = t.toLowerCase();
+      var score = 0, hits = [];
+      if (t === q || tl === qLower) { score += 100; hits.push('名称完全一致'); }
+      else if (tl.indexOf(qLower) !== -1 || qLower.indexOf(tl) !== -1) { score += 55; hits.push('核心名称吻合'); }
+      tokens.forEach(function (tk) {
+        if (t.indexOf(tk) !== -1) { score += (tk.length >= 2 ? 22 : 12); if (hits.indexOf(tk) === -1) hits.push(tk); }
+      });
+      if (score <= 0) return;
+      var isIp = String(it.priceTier || it.tier || '').toLowerCase() === 'ip';
+      var isMat = it.kind === 'mat';
+      var is3d = !isMat;
+      if (is3d) score += 8;
+      if (it.source === 'catalog' && /^ast-/.test(it.id)) score += 6;
+      if (isIp) score -= 25;
+      var fitLabel = isIp ? 'IP 典藏 · 不可直接导出' : (score >= 48 && is3d ? '高匹配 · 推荐复用' : (isMat ? '材质母版 · 仅换肤参考' : '部分匹配 · 供比选'));
+      var previewType = isIp ? 'IP 典藏资产（仅参考）' : (isMat ? ('8K PBR 材质（' + (it.type || 'Surface') + '）') : ('8K 实扫 3D 母版（可锁几何）'));
+      var reason = isIp
+        ? '属于 IP 典藏资产，仅支持参考浏览，不能直接作为导出母版复用。'
+        : (isMat
+          ? '命中关键词「' + hits.slice(0, 3).join('、') + '」；该条目为表面材质贴图，不含独立 3D 网格，可新建白模后作为贴图参考。'
+          : (score >= 48
+            ? '命中「' + hits.slice(0, 3).join('、') + '」；建议直接锁定母版几何，0 积分复用并仅微调材质/风化。'
+            : '部分命中「' + hits.slice(0, 3).join('、') + '」；造型轮廓可能与需求存在差异，请核对缩略图后再决定是否复用。'));
+      scored.push({
+        score: score,
+        id: it.id,
+        title: it.title,
+        image: it.image,
+        res: it.res || '8K PBR',
+        dims: it.dims || (it.id === 'ast-004' ? '182×94×210 cm' : (it.id === 'ast-013' ? '9×8×15 cm' : '目录未附实测尺寸')),
+        sourceLabel: it.source === 'store' ? '当前空间资产库' : 'PBRMAX 8K 实扫母库',
+        previewType: previewType,
+        fitLabel: fitLabel,
+        canReuse: is3d && !isIp,
+        isIp: isIp,
+        tier: it.priceTier || it.tier || '',
+        reason: reason
+      });
+    });
+    scored.sort(function (a, b) { return b.score - a.score; });
+    return scored.slice(0, 3);
   }
 
   function wsProjKey() { return 'pbrmax.workshop.projects.' + getSpace() + '.v1'; }
+  function wsSnapKey() { return 'pbrmax.workshop.project_snapshots.' + getSpace() + '.v1'; }
+  function loadProjectSnapshots() {
+    try {
+      var raw = localStorage.getItem(wsSnapKey());
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) return obj;
+      }
+    } catch (_) {}
+    return {};
+  }
+  function saveProjectSnapshot(pid, snap) {
+    if (!pid || !snap) return;
+    var all = loadProjectSnapshots();
+    all[pid] = snap;
+    var keys = Object.keys(all).sort(function (a, b) { return (all[b].savedAt || 0) - (all[a].savedAt || 0); });
+    var trimmed = {};
+    keys.slice(0, 20).forEach(function (k) { trimmed[k] = all[k]; });
+    try { localStorage.setItem(wsSnapKey(), JSON.stringify(trimmed)); } catch (_) {}
+  }
+  function getProjectSnapshot(pid) {
+    if (!pid) return null;
+    var all = loadProjectSnapshots();
+    return all[pid] || null;
+  }
+  function deleteProjectSnapshot(pid) {
+    if (!pid) return;
+    var all = loadProjectSnapshots();
+    if (Object.prototype.hasOwnProperty.call(all, pid)) {
+      delete all[pid];
+      try { localStorage.setItem(wsSnapKey(), JSON.stringify(all)); } catch (_) {}
+    }
+  }
   function loadProjects() {
     try {
       var raw = localStorage.getItem(wsProjKey());
@@ -3908,36 +4114,115 @@ body.in-shell .wel-drawer { top: 76px; }
     } catch (_) {}
     return getSpace() === 'enterprise'
       ? [
-          { id: 'ws-ent-1', name: '唐代雨后废墟 · 巨石', nodes: 3, engine: 'UE5', assetId: 'ast-004', updatedAt: '12月24日', image: 'assets/rock/Rock.jpg' },
-          { id: 'ws-ent-2', name: '旧街巷 · 8K 石柱', nodes: 3, engine: 'Blender', assetId: 'ast-001', updatedAt: '12月21日', image: 'assets/SC70m841.png' },
-          { id: 'ws-ent-3', name: '琉璃瓦歇山方亭', nodes: 5, engine: 'UE5', assetId: 'ast-010', updatedAt: '12月18日', image: 'assets/landmarks/pavilion/front.png' }
+          { id: 'ws-ent-1', name: '唐代雨后废墟 · 巨石', nodes: 3, engine: 'UE5', assetId: 'ast-004', sourceAssetId: 'ast-004', updatedAt: '12月24日', image: 'assets/rock/Rock.jpg' },
+          { id: 'ws-ent-2', name: '旧街巷 · 8K 石柱', nodes: 3, engine: 'Blender', assetId: 'ast-001', sourceAssetId: 'ast-001', updatedAt: '12月21日', image: 'assets/SC70m841.png' },
+          { id: 'ws-ent-3', name: '琉璃瓦歇山方亭', nodes: 5, engine: 'UE5', assetId: 'ast-010', sourceAssetId: 'ast-010', updatedAt: '12月18日', image: 'assets/landmarks/pavilion/front.png' }
         ]
       : [
-          { id: 'ws-per-1', name: '朱漆古建院门', nodes: 4, engine: 'UE5', assetId: 'ast-001', updatedAt: '12月24日', image: 'assets/landmarks/gate/front.png' },
-          { id: 'ws-per-2', name: '琉璃瓦方亭 · 实扫改造', nodes: 6, engine: 'UE5', assetId: 'ast-010', updatedAt: '12月21日', image: 'assets/landmarks/pavilion/front.png' },
-          { id: 'ws-per-3', name: '旧街冷修铺 · 概念重塑', nodes: 5, engine: 'Blender', assetId: 'ast-009', updatedAt: '12月18日', image: 'assets/SC70m841.png' }
+          { id: 'ws-per-1', name: '朱漆古建院门', nodes: 4, engine: 'UE5', assetId: 'ast-001', sourceAssetId: 'ast-001', updatedAt: '12月24日', image: 'assets/landmarks/gate/front.png' },
+          { id: 'ws-per-2', name: '琉璃瓦方亭 · 实扫改造', nodes: 6, engine: 'UE5', assetId: 'ast-010', sourceAssetId: 'ast-010', updatedAt: '12月21日', image: 'assets/landmarks/pavilion/front.png' },
+          { id: 'ws-per-3', name: '旧街冷修铺 · 概念重塑', nodes: 5, engine: 'Blender', assetId: 'ast-009', sourceAssetId: 'ast-009', updatedAt: '12月18日', image: 'assets/SC70m841.png' }
         ];
   }
   function saveCurrentProject(silent) {
+    if (!state.nodes.length && !state.builtOnce && !state.builtClay) {
+      if (!silent) showToast('当前为空白画布，暂无可保存内容', 'info');
+      return null;
+    }
     var list = loadProjects();
     var pid = state.projectId || ('ws-' + Date.now());
     state.projectId = pid;
-    var entry = { id: pid, name: state.projectTitle || '未命名作品', nodes: state.nodes.length, outputs: state.versions.length || 1, updatedAt: '刚刚', status: state.builtOnce ? '已产出 3D' : '待构建', engine: (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).fmt, assetId: window.__PBRMAX_ACTIVE_ASSET_ID || 'ast-004', image: state.refImageUrl || (state.baseMeshKind === 'peach' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg') };
+    var derivedId = state.derivedAssetId || ('ws-out-' + pid);
+    state.derivedAssetId = derivedId;
+    var srcAid = state.sourceAssetId || '';
+    if (!srcAid) {
+      var sn = state.nodes.find(function (n) { return n.type === 'scan_asset' && n.params && n.params.assetId; });
+      if (sn) { srcAid = String(sn.params.assetId); state.sourceAssetId = srcAid; }
+    }
+    var safeRefImg = (state.refImageUrl && String(state.refImageUrl).length > 180000) ? '' : (state.refImageUrl || '');
+    var coverImg = safeRefImg || (state.baseMeshKind === 'peach' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg');
+    var nowTs = Date.now();
+    state.savedAt = nowTs;
+    syncNodeCosts();
+    var snap = {
+      schema: 'pbrmax.workshop_project_snapshot.v2',
+      projectId: pid,
+      space: getSpace(),
+      projectTitle: state.projectTitle || '未命名作品',
+      sourceAssetId: srcAid,
+      derivedAssetId: derivedId,
+      engineSpec: state.engineSpec,
+      baseMeshKind: state.baseMeshKind,
+      activeGlbUrl: state.activeGlbUrl || '',
+      activeGlbCuts: Array.isArray(state.activeGlbCuts) ? state.activeGlbCuts.slice() : null,
+      glbTriCount: state.glbTriCount || 0,
+      refImageUrl: safeRefImg,
+      isFourView: Boolean(state.isFourView),
+      isIpRestricted: Boolean(state.isIpRestricted),
+      isSplit: Boolean(state.isSplit),
+      isCapped: Boolean(state.isCapped),
+      partGranularity: state.partGranularity || 'standard',
+      genTier: state.genTier || 'standard',
+      texRes: state.texRes || '8K',
+      weatherMoss: state.weatherMoss || 0,
+      weatherWear: state.weatherWear || 0,
+      expUnit: state.expUnit || 'cm',
+      expDims: JSON.parse(JSON.stringify(state.expDims || { w: 35, d: 35, h: 48 })),
+      builtClay: Boolean(state.builtClay),
+      builtPbr: Boolean(state.builtPbr),
+      builtOnce: Boolean(state.builtOnce),
+      pipelineStage: state.pipelineStage || 1,
+      vMode: state.vMode || 'pbr',
+      nodes: JSON.parse(JSON.stringify(state.nodes || [])),
+      edges: JSON.parse(JSON.stringify(state.edges || [])),
+      partMaterials: JSON.parse(JSON.stringify(state.partMaterials || {})),
+      versions: JSON.parse(JSON.stringify((state.versions || []).slice(0, 8))),
+      activeVersionId: state.activeVersionId || null,
+      messages: JSON.parse(JSON.stringify((state.messages || []).slice(-30))),
+      savedAt: nowTs
+    };
+    saveProjectSnapshot(pid, snap);
+
+    var entry = {
+      id: pid,
+      name: state.projectTitle || '未命名作品',
+      nodes: state.nodes.length,
+      outputs: state.versions.length || (state.builtOnce ? 1 : 0),
+      updatedAt: '刚刚',
+      savedAt: nowTs,
+      status: state.builtOnce ? '已产出 3D' : (state.builtClay ? '白模阶段' : '草稿'),
+      engine: (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).fmt,
+      sourceAssetId: srcAid,
+      derivedAssetId: derivedId,
+      assetId: srcAid || derivedId,
+      hasSnapshot: true,
+      image: coverImg
+    };
     var idx = list.findIndex(function (x) { return x.id === pid; });
     if (idx >= 0) list[idx] = entry; else list.unshift(entry);
-    try { localStorage.setItem(wsProjKey(), JSON.stringify(list.slice(0, 12))); } catch (_) {}
-    if (window.PBRMAX_STORE && state.builtOnce) {
-      var aid = window.__PBRMAX_ACTIVE_ASSET_ID || ('ws-ast-' + Date.now());
-      window.__PBRMAX_ACTIVE_ASSET_ID = aid;
-      var ex = window.PBRMAX_STORE.get(aid);
+    try { localStorage.setItem(wsProjKey(), JSON.stringify(list.slice(0, 20))); } catch (_) {}
+
+    if (window.PBRMAX_STORE && (state.builtOnce || state.builtClay)) {
+      var ex = window.PBRMAX_STORE.get(derivedId);
       window.PBRMAX_STORE.upsert(Object.assign({}, ex || {}, {
-        id: aid, title: state.projectTitle, stage: 'ai3d', source: hasNodeType('gen_3d') ? 'ai' : 'scan',
-        owner: 'me', isPublic: ex ? Boolean(ex.isPublic) : false,
-        resolution: (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).res, polyCount: computePolyLabel(),
-        image: state.refImageUrl || (state.baseMeshKind === 'peach' ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg'), updatedAt: Date.now()
+        id: derivedId,
+        projectId: pid,
+        sourceAssetId: srcAid,
+        isDerived: true,
+        title: state.projectTitle || '未命名作品',
+        stage: 'ai3d',
+        source: hasNodeType('gen_3d') ? 'ai' : 'scan',
+        owner: 'me',
+        isPublic: ex ? Boolean(ex.isPublic) : false,
+        resolution: (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).res,
+        polyCount: computePolyLabel(),
+        image: coverImg,
+        updatedAt: nowTs
       }));
     }
-    if (!silent) showToast('已保存至当前空间');
+    renderSaveState();
+    if (!silent) showToast('已保存至当前空间（含完整节点与材质快照）', 'success');
+    return snap;
   }
 
   /* =====================================================================
@@ -4018,21 +4303,53 @@ body.in-shell .wel-drawer { top: 76px; }
     }
   }
 
+  function computeNodeUnitCost(n) {
+    if (!n || n.status === 'cached' || n.locked) return 0;
+    if (n.type === 'scan_asset' || n.type === 'ref_image' || n.type === 'local_mesh' || n.type === 'assemble' || n.type === 'retopo_uv' || n.type === 'qa_output') return 0;
+    var allScanOrLocal = getSemanticParts().length > 0 && getSemanticParts().every(function (p) { return p.type === 'scan_asset' || p.type === 'local_mesh'; });
+    if (n.type === 'parametric') return (state.genTier === 'ultra' || state.partGranularity === 'fine') ? 2 : 1;
+    if (n.type === 'gen_3d') {
+      if (state.genTier === 'fast' || state.partGranularity === 'coarse') return 2;
+      if (state.genTier === 'ultra' || state.partGranularity === 'fine') return 5;
+      return 3;
+    }
+    if (n.type === 'material_mix') {
+      if (allScanOrLocal) return Object.keys(state.partMaterials || {}).length > 0 ? 0 : 2;
+      if (state.genTier === 'fast' || state.partGranularity === 'coarse') return 3;
+      if (state.genTier === 'ultra' || state.partGranularity === 'fine') return 8;
+      return 5;
+    }
+    return 0;
+  }
+
+  function syncNodeCosts() {
+    (state.nodes || []).forEach(function (n) { n.cost = computeNodeUnitCost(n); });
+  }
+
+  function computePartRegenCost(n) {
+    if (!n) return 0;
+    if (n.type === 'gen_3d') return 2;
+    return 0;
+  }
+
   function stageCosts() {
-    var parts = getSemanticParts();
-    var allScanOrLocal = parts.length > 0 && parts.every(function (n) { return n.type === 'scan_asset' || n.type === 'local_mesh'; });
-    if (allScanOrLocal) return { clay: 0, pbr: 3, all: 3 };
-    if (state.genTier === 'fast' || state.partGranularity === 'coarse') return { clay: 2, pbr: 3, all: 5 };
-    if (state.genTier === 'ultra' || state.partGranularity === 'fine') return { clay: 6, pbr: 14, all: 20 };
-    return { clay: 4, pbr: 8, all: 12 };
+    syncNodeCosts();
+    var clay = 0, pbr = 0;
+    (state.nodes || []).forEach(function (n) {
+      if (n.status === 'cached') return;
+      if (nodeStageColumn(n) <= 1) clay += (Number(n.cost) || 0);
+      else pbr += (Number(n.cost) || 0);
+    });
+    return { clay: clay, pbr: pbr, all: clay + pbr };
   }
 
   function computePendingCost() {
     var sc = stageCosts();
     if (!state.builtClay) return sc.clay;
     if (!state.builtPbr) return sc.pbr;
-    var dirtyGen = state.nodes.filter(function (n) { return n.status !== 'cached' && n.type === 'gen_3d'; }).length;
-    return dirtyGen > 0 ? Math.min(sc.clay, dirtyGen * 2) : 0;
+    return (state.nodes || []).reduce(function (sum, n) {
+      return sum + (n.status !== 'cached' ? (Number(n.cost) || 0) : 0);
+    }, 0);
   }
 
   function computePolyLabel() {
@@ -4133,7 +4450,19 @@ body.in-shell .wel-drawer { top: 76px; }
           { type: 'parametric', title: '底座边框', craftLabel: '结构建模', craftCls: 'code', hotspot: { x: 54, y: 70 }, params: { heightCm: 16, widthRatio: 95, sides: 4, bevelMm: 3 } }
         );
       }
-      if (/石|岩|砂/.test(hay)) scanMatch = { asset: findCatalogItem('ast-004'), saving: 4, applied: false };
+      if (/石|岩|砂/.test(hay)) {
+        var rockCand = findCatalogItemExact('ast-004');
+        if (rockCand) scanMatch = { asset: rockCand, saving: 4, applied: false };
+      }
+    } else if (/砂岩|岩石|巨石|山石|石块|礁石|岩壁/.test(hay)) {
+      matId = /青苔/.test(hay) ? 'moss' : (/花岗|玄武/.test(hay) ? 'granite' : 'sandstone');
+      list = [
+        { type: 'parametric', title: '基岩主体', craftLabel: '结构建模', craftCls: 'code', hotspot: { x: 49, y: 58 }, params: { heightCm: 140, widthRatio: 112, sides: 8, bevelMm: 10 } },
+        { type: 'gen_3d',     title: '风化岩层', craftLabel: '细节雕刻', craftCls: 'gen',  hotspot: { x: 54, y: 38 }, params: { tier: 'refine', polyTarget: '30K', seed: 6412, scope: 'part' } },
+        { type: 'gen_3d',     title: '表面裂隙与碎石', craftLabel: '细节雕刻', craftCls: 'gen', hotspot: { x: 42, y: 70 }, params: { tier: 'std', polyTarget: '18K', seed: 6488, scope: 'part' } }
+      ];
+      var boulderCand = findCatalogItemExact('ast-004');
+      if (boulderCand) scanMatch = { asset: boulderCand, saving: 4, applied: false };
     } else {
       matId = /铜|金属/.test(hay) ? 'bronze' : (/木|瓷/.test(hay) ? 'ceramic' : 'marble');
       list = [
@@ -4326,8 +4655,35 @@ body.in-shell .wel-drawer { top: 76px; }
       state.builtClay = true; state.pipelineStage = 2; state.vMode = 'clay';
       pushVersionSnapshot('v1 · 本地白模');
     } else if (isScanModify) {
-      var matched = scanAtt ? findCatalogItem(scanAtt.id) : findCatalogItem(opts.assetId || (/桃/.test(text) ? 'ast-013' : /砂岩|岩石/.test(text) ? 'ast-004' : 'ast-001'));
-      var nScan = makeNode('scan_asset', { title: matched.title, craft: '8K 实扫母版', craftCls: 'scan', partIndex: 0, partColor: NACO_PART_COLORS[1], locked: true, params: { assetId: matched.id, assetTitle: matched.title, image: matched.image, lockGeometry: true } });
+      var reqScanId = (scanAtt && scanAtt.id) ? String(scanAtt.id) : (opts.assetId ? String(opts.assetId) : '');
+      var matched = null;
+      if (reqScanId) {
+        matched = findCatalogItemExact(reqScanId);
+        var check = validateAssetAccess(Object.assign({}, opts, { assetId: reqScanId }), matched);
+        if (!check.ok) {
+          state.blockedAssetError = { assetId: reqScanId, title: opts.title || reqScanId, code: check.code, reason: check.reason };
+          state.sourceAssetId = null;
+          state.projectTitle = '无法载入指定资产';
+          state.nodes = [];
+          state.edges = [];
+          state.builtClay = false; state.builtPbr = false; state.builtOnce = false;
+          state.pipelineStage = 1;
+          return false;
+        }
+        matched = check.item;
+      } else {
+        matched = findCatalogItemExact(/桃/.test(text) ? 'ast-013' : /砂岩|岩石/.test(text) ? 'ast-004' : 'ast-001') || getCatalogPool()[0];
+        if (!matched) {
+          state.blockedAssetError = { assetId: '', title: opts.title || '未知资产', code: 'NOT_FOUND', reason: '当前资产目录为空，无法载入实扫母版。' };
+          state.sourceAssetId = null;
+          state.projectTitle = '无法载入指定资产';
+          return false;
+        }
+      }
+      state.blockedAssetError = null;
+      state.sourceAssetId = matched.id;
+      window.__PBRMAX_ACTIVE_ASSET_ID = matched.id;
+      var nScan = makeNode('scan_asset', { title: matched.title, craft: '8K 实扫母版', craftCls: 'scan', partIndex: 0, partColor: NACO_PART_COLORS[1], locked: true, cost: 0, params: { assetId: matched.id, assetTitle: matched.title, image: matched.image, lockGeometry: true } });
       var matId = /青铜/.test(text) ? 'bronze' : /青苔|苔藓/.test(text) ? 'moss' : /砂岩/.test(text) ? 'sandstone' : 'marble';
       var nMat = makeNode('material_mix', { title: '8K 材质与风化', params: { matId: matId, moss: /青苔|苔藓/.test(text) ? 62 : 25, weathering: 42, zone: 'top' } });
       var nOut = makeNode('qa_output', { params: { engine: state.engineSpec } });
@@ -4380,7 +4736,9 @@ body.in-shell .wel-drawer { top: 76px; }
       state.scanSuggestion = spec.scanMatch;
     }
     state.selectedNodeId = null;
+    syncNodeCosts();
     autoLayoutGraph();
+    return true;
   }
 
   /* =====================================================================
@@ -4687,22 +5045,61 @@ body.in-shell .wel-drawer { top: 76px; }
       return;
     }
     var geoTarget = focusedPart || getSemanticParts().find(function (n) { return !n.locked; });
+    if (/底座/.test(text)) {
+      var basePart = getSemanticParts().find(function (n) { return !n.locked && /底座|台基|基座/.test(n.title); });
+      if (basePart) geoTarget = basePart;
+    }
+    var hMatch = text.match(/(加高|增高|提高|升高|高了|变高|降低|减矮|变矮|压低|矮)\s*(\d+(?:\.\d+)?)\s*(厘米|cm|毫米|mm|米|m)/i);
+    if (hMatch && geoTarget && geoTarget.type === 'parametric') {
+      var hVal = parseFloat(hMatch[2]);
+      var hUnit = hMatch[3].toLowerCase();
+      var deltaCm = hUnit === 'm' || hUnit === '米' ? hVal * 100 : (hUnit === 'mm' || hUnit === '毫米' ? hVal * 0.1 : hVal);
+      if (/降低|减矮|变矮|压低|矮/.test(hMatch[1])) deltaCm = -deltaCm;
+      var beforeH = Number((geoTarget.params && geoTarget.params.heightCm) || 120);
+      var afterH = Math.max(10, Math.round(beforeH + deltaCm));
+      state.selectedNodeId = geoTarget.id;
+      var cidP = 'cfm-' + Date.now() + '-pm';
+      state.messages.push({
+        role: 'agent',
+        text: '「' + geoTarget.title + '」属于参数化结构件，可直接按真实数值调整高度而无需重抽网格（0 积分）。确认后将同步更新节点参数、三维尺度与版本快照。'
+      });
+      state.messages.push({
+        kind: 'agent_confirm',
+        confirmId: cidP,
+        actionType: 'part_param_edit',
+        partId: geoTarget.id,
+        paramKey: 'heightCm',
+        beforeVal: beforeH,
+        afterVal: afterH,
+        deltaCm: Math.round(afterH - beforeH),
+        title: '参数化局部调整 · ' + geoTarget.title,
+        summary: '锁定其余部件 · 高度 ' + beforeH + 'cm → ' + afterH + 'cm（0 积分实时更新）',
+        cost: 0,
+        done: false
+      });
+      renderStudio();
+      return;
+    }
     if (/高|矮|宽|窄|六边|八边|倒角|尺寸|放大|缩小|造型|雕花|改成|重做/.test(text) && geoTarget) {
       var cleanTarget = text.replace(/^@[^\s]+\s*/, '').trim().slice(0, 26) || '调整该部件造型与结构';
       state.selectedNodeId = geoTarget.id;
       var cid = 'cfm-' + Date.now() + '-rg';
+      var rgCost = computePartRegenCost(geoTarget);
       state.messages.push({
         role: 'agent',
-        text: '拆件后的子网格直接拉缩放会导致接缝穿模与 UV 贴图拉伸；改变「' + geoTarget.title + '」的比例或造型需要锁定其余部件做 AI 局部重塑（重新咬合切口），或通过 MCP 发往本地 Blender 手动建模。'
+        text: geoTarget.type === 'parametric'
+          ? ('未识别到明确的数值变化。你可以直接说「' + geoTarget.title + '加高 5 厘米」做 0 积分参数调整，或点击下方记录造型修改意图。')
+          : ('拆件后的子网格直接拉缩放会导致接缝穿模与 UV 贴图拉伸；改变「' + geoTarget.title + '」的比例或造型需要锁定其余部件做 AI 局部重塑（重新咬合切口），或通过 MCP 发往本地 Blender 手动建模。')
       });
       state.messages.push({
         kind: 'agent_confirm',
         confirmId: cid,
         actionType: 'part_regen',
         partId: geoTarget.id,
-        title: 'AI 局部重塑 · ' + geoTarget.title,
-        summary: '锁定其余部件几何 · 按「' + cleanTarget + '」重算该部件并咬合接缝',
-        cost: 5,
+        instruction: cleanTarget,
+        title: (rgCost > 0 ? 'AI 局部重塑 · ' : '记录局部调整 · ') + geoTarget.title,
+        summary: '锁定其余部件几何 · 按「' + cleanTarget + '」' + (rgCost > 0 ? '重算该部件（原型为示意预览）' : '刷新参数快照（未改动真实网格变形）'),
+        cost: rgCost,
         done: false
       });
       renderStudio();
@@ -6961,13 +7358,16 @@ body.in-shell .wel-drawer { top: 76px; }
   }
   function renderSaveState() {
     var el = document.getElementById('save-state'); if (!el) return;
-    if (!state.savedAt) { el.textContent = '已保存'; return; }
+    if (state.blockedAssetError) { el.textContent = '载入受阻'; return; }
+    if (!state.nodes.length && !state.reuseCandidates) { el.textContent = '空白画布'; return; }
+    if (!state.savedAt) { el.textContent = '草稿 · 未保存'; return; }
     var s = Math.round((Date.now() - state.savedAt) / 1000);
     el.textContent = s < 50 ? '已保存 · 刚刚' : ('已保存 · ' + Math.max(1, Math.round(s / 60)) + ' 分钟前');
   }
 
   /* ---------- status (one source of truth for 4-stage stepper + pill + stage CTA) ---------- */
   function computeStatus() {
+    if (state.blockedAssetError) return { cls: 'dirty', text: '资产载入已阻断' };
     var ab = getActiveBatch();
     if (ab) {
       var dCnt = ab.items.filter(function (x) { return x.status === 'done'; }).length;
@@ -6976,6 +7376,7 @@ body.in-shell .wel-drawer { top: 76px; }
       if (dCnt === ab.items.length) return { cls: 'ok', text: '全部已完成' };
       return { cls: 'run', text: '生成中 ' + dCnt + '/' + ab.items.length };
     }
+    if (state.reuseCandidates && state.reuseCandidates.length && !state.nodes.length) return { cls: '', text: '候选比选中' };
     if (!state.nodes.length) return { cls: '', text: '等待输入需求' };
     if (state.running) return { cls: 'run', text: '正在建模…' };
     if (!state.builtClay) return { cls: '', text: '待确认方案' };
@@ -7012,19 +7413,26 @@ body.in-shell .wel-drawer { top: 76px; }
     document.getElementById('btn-share-link').style.display = isEnt ? 'flex' : 'none';
     document.getElementById('ver-label').textContent = state.versions.length ? (state.activeVersionId || state.versions[0].id) : '版本';
 
-    /* Update Asset Bloodline & Copyright Traceability Pill (Phase 1) */
+    /* Update Asset Bloodline & License Traceability Pill (honest draft / personal / enterprise states) */
     var linTxt = document.getElementById('ws-lineage-txt');
     if (linTxt) {
       var hasScan = hasNodeType('scan_asset');
       var hasPartMats = Object.keys(state.partMaterials || {}).length;
-      if (!state.nodes.length) {
+      var licShort = state.isIpRestricted ? 'IP 典藏 · 仅参考不可导出' : (isEnt ? '企业商业授权可溯源' : '个人非商溯源记录');
+      if (state.blockedAssetError) {
+        linTxt.innerHTML = '载入已阻断 · <b>指定资产编号不可用</b>';
+      } else if (state.reuseCandidates && state.reuseCandidates.length && !state.nodes.length) {
+        linTxt.innerHTML = '候选比选中 · <b>请先确认复用母版或新建方案</b>';
+      } else if (!state.nodes.length) {
         linTxt.innerHTML = '空白 3D 空间 · <b>可直接拖入 .glb / 参考图或右侧对话</b>';
+      } else if (!state.builtClay && !state.builtPbr && !hasScan) {
+        linTxt.innerHTML = '方案构思中 · <b>尚未产出几何与溯源记录</b>';
       } else if (hasScan) {
-        linTxt.innerHTML = '血统：<b>8K 实扫母版 🔒</b> · ' + (hasPartMats ? ('已赋 ' + hasPartMats + ' 件实扫材质 · ') : '') + '商用授权可溯源';
+        linTxt.innerHTML = '血统：<b>8K 实扫母版 🔒</b> · ' + (hasPartMats ? ('已赋 ' + hasPartMats + ' 件实扫材质 · ') : '') + licShort;
       } else if (state.activeGlbUrl) {
-        linTxt.innerHTML = '血统：<b>本地白模 .glb</b>' + (state.isSplit ? (' · 已拆 ' + getSemanticParts().length + ' 件') : '') + (hasPartMats ? (' · ' + hasPartMats + ' 件 8K 实扫材质') : '');
+        linTxt.innerHTML = '血统：<b>本地白模 .glb</b>' + (state.isSplit ? (' · 已拆 ' + getSemanticParts().length + ' 件') : '') + (hasPartMats ? (' · ' + hasPartMats + ' 件 8K 实扫材质') : '') + ' · ' + licShort;
       } else {
-        linTxt.innerHTML = '血统：<b>AI 白模</b>' + (state.builtPbr || hasPartMats ? ' + 8K 实扫 PBR' : '') + ' · 商用授权可溯源';
+        linTxt.innerHTML = '血统：<b>AI 白模</b>' + (state.builtPbr || hasPartMats ? ' + 8K 实扫 PBR' : '') + ' · ' + licShort;
       }
     }
 
@@ -7067,7 +7475,7 @@ body.in-shell .wel-drawer { top: 76px; }
       '<div class="qa-row"><span><i class="' + (polyOverUnity ? 'warn' : '') + '">' + (polyOverUnity ? '!' : '✓') + '</i>面数预算</span><b>' + escapeHtml(computePolyLabel()) + (polyOverUnity ? '<button type="button" class="qa-fix-btn" data-qa-fix="retopo">去减面</button>' : '') + '</b></div>' +
       '<div class="qa-row"><span><i class="' + (unCappedSplit ? 'warn' : '') + '">' + (unCappedSplit ? '!' : '✓') + '</i>断面与流形</span><b>' + (unCappedSplit ? '切口待封平<button type="button" class="qa-fix-btn" data-qa-fix="cap">一键封口</button>' : '水密闭合') + '</b></div>' +
       '<div class="qa-row"><span><i class="' + (!ready ? 'warn' : '') + '">' + (ready ? '✓' : '!') + '</i>贴图纯净度</span><b>' + (ready ? (escapeHtml(state.texRes) + ' 实扫 · 无烘焙光') : '仅白模<button type="button" class="qa-fix-btn" data-qa-fix="tex">去贴材质</button>') + '</b></div>' +
-      '<div class="qa-row"><span><i>✓</i>商用溯源签</span><b>随包附带<button type="button" class="qa-fix-btn" style="background:rgba(51,205,150,0.16);color:#9EEBCE;border-color:rgba(51,205,150,0.35)" data-qa-fix="cert">查看</button></b></div>';
+      '<div class="qa-row"><span><i>✓</i>溯源记录</span><b>' + (isEnt && !state.isIpRestricted ? '企业商用凭证' : (state.isIpRestricted ? 'IP 仅参考' : '个人非商记录')) + '<button type="button" class="qa-fix-btn" style="background:rgba(51,205,150,0.16);color:#9EEBCE;border-color:rgba(51,205,150,0.35)" data-qa-fix="cert">查看</button></b></div>';
     em.style.width = '306px';
     var ipGuardHtml = state.isIpRestricted
       ? '<div class="ip-guard-banner">IP 典藏资产仅作参考 · 不支持导出原始网格，请联系商务单独咨询</div>'
@@ -7103,8 +7511,9 @@ body.in-shell .wel-drawer { top: 76px; }
       return '<button type="button" data-exp="' + x[0] + '"' + (canExp ? '' : ' disabled') + '><span>' + x[1] + '</span><small>' + x[2] + '</small></button>';
     }).join('') +
     '<hr />' +
+    '<div style="padding:6px 10px 4px;font-size:10.5px;line-height:1.45;color:#8A8A94">当前原型下载的是导出配置与参数清单（JSON），正式二进制资产包由后端交付管线输出。</div>' +
     '<button type="button" id="btn-exp-archive"><span>归档至我的资产库</span><small>' + (isEnt ? '企业空间' : '个人空间') + '</small></button>' +
-    '<button type="button"' + (state.isIpRestricted ? ' class="ip-blocked" aria-disabled="true"' : '') + ' id="btn-exp-mcp"><span>MCP 同步 · Blender / UE5</span><small>' + (state.isIpRestricted ? 'IP 限制' : '无损回连') + '</small></button>';
+    '<button type="button"' + (state.isIpRestricted ? ' class="ip-blocked" aria-disabled="true"' : '') + ' id="btn-exp-mcp"><span>MCP 指令 · Blender / UE5</span><small>' + (state.isIpRestricted ? 'IP 限制' : '复制待确认') + '</small></button>';
 
     em.querySelectorAll('[data-qa-fix]').forEach(function (fb) {
       fb.onclick = function (e) {
@@ -7129,8 +7538,8 @@ body.in-shell .wel-drawer { top: 76px; }
     var archBtn = em.querySelector('#btn-exp-archive');
     if (archBtn) archBtn.onclick = function () {
       em.classList.remove('open');
-      saveCurrentToMyProjects();
-      showToast('已连同商用溯源单归档至「我的资产库」', 'success');
+      saveCurrentProject(true);
+      showToast('已归档至' + (isEnt ? '企业空间' : '个人空间') + '（含完整节点、材质与溯源记录）', 'success');
     };
 
     em.querySelectorAll('[data-exp-unit]').forEach(function (ub) {
@@ -7162,9 +7571,9 @@ body.in-shell .wel-drawer { top: 76px; }
         if (window.PBRMAX_EXPORT && typeof window.PBRMAX_EXPORT.manifest === 'function') {
           window.PBRMAX_EXPORT.manifest([{ id: window.__PBRMAX_ACTIVE_ASSET_ID || 'ws-out', title: state.projectTitle, resolution: state.texRes, maps: ['Albedo', 'Normal', 'Roughness', 'Metallic', 'AO'] }], window.PBRMAX_EXPORT.getActive(), t);
         }
-        state.messages.push({ kind: 'note', text: '已按物理尺度 ' + dw + '×' + dd + '×' + dh + ' ' + state.expUnit + ' 导出 ' + t + (clayOnly ? '（白模）' : '（' + state.texRes + ' PBR · 血统可溯源）') });
+        state.messages.push({ kind: 'note', text: '已下载 ' + t + ' 导出配置清单（JSON · 物理尺度 ' + dw + '×' + dd + '×' + dh + ' ' + state.expUnit + (clayOnly ? ' · 白模配置' : ' · ' + state.texRes + ' 参数清单') + ' · ' + (isEnt ? '含企业溯源' : '含个人非商溯源') + '）' });
         renderStudio();
-        showToast('已导出 ' + t + ' 资产包', 'success');
+        showToast('已下载 ' + t + ' 导出配置（JSON 交付清单）', 'success');
       };
     });
   }
@@ -7191,8 +7600,9 @@ body.in-shell .wel-drawer { top: 76px; }
     var hud = document.getElementById('vp-specs-hud');
     if (hud) {
       var spec = ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5;
+      var isProxyMesh = has3dMesh && !state.activeGlbUrl && !hasNodeType('scan_asset');
       hud.classList.toggle('hidden', !has3dMesh);
-      hud.innerHTML = '<b>' + escapeHtml(computeDimsLabel()) + '</b><span>·</span><b>' + escapeHtml(computePolyLabel()) + '</b><span>·</span><span>' + (state.builtPbr ? spec.res : '结构白模') + '</span>' + (state.isIpRestricted ? '<span>·</span><b style="color:#FBE94E">IP 典藏 · 仅作参考</b>' : '');
+      hud.innerHTML = '<b>' + escapeHtml(computeDimsLabel()) + '</b><span>·</span><b>' + escapeHtml(computePolyLabel()) + '</b><span>·</span><span>' + (state.builtPbr ? spec.res : '结构白模') + '</span>' + (isProxyMesh ? '<span>·</span><b style="color:#9BD6FF">示意预览（原型）</b>' : '') + (state.isIpRestricted ? '<span>·</span><b style="color:#FBE94E">IP 典藏 · 仅作参考</b>' : '');
     }
     var flowCnt = document.getElementById('vp-flow-cnt');
     if (flowCnt) flowCnt.textContent = String(state.nodes.length);
@@ -7409,10 +7819,61 @@ body.in-shell .wel-drawer { top: 76px; }
       showToast('重拓扑完成 · ' + (state.retopoFaces / 1000).toFixed(1) + 'K 面', 'success');
     } else if (msg.actionType === 'ai_texture') {
       runBuild('pbr');
+    } else if (msg.actionType === 'part_param_edit') {
+      var peNode = msg.partId ? getNode(msg.partId) : null;
+      if (!peNode || !peNode.params) {
+        state.messages.push({ kind: 'note', text: '未找到目标部件，未发生参数变化。' });
+        renderStudio();
+        return;
+      }
+      var pKey = msg.paramKey || 'heightCm';
+      var beforeV = Number(peNode.params[pKey]);
+      if (isNaN(beforeV)) beforeV = Number(msg.beforeVal) || 120;
+      var targetV = Number(msg.afterVal);
+      if (isNaN(targetV) || targetV === beforeV) {
+        state.messages.push({ kind: 'note', text: '目标参数未发生变化（当前 ' + beforeV + 'cm），未生成新版本。' });
+        renderStudio();
+        return;
+      }
+      peNode.params[pKey] = targetV;
+      if (pKey === 'heightCm' && state.expDims) {
+        state.expDims.h = Math.max(10, Math.round((Number(state.expDims.h) || 180) + (targetV - beforeV)));
+      }
+      if (peNode.params[pKey] !== targetV) {
+        state.messages.push({ kind: 'note', text: '参数更新校验失败，未发生变更。' });
+        renderStudio();
+        return;
+      }
+      syncViewerAppearance();
+      syncNodeCosts();
+      pushVersionSnapshot('v' + (state.versions.length + 1) + ' · ' + peNode.title + ' ' + beforeV + '→' + targetV + 'cm');
+      state.messages.push({
+        role: 'agent',
+        text: '已更新「' + peNode.title + '」高度：' + beforeV + 'cm → ' + targetV + 'cm（0 积分 · 已同步三维尺度与版本快照）。',
+        toolChips: ['参数校验通过', 'heightCm: ' + beforeV + ' → ' + targetV]
+      });
+      saveCurrentProject(true);
+      renderStudio();
+      showToast('已更新「' + peNode.title + '」高度：' + beforeV + 'cm → ' + targetV + 'cm', 'success');
     } else if (msg.actionType === 'part_regen') {
       var pNode = msg.partId ? getNode(msg.partId) : null;
-      if (pNode) runBuild(pNode.id);
-      else runBuild('clay');
+      var rgCost = Number(msg.cost) || 0;
+      if (pNode) {
+        if (rgCost === 0) {
+          pushVersionSnapshot('v' + (state.versions.length + 1) + ' · 记录调整意图');
+          state.messages.push({
+            kind: 'note',
+            text: '[原型示意预览] 已记录「' + pNode.title + '」调整意图（0 积分，当前未改动真实网格变形；如需真实参数变化可输入如「加高 5 厘米」）。'
+          });
+          renderStudio();
+          showToast('已记录调整意图（0 积分 · 未改动真实网格）', 'info');
+        } else {
+          runBuild(pNode.id);
+        }
+      } else {
+        state.messages.push({ kind: 'note', text: '未找到目标部件，未扣积分、未发生变更。' });
+        renderStudio();
+      }
     }
   }
 
@@ -8122,6 +8583,46 @@ body.in-shell .wel-drawer { top: 76px; }
         '<div class="ag-cta-row"><button type="button" class="ws-btn ws-btn-sm" data-case-replace="1">换成我的参考图重做</button><button type="button" class="ag-text-link" data-open-nodes="1">查看节点视图 →</button></div>' +
       '</div></div>';
     }
+    if (m.kind === 'asset_blocked') {
+      var be = m.error || state.blockedAssetError || {};
+      return '<div class="tl-item agent"><div class="ag-msg-body">' +
+        '<div class="ag-blocked-card">' +
+          '<span class="ag-blocked-code">' + escapeHtml(be.code || 'BLOCKED') + (be.assetId ? (' · ID: ' + escapeHtml(be.assetId)) : '') + '</span>' +
+          '<b>已阻断载入指定资产</b>' +
+          '<p>' + escapeHtml(be.reason || '指定资产不可用或无访问权限。') + ' 系统已严格阻止回退，未替换为其他母版。</p>' +
+          '<div class="ag-cta-row">' +
+            '<button type="button" class="ws-btn ws-btn-sm" data-blocked-back="1">返回资产库重选</button>' +
+            '<button type="button" class="ag-text-link" data-blocked-blank="1">清空画布新建</button>' +
+          '</div>' +
+        '</div>' +
+      '</div></div>';
+    }
+    if (m.kind === 'reuse_candidates') {
+      var cands = Array.isArray(m.candidates) ? m.candidates : [];
+      return '<div class="tl-item agent"><div class="ag-msg-body">' +
+        '<p>我先为你检索了完整的 8K 实扫与空间资产库，发现 <b>' + cands.length + ' 项相关候选</b>。建议先比选是否可直接复用，再决定是否新建模型：</p>' +
+        '<div class="ag-reuse-card">' +
+          '<div class="ag-reuse-hd"><b>可复用候选比选</b><span>检索优先 · 避免重复建模</span></div>' +
+          cands.map(function (c) {
+            var tagCls = c.isIp ? 'warn' : (c.canReuse ? '' : 'muted');
+            return '<div class="ag-reuse-item">' +
+              '<img src="' + resolveUrl(c.image) + '" alt="" />' +
+              '<div class="ag-reuse-meta">' +
+                '<div class="ag-reuse-top"><b>' + escapeHtml(c.title) + '</b><span class="ag-reuse-tag ' + tagCls + '">' + escapeHtml(c.fitLabel) + '</span></div>' +
+                '<div class="ag-reuse-sub">' + escapeHtml(c.sourceLabel) + ' · ' + escapeHtml(c.previewType) + ' · ' + escapeHtml(c.dims) + ' · <code>' + escapeHtml(c.id) + '</code></div>' +
+                '<div class="ag-reuse-reason">' + escapeHtml(c.reason) + '</div>' +
+                (c.canReuse
+                  ? '<div class="ag-reuse-acts"><button type="button" class="ws-btn ws-btn-sm" data-reuse-id="' + escapeHtml(c.id) + '">复用此母版 · 0 积分锁几何</button></div>'
+                  : '<div class="ag-reuse-acts"><span style="font-size:11px;color:#8F8F8F">当前不可直接作为导出母版复用</span></div>') +
+              '</div>' +
+            '</div>';
+          }).join('') +
+          '<div class="ag-cta-row" style="padding-top:4px;border-top:1px solid #262626">' +
+            '<button type="button" class="ws-cta" data-force-create="1"><span>以上候选均不适配 · 改为新建 3D 方案</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div></div>';
+    }
     if (m.kind === 'plan') {
       var semParts = getSemanticParts();
       var sc = stageCosts();
@@ -8134,17 +8635,21 @@ body.in-shell .wel-drawer { top: 76px; }
       var introP2 = semParts.length > 1
         ? ('我会按 <b>' + escapeHtml(partNames) + '</b> 分开建好，后面想单独改哪一块都很方便；材质默认配 <b>8K ' + escapeHtml(matObj.name) + '</b>。')
         : ('造型确认没问题后，再继续生成 <b>8K ' + escapeHtml(matObj.name) + '</b> 贴图。');
+      var noReuseBanner = m.noReuseMatch
+        ? '<div class="ag-scan-tip"><span>已检索完整 8K 实扫库：未找到可直接复用的同构母版，以下为新建分部位方案。</span></div>'
+        : '';
       return '<div class="tl-item agent"><div class="ag-msg-body">' +
         '<p>' + introP1 + '</p>' +
         '<p>' + introP2 + '</p>' +
+        noReuseBanner +
         '<details class="ag-think">' +
-          '<summary><span class="ag-think-l"><span class="ag-think-chev">▸</span><span>已规划 ' + semParts.length + ' 个部位 · 点击查看结构</span></span></summary>' +
+          '<summary><span class="ag-think-l"><span class="ag-think-chev">▸</span><span>已规划 ' + semParts.length + ' 个部位 · 合计 ⚡' + sc.all + '（白模 ' + sc.clay + ' + 贴图 ' + sc.pbr + '）</span></span></summary>' +
           '<div class="ag-think-body">' +
             '<div class="ag-part-pills">' + semParts.map(function (p, idx) {
               var col = p.partColor || NACO_PART_COLORS[idx % NACO_PART_COLORS.length];
-              return '<span class="ag-part-pill"><i style="background:' + col + '"></i>' + escapeHtml(p.title) + '</span>';
+              return '<span class="ag-part-pill"><i style="background:' + col + '"></i>' + escapeHtml(p.title) + ' · ⚡' + (Number(p.cost) || 0) + '</span>';
             }).join('') + '</div>' +
-            '<button type="button" class="ag-node-link" data-open-nodes="1">在节点视图中查看完整结构 →</button>' +
+            '<button type="button" class="ag-node-link" data-open-nodes="1">在节点视图中查看完整结构与分项计价 →</button>' +
           '</div>' +
         '</details>' +
         (sg ? '<div class="ag-scan-tip"><img src="' + resolveUrl(sg.asset.image) + '" alt="" /><span>库里有相似的 8K 实扫素材「<b>' + escapeHtml(sg.asset.title) + '</b>」，可直接复用</span><button type="button" class="ws-btn ws-btn-sm" data-scan-apply="1">套用</button></div>' : '') +
@@ -8375,6 +8880,28 @@ body.in-shell .wel-drawer { top: 76px; }
       setViewMode('canvas');
     };
     var sa = box.querySelector('[data-scan-apply]'); if (sa) sa.onclick = applyScanSuggestion;
+    box.querySelectorAll('[data-reuse-id]').forEach(function (b) {
+      b.onclick = function () {
+        var rid = b.getAttribute('data-reuse-id');
+        var it = findCatalogItemExact(rid);
+        if (!it) { showToast('未找到指定编号的母版资产', 'warn'); return; }
+        state.reuseCandidates = null;
+        startFromInput({ scan: it, forceCreate: true });
+      };
+    });
+    box.querySelectorAll('[data-force-create]').forEach(function (b) {
+      b.onclick = function () {
+        var lastPrompt = (state.pinnedBrief && state.pinnedBrief.prompt) || '';
+        state.reuseCandidates = null;
+        startFromInput({ prompt: lastPrompt, forceCreate: true, skippedCandidates: true });
+      };
+    });
+    box.querySelectorAll('[data-blocked-back]').forEach(function (b) {
+      b.onclick = function () { navTo('discover'); };
+    });
+    box.querySelectorAll('[data-blocked-blank]').forEach(function (b) {
+      b.onclick = function () { enterStudio({ blank: true }); };
+    });
     box.querySelectorAll('[data-ver-go]').forEach(function (b) {
       b.onclick = function () { var r = document.querySelector('#ver-menu [data-rollback="' + b.getAttribute('data-ver-go') + '"]'); if (r) r.click(); };
     });
@@ -8397,10 +8924,13 @@ body.in-shell .wel-drawer { top: 76px; }
       targetNode.type = 'scan_asset'; targetNode.title = asset.title; targetNode.craft = '8K 实扫'; targetNode.craftCls = 'scan';
       targetNode.cost = 0; targetNode.locked = true; targetNode.status = state.builtClay ? 'cached' : 'pending';
       targetNode.params = { assetId: asset.id, assetTitle: asset.title, image: asset.image, lockGeometry: true };
+      state.sourceAssetId = asset.id;
     }
-    state.messages.push({ role: 'agent', text: '已经套用 8K 实扫素材「' + asset.title + '」作为基础造型，后续调整会自动保护它的原细节。' });
+    syncNodeCosts();
+    var scNow = stageCosts();
+    state.messages.push({ role: 'agent', text: '已套用 8K 实扫母版「' + asset.title + '」并锁定几何（当前方案合计 ⚡' + scNow.all + '：白模 ' + scNow.clay + ' + 贴图 ' + scNow.pbr + '）。' });
     renderStudio(); if (state.viewMode === 'canvas') renderFullCanvas();
-    showToast('已套用 8K 实扫素材');
+    showToast('已套用 8K 实扫素材 · 报价已同步');
   }
 
   /* ---------- Right-Foot Chat Input: @Part target pill + minimal contextual hints ---------- */
@@ -8997,10 +9527,10 @@ body.in-shell .wel-drawer { top: 76px; }
     return (ENGINE_SPECS[state.engineSpec] || ENGINE_SPECS.ue5).label;
   }
   function nodeCostLabel(n) {
-    if (n.locked) return { t: '🔒', cr: false };
-    if (n.type === 'gen_3d') return { t: '⚡' + (n.params.scope === 'full' ? (n.params.tier === 'std' ? 5 : 20) : (n.params.tier === 'std' ? 5 : 10)), cr: true };
-    if (n.type === 'parametric') return { t: state.builtOnce ? '0' : '⚡2', cr: !state.builtOnce };
-    return { t: '0', cr: false };
+    if (n.locked) return { t: '🔒 0', cr: false };
+    var c = computeNodeUnitCost(n);
+    n.cost = c;
+    return c > 0 ? { t: '⚡' + c, cr: true } : { t: '0', cr: false };
   }
   function applyWorldTransform() {
     document.getElementById('cv-world').style.transform = 'translate(' + state.cvPanX + 'px,' + state.cvPanY + 'px) scale(' + state.cvZoom + ')';
@@ -9258,6 +9788,11 @@ body.in-shell .wel-drawer { top: 76px; }
     state.history = []; state.future = []; state.cvFitted = false; state.vCompare = false;
     state.vCompareMode = 'ai_tex';
     state.savedAt = 0; state.briefEditing = false;
+    state.blockedAssetError = null;
+    state.reuseCandidates = null;
+    state.sourceAssetId = null;
+    state.derivedAssetId = null;
+    state.projectId = null;
     state.isSplit = false; state.isCapped = false; state.partBoardOpen = false; state.explodeView = false;
     state.leftStage = 'model'; state.leftDrawerOpen = false;
     state.modelInputTab = 'multiview';
@@ -9279,6 +9814,50 @@ body.in-shell .wel-drawer { top: 76px; }
         window.parent.postMessage({ type: 'pbrmax-workshop-screen', screen: screenName }, '*');
       }
     } catch (_) {}
+  }
+
+  function restoreProjectSnapshot(snap) {
+    if (!snap) return false;
+    state.projectId = snap.projectId || null;
+    state.projectTitle = snap.projectTitle || '未命名作品';
+    state.sourceAssetId = snap.sourceAssetId || null;
+    state.derivedAssetId = snap.derivedAssetId || null;
+    state.engineSpec = snap.engineSpec || 'ue5';
+    state.baseMeshKind = snap.baseMeshKind || 'rock';
+    state.activeGlbUrl = snap.activeGlbUrl || '';
+    state.activeGlbCuts = Array.isArray(snap.activeGlbCuts) ? snap.activeGlbCuts.slice() : null;
+    state.glbTriCount = snap.glbTriCount || 0;
+    state.refImageUrl = snap.refImageUrl || '';
+    state.isFourView = Boolean(snap.isFourView);
+    state.isIpRestricted = Boolean(snap.isIpRestricted);
+    state.isSplit = Boolean(snap.isSplit);
+    state.isCapped = Boolean(snap.isCapped);
+    state.partGranularity = snap.partGranularity || 'standard';
+    state.genTier = snap.genTier || 'standard';
+    state.texRes = snap.texRes || '8K';
+    state.weatherMoss = snap.weatherMoss || 0;
+    state.weatherWear = snap.weatherWear || 0;
+    state.expUnit = snap.expUnit || 'cm';
+    state.expDims = snap.expDims ? JSON.parse(JSON.stringify(snap.expDims)) : { w: 35, d: 35, h: 48 };
+    state.builtClay = Boolean(snap.builtClay);
+    state.builtPbr = Boolean(snap.builtPbr);
+    state.builtOnce = Boolean(snap.builtOnce);
+    state.pipelineStage = snap.pipelineStage || (state.builtPbr ? 3 : (state.builtClay ? 2 : 1));
+    state.vMode = snap.vMode || (state.builtPbr ? 'pbr' : 'clay');
+    state.nodes = JSON.parse(JSON.stringify(snap.nodes || []));
+    state.edges = JSON.parse(JSON.stringify(snap.edges || []));
+    state.partMaterials = JSON.parse(JSON.stringify(snap.partMaterials || {}));
+    state.versions = JSON.parse(JSON.stringify(snap.versions || []));
+    state.activeVersionId = snap.activeVersionId || (state.versions[0] && state.versions[0].id) || null;
+    state.messages = JSON.parse(JSON.stringify(snap.messages || []));
+    state.savedAt = snap.savedAt || Date.now();
+    state.selectedNodeId = null;
+    if (state.sourceAssetId) window.__PBRMAX_ACTIVE_ASSET_ID = state.sourceAssetId;
+    else if (state.derivedAssetId) window.__PBRMAX_ACTIVE_ASSET_ID = state.derivedAssetId;
+    syncNodeCosts();
+    state.leftStage = hasNodeType('scan_asset') ? 'texture' : (state.builtClay || state.builtPbr ? 'split' : 'model');
+    state.leftDrawerOpen = Boolean(state.builtClay || state.builtPbr);
+    return true;
   }
 
   function enterStudio(opts) {
@@ -9307,28 +9886,77 @@ body.in-shell .wel-drawer { top: 76px; }
       state.pinnedBrief = null; state.lastRequestOpts = null;
       state.selectedNodeId = null; state.scanSuggestion = null; state.refImageUrl = '';
       state.projectTitle = '未命名画布'; state.projectId = null;
-    } else {
-      buildDynamicGraphForRequest(opts);
-      if (opts.prebuilt || opts.from === 'workshop_project') {
-        state.nodes.forEach(function (n) { n.status = 'cached'; });
-        state.builtClay = true; state.builtPbr = true; state.builtOnce = true;
-        state.pipelineStage = 3; state.vMode = 'pbr';
-        if (!state.versions.length) pushVersionSnapshot('v1 · 8K PBR');
-      }
-      /* Phase 1 Smart Stage Auto-Routing (Never force 8K scans back into Step 1 Model Gen!) */
-      if (opts.assetKind === 'scan_3d' || opts.preset === 'scan_modify') {
-        state.leftStage = 'texture';
-        state.leftDrawerOpen = true;
-      } else if (state.builtClay || state.builtPbr) {
-        state.leftStage = 'split';
-        state.leftDrawerOpen = true;
-      } else {
-        state.leftStage = 'model';
-        state.leftDrawerOpen = false;
-      }
-      state.selectedNodeId = null;
-      seedTimeline(opts);
+      mountViewers();
+      applyViewerActivity();
+      renderStudio();
+      return true;
     }
+
+    if (opts.from === 'workshop_project' && opts.projectId) {
+      var snap = getProjectSnapshot(opts.projectId);
+      if (snap && restoreProjectSnapshot(snap)) {
+        mountViewers();
+        applyViewerActivity();
+        syncViewerAppearance();
+        renderStudio();
+        return true;
+      }
+      var fallbackId = opts.sourceAssetId || opts.assetId || '';
+      if (fallbackId) {
+        var fbMatch = findCatalogItemExact(fallbackId);
+        var fbCheck = validateAssetAccess(Object.assign({}, opts, { assetId: fallbackId }), fbMatch);
+        if (fbCheck.ok) {
+          buildDynamicGraphForRequest({ assetId: fbCheck.item.id, assetKind: 'scan_3d', preset: 'scan_modify', title: opts.title || fbCheck.item.title, image: opts.image || fbCheck.item.image, from: 'workshop_project' });
+          state.projectId = opts.projectId;
+          state.leftStage = 'texture';
+          state.leftDrawerOpen = true;
+          seedTimeline({ title: state.projectTitle, assetId: fbCheck.item.id, image: opts.image || fbCheck.item.image, from: 'workshop_project' });
+          state.messages.push({ kind: 'note', text: '该历史记录为旧版摘要条目（无节点与材质快照），已按原实扫母版打开，修改后保存即可保留完整工程。' });
+          mountViewers();
+          applyViewerActivity();
+          syncViewerAppearance();
+          renderStudio();
+          return true;
+        }
+      }
+      state.blockedAssetError = { assetId: opts.projectId, title: opts.title || opts.projectId, code: 'SNAPSHOT_MISSING', reason: '未找到该历史项目的完整节点与材质快照，系统已阻止重建假工程以免覆盖原有结构。' };
+      state.projectTitle = opts.title || '缺少工程快照';
+      state.nodes = []; state.edges = [];
+      state.messages = [{ kind: 'asset_blocked', error: state.blockedAssetError }];
+      mountViewers();
+      applyViewerActivity();
+      renderStudio();
+      return false;
+    }
+
+    var builtOk = buildDynamicGraphForRequest(opts);
+    if (builtOk === false) {
+      state.messages = [{ kind: 'asset_blocked', error: state.blockedAssetError }];
+      mountViewers();
+      applyViewerActivity();
+      renderStudio();
+      return false;
+    }
+    if (opts.prebuilt) {
+      state.nodes.forEach(function (n) { n.status = 'cached'; });
+      syncNodeCosts();
+      state.builtClay = true; state.builtPbr = true; state.builtOnce = true;
+      state.pipelineStage = 3; state.vMode = 'pbr';
+      if (!state.versions.length) pushVersionSnapshot('v1 · 8K PBR');
+    }
+    /* Phase 1 Smart Stage Auto-Routing (Never force 8K scans back into Step 1 Model Gen!) */
+    if (opts.assetKind === 'scan_3d' || opts.preset === 'scan_modify') {
+      state.leftStage = 'texture';
+      state.leftDrawerOpen = true;
+    } else if (state.builtClay || state.builtPbr) {
+      state.leftStage = 'split';
+      state.leftDrawerOpen = true;
+    } else {
+      state.leftStage = 'model';
+      state.leftDrawerOpen = false;
+    }
+    state.selectedNodeId = null;
+    seedTimeline(opts);
     if (state.isIpRestricted) {
       state.messages.push({ kind: 'note', text: 'IP 典藏资产仅作参考使用，不支持导出原始网格' });
       showToast('IP 典藏资产仅作参考使用，原始网格导出已锁定', 'info');
@@ -9336,31 +9964,66 @@ body.in-shell .wel-drawer { top: 76px; }
     mountViewers();
     applyViewerActivity();
     renderStudio();
+    return true;
   }
   function startFromInput(inp) {
+    inp = inp || {};
+    var ipRestricted = isIpTierPayload(inp, inp && inp.scan);
+    if (!inp.image && !inp.scan && !inp.forceCreate && inp.prompt) {
+      var cands = findReuseCandidates(inp.prompt);
+      if (cands.length > 0) {
+        notifyShellScreen('studio');
+        state.screen = 'studio'; state.viewMode = 'workbench';
+        document.getElementById('ws-welcome').classList.add('hidden');
+        document.getElementById('ws-studio').classList.remove('hidden');
+        if (latentHero && latentHero.stop) latentHero.stop();
+        resetStudioState();
+        state.projectTitle = String(inp.prompt).slice(0, 14) || '候选比选';
+        state.reuseCandidates = cands;
+        state.pinnedBrief = { source: '文字创意', title: state.projectTitle, prompt: inp.prompt, images: [] };
+        state.messages = [
+          { kind: 'brief', source: '文字创意', prompt: inp.prompt, images: [] },
+          { kind: 'reuse_candidates', candidates: cands }
+        ];
+        state.savedAt = 0;
+        mountViewers(); applyViewerActivity(); renderStudio();
+        return;
+      }
+    }
     var opts = {};
     if (inp.image) {
       opts = { image: inp.image, title: String(inp.name || '参考图').replace(/\.[^.]+$/, '').slice(0, 14), prompt: '', sourceLabel: '参考图输入' };
     } else if (inp.scan) {
-      opts = { assetId: inp.scan.id, tier: inp.scan.tier || inp.scan.priceTier || '', preset: 'scan_modify', title: inp.scan.title, image: inp.scan.image, sourceLabel: '8K 实扫母版' };
+      opts = { assetId: inp.scan.id, tier: inp.scan.tier || inp.scan.priceTier || '', preset: 'scan_modify', assetKind: 'scan_3d', title: inp.scan.title, image: inp.scan.image, sourceLabel: '8K 实扫母版' };
     } else {
-      opts = { prompt: inp.prompt, title: (inp.prompt || '').slice(0, 14), sourceLabel: '文字创意' };
+      opts = { prompt: inp.prompt, title: (inp.prompt || '').slice(0, 14), sourceLabel: '文字创意', noReuseMatch: !inp.skippedCandidates };
     }
-    var ipRestricted = isIpTierPayload(opts, inp && inp.scan);
+    state.screen = 'studio'; state.viewMode = 'workbench';
+    document.getElementById('ws-welcome').classList.add('hidden');
+    document.getElementById('ws-studio').classList.remove('hidden');
+    resetStudioState();
     state.isIpRestricted = ipRestricted;
     if (!ipRestricted) clearStaleHandoffV2();
-    buildDynamicGraphForRequest(opts);
+    var ok = buildDynamicGraphForRequest(opts);
+    if (ok === false) {
+      state.messages = [{ kind: 'asset_blocked', error: state.blockedAssetError }];
+      mountViewers(); applyViewerActivity(); renderStudio();
+      return;
+    }
     state.selectedNodeId = null;
     seedTimeline(opts);
+    if (opts.noReuseMatch && state.messages[1] && state.messages[1].kind === 'plan') {
+      state.messages[1].noReuseMatch = true;
+    }
     if (state.isIpRestricted) {
       state.messages.push({ kind: 'note', text: 'IP 典藏资产仅作参考使用，不支持导出原始网格' });
       showToast('IP 典藏资产仅作参考使用，原始网格导出已锁定', 'info');
     }
     state.history = []; state.future = []; state.cvFitted = false;
+    state.savedAt = 0;
     mountViewers(); applyViewerActivity();
     renderStudio();
     if (state.viewMode === 'canvas') { fitCanvasToView(); state.cvFitted = true; renderFullCanvas(); }
-    scheduleAutosave();
   }
 
   function openPicker(mode, targetId) {
@@ -10263,8 +10926,11 @@ body.in-shell .wel-drawer { top: 76px; }
       } else {
         var pr = p.raw;
         enterStudio({
+          projectId: pr.id,
           title: pr.name,
-          assetId: pr.assetId,
+          sourceAssetId: pr.sourceAssetId || pr.assetId || '',
+          derivedAssetId: pr.derivedAssetId || '',
+          assetId: pr.sourceAssetId || pr.assetId || '',
           image: p.image,
           assetKind: pr.nodes <= 3 ? 'scan_3d' : null,
           preset: pr.nodes >= 5 ? 'hybrid_altar' : (pr.nodes <= 3 ? 'scan_modify' : 'organic_4view'),
@@ -10334,7 +11000,17 @@ body.in-shell .wel-drawer { top: 76px; }
             }
           } else {
             var arrD = loadProjects();
-            var cpP = Object.assign({}, p.raw, { id: 'ws-' + Date.now(), name: (p.name + ' 副本').slice(0, 28), updatedAt: '刚刚' });
+            var newPid = 'ws-' + Date.now();
+            var cpP = Object.assign({}, p.raw, { id: newPid, name: (p.name + ' 副本').slice(0, 28), derivedAssetId: 'ws-out-' + newPid, updatedAt: '刚刚' });
+            var srcSnap = getProjectSnapshot(p.id);
+            if (srcSnap) {
+              var cpSnap = JSON.parse(JSON.stringify(srcSnap));
+              cpSnap.projectId = newPid;
+              cpSnap.projectTitle = cpP.name;
+              cpSnap.derivedAssetId = 'ws-out-' + newPid;
+              cpSnap.savedAt = Date.now();
+              saveProjectSnapshot(newPid, cpSnap);
+            }
             arrD.unshift(cpP);
             try { localStorage.setItem(wsProjKey(), JSON.stringify(arrD)); } catch (_) {}
             showToast('已创建副本「' + cpP.name + '」', 'success');
@@ -10349,6 +11025,7 @@ body.in-shell .wel-drawer { top: 76px; }
           } else {
             var arrR = loadProjects().filter(function (x) { return x.id !== p.id; });
             try { localStorage.setItem(wsProjKey(), JSON.stringify(arrR)); } catch (_) {}
+            deleteProjectSnapshot(p.id);
           }
           showToast('已删除项目「' + p.name + '」', 'info');
           renderMyProjects();
@@ -10527,23 +11204,35 @@ body.in-shell .wel-drawer { top: 76px; }
   function consumeHandoff() {
     var launchSingleHandoff = function (h) {
       if (!h) return false;
-      var aid = h.assetId || null;
+      var aid = h.assetId ? String(h.assetId) : (h.sourceAssetId ? String(h.sourceAssetId) : null);
       var item = (aid && window.PBRMAX_STORE) ? window.PBRMAX_STORE.get(aid) : null;
-      if (aid) window.__PBRMAX_ACTIVE_ASSET_ID = aid; else if (item) window.__PBRMAX_ACTIVE_ASSET_ID = item.id;
+      if (item && isDerivedStoreItem(item)) item = null;
       var title = h.title || (item && item.title) || '参考资产';
       var isFour = h.mode === 'four_view' || h.assetKind === 'four_view';
       var imgUrl = (h.from === 'atlas_studio' && h.studioSheet && String(h.studioSheet).startsWith('data:image/'))
         ? h.studioSheet : (h.image || (item && item.image) || (Array.isArray(h.referenceViews) && h.referenceViews[0]) || '');
       state.originFrom = h.from || null;
       var wl = (window.PBRMAX_STORE && typeof window.PBRMAX_STORE.worldLabels === 'function') ? window.PBRMAX_STORE.worldLabels(h.worldTags || (item && item.worldTags)) : [];
-      enterStudio({
-        assetId: aid, assetKind: h.assetKind || (h.from === 'asset_library' ? 'scan_3d' : (isFour ? 'four_view' : 'concept_2d')),
-        from: h.from, referenceId: h.referenceId || null, title: title, image: imgUrl, isFourView: isFour,
+      return enterStudio({
+        projectId: h.projectId || null,
+        sourceAssetId: h.sourceAssetId || aid || null,
+        derivedAssetId: h.derivedAssetId || null,
+        assetId: aid,
+        assetKind: h.assetKind || (h.from === 'asset_library' ? 'scan_3d' : (isFour ? 'four_view' : 'concept_2d')),
+        from: h.from,
+        referenceId: h.referenceId || null,
+        title: title,
+        image: imgUrl,
+        isFourView: isFour,
+        authorized: h.authorized,
+        entitled: h.entitled,
+        accessDenied: h.accessDenied,
+        revoked: h.revoked,
+        status: h.status,
         tier: h.tier || h.priceTier || (item && (item.tier || item.priceTier)) || '',
         isIpRestricted: isIpTierPayload(h, item),
         prompt: [h.prompt || '', title, wl.join(' '), h.scanMatName || ''].filter(Boolean).join(' ')
       });
-      return true;
     };
 
     /* Priority 1: pbrmax.handoff.v2 (Batch from Mind Palace scene breakdown, or single v2 asset) */
@@ -10934,6 +11623,7 @@ body.in-shell .wel-drawer { top: 76px; }
         b.onclick = function () {
           var nextTier = b.getAttribute('data-chat-tier');
           state.genTier = nextTier;
+          syncNodeCosts();
           syncChatModelUI();
           closeChatPopups();
           if (state.screen === 'studio') renderStudio();
@@ -11272,8 +11962,8 @@ body.in-shell .wel-drawer { top: 76px; }
     };
     document.getElementById('btn-mcp-copy').onclick = function () {
       try { navigator.clipboard.writeText(document.getElementById('mcp-cmd-box').textContent); } catch (_) {}
-      try { window.parent.postMessage({ type: 'pbrmax-mcp-share-log', tool: 'sync_workshop_canvas', detail: '工坊 · ' + state.projectTitle, status: 'ok', statusText: '已同步', credits: '0' }, '*'); } catch (_) {}
-      document.getElementById('ov-mcp').classList.remove('open'); showToast('已复制 MCP 指令');
+      try { window.parent.postMessage({ type: 'pbrmax-mcp-share-log', tool: 'sync_workshop_canvas', detail: '工坊 · ' + state.projectTitle, status: 'pending', statusText: '指令已复制 · 待客户端确认', credits: '0' }, '*'); } catch (_) {}
+      document.getElementById('ov-mcp').classList.remove('open'); showToast('已复制 MCP 指令（待目标软件确认接收）', 'info');
     };
     document.getElementById('btn-mcp-goto').onclick = function () { document.getElementById('ov-mcp').classList.remove('open'); navTo('mcp'); };
     document.getElementById('btn-artist-refine').onclick = function () { moreMenu.classList.remove('open'); document.getElementById('refine-note').value = ''; document.getElementById('ov-refine').classList.add('open'); };
@@ -11390,14 +12080,22 @@ body.in-shell .wel-drawer { top: 76px; }
       };
     }
 
-    /* Asset Lineage & Commercial License Certificate Modal */
+    /* Asset Lineage & Space-Aware License Certificate Modal */
     function buildLineageCertData() {
       var hasScan = hasNodeType('scan_asset');
       var parts = getSemanticParts();
-      var certId = 'PBR-CERT-' + (state.projectId || '20261225').toString().replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase();
+      var isEnt = getSpace() === 'enterprise';
+      var isDraft = !state.builtClay && !state.builtPbr && !hasScan;
+      var licMode = state.isIpRestricted ? 'ip_reference_only' : (isDraft ? 'draft_none' : (isEnt ? 'enterprise_commercial' : 'personal_non_commercial'));
+      var licText = state.isIpRestricted
+        ? 'IP 典藏仅限参考（不可商用 / 不可导出原始网格）'
+        : (isDraft
+          ? '草稿尚未产出正式授权记录'
+          : (isEnt ? 'PBRMAX 企业商业项目授权' : '个人非商业创作使用（升级企业商业空间可签发商业项目授权）'));
+      var certId = 'PBR-REC-' + (state.projectId || state.sourceAssetId || 'DRAFT').toString().replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase();
       var geoOrigin = hasScan
-        ? '8K 光学实扫母版（只读保护锁 · 原厂微米级几何）'
-        : (state.activeGlbUrl ? ('用户自有本地白模（' + state.projectTitle + '.glb · ' + computePolyLabel() + '）') : '多视角受控生成白模');
+        ? ('8K 光学实扫母版（只读保护锁' + (state.sourceAssetId ? (' · 母版 ID: ' + state.sourceAssetId) : '') + '）')
+        : (state.activeGlbUrl ? ('用户自有本地白模（' + state.projectTitle + '.glb · ' + computePolyLabel() + '）') : (isDraft ? '尚未生成几何（方案草稿）' : '多视角受控生成白模（原型示意预览）'));
       var partRows = parts.map(function (p, i) {
         var pm = state.partMaterials && state.partMaterials[p.id];
         var mDef = pm ? SCAN_MATERIALS.find(function (m) { return m.id === pm.matId; }) : null;
@@ -11408,14 +12106,20 @@ body.in-shell .wel-drawer { top: 76px; }
           sku: mDef ? mDef.sku : (state.builtPbr ? 'PBR-8K-STN-002' : 'CLAY-RAW'),
           resolution: mDef || state.builtPbr ? state.texRes : 'N/A',
           delighted: Boolean(mDef || state.builtPbr),
-          commercialLicense: 'PBRMAX 商业项目正版授权'
+          licenseScope: licText
         };
       });
       return {
         schema: 'pbrmax.lineage_certificate.v2',
         certificateId: certId,
         issuedAt: new Date().toISOString(),
-        workspace: getSpace() === 'enterprise' ? '企业商业空间' : '个人创作空间',
+        space: getSpace(),
+        workspace: isEnt ? '企业商业空间' : '个人创作空间',
+        licenseMode: licMode,
+        isDraft: isDraft,
+        projectId: state.projectId || null,
+        sourceAssetId: state.sourceAssetId || null,
+        derivedAssetId: state.derivedAssetId || null,
         projectTitle: state.projectTitle || '未命名作品',
         geometryOrigin: geoOrigin,
         polygonCount: computePolyLabel(),
@@ -11423,30 +12127,39 @@ body.in-shell .wel-drawer { top: 76px; }
         weatheringLayer: { topMossPct: state.weatherMoss || 0, edgeWearPct: state.weatherWear || 0 },
         physicalDimensions: state.expDims.w + '×' + state.expDims.d + '×' + state.expDims.h + ' cm',
         partMaterialTraceability: partRows,
-        complianceStatement: '本资产所引用之 8K 实扫 PBR 材质均源自 PBRMAX 自有光学扫描母库，无第三方版权纠纷，无烘焙死光，符合商业游戏、影视与电商交付合规要求。'
+        complianceStatement: state.isIpRestricted
+          ? '当前作品引用了 IP 典藏资产，仅支持参考浏览，不签发商业授权且不可导出原始网格。如需商用请单独联系商务。'
+          : (isDraft
+            ? '当前尚处于方案构思或候选比选阶段，完成构建并确认材质来源后才会生成对应空间的溯源记录。'
+            : (isEnt
+              ? '当前处于企业商业空间：本记录关联了母版 ID 与分部位 PBR 材质来源，可供企业商业项目合规核验。'
+              : '当前处于个人创作空间：仅生成个人非商业创作溯源记录，不含商业项目授权；如需商业发行请切换至企业商业空间获取授权凭证。'))
       };
     }
     window.openLineageModal = function () {
       var d = buildLineageCertData();
       var body = document.getElementById('ov-lineage-body');
       if (!body) return;
+      var headTitle = d.licenseMode === 'enterprise_commercial' ? '企业商用溯源凭证' : (d.licenseMode === 'ip_reference_only' ? 'IP 典藏参考记录' : (d.licenseMode === 'draft_none' ? '草稿溯源预览' : '个人创作溯源记录'));
+      var sealText = d.licenseMode === 'enterprise_commercial' ? '✓ 企业商业授权已核验' : (d.licenseMode === 'ip_reference_only' ? 'IP 受限 · 仅参考不可商用' : (d.licenseMode === 'draft_none' ? '草稿未签发凭证' : '个人非商记录 · 非商用授权'));
+      var sealStyle = d.licenseMode === 'enterprise_commercial' ? '' : ' style="background:rgba(255,255,255,0.06);border-color:#3A3A3A;color:#D4D4D4"';
       body.innerHTML =
         '<div class="cert-head-banner">' +
-          '<div><b>' + escapeHtml(d.projectTitle) + ' · 商用溯源凭证</b><span>编号：' + escapeHtml(d.certificateId) + ' · ' + escapeHtml(d.workspace) + '</span></div>' +
-          '<span class="cert-seal">✓ 商用合规已核验</span>' +
+          '<div><b>' + escapeHtml(d.projectTitle) + ' · ' + headTitle + '</b><span>编号：' + escapeHtml(d.certificateId) + ' · ' + escapeHtml(d.workspace) + (d.sourceAssetId ? (' · 母版 ' + escapeHtml(d.sourceAssetId)) : '') + '</span></div>' +
+          '<span class="cert-seal"' + sealStyle + '>' + sealText + '</span>' +
         '</div>' +
         '<div class="cert-sec-t">几何与规格溯源</div>' +
         '<div class="cert-kv-grid">' +
           '<div class="cert-kv"><span>几何母版来源</span><b>' + escapeHtml(d.geometryOrigin) + '</b></div>' +
           '<div class="cert-kv"><span>网格与物理尺度</span><b>' + escapeHtml(d.polygonCount) + ' · ' + escapeHtml(d.physicalDimensions) + '</b></div>' +
         '</div>' +
-        '<div class="cert-sec-t">分部位 8K 实扫材质授权清单（' + d.partMaterialTraceability.length + ' 项）</div>' +
+        '<div class="cert-sec-t">分部位 8K 实扫材质记录（' + d.partMaterialTraceability.length + ' 项）</div>' +
         '<div class="cert-part-list">' + (d.partMaterialTraceability.length ? d.partMaterialTraceability.map(function (r) {
           return '<div class="cert-part-row">' +
             '<span><b>' + escapeHtml(r.partName) + '</b> · ' + escapeHtml(r.materialName) + '</span>' +
             '<span><code>' + escapeHtml(r.sku) + '</code> · <span style="color:#8DE4C7;font-size:10.5px">' + (r.delighted ? '无烘焙光 ✓' : '几何白模') + '</span></span>' +
           '</div>';
-        }).join('') : '<div class="cert-part-row"><span>当前为空白画布，载入模型并赋予 8K 实扫材质后自动生成部件级授权明细</span></div>') + '</div>' +
+        }).join('') : '<div class="cert-part-row"><span>当前为空白画布，载入模型并赋予 8K 实扫材质后自动生成部件级溯源记录</span></div>') + '</div>' +
         '<div style="font-size:11px;line-height:1.55;color:#9898A2;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02)">' +
           escapeHtml(d.complianceStatement) +
         '</div>';
@@ -11462,14 +12175,15 @@ body.in-shell .wel-drawer { top: 76px; }
       a.href = URL.createObjectURL(blob);
       a.download = (d.projectTitle || 'pbrmax-asset') + '-lineage-certificate.json';
       a.click();
-      showToast('已下载商用血统溯源凭证 (.json)', 'success');
+      showToast(d.licenseMode === 'enterprise_commercial' ? '已下载企业商业溯源凭证 (.json)' : '已下载个人创作溯源记录 (.json)', 'success');
     };
     var certCpBtn = document.getElementById('btn-cert-copy');
     if (certCpBtn) certCpBtn.onclick = function () {
       var d = buildLineageCertData();
-      var txt = '【PBRMAX 商用授权溯源单】' + d.projectTitle + ' (' + d.certificateId + ')\n几何来源：' + d.geometryOrigin + '\n部件材质：' + d.partMaterialTraceability.map(function (r) { return r.partName + '=' + r.materialName + '[' + r.sku + ']'; }).join('；');
+      var prefix = d.licenseMode === 'enterprise_commercial' ? '【PBRMAX 企业商业溯源凭证】' : '【PBRMAX 个人非商溯源记录】';
+      var txt = prefix + d.projectTitle + ' (' + d.certificateId + ')\n几何来源：' + d.geometryOrigin + '\n部件材质：' + d.partMaterialTraceability.map(function (r) { return r.partName + '=' + r.materialName + '[' + r.sku + ']'; }).join('；');
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
-      showToast('已复制商用合规溯源摘要', 'success');
+      showToast(d.licenseMode === 'enterprise_commercial' ? '已复制企业商业溯源摘要' : '已复制个人溯源摘要（非商业授权）', 'success');
     };
 
     /* 3D Review Share & Real WebGL 360° Turntable Showcase Modal */
@@ -11519,7 +12233,7 @@ body.in-shell .wel-drawer { top: 76px; }
         });
         ctx.fillStyle = '#9A9AA6';
         ctx.font = '400 13px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.fillText((usedMats.length ? ('实扫材质：' + usedMats.join(' / ') + ' · ') : '') + computePolyLabel() + ' · 商用授权可溯源', 42, H - 15);
+        ctx.fillText((usedMats.length ? ('实扫材质：' + usedMats.join(' / ') + ' · ') : '') + computePolyLabel() + ' · ' + (getSpace() === 'enterprise' ? '企业商业溯源' : '个人非商溯源'), 42, H - 15);
         ctx.fillStyle = '#8DE4C7';
         ctx.font = '600 13px "Geist Mono", monospace';
         ctx.textAlign = 'right';
