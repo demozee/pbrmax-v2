@@ -30,7 +30,10 @@ html, body {
   margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
   background: var(--bg); color: var(--t1); font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none;
 }
+img { -webkit-user-drag: none; }
+input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-select: text; }
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 
 .app-shell {
@@ -40,7 +43,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* === PERSISTENT GLOBAL HORIZONTAL TOP NAVBAR === */
 .app-topbar {
   height: 54px; width: 100%; flex-shrink: 0;
-  background: var(--bg);
+  background-color: var(--bg);
   border-bottom: 1px solid transparent;
   padding: 0 20px 0 14px;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
@@ -48,37 +51,42 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   position: relative;
   z-index: 80;
   transform: translateZ(0); backface-visibility: hidden;
-  transition: background-color 220ms ease, border-color 220ms ease, color 200ms ease;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-bottom-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* Mind Palace (atlas) & Workshop (generate welcome): float topbar transparently over dark 3D hero; Mind Palace switches to white on gallery/pin view */
 body.atlas-immersive .app-topbar,
 body.workshop-immersive .app-topbar {
   position: fixed; top: 0; left: 0; right: 0;
-  background: transparent;
+  background-color: transparent;
   border-bottom-color: transparent;
 }
 body.atlas-immersive.topbar-scrim .app-topbar {
   background-color: rgba(8, 10, 15, 0.82);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom-color: rgba(255, 255, 255, 0.06);
 }
-body.topbar-light .app-topbar {
-  background-color: #FFFFFF;
-  border-bottom: 1px solid rgba(17, 19, 24, 0.06);
-  color: #121212;
+body.topbar-light .app-topbar,
+body.atlas-immersive.topbar-light .app-topbar {
+  background-color: white;
+  border-bottom-color: rgba(17, 19, 24, 0.06);
+  color: rgba(17, 19, 24, 0.94);
 }
-body.topbar-light .top-brand { color: #0C0C0C; }
+body.topbar-light .top-brand { color: rgba(12, 12, 12, 0.96); }
 body.topbar-light .brand-logo {
-  filter: none;
+  filter: invert(0);
 }
 body.topbar-light .top-nav-item { color: rgba(17, 19, 24, 0.58); }
 body.topbar-light .top-nav-item:hover,
 body.topbar-light .top-nav-item.active { color: rgba(11, 12, 14, 0.96); }
-body.topbar-light .top-nav-item.active::after { background: rgba(11, 12, 14, 0.96); }
+body.topbar-light .top-nav-item.active::after { background-color: rgba(11, 12, 14, 0.96); }
 /* Compact globe and language menu */
 .language-picker { position:relative; flex:none; }
 .language-trigger {
   display:grid; place-items:center; width:34px; height:34px; padding:0;
-  border-radius:50%; color:white; transition:background 140ms;
+  border-radius:50%; color:white;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .language-trigger:is(:hover,[aria-expanded="true"]) { background:rgba(255,255,255,.13); }
 .topbar-light .language-trigger { color:rgba(17,19,24,.94); }
@@ -172,7 +180,11 @@ body.topbar-light .ud-sec-label {
   transition: opacity 140ms;
 }
 .top-brand:hover { opacity: 0.88; }
-.brand-logo { height: 14px; width: auto; max-width: 100%; object-fit: contain; display: block; filter: invert(1); }
+.brand-logo {
+  height: 14px; width: auto; max-width: 100%; object-fit: contain; display: block;
+  filter: invert(1);
+  transition: filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 .top-nav {
   display: flex; align-items: center; gap: 6px; height: 100%;
@@ -181,7 +193,7 @@ body.topbar-light .ud-sec-label {
   position: relative; height: 100%; padding: 0 14px;
   display: inline-flex; align-items: center;
   font-size: 14px; font-weight: 500; color: var(--t2);
-  transition: color 140ms;
+  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   white-space: nowrap;
 }
 .top-nav-item:hover { color: var(--t1); }
@@ -189,7 +201,8 @@ body.topbar-light .ud-sec-label {
 .top-nav-item.active::after {
   content: "";
   position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px;
-  background: #FFFFFF; border-radius: 0;
+  background-color: white; border-radius: 0;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Right side: Credits pill + User Avatar & Info Dropdown */
@@ -206,17 +219,24 @@ body.topbar-light .ud-sec-label {
 .top-cr-pill {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   height: 30px; padding: 0 11px 0 9px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.10); border: none;
+  background-color: rgba(255, 255, 255, 0.10); border: none;
   color: var(--yellow); font-family: var(--mono); font-size: 12px; font-weight: 600;
-  transition: background 120ms;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.top-cr-ico { width: 15px; height: 15px; flex-shrink: 0; display: block; }
-.top-cr-pill:hover { background: rgba(255, 255, 255, 0.18); }
+.top-cr-ico {
+  width: 15px; height: 15px; flex-shrink: 0; display: block;
+  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.top-cr-pill:hover { background-color: rgba(255, 255, 255, 0.18); }
 
 /* Header actions share a single baseline and circular hit areas. */
 .top-mcp-btn, .user-trigger {
   display:grid; place-items:center; flex:none; width:34px; height:34px;
-  padding:0; border-radius:50%; color:white; transition:background 140ms;
+  padding:0; border-radius:50%; color:white;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .top-mcp-btn:is(:hover,.active) { background:rgba(255,255,255,.13); }
 .topbar-light .top-mcp-btn { color:rgba(17,19,24,.94); }
