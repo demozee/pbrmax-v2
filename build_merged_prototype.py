@@ -5073,6 +5073,7 @@ function inPort(n) {
             if f["name"] in ("discover","dashboard","atlas","generate"):
                 head_tags += '\n<script src="pbrmax_real_catalog.js?v=2"></script>'
             if f["name"] in ("home","discover","atlas","generate"):
+                f["content"] = re.sub(r'<script\s+src="pbrmax_viewer\.js[^"]*"></script>\s*', '', f["content"])
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
             # Shared UI tokens (dark greyscale). Linked last so it follows each frame's own <style> and the :root
             # aliases in the token file win. Only link pbrmax_ui_components.css on frames that actually use .ui-* classes.
