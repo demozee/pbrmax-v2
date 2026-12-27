@@ -7,7 +7,9 @@
 <template id="original-head">
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
+<script src="pbrmax_real_catalog.js?v=2"></script>
 <style>
 :root {
   color-scheme: dark;
@@ -712,12 +714,14 @@ body.topbar-light .ud-sec-label {
 }
 .app-stage-inner {
   flex: 1; min-width: 0; height: 100%;
-  background: var(--surface);
+  background: #000000;
   overflow: hidden;
   position: relative;
 }
 #irise-prototype-frame {
-  display: block; width: 100%; height: 100%; border: 0; background: var(--surface);
+  display: block; width: 100%; height: 100%; border: 0;
+  background: #000000; color-scheme: dark;
+  opacity: 1; will-change: opacity;
 }
 
 /* === RIGHT-EDGE FLOATING UTILITY PILL DOCK === */
@@ -2151,6 +2155,7 @@ body.topbar-light .ud-sec-label {
 
   // Hide redundant horizontal top navbars inside frames since navigation lives in the persistent topbar
   var SHELL_EMBED_CSS = '<style id="pbrmax-shell-embed">' +
+    'html, body { background-color: #000000; color-scheme: dark; }' +
     'header.px-nav, header.nav, header.w-full { display: none !important; }' +
     'header button[aria-label="PBRMAX 首页"] { display: none !important; }' +
     '.hud-telemetry { top: 20px !important; }' +
@@ -2181,6 +2186,9 @@ body.topbar-light .ud-sec-label {
   }
   var dvHostReady = false;
   var dvHostPendingId = '';
+  var frameRenderSeq = 0;
+  var frameRevealTimer = null;
+  var railSyncTimer = null;
   function closeAssetDetailOverlay() {
     var ov = document.getElementById('dv-host-ov');
     if (ov) ov.classList.remove('open');
@@ -2196,11 +2204,14 @@ body.topbar-light .ud-sec-label {
     ov.classList.add('open');
     if (dvHostReady && fr.contentWindow) {
       try {
+        fr.style.opacity = '1';
         fr.contentWindow.postMessage({ type: 'pbrmax-open-detail', assetId: assetId }, '*');
         return;
       } catch (_) {}
     }
     dvHostPendingId = assetId;
+    fr.style.transition = 'none';
+    fr.style.opacity = '0';
     var dIdx = aliases['discover'];
     var dFrame = dIdx !== undefined ? data.frames[dIdx] : null;
     if (!dFrame) return;
@@ -2219,7 +2230,15 @@ body.topbar-light .ud-sec-label {
     else html = script + html;
     if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, DETAIL_ONLY_CSS + '</head>');
     else html += DETAIL_ONLY_CSS;
-    fr.onload = function () { dvHostReady = true; };
+    fr.onload = function () {
+      dvHostReady = true;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          fr.style.transition = 'opacity 140ms cubic-bezier(0.22, 1, 0.36, 1)';
+          fr.style.opacity = '1';
+        });
+      });
+    };
     fr.srcdoc = html;
   }
 
@@ -2230,9 +2249,28 @@ body.topbar-light .ud-sec-label {
     if ((frame.name === 'creator_studio' || frame.name === 'creator_program') && readCreditsState().accountType === 'enterprise') {
       if (aliases['discover'] !== undefined) frame = data.frames[aliases['discover']];
     }
+    var hasParams = params && typeof params === 'object' && Object.keys(params).length > 0;
+    // Same-tab guard: avoid full iframe reload flicker when user re-clicks current active nav tab
+    if (!restore && currentFrameName === frame.name && !hasParams && !scroll && frame.name !== 'generate') {
+      try {
+        var cw = iframe.contentWindow;
+        var list = cw && cw.document && cw.document.querySelector('.lib-main');
+        if (list) list.scrollTo({ top: 0, behavior: 'smooth' });
+        else if (cw) cw.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (_) {}
+      setUserMenuOpen(false);
+      return;
+    }
     const push=!restore && currentFrameName && currentFrameName!==frame.name;
     if(push)history.replaceState(routeSnapshot(),'',location.href);
     currentFrameName = frame.name;
+    var mySeq = ++frameRenderSeq;
+    clearTimeout(frameRevealTimer);
+    clearTimeout(railSyncTimer);
+    // Hide old frame instantly into pure black stage so layout-mode switches never flash/jump
+    iframe.style.transition = 'none';
+    iframe.style.opacity = '0';
+
     document.body.classList.toggle('atlas-immersive', frame.name === 'atlas');
     document.body.classList.toggle('workshop-immersive', frame.name === 'generate');
     document.body.classList.remove('topbar-light', 'topbar-scrim');
@@ -2260,18 +2298,35 @@ body.topbar-light .ud-sec-label {
     var html = frame.content.replace(/<!--pbr-shared:(\d+)-->/g,(_,id)=>data.sharedScripts[id]);
     if(/<head(?:\s[^>]*)?>/i.test(html)) html = html.replace(/<head(?:\s[^>]*)?>/i,function(head) { return head + script; });
     else html = script + html;
-    iframe.onload = scroll ? function(){
-      const w=iframe.contentWindow;
-      w.requestAnimationFrame(()=>{
-        const list=w.document.querySelector('.lib-main');
-        if(list)list.scrollTop=scroll;
-        else w.scrollTo(0,scroll);
+
+    var revealed = false;
+    function revealFrame(seq) {
+      if (revealed || seq !== frameRenderSeq) return;
+      revealed = true;
+      clearTimeout(frameRevealTimer);
+      try {
+        const w = iframe.contentWindow;
+        if (scroll && w) {
+          const list = w.document.querySelector('.lib-main');
+          if (list) list.scrollTop = scroll;
+          else w.scrollTo(0, scroll);
+        }
+      } catch (_) {}
+      requestAnimationFrame(function () {
+        if (seq !== frameRenderSeq) return;
+        requestAnimationFrame(function () {
+          if (seq !== frameRenderSeq) return;
+          iframe.style.transition = 'opacity 130ms cubic-bezier(0.22, 1, 0.36, 1)';
+          iframe.style.opacity = '1';
+        });
       });
-    } : null;
+    }
+    iframe.onload = function () { revealFrame(mySeq); };
+    frameRevealTimer = setTimeout(function () { revealFrame(mySeq); }, 420);
     iframe.srcdoc = html;
     var FRAME_TITLES = { home: '首页', discover: '资产库', atlas: '心灵宫殿', generate: '工坊', dashboard: '个人中心', mcp: 'MCP 接入', creator_studio: '创作者工作室', creator_program: '创作者计划' };
     document.title = 'PBRMAX · ' + (FRAME_TITLES[frame.name] || frame.name);
-    setTimeout(updateRailCredits, 150);
+    railSyncTimer = setTimeout(updateRailCredits, 150);
   }
 
   function navigateTo(page, params) {

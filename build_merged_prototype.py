@@ -5066,21 +5066,69 @@ function inPort(n) {
     viewer_js = (ROOT / "pbrmax_viewer.js").read_text(encoding="utf-8")
     credits_js = (ROOT / "pbrmax_credits.js").read_text(encoding="utf-8")
     checkout_js = (ROOT / "pbrmax_checkout.js").read_text(encoding="utf-8")
+    tokens_css = (ROOT / "pbrmax_ui_tokens.css").read_text(encoding="utf-8")
+    components_css = (ROOT / "pbrmax_ui_components.css").read_text(encoding="utf-8")
+    catalog_reuse_js = (
+        '<script>(function(){try{if(window.parent&&window.parent!==window&&Array.isArray(window.parent.PBRMAX_REAL_ASSETS))'
+        '{window.PBRMAX_REAL_ASSETS=window.parent.PBRMAX_REAL_ASSETS;return;}}catch(_){}'
+        'document.write(\'<script src="pbrmax_real_catalog.js?v=2"><\\/script>\');})();</script>'
+    )
 
     for f in data["frames"]:
+        # Run legacy palette unification BEFORE inlining pbrmax_ui_tokens.css so tokens never self-reference!
+        if f["name"] in ("creator_program", "dashboard"):
+            f["content"], stats = unify_palette(f["content"])
+            print(f"Palette → kit in '{f['name']}': {stats['text']} text, {stats['surface']} surface, "
+                  f"{stats['line']} line, {stats['token']} stated token values")
+
+        # Convert blocking Google Fonts stylesheet links into non-blocking links (prevents onload stalls & flicker)
+        f["content"] = re.sub(
+            r'<link\s+([^>]*href="https://fonts\.googleapis\.com/css2\?[^"]*"[^>]*rel="stylesheet"[^>]*/?)>',
+            lambda m: m.group(0) if 'media="print"' in m.group(1) else m.group(0).replace('rel="stylesheet"', 'rel="stylesheet" media="print" onload="this.media=\'all\'"'),
+            f["content"],
+            flags=re.I,
+        )
+        # Inline pbrmax_ui_tokens.css and pbrmax_ui_components.css to eliminate external-CSS FOUC on iframe switch
+        if re.search(r'<link[^>]+href="pbrmax_ui_tokens\.css[^"]*"[^>]*/?>', f["content"]):
+            f["content"] = re.sub(
+                r'<link[^>]+href="pbrmax_ui_tokens\.css[^"]*"[^>]*/?>',
+                f'<style id="pbrmax-ui-tokens">\n{tokens_css}\n</style>',
+                f["content"],
+                count=1,
+            )
+            has_tokens = True
+        else:
+            has_tokens = False
+        if re.search(r'<link[^>]+href="pbrmax_ui_components\.css[^"]*"[^>]*/?>', f["content"]):
+            f["content"] = re.sub(
+                r'<link[^>]+href="pbrmax_ui_components\.css[^"]*"[^>]*/?>',
+                f'<style id="pbrmax-ui-components">\n{components_css}\n</style>',
+                f["content"],
+                count=1,
+            )
+            has_comps = True
+        else:
+            has_comps = False
+        # Reuse parent shell's cached PBRMAX_REAL_ASSETS instead of re-fetching on every frame switch
+        f["content"], replaced_cat_cnt = re.subn(
+            r'<script\s+src="pbrmax_real_catalog\.js[^"]*"></script>',
+            catalog_reuse_js,
+            f["content"],
+        )
+
         if "</head>" in f["content"]:
             head_tags = f"\n<script>\n{store_js}\n</script>\n<script>\n{export_js}\n</script>"
-            if f["name"] in ("discover","dashboard","atlas","generate"):
-                head_tags += '\n<script src="pbrmax_real_catalog.js?v=2"></script>'
+            if f["name"] in ("discover","dashboard","atlas","generate") and replaced_cat_cnt == 0:
+                head_tags += "\n" + catalog_reuse_js
             if f["name"] in ("home","discover","atlas","generate"):
                 f["content"] = re.sub(r'<script\s+src="pbrmax_viewer\.js[^"]*"></script>\s*', '', f["content"])
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
-            # Shared UI tokens (dark greyscale). Linked last so it follows each frame's own <style> and the :root
-            # aliases in the token file win. Only link pbrmax_ui_components.css on frames that actually use .ui-* classes.
-            if 'href="pbrmax_ui_tokens.css' not in f["content"]:
-                head_tags += '\n<link rel="stylesheet" href="pbrmax_ui_tokens.css?v=1" />'
-            if 'href="pbrmax_ui_components.css' not in f["content"] and re.search(r'\bui-(?:tile|card|btn|input|chip|divider|scrim)\b', f["content"]):
-                head_tags += '\n<link rel="stylesheet" href="pbrmax_ui_components.css?v=1" />'
+            # Shared UI tokens (dark greyscale). Inlined last so it follows each frame's own <style> and the :root
+            # aliases in the token file win. Only inline pbrmax_ui_components.css on frames that actually use .ui-* classes.
+            if not has_tokens:
+                head_tags += f'\n<style id="pbrmax-ui-tokens">\n{tokens_css}\n</style>'
+            if not has_comps and re.search(r'\bui-(?:tile|card|btn|input|chip|divider|scrim)\b', f["content"]):
+                head_tags += f'\n<style id="pbrmax-ui-components">\n{components_css}\n</style>'
             # 心灵宫殿 (atlas) names its colours the other way round — --surface is the page and --elevated a card —
             # so the kit's aliases are re-pointed for that frame only, after the kit itself.
             if f.get("name") == "atlas":
@@ -5089,14 +5137,6 @@ function inPort(n) {
         if "</body>" in f["content"]:
             tags = f"\n<script>\n{credits_js}\n</script>\n<script>\n{checkout_js}\n</script>"
             f["content"] = f["content"].replace("</body>", tags + "\n</body>", 1)
-
-    # the first version's palette → the grayscale kit, on the pages that still carried it (the two React frames and
-    # the creator program with its gold; the dashboard and the shell with blue-tinted near-blacks)
-    for f in data["frames"]:
-        if f["name"] in ("creator_program", "dashboard"):
-            f["content"], stats = unify_palette(f["content"])
-            print(f"Palette → kit in '{f['name']}': {stats['text']} text, {stats['surface']} surface, "
-                  f"{stats['line']} line, {stats['token']} stated token values")
 
     # WP-10: Global Glossary Replacement + Automated Banned-Term Gate
     GLOSSARY = [
