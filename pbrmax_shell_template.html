@@ -1344,12 +1344,24 @@ body.topbar-light .ud-sec-label {
 .ent-mono { font-family: "Geist Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 .ent-conflict-title { font-size: 13.5px; font-weight: 600; color: var(--auth-light-ink); }
 .ent-conflict-desc { font-size: 12.5px; color: var(--auth-light-sub); line-height: 1.55; }
-.ent-conflict-open { gap: 14px; padding-top: 18px; padding-bottom: 18px; }
-.ent-conflict-open .cr-ob-sec { gap: 10px; }
+.ent-conflict-open { gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+.ent-conflict-open .cr-ob-sec { gap: 8px; }
 .ent-conflict-open .ent-lic-slot { aspect-ratio: 2.08 / 1; padding: 14px 18px; }
 .ent-conflict-open .cr-ob-idslot-art { margin: 6px 0; }
-.ent-conflict-card { padding: 14px 18px; gap: 10px; }
-.ent-conflict-card .cr-ob-ver-btn { height: 36px; padding: 0 15px; font-size: 12.5px; }
+.ent-conflict-card { padding: 12px 16px; gap: 8px; }
+.ent-conflict-card .cr-ob-ver-btn { height: 34px; padding: 0 15px; font-size: 12.5px; }
+.ent-tax-row { display: flex; align-items: center; gap: 10px; }
+.ent-tax-row .cr-ob-in { flex: 1; min-width: 0; }
+.ent-tax-card { padding: 15px 18px; gap: 11px; }
+.ent-conflict-open .ent-tax-card { padding: 10px 16px; gap: 7px; }
+.ent-conflict-open .cr-ob-in { height: 36px; }
+.ent-conflict-open .cr-ob-ver-btn { height: 34px; }
+.ent-conflict-open .cr-ob-field { gap: 4px; }
+.ent-tax-tag { font-size: 11.5px; font-weight: 500; color: var(--auth-light-sub); }
+.ent-tax-tag.ok { color: var(--auth-light-blue-ink); font-weight: 600; }
+.ent-g2-card { padding: 16px 20px; gap: 12px; }
+.ent-tier-sec { gap: 10px; }
+.ent-step2-bd { gap: 16px; padding-top: 20px; padding-bottom: 20px; }
 /* === FIXED-SIZE WHITE LIGHT-THEME 3-STEP CREATOR CERTIFICATION MODAL (PRODUCTION GRADE, CN + GLOBAL) === */
 .cr-ob-dlg {
   width: min(820px, 94vw); height: min(690px, 88vh);
@@ -3092,7 +3104,7 @@ body.topbar-light .ud-sec-label {
   var ENT_CERT_KEY = 'pbrmax.enterprise.cert.v1';
   var entModalSt = {
     open: false,
-    step: 1, // 1: Subject & License | 2: Contact & Confirm
+    step: 1, // 1: Subject & License / Tax | 2: Contact / Billing & Confirm
     region: 'cn', // 'cn' | 'global'
     entityType: 'enterprise', // 'enterprise' | 'studio'
     uploaded: false,
@@ -3103,6 +3115,17 @@ body.topbar-light .ud-sec-label {
     contactPhone: '138****6620',
     contactEmail: '',
     contactRole: '',
+    // Global B2B fields (decoupled from CN defaults)
+    globalMarket: 'eu', // 'us' | 'eu' | 'jp' | 'other'
+    globalTaxId: '',
+    globalTaxVerified: false,
+    globalCompanyName: '',
+    globalAddress: '',
+    globalWorkEmail: '',
+    globalContactName: 'Alex Lin',
+    globalBillingEmail: '',
+    globalRole: '',
+    globalRevenueTier: 'studio', // 'indie' | 'studio'
     conflictDemo: false,
     agreed: true,
     reason: '',
@@ -3136,8 +3159,98 @@ body.topbar-light .ud-sec-label {
       contactPhone: '138****6620',
       contactEmail: '',
       contactRole: '',
+      globalMarket: 'eu',
+      globalAddress: '',
+      globalWorkEmail: '',
+      globalRevenueTier: 'studio',
       certifiedAt: ''
     };
+  }
+  function entGlobalMarketMeta(market) {
+    if (market === 'us') {
+      return {
+        label: 'United States',
+        cardTitle: 'U.S. Business Tax Profile',
+        cardTag: 'No business license PDF required',
+        verifiedTag: '✓ Verified',
+        taxLabel: 'Federal EIN (Optional)',
+        taxPh: 'XX-XXXXXXX (only needed for tax exemption)',
+        namePh: 'e.g. Northstar Interactive LLC',
+        addrPh: '548 Market St, San Francisco, CA 94104',
+        emailPh: 'alex@northstar.io',
+        hasVerify: false,
+        verifyBtn: '',
+        verifiedBadge: '',
+        demoCompany: 'Northstar Interactive LLC',
+        demoAddr: '548 Market St, San Francisco, CA 94104',
+        demoTax: '94-3827160',
+        badge: 'United States · Commercial Invoice'
+      };
+    }
+    if (market === 'jp') {
+      return {
+        label: 'Japan',
+        cardTitle: 'Japan NTA Corporate / Invoice Number',
+        cardTag: '法人番号 (13桁) / T番号 Auto-lookup',
+        verifiedTag: '✓ Qualified Invoice (適格請求書)',
+        taxLabel: 'Corporate / T-Number',
+        taxPh: 'T4010401092837 or 4010401092837',
+        namePh: 'e.g. Arclight Studio Inc. / 株式会社アークライト',
+        addrPh: '5-12-8 Jingumae, Shibuya-ku, Tokyo 150-0001',
+        emailPh: 'alex@arclight.co.jp',
+        hasVerify: true,
+        verifyBtn: 'Verify via NTA',
+        verifiedBadge: '✓ NTA Verified',
+        demoCompany: '株式会社アークライトスタジオ (Arclight Studio Inc.)',
+        demoAddr: '東京都渋谷区神宮前 5-12-8 / Shibuya-ku, Tokyo',
+        demoTax: 'T4010401092837',
+        badge: 'Japan · Qualified Invoice'
+      };
+    }
+    if (market === 'other') {
+      return {
+        label: 'Other',
+        cardTitle: 'Regional Business & Tax ID',
+        cardTag: 'Optional for standard checkout',
+        verifiedTag: '✓ Verified',
+        taxLabel: 'Local Tax / GST / ABN (Optional)',
+        taxPh: 'e.g. GST, ABN, or Business Number',
+        namePh: 'e.g. DeepSpace Interactive Pty Ltd',
+        addrPh: 'Level 8, 120 Collins St, Melbourne VIC 3000',
+        emailPh: 'alex@deepspace.io',
+        hasVerify: false,
+        verifyBtn: '',
+        verifiedBadge: '',
+        demoCompany: 'DeepSpace Interactive Pty Ltd',
+        demoAddr: 'Level 8, 120 Collins St, Melbourne VIC 3000',
+        demoTax: 'AU-51824753556',
+        badge: 'Global · Commercial Invoice'
+      };
+    }
+    return {
+      label: 'EU / UK',
+      cardTitle: 'EU VIES / UK HMRC VAT Verification',
+      cardTag: 'Auto-fills company & billing address',
+      verifiedTag: '✓ 0% VAT Reverse Charge',
+      taxLabel: 'VAT ID',
+      taxPh: 'DE298410532 or GB948271604',
+      namePh: 'e.g. Klangwerk Interactive GmbH',
+      addrPh: 'Torstraße 112, 10119 Berlin, Germany',
+      emailPh: 'alex@klangwerk.de',
+      hasVerify: true,
+      verifyBtn: 'Verify VAT ID',
+      verifiedBadge: '✓ VIES Verified',
+      demoCompany: 'Klangwerk Interactive GmbH',
+      demoAddr: 'Torstraße 112, 10119 Berlin, Germany',
+      demoTax: 'DE298410532',
+      badge: 'EU / UK · 0% VAT Reverse Charge'
+    };
+  }
+  function entExtractDomain(email) {
+    var s = String(email || '').trim().toLowerCase();
+    var at = s.indexOf('@');
+    if (at > -1 && at < s.length - 1) return '@' + s.slice(at + 1);
+    return '@deepspace.io';
   }
   function saveEnterpriseCert(next) {
     var merged = Object.assign(readEnterpriseCert(), next || {});
@@ -3197,9 +3310,9 @@ body.topbar-light .ud-sec-label {
     if (regCnBtn) regCnBtn.classList.toggle('active', isCn);
     if (regGlBtn) regGlBtn.classList.toggle('active', !isCn);
     if (titleEl) titleEl.textContent = isCn ? '开通企业空间' : 'Verify Business Workspace';
-    if (subEl) subEl.textContent = isCn ? '商用授权证书 · 增值税专票' : 'Commercial Licenses · Corporate Invoicing';
-    if (s1Lbl) s1Lbl.textContent = isCn ? '主体与证照' : 'Business & License';
-    if (s2Lbl) s2Lbl.textContent = isCn ? '联系人与开通' : 'Contact & Activate';
+    if (subEl) subEl.textContent = isCn ? '商用授权证书 · 增值税专票' : 'Commercial Licenses · Tax-Compliant Invoicing';
+    if (s1Lbl) s1Lbl.textContent = isCn ? '主体与证照' : 'Company & Tax';
+    if (s2Lbl) s2Lbl.textContent = isCn ? '联系人与开通' : 'Billing & Activate';
     if (l1) l1.classList.toggle('done', entModalSt.step > 1);
 
     document.querySelectorAll('[data-ent-step]').forEach(function (el) {
@@ -3210,7 +3323,206 @@ body.topbar-light .ud-sec-label {
       if (numEl) numEl.textContent = entModalSt.step > n ? '✓' : String(n);
     });
 
-    // === STEP 1: ENTITY TYPE, BUSINESS LICENSE UPLOAD & COMPANY INFO ===
+    // === GLOBAL B2B FLOW (US / EU & UK / JAPAN / OTHER — NO BUSINESS LICENSE PDF REQUIRED) ===
+    if (!isCn) {
+      var meta = entGlobalMarketMeta(entModalSt.globalMarket);
+      if (entModalSt.step === 1) {
+        bd.classList.remove('ent-step2-bd');
+        bd.classList.toggle('ent-conflict-open', Boolean(entModalSt.conflictDemo));
+        if (cancel) cancel.textContent = 'Cancel';
+        if (sub) sub.textContent = entModalSt.conflictDemo ? 'Request to Join Workspace' : 'Next: Billing & Activate';
+
+        var domStr = entExtractDomain(entModalSt.globalWorkEmail);
+        var adminEmail = 'admin' + domStr;
+        var gMarkets = [
+          { id: 'us', label: 'United States' },
+          { id: 'eu', label: 'EU / UK' },
+          { id: 'jp', label: 'Japan' },
+          { id: 'other', label: 'Other' }
+        ];
+
+        bd.innerHTML =
+          '<div class="cr-ob-sec">' +
+            '<div class="cr-ob-sec-hd">' +
+              '<span class="cr-ob-sec-t">Country / Tax Jurisdiction</span>' +
+              '<div class="cr-ob-seg" role="group" aria-label="Country or tax jurisdiction">' +
+                gMarkets.map(function (m) {
+                  return '<button type="button" data-ent-gmarket="' + m.id + '"' + (entModalSt.globalMarket === m.id ? ' class="active"' : '') + '>' + m.label + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="cr-ob-ver-card ent-tax-card' + (entModalSt.globalTaxVerified ? ' verified' : '') + '">' +
+              '<div class="cr-ob-sec-hd">' +
+                '<span class="cr-ob-sec-t" style="font-size:13px">' + escA(meta.cardTitle) + '</span>' +
+                '<span class="ent-tax-tag' + (entModalSt.globalTaxVerified ? ' ok' : '') + '">' + escA(entModalSt.globalTaxVerified ? meta.verifiedTag : meta.cardTag) + '</span>' +
+              '</div>' +
+              (meta.hasVerify
+                ? '<div class="ent-tax-row">' +
+                    '<input id="ent-gtax" class="cr-ob-in ent-mono" type="text" value="' + escA(entModalSt.globalTaxId) + '" placeholder="' + escA(meta.taxPh) + '" aria-label="' + escA(meta.taxLabel) + '" />' +
+                    (!entModalSt.globalTaxVerified
+                      ? '<button type="button" class="cr-ob-ver-btn" id="ent-gverify">' + escA(meta.verifyBtn) + '</button>'
+                      : '<span class="cr-ob-ver-badge">' + escA(meta.verifiedBadge) + '</span>') +
+                  '</div>'
+                : '<input id="ent-gtax" class="cr-ob-in ent-mono" type="text" value="' + escA(entModalSt.globalTaxId) + '" placeholder="' + escA(meta.taxPh) + '" aria-label="' + escA(meta.taxLabel) + '" />') +
+            '</div>' +
+            '<div class="cr-ob-grid2">' +
+              '<div class="cr-ob-field">' +
+                '<label for="ent-gname">Company Legal Name *</label>' +
+                '<input id="ent-gname" class="cr-ob-in" type="text" required value="' + escA(entModalSt.globalCompanyName) + '" placeholder="' + escA(meta.namePh) + '" />' +
+              '</div>' +
+              '<div class="cr-ob-field">' +
+                '<label for="ent-gworkemail"><span>Work Email *</span><button type="button" class="ent-inline-link" id="ent-conflict-tog">' + (entModalSt.conflictDemo ? 'Back to normal' : 'Demo: Team already exists') + '</button></label>' +
+                '<input id="ent-gworkemail" class="cr-ob-in" type="email" required value="' + escA(entModalSt.globalWorkEmail) + '" placeholder="' + escA(meta.emailPh) + '" />' +
+              '</div>' +
+            '</div>' +
+            '<div class="cr-ob-field">' +
+              '<label for="ent-gaddr">Registered / Billing Address *</label>' +
+              '<input id="ent-gaddr" class="cr-ob-in" type="text" required value="' + escA(entModalSt.globalAddress) + '" placeholder="' + escA(meta.addrPh) + '" />' +
+            '</div>' +
+          '</div>' +
+          (entModalSt.conflictDemo
+            ? '<div class="cr-ob-ver-card verified ent-conflict-card">' +
+                '<div class="ent-conflict-title">Workspace found for ' + escA(domStr) + '</div>' +
+                '<div class="ent-conflict-desc">Your company already has an active Enterprise Workspace managed by ' + escA(adminEmail) + '. Request access to share seats, invoices, and commercial licenses.</div>' +
+                '<div class="cr-ob-ver-row">' +
+                  '<button type="button" class="cr-ob-ver-btn" id="ent-req-join">Request to Join Workspace</button>' +
+                  '<button type="button" class="cr-ob-ver-btn sec" id="ent-appeal-admin">Transfer Workspace Admin</button>' +
+                '</div>' +
+              '</div>'
+            : '');
+
+        bd.querySelectorAll('[data-ent-gmarket]').forEach(function (b) {
+          b.onclick = function () {
+            var prevMeta = entGlobalMarketMeta(entModalSt.globalMarket);
+            entModalSt.globalMarket = b.getAttribute('data-ent-gmarket');
+            entModalSt.globalTaxId = '';
+            entModalSt.globalTaxVerified = false;
+            entModalSt.globalCompanyName = '';
+            entModalSt.globalAddress = '';
+            if (entModalSt.globalWorkEmail === prevMeta.emailPh) entModalSt.globalWorkEmail = '';
+            renderEnterpriseCertModal();
+          };
+        });
+        var gTaxIn = document.getElementById('ent-gtax');
+        if (gTaxIn) gTaxIn.oninput = function () {
+          entModalSt.globalTaxId = gTaxIn.value;
+          entModalSt.globalTaxVerified = false;
+        };
+        var gVerBtn = document.getElementById('ent-gverify');
+        if (gVerBtn) gVerBtn.onclick = function () {
+          if (!entModalSt.globalTaxId.trim()) entModalSt.globalTaxId = meta.demoTax;
+          entModalSt.globalCompanyName = meta.demoCompany;
+          entModalSt.globalAddress = meta.demoAddr;
+          if (!entModalSt.globalWorkEmail.trim()) entModalSt.globalWorkEmail = meta.emailPh;
+          entModalSt.globalTaxVerified = true;
+          renderEnterpriseCertModal();
+        };
+        var gNameIn = document.getElementById('ent-gname');
+        if (gNameIn) gNameIn.oninput = function () { entModalSt.globalCompanyName = gNameIn.value; };
+        var gWeIn = document.getElementById('ent-gworkemail');
+        if (gWeIn) gWeIn.oninput = function () { entModalSt.globalWorkEmail = gWeIn.value; };
+        var gAddrIn = document.getElementById('ent-gaddr');
+        if (gAddrIn) gAddrIn.oninput = function () { entModalSt.globalAddress = gAddrIn.value; };
+        var gcTog = document.getElementById('ent-conflict-tog');
+        if (gcTog) gcTog.onclick = function () {
+          entModalSt.conflictDemo = !entModalSt.conflictDemo;
+          if (entModalSt.conflictDemo && !entModalSt.globalWorkEmail.trim()) {
+            entModalSt.globalWorkEmail = 'alex@deepspace.io';
+          }
+          if (entModalSt.conflictDemo && !entModalSt.globalCompanyName.trim()) {
+            entModalSt.globalCompanyName = meta.demoCompany;
+          }
+          if (entModalSt.conflictDemo && !entModalSt.globalAddress.trim()) {
+            entModalSt.globalAddress = meta.demoAddr;
+          }
+          renderEnterpriseCertModal();
+        };
+        var gReqJoin = document.getElementById('ent-req-join');
+        if (gReqJoin) gReqJoin.onclick = function () {
+          closeEnterpriseCertModal();
+          showShellToast('Join request sent to ' + adminEmail + ' for ' + domStr, 'info');
+        };
+        var gAppeal = document.getElementById('ent-appeal-admin');
+        if (gAppeal) gAppeal.onclick = function () {
+          closeEnterpriseCertModal();
+          showShellToast('Workspace admin transfer request started for ' + domStr + ' (1 business day review)', 'info');
+        };
+        return;
+      }
+
+      // === GLOBAL STEP 2: BILLING CONTACT, FAB-STYLE REVENUE TIER & AGREEMENT ===
+      bd.classList.remove('ent-conflict-open');
+      bd.classList.add('ent-step2-bd');
+      if (cancel) cancel.textContent = '← Back';
+      if (sub) sub.textContent = 'Complete & Activate Workspace';
+      var taxSummary = entModalSt.globalTaxId.trim()
+        ? '（<span class="ent-mono">' + escA(entModalSt.globalTaxId.trim()) + '</span>' + (entModalSt.globalTaxVerified ? ' · Verified' : '') + '）'
+        : '';
+
+      bd.innerHTML =
+        '<div class="cr-ob-lockbar">' +
+          '<span><span class="cr-ob-lockbar-ok">✓</span><strong>' + escA(entModalSt.globalCompanyName) + '</strong>' + taxSummary + '</span>' +
+          '<span class="cr-ob-lockbar-r">' + escA(meta.badge) + '</span>' +
+        '</div>' +
+        '<div class="cr-ob-ver-card ent-g2-card">' +
+          '<div class="cr-ob-grid2">' +
+            '<div class="cr-ob-field">' +
+              '<label for="ent-cname">Authorized Contact *</label>' +
+              '<input id="ent-cname" class="cr-ob-in" type="text" required value="' + escA(entModalSt.globalContactName) + '" placeholder="Full name" />' +
+            '</div>' +
+            '<div class="cr-ob-field">' +
+              '<label for="ent-email">Billing / Invoice Email *</label>' +
+              '<input id="ent-email" class="cr-ob-in" type="email" required value="' + escA(entModalSt.globalBillingEmail) + '" placeholder="billing@company.com" />' +
+            '</div>' +
+            '<div class="cr-ob-field">' +
+              '<label for="ent-role">Department / Role (Optional)</label>' +
+              '<input id="ent-role" class="cr-ob-in" type="text" value="' + escA(entModalSt.globalRole) + '" placeholder="e.g. Art Director / Procurement" />' +
+            '</div>' +
+            '<div class="cr-ob-field">' +
+              '<label for="ent-gaddr2">Registered / Billing Address</label>' +
+              '<input id="ent-gaddr2" class="cr-ob-in" type="text" value="' + escA(entModalSt.globalAddress) + '" placeholder="' + escA(meta.addrPh) + '" />' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cr-ob-sec ent-tier-sec">' +
+          '<div class="cr-ob-sec-hd">' +
+            '<span class="cr-ob-sec-t" style="font-size:13px">Commercial License Tier</span>' +
+            '<span class="cr-ob-sec-s">Self-declared · No paperwork required</span>' +
+          '</div>' +
+          '<div class="cr-ob-grid2">' +
+            '<button type="button" class="cr-ob-tax-opt' + (entModalSt.globalRevenueTier === 'indie' ? ' active' : '') + '" data-ent-gtier="indie">' +
+              '<span class="cr-ob-tax-t">Small Studio (≤ $100K / yr)</span>' +
+              '<span class="cr-ob-tax-s">Standard commercial team license</span>' +
+            '</button>' +
+            '<button type="button" class="cr-ob-tax-opt' + (entModalSt.globalRevenueTier === 'studio' ? ' active' : '') + '" data-ent-gtier="studio">' +
+              '<span class="cr-ob-tax-t">Studio / Enterprise (&gt; $100K / yr)</span>' +
+              '<span class="cr-ob-tax-s">Full commercial license · Unlimited project seats</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (entModalSt.agreed ? ' checked' : '') + ' /><span>I agree to the PBRMAX Enterprise Commercial License &amp; Tax Invoicing Terms</span></label>';
+
+      var gcnIn = document.getElementById('ent-cname');
+      if (gcnIn) gcnIn.oninput = function () { entModalSt.globalContactName = gcnIn.value; };
+      var gemIn = document.getElementById('ent-email');
+      if (gemIn) gemIn.oninput = function () { entModalSt.globalBillingEmail = gemIn.value; };
+      var grlIn = document.getElementById('ent-role');
+      if (grlIn) grlIn.oninput = function () { entModalSt.globalRole = grlIn.value; };
+      var ga2In = document.getElementById('ent-gaddr2');
+      if (ga2In) ga2In.oninput = function () { entModalSt.globalAddress = ga2In.value; };
+      bd.querySelectorAll('[data-ent-gtier]').forEach(function (b) {
+        b.onclick = function () {
+          entModalSt.globalRevenueTier = b.getAttribute('data-ent-gtier');
+          renderEnterpriseCertModal();
+        };
+      });
+      var gagIn = document.getElementById('ent-agree');
+      if (gagIn) gagIn.onchange = function () { entModalSt.agreed = gagIn.checked; };
+      return;
+    }
+
+    // === CN STEP 1: ENTITY TYPE, BUSINESS LICENSE UPLOAD & COMPANY INFO ===
+    bd.classList.remove('ent-step2-bd');
     if (entModalSt.step === 1) {
       bd.classList.toggle('ent-conflict-open', Boolean(entModalSt.conflictDemo));
       if (cancel) cancel.textContent = isCn ? '暂不认证' : 'Cancel';
@@ -3393,12 +3705,23 @@ body.topbar-light .ud-sec-label {
     entModalSt.entityType = cur.entityType || 'enterprise';
     entModalSt.uploaded = Boolean(cur.licenseFileName);
     entModalSt.licenseFileName = cur.licenseFileName || '';
-    entModalSt.entityName = cur.entityName || '';
-    entModalSt.creditCode = cur.creditCode || '';
-    entModalSt.contactName = cur.contactName || '林蔚';
+    entModalSt.entityName = cur.region === 'global' ? '' : (cur.entityName || '');
+    entModalSt.creditCode = cur.region === 'global' ? '' : (cur.creditCode || '');
+    entModalSt.contactName = cur.region === 'global' ? '林蔚' : (cur.contactName || '林蔚');
     entModalSt.contactPhone = cur.contactPhone || '138****6620';
-    entModalSt.contactEmail = cur.contactEmail || '';
-    entModalSt.contactRole = cur.contactRole || '';
+    entModalSt.contactEmail = cur.region === 'global' ? '' : (cur.contactEmail || '');
+    entModalSt.contactRole = cur.region === 'global' ? '' : (cur.contactRole || '');
+    // Global fields
+    entModalSt.globalMarket = cur.globalMarket || 'eu';
+    entModalSt.globalTaxId = cur.region === 'global' ? (cur.creditCode || '') : '';
+    entModalSt.globalTaxVerified = Boolean(cur.region === 'global' && cur.creditCode && (cur.globalMarket === 'eu' || cur.globalMarket === 'jp'));
+    entModalSt.globalCompanyName = cur.region === 'global' ? (cur.entityName || '') : '';
+    entModalSt.globalAddress = cur.globalAddress || '';
+    entModalSt.globalWorkEmail = cur.globalWorkEmail || '';
+    entModalSt.globalContactName = cur.region === 'global' ? (cur.contactName || 'Alex Lin') : 'Alex Lin';
+    entModalSt.globalBillingEmail = cur.region === 'global' ? (cur.contactEmail || '') : '';
+    entModalSt.globalRole = cur.region === 'global' ? (cur.contactRole || '') : '';
+    entModalSt.globalRevenueTier = cur.globalRevenueTier || 'studio';
     entModalSt.conflictDemo = false;
     entModalSt.agreed = true;
     entModalSt.reason = (opts && opts.reason) || '';
@@ -3414,23 +3737,15 @@ body.topbar-light .ud-sec-label {
   var entRegCn = document.getElementById('ent-reg-cn');
   if (entRegCn) entRegCn.addEventListener('click', function () {
     entModalSt.region = 'cn';
-    if (entModalSt.uploaded) {
-      var demo = entDemoProfile('cn', entModalSt.entityType);
-      entModalSt.licenseFileName = demo.file;
-      entModalSt.entityName = demo.name;
-      entModalSt.creditCode = demo.code;
-    }
+    entModalSt.step = 1;
+    entModalSt.conflictDemo = false;
     renderEnterpriseCertModal();
   });
   var entRegGl = document.getElementById('ent-reg-global');
   if (entRegGl) entRegGl.addEventListener('click', function () {
     entModalSt.region = 'global';
-    if (entModalSt.uploaded) {
-      var demo = entDemoProfile('global', entModalSt.entityType);
-      entModalSt.licenseFileName = demo.file;
-      entModalSt.entityName = demo.name;
-      entModalSt.creditCode = demo.code;
-    }
+    entModalSt.step = 1;
+    entModalSt.conflictDemo = false;
     renderEnterpriseCertModal();
   });
   document.querySelectorAll('[data-ent-step]').forEach(function (el) {
@@ -3456,21 +3771,79 @@ body.topbar-light .ud-sec-label {
     entForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var isCn = entModalSt.region === 'cn';
+      var today = new Date().toISOString().slice(0, 10);
+
+      // Global B2B submit path
+      if (!isCn) {
+        var meta = entGlobalMarketMeta(entModalSt.globalMarket);
+        if (entModalSt.step === 1) {
+          if (entModalSt.conflictDemo) {
+            var domStr = entExtractDomain(entModalSt.globalWorkEmail);
+            closeEnterpriseCertModal();
+            showShellToast('Join request sent to admin' + domStr + ' for ' + domStr, 'info');
+            return;
+          }
+          var gName = (entModalSt.globalCompanyName || '').trim();
+          var gWe = (entModalSt.globalWorkEmail || '').trim();
+          var gAddr = (entModalSt.globalAddress || '').trim();
+          if (!gName || !gWe || gWe.indexOf('@') === -1 || !gAddr) {
+            showShellToast('Please enter company legal name, valid work email, and billing address', 'warn');
+            return;
+          }
+          if (!entModalSt.globalBillingEmail.trim()) entModalSt.globalBillingEmail = gWe;
+          entModalSt.step = 2;
+          renderEnterpriseCertModal();
+          return;
+        }
+        var gContact = (entModalSt.globalContactName || '').trim();
+        var gBill = (entModalSt.globalBillingEmail || '').trim();
+        if (!gContact || !gBill || gBill.indexOf('@') === -1) {
+          showShellToast('Please enter authorized contact name and valid billing email', 'warn');
+          return;
+        }
+        if (!entModalSt.agreed) {
+          showShellToast('Please agree to the Enterprise Commercial License & Tax Invoicing Terms', 'warn');
+          return;
+        }
+        var finalName = entModalSt.globalCompanyName.trim();
+        saveEnterpriseCert({
+          status: 'verified',
+          region: 'global',
+          entityType: 'enterprise',
+          globalMarket: entModalSt.globalMarket,
+          entityName: finalName,
+          creditCode: entModalSt.globalTaxId.trim() || meta.label,
+          globalAddress: entModalSt.globalAddress.trim(),
+          globalWorkEmail: entModalSt.globalWorkEmail.trim(),
+          globalRevenueTier: entModalSt.globalRevenueTier,
+          licenseFileName: '',
+          contactName: gContact,
+          contactPhone: '',
+          contactEmail: gBill,
+          contactRole: (entModalSt.globalRole || '').trim(),
+          certifiedAt: today
+        });
+        closeEnterpriseCertModal();
+        try {
+          iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'enterprise' }, '*');
+        } catch (_) {}
+        updateRailCredits(undefined, 'enterprise');
+        showShellToast('Business verified! Switched to "' + finalName + '" workspace.');
+        return;
+      }
+
+      // CN submit path (unchanged)
       if (entModalSt.step === 1) {
         if (entModalSt.conflictDemo) {
-          var conflictOrg = isCn ? '深空互动娱乐有限公司' : 'DeepSpace Interactive Ltd.';
+          var conflictOrg = '深空互动娱乐有限公司';
           closeEnterpriseCertModal();
-          showShellToast(isCn
-            ? '已向管理员 138****1234 发送加入申请，通过后即可切换至「' + conflictOrg + '」共享企业资产库'
-            : 'Join request sent to admin 138****1234 for ' + conflictOrg, 'info');
+          showShellToast('已向管理员 138****1234 发送加入申请，通过后即可切换至「' + conflictOrg + '」共享企业资产库', 'info');
           return;
         }
         var nameVal = (entModalSt.entityName || '').trim();
         var codeVal = (entModalSt.creditCode || '').trim();
         if (!nameVal || !codeVal) {
-          showShellToast(isCn
-            ? '请上传营业执照（或填写企业全称与统一社会信用代码）'
-            : 'Please upload your registration document or fill legal name and ID', 'warn');
+          showShellToast('请上传营业执照（或填写企业全称与统一社会信用代码）', 'warn');
           return;
         }
         entModalSt.step = 2;
@@ -3480,17 +3853,16 @@ body.topbar-light .ud-sec-label {
       var cNameVal = (entModalSt.contactName || '').trim();
       var cPhoneVal = (entModalSt.contactPhone || '').trim();
       if (!cNameVal || !cPhoneVal) {
-        showShellToast(isCn ? '请填写授权联系人姓名与联系手机号' : 'Please enter authorized contact name and phone', 'warn');
+        showShellToast('请填写授权联系人姓名与联系手机号', 'warn');
         return;
       }
       if (!entModalSt.agreed) {
-        showShellToast(isCn ? '请先勾选同意企业空间商业授权与开票服务协议' : 'Please agree to the Enterprise Terms first', 'warn');
+        showShellToast('请先勾选同意企业空间商业授权与开票服务协议', 'warn');
         return;
       }
-      var today = new Date().toISOString().slice(0, 10);
       saveEnterpriseCert({
         status: 'verified',
-        region: entModalSt.region,
+        region: 'cn',
         entityType: entModalSt.entityType,
         entityName: entModalSt.entityName.trim(),
         creditCode: entModalSt.creditCode.trim(),
@@ -3506,9 +3878,7 @@ body.topbar-light .ud-sec-label {
         iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'enterprise' }, '*');
       } catch (_) {}
       updateRailCredits(undefined, 'enterprise');
-      showShellToast(isCn
-        ? '企业主体工商核验通过！已切换至「' + entModalSt.entityName.trim() + '」企业空间'
-        : 'Business verified! Switched to "' + entModalSt.entityName.trim() + '" workspace.');
+      showShellToast('企业主体工商核验通过！已切换至「' + entModalSt.entityName.trim() + '」企业空间');
     });
   }
 
