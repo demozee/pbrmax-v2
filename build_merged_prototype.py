@@ -5205,8 +5205,21 @@ function inPort(n) {
     OUT.write_text(out_html, encoding="utf-8")
     print(f"Wrote merged Flowith-shell prototype: {OUT} ({OUT.stat().st_size:,} bytes)")
 
-    # Keep standalone mcp/index.html strictly synced from canonical mcp_v2.html so the two never drift.
+    # Keep standalone mcp/index.html & auth/index.html strictly synced from canonical pages.
     sync_standalone_mcp()
+    sync_standalone_auth()
+
+
+def sync_standalone_auth():
+    src_path = ROOT / "auth_review_v2.html"
+    dst_path = ROOT / "auth" / "index.html"
+    if not src_path.exists():
+        return
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    out = src_path.read_text(encoding="utf-8")
+    out = re.sub(r"""(href|src|poster)=(["'])((?:assets|pbrmax_ui_tokens\.css|pbrmax-workshop-merged\.html))""", r"\1=\2../\3", out)
+    dst_path.write_text(out, encoding="utf-8")
+    print(f"Synced standalone Auth Review page: {dst_path} ({dst_path.stat().st_size:,} bytes)")
 
 
 def sync_standalone_mcp():

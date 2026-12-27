@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PBRMAX · 登录注册与认证开发评审台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../pbrmax_ui_tokens.css" />
+<style>
+:root {
+  color-scheme: dark;
+  --rv-bg: #0A0A0A;
+  --rv-bar: #121212;
+  --rv-surface: #181818;
+  --rv-surface-2: #222222;
+  --rv-line: #262626;
+  --rv-line-strong: #3A3A3A;
+  --rv-t1: #FFFFFF;
+  --rv-t2: #B8B8B8;
+  --rv-t3: #7A7A7A;
+  --rv-blue: #2FB1FF;
+  --rv-green: #33CD96;
+  --rv-warn: #FBE94E;
+  --rv-sans: "PingFang SC", "Geist", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --rv-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  background: var(--rv-bg); color: var(--rv-t1);
+  font-family: var(--rv-sans); -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font-family: inherit; }
+button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outline-offset: 2px; }
+
+/* === STICKY REVIEW WORKBENCH HEADER === */
+.rv-header {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(18, 18, 18, 0.94); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--rv-line);
+}
+.rv-row1 {
+  height: 54px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.rv-brand { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+.rv-brand img { height: 15px; width: auto; display: block; filter: invert(1); }
+.rv-badge {
+  font-family: var(--rv-mono); font-size: 11px; color: var(--rv-t2);
+  padding: 2px 9px; border-radius: 999px;
+  background: var(--rv-surface-2); border: 1px solid var(--rv-line-strong);
+  white-space: nowrap;
+}
+.rv-tabs {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px; border-radius: 10px;
+  background: var(--rv-bg); border: 1px solid var(--rv-line);
+}
+.rv-tab {
+  height: 30px; padding: 0 14px; border-radius: 7px;
+  font-size: 13px; font-weight: 500; color: var(--rv-t3);
+  transition: background-color 120ms, color 120ms; white-space: nowrap;
+}
+.rv-tab:hover { color: var(--rv-t1); }
+.rv-tab.active { background: var(--rv-surface-2); color: var(--rv-t1); font-weight: 600; }
+.rv-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.rv-act-btn {
+  height: 30px; padding: 0 12px; border-radius: 8px;
+  font-size: 12.5px; font-weight: 500; color: var(--rv-t2);
+  background: var(--rv-surface); border: 1px solid var(--rv-line);
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  transition: background-color 120ms, border-color 120ms, color 120ms; white-space: nowrap;
+}
+.rv-act-btn:hover { background: var(--rv-surface-2); border-color: var(--rv-line-strong); color: var(--rv-t1); }
+
+/* === DYNAMIC STATE CONTROLLER BAR === */
+.rv-row2 {
+  min-height: 46px; padding: 8px 24px;
+  border-top: 1px solid var(--rv-line);
+  background: #0F0F0F;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px;
+}
+.rv-ctrl-grp { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rv-ctrl-lbl {
+  font-size: 11.5px; font-weight: 500; color: var(--rv-t3);
+  margin-right: 2px; white-space: nowrap;
+}
+.rv-pill {
+  height: 26px; padding: 0 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 500; color: var(--rv-t2);
+  background: var(--rv-surface); border: 1px solid var(--rv-line);
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  transition: border-color 120ms, color 120ms, background-color 120ms;
+}
+.rv-pill:hover { border-color: var(--rv-line-strong); color: var(--rv-t1); }
+.rv-pill.active {
+  background: var(--rv-t1); color: #0A0A0A; border-color: var(--rv-t1); font-weight: 600;
+}
+.rv-sep { width: 1px; height: 18px; background: var(--rv-line); }
+
+/* === MAIN PREVIEW STAGE === */
+.rv-main {
+  max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.rv-stage {
+  position: relative; width: 100%; min-height: 620px;
+  padding: 36px 24px;
+  border-radius: 16px;
+  background-color: #080808;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid var(--rv-line);
+  display: flex; align-items: center; justify-content: center;
+  overflow-x: auto;
+}
+.rv-stage-meta {
+  position: absolute; top: 12px; left: 16px; right: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  pointer-events: none;
+}
+.rv-stage-tag {
+  font-family: var(--rv-mono); font-size: 11px; color: var(--rv-t3);
+  font-variant-numeric: tabular-nums;
+}
+.rv-overlay-wrap {
+  position: fixed; inset: 0; z-index: 9500;
+  background: rgba(0, 0, 0, 0.76); padding: 24px;
+  display: flex; align-items: center; justify-content: center;
+}
+.rv-overlay-tip {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 9510;
+  font-size: 12px; color: var(--rv-t2);
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(24, 24, 24, 0.9); border: 1px solid var(--rv-line-strong);
+}
+
+/* === CANONICAL SPLIT LOGIN MODAL (940x576, LEFT 480px VIDEO) === */
+.auth-shell {
+  position: relative; width: min(940px, 94vw);
+  display: flex; align-items: stretch; flex-shrink: 0;
+}
+.auth-card {
+  width: 100%; min-height: 576px; max-height: calc(100vh - 48px);
+  border-radius: 20px; overflow: hidden;
+  display: grid; grid-template-columns: 480px minmax(0, 1fr);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85);
+  background: var(--auth-light-bg);
+}
+.auth-x {
+  position: absolute; top: 0; right: -48px; z-index: 5;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #2E2E2E; color: #EAEAEA;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color 130ms, color 130ms;
+}
+.auth-x:hover { background: #464646; color: #FFFFFF; }
+.auth-visual {
+  position: relative; background: #0A0A0A; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-visual-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 41% 50%; display: block;
+}
+.auth-visual::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: rgba(0, 0, 0, 0.28);
+}
+.auth-visual-foot {
+  position: relative; z-index: 2; padding: 0 56px;
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-slogan {
+  font-family: "PBRMAXSans", "Geist", sans-serif;
+  font-size: 12px; font-weight: 400; letter-spacing: 0.04em; line-height: 1.2;
+  color: #FFFFFF; white-space: nowrap; text-align: center;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
+}
+.auth-panel {
+  position: relative; background: var(--auth-light-bg); color: var(--auth-light-ink);
+  padding: 24px 44px 28px;
+  display: flex; flex-direction: column; justify-content: center;
+  overflow-y: auto;
+}
+.auth-site-bar {
+  position: absolute; top: 18px; right: 20px;
+  display: inline-flex; padding: 2px; border-radius: 999px;
+  background: var(--auth-light-field);
+}
+.auth-site-btn {
+  height: 24px; padding: 0 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 500; color: var(--auth-light-sub);
+  transition: background-color 120ms, color 120ms;
+}
+.auth-site-btn.active {
+  background: var(--auth-light-bg); color: var(--auth-light-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+.auth-inner {
+  width: 100%; max-width: 344px; margin: 16px auto 0;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.auth-title {
+  margin: 0 0 2px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
+  color: var(--auth-light-ink); text-align: center; line-height: 1.3;
+}
+.auth-reason-light {
+  padding: 9px 13px; border-radius: 12px;
+  background: var(--auth-light-field); color: var(--auth-light-sub);
+  font-size: 12px; line-height: 1.5; text-align: center;
+}
+.auth-pill-wrap {
+  display: flex; align-items: center; height: 46px; border-radius: 999px;
+  background: var(--auth-light-field); padding: 0 18px;
+  border: 1.5px solid transparent; transition: border-color 140ms, background-color 140ms;
+}
+.auth-pill-wrap:focus-within {
+  background: var(--auth-light-bg); border-color: var(--auth-light-ink);
+}
+.auth-pill-prefix {
+  font-family: var(--rv-mono); font-size: 13.5px; font-weight: 600;
+  color: var(--auth-light-ink); padding-right: 11px; margin-right: 11px;
+  border-right: 1px solid var(--auth-light-line); flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.auth-pill-input {
+  width: 100%; height: 100%; border: none; background: transparent; outline: none;
+  color: var(--auth-light-ink); font-size: 14px; font-family: inherit;
+}
+.auth-pill-input::placeholder { color: var(--auth-light-muted); }
+.auth-otp-row { display: flex; align-items: center; gap: 10px; }
+.auth-otp-row .auth-pill-wrap { flex: 1; min-width: 0; }
+.auth-send-pill {
+  height: 46px; padding: 0 18px; border-radius: 999px; flex-shrink: 0;
+  background: #2FB1FF; color: #000000; font-size: 13.5px; font-weight: 600;
+  white-space: nowrap; transition: filter 130ms, opacity 130ms;
+  font-variant-numeric: tabular-nums;
+}
+.auth-send-pill:hover:not(:disabled) { filter: brightness(0.95); }
+.auth-send-pill:disabled { opacity: 0.55; cursor: not-allowed; }
+.auth-pri-pill {
+  width: 100%; height: 46px; border-radius: 999px;
+  background: #2FB1FF; color: #000000; font-size: 14.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: filter 130ms;
+}
+.auth-pri-pill:hover { filter: brightness(0.95); }
+.auth-sec-pill {
+  width: 100%; height: 46px; border-radius: 999px;
+  background: var(--auth-light-field); color: var(--auth-light-ink);
+  font-size: 14px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  transition: background-color 130ms;
+}
+.auth-sec-pill:hover { background: var(--auth-light-field-hover); }
+.auth-google-pill {
+  width: 100%; height: 46px; border-radius: 999px;
+  background: var(--auth-light-bg); color: var(--auth-light-ink);
+  border: 1px solid var(--auth-light-line);
+  font-size: 14px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  transition: background-color 130ms, border-color 130ms;
+}
+.auth-google-pill:hover { background: var(--auth-light-field); border-color: var(--auth-light-muted); }
+.auth-div-row {
+  display: flex; align-items: center; gap: 12px; margin: 2px 0;
+  font-size: 12px; color: var(--auth-light-muted);
+}
+.auth-div-row::before, .auth-div-row::after {
+  content: ""; flex: 1; height: 1px; background: var(--auth-light-line);
+}
+.auth-qr-box {
+  width: 184px; height: 184px; margin: 4px auto; padding: 12px;
+  border-radius: 16px; background: var(--auth-light-bg);
+  border: 1px solid var(--auth-light-line);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: border-color 140ms, transform 140ms;
+}
+.auth-qr-box:hover { border-color: #2FB1FF; transform: scale(1.02); }
+.auth-qr-hint { font-size: 12.5px; color: var(--auth-light-sub); text-align: center; line-height: 1.5; }
+.auth-back-link {
+  margin: 0 auto; font-size: 12.5px; font-weight: 500; color: var(--auth-light-sub);
+  transition: color 120ms;
+}
+.auth-back-link:hover { color: var(--auth-light-ink); }
+.auth-terms {
+  margin-top: 6px; font-size: 11.5px; color: var(--auth-light-muted);
+  text-align: center; line-height: 1.6;
+}
+.auth-terms span.lnk { color: var(--auth-light-link); }
+.auth-demo-reset {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11px; color: var(--auth-light-muted); cursor: pointer; user-select: none;
+}
+.auth-demo-reset input { width: 13px; height: 13px; accent-color: #2FB1FF; cursor: pointer; }
+@media (max-width: 1060px) {
+  .auth-x { top: 14px; right: 14px; background: var(--auth-light-field); color: var(--auth-light-ink); }
+  .auth-x:hover { background: var(--auth-light-field-hover); color: var(--auth-light-ink); }
+}
+
+/* === CANONICAL WHITE 820x690 CERTIFICATION MODAL (.cr-ob-* + .ent-*) === */
+.cr-ob-dlg {
+  width: min(820px, 94vw); height: min(690px, 88vh); flex-shrink: 0;
+  border-radius: 20px; background: var(--auth-light-bg);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.56);
+  display: flex; flex-direction: column; overflow: hidden;
+  color: var(--auth-light-ink); font-family: var(--rv-sans);
+}
+.cr-ob-hd {
+  padding: 24px 34px 18px; border-bottom: 1px solid var(--auth-light-line);
+  background: var(--auth-light-bg);
+  display: flex; flex-direction: column; gap: 18px; flex-shrink: 0;
+}
+.cr-ob-hd-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.cr-ob-hd h2 { margin: 0; font-size: 21px; font-weight: 700; color: var(--auth-light-ink); letter-spacing: -0.02em; }
+.cr-ob-hd p { margin: 5px 0 0; font-size: 13px; color: var(--auth-light-sub); line-height: 1.45; }
+.cr-ob-hd-r { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.cr-ob-reg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--auth-light-field); }
+.cr-ob-reg button {
+  height: 26px; padding: 0 12px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 500; color: var(--auth-light-sub);
+  transition: background-color 120ms, color 120ms, box-shadow 120ms;
+}
+.cr-ob-reg button.active {
+  background: var(--auth-light-bg); color: var(--auth-light-ink); font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.cr-ob-close {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  background: var(--auth-light-field); color: var(--auth-light-sub);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color 120ms, color 120ms;
+}
+.cr-ob-close:hover { background: var(--auth-light-field-hover); color: var(--auth-light-ink); }
+.cr-ob-steps { display: flex; align-items: center; gap: 10px; }
+.cr-ob-step {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500; color: var(--auth-light-muted);
+  background: transparent; border: 0; padding: 0; cursor: pointer;
+  transition: color 120ms; white-space: nowrap;
+}
+.cr-ob-step.active { color: var(--auth-light-ink); font-weight: 600; }
+.cr-ob-step.done { color: var(--auth-light-blue-ink); }
+.cr-ob-snum {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--auth-light-bg); border: 1.5px solid var(--auth-light-line); color: var(--auth-light-muted);
+  font-family: var(--rv-mono); font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.cr-ob-step.active .cr-ob-snum { background: var(--auth-light-ink); border-color: var(--auth-light-ink); color: var(--auth-light-bg); }
+.cr-ob-step.done .cr-ob-snum { background: var(--auth-light-bg); border-color: var(--auth-light-blue-border); color: var(--auth-light-blue-ink); }
+.cr-ob-sline { flex: 1; height: 1px; background: var(--auth-light-line); max-width: 96px; }
+.cr-ob-sline.done { background: var(--auth-light-blue-border); }
+
+.cr-ob-bd {
+  padding: 24px 34px 26px; overflow-y: auto; flex: 1; min-height: 0;
+  background: var(--auth-light-bg);
+  display: flex; flex-direction: column; gap: 20px;
+  scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.14) transparent;
+}
+.cr-ob-bd::-webkit-scrollbar { width: 5px; }
+.cr-ob-bd::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.14); border-radius: 999px; }
+.cr-ob-sec { display: flex; flex-direction: column; gap: 13px; }
+.cr-ob-sec-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cr-ob-sec-t { font-size: 14px; font-weight: 600; color: var(--auth-light-ink); }
+.cr-ob-sec-s { font-size: 12px; color: var(--auth-light-sub); }
+.cr-ob-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cr-ob-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.cr-ob-field { display: flex; flex-direction: column; gap: 7px; }
+.cr-ob-field label {
+  font-size: 12.5px; font-weight: 600; color: var(--auth-light-ink);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.cr-ob-lbl-sub { font-size: 11.5px; font-weight: 400; color: var(--auth-light-muted); }
+.cr-ob-in, .cr-ob-ta {
+  width: 100%; border-radius: 12px;
+  background: var(--auth-light-surface); border: 1px solid var(--auth-light-line);
+  color: var(--auth-light-ink); font-size: 13.5px; outline: none;
+  transition: border-color 130ms, background-color 130ms;
+}
+.cr-ob-in { height: 42px; padding: 0 14px; }
+.cr-ob-ta { min-height: 92px; padding: 11px 14px; resize: none; line-height: 1.6; }
+.cr-ob-in:focus, .cr-ob-ta:focus { background: var(--auth-light-bg); border-color: #2FB1FF; }
+.cr-ob-in::placeholder, .cr-ob-ta::placeholder { color: var(--auth-light-muted); }
+.cr-ob-handle {
+  display: flex; align-items: center; height: 42px; border-radius: 12px;
+  background: var(--auth-light-surface); border: 1px solid var(--auth-light-line);
+  overflow: hidden; transition: border-color 130ms, background-color 130ms;
+}
+.cr-ob-handle:focus-within { background: var(--auth-light-bg); border-color: #2FB1FF; }
+.cr-ob-prefix {
+  padding: 0 11px 0 13px; height: 100%; display: inline-flex; align-items: center;
+  font-family: var(--rv-mono); font-size: 12.5px; color: var(--auth-light-sub);
+  border-right: 1px solid var(--auth-light-line); white-space: nowrap; flex-shrink: 0;
+  background: var(--auth-light-field);
+}
+.cr-ob-handle input {
+  flex: 1; min-width: 0; height: 100%; padding: 0 12px; border: 0; background: transparent;
+  color: var(--auth-light-ink); font-family: var(--rv-mono); font-size: 13px; outline: none;
+}
+.cr-ob-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cr-ob-chip {
+  height: 32px; padding: 0 13px; border-radius: 999px;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-line);
+  color: var(--auth-light-sub); font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: border-color 120ms, color 120ms;
+}
+.cr-ob-chip:hover { border-color: var(--auth-light-muted); color: var(--auth-light-ink); }
+.cr-ob-chip.active {
+  background: var(--auth-light-bg); border-color: var(--auth-light-blue-border);
+  color: var(--auth-light-blue-ink); font-weight: 600;
+}
+.cr-ob-seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--auth-light-field); width: fit-content; }
+.cr-ob-seg button {
+  height: 32px; padding: 0 14px; border-radius: 8px;
+  font-size: 12.5px; font-weight: 500; color: var(--auth-light-sub);
+  transition: background-color 120ms, color 120ms, box-shadow 120ms;
+}
+.cr-ob-seg button:hover { color: var(--auth-light-ink); }
+.cr-ob-seg button.active {
+  background: var(--auth-light-bg); color: var(--auth-light-ink); font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+.cr-ob-id-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.cr-ob-idslot {
+  position: relative; width: 100%; aspect-ratio: 85.6 / 54;
+  border-radius: 12px; padding: 18px 20px;
+  background: var(--auth-light-bg); border: 1.5px dashed var(--auth-light-line);
+  display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+  cursor: pointer; overflow: hidden; transition: border-color 140ms;
+}
+.cr-ob-idslot:hover, .cr-ob-idslot.uploaded { border-color: var(--auth-light-blue-border); background: var(--auth-light-bg); }
+.cr-ob-idslot.uploaded { border-style: solid; }
+.cr-ob-idslot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cr-ob-idslot-title { font-size: 13.5px; font-weight: 600; color: var(--auth-light-ink); }
+.cr-ob-idslot-tag {
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-line);
+  font-size: 11px; font-weight: 500; color: var(--auth-light-sub);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.cr-ob-idslot.uploaded .cr-ob-idslot-tag {
+  border-color: var(--auth-light-blue-border); color: var(--auth-light-blue-ink); font-weight: 600;
+}
+.cr-ob-idslot-art { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 10px 0; }
+.cr-ob-id-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.cr-ob-id-line { height: 7px; border-radius: 999px; background: var(--auth-light-field); }
+.cr-ob-idslot.uploaded .cr-ob-id-line { background: var(--auth-light-line); }
+.cr-ob-id-face {
+  width: 64px; height: 78px; border-radius: 8px; flex-shrink: 0;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-line);
+  color: var(--auth-light-muted); display: inline-flex; align-items: center; justify-content: center;
+}
+.cr-ob-idslot.uploaded .cr-ob-id-face { border-color: var(--auth-light-blue-border); color: var(--auth-light-blue-ink); }
+.cr-ob-id-emblem {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-line);
+  color: var(--auth-light-muted); display: inline-flex; align-items: center; justify-content: center;
+}
+.cr-ob-idslot.uploaded .cr-ob-id-emblem { border-color: var(--auth-light-blue-border); color: var(--auth-light-blue-ink); }
+.cr-ob-idslot-ft { font-size: 11.5px; color: var(--auth-light-sub); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cr-ob-idslot.uploaded .cr-ob-idslot-ft { color: var(--auth-light-blue-ink); font-weight: 500; }
+.cr-ob-tax-opt {
+  padding: 13px 16px; border-radius: 12px; text-align: left; cursor: pointer;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-line);
+  display: flex; flex-direction: column; gap: 3px; transition: border-color 120ms;
+}
+.cr-ob-tax-opt:hover { border-color: var(--auth-light-muted); }
+.cr-ob-tax-opt.active { border-color: var(--auth-light-blue-border); }
+.cr-ob-tax-t { font-size: 13.5px; font-weight: 600; color: var(--auth-light-ink); }
+.cr-ob-tax-s { font-size: 12px; color: var(--auth-light-sub); }
+.cr-ob-lockbar {
+  padding: 11px 15px; border-radius: 12px;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-blue-border);
+  color: var(--auth-light-ink); font-size: 12.5px; font-weight: 500;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.cr-ob-lockbar-r { color: var(--auth-light-sub); font-weight: 400; font-size: 12px; }
+.cr-ob-lockbar-ok { color: var(--auth-light-blue-ink); font-weight: 600; margin-right: 4px; }
+.cr-ob-ver-card {
+  padding: 18px 20px; border-radius: 12px;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-line);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.cr-ob-ver-card.verified { border-color: var(--auth-light-blue-border); }
+.cr-ob-ver-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cr-ob-ver-btn {
+  height: 42px; padding: 0 16px; border-radius: 12px; flex-shrink: 0;
+  background: var(--auth-light-bg); color: var(--auth-light-blue-ink);
+  border: 1px solid var(--auth-light-blue-border);
+  font-size: 13px; font-weight: 600; white-space: nowrap; transition: border-color 120ms, color 120ms;
+}
+.cr-ob-ver-btn:hover:not(:disabled) { border-color: #2FB1FF; color: var(--auth-light-ink); }
+.cr-ob-ver-btn.sec {
+  color: var(--auth-light-ink); border-color: var(--auth-light-line); font-weight: 500;
+}
+.cr-ob-ver-btn.sec:hover:not(:disabled) { border-color: var(--auth-light-muted); }
+.cr-ob-ver-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 13px; border-radius: 999px;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-blue-border);
+  color: var(--auth-light-blue-ink); font-size: 12.5px; font-weight: 600;
+}
+.cr-ob-ali-grid { display: grid; grid-template-columns: minmax(0, 1fr) 172px; gap: 18px; align-items: center; }
+.cr-ob-qr-card {
+  padding: 14px; border-radius: 12px; background: var(--auth-light-bg);
+  border: 1px solid var(--auth-light-line); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  transition: border-color 120ms;
+}
+.cr-ob-qr-card:hover { border-color: var(--auth-light-blue-border); }
+.cr-ob-qr-cap { font-size: 11.5px; font-weight: 500; color: var(--auth-light-sub); line-height: 1.4; }
+.cr-ob-bank-tag {
+  font-size: 11.5px; font-weight: 500; color: var(--auth-light-blue-ink);
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-blue-border);
+  padding: 2px 9px; border-radius: 999px;
+}
+.cr-ob-agree { display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 12.5px; color: var(--auth-light-sub); user-select: none; }
+.cr-ob-agree input { width: 15px; height: 15px; accent-color: var(--auth-light-ink); cursor: pointer; }
+.cr-ob-ft {
+  padding: 16px 34px 20px; border-top: 1px solid var(--auth-light-line);
+  background: var(--auth-light-bg);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
+}
+.cr-ob-btn-sec {
+  height: 36px; padding: 0 4px; background: transparent; color: var(--auth-light-sub);
+  font-size: 13.5px; font-weight: 500; transition: color 120ms;
+}
+.cr-ob-btn-sec:hover { color: var(--auth-light-ink); }
+.cr-ob-btn-pri {
+  height: 42px; padding: 0 28px; border-radius: 999px;
+  background: var(--auth-light-ink); color: var(--auth-light-bg);
+  font-size: 13.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: opacity 130ms, transform 120ms;
+}
+.cr-ob-btn-pri:hover { opacity: 0.86; }
+
+/* Enterprise-specific helpers (exact match to shell) */
+.ent-lic-slot {
+  position: relative; width: 100%; aspect-ratio: 1.42 / 1;
+  border-radius: 12px; padding: 18px 20px;
+  background: var(--auth-light-bg); border: 1.5px dashed var(--auth-light-line);
+  display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+  cursor: pointer; overflow: hidden; transition: border-color 140ms;
+}
+.ent-lic-slot:hover, .ent-lic-slot.uploaded { border-color: var(--auth-light-blue-border); background: var(--auth-light-bg); }
+.ent-lic-slot.uploaded { border-style: solid; }
+.ent-lic-slot.uploaded .cr-ob-idslot-tag { border-color: var(--auth-light-blue-border); color: var(--auth-light-blue-ink); font-weight: 600; }
+.ent-lic-slot.uploaded .cr-ob-id-line { background: var(--auth-light-line); }
+.ent-lic-slot.uploaded .cr-ob-idslot-ft { color: var(--auth-light-blue-ink); font-weight: 500; }
+.ent-lic-seal {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  background: var(--auth-light-bg); border: 1.5px dashed var(--auth-light-line);
+  color: var(--auth-light-muted); display: inline-flex; align-items: center; justify-content: center;
+}
+.ent-lic-slot.uploaded .ent-lic-seal { border-style: solid; border-color: var(--auth-light-blue-border); color: var(--auth-light-blue-ink); }
+.ent-inline-link { font-size: 12px; font-weight: 500; color: var(--auth-light-blue-ink); background: transparent; border: 0; padding: 0; cursor: pointer; }
+.ent-inline-link:hover { opacity: 0.78; text-decoration: underline; text-underline-offset: 2px; }
+.ent-hint { font-size: 12px; color: var(--auth-light-sub); line-height: 1.45; }
+.ent-mono { font-family: var(--rv-mono); font-variant-numeric: tabular-nums; }
+.ent-conflict-title { font-size: 13.5px; font-weight: 600; color: var(--auth-light-ink); }
+.ent-conflict-desc { font-size: 12.5px; color: var(--auth-light-sub); line-height: 1.55; }
+.ent-conflict-open { gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+.ent-conflict-open .cr-ob-sec { gap: 8px; }
+.ent-conflict-open .ent-lic-slot { aspect-ratio: 2.08 / 1; padding: 14px 18px; }
+.ent-conflict-open .cr-ob-idslot-art { margin: 6px 0; }
+.ent-conflict-card { padding: 12px 16px; gap: 8px; }
+.ent-conflict-card .cr-ob-ver-btn { height: 34px; padding: 0 15px; font-size: 12.5px; }
+.ent-tax-row { display: flex; align-items: center; gap: 10px; }
+.ent-tax-row .cr-ob-in { flex: 1; min-width: 0; }
+.ent-tax-card { padding: 15px 18px; gap: 11px; }
+.ent-conflict-open .ent-tax-card { padding: 10px 16px; gap: 7px; }
+.ent-conflict-open .cr-ob-in { height: 36px; }
+.ent-conflict-open .cr-ob-ver-btn { height: 34px; }
+.ent-conflict-open .cr-ob-field { gap: 4px; }
+.ent-tax-tag { font-size: 11.5px; font-weight: 500; color: var(--auth-light-sub); }
+.ent-tax-tag.ok { color: var(--auth-light-blue-ink); font-weight: 600; }
+.ent-g2-card { padding: 16px 20px; gap: 12px; }
+.ent-tier-sec { gap: 10px; }
+.ent-step2-bd { gap: 16px; padding-top: 20px; padding-bottom: 20px; }
+
+/* === TAB 4: TOPBAR & ACCOUNT STATE MOCKUP === */
+.acct-wrap {
+  width: 100%; max-width: 980px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.acct-topbar {
+  height: 54px; padding: 0 20px 0 16px; border-radius: 14px;
+  background: #000000; border: 1px solid #262626;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.acct-tb-l { display: inline-flex; align-items: center; gap: 24px; }
+.acct-tb-l img { height: 14px; filter: invert(1); display: block; }
+.acct-nav { display: inline-flex; align-items: center; gap: 18px; font-size: 13px; color: #8A8A8A; }
+.acct-nav span.on { color: #FFFFFF; font-weight: 500; }
+.acct-tb-r { display: inline-flex; align-items: center; gap: 10px; }
+.acct-cr-pill {
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  background: #1C1C1C; border: 1px solid #2E2E2E; color: #FAE319;
+  font-family: var(--rv-mono); font-size: 12.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 5px;
+}
+.acct-icon-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  color: #C6C6C6; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid transparent;
+}
+.acct-av-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #2E2E2E; color: #FFFFFF; font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.acct-login-btn {
+  height: 32px; padding: 0 15px; border-radius: 999px;
+  background: #FFFFFF; color: #0A0A0A; font-size: 12.5px; font-weight: 600;
+}
+.acct-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 22px; align-items: start;
+}
+@media (max-width: 820px) { .acct-grid { grid-template-columns: 1fr; } }
+.acct-caps { display: flex; flex-direction: column; gap: 12px; }
+.acct-cap-card {
+  padding: 18px 20px; border-radius: 14px;
+  background: #141414; border: 1px solid #262626;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.acct-cap-card.ok { border-color: rgba(51, 205, 150, 0.35); }
+.acct-cap-t { font-size: 14px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; gap: 8px; }
+.acct-cap-s { font-size: 12.5px; color: #8A8A8A; margin-top: 4px; line-height: 1.5; }
+.acct-st-pill {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: #262626; color: #B8B8B8; white-space: nowrap;
+}
+.acct-st-pill.ok { background: rgba(51, 205, 150, 0.16); color: #33CD96; }
+.acct-st-pill.blue { background: rgba(47, 177, 255, 0.16); color: #2FB1FF; }
+.acct-cap-btn {
+  height: 32px; padding: 0 13px; border-radius: 999px; flex-shrink: 0;
+  background: #242424; border: 1px solid #383838; color: #FFFFFF;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
+  transition: background-color 120ms, border-color 120ms;
+}
+.acct-cap-btn:hover { background: #303030; border-color: #4A4A4A; }
+.acct-dd {
+  width: 100%; border-radius: 14px; padding: 8px;
+  background: #141414; border: 1px solid #2A2A2A;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.acct-dd-head {
+  padding: 10px 10px 12px; border-radius: 10px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid #242424; margin-bottom: 4px;
+}
+.acct-dd-av {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  background: #2B2B2B; color: #FFFFFF; font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.acct-dd-name { font-size: 13.5px; font-weight: 600; color: #FFFFFF; line-height: 1.3; }
+.acct-dd-sub { font-size: 11.5px; color: #8A8A8A; margin-top: 2px; }
+.acct-dd-item {
+  width: 100%; height: 36px; padding: 0 10px; border-radius: 8px;
+  font-size: 13px; color: #D4D4D4;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  transition: background-color 120ms, color 120ms;
+}
+.acct-dd-item:hover { background: #222222; color: #FFFFFF; }
+.acct-dd-div { border-top: 1px solid #262626; margin: 6px 0 4px; padding-top: 6px; }
+.acct-dd-sec-lbl { font-size: 11px; color: #7A7A7A; padding: 2px 10px 4px; }
+.acct-dd-tag {
+  font-size: 10.5px; font-weight: 500; padding: 1px 7px; border-radius: 999px;
+  background: #262626; color: #A6A6A6;
+}
+.acct-guest-box {
+  padding: 20px; border-radius: 14px; text-align: center;
+  background: #141414; border: 1px dashed #333333;
+  display: flex; flex-direction: column; gap: 10px; align-items: center;
+}
+
+/* === ENGINEERING SPEC & LIVE STATE JSON INSPECTOR === */
+.rv-inspect {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px;
+}
+@media (max-width: 900px) { .rv-inspect { grid-template-columns: 1fr; } }
+.rv-card {
+  border-radius: 14px; background: var(--rv-bar); border: 1px solid var(--rv-line);
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+.rv-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rv-card-t { font-size: 13.5px; font-weight: 600; color: var(--rv-t1); }
+.rv-spec-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.rv-spec-list li {
+  font-size: 12.5px; color: var(--rv-t2); line-height: 1.55;
+  padding-left: 14px; position: relative;
+}
+.rv-spec-list li::before {
+  content: ""; position: absolute; left: 0; top: 8px;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--rv-blue);
+}
+.rv-spec-list strong { color: var(--rv-t1); font-weight: 600; }
+.rv-spec-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.rv-api-chip {
+  font-family: var(--rv-mono); font-size: 11px; color: var(--rv-t2);
+  padding: 3px 8px; border-radius: 6px;
+  background: var(--rv-surface); border: 1px solid var(--rv-line);
+}
+.rv-json {
+  margin: 0; padding: 14px; border-radius: 10px;
+  background: #080808; border: 1px solid var(--rv-line);
+  font-family: var(--rv-mono); font-size: 11.5px; line-height: 1.6; color: #C6C6C6;
+  max-height: 290px; overflow: auto; white-space: pre; font-variant-numeric: tabular-nums;
+}
+
+/* === TOAST (EXACT SHELL COLORS: #33CD96 / #2FB1FF BLACK TEXT, #FBE94E DARK TEXT) === */
+.shell-toast {
+  position: fixed; top: 16px; left: 50%; transform: translate(-50%, -14px); z-index: 9999;
+  max-width: min(560px, calc(100vw - 32px)); padding: 11px 22px; border-radius: 8px;
+  background: #33CD96; color: #000000; font-size: 13.5px; font-weight: 500; line-height: 20px;
+  text-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0; pointer-events: none;
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shell-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.shell-toast.toast--info { background: #2FB1FF; color: #000000; }
+.shell-toast.toast--warn { background: #FBE94E; color: #363636; }
+</style>
+</head>
+<body>
+<header class="rv-header" aria-label="PBRMAX 登录注册与认证开发评审台">
+  <div class="rv-row1">
+    <div class="rv-brand">
+      <a href="../pbrmax-workshop-merged.html" style="display:inline-flex;align-items:center"><img src="../assets/pbrmax-wordmark.svg" alt="PBRMAX" /></a>
+      <span class="rv-badge">登录注册与认证 · 开发评审</span>
+    </div>
+    <nav class="rv-tabs" role="tablist" aria-label="评审模块切换">
+      <button type="button" class="rv-tab active" data-tab="auth" role="tab" aria-selected="true">登录 / 注册</button>
+      <button type="button" class="rv-tab" data-tab="creator" role="tab" aria-selected="false">创作者认证</button>
+      <button type="button" class="rv-tab" data-tab="enterprise" role="tab" aria-selected="false">企业认证</button>
+      <button type="button" class="rv-tab" data-tab="account" role="tab" aria-selected="false">账号状态与顶栏</button>
+    </nav>
+    <div class="rv-actions">
+      <button type="button" class="rv-act-btn" id="rv-copy-link">复制状态链接</button>
+      <button type="button" class="rv-act-btn" id="rv-reset-all">重置状态</button>
+      <a class="rv-act-btn" href="../pbrmax-workshop-merged.html">主站原型 ↗</a>
+    </div>
+  </div>
+  <div class="rv-row2" id="rv-controls" aria-label="状态切换控制器"></div>
+</header>
+
+<main class="rv-main">
+  <section class="rv-stage" id="rv-stage" aria-label="交互预览画布"></section>
+  <section class="rv-inspect" aria-label="研发验收说明与实时状态快照">
+    <div class="rv-card">
+      <div class="rv-card-hd">
+        <span class="rv-card-t" id="rv-spec-title">研发验收规则与接口清单</span>
+        <span class="rv-badge" id="rv-spec-scope">国内站</span>
+      </div>
+      <ul class="rv-spec-list" id="rv-spec-list"></ul>
+      <div class="rv-spec-chips" id="rv-spec-apis"></div>
+    </div>
+    <div class="rv-card">
+      <div class="rv-card-hd">
+        <span class="rv-card-t">实时状态 JSON 快照</span>
+        <button type="button" class="rv-act-btn" id="rv-copy-json" style="height:26px;font-size:11.5px">复制 JSON</button>
+      </div>
+      <pre class="rv-json" id="rv-json"></pre>
+    </div>
+  </section>
+</main>
+
+<div id="rv-overlay-root"></div>
+<div class="shell-toast" id="shell-toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var CR_SPEC_CN = ['建筑与古建', '写实道具', '硬表面 3D', 'PBR 扫描材质', '自然与植被', '角色与生物', '室内软装', '科幻与载具'];
+  var CR_SPEC_EN = ['Architecture', 'Photoreal Props', 'Hard-Surface 3D', 'PBR Materials', 'Nature & Foliage', 'Characters', 'Interior Design', 'Sci-Fi & Vehicles'];
+
+  var toastTm = null;
+  function toast(msg, tone) {
+    var el = document.getElementById('shell-toast');
+    if (!el) return;
+    el.className = 'shell-toast toast--' + (tone || 'success') + ' show';
+    el.textContent = msg;
+    clearTimeout(toastTm);
+    toastTm = setTimeout(function () { el.classList.remove('show'); }, 3000);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function maskId(raw) {
+    var s = String(raw || '').replace(/\s+/g, '').toUpperCase();
+    if (s.length >= 10) return s.slice(0, 3) + '***********' + s.slice(-4);
+    return s || '310***********1234';
+  }
+  function entDomain(email) {
+    var s = String(email || '').trim().toLowerCase();
+    var at = s.indexOf('@');
+    if (at > -1 && at < s.length - 1) return '@' + s.slice(at + 1);
+    return '@deepspace.io';
+  }
+  function entGlobalMeta(market) {
+    if (market === 'us') {
+      return {
+        label: 'United States', cardTitle: 'U.S. Business Tax Profile', cardTag: 'No business license PDF required',
+        verifiedTag: '✓ Verified', taxLabel: 'Federal EIN (Optional)', taxPh: 'XX-XXXXXXX (only needed for tax exemption)',
+        namePh: 'e.g. Northstar Interactive LLC', addrPh: '548 Market St, San Francisco, CA 94104', emailPh: 'alex@northstar.io',
+        hasVerify: false, verifyBtn: '', verifiedBadge: '',
+        demoCompany: 'Northstar Interactive LLC', demoAddr: '548 Market St, San Francisco, CA 94104', demoTax: '94-3827160',
+        badge: 'United States · Commercial Invoice'
+      };
+    }
+    if (market === 'jp') {
+      return {
+        label: 'Japan', cardTitle: 'Japan NTA Corporate / Invoice Number', cardTag: '法人番号 (13桁) / T番号 Auto-lookup',
+        verifiedTag: '✓ Qualified Invoice (適格請求書)', taxLabel: 'Corporate / T-Number', taxPh: 'T4010401092837 or 4010401092837',
+        namePh: 'e.g. Arclight Studio Inc. / 株式会社アークライト', addrPh: '5-12-8 Jingumae, Shibuya-ku, Tokyo 150-0001', emailPh: 'alex@arclight.co.jp',
+        hasVerify: true, verifyBtn: 'Verify via NTA', verifiedBadge: '✓ NTA Verified',
+        demoCompany: '株式会社アークライトスタジオ (Arclight Studio Inc.)', demoAddr: '東京都渋谷区神宮前 5-12-8 / Shibuya-ku, Tokyo', demoTax: 'T4010401092837',
+        badge: 'Japan · Qualified Invoice'
+      };
+    }
+    if (market === 'other') {
+      return {
+        label: 'Other', cardTitle: 'Regional Business & Tax ID', cardTag: 'Optional for standard checkout',
+        verifiedTag: '✓ Verified', taxLabel: 'Local Tax / GST / ABN (Optional)', taxPh: 'e.g. GST, ABN, or Business Number',
+        namePh: 'e.g. DeepSpace Interactive Pty Ltd', addrPh: 'Level 8, 120 Collins St, Melbourne VIC 3000', emailPh: 'alex@deepspace.io',
+        hasVerify: false, verifyBtn: '', verifiedBadge: '',
+        demoCompany: 'DeepSpace Interactive Pty Ltd', demoAddr: 'Level 8, 120 Collins St, Melbourne VIC 3000', demoTax: 'AU-51824753556',
+        badge: 'Global · Commercial Invoice'
+      };
+    }
+    return {
+      label: 'EU / UK', cardTitle: 'EU VIES / UK HMRC VAT Verification', cardTag: 'Auto-fills company & billing address',
+      verifiedTag: '✓ 0% VAT Reverse Charge', taxLabel: 'VAT ID', taxPh: 'DE298410532 or GB948271604',
+      namePh: 'e.g. Klangwerk Interactive GmbH', addrPh: 'Torstraße 112, 10119 Berlin, Germany', emailPh: 'alex@klangwerk.de',
+      hasVerify: true, verifyBtn: 'Verify VAT ID', verifiedBadge: '✓ VIES Verified',
+      demoCompany: 'Klangwerk Interactive GmbH', demoAddr: 'Torstraße 112, 10119 Berlin, Germany', demoTax: 'DE298410532',
+      badge: 'EU / UK · 0% VAT Reverse Charge'
+    };
+  }
+
+  function makeInitialState() {
+    return {
+      tab: 'auth', // auth | creator | enterprise | account
+      mode: 'inline', // inline | overlay
+      preset: 'cn_phone',
+      auth: {
+        region: 'cn', cnView: 'phone', globalView: 'main',
+        phone: '', email: '', code: '', reason: '', freshAccount: true, cd: 0, cdTm: null
+      },
+      creator: {
+        region: 'cn', step: 1,
+        displayName: '林蔚', handle: 'linwei_3d',
+        selectedSpecs: ['建筑与古建', '写实道具', '硬表面 3D'],
+        bio: '', portfolioUrl: '',
+        idFrontDone: false, idBackDone: false, realName: '', idCard: '', idExpiry: '',
+        globalDocType: 'passport', globalDocDone: false, globalLegalName: '', globalCountry: 'United Kingdom', taxForm: 'W-8BEN',
+        cnPayoutMethod: 'bank', cnBankCard: '', cnBankPhone: '', cnBankOtp: '', cnBankOtpSent: false, cnBankVerified: false,
+        cnAlipayAccount: '', cnAlipayVerified: false,
+        globalPayoutMethod: 'paypal', globalPayoutAccount: '', globalSwift: '', globalPayoutVerified: false,
+        agreed: true
+      },
+      ent: {
+        region: 'cn', step: 1, entityType: 'enterprise',
+        uploaded: false, licenseFileName: '', entityName: '', creditCode: '',
+        contactName: '林蔚', contactPhone: '138****6620', contactEmail: '', contactRole: '',
+        globalMarket: 'eu', globalTaxId: '', globalTaxVerified: false,
+        globalCompanyName: '', globalAddress: '', globalWorkEmail: '',
+        globalContactName: 'Alex Lin', globalBillingEmail: '', globalRole: '',
+        globalRevenueTier: 'studio',
+        conflictDemo: false, agreed: true
+      },
+      acctPreset: 'personal_unverified',
+      demoAccount: {
+        loggedIn: true, accountType: 'personal', region: 'cn',
+        phone: '138****8000', email: '',
+        creatorStatus: 'unverified',
+        enterpriseStatus: 'unverified', enterpriseName: '', enterpriseRegion: 'cn', enterpriseTaxId: ''
+      }
+    };
+  }
+  var S = makeInitialState();
+
+  function applyAuthPreset(preset) {
+    S.preset = preset;
+    if (preset === 'cn_phone') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.phone = ''; S.auth.code = ''; S.auth.reason = ''; }
+    else if (preset === 'cn_otp') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.phone = '13800138000'; S.auth.code = '886620'; S.auth.reason = ''; }
+    else if (preset === 'cn_wechat') { S.auth.region = 'cn'; S.auth.cnView = 'wechat'; S.auth.reason = ''; }
+    else if (preset === 'gl_main') { S.auth.region = 'global'; S.auth.globalView = 'main'; S.auth.reason = ''; }
+    else if (preset === 'gl_email') { S.auth.region = 'global'; S.auth.globalView = 'email'; S.auth.email = 'alex@studio.io'; S.auth.code = '886620'; S.auth.reason = ''; }
+    else if (preset === 'gated') {
+      S.auth.reason = S.auth.region === 'cn'
+        ? '请先登录后收藏资产、加入购物车或进入创作工坊'
+        : 'Sign in to save assets, add to cart, or open the Workshop';
+    }
+  }
+
+  function applyCreatorPreset(preset) {
+    S.preset = preset;
+    var c = S.creator;
+    if (c.region === 'cn') {
+      if (c.step === 1) {
+        if (preset === 'empty') { c.displayName = ''; c.handle = ''; c.selectedSpecs = []; c.bio = ''; c.portfolioUrl = ''; }
+        else { c.displayName = '林蔚'; c.handle = 'linwei_3d'; c.selectedSpecs = ['建筑与古建', '写实道具', '硬表面 3D']; c.bio = '专注东方古建精扫与写实硬表面道具，常用 UE5 / Blender / Substance。'; }
+      } else if (c.step === 2) {
+        if (preset === 'ocr_done') { c.idFrontDone = true; c.idBackDone = true; c.realName = '林蔚'; c.idCard = '310104199608121234'; c.idExpiry = '2022.05.18 – 2042.05.18'; }
+        else { c.idFrontDone = false; c.idBackDone = false; c.realName = ''; c.idCard = ''; c.idExpiry = ''; }
+      } else {
+        if (preset === 'bank_ok') { c.cnPayoutMethod = 'bank'; c.cnBankCard = '6222 0210 0112 8819'; c.cnBankPhone = '13800138000'; c.cnBankOtp = '652819'; c.cnBankOtpSent = true; c.cnBankVerified = true; }
+        else if (preset === 'ali_idle') { c.cnPayoutMethod = 'alipay'; c.cnAlipayAccount = ''; c.cnAlipayVerified = false; }
+        else if (preset === 'ali_ok') { c.cnPayoutMethod = 'alipay'; c.cnAlipayAccount = 'linwei@pbrmax.cn'; c.cnAlipayVerified = true; }
+        else { c.cnPayoutMethod = 'bank'; c.cnBankCard = ''; c.cnBankPhone = ''; c.cnBankOtp = ''; c.cnBankOtpSent = false; c.cnBankVerified = false; }
+      }
+    } else {
+      if (c.step === 1) {
+        if (preset === 'empty') { c.displayName = ''; c.handle = ''; c.selectedSpecs = []; c.bio = ''; }
+        else { c.displayName = 'Alex Lin'; c.handle = 'alexlin_3d'; c.selectedSpecs = ['Architecture', 'Photoreal Props', 'Hard-Surface 3D']; c.bio = 'Environment artist crafting 8K scans and modular props for UE5.'; }
+      } else if (c.step === 2) {
+        if (preset === 'pass_ok') { c.globalDocType = 'passport'; c.globalDocDone = true; c.globalLegalName = 'Alex Lin'; c.globalCountry = 'United Kingdom'; c.taxForm = 'W-8BEN'; }
+        else if (preset === 'dl_w9') { c.globalDocType = 'driver'; c.globalDocDone = true; c.globalLegalName = 'Alex Lin'; c.globalCountry = 'United States'; c.taxForm = 'W-9'; }
+        else { c.globalDocType = 'passport'; c.globalDocDone = false; c.globalLegalName = ''; c.taxForm = 'W-8BEN'; }
+      } else {
+        if (preset === 'pp_ok') { c.globalPayoutMethod = 'paypal'; c.globalPayoutAccount = 'alex.lin@studio.io'; c.globalPayoutVerified = true; }
+        else if (preset === 'wise_ok') { c.globalPayoutMethod = 'wise'; c.globalPayoutAccount = 'GB29 NWBK 6016 1331 9268 19'; c.globalSwift = 'NWBKGB2L'; c.globalPayoutVerified = true; }
+        else if (preset === 'payo_ok') { c.globalPayoutMethod = 'payoneer'; c.globalPayoutAccount = 'alex.lin@studio.io'; c.globalPayoutVerified = true; }
+        else { c.globalPayoutMethod = 'paypal'; c.globalPayoutAccount = ''; c.globalPayoutVerified = false; }
+      }
+    }
+  }
+
+  function applyEntPreset(preset) {
+    S.preset = preset;
+    var e = S.ent;
+    if (e.region === 'cn') {
+      e.conflictDemo = false;
+      if (preset === 'cn_corp_ocr') { e.entityType = 'enterprise'; e.uploaded = true; e.licenseFileName = '深空互动娱乐_营业执照副本.pdf'; e.entityName = '深空互动娱乐有限公司'; e.creditCode = '91310104MA1FR8X29B'; }
+      else if (preset === 'cn_studio_ocr') { e.entityType = 'studio'; e.uploaded = true; e.licenseFileName = '青瓦工作室_营业执照副本.pdf'; e.entityName = '上海青瓦视觉设计工作室'; e.creditCode = '91310104MA1FR8X29B'; }
+      else if (preset === 'cn_conflict') { e.entityType = 'enterprise'; e.uploaded = true; e.licenseFileName = '深空互动娱乐_营业执照副本.pdf'; e.entityName = '深空互动娱乐有限公司'; e.creditCode = '91310104MA1FR8X29B'; e.conflictDemo = true; }
+      else { e.entityType = 'enterprise'; e.uploaded = false; e.licenseFileName = ''; e.entityName = ''; e.creditCode = ''; }
+    } else {
+      e.conflictDemo = false;
+      if (preset === 'us') { e.globalMarket = 'us'; e.globalTaxId = ''; e.globalTaxVerified = false; e.globalCompanyName = ''; e.globalAddress = ''; e.globalWorkEmail = ''; }
+      else if (preset === 'eu_idle') { e.globalMarket = 'eu'; e.globalTaxId = ''; e.globalTaxVerified = false; e.globalCompanyName = ''; e.globalAddress = ''; e.globalWorkEmail = ''; }
+      else if (preset === 'eu_verified') {
+        e.globalMarket = 'eu'; e.globalTaxId = 'DE298410532'; e.globalTaxVerified = true;
+        e.globalCompanyName = 'Klangwerk Interactive GmbH'; e.globalAddress = 'Torstraße 112, 10119 Berlin, Germany';
+        e.globalWorkEmail = 'alex@klangwerk.de'; e.globalBillingEmail = 'alex@klangwerk.de';
+      } else if (preset === 'jp_idle') { e.globalMarket = 'jp'; e.globalTaxId = ''; e.globalTaxVerified = false; e.globalCompanyName = ''; e.globalAddress = ''; e.globalWorkEmail = ''; }
+      else if (preset === 'jp_verified') {
+        e.globalMarket = 'jp'; e.globalTaxId = 'T4010401092837'; e.globalTaxVerified = true;
+        e.globalCompanyName = '株式会社アークライトスタジオ (Arclight Studio Inc.)'; e.globalAddress = '東京都渋谷区神宮前 5-12-8 / Shibuya-ku, Tokyo';
+        e.globalWorkEmail = 'alex@arclight.co.jp'; e.globalBillingEmail = 'alex@arclight.co.jp';
+      } else if (preset === 'other') { e.globalMarket = 'other'; e.globalTaxId = ''; e.globalTaxVerified = false; e.globalCompanyName = ''; e.globalAddress = ''; e.globalWorkEmail = ''; }
+      else if (preset === 'gl_conflict') {
+        e.globalMarket = 'eu'; e.globalTaxId = 'DE298410532'; e.globalTaxVerified = true;
+        e.globalCompanyName = 'Klangwerk Interactive GmbH'; e.globalAddress = 'Torstraße 112, 10119 Berlin, Germany';
+        e.globalWorkEmail = 'alex@klangwerk.de'; e.conflictDemo = true;
+      }
+    }
+  }
+
+  function applyAccountPreset(preset) {
+    S.acctPreset = preset;
+    S.preset = preset;
+    if (preset === 'guest') {
+      S.demoAccount = { loggedIn: false, accountType: 'personal', region: 'cn', phone: '', email: '', creatorStatus: 'unverified', enterpriseStatus: 'unverified', enterpriseName: '', enterpriseRegion: 'cn', enterpriseTaxId: '' };
+    } else if (preset === 'personal_unverified') {
+      S.demoAccount = { loggedIn: true, accountType: 'personal', region: 'cn', phone: '138****8000', email: '', creatorStatus: 'unverified', enterpriseStatus: 'unverified', enterpriseName: '', enterpriseRegion: 'cn', enterpriseTaxId: '' };
+    } else if (preset === 'creator_verified') {
+      S.demoAccount = { loggedIn: true, accountType: 'personal', region: 'cn', phone: '138****8000', email: '', creatorStatus: 'verified', enterpriseStatus: 'unverified', enterpriseName: '', enterpriseRegion: 'cn', enterpriseTaxId: '' };
+    } else if (preset === 'ent_cn') {
+      S.demoAccount = { loggedIn: true, accountType: 'enterprise', region: 'cn', phone: '138****8000', email: '', creatorStatus: 'verified', enterpriseStatus: 'verified', enterpriseName: '深空互动娱乐有限公司', enterpriseRegion: 'cn', enterpriseTaxId: '91310104MA1FR8X29B' };
+    } else if (preset === 'ent_eu') {
+      S.demoAccount = { loggedIn: true, accountType: 'enterprise', region: 'global', phone: '', email: 'alex@klangwerk.de', creatorStatus: 'verified', enterpriseStatus: 'verified', enterpriseName: 'Klangwerk Interactive GmbH', enterpriseRegion: 'global', enterpriseTaxId: 'DE298410532' };
+    }
+  }
+
+  function syncUrl() {
+    var p = new URLSearchParams();
+    p.set('tab', S.tab);
+    if (S.tab === 'auth') p.set('region', S.auth.region);
+    else if (S.tab === 'creator') { p.set('region', S.creator.region); p.set('step', String(S.creator.step)); }
+    else if (S.tab === 'enterprise') {
+      p.set('region', S.ent.region);
+      p.set('step', String(S.ent.step));
+      if (S.ent.region === 'global') p.set('market', S.ent.globalMarket);
+    }
+    if (S.preset) p.set('preset', S.preset);
+    if (S.mode === 'overlay') p.set('mode', 'overlay');
+    try { history.replaceState(history.state, '', location.pathname + '?' + p.toString()); } catch (_) {}
+  }
+
+  function hydrateFromUrl() {
+    var q = new URLSearchParams(location.search);
+    var tab = q.get('tab');
+    if (['auth', 'creator', 'enterprise', 'account'].indexOf(tab) !== -1) S.tab = tab;
+    if (q.get('mode') === 'overlay') S.mode = 'overlay';
+    var reg = q.get('region');
+    var step = Number(q.get('step'));
+    var market = q.get('market');
+    var preset = q.get('preset');
+
+    if (S.tab === 'auth') {
+      if (reg === 'global' || reg === 'cn') S.auth.region = reg;
+      if (preset) applyAuthPreset(preset);
+    } else if (S.tab === 'creator') {
+      if (reg === 'global' || reg === 'cn') {
+        S.creator.region = reg;
+        S.creator.selectedSpecs = reg === 'cn' ? ['建筑与古建', '写实道具', '硬表面 3D'] : ['Architecture', 'Photoreal Props', 'Hard-Surface 3D'];
+      }
+      if (step >= 1 && step <= 3) S.creator.step = step;
+      if (preset) applyCreatorPreset(preset);
+    } else if (S.tab === 'enterprise') {
+      if (reg === 'global' || reg === 'cn') S.ent.region = reg;
+      if (step === 1 || step === 2) S.ent.step = step;
+      if (['us', 'eu', 'jp', 'other'].indexOf(market) !== -1) S.ent.globalMarket = market;
+      if (preset) applyEntPreset(preset);
+    } else if (S.tab === 'account') {
+      if (preset) applyAccountPreset(preset);
+    }
+  }
+
+  function buildAuthMarkup() {
+    var a = S.auth;
+    var isCn = a.region === 'cn';
+    var wechatSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.69 4C4.99 4 2 6.57 2 9.74c0 1.8.97 3.41 2.49 4.46-.11.4-.41 1.49-.47 1.72-.07.29.11.28.23.2.09-.06 1.52-1.03 2.13-1.45.73.21 1.51.33 2.31.33.31 0 .61-.02.91-.05-.2-.59-.31-1.22-.31-1.87 0-3.09 2.91-5.6 6.5-5.6.3 0 .59.02.88.06C15.86 5.5 12.6 4 8.69 4zm-2.3 3.7a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.6 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.8 1.58c-3.06 0-5.54 2.12-5.54 4.74s2.48 4.74 5.54 4.74c.67 0 1.32-.1 1.91-.28.51.35 1.7.115 1.77 1.2.1.06.24.07.18-.17-.05-.19-.3-.109-.39-1.42 1.25-.86 2.07-2.2 2.07-3.71 0-2.62-2.48-4.74-5.54-4.74zm-1.86 3.1a.76.76 0 1 1 0 1.52.76.76 0 0 1 0-1.52zm3.72 0a.76.76 0 1 1 0 1.52.76.76 0 0 1 0-1.52z"/></svg>';
+    var googleSvg = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>';
+    var mailSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>';
+    var qrSvg = '<svg width="154" height="154" viewBox="0 0 154 154" fill="none" aria-hidden="true">' +
+      '<rect x="6" y="6" width="40" height="40" rx="4" stroke="#111111" stroke-width="6"/><rect x="18" y="18" width="16" height="16" rx="2" fill="#111111"/>' +
+      '<rect x="108" y="6" width="40" height="40" rx="4" stroke="#111111" stroke-width="6"/><rect x="120" y="18" width="16" height="16" rx="2" fill="#111111"/>' +
+      '<rect x="6" y="108" width="40" height="40" rx="4" stroke="#111111" stroke-width="6"/><rect x="18" y="120" width="16" height="16" rx="2" fill="#111111"/>' +
+      '<path d="M58 10h10v10H58zM76 10h10v10H76zM58 28h28v10H58zM92 28h8v18h-8zM10 58h18v10H10zM38 58h10v28H38zM58 58h10v10H58zM86 58h10v10H86zM108 58h24v10h-24zM138 58h10v22h-10zM10 78h16v18H10zM108 78h10v20h-10zM126 84h22v12h-22zM58 108h10v26H58zM76 108h20v10H76zM108 108h18v10h-18zM136 108h12v18h-12zM76 126h10v22H76zM96 126h28v10H96zM126 136h22v12h-22z" fill="#111111"/>' +
+      '<rect x="60" y="60" width="34" height="34" rx="8" fill="#33CD96"/>' +
+      '<path d="M71 77l4 4 8-8" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    var bodyHtml = '';
+    if (isCn && a.cnView === 'wechat') {
+      bodyHtml =
+        '<h2 class="auth-title">微信扫码登录</h2>' +
+        '<div class="auth-qr-box" id="auth-qr-demo" title="点击模拟微信扫码登录">' + qrSvg + '</div>' +
+        '<div class="auth-qr-hint">打开微信扫一扫，一键登录 PBRMAX<br><span style="font-size:11.5px;opacity:0.78">（点击上方二维码可直接模拟扫码登录）</span></div>' +
+        '<button type="button" class="auth-back-link" id="auth-back-phone">← 返回手机号登录</button>';
+    } else if (isCn) {
+      bodyHtml =
+        '<h2 class="auth-title">欢迎使用 PBRMAX</h2>' +
+        (a.reason ? '<div class="auth-reason-light">' + esc(a.reason) + '</div>' : '') +
+        '<form id="auth-cn-form" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="auth-pill-wrap"><span class="auth-pill-prefix">+86</span><input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + esc(a.phone) + '" placeholder="输入电话号码" /></div>' +
+          '<div class="auth-otp-row">' +
+            '<div class="auth-pill-wrap"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + esc(a.code) + '" placeholder="验证码" /></div>' +
+            '<button type="button" class="auth-send-pill" id="auth-send-code"' + (a.cd > 0 ? ' disabled' : '') + '>' + (a.cd > 0 ? (a.cd + 's') : '发送验证码') + '</button>' +
+          '</div>' +
+          '<button type="submit" class="auth-pri-pill">登录 / 注册</button>' +
+        '</form>' +
+        '<div class="auth-div-row">其他登录方式</div>' +
+        '<button type="button" class="auth-sec-pill" id="auth-go-wechat">' + wechatSvg + '<span>使用微信登录</span></button>' +
+        '<div class="auth-terms">继续即表示你同意我们的 <span class="lnk">使用条款</span> 和 <span class="lnk">隐私政策</span></div>';
+    } else if (a.globalView === 'email') {
+      bodyHtml =
+        '<h2 class="auth-title">Continue with Email</h2>' +
+        '<form id="auth-em-form" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="auth-pill-wrap"><input id="auth-email" class="auth-pill-input" type="email" value="' + esc(a.email) + '" placeholder="name@studio.com" /></div>' +
+          '<div class="auth-otp-row">' +
+            '<div class="auth-pill-wrap"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + esc(a.code) + '" placeholder="Verification code" /></div>' +
+            '<button type="button" class="auth-send-pill" id="auth-send-code"' + (a.cd > 0 ? ' disabled' : '') + '>' + (a.cd > 0 ? (a.cd + 's') : 'Send Code') + '</button>' +
+          '</div>' +
+          '<button type="submit" class="auth-pri-pill">Continue</button>' +
+        '</form>' +
+        '<button type="button" class="auth-back-link" id="auth-back-global">← Back to Google / Email</button>' +
+        '<div class="auth-terms">By continuing, you agree to our <span class="lnk">Terms of Service</span> and <span class="lnk">Privacy Policy</span>.</div>';
+    } else {
+      bodyHtml =
+        '<h2 class="auth-title">Welcome to PBRMAX</h2>' +
+        (a.reason ? '<div class="auth-reason-light">' + esc(a.reason) + '</div>' : '') +
+        '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
+        '<div class="auth-div-row">or</div>' +
+        '<button type="button" class="auth-sec-pill" id="auth-go-email">' + mailSvg + '<span>Continue with Email</span></button>' +
+        '<div class="auth-terms">By continuing, you agree to our <span class="lnk">Terms of Service</span> and <span class="lnk">Privacy Policy</span>.</div>';
+    }
+
+    return '<div class="auth-shell">' +
+      '<button type="button" class="auth-x" id="auth-modal-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="auth-card">' +
+        '<div class="auth-visual">' +
+          '<video class="auth-visual-bg" src="../assets/pbrmax-login-motion.mp4" poster="../assets/pbrmax-login-poster.jpg" autoplay muted loop playsinline preload="auto"></video>' +
+          '<div class="auth-visual-foot"><div class="auth-slogan" translate="no">Enlighten your creativity</div></div>' +
+        '</div>' +
+        '<div class="auth-panel">' +
+          '<div class="auth-site-bar" role="group" aria-label="站点登录样式预览">' +
+            '<button type="button" class="auth-site-btn' + (isCn ? ' active' : '') + '" data-auth-reg="cn">国内站</button>' +
+            '<button type="button" class="auth-site-btn' + (!isCn ? ' active' : '') + '" data-auth-reg="global">海外站</button>' +
+          '</div>' +
+          '<div class="auth-inner">' + bodyHtml +
+            '<label class="auth-demo-reset"><input type="checkbox" id="auth-fresh"' + (a.freshAccount ? ' checked' : '') + ' /><span>' + (isCn ? '演示：登录时重置为全新未认证账号' : 'Demo: start as fresh uncertified account') + '</span></label>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function buildCreatorMarkup() {
+    var c = S.creator;
+    var isCn = c.region === 'cn';
+    var faceSvg = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.2"/><path d="M5.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2"/></svg>';
+    var embSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8"/><path d="M12 7l1.4 3 3.3.4-2.4 2.2.6 3.3-2.9-1.6-2.9 1.6.6-3.3-2.4-2.2 3.3-.4L12 7z"/></svg>';
+    var aliQrSvg = '<svg width="96" height="96" viewBox="0 0 154 154" fill="none" aria-hidden="true">' +
+      '<rect x="6" y="6" width="40" height="40" rx="4" stroke="#111111" stroke-width="6"/><rect x="18" y="18" width="16" height="16" rx="2" fill="#111111"/>' +
+      '<rect x="108" y="6" width="40" height="40" rx="4" stroke="#111111" stroke-width="6"/><rect x="120" y="18" width="16" height="16" rx="2" fill="#111111"/>' +
+      '<rect x="6" y="108" width="40" height="40" rx="4" stroke="#111111" stroke-width="6"/><rect x="18" y="120" width="16" height="16" rx="2" fill="#111111"/>' +
+      '<path d="M58 10h10v10H58zM76 10h10v10H76zM58 28h28v10H58zM92 28h8v18h-8zM10 58h18v10H10zM38 58h10v28H38zM58 58h10v10H58zM86 58h10v10H86zM108 58h24v10h-24zM138 58h10v22h-10zM10 78h16v18H10zM108 78h10v20h-10zM126 84h22v12h-22zM58 108h10v26H58zM76 108h20v10H76zM108 108h18v10h-18zM136 108h12v18h-12zM76 126h10v22H76zM96 126h28v10H96zM126 136h22v12h-22z" fill="#111111"/>' +
+      '<rect x="60" y="60" width="34" height="34" rx="8" fill="#2FB1FF"/><text x="77" y="83" text-anchor="middle" fill="#000000" font-size="18" font-weight="700" font-family="sans-serif">支</text></svg>';
+
+    var bdHtml = '';
+    var cancelTxt = c.step === 1 ? (isCn ? '暂不开通' : 'Cancel') : (isCn ? '← 上一步' : '← Back');
+    var submitTxt = c.step === 1 ? (isCn ? '下一步：实名认证' : 'Next: Identity & Tax')
+      : (c.step === 2 ? (isCn ? '下一步：收款验证' : 'Next: Payout & Verify')
+      : (isCn ? '完成认证并开通' : 'Complete Setup'));
+
+    if (c.step === 1) {
+      var specs = isCn ? CR_SPEC_CN : CR_SPEC_EN;
+      bdHtml = '<div class="cr-ob-sec">' +
+        '<div class="cr-ob-grid2">' +
+          '<div class="cr-ob-field"><label for="crob-name">' + (isCn ? '创作者名称 *' : 'Display Name *') + '</label><input id="crob-name" class="cr-ob-in" type="text" value="' + esc(c.displayName) + '" placeholder="' + (isCn ? '展示在个人主页与市场卡片' : 'Shown on your store & asset cards') + '" /></div>' +
+          '<div class="cr-ob-field"><label for="crob-handle">' + (isCn ? '创作者主页短链 *' : 'Creator Handle *') + '</label><div class="cr-ob-handle"><span class="cr-ob-prefix">' + (isCn ? 'pbrmax.cn/@' : 'pbrmax.com/@') + '</span><input id="crob-handle" type="text" value="' + esc(c.handle) + '" placeholder="your_handle" /></div></div>' +
+        '</div>' +
+        '<div class="cr-ob-field"><label><span>' + (isCn ? '擅长方向' : 'Specialties') + '</span><span class="cr-ob-lbl-sub">' + (isCn ? '点击快速选择（最多 4 项）' : 'Select up to 4') + ' · ' + c.selectedSpecs.length + '/4</span></label><div class="cr-ob-chips">' +
+          specs.map(function (sp) {
+            var on = c.selectedSpecs.indexOf(sp) !== -1;
+            return '<button type="button" class="cr-ob-chip' + (on ? ' active' : '') + '" data-crob-spec="' + esc(sp) + '">' + (on ? '✓ ' : '+ ') + esc(sp) + '</button>';
+          }).join('') +
+        '</div></div>' +
+        '<div class="cr-ob-field"><label for="crob-bio"><span>' + (isCn ? '个人简介' : 'Creator Bio') + '</span><span class="cr-ob-lbl-sub" id="crob-bio-cnt">' + (c.bio || '').length + ' / 200</span></label><textarea id="crob-bio" class="cr-ob-ta" maxlength="200" placeholder="' + (isCn ? '介绍一下你的创作风格、常用 3D 软件或代表项目...' : 'Tell buyers about your 3D craft and preferred tools...') + '">' + esc(c.bio) + '</textarea></div>' +
+        '<div class="cr-ob-field"><label for="crob-port">' + (isCn ? '作品集链接（选填）' : 'Portfolio URL (Optional)') + '</label><input id="crob-port" class="cr-ob-in" type="url" value="' + esc(c.portfolioUrl) + '" placeholder="https://artstation.com/..." /></div>' +
+      '</div>';
+    } else if (c.step === 2 && isCn) {
+      bdHtml = '<div class="cr-ob-sec">' +
+        '<div class="cr-ob-sec-hd"><span class="cr-ob-sec-t">上传中国居民身份证（正反面）</span><span class="cr-ob-sec-s">信息全程加密，仅用于创作者实名核验与提现合规</span></div>' +
+        '<div class="cr-ob-id-grid">' +
+          '<button type="button" class="cr-ob-idslot' + (c.idFrontDone ? ' uploaded' : '') + '" id="crob-id-front">' +
+            '<div class="cr-ob-idslot-top"><span class="cr-ob-idslot-title">身份证人像面</span><span class="cr-ob-idslot-tag">' + (c.idFrontDone ? '✓ 已识别' : '点击上传') + '</span></div>' +
+            '<div class="cr-ob-idslot-art"><div class="cr-ob-id-lines"><div class="cr-ob-id-line" style="width:52%"></div><div class="cr-ob-id-line" style="width:76%"></div><div class="cr-ob-id-line" style="width:92%"></div><div class="cr-ob-id-line" style="width:68%"></div></div><div class="cr-ob-id-face">' + faceSvg + '</div></div>' +
+            '<div class="cr-ob-idslot-ft"><span>' + (c.idFrontDone ? '林蔚 · 310104********1234' : '支持 JPG / PNG · 自动 OCR 识别') + '</span><span>' + (c.idFrontDone ? '重新上传' : '85.6 × 54 mm') + '</span></div>' +
+          '</button>' +
+          '<button type="button" class="cr-ob-idslot' + (c.idBackDone ? ' uploaded' : '') + '" id="crob-id-back">' +
+            '<div class="cr-ob-idslot-top"><span class="cr-ob-idslot-title">身份证国徽面</span><span class="cr-ob-idslot-tag">' + (c.idBackDone ? '✓ 已校验' : '点击上传') + '</span></div>' +
+            '<div class="cr-ob-idslot-art"><div class="cr-ob-id-emblem">' + embSvg + '</div><div class="cr-ob-id-lines"><div class="cr-ob-id-line" style="width:82%"></div><div class="cr-ob-id-line" style="width:60%"></div><div class="cr-ob-id-line" style="width:74%"></div></div></div>' +
+            '<div class="cr-ob-idslot-ft"><span>' + (c.idBackDone ? '有效期：2022.05.18 – 2042.05.18' : '确保国徽与有效期限清晰完整') + '</span><span>' + (c.idBackDone ? '重新上传' : '85.6 × 54 mm') + '</span></div>' +
+          '</button>' +
+        '</div></div>' +
+        '<div class="cr-ob-sec"><div class="cr-ob-grid3">' +
+          '<div class="cr-ob-field"><label for="crob-real">真实姓名 *</label><input id="crob-real" class="cr-ob-in" type="text" value="' + esc(c.realName) + '" placeholder="上传身份证自动回填" /></div>' +
+          '<div class="cr-ob-field"><label for="crob-idnum">身份证号 *</label><input id="crob-idnum" class="cr-ob-in ent-mono" type="text" value="' + esc(c.idCard) + '" placeholder="18 位居民身份证号" /></div>' +
+          '<div class="cr-ob-field"><label for="crob-idexp">证件有效期</label><input id="crob-idexp" class="cr-ob-in ent-mono" type="text" value="' + esc(c.idExpiry) + '" placeholder="如 2022.05 – 2042.05" /></div>' +
+        '</div></div>';
+    } else if (c.step === 2) {
+      var docTitle = c.globalDocType === 'passport' ? 'Passport Photo Page' : (c.globalDocType === 'driver' ? "Driver's License (Front)" : 'National ID Card');
+      bdHtml = '<div class="cr-ob-sec">' +
+        '<div class="cr-ob-sec-hd"><span class="cr-ob-sec-t">Government-Issued ID</span><div class="cr-ob-seg" role="group">' +
+          '<button type="button" data-gdoc="passport"' + (c.globalDocType === 'passport' ? ' class="active"' : '') + '>Passport</button>' +
+          '<button type="button" data-gdoc="driver"' + (c.globalDocType === 'driver' ? ' class="active"' : '') + '>Driver\'s License</button>' +
+          '<button type="button" data-gdoc="nid"' + (c.globalDocType === 'nid' ? ' class="active"' : '') + '>National ID</button>' +
+        '</div></div>' +
+        '<div class="cr-ob-grid2" style="align-items:center">' +
+          '<button type="button" class="cr-ob-idslot' + (c.globalDocDone ? ' uploaded' : '') + '" id="crob-gdoc-up">' +
+            '<div class="cr-ob-idslot-top"><span class="cr-ob-idslot-title">' + docTitle + '</span><span class="cr-ob-idslot-tag">' + (c.globalDocDone ? '✓ Verified' : 'Click to Upload') + '</span></div>' +
+            '<div class="cr-ob-idslot-art"><div class="cr-ob-id-face">' + faceSvg + '</div><div class="cr-ob-id-lines"><div class="cr-ob-id-line" style="width:66%"></div><div class="cr-ob-id-line" style="width:88%"></div><div class="cr-ob-id-line" style="width:54%"></div><div class="cr-ob-id-line" style="width:96%"></div></div></div>' +
+            '<div class="cr-ob-idslot-ft"><span>' + (c.globalDocDone ? 'Verified via Stripe Identity' : 'Encrypted third-party KYC') + '</span><span>' + (c.globalDocDone ? 'Replace' : 'Standard ID Ratio') + '</span></div>' +
+          '</button>' +
+          '<div style="display:flex;flex-direction:column;gap:14px">' +
+            '<div class="cr-ob-field"><label for="crob-glname">Legal Full Name *</label><input id="crob-glname" class="cr-ob-in" type="text" value="' + esc(c.globalLegalName) + '" placeholder="Exact name on your ID" /></div>' +
+            '<div class="cr-ob-field"><label for="crob-gctry">Country / Region *</label><input id="crob-gctry" class="cr-ob-in" type="text" value="' + esc(c.globalCountry) + '" placeholder="e.g. United Kingdom, Japan" /></div>' +
+          '</div>' +
+        '</div></div>' +
+        '<div class="cr-ob-sec"><div class="cr-ob-sec-hd"><span class="cr-ob-sec-t">Tax Form</span><span class="cr-ob-sec-s">Required for international USD payouts</span></div><div class="cr-ob-grid2">' +
+          '<button type="button" class="cr-ob-tax-opt' + (c.taxForm === 'W-8BEN' ? ' active' : '') + '" data-gtax="W-8BEN"><span class="cr-ob-tax-t">W-8BEN</span><span class="cr-ob-tax-s">Non-U.S. individual creator</span></button>' +
+          '<button type="button" class="cr-ob-tax-opt' + (c.taxForm === 'W-9' ? ' active' : '') + '" data-gtax="W-9"><span class="cr-ob-tax-t">W-9</span><span class="cr-ob-tax-s">U.S. person or tax resident</span></button>' +
+        '</div></div>';
+    } else if (isCn) {
+      var isBank = c.cnPayoutMethod === 'bank';
+      bdHtml = '<div class="cr-ob-lockbar"><span><span class="cr-ob-lockbar-ok">✓</span>已锁定实名持卡人：<strong>' + esc(c.realName || c.displayName || '林蔚') + '</strong>（' + esc(maskId(c.idCard || '310104199608121234')) + '）</span><span class="cr-ob-lockbar-r">收款账户须与本人实名一致</span></div>' +
+        '<div class="cr-ob-sec"><div class="cr-ob-sec-hd"><span class="cr-ob-sec-t">选择提现收款方式</span><div class="cr-ob-seg" role="group">' +
+          '<button type="button" data-cnpay="bank"' + (isBank ? ' class="active"' : '') + '>本人银行储蓄卡</button>' +
+          '<button type="button" data-cnpay="alipay"' + (!isBank ? ' class="active"' : '') + '>本人实名支付宝</button>' +
+        '</div></div>' +
+        (isBank
+          ? '<div class="cr-ob-ver-card' + (c.cnBankVerified ? ' verified' : '') + '">' +
+              '<div class="cr-ob-sec-hd"><span class="cr-ob-sec-t" style="font-size:13px">银联四要素核验（无需上传银行卡照片）</span>' + (c.cnBankCard.replace(/\s+/g, '').length >= 6 ? '<span class="cr-ob-bank-tag">中国工商银行 · 一类储蓄卡</span>' : '') + '</div>' +
+              '<div class="cr-ob-grid2">' +
+                '<div class="cr-ob-field"><label for="crob-card">银行储蓄卡号 *</label><input id="crob-card" class="cr-ob-in ent-mono" type="text" value="' + esc(c.cnBankCard) + '" placeholder="6222 0210 0112 8819" /></div>' +
+                '<div class="cr-ob-field"><label for="crob-bphone">银行预留手机号 *</label><input id="crob-bphone" class="cr-ob-in ent-mono" type="tel" value="' + esc(c.cnBankPhone) + '" placeholder="138 0013 8000" /></div>' +
+              '</div>' +
+              '<div class="cr-ob-ver-row"><input id="crob-botp" class="cr-ob-in ent-mono" type="text" maxlength="6" value="' + esc(c.cnBankOtp) + '" placeholder="短信验证码" style="max-width:200px" /><button type="button" class="cr-ob-ver-btn sec" id="crob-send-botp">' + (c.cnBankOtpSent ? '已发送（演示 652819）' : '发送验证码') + '</button></div>' +
+              '<div class="cr-ob-ver-row">' + (!c.cnBankVerified ? '<button type="button" class="cr-ob-ver-btn" id="crob-verify-bank">核验银行卡</button>' : '<span class="cr-ob-ver-badge">✓ 四要素核验通过</span>') + '</div>' +
+            '</div>'
+          : '<div class="cr-ob-ver-card' + (c.cnAlipayVerified ? ' verified' : '') + '"><div class="cr-ob-ali-grid">' +
+              '<div style="display:flex;flex-direction:column;gap:12px"><div class="cr-ob-field"><label for="crob-ali">本人实名支付宝账号 *</label><input id="crob-ali" class="cr-ob-in ent-mono" type="text" value="' + esc(c.cnAlipayAccount) + '" placeholder="支付宝绑定手机号或邮箱" /></div>' +
+              '<div class="cr-ob-ver-row">' + (!c.cnAlipayVerified ? '<button type="button" class="cr-ob-ver-btn" id="crob-verify-ali">核验实名一致性</button>' : '<span class="cr-ob-ver-badge">✓ 支付宝实名一致 · 已授权</span>') + '</div></div>' +
+              '<button type="button" class="cr-ob-qr-card" id="crob-ali-qr">' + aliQrSvg + '<span class="cr-ob-qr-cap">' + (c.cnAlipayVerified ? '已扫码授权绑定' : '支付宝扫一扫授权<br>（点击模拟扫码）') + '</span></button>' +
+            '</div></div>') +
+        '</div>' +
+        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (c.agreed ? ' checked' : '') + ' /><span>我已阅读并同意《PBRMAX 创作者原创版权与 AI 透明披露协议》</span></label>';
+    } else {
+      var pm = c.globalPayoutMethod;
+      bdHtml = '<div class="cr-ob-lockbar"><span><span class="cr-ob-lockbar-ok">✓</span>Verified Identity: <strong>' + esc(c.globalLegalName || 'Alex Lin') + '</strong> (' + esc(c.globalCountry) + ' · ' + esc(c.taxForm) + ')</span><span class="cr-ob-lockbar-r">Payout account must match legal name</span></div>' +
+        '<div class="cr-ob-sec"><div class="cr-ob-sec-hd"><span class="cr-ob-sec-t">Connect &amp; Verify Payout Method</span><div class="cr-ob-seg" role="group">' +
+          '<button type="button" data-gpay="paypal"' + (pm === 'paypal' ? ' class="active"' : '') + '>PayPal</button>' +
+          '<button type="button" data-gpay="wise"' + (pm === 'wise' ? ' class="active"' : '') + '>Bank / Wise (SWIFT)</button>' +
+          '<button type="button" data-gpay="payoneer"' + (pm === 'payoneer' ? ' class="active"' : '') + '>Payoneer</button>' +
+        '</div></div>' +
+        (pm === 'wise'
+          ? '<div class="cr-ob-ver-card' + (c.globalPayoutVerified ? ' verified' : '') + '"><div class="cr-ob-grid2">' +
+              '<div class="cr-ob-field"><label for="crob-gacc">IBAN / Account Number *</label><input id="crob-gacc" class="cr-ob-in ent-mono" type="text" value="' + esc(c.globalPayoutAccount) + '" placeholder="GB29 NWBK 6016 1331 9268 19" /></div>' +
+              '<div class="cr-ob-field"><label for="crob-gsw">SWIFT / BIC Code *</label><input id="crob-gsw" class="cr-ob-in ent-mono" type="text" value="' + esc(c.globalSwift) + '" placeholder="NWBKGB2L" /></div>' +
+            '</div><div class="cr-ob-ver-row">' + (!c.globalPayoutVerified ? '<button type="button" class="cr-ob-ver-btn" id="crob-gverify">Verify Bank Routing</button>' : '<span class="cr-ob-ver-badge">✓ NatWest Bank UK PLC · Routing Verified</span>') + '</div></div>'
+          : '<div class="cr-ob-ver-card' + (c.globalPayoutVerified ? ' verified' : '') + '">' +
+              '<div class="cr-ob-field"><label for="crob-gacc">' + (pm === 'paypal' ? 'PayPal Account Email *' : 'Payoneer Account Email *') + '</label><input id="crob-gacc" class="cr-ob-in ent-mono" type="email" value="' + esc(c.globalPayoutAccount) + '" placeholder="alex.lin@studio.io" /></div>' +
+              '<div class="cr-ob-ver-row">' + (!c.globalPayoutVerified ? '<button type="button" class="cr-ob-ver-btn" id="crob-gverify">Connect &amp; Verify with ' + (pm === 'paypal' ? 'PayPal' : 'Payoneer') + '</button>' : '<span class="cr-ob-ver-badge">✓ ' + (pm === 'paypal' ? 'PayPal' : 'Payoneer') + ' OAuth Connected &amp; Name Matched</span>') + '</div></div>') +
+        '</div>' +
+        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (c.agreed ? ' checked' : '') + ' /><span>I agree to the PBRMAX Creator Distribution &amp; AI Disclosure Agreement</span></label>';
+    }
+
+    return '<div class="cr-ob-dlg">' +
+      '<div class="cr-ob-hd"><div class="cr-ob-hd-top"><div><h2>' + (isCn ? '开通创作者工作室' : 'Become a PBRMAX Creator') + '</h2><p>' + (isCn ? '享最高 80% 交易分成' : 'Up to 80% revenue share') + '</p></div>' +
+      '<div class="cr-ob-hd-r"><div class="cr-ob-reg" role="group"><button type="button" id="cr-reg-cn" class="' + (isCn ? 'active' : '') + '">国内站</button><button type="button" id="cr-reg-gl" class="' + (!isCn ? 'active' : '') + '">海外站</button></div>' +
+      '<button type="button" class="cr-ob-close" id="cr-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>' +
+      '<div class="cr-ob-steps">' +
+        '<button type="button" class="cr-ob-step' + (c.step === 1 ? ' active' : (c.step > 1 ? ' done' : '')) + '" data-cr-step="1"><span class="cr-ob-snum">' + (c.step > 1 ? '✓' : '1') + '</span><span>' + (isCn ? '主页与简介' : 'Creator Profile') + '</span></button>' +
+        '<span class="cr-ob-sline' + (c.step > 1 ? ' done' : '') + '"></span>' +
+        '<button type="button" class="cr-ob-step' + (c.step === 2 ? ' active' : (c.step > 2 ? ' done' : '')) + '" data-cr-step="2"><span class="cr-ob-snum">' + (c.step > 2 ? '✓' : '2') + '</span><span>' + (isCn ? '实名认证' : 'Identity & Tax') + '</span></button>' +
+        '<span class="cr-ob-sline' + (c.step > 2 ? ' done' : '') + '"></span>' +
+        '<button type="button" class="cr-ob-step' + (c.step === 3 ? ' active' : '') + '" data-cr-step="3"><span class="cr-ob-snum">3</span><span>' + (isCn ? '收款验证' : 'Payout & Verify') + '</span></button>' +
+      '</div></div>' +
+      '<form id="cr-form" style="display:flex;flex-direction:column;min-height:0;flex:1"><div class="cr-ob-bd">' + bdHtml + '</div>' +
+      '<div class="cr-ob-ft"><button type="button" class="cr-ob-btn-sec" id="cr-cancel">' + cancelTxt + '</button><button type="submit" class="cr-ob-btn-pri">' + submitTxt + '</button></div></form>' +
+    '</div>';
+  }
+
+  function buildEnterpriseMarkup() {
+    var e = S.ent;
+    var isCn = e.region === 'cn';
+    var isStudio = e.entityType === 'studio';
+    var bdCls = 'cr-ob-bd';
+    var bdHtml = '';
+    var cancelTxt = '';
+    var submitTxt = '';
+
+    if (!isCn) {
+      var meta = entGlobalMeta(e.globalMarket);
+      if (e.step === 1) {
+        if (e.conflictDemo) bdCls += ' ent-conflict-open';
+        cancelTxt = 'Cancel';
+        submitTxt = e.conflictDemo ? 'Request to Join Workspace' : 'Next: Billing & Activate';
+        var domStr = entDomain(e.globalWorkEmail);
+        var adminEmail = 'admin' + domStr;
+        var gMarkets = [
+          { id: 'us', label: 'United States' }, { id: 'eu', label: 'EU / UK' },
+          { id: 'jp', label: 'Japan' }, { id: 'other', label: 'Other' }
+        ];
+        bdHtml = '<div class="cr-ob-sec">' +
+          '<div class="cr-ob-sec-hd"><span class="cr-ob-sec-t">Country / Tax Jurisdiction</span><div class="cr-ob-seg" role="group">' +
+            gMarkets.map(function (m) {
+              return '<button type="button" data-ent-gmarket="' + m.id + '"' + (e.globalMarket === m.id ? ' class="active"' : '') + '>' + m.label + '</button>';
+            }).join('') +
+          '</div></div>' +
+          '<div class="cr-ob-ver-card ent-tax-card' + (e.globalTaxVerified ? ' verified' : '') + '">' +
+            '<div class="cr-ob-sec-hd"><span class="cr-ob-sec-t" style="font-size:13px">' + esc(meta.cardTitle) + '</span><span class="ent-tax-tag' + (e.globalTaxVerified ? ' ok' : '') + '">' + esc(e.globalTaxVerified ? meta.verifiedTag : meta.cardTag) + '</span></div>' +
+            (meta.hasVerify
+              ? '<div class="ent-tax-row"><input id="ent-gtax" class="cr-ob-in ent-mono" type="text" value="' + esc(e.globalTaxId) + '" placeholder="' + esc(meta.taxPh) + '" />' +
+                (!e.globalTaxVerified ? '<button type="button" class="cr-ob-ver-btn" id="ent-gverify">' + esc(meta.verifyBtn) + '</button>' : '<span class="cr-ob-ver-badge">' + esc(meta.verifiedBadge) + '</span>') + '</div>'
+              : '<input id="ent-gtax" class="cr-ob-in ent-mono" type="text" value="' + esc(e.globalTaxId) + '" placeholder="' + esc(meta.taxPh) + '" />') +
+          '</div>' +
+          '<div class="cr-ob-grid2">' +
+            '<div class="cr-ob-field"><label for="ent-gname">Company Legal Name *</label><input id="ent-gname" class="cr-ob-in" type="text" value="' + esc(e.globalCompanyName) + '" placeholder="' + esc(meta.namePh) + '" /></div>' +
+            '<div class="cr-ob-field"><label for="ent-gworkemail"><span>Work Email *</span><button type="button" class="ent-inline-link" id="ent-conflict-tog">' + (e.conflictDemo ? 'Back to normal' : 'Demo: Team already exists') + '</button></label><input id="ent-gworkemail" class="cr-ob-in" type="email" value="' + esc(e.globalWorkEmail) + '" placeholder="' + esc(meta.emailPh) + '" /></div>' +
+          '</div>' +
+          '<div class="cr-ob-field"><label for="ent-gaddr">Registered / Billing Address *</label><input id="ent-gaddr" class="cr-ob-in" type="text" value="' + esc(e.globalAddress) + '" placeholder="' + esc(meta.addrPh) + '" /></div>' +
+        '</div>' +
+        (e.conflictDemo
+          ? '<div class="cr-ob-ver-card verified ent-conflict-card">' +
+              '<div class="ent-conflict-title">Workspace found for ' + esc(domStr) + '</div>' +
+              '<div class="ent-conflict-desc">Your company already has an active Enterprise Workspace managed by ' + esc(adminEmail) + '. Request access to share seats, invoices, and commercial licenses.</div>' +
+              '<div class="cr-ob-ver-row"><button type="button" class="cr-ob-ver-btn" id="ent-req-join">Request to Join Workspace</button><button type="button" class="cr-ob-ver-btn sec" id="ent-appeal-admin">Transfer Workspace Admin</button></div>' +
+            '</div>'
+          : '');
+      } else {
+        bdCls += ' ent-step2-bd';
+        cancelTxt = '← Back';
+        submitTxt = 'Complete & Activate Workspace';
+        var taxSum = e.globalTaxId.trim() ? '（<span class="ent-mono">' + esc(e.globalTaxId.trim()) + '</span>' + (e.globalTaxVerified ? ' · Verified' : '') + '）' : '';
+        bdHtml = '<div class="cr-ob-lockbar"><span><span class="cr-ob-lockbar-ok">✓</span><strong>' + esc(e.globalCompanyName || meta.demoCompany) + '</strong>' + taxSum + '</span><span class="cr-ob-lockbar-r">' + esc(meta.badge) + '</span></div>' +
+          '<div class="cr-ob-ver-card ent-g2-card"><div class="cr-ob-grid2">' +
+            '<div class="cr-ob-field"><label for="ent-cname">Authorized Contact *</label><input id="ent-cname" class="cr-ob-in" type="text" value="' + esc(e.globalContactName) + '" placeholder="Full name" /></div>' +
+            '<div class="cr-ob-field"><label for="ent-email">Billing / Invoice Email *</label><input id="ent-email" class="cr-ob-in" type="email" value="' + esc(e.globalBillingEmail || e.globalWorkEmail) + '" placeholder="billing@company.com" /></div>' +
+            '<div class="cr-ob-field"><label for="ent-role">Department / Role (Optional)</label><input id="ent-role" class="cr-ob-in" type="text" value="' + esc(e.globalRole) + '" placeholder="e.g. Art Director / Procurement" /></div>' +
+            '<div class="cr-ob-field"><label for="ent-gaddr2">Registered / Billing Address</label><input id="ent-gaddr2" class="cr-ob-in" type="text" value="' + esc(e.globalAddress || meta.demoAddr) + '" /></div>' +
+          '</div></div>' +
+          '<div class="cr-ob-sec ent-tier-sec"><div class="cr-ob-sec-hd"><span class="cr-ob-sec-t" style="font-size:13px">Commercial License Tier</span><span class="cr-ob-sec-s">Self-declared · No paperwork required</span></div><div class="cr-ob-grid2">' +
+            '<button type="button" class="cr-ob-tax-opt' + (e.globalRevenueTier === 'indie' ? ' active' : '') + '" data-ent-gtier="indie"><span class="cr-ob-tax-t">Small Studio (≤ $100K / yr)</span><span class="cr-ob-tax-s">Standard commercial team license</span></button>' +
+            '<button type="button" class="cr-ob-tax-opt' + (e.globalRevenueTier === 'studio' ? ' active' : '') + '" data-ent-gtier="studio"><span class="cr-ob-tax-t">Studio / Enterprise (&gt; $100K / yr)</span><span class="cr-ob-tax-s">Full commercial license · Unlimited project seats</span></button>' +
+          '</div></div>' +
+          '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (e.agreed ? ' checked' : '') + ' /><span>I agree to the PBRMAX Enterprise Commercial License &amp; Tax Invoicing Terms</span></label>';
+      }
+    } else if (e.step === 1) {
+      if (e.conflictDemo) bdCls += ' ent-conflict-open';
+      cancelTxt = '暂不认证';
+      submitTxt = e.conflictDemo ? '申请加入该企业空间' : '下一步：联系人与开通';
+      var sealSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/></svg>';
+      bdHtml = '<div class="cr-ob-sec">' +
+        '<div class="cr-ob-sec-hd"><span class="cr-ob-sec-t">主体类型与营业执照</span><div class="cr-ob-seg" role="group">' +
+          '<button type="button" data-ent-type="enterprise"' + (!isStudio ? ' class="active"' : '') + '>企业主体</button>' +
+          '<button type="button" data-ent-type="studio"' + (isStudio ? ' class="active"' : '') + '>工作室（个体工商户）</button>' +
+        '</div></div>' +
+        '<div class="cr-ob-grid2" style="align-items:center">' +
+          '<button type="button" class="ent-lic-slot' + (e.uploaded ? ' uploaded' : '') + '" id="ent-ocr-drop">' +
+            '<div class="cr-ob-idslot-top"><span class="cr-ob-idslot-title">营业执照正本 / 副本</span><span class="cr-ob-idslot-tag">' + (e.uploaded ? '✓ OCR 已识别' : '点击上传') + '</span></div>' +
+            '<div class="cr-ob-idslot-art"><div class="cr-ob-id-lines"><div class="cr-ob-id-line" style="width:58%"></div><div class="cr-ob-id-line" style="width:86%"></div><div class="cr-ob-id-line" style="width:72%"></div><div class="cr-ob-id-line" style="width:92%"></div></div><div class="ent-lic-seal">' + sealSvg + '</div></div>' +
+            '<div class="cr-ob-idslot-ft"><span>' + esc(e.uploaded ? e.licenseFileName : '支持 JPG / PNG / PDF · OCR 自动回填') + '</span><span>' + (e.uploaded ? '重新上传' : '自动识别') + '</span></div>' +
+          '</button>' +
+          '<div style="display:flex;flex-direction:column;gap:14px">' +
+            '<div class="cr-ob-field"><label for="ent-name">' + (isStudio ? '工作室全称 *' : '企业全称 *') + '</label><input id="ent-name" class="cr-ob-in" type="text" value="' + esc(e.entityName) + '" placeholder="' + (isStudio ? '例如：上海青瓦视觉设计工作室' : '例如：深空互动娱乐有限公司') + '" /></div>' +
+            '<div class="cr-ob-field"><label for="ent-code"><span>统一社会信用代码 *</span><button type="button" class="ent-inline-link" id="ent-conflict-tog">' + (e.conflictDemo ? '返回正常认证' : '演示：已被同事认证') + '</button></label><input id="ent-code" class="cr-ob-in ent-mono" type="text" value="' + esc(e.creditCode) + '" placeholder="18 位统一社会信用代码" /></div>' +
+            '<div class="ent-hint">将作为《企业项目商用授权证书》与增值税专票抬头</div>' +
+          '</div>' +
+        '</div></div>' +
+        (e.conflictDemo
+          ? '<div class="cr-ob-ver-card verified ent-conflict-card">' +
+              '<div class="ent-conflict-title">该统一社会信用代码已开通企业空间</div>' +
+              '<div class="ent-conflict-desc">「深空互动娱乐有限公司」已由管理员 138****1234 完成认证。为避免资产库与授权证书割裂，可直接申请加入组织，或提交公章函变更离职管理员。</div>' +
+              '<div class="cr-ob-ver-row"><button type="button" class="cr-ob-ver-btn" id="ent-req-join">申请加入该企业空间</button><button type="button" class="cr-ob-ver-btn sec" id="ent-appeal-admin">管理员离职申诉</button></div>' +
+            '</div>'
+          : '');
+    } else {
+      cancelTxt = '← 上一步';
+      submitTxt = '完成认证并开通企业空间';
+      bdHtml = '<div class="cr-ob-lockbar"><span><span class="cr-ob-lockbar-ok">✓</span>已核验营业执照主体：<strong>' + esc(e.entityName || '深空互动娱乐有限公司') + '</strong>（<span class="ent-mono">' + esc(e.creditCode || '91310104MA1FR8X29B') + '</span>）</span><span class="cr-ob-lockbar-r">' + (isStudio ? '工作室（个体工商户）' : '企业主体') + '</span></div>' +
+        '<div class="cr-ob-ver-card"><div class="cr-ob-grid2">' +
+          '<div class="cr-ob-field"><label for="ent-cname">授权联系人姓名 *</label><input id="ent-cname" class="cr-ob-in" type="text" value="' + esc(e.contactName) + '" placeholder="请输入联系人姓名" /></div>' +
+          '<div class="cr-ob-field"><label for="ent-cphone">联系手机号 *</label><input id="ent-cphone" class="cr-ob-in ent-mono" type="text" value="' + esc(e.contactPhone) + '" placeholder="默认复用注册手机号" /></div>' +
+          '<div class="cr-ob-field"><label for="ent-email">专票 / 授权证书接收邮箱（选填）</label><input id="ent-email" class="cr-ob-in" type="email" value="' + esc(e.contactEmail) + '" placeholder="finance@company.com" /></div>' +
+          '<div class="cr-ob-field"><label for="ent-role">部门或职务（选填）</label><input id="ent-role" class="cr-ob-in" type="text" value="' + esc(e.contactRole) + '" placeholder="例如：美术总监 / 采购负责人" /></div>' +
+        '</div></div>' +
+        '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (e.agreed ? ' checked' : '') + ' /><span>我已阅读并同意《PBRMAX 企业空间商业授权与开票服务协议》</span></label>';
+    }
+
+    return '<div class="cr-ob-dlg">' +
+      '<div class="cr-ob-hd"><div class="cr-ob-hd-top"><div><h2>' + (isCn ? '开通企业空间' : 'Verify Business Workspace') + '</h2><p>' + (isCn ? '商用授权证书 · 增值税专票' : 'Commercial Licenses · Tax-Compliant Invoicing') + '</p></div>' +
+      '<div class="cr-ob-hd-r"><div class="cr-ob-reg" role="group"><button type="button" id="ent-reg-cn" class="' + (isCn ? 'active' : '') + '">国内站</button><button type="button" id="ent-reg-gl" class="' + (!isCn ? 'active' : '') + '">海外站</button></div>' +
+      '<button type="button" class="cr-ob-close" id="ent-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>' +
+      '<div class="cr-ob-steps">' +
+        '<button type="button" class="cr-ob-step' + (e.step === 1 ? ' active' : ' done') + '" data-ent-step="1"><span class="cr-ob-snum">' + (e.step > 1 ? '✓' : '1') + '</span><span>' + (isCn ? '主体与证照' : 'Company & Tax') + '</span></button>' +
+        '<span class="cr-ob-sline' + (e.step > 1 ? ' done' : '') + '"></span>' +
+        '<button type="button" class="cr-ob-step' + (e.step === 2 ? ' active' : '') + '" data-ent-step="2"><span class="cr-ob-snum">2</span><span>' + (isCn ? '联系人与开通' : 'Billing & Activate') + '</span></button>' +
+      '</div></div>' +
+      '<form id="ent-form" style="display:flex;flex-direction:column;min-height:0;flex:1"><div class="' + bdCls + '">' + bdHtml + '</div>' +
+      '<div class="cr-ob-ft"><button type="button" class="cr-ob-btn-sec" id="ent-cancel">' + cancelTxt + '</button><button type="submit" class="cr-ob-btn-pri">' + submitTxt + '</button></div></form>' +
+    '</div>';
+  }
+
+  function buildAccountMarkup() {
+    var d = S.demoAccount;
+    var isEnt = d.loggedIn && d.accountType === 'enterprise';
+    var avChar = !d.loggedIn ? '' : (isEnt ? '企' : (d.region === 'global' ? 'A' : '林'));
+    var dispName = isEnt ? d.enterpriseName : (d.region === 'global' ? 'Alex Lin' : '林蔚');
+    var subText = isEnt ? (d.enterpriseRegion === 'global' ? '企业账号 · EU VIES 已核验' : '企业账号 · 商用项目授权') : (d.region === 'global' ? 'Personal · Email Verified' : '个人空间 · 手机号已认证');
+    var credits = isEnt ? '11,900' : '938';
+
+    var topbar = '<div class="acct-topbar">' +
+      '<div class="acct-tb-l"><img src="../assets/pbrmax-wordmark.svg" alt="PBRMAX" /><div class="acct-nav"><span>心灵宫殿</span><span class="on">资产库</span><span>工坊</span></div></div>' +
+      '<div class="acct-tb-r">' +
+        '<span class="acct-icon-btn" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg></span>' +
+        (d.loggedIn
+          ? '<span class="acct-cr-pill">◆ ' + credits + '</span><span class="acct-icon-btn" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 7.5L2.5 12L7 16.5M13.8 4.5L10.2 19.5M17 7.5L21.5 12L17 16.5"/></svg></span><span class="acct-av-btn">' + esc(avChar) + '</span>'
+          : '<button type="button" class="acct-login-btn" data-jump-tab="auth">登录 / 注册</button>') +
+      '</div></div>';
+
+    var ddHtml = d.loggedIn
+      ? '<div class="acct-dd">' +
+          '<div class="acct-dd-head"><span class="acct-dd-av">' + esc(avChar) + '</span><div><div class="acct-dd-name">' + esc(dispName) + '</div><div class="acct-dd-sub">' + esc(subText) + '</div></div></div>' +
+          '<button type="button" class="acct-dd-item"><span>个人中心</span><span class="acct-dd-tag">→</span></button>' +
+          '<button type="button" class="acct-dd-item" data-jump-tab="creator"><span>创作者工作室</span><span class="acct-dd-tag">' + (d.creatorStatus === 'verified' ? '已开通' : '去认证') + '</span></button>' +
+          '<button type="button" class="acct-dd-item"><span>开发者与 MCP 接入</span><span class="acct-dd-tag">MCP</span></button>' +
+          '<div class="acct-dd-div"><div class="acct-dd-sec-lbl">空间切换</div>' +
+            (isEnt
+              ? '<button type="button" class="acct-dd-item" data-acct-switch="personal"><span>切换至个人空间</span><span class="acct-dd-tag">个人</span></button>'
+              : (d.enterpriseStatus === 'verified'
+                ? '<button type="button" class="acct-dd-item" data-acct-switch="enterprise"><span>切换至企业空间</span><span class="acct-dd-tag">企业</span></button>'
+                : '<button type="button" class="acct-dd-item" data-jump-tab="enterprise"><span>开通企业空间</span><span class="acct-dd-tag">认证</span></button>')) +
+          '</div>' +
+          '<div class="acct-dd-div"><button type="button" class="acct-dd-item" id="acct-sim-logout"><span>退出登录</span></button></div>' +
+        '</div>'
+      : '<div class="acct-guest-box"><div style="font-size:13.5px;font-weight:600;color:#FFFFFF">游客浏览态</div><div style="font-size:12px;color:#8A8A8A;line-height:1.5">未登录用户可自由逛全站资产与预览详情；收藏、购买、工坊及个人中心触发登录弹窗。</div><button type="button" class="acct-login-btn" data-jump-tab="auth">打开登录弹窗 →</button></div>';
+
+    var capsHtml = '<div class="acct-caps">' +
+      '<div class="acct-cap-card' + (d.loggedIn ? ' ok' : '') + '"><div><div class="acct-cap-t">个人账号与购买 <span class="acct-st-pill' + (d.loggedIn ? ' ok' : '') + '">' + (d.loggedIn ? '已认证 · 免身份证' : '未登录') + '</span></div><div class="acct-cap-s">国内手机号 / 微信登录后默认具备个人身份；海外支持 Google / Email 登录。</div></div><button type="button" class="acct-cap-btn" data-jump-tab="auth">查看登录态</button></div>' +
+      '<div class="acct-cap-card' + (d.creatorStatus === 'verified' ? ' ok' : '') + '"><div><div class="acct-cap-t">创作者工作室与提现 <span class="acct-st-pill' + (d.creatorStatus === 'verified' ? ' ok' : '') + '">' + (d.creatorStatus === 'verified' ? '已实名 + 绑卡' : '未开通') + '</span></div><div class="acct-cap-s">涉及分成打款，开通时一次性完成主页设置、证件核验与银行卡/支付宝/PayPal 绑定。</div></div><button type="button" class="acct-cap-btn" data-jump-tab="creator">' + (d.creatorStatus === 'verified' ? '查看认证流' : '去开通') + '</button></div>' +
+      '<div class="acct-cap-card' + (d.enterpriseStatus === 'verified' ? ' ok' : '') + '"><div><div class="acct-cap-t">企业空间与商用授权 <span class="acct-st-pill' + (d.enterpriseStatus === 'verified' ? ' blue' : '') + '">' + (d.enterpriseStatus === 'verified' ? esc(d.enterpriseName) : '未认证') + '</span></div><div class="acct-cap-s">国内走营业执照 OCR + 信用代码；海外免传执照，按 US / EU &amp; UK / JP 税号动态校验并支持域名去重。</div></div><button type="button" class="acct-cap-btn" data-jump-tab="enterprise">' + (d.enterpriseStatus === 'verified' ? '查看认证流' : '去认证') + '</button></div>' +
+    '</div>';
+
+    return '<div class="acct-wrap">' + topbar + '<div class="acct-grid">' + capsHtml + ddHtml + '</div></div>';
+  }
+
+  function renderControls() {
+    var box = document.getElementById('rv-controls');
+    if (!box) return;
+    var grp = function (lbl, btns) {
+      return '<div class="rv-ctrl-grp"><span class="rv-ctrl-lbl">' + lbl + '</span>' + btns + '</div>';
+    };
+    var pill = function (attr, val, lbl, active) {
+      return '<button type="button" class="rv-pill' + (active ? ' active' : '') + '" ' + attr + '="' + val + '">' + lbl + '</button>';
+    };
+    var html = '';
+
+    if (S.tab === 'auth') {
+      html += grp('站点', pill('data-c-auth-reg', 'cn', '国内站', S.auth.region === 'cn') + pill('data-c-auth-reg', 'global', '海外站', S.auth.region === 'global'));
+      html += '<span class="rv-sep"></span>';
+      if (S.auth.region === 'cn') {
+        html += grp('视图预设',
+          pill('data-c-auth-pre', 'cn_phone', '手机号输入', S.preset === 'cn_phone') +
+          pill('data-c-auth-pre', 'cn_otp', '已填验证码 (886620)', S.preset === 'cn_otp') +
+          pill('data-c-auth-pre', 'cn_wechat', '微信扫码', S.preset === 'cn_wechat') +
+          pill('data-c-auth-pre', 'gated', '操作拦截提示', S.preset === 'gated')
+        );
+      } else {
+        html += grp('视图预设',
+          pill('data-c-auth-pre', 'gl_main', 'Google / Email', S.preset === 'gl_main') +
+          pill('data-c-auth-pre', 'gl_email', 'Email 验证码', S.preset === 'gl_email') +
+          pill('data-c-auth-pre', 'gated', '操作拦截提示', S.preset === 'gated')
+        );
+      }
+      html += '<span class="rv-sep"></span>' + grp('展示', pill('data-c-mode', 'inline', '画布直出', S.mode === 'inline') + pill('data-c-mode', 'overlay', '模拟遮罩弹窗', S.mode === 'overlay'));
+    } else if (S.tab === 'creator') {
+      var c = S.creator;
+      html += grp('站点', pill('data-c-cr-reg', 'cn', '国内站', c.region === 'cn') + pill('data-c-cr-reg', 'global', '海外站', c.region === 'global'));
+      html += '<span class="rv-sep"></span>' + grp('步骤',
+        pill('data-c-cr-step', '1', c.region === 'cn' ? '1 主页与简介' : '1 Profile', c.step === 1) +
+        pill('data-c-cr-step', '2', c.region === 'cn' ? '2 实名认证' : '2 Identity & Tax', c.step === 2) +
+        pill('data-c-cr-step', '3', c.region === 'cn' ? '3 收款验证' : '3 Payout', c.step === 3)
+      );
+      html += '<span class="rv-sep"></span>';
+      var crPres = '';
+      if (c.region === 'cn') {
+        if (c.step === 1) crPres = pill('data-c-cr-pre', 'filled', '默认已填', S.preset === 'filled') + pill('data-c-cr-pre', 'empty', '空白态', S.preset === 'empty');
+        else if (c.step === 2) crPres = pill('data-c-cr-pre', 'id_idle', '未上传证件', S.preset === 'id_idle') + pill('data-c-cr-pre', 'ocr_done', '正反面 OCR 已识别', S.preset === 'ocr_done');
+        else crPres = pill('data-c-cr-pre', 'bank_idle', '银行卡未验', S.preset === 'bank_idle') + pill('data-c-cr-pre', 'bank_ok', '四要素已通过', S.preset === 'bank_ok') + pill('data-c-cr-pre', 'ali_idle', '支付宝未授权', S.preset === 'ali_idle') + pill('data-c-cr-pre', 'ali_ok', '支付宝已授权', S.preset === 'ali_ok');
+      } else {
+        if (c.step === 1) crPres = pill('data-c-cr-pre', 'filled', 'Default', S.preset === 'filled') + pill('data-c-cr-pre', 'empty', 'Empty', S.preset === 'empty');
+        else if (c.step === 2) crPres = pill('data-c-cr-pre', 'pass_idle', 'Passport 未验', S.preset === 'pass_idle') + pill('data-c-cr-pre', 'pass_ok', 'Passport 已验 (W-8BEN)', S.preset === 'pass_ok') + pill('data-c-cr-pre', 'dl_w9', "Driver's (W-9)", S.preset === 'dl_w9');
+        else crPres = pill('data-c-cr-pre', 'pp_idle', 'PayPal 未连', S.preset === 'pp_idle') + pill('data-c-cr-pre', 'pp_ok', 'PayPal 已连', S.preset === 'pp_ok') + pill('data-c-cr-pre', 'wise_ok', 'Wise SWIFT 已验', S.preset === 'wise_ok') + pill('data-c-cr-pre', 'payo_ok', 'Payoneer 已连', S.preset === 'payo_ok');
+      }
+      html += grp('状态预设', crPres);
+      html += '<span class="rv-sep"></span>' + grp('展示', pill('data-c-mode', 'inline', '画布直出', S.mode === 'inline') + pill('data-c-mode', 'overlay', '模拟遮罩弹窗', S.mode === 'overlay'));
+    } else if (S.tab === 'enterprise') {
+      var e = S.ent;
+      html += grp('站点', pill('data-c-ent-reg', 'cn', '国内站', e.region === 'cn') + pill('data-c-ent-reg', 'global', '海外站', e.region === 'global'));
+      html += '<span class="rv-sep"></span>' + grp('步骤',
+        pill('data-c-ent-step', '1', e.region === 'cn' ? '1 主体与证照' : '1 Company & Tax', e.step === 1) +
+        pill('data-c-ent-step', '2', e.region === 'cn' ? '2 联系人与开通' : '2 Billing & Activate', e.step === 2)
+      );
+      html += '<span class="rv-sep"></span>';
+      var entPres = e.region === 'cn'
+        ? pill('data-c-ent-pre', 'cn_empty', '空白初始', S.preset === 'cn_empty') + pill('data-c-ent-pre', 'cn_corp_ocr', '企业 OCR 已识别', S.preset === 'cn_corp_ocr') + pill('data-c-ent-pre', 'cn_studio_ocr', '工作室 OCR', S.preset === 'cn_studio_ocr') + pill('data-c-ent-pre', 'cn_conflict', '已被同事认证', S.preset === 'cn_conflict')
+        : pill('data-c-ent-pre', 'us', 'US (EIN 选填)', S.preset === 'us') + pill('data-c-ent-pre', 'eu_idle', 'EU/UK 未验', S.preset === 'eu_idle') + pill('data-c-ent-pre', 'eu_verified', 'EU/UK 已验', S.preset === 'eu_verified') + pill('data-c-ent-pre', 'jp_idle', 'Japan 未验', S.preset === 'jp_idle') + pill('data-c-ent-pre', 'jp_verified', 'Japan NTA 已验', S.preset === 'jp_verified') + pill('data-c-ent-pre', 'other', 'Other', S.preset === 'other') + pill('data-c-ent-pre', 'gl_conflict', '域名冲突', S.preset === 'gl_conflict');
+      html += grp('状态预设', entPres);
+      html += '<span class="rv-sep"></span>' + grp('展示', pill('data-c-mode', 'inline', '画布直出', S.mode === 'inline') + pill('data-c-mode', 'overlay', '模拟遮罩弹窗', S.mode === 'overlay'));
+    } else {
+      html += grp('账号状态预设',
+        pill('data-c-acct', 'guest', '1. 未登录（游客）', S.acctPreset === 'guest') +
+        pill('data-c-acct', 'personal_unverified', '2. 个人已登录（未认证）', S.acctPreset === 'personal_unverified') +
+        pill('data-c-acct', 'creator_verified', '3. 创作者已认证', S.acctPreset === 'creator_verified') +
+        pill('data-c-acct', 'ent_cn', '4. 企业已认证（国内）', S.acctPreset === 'ent_cn') +
+        pill('data-c-acct', 'ent_eu', '5. 企业已认证（海外 EU）', S.acctPreset === 'ent_eu')
+      );
+    }
+    box.innerHTML = html;
+
+    box.querySelectorAll('[data-c-mode]').forEach(function (b) {
+      b.onclick = function () { S.mode = b.getAttribute('data-c-mode'); renderAll(); };
+    });
+    box.querySelectorAll('[data-c-auth-reg]').forEach(function (b) {
+      b.onclick = function () {
+        var r = b.getAttribute('data-c-auth-reg');
+        S.auth.region = r; S.auth.cnView = 'phone'; S.auth.globalView = 'main';
+        applyAuthPreset(r === 'cn' ? 'cn_phone' : 'gl_main'); renderAll();
+      };
+    });
+    box.querySelectorAll('[data-c-auth-pre]').forEach(function (b) {
+      b.onclick = function () { applyAuthPreset(b.getAttribute('data-c-auth-pre')); renderAll(); };
+    });
+    box.querySelectorAll('[data-c-cr-reg]').forEach(function (b) {
+      b.onclick = function () {
+        S.creator.region = b.getAttribute('data-c-cr-reg');
+        S.creator.selectedSpecs = S.creator.region === 'cn' ? ['建筑与古建', '写实道具', '硬表面 3D'] : ['Architecture', 'Photoreal Props', 'Hard-Surface 3D'];
+        applyCreatorPreset(S.creator.step === 1 ? 'filled' : (S.creator.step === 2 ? (S.creator.region === 'cn' ? 'id_idle' : 'pass_idle') : (S.creator.region === 'cn' ? 'bank_idle' : 'pp_idle')));
+        renderAll();
+      };
+    });
+    box.querySelectorAll('[data-c-cr-step]').forEach(function (b) {
+      b.onclick = function () {
+        S.creator.step = Number(b.getAttribute('data-c-cr-step'));
+        S.preset = S.creator.step === 1 ? 'filled' : (S.creator.step === 2 ? (S.creator.region === 'cn' ? 'id_idle' : 'pass_idle') : (S.creator.region === 'cn' ? 'bank_idle' : 'pp_idle'));
+        renderAll();
+      };
+    });
+    box.querySelectorAll('[data-c-cr-pre]').forEach(function (b) {
+      b.onclick = function () { applyCreatorPreset(b.getAttribute('data-c-cr-pre')); renderAll(); };
+    });
+    box.querySelectorAll('[data-c-ent-reg]').forEach(function (b) {
+      b.onclick = function () {
+        S.ent.region = b.getAttribute('data-c-ent-reg'); S.ent.step = 1; S.ent.conflictDemo = false;
+        applyEntPreset(S.ent.region === 'cn' ? 'cn_empty' : 'eu_idle'); renderAll();
+      };
+    });
+    box.querySelectorAll('[data-c-ent-step]').forEach(function (b) {
+      b.onclick = function () {
+        var st = Number(b.getAttribute('data-c-ent-step'));
+        S.ent.step = st;
+        if (st === 2 && S.ent.region === 'cn' && !S.ent.entityName) applyEntPreset('cn_corp_ocr');
+        if (st === 2 && S.ent.region === 'global' && !S.ent.globalCompanyName) applyEntPreset('eu_verified');
+        renderAll();
+      };
+    });
+    box.querySelectorAll('[data-c-ent-pre]').forEach(function (b) {
+      b.onclick = function () { applyEntPreset(b.getAttribute('data-c-ent-pre')); renderAll(); };
+    });
+    box.querySelectorAll('[data-c-acct]').forEach(function (b) {
+      b.onclick = function () { applyAccountPreset(b.getAttribute('data-c-acct')); renderAll(); };
+    });
+  }
+
+  function renderSpecAndJson() {
+    var titleEl = document.getElementById('rv-spec-title');
+    var scopeEl = document.getElementById('rv-spec-scope');
+    var listEl = document.getElementById('rv-spec-list');
+    var apiEl = document.getElementById('rv-spec-apis');
+    var jsonEl = document.getElementById('rv-json');
+    var bullets = [], apis = [], scope = '全局', snap = {};
+
+    if (S.tab === 'auth') {
+      scope = S.auth.region === 'cn' ? '国内站 (pbrmax.cn)' : '海外站 (pbrmax.com)';
+      bullets = S.auth.region === 'cn' ? [
+        '<strong>注册免身份证</strong>：输入手机号并完成短信验证后即默认完成个人非商认证，可直接浏览与购买个人资产。',
+        '<strong>微信扫码登录</strong>：支持一键登录；首次支付前按需补充绑定手机号即可（合规留痕）。',
+        '<strong>分站隔离</strong>：正式上线按域名自动区分（国内站仅展示手机+微信，海外站仅展示 Google+Email），弹窗内站点切换器仅用于评审预览。',
+        '<strong>视觉规范</strong>：双栏尺寸 <code>940×576px</code>，左侧视觉视频区 <code>480px</code>，居中 slogan <code>PBRMAXSans 12px</code>（左右等宽留白 <code>118px</code>）。'
+      ] : [
+        '<strong>Passwordless Auth</strong>: Google OAuth 2.0 first, Email OTP fallback; zero ID card required for personal browsing &amp; purchasing.',
+        '<strong>Domain-Driven Split</strong>: Production resolves CN vs Global automatically by domain (no in-modal site switcher for end users).',
+        '<strong>Action-Gated UX</strong>: Guests can browse all assets freely; cart, favorites, workshop, and profile actions trigger the sign-in modal with context banner.'
+      ];
+      apis = S.auth.region === 'cn' ? ['POST /auth/sms/send', 'POST /auth/sms/verify', 'GET /auth/wechat/qr', 'POST /auth/wechat/callback'] : ['GET /auth/google/oauth', 'POST /auth/email/send-otp', 'POST /auth/email/verify-otp'];
+      snap = { activeTab: 'auth', authUi: { region: S.auth.region, cnView: S.auth.cnView, globalView: S.auth.globalView, phone: S.auth.phone, email: S.auth.email, code: S.auth.code, freshAccount: S.auth.freshAccount }, storage: { 'pbrmax.auth.v1': { loggedIn: S.demoAccount.loggedIn, region: S.auth.region, phone: S.demoAccount.phone, email: S.demoAccount.email } } };
+    } else if (S.tab === 'creator') {
+      scope = S.creator.region === 'cn' ? '国内站 · 3 步固定大弹窗' : 'Global · 3-Step KYB/KYC';
+      bullets = S.creator.region === 'cn' ? [
+        '<strong>轻重分离</strong>：仅在用户点击「开通创作者工作室 / 上架作品」时触发本弹窗，一次完成主页、实名与收款核验。',
+        '<strong>身份证比例与 OCR</strong>：人像面/国徽面严格按 <code>85.6 × 54 mm</code> 比例设计；上传后自动回填姓名、身份证号与有效期。',
+        '<strong>实名收款强一致</strong>：银行卡走银联四要素核验（免传银行卡正反面照片）；支付宝走扫码授权或实名一致性校验。',
+        '<strong>视觉规范</strong>：纯白 <code>820×690px</code>，激活态纯白底 + <code>#9BD6FF</code> 淡蓝描边（零色块填充），左侧纯文字弱取消，右侧黑底白字胶囊主按钮。'
+      ] : [
+        '<strong>Government ID &amp; Tax Interview</strong>: Supports Passport, Driver\'s License, and National ID via Stripe Identity; collects IRS W-8BEN (non-US) or W-9 (US) electronically.',
+        '<strong>Matching Payout Account</strong>: Supports PayPal / Payoneer OAuth matching or Wise/Bank IBAN + SWIFT routing check.',
+        '<strong>Non-Blocking Close</strong>: Modal always closable via ×, backdrop, Esc, or plain-text Cancel.'
+      ];
+      apis = S.creator.region === 'cn' ? ['POST /creator/idcard/ocr', 'POST /creator/bank/otp', 'POST /creator/bank/verify-4el', 'GET /creator/alipay/auth-qr', 'POST /creator/onboard/submit'] : ['POST /stripe/identity/session', 'POST /tax/interview/submit', 'GET /payout/paypal/oauth', 'POST /payout/wise/verify-routing'];
+      snap = { activeTab: 'creator', creatorState: S.creator, storage: { 'pbrmax.creator.profile.v1': { status: S.demoAccount.creatorStatus, region: S.creator.region, displayName: S.creator.displayName, handle: S.creator.handle, payoutMethod: S.creator.region === 'cn' ? S.creator.cnPayoutMethod : S.creator.globalPayoutMethod } } };
+    } else if (S.tab === 'enterprise') {
+      scope = S.ent.region === 'cn' ? '国内站 · 营业执照 OCR' : 'Global · 免传执照动态税号';
+      bullets = S.ent.region === 'cn' ? [
+        '<strong>企业与个体工商户分离</strong>：顶部切换「企业主体 / 工作室」，OCR 自动回填全称与 18 位统一社会信用代码。',
+        '<strong>防同事重复建空间</strong>：信用代码已存在时自动切为白底淡蓝描边冲突卡，引导「申请加入该企业空间」或「管理员离职申诉」。',
+        '<strong>两步式固定尺寸</strong>：与创作者认证共用 <code>820×690px</code> 纯白框架；第 2 步锁定已核验主体并采集专票/授权接收信息。'
+      ] : [
+        '<strong>Zero License PDF Friction</strong>: Aligned with Fab / Stripe / Adobe — overseas enterprise buyers never upload Articles of Incorporation PDFs for normal checkout.',
+        '<strong>Dynamic Tax Lookup</strong>: EU/UK uses VIES/HMRC VAT ID (<code>0% Reverse Charge</code>); Japan uses NTA 法人番号/T番号 (<code>適格請求書</code>); US EIN &amp; Other GST/ABN stay optional.',
+        '<strong>Corporate Email Domain Dedup</strong>: Detects existing workspace by email domain (e.g. <code>@klangwerk.de</code>) with Join / Admin Transfer actions.',
+        '<strong>Fab-Style Tier Declaration</strong>: Self-declared ≤ $100K/yr vs &gt; $100K/yr commercial license tier on Step 2.'
+      ];
+      apis = S.ent.region === 'cn' ? ['POST /ent/license/ocr', 'GET /ent/credit-code/check', 'POST /ent/join-request', 'POST /ent/activate'] : ['GET /tax/eu-vies/verify', 'GET /tax/jp-nta/lookup', 'GET /ent/domain/check', 'POST /ent/global/activate'];
+      snap = { activeTab: 'enterprise', entState: S.ent, storage: { 'pbrmax.enterprise.cert.v1': { status: S.demoAccount.enterpriseStatus, region: S.ent.region, entityName: S.ent.region === 'cn' ? S.ent.entityName : S.ent.globalCompanyName, taxOrCreditId: S.ent.region === 'cn' ? S.ent.creditCode : S.ent.globalTaxId } } };
+    } else {
+      scope = '顶栏与空间状态机';
+      bullets = [
+        '<strong>未登录（游客态）</strong>：隐藏积分胶囊、MCP 按钮与头像，仅显示右上角白色胶囊「登录 / 注册」。',
+        '<strong>个人已登录</strong>：默认具备个人空间浏览与采购权限，下拉菜单提供独立的「空间切换」分割栏。',
+        '<strong>企业空间已开通</strong>：头像切换为「企」，顶栏积分与资产权属切换至企业独立账本（商用授权证书 + 增值税专票 / 海外合规账单）。'
+      ];
+      apis = ['GET /me/profile', 'GET /me/entitlements', 'POST /me/space/switch', 'POST /auth/logout'];
+      snap = { activeTab: 'account', preset: S.acctPreset, account: S.demoAccount };
+    }
+
+    if (titleEl) titleEl.textContent = '研发验收规则与接口清单';
+    if (scopeEl) scopeEl.textContent = scope;
+    if (listEl) listEl.innerHTML = bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
+    if (apiEl) apiEl.innerHTML = apis.map(function (a) { return '<span class="rv-api-chip">' + esc(a) + '</span>'; }).join('');
+    if (jsonEl) jsonEl.textContent = JSON.stringify(snap, null, 2);
+  }
+
+  function wireStageEvents(root) {
+    if (!root) return;
+
+    // Close buttons in overlay mode
+    ['auth-modal-close', 'cr-close', 'ent-close'].forEach(function (id) {
+      var btn = root.querySelector('#' + id);
+      if (btn) btn.onclick = function () {
+        if (S.mode === 'overlay') { S.mode = 'inline'; renderAll(); toast('已关闭遮罩弹窗预览（返回画布直出）', 'info'); }
+        else toast('评审画布直出模式下保持常驻，可切换右上「模拟遮罩弹窗」测试关闭交互', 'info');
+      };
+    });
+
+    if (S.tab === 'auth') {
+      root.querySelectorAll('[data-auth-reg]').forEach(function (b) {
+        b.onclick = function () {
+          S.auth.region = b.getAttribute('data-auth-reg'); S.auth.cnView = 'phone'; S.auth.globalView = 'main';
+          applyAuthPreset(S.auth.region === 'cn' ? 'cn_phone' : 'gl_main'); renderAll();
+        };
+      });
+      var fr = root.querySelector('#auth-fresh');
+      if (fr) fr.onchange = function () { S.auth.freshAccount = fr.checked; renderSpecAndJson(); };
+      var ph = root.querySelector('#auth-phone');
+      if (ph) ph.oninput = function () { S.auth.phone = ph.value; renderSpecAndJson(); };
+      var em = root.querySelector('#auth-email');
+      if (em) em.oninput = function () { S.auth.email = em.value; renderSpecAndJson(); };
+      var cd = root.querySelector('#auth-code');
+      if (cd) cd.oninput = function () { S.auth.code = cd.value; renderSpecAndJson(); };
+      var send = root.querySelector('#auth-send-code');
+      if (send) send.onclick = function () {
+        if (S.auth.cd > 0) return;
+        S.auth.cd = 60; S.auth.code = '886620';
+        toast(S.auth.region === 'cn' ? '演示验证码 886620 已自动填入' : 'Demo code 886620 filled in', 'info');
+        renderStage();
+        clearInterval(S.auth.cdTm);
+        S.auth.cdTm = setInterval(function () {
+          S.auth.cd = Math.max(0, S.auth.cd - 1);
+          var b = document.getElementById('auth-send-code');
+          if (b) { b.disabled = S.auth.cd > 0; b.textContent = S.auth.cd > 0 ? (S.auth.cd + 's') : (S.auth.region === 'cn' ? '发送验证码' : 'Send Code'); }
+          if (S.auth.cd <= 0) clearInterval(S.auth.cdTm);
+        }, 1000);
+      };
+      var gw = root.querySelector('#auth-go-wechat');
+      if (gw) gw.onclick = function () { S.auth.cnView = 'wechat'; S.preset = 'cn_wechat'; renderAll(); };
+      var bp = root.querySelector('#auth-back-phone');
+      if (bp) bp.onclick = function () { S.auth.cnView = 'phone'; S.preset = 'cn_phone'; renderAll(); };
+      var ge = root.querySelector('#auth-go-email');
+      if (ge) ge.onclick = function () { S.auth.globalView = 'email'; S.preset = 'gl_email'; renderAll(); };
+      var bg = root.querySelector('#auth-back-global');
+      if (bg) bg.onclick = function () { S.auth.globalView = 'main'; S.preset = 'gl_main'; renderAll(); };
+      var qr = root.querySelector('#auth-qr-demo');
+      if (qr) qr.onclick = function () {
+        S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn'; S.demoAccount.phone = '138****8000';
+        toast('微信扫码登录成功！已同步至「账号状态与顶栏」Tab'); renderSpecAndJson();
+      };
+      var gg = root.querySelector('#auth-google-btn');
+      if (gg) gg.onclick = function () {
+        S.demoAccount.loggedIn = true; S.demoAccount.region = 'global'; S.demoAccount.email = 'creator@gmail.com';
+        toast('Signed in with Google! Synced to Account State tab.'); renderSpecAndJson();
+      };
+      var cnf = root.querySelector('#auth-cn-form');
+      if (cnf) cnf.onsubmit = function (ev) {
+        ev.preventDefault();
+        S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn'; S.demoAccount.phone = '138****8000';
+        toast('注册/登录成功！手机号已默认完成个人认证'); renderSpecAndJson();
+      };
+      var emf = root.querySelector('#auth-em-form');
+      if (emf) emf.onsubmit = function (ev) {
+        ev.preventDefault();
+        S.demoAccount.loggedIn = true; S.demoAccount.region = 'global'; S.demoAccount.email = S.auth.email || 'alex@studio.io';
+        toast('Signed in via email! Synced to Account State tab.'); renderSpecAndJson();
+      };
+    } else if (S.tab === 'creator') {
+      var c = S.creator;
+      var rc = root.querySelector('#cr-reg-cn'); if (rc) rc.onclick = function () { c.region = 'cn'; c.selectedSpecs = ['建筑与古建', '写实道具', '硬表面 3D']; renderAll(); };
+      var rg = root.querySelector('#cr-reg-gl'); if (rg) rg.onclick = function () { c.region = 'global'; c.selectedSpecs = ['Architecture', 'Photoreal Props', 'Hard-Surface 3D']; renderAll(); };
+      root.querySelectorAll('[data-cr-step]').forEach(function (b) { b.onclick = function () { c.step = Number(b.getAttribute('data-cr-step')); renderAll(); }; });
+      var ccl = root.querySelector('#cr-cancel'); if (ccl) ccl.onclick = function () { if (c.step > 1) { c.step -= 1; renderAll(); } else toast('已触发取消/暂不开通（评审台保留画布）', 'info'); };
+      var nm = root.querySelector('#crob-name'); if (nm) nm.oninput = function () { c.displayName = nm.value; renderSpecAndJson(); };
+      var hd = root.querySelector('#crob-handle'); if (hd) hd.oninput = function () { c.handle = hd.value; renderSpecAndJson(); };
+      var bio = root.querySelector('#crob-bio'); if (bio) bio.oninput = function () { c.bio = bio.value; var cnt = root.querySelector('#crob-bio-cnt'); if (cnt) cnt.textContent = c.bio.length + ' / 200'; renderSpecAndJson(); };
+      var prt = root.querySelector('#crob-port'); if (prt) prt.oninput = function () { c.portfolioUrl = prt.value; renderSpecAndJson(); };
+      root.querySelectorAll('[data-crob-spec]').forEach(function (b) {
+        b.onclick = function () {
+          var v = b.getAttribute('data-crob-spec'); var idx = c.selectedSpecs.indexOf(v);
+          if (idx >= 0) c.selectedSpecs.splice(idx, 1); else if (c.selectedSpecs.length < 4) c.selectedSpecs.push(v);
+          renderAll();
+        };
+      });
+      var idf = root.querySelector('#crob-id-front'); if (idf) idf.onclick = function () { c.idFrontDone = true; if (!c.realName) c.realName = '林蔚'; if (!c.idCard) c.idCard = '310104199608121234'; S.preset = 'ocr_done'; renderAll(); };
+      var idb = root.querySelector('#crob-id-back'); if (idb) idb.onclick = function () { c.idBackDone = true; if (!c.idExpiry) c.idExpiry = '2022.05.18 – 2042.05.18'; S.preset = 'ocr_done'; renderAll(); };
+      var rn = root.querySelector('#crob-real'); if (rn) rn.oninput = function () { c.realName = rn.value; renderSpecAndJson(); };
+      var inu = root.querySelector('#crob-idnum'); if (inu) inu.oninput = function () { c.idCard = inu.value; renderSpecAndJson(); };
+      var iex = root.querySelector('#crob-idexp'); if (iex) iex.oninput = function () { c.idExpiry = iex.value; renderSpecAndJson(); };
+      root.querySelectorAll('[data-gdoc]').forEach(function (b) { b.onclick = function () { c.globalDocType = b.getAttribute('data-gdoc'); renderAll(); }; });
+      var gup = root.querySelector('#crob-gdoc-up'); if (gup) gup.onclick = function () { c.globalDocDone = true; if (!c.globalLegalName) c.globalLegalName = 'Alex Lin'; renderAll(); };
+      root.querySelectorAll('[data-gtax]').forEach(function (b) { b.onclick = function () { c.taxForm = b.getAttribute('data-gtax'); renderAll(); }; });
+      var gln = root.querySelector('#crob-glname'); if (gln) gln.oninput = function () { c.globalLegalName = gln.value; renderSpecAndJson(); };
+      var gct = root.querySelector('#crob-gctry'); if (gct) gct.oninput = function () { c.globalCountry = gct.value; renderSpecAndJson(); };
+      root.querySelectorAll('[data-cnpay]').forEach(function (b) { b.onclick = function () { c.cnPayoutMethod = b.getAttribute('data-cnpay'); renderAll(); }; });
+      var bc = root.querySelector('#crob-card'); if (bc) bc.oninput = function () { c.cnBankCard = bc.value; c.cnBankVerified = false; renderSpecAndJson(); };
+      var bp2 = root.querySelector('#crob-bphone'); if (bp2) bp2.oninput = function () { c.cnBankPhone = bp2.value; c.cnBankVerified = false; renderSpecAndJson(); };
+      var bo = root.querySelector('#crob-botp'); if (bo) bo.oninput = function () { c.cnBankOtp = bo.value; renderSpecAndJson(); };
+      var sbo = root.querySelector('#crob-send-botp'); if (sbo) sbo.onclick = function () { if (!c.cnBankCard) c.cnBankCard = '6222 0210 0112 8819'; if (!c.cnBankPhone) c.cnBankPhone = '13800138000'; c.cnBankOtpSent = true; c.cnBankOtp = '652819'; renderAll(); };
+      var vb = root.querySelector('#crob-verify-bank'); if (vb) vb.onclick = function () { if (!c.cnBankCard) c.cnBankCard = '6222 0210 0112 8819'; if (!c.cnBankPhone) c.cnBankPhone = '13800138000'; c.cnBankOtp = '652819'; c.cnBankOtpSent = true; c.cnBankVerified = true; S.preset = 'bank_ok'; renderAll(); };
+      var ali = root.querySelector('#crob-ali'); if (ali) ali.oninput = function () { c.cnAlipayAccount = ali.value; c.cnAlipayVerified = false; renderSpecAndJson(); };
+      var va = root.querySelector('#crob-verify-ali'); if (va) va.onclick = function () { if (!c.cnAlipayAccount) c.cnAlipayAccount = 'linwei@pbrmax.cn'; c.cnAlipayVerified = true; S.preset = 'ali_ok'; renderAll(); };
+      var aqr = root.querySelector('#crob-ali-qr'); if (aqr) aqr.onclick = function () { if (!c.cnAlipayAccount) c.cnAlipayAccount = 'linwei@pbrmax.cn'; c.cnAlipayVerified = true; S.preset = 'ali_ok'; renderAll(); };
+      root.querySelectorAll('[data-gpay]').forEach(function (b) { b.onclick = function () { c.globalPayoutMethod = b.getAttribute('data-gpay'); c.globalPayoutVerified = false; renderAll(); }; });
+      var ga = root.querySelector('#crob-gacc'); if (ga) ga.oninput = function () { c.globalPayoutAccount = ga.value; c.globalPayoutVerified = false; renderSpecAndJson(); };
+      var gsw = root.querySelector('#crob-gsw'); if (gsw) gsw.oninput = function () { c.globalSwift = gsw.value; c.globalPayoutVerified = false; renderSpecAndJson(); };
+      var gv = root.querySelector('#crob-gverify'); if (gv) gv.onclick = function () {
+        if (c.globalPayoutMethod === 'wise') { if (!c.globalPayoutAccount) c.globalPayoutAccount = 'GB29 NWBK 6016 1331 9268 19'; if (!c.globalSwift) c.globalSwift = 'NWBKGB2L'; }
+        else if (!c.globalPayoutAccount) c.globalPayoutAccount = 'alex.lin@studio.io';
+        c.globalPayoutVerified = true; renderAll();
+      };
+      var cag = root.querySelector('#crob-agree'); if (cag) cag.onchange = function () { c.agreed = cag.checked; renderSpecAndJson(); };
+      var cfm = root.querySelector('#cr-form'); if (cfm) cfm.onsubmit = function (ev) {
+        ev.preventDefault();
+        if (c.step < 3) { c.step += 1; renderAll(); return; }
+        S.demoAccount.creatorStatus = 'verified';
+        toast(c.region === 'cn' ? '创作者认证完成！状态已同步至「账号状态与顶栏」Tab' : 'Creator onboarding complete! Synced to Account State tab.');
+        renderSpecAndJson();
+      };
+    } else if (S.tab === 'enterprise') {
+      var e = S.ent;
+      var erc = root.querySelector('#ent-reg-cn'); if (erc) erc.onclick = function () { e.region = 'cn'; e.step = 1; e.conflictDemo = false; applyEntPreset('cn_empty'); renderAll(); };
+      var erg = root.querySelector('#ent-reg-gl'); if (erg) erg.onclick = function () { e.region = 'global'; e.step = 1; e.conflictDemo = false; applyEntPreset('eu_idle'); renderAll(); };
+      root.querySelectorAll('[data-ent-step]').forEach(function (b) { b.onclick = function () { e.step = Number(b.getAttribute('data-ent-step')); renderAll(); }; });
+      var ecl = root.querySelector('#ent-cancel'); if (ecl) ecl.onclick = function () { if (e.step > 1) { e.step -= 1; renderAll(); } else toast('已触发取消/暂不认证（评审台保留画布）', 'info'); };
+      root.querySelectorAll('[data-ent-type]').forEach(function (b) { b.onclick = function () { e.entityType = b.getAttribute('data-ent-type'); if (e.uploaded) applyEntPreset(e.entityType === 'studio' ? 'cn_studio_ocr' : 'cn_corp_ocr'); renderAll(); }; });
+      var drop = root.querySelector('#ent-ocr-drop'); if (drop) drop.onclick = function () { applyEntPreset(e.entityType === 'studio' ? 'cn_studio_ocr' : 'cn_corp_ocr'); renderAll(); };
+      root.querySelectorAll('[data-ent-gmarket]').forEach(function (b) {
+        b.onclick = function () {
+          var pm = entGlobalMeta(e.globalMarket);
+          e.globalMarket = b.getAttribute('data-ent-gmarket');
+          e.globalTaxId = ''; e.globalTaxVerified = false; e.globalCompanyName = ''; e.globalAddress = '';
+          if (e.globalWorkEmail === pm.emailPh) e.globalWorkEmail = '';
+          S.preset = e.globalMarket === 'eu' ? 'eu_idle' : (e.globalMarket === 'jp' ? 'jp_idle' : e.globalMarket);
+          renderAll();
+        };
+      });
+      var gtx = root.querySelector('#ent-gtax'); if (gtx) gtx.oninput = function () { e.globalTaxId = gtx.value; e.globalTaxVerified = false; renderSpecAndJson(); };
+      var gvb = root.querySelector('#ent-gverify'); if (gvb) gvb.onclick = function () {
+        var meta = entGlobalMeta(e.globalMarket);
+        if (!e.globalTaxId.trim()) e.globalTaxId = meta.demoTax;
+        e.globalCompanyName = meta.demoCompany; e.globalAddress = meta.demoAddr;
+        if (!e.globalWorkEmail.trim()) e.globalWorkEmail = meta.emailPh;
+        e.globalTaxVerified = true;
+        S.preset = e.globalMarket === 'jp' ? 'jp_verified' : 'eu_verified';
+        renderAll();
+      };
+      var en = root.querySelector('#ent-name'); if (en) en.oninput = function () { e.entityName = en.value; renderSpecAndJson(); };
+      var ec = root.querySelector('#ent-code'); if (ec) ec.oninput = function () { e.creditCode = ec.value; renderSpecAndJson(); };
+      var gn = root.querySelector('#ent-gname'); if (gn) gn.oninput = function () { e.globalCompanyName = gn.value; renderSpecAndJson(); };
+      var gwe = root.querySelector('#ent-gworkemail'); if (gwe) gwe.oninput = function () { e.globalWorkEmail = gwe.value; renderSpecAndJson(); };
+      var gad = root.querySelector('#ent-gaddr'); if (gad) gad.oninput = function () { e.globalAddress = gad.value; renderSpecAndJson(); };
+      var gad2 = root.querySelector('#ent-gaddr2'); if (gad2) gad2.oninput = function () { e.globalAddress = gad2.value; renderSpecAndJson(); };
+      var ct = root.querySelector('#ent-conflict-tog'); if (ct) ct.onclick = function () {
+        e.conflictDemo = !e.conflictDemo;
+        if (e.conflictDemo) {
+          if (e.region === 'cn') applyEntPreset('cn_conflict');
+          else applyEntPreset('gl_conflict');
+        }
+        renderAll();
+      };
+      var rj = root.querySelector('#ent-req-join'); if (rj) rj.onclick = function () { toast(e.region === 'cn' ? '已向管理员 138****1234 发送加入申请' : 'Join request sent to ' + 'admin' + entDomain(e.globalWorkEmail), 'info'); };
+      var ap = root.querySelector('#ent-appeal-admin'); if (ap) ap.onclick = function () { toast(e.region === 'cn' ? '已生成《企业管理员变更公章函》模板' : 'Workspace admin transfer request started', 'info'); };
+      var cnm = root.querySelector('#ent-cname'); if (cnm) cnm.oninput = function () { if (e.region === 'cn') e.contactName = cnm.value; else e.globalContactName = cnm.value; renderSpecAndJson(); };
+      var cph = root.querySelector('#ent-cphone'); if (cph) cph.oninput = function () { e.contactPhone = cph.value; renderSpecAndJson(); };
+      var cem = root.querySelector('#ent-email'); if (cem) cem.oninput = function () { if (e.region === 'cn') e.contactEmail = cem.value; else e.globalBillingEmail = cem.value; renderSpecAndJson(); };
+      var crl = root.querySelector('#ent-role'); if (crl) crl.oninput = function () { if (e.region === 'cn') e.contactRole = crl.value; else e.globalRole = crl.value; renderSpecAndJson(); };
+      root.querySelectorAll('[data-ent-gtier]').forEach(function (b) { b.onclick = function () { e.globalRevenueTier = b.getAttribute('data-ent-gtier'); renderAll(); }; });
+      var eag = root.querySelector('#ent-agree'); if (eag) eag.onchange = function () { e.agreed = eag.checked; renderSpecAndJson(); };
+      var efm = root.querySelector('#ent-form'); if (efm) efm.onsubmit = function (ev) {
+        ev.preventDefault();
+        if (e.step === 1) {
+          if (e.conflictDemo) { toast(e.region === 'cn' ? '已向管理员发送加入申请' : 'Join request sent to workspace admin', 'info'); return; }
+          if (e.region === 'cn' && !e.entityName) applyEntPreset('cn_corp_ocr');
+          if (e.region === 'global' && !e.globalCompanyName) applyEntPreset('eu_verified');
+          e.step = 2; renderAll(); return;
+        }
+        var orgName = e.region === 'cn' ? (e.entityName || '深空互动娱乐有限公司') : (e.globalCompanyName || 'Klangwerk Interactive GmbH');
+        S.demoAccount.enterpriseStatus = 'verified'; S.demoAccount.accountType = 'enterprise';
+        S.demoAccount.enterpriseName = orgName; S.demoAccount.enterpriseRegion = e.region;
+        toast(e.region === 'cn' ? '企业主体工商核验通过！已切换至「' + orgName + '」企业空间' : 'Business verified! Switched to "' + orgName + '" workspace.');
+        renderSpecAndJson();
+      };
+    } else {
+      root.querySelectorAll('[data-jump-tab]').forEach(function (b) {
+        b.onclick = function () { S.tab = b.getAttribute('data-jump-tab'); S.mode = 'inline'; renderAll(); };
+      });
+      root.querySelectorAll('[data-acct-switch]').forEach(function (b) {
+        b.onclick = function () {
+          S.demoAccount.accountType = b.getAttribute('data-acct-switch');
+          toast(S.demoAccount.accountType === 'enterprise' ? '已切换至企业空间' : '已切换至个人空间', 'info');
+          renderAll();
+        };
+      });
+      var lo = root.querySelector('#acct-sim-logout');
+      if (lo) lo.onclick = function () { applyAccountPreset('guest'); renderAll(); toast('已切换为游客未登录态', 'info'); };
+    }
+  }
+
+  function renderStage() {
+    var stage = document.getElementById('rv-stage');
+    var ovRoot = document.getElementById('rv-overlay-root');
+    if (!stage || !ovRoot) return;
+
+    var markup = S.tab === 'auth' ? buildAuthMarkup()
+      : (S.tab === 'creator' ? buildCreatorMarkup()
+      : (S.tab === 'enterprise' ? buildEnterpriseMarkup() : buildAccountMarkup()));
+
+    var dimLabel = S.tab === 'auth' ? '940 × 576 px · 双栏登录弹窗'
+      : (S.tab === 'account' ? '顶栏与用户下拉菜单状态机' : '820 × 690 px · 纯白固定尺寸认证弹窗');
+    var metaBar = '<div class="rv-stage-meta"><span class="rv-stage-tag">' + dimLabel + '</span><span class="rv-stage-tag">100% Real-Size Interactive Preview</span></div>';
+
+    if (S.mode === 'overlay' && S.tab !== 'account') {
+      stage.innerHTML = metaBar + '<div style="font-size:13px;color:#7A7A7A">当前为「模拟遮罩弹窗」模式，弹窗已居中浮层显示。</div>';
+      ovRoot.innerHTML = '<div class="rv-overlay-wrap" id="rv-ov-backdrop">' + markup + '</div><div class="rv-overlay-tip">点击遮罩空白处、× 按钮或按 Esc 可关闭弹窗并返回画布直出</div>';
+      var bd = document.getElementById('rv-ov-backdrop');
+      if (bd) bd.addEventListener('click', function (ev) { if (ev.target === bd) { S.mode = 'inline'; renderAll(); } });
+      wireStageEvents(ovRoot);
+    } else {
+      ovRoot.innerHTML = '';
+      stage.innerHTML = metaBar + markup;
+      wireStageEvents(stage);
+    }
+  }
+
+  function renderAll() {
+    document.querySelectorAll('.rv-tab').forEach(function (t) {
+      var on = t.getAttribute('data-tab') === S.tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderControls();
+    renderStage();
+    renderSpecAndJson();
+    syncUrl();
+  }
+
+  document.querySelectorAll('.rv-tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      S.tab = t.getAttribute('data-tab');
+      if (S.tab === 'auth') S.preset = S.auth.region === 'cn' ? 'cn_phone' : 'gl_main';
+      if (S.tab === 'creator') S.preset = 'filled';
+      if (S.tab === 'enterprise') S.preset = S.ent.region === 'cn' ? 'cn_empty' : 'eu_idle';
+      if (S.tab === 'account') S.preset = S.acctPreset;
+      renderAll();
+    });
+  });
+
+  document.getElementById('rv-copy-link').addEventListener('click', function () {
+    syncUrl();
+    var url = location.href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('已复制当前状态直链，可直接发给开发定位此状态', 'info'); }).catch(function () { toast(url, 'info'); });
+    } else {
+      toast(url, 'info');
+    }
+  });
+  document.getElementById('rv-copy-json').addEventListener('click', function () {
+    var txt = document.getElementById('rv-json').textContent || '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast('已复制实时状态 JSON', 'info'); }).catch(function () {});
+    }
+  });
+  document.getElementById('rv-reset-all').addEventListener('click', function () {
+    var curTab = S.tab;
+    S = makeInitialState();
+    S.tab = curTab;
+    renderAll();
+    toast('已重置全部演示状态');
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && S.mode === 'overlay') { S.mode = 'inline'; renderAll(); }
+  });
+
+  hydrateFromUrl();
+  renderAll();
+})();
+</script>
+</body>
+</html>
