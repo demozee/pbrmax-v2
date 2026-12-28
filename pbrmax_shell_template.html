@@ -2406,6 +2406,7 @@ body.topbar-light .ud-sec-label {
     else html += DETAIL_ONLY_CSS;
     fr.onload = function () {
       dvHostReady = true;
+      if (window.pbrLanguage) window.pbrLanguage.apply(fr.contentDocument);
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           fr.style.transition = 'opacity 140ms cubic-bezier(0.22, 1, 0.36, 1)';
@@ -2584,7 +2585,8 @@ body.topbar-light .ud-sec-label {
     if(message.type === 'pbrmax-studio-meta') {
       var stTitle = document.getElementById('top-studio-title');
       if (stTitle && typeof message.title === 'string' && document.activeElement !== stTitle) {
-        stTitle.value = message.title || '未命名画布';
+        var rawStTitle = message.title || '未命名画布';
+        stTitle.value = (window.pbrLanguage && window.pbrLanguage.translate) ? window.pbrLanguage.translate(rawStTitle) : rawStTitle;
         stTitle.style.width = Math.max(76, Math.min(200, (stTitle.value.length * 14) + 18)) + 'px';
       }
       if (typeof message.viewMode === 'string') {
@@ -2953,10 +2955,14 @@ body.topbar-light .ud-sec-label {
     if (!pqOv || !pqFrame) return;
     if (!pqLoaded) {
       pqLoaded = true;
-      pqFrame.onload = function () { syncPointsModalState(tab); };
+      pqFrame.onload = function () {
+        syncPointsModalState(tab);
+        if (window.pbrLanguage) window.pbrLanguage.apply(pqFrame.contentDocument);
+      };
       pqFrame.srcdoc = POINTS_QUOTA_HTML;
     } else {
       syncPointsModalState(tab);
+      if (window.pbrLanguage) window.pbrLanguage.apply(pqFrame.contentDocument);
     }
     pqOv.classList.add('open');
   }
@@ -2968,6 +2974,9 @@ body.topbar-light .ud-sec-label {
       if (e.target === pqOv) closeCreditsModal();
     });
   }
+  window.addEventListener('pbr-language-change', function () {
+    if (pqLoaded && pqFrame && pqFrame.contentWindow) syncPointsModalState();
+  });
   var pqCloseBtn = document.getElementById('pq-close-btn');
   if (pqCloseBtn) pqCloseBtn.addEventListener('click', closeCreditsModal);
   document.addEventListener('keydown', function (e) {

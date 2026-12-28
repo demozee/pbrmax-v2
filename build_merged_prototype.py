@@ -5249,6 +5249,15 @@ def sync_standalone_mcp():
   display: inline-flex; align-items: center; transition: background 140ms, color 140ms;
 }
 .mcp-solo-link:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+.mcp-solo-lang {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px; margin-left: 4px;
+  border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+}
+.mcp-solo-lang button {
+  height: 24px; padding: 0 8px; border-radius: 999px; border: none; background: transparent;
+  color: var(--t2); font-size: 11px; font-weight: 500; cursor: pointer;
+}
+.mcp-solo-lang button.active { background: rgba(255,255,255,0.16); color: #FFFFFF; }
 """
     solo_bar = """  <header class="mcp-solo-bar" aria-label="PBRMAX MCP 独立预览导航">
     <div class="mcp-solo-l">
@@ -5259,6 +5268,11 @@ def sync_standalone_mcp():
       <a class="mcp-solo-link" href="../pbrmax-workshop-merged.html#discover">资产库</a>
       <a class="mcp-solo-link" href="../pbrmax-workshop-merged.html#dashboard">个人中心</a>
       <a class="mcp-solo-link" href="../pbrmax-workshop-merged.html#mcp">在主站中打开 ↗</a>
+      <div class="mcp-solo-lang" translate="no" aria-label="Language">
+        <button type="button" data-solo-lang="zh">中</button>
+        <button type="button" data-solo-lang="en">EN</button>
+        <button type="button" data-solo-lang="ja">日本語</button>
+      </div>
     </div>
   </header>
   <main class="mcp-page">"""
@@ -5267,6 +5281,16 @@ def sync_standalone_mcp():
     # Prefix relative asset & shell links with ../ (skip already-prefixed ones)
     out = re.sub(r"""(["'])((?:assets|pbrmax_asset_samples)/)""", r"\1../\2", out)
     out = out.replace("'pbrmax-workshop-merged.html#'", "'../pbrmax-workshop-merged.html#'")
+    solo_lang_script = """<script src="../pbrmax_language.js"></script>
+<script>(function(){
+  var btns=document.querySelectorAll('[data-solo-lang]');
+  function sync(){var cur=(window.pbrLanguage&&window.pbrLanguage.code)||'zh';btns.forEach(function(b){b.classList.toggle('active',b.getAttribute('data-solo-lang')===cur);});}
+  btns.forEach(function(b){b.addEventListener('click',function(){var l=b.getAttribute('data-solo-lang');if(window.pbrLanguage&&window.pbrLanguage.setLanguage)window.pbrLanguage.setLanguage(l);sync();});});
+  window.addEventListener('pbr-language-change',sync);
+  sync();
+})();</script>
+</body>"""
+    out = out.replace("</body>", solo_lang_script, 1)
     dst_path.write_text(out, encoding="utf-8")
     print(f"Synced standalone MCP page: {dst_path} ({dst_path.stat().st_size:,} bytes)")
 

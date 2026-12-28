@@ -6539,6 +6539,44 @@ function navTo(page, params) {
       if (cleanEra.length) pills.push(cleanEra.slice(0, 2).join(' / '));
       var cleanDomains = (bRec.domains || []).filter(isUsefulPill);
       if (cleanDomains.length) pills.push(cleanDomains[0]);
+      var activeUiLang = (window.pbrLanguage && window.pbrLanguage.code) || 'zh';
+      if (activeUiLang !== 'zh') {
+        var tr = function (v) { return (window.pbrLanguage && window.pbrLanguage.translate) ? window.pbrLanguage.translate(String(v || '')) : String(v || ''); };
+        var isJa = activeUiLang === 'ja';
+        var sep = isJa ? '・' : ' · ';
+        var joiner = isJa ? '、' : ', ';
+        var cleanOrig = (bRec.origin || []).filter(isUsefulPill).map(tr);
+        var cleanSty = (bRec.style || []).filter(isUsefulPill).map(tr);
+        var locItems = [];
+        if (it && it.categoryPath) locItems.push([isJa ? 'カテゴリ' : 'Category', tr(it.categoryPath)]);
+        if (cleanOrig.length || cleanEra.length) {
+          locItems.push([isJa ? '地域・時代' : 'Origin & Era', [cleanOrig.join(joiner), cleanEra.map(tr).join(joiner)].filter(Boolean).join(sep)]);
+        }
+        if (cleanSty.length || isUsefulPill(bRec.condition)) {
+          locItems.push([isJa ? '様式・状態' : 'Style & Condition', [cleanSty.join(joiner), isUsefulPill(bRec.condition) ? tr(bRec.condition) : ''].filter(Boolean).join(sep)]);
+        }
+        if (cleanDomains.length) {
+          locItems.push([isJa ? '推奨シーン' : 'Recommended Use', cleanDomains.slice(0, 4).map(tr).join(joiner)]);
+        }
+        var specParts = [];
+        if (it && it.res) specParts.push(it.res);
+        if (it && Array.isArray(it.maps) && it.maps.length) specParts.push(it.maps.length + (isJa ? ' マップ' : ' maps') + ' (' + it.maps.join(', ') + ')');
+        if (bRec.dims) specParts.push(bRec.dims);
+        if (specParts.length) locItems.push([isJa ? '仕様' : 'Delivery Specs', specParts.join(sep)]);
+        var dispTitle = tr(it && it.title || bRec.canonical || '');
+        var leadTxt = isJa
+          ? (dispTitle + 'の 8K 実測スキャンアーカイブ。物理スケールと実表面テクスチャを保持しています。' + (cleanDomains.length ? '主な用途：' + cleanDomains.slice(0, 2).map(tr).join(joiner) + '。' : ''))
+          : ('8K photogrammetry scan archive of ' + dispTitle + ', preserving real-world scale and surface micro-detail.' + (cleanDomains.length ? ' Ideal for ' + cleanDomains.slice(0, 2).map(tr).join(joiner) + '.' : ''));
+        return {
+          isB001: true,
+          lead: leadTxt,
+          items: locItems,
+          sources: mergedSources.slice(0, 4),
+          pills: pills,
+          majorAudit: bRec.majorAudit || [],
+          nameSuggested: bRec.nameSuggested || ''
+        };
+      }
       return {
         isB001: true,
         lead: bRec.lead,
@@ -8460,6 +8498,13 @@ function navTo(page, params) {
         openDetail(p.assetId);
       }
     }
+
+    window.addEventListener('pbr-language-change', function () {
+      if (st.activeId && typeof renderDetailRight === 'function') {
+        var cur = findAnyAsset(st.activeId);
+        if (cur) renderDetailRight(cur);
+      }
+    });
 
     window.addEventListener('message', function (e) {
       var d = e.data || {};
