@@ -1242,7 +1242,7 @@
     titleMap.set(list,true);
     for(const a of list)if(a.en)names.set(a.title,a.en);
     function walk(tree){for(const c of tree){if(c.name_en)names.set(c.name,c.name_en);walk(c.children||[])}}
-    walk(win.PBRMAX_CATEGORIES.tree);
+    if(win.PBRMAX_CATEGORIES&&Array.isArray(win.PBRMAX_CATEGORIES.tree))walk(win.PBRMAX_CATEGORIES.tree);
   }
   const words=messages.words;
   Object.assign(words,{

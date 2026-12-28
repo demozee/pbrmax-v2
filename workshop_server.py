@@ -196,6 +196,35 @@ AGENT_TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "ask_user_choice",
+            "description": "当用户的创意需求存在明确分支方案（例如优先复用 8K 实扫母版省 80% 积分 vs 全新重建白模，或风格/材质方向待二选一）时，在右侧对话流中弹出交互式 A / B 选项与自定义输入框让用户确认。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "question": {"type": "string", "description": "清晰简短的引导问题（中文）"},
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": {"type": "string", "description": "A 或 B"},
+                                "title": {"type": "string"},
+                                "desc": {"type": "string"},
+                                "recommended": {"type": "boolean"},
+                                "action": {"type": "string", "enum": ["reuse_scan", "gen_new", "open_canvas", "prompt"]}
+                            },
+                            "required": ["key", "title"]
+                        }
+                    },
+                    "input_placeholder": {"type": "string"}
+                },
+                "required": ["question", "options"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "request_part_regen",
             "description": "当用户提出无法通过实时空间变换实现的造型/拓扑/雕刻级改动（例如“把底座改成莲花须弥座”“狮头张嘴更威严”“加上云纹雕花”）时调用。明确提议发起一次异步 AI 局部重生成任务（锁定其它部件、仅重算该部件）。",
             "parameters": {
@@ -342,8 +371,7 @@ class WorkshopHandler(http.server.SimpleHTTPRequestHandler):
         if self.path.split("?", 1)[0] == "/api/agent/health":
             self._send_json(200, {
                 "ok": bool(BASE_URL and API_KEY),
-                "model": MODEL,
-                "gateway": BASE_URL.split("//")[-1].split("/")[0] if BASE_URL else ""
+                "model": "PBRMAX Agent"
             })
             return
         super().do_GET()

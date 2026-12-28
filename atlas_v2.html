@@ -433,6 +433,9 @@ body.radial-focus .mp-focus-card {
   transform: translateY(-0.08em) scale(1);
   transition: opacity 160ms ease, transform 240ms cubic-bezier(.16,1.12,.3,1);
 }
+.mp-inline-thumb img {
+  width: 100%; height: 100%; object-fit: contain; padding: 4px; display: block;
+}
 .mp-inline-thumb.pre-pop { opacity: 0; transform: translateY(-0.08em) scale(0.45); }
 body:not(.radial-idle) .mp-headline:not(.is-exiting) {
   opacity: 0; pointer-events: none;
@@ -3304,6 +3307,253 @@ body.studio-open #related-note{display:none!important}
 #studio .s-dedupe-force .s-gen-sep{ width:1px; height:12px; background:rgba(255,255,255,0.22); }
 #studio .s-dedupe-force .s-gen-cost{ font-family:var(--mono); font-size:12px; color:rgba(255,255,255,0.92); display:inline-flex; align-items:center; gap:3.5px; }
 #studio .s-dedupe-force .s-gen-ico{ width:11.5px; height:11.5px; color:#F4C84A; display:block; }
+
+/* =========================================================
+   PURE-WHITE GALLERY SCENE BOM WORKSPACE (#mp-scene-bom)
+   Strictly aligned to AGENTS.md U01-U24 (neutral grays, 12/20/24/999px radii, zero transition:all, zero emoji)
+   ========================================================= */
+#mp-scene-bom {
+  position: fixed; inset: 0; z-index: 122;
+  background: rgba(20, 20, 20, 0.34);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  isolation: isolate;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 180ms ease, visibility 180ms ease;
+}
+#mp-scene-bom.open { opacity: 1; visibility: visible; pointer-events: auto; }
+#mp-scene-bom .sb-modal {
+  position: relative; width: min(1140px, 94vw); height: min(88vh, 760px);
+  background: #FFFFFF; color: #141414; border-radius: 24px;
+  box-shadow: 0 28px 86px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(20, 20, 20, 0.06);
+  display: flex; flex-direction: column; overflow: hidden;
+  transform: translateY(10px) scale(0.985);
+  transition: transform 220ms cubic-bezier(.18, .92, .28, 1);
+}
+#mp-scene-bom.open .sb-modal { transform: none; }
+#mp-scene-bom .sb-head {
+  height: 56px; flex-shrink: 0; padding: 0 20px 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-bottom: 1px solid #ECECEC;
+}
+#mp-scene-bom .sb-head-l {
+  display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none;
+}
+#mp-scene-bom .sb-head-l::-webkit-scrollbar { display: none; }
+#mp-scene-bom .sb-src-btn {
+  height: 32px; padding: 0 12px; border-radius: 999px; border: none;
+  background: transparent; color: #5E5E5E; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+#mp-scene-bom .sb-src-btn:hover { background: #F4F4F4; color: #141414; }
+#mp-scene-bom .sb-src-btn.active { background: #141414; color: #FFFFFF; font-weight: 600; }
+#mp-scene-bom .sb-upload-btn {
+  height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #DCDCDC;
+  background: #FFFFFF; color: #222222; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+#mp-scene-bom .sb-upload-btn:hover { border-color: #141414; background: #F4F4F4; color: #141414; }
+#mp-scene-bom .sb-close {
+  width: 34px; height: 34px; border-radius: 999px; border: none;
+  background: transparent; color: #5E5E5E;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+#mp-scene-bom .sb-close:hover { background: #F4F4F4; color: #141414; }
+#mp-scene-bom .sb-close:focus-visible,
+#mp-scene-bom button:focus-visible { outline: 2px solid #141414; outline-offset: 2px; }
+
+#mp-scene-bom .sb-body {
+  flex: 1; min-height: 0; padding: 20px 24px 12px;
+  display: grid; grid-template-columns: 1.28fr 1fr; gap: 24px; overflow: hidden;
+}
+#mp-scene-bom .sb-left {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px;
+}
+#mp-scene-bom .sb-canvas-wrap {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; flex-shrink: 0;
+  border-radius: 20px; overflow: hidden; background: #F4F4F4;
+}
+#mp-scene-bom .sb-canvas-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: filter 220ms ease, opacity 200ms ease;
+}
+#mp-scene-bom .sb-canvas-img.is-rain { filter: brightness(0.84) contrast(1.12) saturate(0.86) hue-rotate(8deg); }
+#mp-scene-bom .sb-canvas-img.is-mist { filter: brightness(1.06) contrast(0.92) saturate(0.82); }
+#mp-scene-bom .sb-scan-beam {
+  position: absolute; top: 0; bottom: 0; width: 96px; left: -120px; z-index: 4; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(60, 230, 255, 0.16) 72%, rgba(60, 230, 255, 0.72) 98%, transparent 100%);
+  opacity: 0;
+}
+#mp-scene-bom .sb-canvas-wrap.is-scanning .sb-scan-beam {
+  animation: sbScanSweep 1.15s cubic-bezier(.22, .85, .32, 1) forwards;
+}
+@keyframes sbScanSweep {
+  0% { left: -110px; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: calc(100% + 20px); opacity: 0; }
+}
+#mp-scene-bom .sb-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; display: block;
+}
+#mp-scene-bom .sb-poly {
+  fill: transparent; stroke: transparent; stroke-width: 1.5;
+  vector-effect: non-scaling-stroke; cursor: pointer;
+  transition: stroke 160ms ease, fill 160ms ease, opacity 160ms ease;
+}
+#mp-scene-bom .sb-poly.is-hi {
+  stroke: #3CE6FF; fill: rgba(60, 230, 255, 0.10);
+  filter: drop-shadow(0 0 4px rgba(60, 230, 255, 0.55));
+}
+#mp-scene-bom .sb-poly.is-hi.is-hit {
+  stroke: #33CD96; fill: rgba(51, 205, 150, 0.11);
+  filter: drop-shadow(0 0 4px rgba(51, 205, 150, 0.50));
+}
+#mp-scene-bom .sb-pin-label {
+  position: absolute; z-index: 5; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(20, 20, 20, 0.88); color: #FFFFFF;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
+  transform: translate(-50%, -120%);
+  opacity: 0; transition: opacity 150ms ease, transform 150ms ease;
+}
+#mp-scene-bom .sb-pin-label.show { opacity: 1; transform: translate(-50%, -132%); }
+#mp-scene-bom .sb-pin-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 999px; margin-right: 6px; vertical-align: middle;
+  background: #3CE6FF;
+}
+#mp-scene-bom .sb-pin-label.is-hit .sb-pin-dot { background: #33CD96; }
+
+#mp-scene-bom .sb-frames-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+#mp-scene-bom .sb-frames-list {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+#mp-scene-bom .sb-frame-btn {
+  height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid #ECECEC;
+  background: #FFFFFF; color: #5E5E5E; font-size: 12px; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+#mp-scene-bom .sb-frame-btn:hover { background: #F4F4F4; color: #141414; }
+#mp-scene-bom .sb-frame-btn.active { background: #141414; border-color: #141414; color: #FFFFFF; }
+#mp-scene-bom .sb-style-seg {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; background: #F4F4F4;
+}
+#mp-scene-bom .sb-style-btn {
+  height: 26px; padding: 0 10px; border-radius: 999px; border: none;
+  background: transparent; color: #5E5E5E; font-size: 11.5px; font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+#mp-scene-bom .sb-style-btn.active { background: #FFFFFF; color: #141414; font-weight: 600; }
+#mp-scene-bom .sb-left-hint {
+  font-size: 12px; color: #848484; line-height: 1.45;
+}
+
+#mp-scene-bom .sb-right {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px;
+}
+#mp-scene-bom .sb-summary {
+  flex-shrink: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  font-size: 12.5px; color: #5E5E5E; font-variant-numeric: tabular-nums;
+}
+#mp-scene-bom .sb-summary strong { color: #141414; font-weight: 600; }
+#mp-scene-bom .sb-grid-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 2px 4px 8px 0;
+  scrollbar-width: thin; scrollbar-color: rgba(20, 20, 20, 0.14) transparent;
+}
+#mp-scene-bom .sb-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px;
+}
+#mp-scene-bom .sb-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+}
+#mp-scene-bom .sb-thumb {
+  position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px;
+  background: #F4F4F4; overflow: hidden; padding: 10px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background-color 150ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+#mp-scene-bom .sb-card.is-hi .sb-thumb,
+#mp-scene-bom .sb-card:hover .sb-thumb {
+  background: #ECECEC; transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+#mp-scene-bom .sb-card:not(.is-checked) .sb-thumb { opacity: 0.56; }
+#mp-scene-bom .sb-thumb img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+#mp-scene-bom .sb-check {
+  position: absolute; top: 8px; right: 8px; z-index: 3;
+  width: 24px; height: 24px; border-radius: 999px; padding: 0;
+  border: 1.5px solid rgba(20, 20, 20, 0.24); background: rgba(255, 255, 255, 0.92);
+  color: transparent; display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+#mp-scene-bom .sb-check:hover { border-color: #141414; }
+#mp-scene-bom .sb-card.is-checked .sb-check {
+  background: #141414; border-color: #141414; color: #FFFFFF;
+}
+#mp-scene-bom .sb-card-cta {
+  position: absolute; left: 50%; bottom: 10px; z-index: 3;
+  height: 30px; padding: 0 13px; border-radius: 999px; border: none;
+  background: #141414; color: #FFFFFF; font-size: 12px; font-weight: 500; white-space: nowrap;
+  opacity: 0; transform: translateX(-50%) translateY(6px);
+  transition: opacity 150ms ease, transform 170ms cubic-bezier(.22, 1, .36, 1), background-color 140ms ease;
+}
+#mp-scene-bom .sb-card:hover .sb-card-cta,
+#mp-scene-bom .sb-card-cta:focus-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+#mp-scene-bom .sb-card-cta:hover { background: #000000; }
+#mp-scene-bom .sb-meta {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px;
+}
+#mp-scene-bom .sb-name {
+  font-size: 13px; font-weight: 600; color: #141414;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+#mp-scene-bom .sb-status {
+  font-size: 11.5px; font-weight: 500; color: #5E5E5E; white-space: nowrap; flex-shrink: 0;
+}
+#mp-scene-bom .sb-status.is-hit { color: #0E8A5F; }
+#mp-scene-bom .sb-status.is-gap { color: #1B74B8; }
+
+#mp-scene-bom .sb-foot {
+  height: 64px; flex-shrink: 0; padding: 0 24px;
+  border-top: 1px solid #ECECEC;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+#mp-scene-bom .sb-foot-l, #mp-scene-bom .sb-foot-r {
+  display: inline-flex; align-items: center; gap: 10px;
+}
+#mp-scene-bom .sb-btn-txt {
+  height: 38px; padding: 0 10px; border-radius: 999px; border: none;
+  background: transparent; color: #5E5E5E; font-size: 13px; font-weight: 500;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+#mp-scene-bom .sb-btn-txt:hover { color: #141414; background: #F4F4F4; }
+#mp-scene-bom .sb-btn-sec {
+  height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid #DCDCDC;
+  background: #FFFFFF; color: #141414; font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+#mp-scene-bom .sb-btn-sec:hover { border-color: #141414; background: #F4F4F4; }
+#mp-scene-bom .sb-btn-pri {
+  height: 38px; padding: 0 20px; border-radius: 999px; border: none;
+  background: #141414; color: #FFFFFF; font-size: 13px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background-color 150ms ease, transform 140ms ease;
+}
+#mp-scene-bom .sb-btn-pri:hover { background: #000000; transform: translateY(-0.5px); }
+#mp-scene-bom .sb-btn-pri:disabled,
+#mp-scene-bom .sb-btn-sec:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+@media (max-width: 880px) {
+  #mp-scene-bom .sb-body { grid-template-columns: 1fr; overflow-y: auto; }
+}
 @media(max-width:760px){
  #studio{padding:0}
  #studio .s-modal{width:100%;height:100%;border-radius: 0;border:0}
@@ -4039,7 +4289,7 @@ body.studio-open .mp-dock-wrap { opacity: 0 !important; pointer-events: none !im
       <div class="mp-composer-core" id="mp-composer-core">
         <h1 class="mp-headline" id="mp-headline" translate="no">
           <span class="mp-hl-line" data-hl-part="1">从灵感出发</span>
-          <span class="mp-hl-line"><span data-hl-part="2">创作</span><span class="mp-inline-thumb" aria-hidden="true"><svg width="0.72em" height="0.72em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span><span data-hl-part="3">真实的 3D 世界</span></span>
+          <span class="mp-hl-line"><span data-hl-part="2">创作</span><span class="mp-inline-thumb" aria-hidden="true"><img src="assets/landmarks/rockarch/front.png" alt=""></span><span data-hl-part="3">真实的 3D 世界</span></span>
         </h1>
 
         <div class="mp-composer-shell">
@@ -4196,6 +4446,14 @@ body.studio-open .mp-dock-wrap { opacity: 0 !important; pointer-events: none !im
        ========================================================= -->
   <div class="mp-asset-ov" id="mp-asset-ov" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="mp-asset-modal" id="mp-asset-modal"></div>
+  </div>
+
+  <!-- =========================================================
+       PURE-WHITE SCENE BOM WORKSPACE (2D Concept Art / Multi-Frame Video Breakdown)
+       ========================================================= -->
+  <div id="mp-scene-bom" role="dialog" aria-modal="true" aria-hidden="true" aria-label="原画场景拆解与 BOM 清单">
+    <div class="sb-modal" id="mp-scene-bom-modal"></div>
+    <input type="file" id="sb-file-input" class="sr-file-in" accept="image/*,video/*" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0" />
   </div>
 
   <div class="toast" id="mp-toast"></div>
@@ -7670,6 +7928,8 @@ function navTo(page, params) {
         '<div class="s-plus-menu'+(isUp?' is-up':'')+'" role="menu">'+
           btn('pick:0',icon('grid')+'引用图库素材','s-plus-item','role="menuitem"')+
           btn('upload',icon('image')+'上传本地图片','s-plus-item','role="menuitem"')+
+          '<div class="s-plus-div" role="separator"></div>'+
+          btn('openscene','<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M9 10h6M9 14h4"/></svg><span>原画 / 视频场景拆解</span>','s-plus-item','role="menuitem"')+
         '</div></div>';
     }
     const STUDIO_STARTER_PROMPTS=[
@@ -8980,6 +9240,24 @@ function navTo(page, params) {
     }
     function isOpen(){ return panel.classList.contains('open'); }
     let backdropFallbackActive=false;
+    function onModalWheelBlock(e){
+      const scroller=e.target && e.target.closest ? e.target.closest('.s-sub-scroll, .s-dedupe-stage, .s-start-wrap, .sb-grid-scroll') : null;
+      if(scroller && scroller.scrollHeight > scroller.clientHeight + 1){
+        const dy=e.deltaY || 0;
+        const atTop=scroller.scrollTop <= 0 && dy < 0;
+        const atBot=scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1 && dy > 0;
+        if(!atTop && !atBot) return;
+      }
+      e.preventDefault();
+    }
+    function setStudioScrollLock(lock){
+      window.removeEventListener('wheel', onModalWheelBlock, { passive: false });
+      window.removeEventListener('touchmove', onModalWheelBlock, { passive: false });
+      if(lock){
+        window.addEventListener('wheel', onModalWheelBlock, { passive: false });
+        window.addEventListener('touchmove', onModalWheelBlock, { passive: false });
+      }
+    }
     function close(){
       stopGenQueue(true);
       syncModalSphereCanvas(false, false);
@@ -8989,7 +9267,7 @@ function navTo(page, params) {
       panel.classList.remove('open');
       panel.setAttribute('aria-hidden','true');
       document.body.classList.remove('studio-open');
-      document.body.style.overflow='';
+      setStudioScrollLock(false);
       if(backdropFallbackActive){
         backdropFallbackActive=false;
         renderFeed();
@@ -9087,7 +9365,7 @@ function navTo(page, params) {
       }
       panel.setAttribute('aria-hidden','false');
       document.body.classList.add('studio-open');
-      document.body.style.overflow='hidden';
+      setStudioScrollLock(true);
       draw();
       requestAnimationFrame(()=>{ panel.classList.add('open'); });
       if(needRun) runSlotsSequentially([0], { delayMs: 1800 });
@@ -9106,7 +9384,7 @@ function navTo(page, params) {
       }
       panel.setAttribute('aria-hidden','false');
       document.body.classList.add('studio-open');
-      document.body.style.overflow='hidden';
+      setStudioScrollLock(true);
       requestAnimationFrame(()=>{
         panel.classList.add('open');
         const field=bodyEl.querySelector('.s-start-input');
@@ -9311,12 +9589,17 @@ function navTo(page, params) {
           toast('已直接采用现有资产，节省 ' + savedCost + ' 积分', 'success');
           return;
         }
+        case 'openscene':
+          closeStudioPopups();
+          close();
+          if (typeof window.__openSceneBom === 'function') window.__openSceneBom();
+          return;
         case 'sendworkshopscene':
           if(reference){
+            const refSnap = { title: reference.title || '场景原画', image: reference.image || (reference.referenceViews && reference.referenceViews[0]) || '' };
             closeStudioPopups();
             close();
-            toast('正在携带场景原画前往工坊进行批量拆解与 3D 生产');
-            navTo('generate', { from: 'atlas_scene_handoff' });
+            if (typeof window.__openSceneBom === 'function') window.__openSceneBom(refSnap);
           }
           return;
         case 'remove':
@@ -10315,6 +10598,649 @@ function navTo(page, params) {
     syncDock(false);
   }
 
+  /* =========================================================
+     PURE-WHITE SCENE BOM WORKSPACE & DUAL HANDOFF ENGINE (v2.4)
+     - Inbound: pbrmax.atlas.scene_handoff.v1 (from Workshop #generate)
+     - Outbound 1: pbrmax.handoff.v2 -> Workshop (#generate) for gap/4-view/3D batch build
+     - Outbound 2: pbrmax.mcp.sceneBom.v1 -> MCP (#mcp) for direct UE5 / Blender scene pull
+     ========================================================= */
+  var SCENE_BOM_PRESETS = [
+    {
+      id: 'temple_path',
+      tabLabel: '古寺山道原画',
+      title: '雨后古寺山道 · 概念场景',
+      mode: 'concept',
+      image: 'assets/live/banners/25_SCk6mfay.webp',
+      styleAnchor: '东方古风写实 · 湿润青石与青苔',
+      items: [
+        {
+          itemId: 'sb_pavilion', title: '琉璃瓦方亭', role: 'architecture', countInScene: 1,
+          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          assetId: 'landmark-pavilion', image: 'assets/landmarks/pavilion/front.png',
+          referenceViews: ['assets/landmarks/pavilion/front.png','assets/landmarks/pavilion/left.png','assets/landmarks/pavilion/right.png','assets/landmarks/pavilion/back.png'],
+          poly: '420,92 592,76 666,142 644,316 446,318 408,150', cx: 536, cy: 176, checked: true
+        },
+        {
+          itemId: 'sb_gate', title: '朱漆青石院门', role: 'architecture', countInScene: 1,
+          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          assetId: 'landmark-gate', image: 'assets/landmarks/gate/front.png',
+          referenceViews: ['assets/landmarks/gate/front.png','assets/landmarks/gate/left.png','assets/landmarks/gate/right.png','assets/landmarks/gate/back.png'],
+          poly: '120,168 354,154 378,386 112,390', cx: 244, cy: 266, checked: true
+        },
+        {
+          itemId: 'sb_pine', title: '山道针叶古松', role: 'foliage', countInScene: 4,
+          sourceType: 'eco_plant', assetKind: 'scan_3d', statusText: 'Eco Plants 命中', isHit: true,
+          assetId: 'eco-pine-01', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/01261bkvfqsG.png',
+          referenceViews: ['pbrmax_asset_samples/images/01_自然生态/01_森林植被/01261bkvfqsG.png'],
+          poly: '690,46 894,58 932,262 720,276 672,148', cx: 808, cy: 158, checked: true
+        },
+        {
+          itemId: 'sb_fern', title: '湿润林下蕨丛', role: 'foliage', countInScene: 8,
+          sourceType: 'eco_plant', assetKind: 'scan_3d', statusText: 'Eco Plants 命中', isHit: true,
+          assetId: 'eco-fern-02', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/09k48RxkB2Bg.png',
+          referenceViews: ['pbrmax_asset_samples/images/01_自然生态/01_森林植被/09k48RxkB2Bg.png'],
+          poly: '660,348 920,336 944,492 648,498', cx: 794, cy: 416, checked: true
+        },
+        {
+          itemId: 'sb_rockarch', title: '风化砂岩山门石', role: 'nature', countInScene: 2,
+          sourceType: 'concept_2d', assetKind: 'four_view', statusText: '待补四视图', isHit: false,
+          assetId: 'landmark-rockarch', image: 'assets/landmarks/rockarch/front.png',
+          referenceViews: ['assets/landmarks/rockarch/front.png','assets/landmarks/rockarch/left.png','assets/landmarks/rockarch/right.png','assets/landmarks/rockarch/back.png'],
+          poly: '42,364 312,358 344,520 34,524', cx: 186, cy: 438, checked: true
+        },
+        {
+          itemId: 'sb_lantern_gap', title: '异形铜制引路灯', role: 'prop', countInScene: 3,
+          sourceType: 'concept_2d', assetKind: 'scene_video_bom', statusText: '待补差', isHit: false,
+          assetId: 'scene-lamp', image: 'assets/everyday-cutouts/lamp/front.png',
+          referenceViews: ['assets/everyday-cutouts/lamp/front.png','assets/everyday-cutouts/lamp/left.png','assets/everyday-cutouts/lamp/right.png','assets/everyday-cutouts/lamp/back.png'],
+          poly: '458,342 572,340 582,506 452,508', cx: 516, cy: 422, checked: true
+        }
+      ]
+    },
+    {
+      id: 'retro_street',
+      tabLabel: '老街风貌原画',
+      title: '老街工业街区 · 概念场景',
+      mode: 'concept',
+      image: 'assets/live/banners/27_SC70m841.webp',
+      styleAnchor: '都市工业做旧 · 红砖与锈蚀铸铁',
+      items: [
+        {
+          itemId: 'sb_clock', title: '铜顶砖砌钟楼', role: 'architecture', countInScene: 1,
+          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          assetId: 'landmark-clocktower', image: 'assets/landmarks/clocktower/front.png',
+          referenceViews: ['assets/landmarks/clocktower/front.png','assets/landmarks/clocktower/left.png','assets/landmarks/clocktower/right.png','assets/landmarks/clocktower/back.png'],
+          poly: '382,42 544,44 568,468 366,466', cx: 466, cy: 230, checked: true
+        },
+        {
+          itemId: 'sb_watertower', title: '铆接钢架水塔', role: 'architecture', countInScene: 1,
+          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          assetId: 'landmark-watertower', image: 'assets/landmarks/watertower/front.png',
+          referenceViews: ['assets/landmarks/watertower/front.png','assets/landmarks/watertower/left.png','assets/landmarks/watertower/right.png','assets/landmarks/watertower/back.png'],
+          poly: '672,72 886,82 874,412 664,408', cx: 774, cy: 238, checked: true
+        },
+        {
+          itemId: 'sb_vine', title: '墙面攀爬常春藤', role: 'foliage', countInScene: 5,
+          sourceType: 'eco_plant', assetKind: 'scan_3d', statusText: 'Eco Plants 命中', isHit: true,
+          assetId: 'eco-vine-03', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/3GJbg6765C29.png',
+          referenceViews: ['pbrmax_asset_samples/images/01_自然生态/01_森林植被/3GJbg6765C29.png'],
+          poly: '76,184 268,176 286,374 68,380', cx: 176, cy: 274, checked: true
+        },
+        {
+          itemId: 'sb_relay_gap', title: '屋顶通信阵列塔', role: 'prop', countInScene: 1,
+          sourceType: 'concept_2d', assetKind: 'four_view', statusText: '待补四视图', isHit: false,
+          assetId: 'landmark-relay', image: 'assets/landmarks/relay/front.png',
+          referenceViews: ['assets/landmarks/relay/front.png','assets/landmarks/relay/left.png','assets/landmarks/relay/right.png','assets/landmarks/relay/back.png'],
+          poly: '126,386 346,382 356,522 118,524', cx: 236, cy: 452, checked: true
+        },
+        {
+          itemId: 'sb_chair_gap', title: '街角做旧折叠椅', role: 'prop', countInScene: 4,
+          sourceType: 'concept_2d', assetKind: 'scene_video_bom', statusText: '待补差', isHit: false,
+          assetId: 'scene-chair', image: 'assets/everyday-cutouts/chair/front.png',
+          referenceViews: ['assets/everyday-cutouts/chair/front.png','assets/everyday-cutouts/chair/left.png','assets/everyday-cutouts/chair/right.png','assets/everyday-cutouts/chair/back.png'],
+          poly: '620,418 824,414 834,530 612,532', cx: 722, cy: 472, checked: true
+        }
+      ]
+    },
+    {
+      id: 'spatial_video',
+      tabLabel: '参考视频 · 空间多帧',
+      title: '峡谷古城漫游 · 空间多帧视频 BOM',
+      mode: 'video',
+      image: 'assets/live/banners/7_SCbr5gws.webp',
+      styleAnchor: '空间多帧一致 · 写实石构与植被',
+      frames: [
+        { id: 'f0', label: '00:02 远景定场', image: 'assets/live/banners/7_SCbr5gws.webp', focusItemId: 'sb_vid_chapel' },
+        { id: 'f1', label: '00:06 中景拱构', image: 'assets/live/banners/8_SCx53s9i.webp', focusItemId: 'sb_vid_basalt' },
+        { id: 'f2', label: '00:11 近景植被', image: 'assets/live/banners/4_SC1tgcxd.webp', focusItemId: 'sb_vid_moss' },
+        { id: 'f3', label: '00:15 风格变体', image: 'assets/live/banners/5_SCyvqga7.webp', focusItemId: 'sb_vid_prop' }
+      ],
+      items: [
+        {
+          itemId: 'sb_vid_chapel', title: '石砌小礼拜堂', role: 'architecture', countInScene: 1,
+          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          assetId: 'landmark-chapel', image: 'assets/landmarks/chapel/front.png',
+          referenceViews: ['assets/landmarks/chapel/front.png','assets/landmarks/chapel/left.png','assets/landmarks/chapel/right.png','assets/landmarks/chapel/back.png'],
+          poly: '306,86 640,82 664,398 292,402', cx: 478, cy: 236, checked: true
+        },
+        {
+          itemId: 'sb_vid_basalt', title: '柱状玄武岩崖壁', role: 'nature', countInScene: 3,
+          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          assetId: 'landmark-basalt', image: 'assets/landmarks/basalt/front.png',
+          referenceViews: ['assets/landmarks/basalt/front.png','assets/landmarks/basalt/left.png','assets/landmarks/basalt/right.png','assets/landmarks/basalt/back.png'],
+          poly: '46,162 270,152 288,488 40,492', cx: 164, cy: 320, checked: true
+        },
+        {
+          itemId: 'sb_vid_moss', title: '崖壁苔藓灌木丛', role: 'foliage', countInScene: 6,
+          sourceType: 'eco_plant', assetKind: 'scan_3d', statusText: 'Eco Plants 命中', isHit: true,
+          assetId: 'eco-shrub-04', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/7iHNOEf58Nj1.png',
+          referenceViews: ['pbrmax_asset_samples/images/01_自然生态/01_森林植被/7iHNOEf58Nj1.png'],
+          poly: '696,174 934,166 948,448 688,452', cx: 818, cy: 308, checked: true
+        },
+        {
+          itemId: 'sb_vid_prop', title: '异形定制铜炉道具', role: 'prop', countInScene: 2,
+          sourceType: 'concept_2d', assetKind: 'scene_video_bom', statusText: '待补差', isHit: false,
+          assetId: 'scene-mug', image: 'assets/everyday-cutouts/mug/front.png',
+          referenceViews: ['assets/everyday-cutouts/mug/front.png','assets/everyday-cutouts/mug/left.png','assets/everyday-cutouts/mug/right.png','assets/everyday-cutouts/mug/back.png'],
+          poly: '412,384 584,380 594,524 406,526', cx: 498, cy: 452, checked: true
+        }
+      ]
+    }
+  ];
+
+  var sbState = {
+    open: false,
+    presetId: 'temple_path',
+    customTitle: '',
+    customImage: '',
+    frameIdx: 0,
+    styleVar: 'base', // 'base' | 'rain' | 'mist'
+    hoverItemId: null,
+    items: []
+  };
+
+  function onBomWheelBlock(e) {
+    var scroller = e.target && e.target.closest ? e.target.closest('.sb-grid-scroll, .sb-head-l') : null;
+    if (scroller && scroller.scrollHeight > scroller.clientHeight + 1) {
+      var dy = e.deltaY || 0;
+      var atTop = scroller.scrollTop <= 0 && dy < 0;
+      var atBot = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1 && dy > 0;
+      if (!atTop && !atBot) return;
+    }
+    e.preventDefault();
+  }
+
+  function sbScrollLock(lock) {
+    window.removeEventListener('wheel', onBomWheelBlock, { passive: false });
+    window.removeEventListener('touchmove', onBomWheelBlock, { passive: false });
+    if (lock) {
+      window.addEventListener('wheel', onBomWheelBlock, { passive: false });
+      window.addEventListener('touchmove', onBomWheelBlock, { passive: false });
+    }
+  }
+
+  function cloneBomItems(list) {
+    return (list || []).map(function (it) {
+      return Object.assign({}, it, {
+        referenceViews: Array.isArray(it.referenceViews) ? it.referenceViews.slice() : [it.image]
+      });
+    });
+  }
+
+  function loadBomPreset(presetId, customPayload) {
+    var preset = SCENE_BOM_PRESETS.find(function (p) { return p.id === presetId; }) || SCENE_BOM_PRESETS[0];
+    sbState.presetId = preset.id;
+    sbState.customTitle = customPayload && customPayload.title ? String(customPayload.title) : '';
+    sbState.customImage = customPayload && customPayload.image ? String(customPayload.image) : '';
+    sbState.frameIdx = 0;
+    sbState.styleVar = 'base';
+    sbState.hoverItemId = null;
+    sbState.items = cloneBomItems(preset.items);
+  }
+
+  function getActiveBomPreset() {
+    return SCENE_BOM_PRESETS.find(function (p) { return p.id === sbState.presetId; }) || SCENE_BOM_PRESETS[0];
+  }
+
+  function getActiveBomCanvasImage() {
+    if (sbState.customImage) return sbState.customImage;
+    var preset = getActiveBomPreset();
+    if (preset.frames && preset.frames[sbState.frameIdx]) return preset.frames[sbState.frameIdx].image;
+    return preset.image;
+  }
+
+  function syncBomHighlight(itemId) {
+    sbState.hoverItemId = itemId || null;
+    var modal = document.getElementById('mp-scene-bom-modal');
+    if (!modal) return;
+    modal.querySelectorAll('.sb-poly').forEach(function (p) {
+      p.classList.toggle('is-hi', Boolean(itemId && p.dataset.sbId === itemId));
+    });
+    modal.querySelectorAll('.sb-card').forEach(function (c) {
+      c.classList.toggle('is-hi', Boolean(itemId && c.dataset.sbCard === itemId));
+    });
+    var lbl = modal.querySelector('#sb-pin-label');
+    if (!lbl) return;
+    if (!itemId) {
+      lbl.classList.remove('show');
+      return;
+    }
+    var it = sbState.items.find(function (x) { return x.itemId === itemId; });
+    if (!it) { lbl.classList.remove('show'); return; }
+    lbl.classList.toggle('is-hit', Boolean(it.isHit));
+    lbl.style.left = (it.cx / 10) + '%';
+    lbl.style.top = (it.cy / 5.62) + '%';
+    lbl.innerHTML = '<span class="sb-pin-dot"></span>' + escapeAtlasText(it.title) + ' · ' + escapeAtlasText(it.statusText);
+    lbl.classList.add('show');
+  }
+
+  function triggerBomScanAnim() {
+    var wrap = document.querySelector('#mp-scene-bom .sb-canvas-wrap');
+    if (!wrap) return;
+    wrap.classList.remove('is-scanning');
+    void wrap.offsetWidth;
+    wrap.classList.add('is-scanning');
+  }
+
+  function renderSceneBom(runScan) {
+    var modal = document.getElementById('mp-scene-bom-modal');
+    if (!modal) return;
+    var preset = getActiveBomPreset();
+    var activeImg = getActiveBomCanvasImage();
+    var selected = sbState.items.filter(function (x) { return x.checked; });
+    var scanCnt = selected.filter(function (x) { return x.sourceType === 'scan_3d'; }).length;
+    var ecoCnt = selected.filter(function (x) { return x.sourceType === 'eco_plant'; }).length;
+    var gapCnt = selected.filter(function (x) { return !x.isHit; }).length;
+    var styleCls = sbState.styleVar === 'rain' ? ' is-rain' : (sbState.styleVar === 'mist' ? ' is-mist' : '');
+
+    var framesBarHtml = '';
+    if (preset.mode === 'video' && Array.isArray(preset.frames)) {
+      framesBarHtml =
+        '<div class="sb-frames-bar">' +
+          '<div class="sb-frames-list">' +
+            preset.frames.map(function (fr, idx) {
+              return '<button type="button" class="sb-frame-btn' + (idx === sbState.frameIdx ? ' active' : '') + '" data-sb-frame="' + idx + '">' + escapeAtlasText(fr.label) + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="sb-style-seg" role="group" aria-label="风格变化预览">' +
+            '<button type="button" class="sb-style-btn' + (sbState.styleVar === 'base' ? ' active' : '') + '" data-sb-style="base">原画基准</button>' +
+            '<button type="button" class="sb-style-btn' + (sbState.styleVar === 'rain' ? ' active' : '') + '" data-sb-style="rain">雨夜变体</button>' +
+            '<button type="button" class="sb-style-btn' + (sbState.styleVar === 'mist' ? ' active' : '') + '" data-sb-style="mist">晨雾写实</button>' +
+          '</div>' +
+        '</div>';
+    } else {
+      framesBarHtml = '<div class="sb-left-hint">悬停画面或右侧资产卡片可双向定位贴边轮廓，已命中资产可零积分复用。</div>';
+    }
+
+    var svgPolysHtml = sbState.items.map(function (it) {
+      return '<polygon class="sb-poly' + (it.isHit ? ' is-hit' : '') + '" data-sb-id="' + escapeAtlasText(it.itemId) + '" points="' + escapeAtlasText(it.poly) + '"></polygon>';
+    }).join('');
+
+    var cardsHtml = sbState.items.map(function (it) {
+      var stCls = it.isHit ? ' is-hit' : (it.assetKind === 'scene_video_bom' ? ' is-gap' : '');
+      var ctaLbl = it.isHit ? '查看实扫' : (it.statusText === '四视图已就绪' ? '精修四视图' : '补全四视图');
+      return '<article class="sb-card' + (it.checked ? ' is-checked' : '') + '" data-sb-card="' + escapeAtlasText(it.itemId) + '">' +
+        '<div class="sb-thumb">' +
+          '<img src="' + escapeAtlasText(it.image) + '" alt="' + escapeAtlasText(it.title) + '" />' +
+          '<button type="button" class="sb-check" data-sb-toggle="' + escapeAtlasText(it.itemId) + '" aria-pressed="' + (it.checked ? 'true' : 'false') + '" aria-label="勾选 ' + escapeAtlasText(it.title) + '">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>' +
+          '</button>' +
+          '<button type="button" class="sb-card-cta" data-sb-refine="' + escapeAtlasText(it.itemId) + '">' + ctaLbl + '</button>' +
+        '</div>' +
+        '<div class="sb-meta">' +
+          '<span class="sb-name">' + escapeAtlasText(it.title) + '</span>' +
+          '<span class="sb-status' + stCls + '">' + escapeAtlasText(it.statusText) + '</span>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    modal.innerHTML =
+      '<header class="sb-head">' +
+        '<div class="sb-head-l">' +
+          SCENE_BOM_PRESETS.map(function (p) {
+            var isCur = (!sbState.customImage && sbState.presetId === p.id);
+            return '<button type="button" class="sb-src-btn' + (isCur ? ' active' : '') + '" data-sb-preset="' + escapeAtlasText(p.id) + '">' + escapeAtlasText(p.tabLabel) + '</button>';
+          }).join('') +
+          (sbState.customImage ? '<span class="sb-src-btn active">' + escapeAtlasText(sbState.customTitle || '当前原画') + '</span>' : '') +
+          '<button type="button" class="sb-upload-btn" id="sb-upload-trigger">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4M4 19h16"/></svg>' +
+            '<span>上传原画 / 视频</span>' +
+          '</button>' +
+        '</div>' +
+        '<button type="button" class="sb-close" id="sb-close-btn" aria-label="关闭场景拆解">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>' +
+        '</button>' +
+      '</header>' +
+      '<div class="sb-body">' +
+        '<section class="sb-left">' +
+          '<div class="sb-canvas-wrap">' +
+            '<img class="sb-canvas-img' + styleCls + '" src="' + escapeAtlasText(activeImg) + '" alt="' + escapeAtlasText(sbState.customTitle || preset.title) + '" />' +
+            '<div class="sb-scan-beam" aria-hidden="true"></div>' +
+            '<svg class="sb-svg" viewBox="0 0 1000 562" preserveAspectRatio="none" aria-hidden="true">' + svgPolysHtml + '</svg>' +
+            '<div class="sb-pin-label" id="sb-pin-label" aria-hidden="true"></div>' +
+          '</div>' +
+          framesBarHtml +
+        '</section>' +
+        '<section class="sb-right">' +
+          '<div class="sb-summary">' +
+            '<span>已选 <strong>' + selected.length + ' / ' + sbState.items.length + '</strong> 项</span>' +
+            '<span>8K 实扫 <strong>' + scanCnt + '</strong> · Eco Plants <strong>' + ecoCnt + '</strong> · 待补差 <strong>' + gapCnt + '</strong></span>' +
+          '</div>' +
+          '<div class="sb-grid-scroll"><div class="sb-grid">' + cardsHtml + '</div></div>' +
+        '</section>' +
+      '</div>' +
+      '<footer class="sb-foot">' +
+        '<div class="sb-foot-l">' +
+          '<button type="button" class="sb-btn-txt" id="sb-add-cl-btn">加入创作清单</button>' +
+        '</div>' +
+        '<div class="sb-foot-r">' +
+          '<button type="button" class="sb-btn-sec" id="sb-send-mcp-btn"' + (selected.length ? '' : ' disabled') + '>通过 MCP 推入 UE5 / Blender</button>' +
+          '<button type="button" class="sb-btn-pri" id="sb-send-ws-btn"' + (selected.length ? '' : ' disabled') + '>' +
+            '<span>' + (gapCnt > 0 ? '导入工坊补差建 3D' : '导入工坊批量建 3D') + ' (' + selected.length + ')</span>' +
+            '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</footer>';
+
+    // Bind events cleanly
+    var closeBtn = modal.querySelector('#sb-close-btn');
+    if (closeBtn) closeBtn.onclick = closeSceneBom;
+    var upBtn = modal.querySelector('#sb-upload-trigger');
+    var fileIn = document.getElementById('sb-file-input');
+    if (upBtn && fileIn) upBtn.onclick = function () { fileIn.click(); };
+
+    modal.querySelectorAll('[data-sb-preset]').forEach(function (btn) {
+      btn.onclick = function () {
+        loadBomPreset(btn.getAttribute('data-sb-preset'));
+        renderSceneBom(true);
+      };
+    });
+    modal.querySelectorAll('[data-sb-frame]').forEach(function (btn) {
+      btn.onclick = function () {
+        sbState.frameIdx = Number(btn.getAttribute('data-sb-frame')) || 0;
+        renderSceneBom(false);
+        var fr = preset.frames && preset.frames[sbState.frameIdx];
+        if (fr && fr.focusItemId) syncBomHighlight(fr.focusItemId);
+      };
+    });
+    modal.querySelectorAll('[data-sb-style]').forEach(function (btn) {
+      btn.onclick = function () {
+        sbState.styleVar = btn.getAttribute('data-sb-style') || 'base';
+        renderSceneBom(false);
+      };
+    });
+    modal.querySelectorAll('.sb-poly').forEach(function (poly) {
+      var id = poly.dataset.sbId;
+      poly.onmouseenter = function () { syncBomHighlight(id); };
+      poly.onmouseleave = function () { syncBomHighlight(null); };
+      poly.onclick = function () {
+        var card = modal.querySelector('.sb-card[data-sb-card="' + id + '"]');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        syncBomHighlight(id);
+      };
+    });
+    modal.querySelectorAll('.sb-card').forEach(function (card) {
+      var id = card.dataset.sbCard;
+      card.onmouseenter = function () { syncBomHighlight(id); };
+      card.onmouseleave = function () { syncBomHighlight(null); };
+    });
+    modal.querySelectorAll('[data-sb-toggle]').forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        var id = btn.getAttribute('data-sb-toggle');
+        var it = sbState.items.find(function (x) { return x.itemId === id; });
+        if (it) { it.checked = !it.checked; renderSceneBom(false); }
+      };
+    });
+    modal.querySelectorAll('[data-sb-refine]').forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        var id = btn.getAttribute('data-sb-refine');
+        var it = sbState.items.find(function (x) { return x.itemId === id; });
+        if (!it) return;
+        if (it.isHit && it.assetId && window.PBRMAX_STORE.get(it.assetId)) {
+          closeSceneBom();
+          openInspector(it.assetId, false);
+          return;
+        }
+        if (typeof window.__openStudioForBreakdownItem === 'function') {
+          var bomRoot = document.getElementById('mp-scene-bom');
+          if (bomRoot) { bomRoot.classList.remove('open'); bomRoot.setAttribute('aria-hidden', 'true'); }
+          document.body.classList.remove('bd-open');
+          sbScrollLock(false);
+          window.__openStudioForBreakdownItem({
+            itemId: it.itemId,
+            title: it.title,
+            image: it.image,
+            views: it.referenceViews,
+            initStage: it.statusText === '四视图已就绪' ? 4 : 1,
+            onConfirm: function (res) {
+              if (res && res.views && res.views.length >= 4) {
+                it.referenceViews = res.views.slice();
+                it.image = res.views[0] || it.image;
+                it.assetKind = 'four_view';
+                it.statusText = '四视图已就绪';
+                it.checked = true;
+              }
+              reopenSceneBomAfterStudio();
+              toast('已将「' + it.title + '」四视图回写至场景 BOM', 'success');
+            },
+            onCancel: function () {
+              reopenSceneBomAfterStudio();
+            }
+          });
+        }
+      };
+    });
+
+    var addClBtn = modal.querySelector('#sb-add-cl-btn');
+    if (addClBtn) {
+      addClBtn.onclick = function () {
+        var ids = selected.map(function (x) { return x.assetId; }).filter(function (aid) { return aid && window.PBRMAX_STORE.get(aid); });
+        if (!ids.length) return toast('请先勾选至少 1 项场景资产', 'warn');
+        var curList = loadBookmarks();
+        var added = 0;
+        ids.forEach(function (aid) {
+          if (curList.indexOf(aid) === -1 && curList.length < MAX_CREATION_LIST) {
+            curList.push(aid);
+            added++;
+          }
+        });
+        saveCreationList(curList);
+        if (typeof window.__syncCreationListDock === 'function') window.__syncCreationListDock();
+        toast(added > 0 ? ('已将 ' + added + ' 项资产加入创作清单') : '所选资产均已在当前创作清单中', 'success');
+      };
+    }
+
+    var mcpBtn = modal.querySelector('#sb-send-mcp-btn');
+    if (mcpBtn) {
+      mcpBtn.onclick = function () {
+        if (!selected.length) return;
+        var bomPayload = {
+          version: 2,
+          from: 'atlas_scene_bom',
+          projectId: 'bom_' + Date.now(),
+          projectTitle: sbState.customTitle || preset.title,
+          sourceMode: preset.mode,
+          sourceImage: activeImg,
+          createdAt: Date.now(),
+          summary: { total: selected.length, scan3d: scanCnt, ecoPlants: ecoCnt, gap: gapCnt },
+          items: selected.map(function (it) {
+            return {
+              itemId: it.itemId,
+              assetId: it.assetId || it.itemId,
+              title: it.title,
+              sourceType: it.sourceType,
+              assetKind: it.assetKind,
+              status: it.statusText,
+              countInScene: it.countInScene || 1,
+              image: it.image
+            };
+          })
+        };
+        try {
+          var mcpKey = window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.mcp.sceneBom.v1') : 'pbrmax.mcp.sceneBom.v1';
+          sessionStorage.setItem(mcpKey, JSON.stringify(bomPayload));
+          localStorage.setItem(mcpKey, JSON.stringify(bomPayload));
+        } catch (_) {}
+        closeSceneBom();
+        toast('已携带 ' + selected.length + ' 项场景 BOM 清单前往 MCP（可在 UE5 / Blender 中拉取）', 'info');
+        navTo('mcp', { sceneBom: true, count: selected.length });
+      };
+    }
+
+    var wsBtn = modal.querySelector('#sb-send-ws-btn');
+    if (wsBtn) {
+      wsBtn.onclick = function () {
+        if (!selected.length) return;
+        // Also sync matched library IDs into active Creation List (up to 10)
+        var curList = loadBookmarks();
+        selected.forEach(function (it) {
+          if (it.assetId && window.PBRMAX_STORE.get(it.assetId) && curList.indexOf(it.assetId) === -1 && curList.length < MAX_CREATION_LIST) {
+            curList.push(it.assetId);
+          }
+        });
+        saveCreationList(curList);
+        if (typeof window.__syncCreationListDock === 'function') window.__syncCreationListDock();
+
+        var batchId = 'bd_' + Date.now();
+        var handoff = {
+          version: 2,
+          from: 'atlas_breakdown',
+          batchId: batchId,
+          projectId: 'proj_' + preset.id,
+          projectTitle: sbState.customTitle || preset.title,
+          sourceConceptThumb: activeImg,
+          styleAnchor: preset.styleAnchor,
+          items: selected.map(function (it) {
+            return {
+              itemId: it.itemId,
+              title: it.title,
+              role: it.role || 'prop',
+              countInScene: it.countInScene || 1,
+              sourceType: it.sourceType,
+              assetKind: it.assetKind,
+              recommendedRoute: it.isHit ? 'reuse_library' : 'generate_3d',
+              assetId: it.assetId || it.itemId,
+              image: it.image,
+              referenceViews: it.referenceViews || [it.image],
+              prompt: it.title + ' · ' + preset.styleAnchor,
+              worldTags: { style: preset.styleAnchor }
+            };
+          })
+        };
+        try {
+          var key = window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2') : 'pbrmax.handoff.v2';
+          sessionStorage.setItem(key, JSON.stringify(handoff));
+        } catch (_) {}
+        closeSceneBom();
+        toast('已打包 ' + selected.length + ' 项场景 BOM 前往工坊批量建 3D', 'success');
+        navTo('generate', { from: 'atlas_breakdown', batchId: batchId });
+      };
+    }
+
+    if (runScan) {
+      requestAnimationFrame(triggerBomScanAnim);
+    }
+  }
+
+  function reopenSceneBomAfterStudio() {
+    var root = document.getElementById('mp-scene-bom');
+    if (!root) return;
+    sbState.open = true;
+    document.body.classList.add('bd-open');
+    sbScrollLock(true);
+    renderSceneBom(false);
+    root.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(function () { root.classList.add('open'); });
+  }
+
+  function openSceneBom(payload) {
+    var root = document.getElementById('mp-scene-bom');
+    if (!root) return;
+    closeCosmosPopover();
+    closeAllWbDropdowns();
+    if (payload && payload.mode === 'video') {
+      loadBomPreset('spatial_video', payload);
+    } else if (payload && payload.image) {
+      loadBomPreset('temple_path', payload);
+    } else {
+      loadBomPreset(sbState.presetId || 'temple_path', null);
+    }
+    sbState.open = true;
+    document.body.classList.add('bd-open');
+    sbScrollLock(true);
+    renderSceneBom(true);
+    root.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(function () { root.classList.add('open'); });
+  }
+
+  function closeSceneBom() {
+    var root = document.getElementById('mp-scene-bom');
+    if (!root || !sbState.open) return;
+    sbState.open = false;
+    root.classList.remove('open');
+    root.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('bd-open');
+    sbScrollLock(false);
+  }
+
+  function checkInboundSceneHandoff() {
+    try {
+      var key = window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.atlas.scene_handoff.v1') : 'pbrmax.atlas.scene_handoff.v1';
+      var raw = sessionStorage.getItem(key);
+      if (!raw) return;
+      sessionStorage.removeItem(key);
+      var data = JSON.parse(raw);
+      if (data && data.image) {
+        openSceneBom({
+          title: data.title || '来自工坊的场景原画',
+          image: data.image,
+          mode: data.mode || 'concept'
+        });
+      }
+    } catch (_) {}
+  }
+
+  window.__openSceneBom = openSceneBom;
+
+  (function wireSceneBomGlobals() {
+    var root = document.getElementById('mp-scene-bom');
+    if (root) {
+      root.addEventListener('click', function (e) {
+        if (e.target === root) closeSceneBom();
+      });
+    }
+    var fileIn = document.getElementById('sb-file-input');
+    if (fileIn) {
+      fileIn.addEventListener('change', function () {
+        var f = fileIn.files && fileIn.files[0];
+        fileIn.value = '';
+        if (!f) return;
+        var isVid = f.type && f.type.startsWith('video/');
+        var isImg = f.type && f.type.startsWith('image/');
+        if (!isImg && !isVid) return toast('请上传 PNG / JPG / WebP 原画或 MP4 参考视频', 'error');
+        if (isVid) {
+          loadBomPreset('spatial_video', { title: f.name.replace(/\.[^.]+$/, '') });
+          renderSceneBom(true);
+          toast('已从参考视频提取 4 个空间关键帧并生成 BOM', 'success');
+          return;
+        }
+        var url = URL.createObjectURL(f);
+        loadBomPreset('temple_path', { title: f.name.replace(/\.[^.]+$/, ''), image: url });
+        renderSceneBom(true);
+        toast('已完成原画元素识别与 8K 实扫 / Eco Plants 比对', 'success');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sbState.open) {
+        e.stopImmediatePropagation();
+        closeSceneBom();
+      }
+    });
+    window.addEventListener('focus', checkInboundSceneHandoff);
+  })();
+
   function init() {
     searchControls=wireSearch();
     if (!window.PBRMAX_STORE) return;
@@ -10404,6 +11330,8 @@ function navTo(page, params) {
       renderFeed();
       if(!qp.restoreY)scrollToFeed();
     }
+    checkInboundSceneHandoff();
+    if (qp.sceneBom) openSceneBom({ mode: qp.sceneBom === 'video' ? 'video' : 'concept' });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -128,7 +128,7 @@
     '    float bitVal = mod(floor(uHiddenBits / exp2(float(pIdx0)) + 0.001), 2.0);',
     '    if(bitVal > 0.5) discard;',
     '  }',
-    '  if(uWirePass==1){ gl_FragColor=vec4(0.55,0.89,0.78,0.44); return; }',
+    '  if(uWirePass==1){ gl_FragColor=vec4(0.84,0.86,0.90,0.40); return; }',
     '  vec3 N0 = normalize(vNormal);',
     '  float pTile = max(0.25, getPartTile(pIdx0));',
     '  vec2 uvT = vUv * pTile;',
@@ -374,7 +374,11 @@
       yaw: opts.yaw !== undefined ? opts.yaw : 0.45,
       pitch: opts.mesh.defaultPitch !== undefined ? opts.mesh.defaultPitch : 0.14,
       camZ: opts.camZ || 3.25,
+      panX: opts.panX || 0,
+      panY: opts.panY || 0,
+      ortho: !!opts.ortho,
       autoRotate: opts.autoRotate !== false,
+      userInteracted: false,
       channel: opts.channel || 0, // 0=final, 1=albedo, 2=rough, 3=normal, 4=ao
       wire: !!opts.wire,
       tint: opts.mesh.tint ? opts.mesh.tint.slice() : [1, 1, 1],
@@ -399,31 +403,44 @@
       compareMode: 1, // 0=clay, 1=ai_tex (ordinary AI texture), 2=parts
       splitX: 0.5,
       dragging: false,
+      dragMode: 'orbit',
       lx: 0, ly: 0,
       disposed: false,
       raf: 0,
       active: opts.active !== false
     };
 
+    var onCtxMenu = function (e) { e.preventDefault(); };
     var onDown = function (e) {
       if (opts.interactive === false) return;
+      if (e.button === 1 || e.button === 2) e.preventDefault();
       st.dragging = true;
+      st.userInteracted = true;
+      st.dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
       st.lx = e.clientX; st.ly = e.clientY;
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     };
     var onMove = function (e) {
       if (!st.dragging) return;
-      st.yaw += (e.clientX - st.lx) * 0.009;
-      st.pitch = Math.max(-1.05, Math.min(1.05, st.pitch + (e.clientY - st.ly) * 0.009));
+      var dx = e.clientX - st.lx, dy = e.clientY - st.ly;
+      if (st.dragMode === 'pan') {
+        var ps = (st.camZ || 3.2) * 0.00145;
+        st.panX = Math.max(-2.4, Math.min(2.4, st.panX - dx * ps));
+        st.panY = Math.max(-1.6, Math.min(1.8, st.panY + dy * ps));
+      } else {
+        st.yaw += dx * 0.0085;
+        st.pitch = Math.max(-1.45, Math.min(1.45, st.pitch + dy * 0.0085));
+      }
       st.lx = e.clientX; st.ly = e.clientY;
     };
     var onUp = function () { st.dragging = false; };
     var onWheel = function (e) {
       if (!opts.wheelZoom) return;
       e.preventDefault();
-      st.camZ = Math.max(1.9, Math.min(5.4, st.camZ + e.deltaY * 0.0028));
+      st.camZ = Math.max(1.5, Math.min(6.8, st.camZ + e.deltaY * 0.0028));
     };
     if (opts.interactive !== false) {
+      canvas.addEventListener('contextmenu', onCtxMenu);
       canvas.addEventListener('pointerdown', onDown);
       canvas.addEventListener('pointermove', onMove);
       canvas.addEventListener('pointerup', onUp);
@@ -521,19 +538,21 @@
       var w = Math.max(1, Math.floor((canvas.clientWidth || canvas.width || 320) * dpr));
       var h = Math.max(1, Math.floor((canvas.clientHeight || canvas.height || 320) * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      if (st.autoRotate && !st.dragging) st.yaw += (opts.speed || 0.006);
+      if (st.autoRotate && !st.dragging && !st.userInteracted) st.yaw += (opts.speed || 0.006);
       st.explode += (st.targetExplode - st.explode) * 0.14;
       if (Math.abs(st.targetExplode - st.explode) < 0.002) st.explode = st.targetExplode;
       gl.viewport(0, 0, w, h);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(prog);
-      var proj = persp(Math.PI / 4.4, w / h, 0.1, 40);
+      var fovRad = st.ortho ? (Math.PI / 15.0) : (Math.PI / 4.4);
       var effCamZ = st.camZ + st.explode * 0.62;
-      var eye = [0, 0.28, effCamZ];
-      var view = lookAt(eye, [0, -0.02, 0], [0, 1, 0]);
+      var distZ = st.ortho ? (effCamZ * 3.45) : effCamZ;
+      var proj = persp(fovRad, w / h, 0.1, 80);
+      var eye = [st.panX, 0.28 + st.panY, distZ];
+      var view = lookAt(eye, [st.panX, -0.02 + st.panY, 0], [0, 1, 0]);
       if (typeof opts.onRender === 'function') {
-        opts.onRender(st.yaw, st.pitch, effCamZ);
+        opts.onRender(st.yaw, st.pitch, effCamZ, st.panX, st.panY, st.ortho);
       }
       gl.uniformMatrix4fv(U('uProj'), false, proj);
       gl.uniformMatrix4fv(U('uView'), false, view);
@@ -650,12 +669,17 @@
         }
       },
       setSplitX: function (x) { st.splitX = x; },
-      setView: function (yaw, pitch, camZ) {
+      setView: function (yaw, pitch, camZ, panX, panY) {
+        st.userInteracted = true;
         if (typeof yaw === 'number') st.yaw = yaw;
-        if (typeof pitch === 'number') st.pitch = Math.max(-1.05, Math.min(1.05, pitch));
-        if (typeof camZ === 'number') st.camZ = Math.max(1.9, Math.min(5.4, camZ));
+        if (typeof pitch === 'number') st.pitch = Math.max(-1.45, Math.min(1.45, pitch));
+        if (typeof camZ === 'number') st.camZ = Math.max(1.5, Math.min(6.8, camZ));
+        if (typeof panX === 'number') st.panX = Math.max(-2.4, Math.min(2.4, panX));
+        if (typeof panY === 'number') st.panY = Math.max(-1.6, Math.min(1.8, panY));
       },
-      getCamera: function () { return { yaw: st.yaw, pitch: st.pitch, camZ: st.camZ }; },
+      setOrtho: function (on) { st.ortho = !!on; st.userInteracted = true; },
+      setAutoRotate: function (on) { st.autoRotate = !!on; if (on) st.userInteracted = false; },
+      getCamera: function () { return { yaw: st.yaw, pitch: st.pitch, camZ: st.camZ, panX: st.panX, panY: st.panY, ortho: st.ortho }; },
       setActive: function (on) {
         st.active = !!on;
         if (st.active) wake();
@@ -667,6 +691,7 @@
         cancelAnimationFrame(st.raf);
         document.removeEventListener('visibilitychange', onVis);
         if (opts.interactive !== false) {
+          canvas.removeEventListener('contextmenu', onCtxMenu);
           canvas.removeEventListener('pointerdown', onDown);
           canvas.removeEventListener('pointermove', onMove);
           canvas.removeEventListener('pointerup', onUp);
