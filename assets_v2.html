@@ -954,7 +954,7 @@ input, select { font: inherit; color: inherit; }
 
 .c-foot {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
-  padding: 64px 14px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 64px 14px 12px; display: flex; flex-direction: column; gap: 3px;
   background: linear-gradient(
     to top,
     var(--ui-surface-hover) 0%,
@@ -965,10 +965,16 @@ input, select { font: inherit; color: inherit; }
   opacity: 0; transform: translateY(4px); pointer-events: none;
   transition: opacity 200ms ease, transform 200ms ease;
 }
+.c-foot-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; }
+.c-cap-line {
+  font-size: 11px; line-height: 1.35; color: #8C8C8C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.c-cap-brand { color: #B8B8B8; font-weight: 500; }
 .card:hover .c-foot, .card.rotating .c-foot { opacity: 1; transform: translateY(0); }
 .c-name { font-size: 13px; font-weight: 500; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Yellow strictly for numeric prices; monochrome for owned */
-.c-price { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--yellow); white-space: nowrap; }
+.c-price { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--yellow); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .c-price.owned { color: var(--t2); font-weight: 500; font-family: var(--sans); font-size: 12px; }
 
 .empty-bridge {
@@ -1314,6 +1320,59 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-wiki-corr-link:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 2px; }
 .dv-wiki-corr-link.is-done { color: #33CD96; }
 .dv-wiki-corr-link.is-done:hover { color: #33CD96; }
+
+/* Dual-Brand Capability Chips in Detail Header */
+.dv-cap-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px;
+}
+.dv-cap-chip {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+  border-radius: 8px; background: #1A1A1A; border: 1px solid #2A2A2A;
+  color: #B4B4B4; font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap;
+}
+.dv-cap-chip.is-brand { color: #E4E4E4; border-color: #363636; background: #1E1E1E; }
+
+/* Same-Style / Same-Scene Pairings Section */
+.dv-pair-sec { display: flex; flex-direction: column; gap: 8px; }
+.dv-pair-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.dv-pair-all {
+  font-size: 11.5px; color: #9E9E9E; font-weight: 500; padding: 2px 4px; border-radius: 6px;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.dv-pair-all:hover { color: #FFFFFF; background: #1E1E1E; }
+.dv-pair-all:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.dv-pair-list { display: flex; flex-direction: column; gap: 6px; }
+.dv-pair-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+  background: #161616; border: 1px solid #242424; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.dv-pair-row:hover { background: #1A1A1A; border-color: #363636; }
+.dv-pair-row:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.dv-pair-thumb {
+  width: 40px; height: 40px; border-radius: 8px; background: #121212; flex-shrink: 0;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.dv-pair-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: block; }
+.dv-pair-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dv-pair-name {
+  font-size: 12.5px; font-weight: 500; color: #ECECEC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dv-pair-sub {
+  font-size: 11px; color: #848484; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.dv-pair-acts { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.dv-pair-btn {
+  height: 26px; padding: 0 8px; border-radius: 8px; border: 1px solid #2E2E2E; background: #1E1E1E;
+  color: #D4D4D4; font-size: 11px; font-weight: 500; white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.dv-pair-btn:hover { background: #2A2A2A; border-color: #444444; color: #FFFFFF; }
+.dv-pair-btn:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.dv-pair-btn.in-cart { color: #8E8E8E; border-color: #242424; background: #141414; }
 
 /* User Asset Correction Modal (unified pure neutral PBRMAX dark dialog) */
 .corr-ov {
@@ -2182,8 +2241,24 @@ body:has(#dv.open, #scene-lb.open, #pmcp-ov.open, #cert-ov.open, #pco-drawer.ope
 /* === SECTION HEADING ABOVE THE ASSET GRID — the same type as the shelf's heading: title, count, no arrow === */
 /* 18px above (collapsed with the shelf's own 24px when the shelf is there), so a filtered grid that has lost both
    the shelf and the path row still keeps its gap under the search row */
-.grid-head{display:flex;align-items:center;gap:8px;margin:18px 0 14px}
+.grid-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin:18px 0 14px}
 .grid-head[hidden]{display:none}
+.brand-track-bar{
+  margin-left:auto;display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;
+  padding:3px;border-radius:999px;background:#141414;border:1px solid #262626;
+}
+.brand-track-bar[hidden]{display:none}
+.bt-pill{
+  height:28px;padding:0 12px;border-radius:999px;border:1px solid transparent;
+  background:transparent;color:#9A9A9A;font-size:12px;font-weight:500;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease;
+}
+.bt-pill:hover{color:#E4E4E4;background:#1C1C1C}
+.bt-pill.active{background:#262626;color:#FFFFFF;border-color:#363636}
+.bt-pill:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.bt-cnt{font-family:var(--mono);font-size:11px;color:#787878;font-variant-numeric:tabular-nums}
+.bt-pill.active .bt-cnt{color:#B8B8B8}
 .grid-back{
   width:32px;height:32px;margin-left:-4px;border-radius: 8px;
   display:inline-flex;align-items:center;justify-content:center;
@@ -2573,6 +2648,12 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
         </div>
 
         <div class="fr-scroll" id="fr-official-filters">
+          <!-- 0. 双品牌品类 (PBRMax × Eco Plants × PBR 材质) -->
+          <div class="fg-sec" data-fg-sec>
+            <button type="button" class="fg-sec-hd"><span>核心品类</span><span class="fg-chev">⌃</span></button>
+            <div class="fg-body" id="fr-brand-tracks" role="radiogroup" aria-label="双品牌核心品类"></div>
+          </div>
+
           <!-- 1. 排序 (单选) -->
           <div class="fg-sec" data-fg-sec>
             <button type="button" class="fg-sec-hd"><span>排序</span><span class="fg-chev">⌃</span></button>
@@ -2724,6 +2805,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
         </button>
         <h2 class="grid-title" id="grid-title">全部资产</h2>
         <span class="grid-cnt" id="grid-cnt"></span>
+        <div class="brand-track-bar" id="brand-track-bar" role="tablist" aria-label="双品牌核心品类" hidden></div>
       </div>
       <section class="creator-profile" id="creator-profile" aria-label="创作者个人空间" hidden></section>
       <div class="grid" id="lib-grid"></div>
@@ -3094,11 +3176,113 @@ function navTo(page, params) {
   }
   var st = {
     q: '', catId: null, catLevel: 0, catLabel: '全部资产',
+    brandTrack: '',
     openL1: {}, openL2: {},
     assetType: '', freeOnly: false, scanOnly: false, presaleOnly: false, ownedOnly: false, sort: 'default', refFile: null,
     maxW: 10, maxH: 10, pageSize: 48, filterOpen: true, envMode: 'studio', showScale: false,
     activeId: null, viewer: null, ch: 0, wire: false
   };
+
+  /* === DUAL-BRAND (PBRMax × Eco Plants × PBR Materials) CLASSIFICATION & CAPABILITIES === */
+  var BRAND_TRACK_DEFS = [
+    { key: '', label: '全部', shortLabel: '全部' },
+    { key: 'arch_props', label: '建筑与器物 · PBRMax', shortLabel: '建筑与器物 · PBRMax' },
+    { key: 'eco_plants', label: '生态植物 · Eco Plants', shortLabel: '生态植物 · Eco Plants' },
+    { key: 'pbr_materials', label: 'PBR 材质', shortLabel: 'PBR 材质' }
+  ];
+  function isMaterialAsset(it) {
+    if (!it) return false;
+    var t = String(it.type || '').toLowerCase();
+    return t === 'surface' || t === 'decals' || t === 'materials' || /贴图|透贴|材质/.test(it.typeZh || '');
+  }
+  function isEcoPlantAsset(it) {
+    if (!it) return false;
+    if (it.assetKind === 'eco_plant') return true;
+    var path = String(it.categoryPath || '');
+    var title = String(it.title || '');
+    var hay = path + ' ' + title;
+    if (isMaterialAsset(it)) {
+      return it.l2 === 151 && /树叶|苔藓|植被|植物/.test(hay);
+    }
+    if (it.l2 === 151 || it.l3 === 345 || it.l3 === 156 || it.l3 === 153 || it.l3 === 152) return true;
+    return /植物|森林植被|树叶|树干|树桩|树枝|灌木|松树|竹叶|枯竹|苔藓|花卉|蓝花丹|安息香|枇杷|桑叶|绿植|枯枝|藤蔓/.test(hay);
+  }
+  function getDualBrandTrack(it) {
+    if (isEcoPlantAsset(it)) return 'eco_plants';
+    if (isMaterialAsset(it)) return 'pbr_materials';
+    return 'arch_props';
+  }
+  function getAssetKind(it) {
+    return isEcoPlantAsset(it) ? 'eco_plant' : 'scan_3d';
+  }
+  function getAssetCapabilities(it) {
+    if (!it || it.isMarket) return { brand: '', cardSummary: '', tags: [] };
+    if (isEcoPlantAsset(it)) {
+      return {
+        brand: 'Eco Plants',
+        cardSummary: '季节变体 / 生长阶段 / LOD',
+        tags: ['季节变体', '生长阶段', 'LOD', '引擎就绪']
+      };
+    }
+    if (isMaterialAsset(it)) {
+      return {
+        brand: 'PBRMax',
+        cardSummary: '8K 实扫 / 一键换肤 / MCP 直调',
+        tags: ['8K 实扫', '一键换肤', 'MCP 直调', '引擎就绪']
+      };
+    }
+    return {
+      brand: 'PBRMax',
+      cardSummary: '8K 实扫 / 可调尺寸 / 一键换肤',
+      tags: ['8K 实扫', '可调尺寸', '一键换肤', 'MCP 直调']
+    };
+  }
+  function setBrandTrack(trackKey) {
+    detailReturnCtx = null;
+    st.brandTrack = trackKey || '';
+    st.pageSize = 48;
+    renderBrandTrackFilters();
+    syncFilterUI();
+    renderGrid();
+  }
+  function renderBrandTrackFilters() {
+    var baseList = scopeItems();
+    var counts = { '': baseList.length, arch_props: 0, eco_plants: 0, pbr_materials: 0 };
+    baseList.forEach(function (x) {
+      var k = getDualBrandTrack(x);
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var railBox = document.getElementById('fr-brand-tracks');
+    if (railBox) {
+      railBox.innerHTML = BRAND_TRACK_DEFS.map(function (d) {
+        var act = st.brandTrack === d.key;
+        return '<button type="button" class="fg-row' + (act ? ' active' : '') + '" data-btrack="' + d.key + '" role="radio" aria-checked="' + act + '">' +
+          '<span class="fg-row-l"><span>' + d.label + '</span><span style="font-family:var(--mono);font-size:10.5px;color:var(--t3);margin-left:6px;font-variant-numeric:tabular-nums">' + (counts[d.key] || 0) + '</span></span>' +
+          '<span class="fg-rad"></span>' +
+        '</button>';
+      }).join('');
+      railBox.querySelectorAll('[data-btrack]').forEach(function (b) {
+        b.onclick = function () { setBrandTrack(b.getAttribute('data-btrack')); };
+      });
+    }
+    var topBar = document.getElementById('brand-track-bar');
+    if (topBar) {
+      var showTop = (libMode === 'official' && libView === 'assets' && !collection && !profileCreatorId);
+      topBar.hidden = !showTop;
+      if (showTop) {
+        topBar.innerHTML = BRAND_TRACK_DEFS.map(function (d) {
+          var act = st.brandTrack === d.key;
+          return '<button type="button" class="bt-pill' + (act ? ' active' : '') + '" data-btrack-top="' + d.key + '" role="tab" aria-selected="' + act + '">' +
+            '<span>' + d.shortLabel + '</span>' +
+            '<span class="bt-cnt">' + (counts[d.key] || 0) + '</span>' +
+          '</button>';
+        }).join('');
+        topBar.querySelectorAll('[data-btrack-top]').forEach(function (b) {
+          b.onclick = function () { setBrandTrack(b.getAttribute('data-btrack-top')); };
+        });
+      }
+    }
+  }
 
   function setFilterOpen(open) {
     st.filterOpen = Boolean(open);
@@ -3990,14 +4174,14 @@ function navTo(page, params) {
     } catch (_) {}
   }
   function hasSidebarFilters(){
-    return Boolean(st.catId || st.assetType || st.freeOnly || st.scanOnly || st.presaleOnly || st.ownedOnly || st.sort!=='default');
+    return Boolean(st.brandTrack || st.catId || st.assetType || st.freeOnly || st.scanOnly || st.presaleOnly || st.ownedOnly || st.sort!=='default');
   }
   function hasCriteria(){
     return Boolean(st.q.trim() || st.refFile || hasSidebarFilters());
   }
   function switchCollection(key){
     collection=key;
-    renderCategoryTree();renderTypeFilter();
+    renderBrandTrackFilters();renderCategoryTree();renderTypeFilter();
     st.pageSize=48;
     renderGrid();
     document.querySelector('.lib-main').scrollTop=0;
@@ -4475,10 +4659,16 @@ function navTo(page, params) {
           '</div>' +
         '</div>';
     } else {
+      var capInfo = getAssetCapabilities(it);
       footHtml =
         '<div class="c-foot">' +
-          '<div class="c-name">' + it.title + '</div>' +
-          '<div class="c-price' + (owned || dp.isIp || dp.isFree ? ' owned' : '') + '">' + priceStr + '</div>' +
+          '<div class="c-foot-row">' +
+            '<div class="c-name">' + it.title + '</div>' +
+            '<div class="c-price' + (owned || dp.isIp || dp.isFree ? ' owned' : '') + '">' + priceStr + '</div>' +
+          '</div>' +
+          (capInfo.cardSummary
+            ? '<div class="c-cap-line"><span class="c-cap-brand">' + capInfo.brand + '</span> · ' + capInfo.cardSummary + '</div>'
+            : '') +
         '</div>';
     }
 
@@ -5051,10 +5241,11 @@ function navTo(page, params) {
     activePackId = '';
     activeArchiveId = '';
     if (st.refFile && st.refFile.url) { try { URL.revokeObjectURL(st.refFile.url); } catch (_) {} }
-    Object.assign(st, { q: '', refFile: null, catId: null, catLevel: 0, catLabel: '全部资产', assetType: '', freeOnly: false, scanOnly: false, presaleOnly: false, ownedOnly: false, sort: 'default', pageSize: 48 });
+    Object.assign(st, { q: '', refFile: null, brandTrack: '', catId: null, catLevel: 0, catLabel: '全部资产', assetType: '', freeOnly: false, scanOnly: false, presaleOnly: false, ownedOnly: false, sort: 'default', pageSize: 48 });
     var qEl = document.getElementById('lib-q');
     if (qEl) qEl.value = '';
     syncFeatures();
+    renderBrandTrackFilters();
     renderCategoryTree();
     renderTypeFilter();
     syncFilterUI();
@@ -5218,6 +5409,9 @@ function navTo(page, params) {
   }
   function getPure3DItems() {
     var all=scopeItems();
+    if (st.brandTrack) {
+      all = all.filter(function (x) { return getDualBrandTrack(x) === st.brandTrack; });
+    }
     if (st.catId) {
       all = all.filter(function (x) {
         if (st.catLevel === 1) return x.l1 === st.catId;
@@ -5288,6 +5482,7 @@ function navTo(page, params) {
     }
     document.getElementById('grid-title').textContent = title;
     document.getElementById('grid-cnt').textContent = count + ' 件';
+    renderBrandTrackFilters();
   }
 
   function syncBreadcrumb(count) {
@@ -5338,6 +5533,10 @@ function navTo(page, params) {
     }
     var parts = [];
     if (collection) parts.push(curated[collection].title);
+    if (st.brandTrack) {
+      var btObj = BRAND_TRACK_DEFS.find(function (d) { return d.key === st.brandTrack; });
+      if (btObj) parts.push(btObj.label);
+    }
     if (st.catId && st.catLabel && st.catLabel !== '全部资产') parts.push(st.catLabel);
     if (st.assetType) {
       var tObj = (window.PBRMAX_CATEGORIES && window.PBRMAX_CATEGORIES.types || []).find(function (t) { return t.key === st.assetType; });
@@ -5593,7 +5792,7 @@ function navTo(page, params) {
 
     var activeCnt = libMode === 'market'
       ? ((mktSt.origin !== 'all' ? 1 : 0) + (mktSt.assetType ? 1 : 0) + (mktSt.category ? 1 : 0) + (mktSt.creatorId ? 1 : 0))
-      : ((st.catId ? 1 : 0) + (st.assetType ? 1 : 0) + (st.freeOnly ? 1 : 0) + (st.scanOnly ? 1 : 0) + (st.presaleOnly ? 1 : 0) + (st.ownedOnly ? 1 : 0));
+      : ((st.brandTrack ? 1 : 0) + (st.catId ? 1 : 0) + (st.assetType ? 1 : 0) + (st.freeOnly ? 1 : 0) + (st.scanOnly ? 1 : 0) + (st.presaleOnly ? 1 : 0) + (st.ownedOnly ? 1 : 0));
     var badge = document.getElementById('filter-badge');
     badge.textContent = activeCnt;
     badge.classList.toggle('show', activeCnt > 0);
@@ -6683,6 +6882,7 @@ function navTo(page, params) {
     }
 
     var wikiCardHtml = '';
+    var pairingSecHtml = '';
     var creatorCardHtml = '';
     if (isMarket) {
       var cr = getMarketCreator(it.creatorId);
@@ -6743,7 +6943,53 @@ function navTo(page, params) {
             '<div class="dv-wiki-more">' + wikiPillsHtml + wikiAuditHtml + wikiItemsHtml + wikiFootHtml + '</div>' +
           '</div>' +
         '</div>';
+
+      var pairList = getScenePairings(it);
+      if (pairList.length) {
+        var curCartIds = cartIdList();
+        var pairMode = getAccountType();
+        var addableCount = pairList.filter(function (p) {
+          var pOwned = isItemOwned(p.item);
+          return !pOwned && getPriceTier(p.item) !== 'ip';
+        }).length;
+        pairingSecHtml =
+          '<div class="dv-pair-sec" id="dv-pair-sec">' +
+            '<div class="dv-pair-hd">' +
+              '<span class="dv-lic-lbl">同规制 / 同场景搭配</span>' +
+              (addableCount > 0 ? '<button type="button" class="dv-pair-all" id="dv-pair-add-all">整组加购 (' + addableCount + ')</button>' : '') +
+            '</div>' +
+            '<div class="dv-pair-list">' +
+              pairList.map(function (p) {
+                var pit = p.item;
+                var pdp = getDisplayPrice(pit, pairMode);
+                var pOwned = isItemOwned(pit);
+                var pInCart = curCartIds.indexOf(pit.id) !== -1;
+                var pPrice = pOwned ? '已拥有' : pdp.text;
+                var canAdd = !pOwned && !pdp.isIp;
+                return '<div class="dv-pair-row" data-pair-open="' + pit.id + '" role="button" tabindex="0">' +
+                  '<div class="dv-pair-thumb"><img src="' + (pit.image || '') + '" alt="" loading="lazy" /></div>' +
+                  '<div class="dv-pair-info">' +
+                    '<div class="dv-pair-name">' + pit.title + '</div>' +
+                    '<div class="dv-pair-sub">' + p.role + ' · ' + pPrice + '</div>' +
+                  '</div>' +
+                  '<div class="dv-pair-acts">' +
+                    (canAdd ? '<button type="button" class="dv-pair-btn' + (pInCart ? ' in-cart' : '') + '" data-pair-cart="' + pit.id + '">' + (pInCart ? '已加购' : '加购') + '</button>' : '') +
+                    (!pdp.isIp ? '<button type="button" class="dv-pair-btn" data-pair-ws="' + pit.id + '">进工坊</button>' : '') +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+      }
     }
+
+    var capInfoDetail = getAssetCapabilities(it);
+    var dvCapRowHtml = (!isMarket && capInfoDetail.tags && capInfoDetail.tags.length)
+      ? '<div class="dv-cap-row">' +
+          '<span class="dv-cap-chip is-brand">' + capInfoDetail.brand + '</span>' +
+          capInfoDetail.tags.map(function (t) { return '<span class="dv-cap-chip">' + t + '</span>'; }).join('') +
+        '</div>'
+      : '';
 
     var rbody = document.getElementById('dv-rbody');
     rbody.innerHTML =
@@ -6758,9 +7004,11 @@ function navTo(page, params) {
         '</div>' +
         '<h1>' + it.title + '</h1>' +
         catPathHtml +
+        dvCapRowHtml +
       '</div>' +
       creatorCardHtml +
       wikiCardHtml +
+      pairingSecHtml +
       licSectionHtml +
       middleContentHtml;
 
@@ -7224,31 +7472,132 @@ function navTo(page, params) {
       });
     }
     var wsBtn = document.getElementById('dv-ws-btn');
-    if (wsBtn) wsBtn.onclick = function () {
-      try {
-        var payload = JSON.stringify({
-          assetId: it.id,
-          referenceId: it.id,
-          assetKind: 'scan_3d',
-          from: 'asset_library',
-          mode: 'scan_modify',
-          title: it.title,
-          image: it.image || '',
-          resolution: it.resolution || '8K PBR',
-          tier: it.priceTier || it.tier || 'l2',
-          priceTier: it.priceTier || 'm',
-          isFree: Boolean(it.isFree),
-          polyCount: it.polyCount || '',
-          maps: it.maps || ['Albedo', 'Normal', 'Roughness', 'AO'],
-          scanMatName: it.resolution || '8K PBR 实扫',
-          scanLightName: '无烘焙光照',
-          ts: Date.now()
-        });
-        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2'), payload);
-        sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), payload);
-      } catch (_) {}
-      navTo('generate', { assetId: it.id });
-    };
+    if (wsBtn) wsBtn.onclick = function () { handoffAssetToWorkshop(it); };
+
+    var pairSec = document.getElementById('dv-pair-sec');
+    if (pairSec) {
+      pairSec.querySelectorAll('[data-pair-open]').forEach(function (row) {
+        var pid = row.getAttribute('data-pair-open');
+        row.onclick = function () { openDetail(pid); };
+        row.onkeydown = function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(pid); }
+        };
+      });
+      pairSec.querySelectorAll('[data-pair-cart]').forEach(function (btn) {
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          var pit = findAnyAsset(btn.getAttribute('data-pair-cart'));
+          if (!pit || !window.PBRMAX_CHECKOUT) return;
+          if (window.PBRMAX_CHECKOUT.addToCart(toCheckoutPayload(pit))) {
+            btn.classList.add('in-cart');
+            btn.textContent = '已加购';
+            try {
+              var r = btn.getBoundingClientRect();
+              window.parent.postMessage({ type: 'pbrmax-fly-to-cart', x: r.left + r.width / 2, y: r.top + r.height / 2 }, '*');
+            } catch (_) {}
+          }
+        };
+      });
+      pairSec.querySelectorAll('[data-pair-ws]').forEach(function (btn) {
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          var pit = findAnyAsset(btn.getAttribute('data-pair-ws'));
+          if (pit) handoffAssetToWorkshop(pit);
+        };
+      });
+      var addAllPairBtn = document.getElementById('dv-pair-add-all');
+      if (addAllPairBtn) {
+        addAllPairBtn.onclick = function () {
+          if (!window.PBRMAX_CHECKOUT || !window.PBRMAX_CHECKOUT.addBatchToCart) return;
+          var payloads = getScenePairings(it)
+            .map(function (p) { return p.item; })
+            .filter(function (pit) { return !isItemOwned(pit) && getPriceTier(pit) !== 'ip'; })
+            .map(toCheckoutPayload);
+          if (payloads.length) {
+            window.PBRMAX_CHECKOUT.addBatchToCart(payloads);
+            renderDetailRight(it);
+          }
+        };
+      }
+    }
+  }
+
+  function handoffAssetToWorkshop(targetItem) {
+    if (!targetItem || !targetItem.id) return;
+    if (getPriceTier(targetItem) === 'ip') {
+      toast('IP 典藏资产需走项目定制授权，暂不支持直接进入工坊导出网格', 'warn');
+      return;
+    }
+    var kind = getAssetKind(targetItem);
+    var track = getDualBrandTrack(targetItem);
+    try {
+      var payload = JSON.stringify({
+        assetId: targetItem.id,
+        sourceAssetId: targetItem.id,
+        referenceId: targetItem.id,
+        assetKind: kind,
+        brandTrack: track,
+        from: 'asset_library',
+        mode: kind === 'eco_plant' ? 'eco_plant_tune' : 'scan_modify',
+        title: targetItem.title,
+        image: targetItem.image || '',
+        resolution: targetItem.resolution || '8K PBR',
+        tier: targetItem.priceTier || targetItem.tier || 'l2',
+        priceTier: targetItem.priceTier || 'm',
+        isFree: Boolean(targetItem.isFree || targetItem.isFreeSample),
+        polyCount: targetItem.polyCount || '',
+        maps: targetItem.maps || ['Albedo', 'Normal', 'Roughness', 'AO'],
+        scanMatName: targetItem.resolution || '8K PBR 实扫',
+        scanLightName: '无烘焙光照',
+        ts: Date.now()
+      });
+      sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2'), payload);
+      sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), payload);
+    } catch (_) {}
+    navTo('generate', { assetId: targetItem.id, sourceAssetId: targetItem.id, assetKind: kind });
+  }
+
+  function getScenePairings(it) {
+    if (!it || it.isMarket || !REAL_LIST.length) return [];
+    var used = {};
+    used[it.id] = true;
+    var out = [];
+    function pick(role, pred) {
+      var found = REAL_LIST.find(function (x) {
+        return x && !used[x.id] && getPriceTier(x) !== 'ip' && pred(x);
+      });
+      if (found) {
+        used[found.id] = true;
+        out.push({ role: role, item: found });
+      }
+    }
+    var track = getDualBrandTrack(it);
+    var hay = (it.title || '') + ' ' + (it.categoryPath || '');
+    var isChineseArch = /中式|石灯|灯笼|石狮|牌坊|石阶|瓦|檐|桥|古建|雕像|浮雕|柱|基座|寺|祠/.test(hay);
+
+    if (track === 'eco_plants') {
+      pick('同场景构筑 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props' && /中式|石|岩|桥|基座/.test((x.title || '') + (x.categoryPath || '')); });
+      pick('配套地表 · PBR 材质', function (x) { return isMaterialAsset(x) && /苔藓|地面|石|土/.test((x.title || '') + (x.categoryPath || '')); });
+      pick('同生态位 · Eco Plants', function (x) { return isEcoPlantAsset(x); });
+    } else if (track === 'pbr_materials') {
+      pick('适用构筑 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props' && x.l1 === it.l1; });
+      pick('场景配景 · Eco Plants', function (x) { return isEcoPlantAsset(x); });
+      pick('关联 3D 资产 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props'; });
+    } else if (isChineseArch) {
+      pick('同场景青苔石阶 / 构筑', function (x) { return /石阶|石砖|苔藓|石板|中式结构|地面/.test((x.title || '') + (x.categoryPath || '')); });
+      pick('禅意配景 · Eco Plants', function (x) { return isEcoPlantAsset(x) && /竹|松|苔藓|安息香|树桩|植物/.test((x.title || '') + (x.categoryPath || '')); });
+      pick('同规制配套 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props' && (x.l2 === it.l2 || /中式/.test(x.categoryPath || '')); });
+    } else {
+      pick('同场景配套 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props' && (x.l2 === it.l2 || x.l1 === it.l1); });
+      pick('生态配景 · Eco Plants', function (x) { return isEcoPlantAsset(x); });
+      pick('配套表面 · PBR 材质', function (x) { return isMaterialAsset(x); });
+    }
+    if (out.length < 3) {
+      pick('生态配景 · Eco Plants', function (x) { return isEcoPlantAsset(x); });
+      pick('配套表面 · PBR 材质', function (x) { return isMaterialAsset(x); });
+      pick('同场景配套 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props'; });
+    }
+    return out.slice(0, 3);
   }
 
   function openCertModal(it) {
@@ -7560,6 +7909,7 @@ function navTo(page, params) {
     if (!window.PBRMAX_STORE) return;
     buildRealCatalog();
     buildMarketCatalog();
+    renderBrandTrackFilters();
     renderCategoryTree();
     renderTypeFilter();
     renderMarketFilters();
