@@ -42,7 +42,7 @@
         sceneTitle: '宋代雨后禅意庭院（46 件整包 BOM）',
         totalCount: 46,
         cleanScanCount: 38,
-        cleanBreakdown: 'PBRMax 8K 实扫 26 件 + Eco Plants 生态植物 12 件',
+        cleanBreakdown: 'PBRMAX 资产库 8K 实扫 38 件（建筑 / 器物 / 植物 / 材质）',
         aiFillCount: 8,
         discountLabel: '场景整包阶梯折（较单购省 32%）'
       },
@@ -84,11 +84,11 @@
         }
       },
       items: [
-        { id: '9cxy8lxzgxj3', name: '宋式青石灯笼（主景）', brand: 'PBRMax', provenance: 'clean_scan', priceTier: 'l', paid: 48, tierLabel: 'CLEAN-IP 实扫' },
-        { id: 'ga3vtyx43qg8', name: '雨后青苔石阶与排水沟', brand: 'PBRMax', provenance: 'clean_scan', priceTier: 'm', paid: 32, tierLabel: 'CLEAN-IP 实扫' },
-        { id: '9s9f77r7w0kn', name: '庭院安息香与禅意灌木组', brand: 'Eco Plants', provenance: 'clean_scan', priceTier: 'm', paid: 36, tierLabel: 'CLEAN-IP 实扫' },
-        { id: 'Rxon4xjbAsL6', name: '湿润枯竹叶与苔藓地表（12 件植物集群）', brand: 'Eco Plants', provenance: 'clean_scan', priceTier: 's', paid: 144, tierLabel: 'CLEAN-IP 实扫' },
-        { id: 'ast-004', name: '风化砂岩庭石与叠山（24 件构筑集群）', brand: 'PBRMax', provenance: 'clean_scan', priceTier: 'm', paid: 380, tierLabel: 'CLEAN-IP 实扫' },
+        { id: '9cxy8lxzgxj3', name: '宋式青石灯笼（主景）', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 'l', paid: 48, tierLabel: 'CLEAN-IP 实扫' },
+        { id: 'ga3vtyx43qg8', name: '雨后青苔石阶与排水沟', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 'm', paid: 32, tierLabel: 'CLEAN-IP 实扫' },
+        { id: '9s9f77r7w0kn', name: '庭院安息香与禅意灌木组', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 'm', paid: 36, tierLabel: 'CLEAN-IP 实扫' },
+        { id: 'Rxon4xjbAsL6', name: '湿润枯竹叶与苔藓地表（12 件植物集群）', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 's', paid: 144, tierLabel: 'CLEAN-IP 实扫' },
+        { id: 'ast-004', name: '风化砂岩庭石与叠山（24 件构筑集群）', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 'm', paid: 380, tierLabel: 'CLEAN-IP 实扫' },
         { id: 'bom-ai-001', name: '破损古檐滴水异形补件（×4）', brand: '工坊补差', provenance: 'ai_fill', priceTier: 'm', paid: 40, tierLabel: 'AI 补差' },
         { id: 'bom-ai-002', name: '定制禅院木格窗棂补件（×4）', brand: '工坊补差', provenance: 'ai_fill', priceTier: 'm', paid: 40, tierLabel: 'AI 补差' }
       ],
@@ -204,6 +204,16 @@
         if (!hasBomSeed && DEFAULT_CERTS[0]) {
           all.unshift(DEFAULT_CERTS[0]);
           localStorage.setItem(CERT_KEY, JSON.stringify(all));
+        } else if (DEFAULT_CERTS[0]) {
+          var healed = false;
+          all = all.map(function (c) {
+            if (c && c.id === 'PBRMAX-BOM-2026-0108' && Array.isArray(c.items) && c.items.some(function (it) { return it && it.brand && it.brand !== 'PBRMAX 资产库' && it.brand !== '工坊补差'; })) {
+              healed = true;
+              return Object.assign({}, DEFAULT_CERTS[0], { projectName: c.projectName || DEFAULT_CERTS[0].projectName });
+            }
+            return c;
+          });
+          if (healed) localStorage.setItem(CERT_KEY, JSON.stringify(all));
         }
       }
     } catch (_) { all = DEFAULT_CERTS.slice(); }
@@ -773,7 +783,7 @@
     var bomBlockHtml = isBom
       ? '<div class="pco-bom-stats">' +
           '<div class="pco-bom-stat"><div class="pco-bom-sk">场景 BOM 总计</div><div class="pco-bom-sv">' + totalCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.discountLabel) || '单张整包凭证') + '</div></div>' +
-          '<div class="pco-bom-stat"><div class="pco-bom-sk">CLEAN-IP 实扫</div><div class="pco-bom-sv" style="color:#33CD96">' + cleanCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.cleanBreakdown) || 'PBRMax 8K 实扫 + Eco Plants') + '</div></div>' +
+          '<div class="pco-bom-stat"><div class="pco-bom-sk">CLEAN-IP 实扫</div><div class="pco-bom-sv" style="color:#33CD96">' + cleanCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.cleanBreakdown) || 'PBRMAX 资产库 8K 实扫') + '</div></div>' +
           '<div class="pco-bom-stat"><div class="pco-bom-sk">AI 补差（独立标注）</div><div class="pco-bom-sv">' + aiCnt + ' 件</div><div class="pco-bom-ss">不混同实扫血统 · 独立合规披露</div></div>' +
         '</div>' +
         '<div class="pco-bom-list">' +
@@ -783,7 +793,7 @@
               var isAiFill = item.provenance === 'ai_fill';
               return '<div class="pco-bom-row">' +
                 '<div style="min-width:0"><div class="pco-bom-rname">' + item.name + '</div><div class="pco-bom-rid">ID: ' + item.id + '</div></div>' +
-                '<div class="pco-bom-brand">' + (item.brand || (isAiFill ? '工坊补差' : 'PBRMax')) + '</div>' +
+                '<div class="pco-bom-brand">' + (item.brand || (isAiFill ? '工坊补差' : 'PBRMAX 资产库')) + '</div>' +
                 '<div><span class="pco-bom-tag ' + (isAiFill ? 'ai' : 'clean') + '">' + (isAiFill ? 'AI 补差' : 'CLEAN-IP 实扫') + '</span></div>' +
                 '<div class="pco-bom-paid">' + (item.paid || 0) + ' 积分</div>' +
               '</div>';
@@ -883,7 +893,7 @@
         ? '<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:12px"><thead><tr style="border-bottom:1px solid #ddd;text-align:left"><th style="padding:6px 4px">编号</th><th style="padding:6px 4px">资产名称</th><th style="padding:6px 4px">来源</th><th style="padding:6px 4px">血统分类</th><th style="padding:6px 4px;text-align:right">积分</th></tr></thead><tbody>' +
           (cert.items || []).map(function (item) {
             var isAiFill = item.provenance === 'ai_fill';
-            return '<tr style="border-bottom:1px solid #eee"><td style="padding:6px 4px;font-family:monospace">' + item.id + '</td><td style="padding:6px 4px">' + item.name + '</td><td style="padding:6px 4px">' + (item.brand || 'PBRMax') + '</td><td style="padding:6px 4px">' + (isAiFill ? 'AI 补差' : 'CLEAN-IP 实扫') + '</td><td style="padding:6px 4px;text-align:right">' + (item.paid || 0) + '</td></tr>';
+            return '<tr style="border-bottom:1px solid #eee"><td style="padding:6px 4px;font-family:monospace">' + item.id + '</td><td style="padding:6px 4px">' + item.name + '</td><td style="padding:6px 4px">' + (item.brand || 'PBRMAX 资产库') + '</td><td style="padding:6px 4px">' + (isAiFill ? 'AI 补差' : 'CLEAN-IP 实扫') + '</td><td style="padding:6px 4px;text-align:right">' + (item.paid || 0) + '</td></tr>';
           }).join('') +
           '</tbody></table>'
         : '';
@@ -1087,7 +1097,7 @@
       return {
         id: it.id || ('bom-' + Math.random().toString(36).slice(2, 8)),
         name: it.name || it.title || it.id,
-        brand: it.brand || (it.provenance === 'ai_fill' ? '工坊补差' : 'PBRMax'),
+        brand: it.brand || (it.provenance === 'ai_fill' ? '工坊补差' : 'PBRMAX 资产库'),
         provenance: it.provenance === 'ai_fill' ? 'ai_fill' : 'clean_scan',
         priceTier: it.priceTier || 'm',
         paid: Number(it.paid || 0),
@@ -1111,7 +1121,7 @@
         sceneTitle: bomOrder.sceneTitle || (bomOrder.projectName || '场景 BOM 整包订单'),
         totalCount: totalCount,
         cleanScanCount: cleanCount,
-        cleanBreakdown: bomOrder.cleanBreakdown || ('PBRMax 8K 实扫 + Eco Plants 共 ' + cleanCount + ' 件'),
+        cleanBreakdown: bomOrder.cleanBreakdown || ('PBRMAX 资产库 8K 实扫共 ' + cleanCount + ' 件'),
         aiFillCount: aiCount,
         discountLabel: bomOrder.discountLabel || '场景整包阶梯折'
       },

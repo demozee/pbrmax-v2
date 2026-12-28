@@ -847,18 +847,18 @@ function openWorkshopWith(assetOrId) {
   if (id) {
     try {
       var hayKind = (title || '') + ' ' + ((isObj && (assetOrId.categoryPath || assetOrId.spec || assetOrId.typeZh)) || '');
-      var isEco = Boolean(
-        (isObj && (assetOrId.assetKind === 'eco_plant' || assetOrId.brandTrack === 'eco_plants' || assetOrId.l2 === 151)) ||
-        /植物|森林植被|树叶|树干|树桩|树枝|灌木|松树|竹叶|枯竹|苔藓|花卉|蓝花丹|安息香|枇杷|桑叶|Eco Plants/.test(hayKind)
+      var isPlant = Boolean(
+        (isObj && (assetOrId.isPlant || assetOrId.categoryTrack === 'plants' || assetOrId.l2 === 151)) ||
+        /植物|森林植被|树叶|树干|树桩|树枝|灌木|松树|竹叶|枯竹|苔藓|花卉|蓝花丹|安息香|枇杷|桑叶/.test(hayKind)
       );
-      var aKind = isEco ? 'eco_plant' : 'scan_3d';
       var payload = JSON.stringify({
         assetId: id,
         sourceAssetId: id,
         referenceId: id,
-        assetKind: aKind,
+        assetKind: 'scan_3d',
+        isPlant: isPlant,
         from: 'my_assets',
-        mode: isEco ? 'eco_plant_tune' : 'scan_modify',
+        mode: 'scan_modify',
         title: title,
         image: image,
         tier: (isObj && (assetOrId.priceTier || assetOrId.tier)) || 'l2',

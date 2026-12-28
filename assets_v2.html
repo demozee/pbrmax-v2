@@ -1321,7 +1321,7 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-wiki-corr-link.is-done { color: #33CD96; }
 .dv-wiki-corr-link.is-done:hover { color: #33CD96; }
 
-/* Dual-Brand Capability Chips in Detail Header */
+/* Asset Capability Chips in Detail Header */
 .dv-cap-row {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px;
 }
@@ -2606,10 +2606,10 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
         </div>
 
         <div class="fr-scroll" id="fr-official-filters">
-          <!-- 0. 双品牌品类 (PBRMax × Eco Plants × PBR 材质) -->
+          <!-- 0. PBRMAX 资产库核心品类 (建筑与器物 / 生态植物 / PBR 材质) -->
           <div class="fg-sec" data-fg-sec>
             <button type="button" class="fg-sec-hd"><span>核心品类</span><span class="fg-chev">⌃</span></button>
-            <div class="fg-body" id="fr-brand-tracks" role="radiogroup" aria-label="双品牌核心品类"></div>
+            <div class="fg-body" id="fr-brand-tracks" role="radiogroup" aria-label="核心品类"></div>
           </div>
 
           <!-- 1. 排序 (单选) -->
@@ -2763,7 +2763,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
         </button>
         <h2 class="grid-title" id="grid-title">全部资产</h2>
         <span class="grid-cnt" id="grid-cnt"></span>
-        <div class="brand-track-bar" id="brand-track-bar" role="tablist" aria-label="双品牌核心品类" hidden></div>
+        <div class="brand-track-bar" id="brand-track-bar" role="tablist" aria-label="核心品类" hidden></div>
       </div>
       <section class="creator-profile" id="creator-profile" aria-label="创作者个人空间" hidden></section>
       <div class="grid" id="lib-grid"></div>
@@ -3141,11 +3141,11 @@ function navTo(page, params) {
     activeId: null, viewer: null, ch: 0, wire: false
   };
 
-  /* === DUAL-BRAND (PBRMax × Eco Plants × PBR Materials) CLASSIFICATION & CAPABILITIES === */
+  /* === PBRMAX ASSET LIBRARY CORE CATEGORIES & CAPABILITIES === */
   var BRAND_TRACK_DEFS = [
     { key: '', label: '全部', shortLabel: '全部' },
-    { key: 'arch_props', label: '建筑与器物 · PBRMax', shortLabel: '建筑与器物 · PBRMax' },
-    { key: 'eco_plants', label: '生态植物 · Eco Plants', shortLabel: '生态植物 · Eco Plants' },
+    { key: 'arch_props', label: '建筑与器物', shortLabel: '建筑与器物' },
+    { key: 'plants', label: '生态植物', shortLabel: '生态植物' },
     { key: 'pbr_materials', label: 'PBR 材质', shortLabel: 'PBR 材质' }
   ];
   function isMaterialAsset(it) {
@@ -3153,9 +3153,8 @@ function navTo(page, params) {
     var t = String(it.type || '').toLowerCase();
     return t === 'surface' || t === 'decals' || t === 'materials' || /贴图|透贴|材质/.test(it.typeZh || '');
   }
-  function isEcoPlantAsset(it) {
+  function isPlantAsset(it) {
     if (!it) return false;
-    if (it.assetKind === 'eco_plant') return true;
     var path = String(it.categoryPath || '');
     var title = String(it.title || '');
     var hay = path + ' ' + title;
@@ -3165,32 +3164,29 @@ function navTo(page, params) {
     if (it.l2 === 151 || it.l3 === 345 || it.l3 === 156 || it.l3 === 153 || it.l3 === 152) return true;
     return /植物|森林植被|树叶|树干|树桩|树枝|灌木|松树|竹叶|枯竹|苔藓|花卉|蓝花丹|安息香|枇杷|桑叶|绿植|枯枝|藤蔓/.test(hay);
   }
-  function getDualBrandTrack(it) {
-    if (isEcoPlantAsset(it)) return 'eco_plants';
+  function getCategoryTrack(it) {
+    if (isPlantAsset(it)) return 'plants';
     if (isMaterialAsset(it)) return 'pbr_materials';
     return 'arch_props';
   }
-  function getAssetKind(it) {
-    return isEcoPlantAsset(it) ? 'eco_plant' : 'scan_3d';
-  }
   function getAssetCapabilities(it) {
     if (!it || it.isMarket) return { brand: '', cardSummary: '', tags: [] };
-    if (isEcoPlantAsset(it)) {
+    if (isPlantAsset(it)) {
       return {
-        brand: 'Eco Plants',
+        brand: 'PBRMAX',
         cardSummary: '季节变体 / 生长阶段 / LOD',
         tags: ['季节变体', '生长阶段', 'LOD', '引擎就绪']
       };
     }
     if (isMaterialAsset(it)) {
       return {
-        brand: 'PBRMax',
+        brand: 'PBRMAX',
         cardSummary: '8K 实扫 / 一键换肤 / MCP 直调',
         tags: ['8K 实扫', '一键换肤', 'MCP 直调', '引擎就绪']
       };
     }
     return {
-      brand: 'PBRMax',
+      brand: 'PBRMAX',
       cardSummary: '8K 实扫 / 可调尺寸 / 一键换肤',
       tags: ['8K 实扫', '可调尺寸', '一键换肤', 'MCP 直调']
     };
@@ -3205,9 +3201,9 @@ function navTo(page, params) {
   }
   function renderBrandTrackFilters() {
     var baseList = scopeItems();
-    var counts = { '': baseList.length, arch_props: 0, eco_plants: 0, pbr_materials: 0 };
+    var counts = { '': baseList.length, arch_props: 0, plants: 0, pbr_materials: 0 };
     baseList.forEach(function (x) {
-      var k = getDualBrandTrack(x);
+      var k = getCategoryTrack(x);
       counts[k] = (counts[k] || 0) + 1;
     });
     var railBox = document.getElementById('fr-brand-tracks');
@@ -5368,7 +5364,7 @@ function navTo(page, params) {
   function getPure3DItems() {
     var all=scopeItems();
     if (st.brandTrack) {
-      all = all.filter(function (x) { return getDualBrandTrack(x) === st.brandTrack; });
+      all = all.filter(function (x) { return getCategoryTrack(x) === st.brandTrack; });
     }
     if (st.catId) {
       all = all.filter(function (x) {
@@ -7437,17 +7433,18 @@ function navTo(page, params) {
       toast('IP 典藏资产需走项目定制授权，暂不支持直接进入工坊导出网格', 'warn');
       return;
     }
-    var kind = getAssetKind(targetItem);
-    var track = getDualBrandTrack(targetItem);
+    var track = getCategoryTrack(targetItem);
+    var isPlant = isPlantAsset(targetItem);
     try {
       var payload = JSON.stringify({
         assetId: targetItem.id,
         sourceAssetId: targetItem.id,
         referenceId: targetItem.id,
-        assetKind: kind,
-        brandTrack: track,
+        assetKind: 'scan_3d',
+        categoryTrack: track,
+        isPlant: isPlant,
         from: 'asset_library',
-        mode: kind === 'eco_plant' ? 'eco_plant_tune' : 'scan_modify',
+        mode: 'scan_modify',
         title: targetItem.title,
         image: targetItem.image || '',
         resolution: targetItem.resolution || '8K PBR',
@@ -7463,7 +7460,7 @@ function navTo(page, params) {
       sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v2'), payload);
       sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), payload);
     } catch (_) {}
-    navTo('generate', { assetId: targetItem.id, sourceAssetId: targetItem.id, assetKind: kind });
+    navTo('generate', { assetId: targetItem.id, sourceAssetId: targetItem.id, assetKind: 'scan_3d' });
   }
 
   function openCertModal(it) {
