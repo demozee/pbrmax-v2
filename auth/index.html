@@ -166,7 +166,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
   background: var(--auth-light-bg); color: var(--auth-light-ink);
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
-  padding: 24px 36px 16px;
+  padding: 28px 36px 18px;
   display: flex; flex-direction: column;
   overflow-y: auto;
 }
@@ -175,11 +175,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
   display: flex; flex-direction: column;
 }
 .auth-head-slot {
-  height: 64px; flex-shrink: 0;
+  height: 68px; flex-shrink: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .auth-notice-slot {
-  height: 26px; margin-bottom: 6px; flex-shrink: 0;
+  height: 30px; margin-bottom: 8px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
 }
 .auth-mode-tabs {
@@ -1079,7 +1079,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
                 <tr><td><span class="rv-method">GET</span><code>/api/v2/auth/wechat/qr</code></td><td><code>state</code></td><td><code>qr_url</code>, <code>ticket</code>, <code>expires_in</code></td><td><code>QR_EXPIRED</code>（刷新二维码）</td></tr>
                 <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/wechat/bind-phone</code></td><td><code>phone</code>, <code>code</code></td><td><code>phone_bound: true</code> 或 <code>conflict_account</code></td><td><code>PHONE_ALREADY_REGISTERED</code>（切老账号合并卡）</td></tr>
                 <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/wechat/merge-account</code></td><td><code>phone</code>, <code>code</code>, <code>confirm_merge: true</code></td><td><code>merged_uid</code>, <code>token</code>, <code>credit_balance</code></td><td><code>MERGE_CONFLICT</code></td></tr>
-                <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/password/login</code></td><td><code>account</code> (邮箱或手机号), <code>password</code></td><td><code>token</code>, <code>uid</code>, <code>phone_bound</code>（兼容现网老邮箱密码账号）</td><td><code>INVALID_CREDENTIALS</code> / <code>ACCOUNT_LOCKED</code></td></tr>
+                <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/password/login</code></td><td><code>account</code> (已注册邮箱或手机号), <code>password</code></td><td><code>token</code>, <code>uid</code>, <code>phone_bound</code>（仅登录老账号，不开放邮箱新注册；未绑手机者支付前触发补绑）</td><td><code>ACCOUNT_NOT_FOUND</code>（引导手机注册）/ <code>INVALID_CREDENTIALS</code></td></tr>
                 <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/password/reset</code></td><td><code>account</code> (邮箱或手机), <code>code</code>, <code>new_password</code></td><td><code>reset: true</code>, <code>token</code></td><td><code>OTP_INVALID</code> / <code>WEAK_PASSWORD</code></td></tr>
                 <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/email/send-otp</code> &amp; <code>verify-otp</code></td><td><code>email</code>, <code>code</code></td><td><code>token</code>, <code>uid</code>（同 Verified Email 与 Google 自动归一）</td><td><code>INVALID_EMAIL</code> / <code>OTP_INVALID</code></td></tr>
               </tbody>
@@ -1246,7 +1246,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       mode: 'inline', // inline | overlay
       preset: 'cn_phone',
       auth: {
-        region: 'cn', cnView: 'phone', cnChannel: 'phone', cnMethod: 'code', globalView: 'main',
+        region: 'cn', cnView: 'phone', globalView: 'main',
         phone: '', email: '', account: '', password: '', code: '', reason: '', freshAccount: true, cd: 0, cdTm: null,
         phoneError: '', codeError: '', emailError: '', pwdError: '', loading: false, mergeConflict: false,
         agreed: false, agreeError: false
@@ -1289,11 +1289,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
     S.preset = preset;
     S.auth.phoneError = ''; S.auth.codeError = ''; S.auth.emailError = ''; S.auth.pwdError = '';
     S.auth.loading = false; S.auth.mergeConflict = false; S.auth.agreeError = false;
-    if (preset === 'cn_phone') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.cnChannel = 'phone'; S.auth.cnMethod = 'code'; S.auth.phone = ''; S.auth.code = ''; S.auth.reason = ''; }
-    else if (preset === 'cn_phone_pwd') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.cnChannel = 'phone'; S.auth.cnMethod = 'password'; S.auth.phone = '13800138000'; S.auth.password = ''; S.auth.reason = ''; }
-    else if (preset === 'cn_email_pwd' || preset === 'cn_pwd') { S.preset = 'cn_email_pwd'; S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.cnChannel = 'email'; S.auth.cnMethod = 'password'; S.auth.email = 'artist@studio.cn'; S.auth.password = ''; S.auth.reason = ''; }
-    else if (preset === 'cn_email_code') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.cnChannel = 'email'; S.auth.cnMethod = 'code'; S.auth.email = 'artist@studio.cn'; S.auth.code = ''; S.auth.reason = ''; }
-    else if (preset === 'cn_otp') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.cnChannel = 'phone'; S.auth.cnMethod = 'code'; S.auth.phone = '13800138000'; S.auth.code = '886620'; S.auth.reason = ''; }
+    if (preset === 'cn_phone') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.phone = ''; S.auth.code = ''; S.auth.reason = ''; }
+    else if (preset === 'cn_pwd' || preset === 'cn_email_pwd' || preset === 'cn_phone_pwd') { S.preset = 'cn_pwd'; S.auth.region = 'cn'; S.auth.cnView = 'password'; S.auth.account = 'artist@studio.cn'; S.auth.password = ''; S.auth.reason = ''; }
+    else if (preset === 'cn_otp') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.phone = '13800138000'; S.auth.code = '886620'; S.auth.reason = ''; }
     else if (preset === 'cn_wechat') { S.auth.region = 'cn'; S.auth.cnView = 'wechat'; S.auth.reason = ''; }
     else if (preset === 'cn_bind_phone') {
       S.auth.region = 'cn'; S.auth.cnView = 'bind_phone'; S.auth.phone = ''; S.auth.code = '';
@@ -1302,10 +1300,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       S.auth.region = 'cn'; S.auth.cnView = 'bind_phone'; S.auth.phone = '13800138000'; S.auth.code = '886620';
       S.auth.mergeConflict = true; S.auth.reason = '';
     } else if (preset === 'cn_error') {
-      S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.cnChannel = 'phone'; S.auth.cnMethod = 'code'; S.auth.phone = '1380013'; S.auth.code = '1100';
+      S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.phone = '1380013'; S.auth.code = '1100';
       S.auth.phoneError = '请输入 11 位有效手机号'; S.auth.codeError = '验证码错误或已过期'; S.auth.reason = '';
     } else if (preset === 'cn_loading') {
-      S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.cnChannel = 'phone'; S.auth.cnMethod = 'code'; S.auth.phone = '13800138000'; S.auth.code = '886620';
+      S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.phone = '13800138000'; S.auth.code = '886620';
       S.auth.loading = true; S.auth.reason = '';
     } else if (preset === 'gl_main') { S.auth.region = 'global'; S.auth.globalView = 'main'; S.auth.email = ''; S.auth.code = ''; S.auth.reason = ''; }
     else if (preset === 'gl_pwd') { S.auth.region = 'global'; S.auth.globalView = 'password'; S.auth.email = 'alex@studio.io'; S.auth.password = ''; S.auth.reason = ''; }
@@ -1603,31 +1601,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         '</div>' +
         '<div class="auth-foot-slot"><button type="button" class="auth-back-link" id="auth-back-pwd">← 返回密码登录</button></div>';
     } else if (isCn) {
-      var isEmailCh = a.cnChannel === 'email';
-      var isPwdCn = a.cnMethod === 'password';
+      var isPwdCn = a.cnView === 'password';
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title auth-title--brand"><span class="auth-title-kicker">欢迎使用</span><img class="auth-title-logo" src="../assets/pbrmax-wordmark.svg" alt="PBRMAX" /></h2></div>' +
-        '<div class="auth-notice-slot">' + (a.reason ? '<div class="auth-reason-light">' + esc(a.reason) + '</div>' : '') + '</div>' +
+        '<div class="auth-notice-slot">' + (a.reason ? '<div class="auth-reason-light">' + esc(a.reason) + '</div>' : (isPwdCn ? '<div class="auth-reason-light">仅支持已注册的邮箱或手机号账号登录</div>' : '')) + '</div>' +
         '<div class="auth-body-slot">' +
-          '<div class="auth-mode-tabs" role="tablist">' +
-            '<button type="button" class="auth-mode-tab' + (!isPwdCn ? ' active' : '') + '" data-cn-method="code">验证码登录</button>' +
-            '<button type="button" class="auth-mode-tab' + (isPwdCn ? ' active' : '') + '" data-cn-method="password">密码登录</button>' +
-          '</div>' +
           '<form id="auth-cn-form" class="auth-field-group">' +
-            (isEmailCh
-              ? '<div class="auth-pill-wrap' + (a.emailError ? ' is-error' : '') + '"><input id="auth-email" class="auth-pill-input" type="email" value="' + esc(a.email) + '" placeholder="输入邮箱地址" />' + (a.emailError ? '<span class="auth-err-notch">' + esc(a.emailError) + '</span>' : '') + '</div>'
-              : '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '"><span class="auth-pill-prefix">+86</span><input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + esc(a.phone) + '" placeholder="输入电话号码" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>') +
             (isPwdCn
-              ? '<div class="auth-pill-wrap' + (a.pwdError ? ' is-error' : '') + '"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + esc(a.password) + '" placeholder="输入登录密码" /><button type="button" class="auth-inline-act" id="auth-go-reset">忘记密码？</button>' + (a.pwdError ? '<span class="auth-err-notch">' + esc(a.pwdError) + '</span>' : '') + '</div>'
-              : '<div class="auth-otp-row">' +
-                  '<div class="auth-pill-wrap' + (a.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + esc(a.code) + '" placeholder="' + (isEmailCh ? '邮箱验证码' : '验证码') + '" />' + (a.codeError ? '<span class="auth-err-notch">' + esc(a.codeError) + '</span>' : '') + '</div>' +
+              ? '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '"><input id="auth-account" class="auth-pill-input" type="text" value="' + esc(a.account) + '" placeholder="输入已注册的邮箱或手机号" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>' +
+                '<div class="auth-pill-wrap' + (a.pwdError ? ' is-error' : '') + '"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + esc(a.password) + '" placeholder="输入登录密码" /><button type="button" class="auth-inline-act" id="auth-go-reset">忘记密码？</button>' + (a.pwdError ? '<span class="auth-err-notch">' + esc(a.pwdError) + '</span>' : '') + '</div>'
+              : '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '"><span class="auth-pill-prefix">+86</span><input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + esc(a.phone) + '" placeholder="输入电话号码" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>' +
+                '<div class="auth-otp-row">' +
+                  '<div class="auth-pill-wrap' + (a.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + esc(a.code) + '" placeholder="验证码" />' + (a.codeError ? '<span class="auth-err-notch">' + esc(a.codeError) + '</span>' : '') + '</div>' +
                   '<button type="button" class="auth-send-pill" id="auth-send-code"' + (a.cd > 0 || a.loading ? ' disabled' : '') + '>' + (a.cd > 0 ? (a.cd + 's') : '发送验证码') + '</button>' +
                 '</div>') +
             '<button type="submit" class="auth-pri-pill"' + (a.loading ? ' disabled' : '') + '>' + (a.loading ? '<span class="auth-spinner" aria-hidden="true"></span><span>正在登录...</span>' : (isPwdCn ? '登录' : '登录 / 注册')) + '</button>' +
           '</form>' +
           '<div class="auth-div-row">其他登录方式</div>' +
           '<div class="auth-alt-stack">' +
-            '<button type="button" class="auth-google-pill" id="auth-toggle-channel">' + (isEmailCh ? (phoneSvg + '<span>使用手机号登录</span>') : (mailSvg + '<span>使用邮箱登录</span>')) + '</button>' +
+            '<button type="button" class="auth-google-pill" id="auth-toggle-channel">' + (isPwdCn ? (phoneSvg + '<span>使用手机号登录 / 注册</span>') : (mailSvg + '<span>使用邮箱 / 密码登录</span>')) + '</button>' +
             '<button type="button" class="auth-google-pill" id="auth-go-wechat">' + wechatSvg + '<span>使用微信登录</span></button>' +
           '</div>' +
         '</div>' +
@@ -2101,10 +2093,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       html += '<span class="rv-sep"></span>';
       if (S.auth.region === 'cn') {
         html += grp('视图预设',
-          pill('data-c-auth-pre', 'cn_phone', '手机验证码', S.preset === 'cn_phone') +
-          pill('data-c-auth-pre', 'cn_phone_pwd', '手机密码', S.preset === 'cn_phone_pwd') +
-          pill('data-c-auth-pre', 'cn_email_pwd', '邮箱密码', S.preset === 'cn_email_pwd') +
-          pill('data-c-auth-pre', 'cn_email_code', '邮箱验证码', S.preset === 'cn_email_code') +
+          pill('data-c-auth-pre', 'cn_phone', '手机号注册/登录', S.preset === 'cn_phone') +
+          pill('data-c-auth-pre', 'cn_pwd', '邮箱/密码登录', S.preset === 'cn_pwd') +
           pill('data-c-auth-pre', 'cn_wechat', '微信扫码', S.preset === 'cn_wechat') +
           pill('data-c-auth-pre', 'cn_bind_phone', '微信补绑手机', S.preset === 'cn_bind_phone') +
           pill('data-c-auth-pre', 'cn_bind_merge', '老账号合并', S.preset === 'cn_bind_merge') +
@@ -2326,23 +2316,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       if (em) em.oninput = function () { S.auth.email = em.value; renderSpecAndJson(); };
       var cd = root.querySelector('#auth-code');
       if (cd) cd.oninput = function () { S.auth.code = cd.value; renderSpecAndJson(); };
-      root.querySelectorAll('[data-cn-method]').forEach(function (b) {
-        b.onclick = function () {
-          S.auth.cnMethod = b.getAttribute('data-cn-method');
-          S.auth.phoneError = ''; S.auth.emailError = ''; S.auth.codeError = ''; S.auth.pwdError = '';
-          S.preset = S.auth.cnChannel === 'email'
-            ? (S.auth.cnMethod === 'password' ? 'cn_email_pwd' : 'cn_email_code')
-            : (S.auth.cnMethod === 'password' ? 'cn_phone_pwd' : 'cn_phone');
-          renderAll();
-        };
-      });
       var togCh = root.querySelector('#auth-toggle-channel');
       if (togCh) togCh.onclick = function () {
-        if (S.auth.cnChannel === 'phone') {
-          S.auth.cnChannel = 'email'; S.auth.cnMethod = 'password'; S.preset = 'cn_email_pwd';
-        } else {
-          S.auth.cnChannel = 'phone'; S.auth.cnMethod = 'code'; S.preset = 'cn_phone';
-        }
+        if (S.auth.cnView === 'password') { S.auth.cnView = 'phone'; S.preset = 'cn_phone'; }
+        else { S.auth.cnView = 'password'; S.preset = 'cn_pwd'; }
         S.auth.phoneError = ''; S.auth.emailError = ''; S.auth.codeError = ''; S.auth.pwdError = '';
         renderAll();
       };
@@ -2356,15 +2333,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       });
       var gr = root.querySelector('#auth-go-reset');
       if (gr) gr.onclick = function () {
-        if (S.auth.region === 'cn') {
-          S.auth.account = S.auth.cnChannel === 'email' ? S.auth.email : S.auth.phone;
-          S.auth.cnView = 'reset_pwd';
-        } else S.auth.globalView = 'reset_pwd';
+        if (S.auth.region === 'cn') S.auth.cnView = 'reset_pwd';
+        else S.auth.globalView = 'reset_pwd';
         renderStage();
       };
       var bpwd = root.querySelector('#auth-back-pwd');
       if (bpwd) bpwd.onclick = function () {
-        if (S.auth.region === 'cn') { S.auth.cnView = 'phone'; S.auth.cnMethod = 'password'; }
+        if (S.auth.region === 'cn') S.auth.cnView = 'password';
         else S.auth.globalView = 'password';
         renderStage();
       };
@@ -2372,7 +2347,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       if (rfm) rfm.onsubmit = function (ev) {
         ev.preventDefault();
         toast(S.auth.region === 'cn' ? '密码已重置并自动登录！' : 'Password reset! Signed in.');
-        if (S.auth.region === 'cn') { S.auth.cnView = 'phone'; S.auth.cnMethod = 'password'; }
+        if (S.auth.region === 'cn') S.auth.cnView = 'password';
         else S.auth.globalView = 'password';
         renderStage();
       };
@@ -2442,21 +2417,21 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       if (cnf) cnf.onsubmit = function (ev) {
         ev.preventDefault();
         if (!S.auth.agreed) { S.auth.agreeError = true; renderStage(); toast('请先手动勾选同意《用户使用协议》和《隐私声明》', 'warn'); return; }
-        if (S.auth.cnChannel === 'email') {
-          var em = String(S.auth.email || '').trim();
-          if (!em || em.indexOf('@') === -1) { S.auth.emailError = '请输入有效邮箱地址'; renderStage(); return; }
-          if (S.auth.cnMethod === 'password' && !String(S.auth.password || '').trim()) { S.auth.pwdError = '请输入登录密码'; renderStage(); return; }
-          S.auth.emailError = ''; S.auth.codeError = ''; S.auth.pwdError = ''; S.auth.agreeError = false;
-          S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn'; S.demoAccount.email = em;
-          toast(S.auth.cnMethod === 'password' ? '邮箱密码登录成功！（兼容老邮箱账号）' : '邮箱验证码登录成功！'); renderSpecAndJson();
+        if (S.auth.cnView === 'password') {
+          var acc = String(S.auth.account || '').trim();
+          if (!acc) { S.auth.phoneError = '请输入已注册的邮箱或手机号'; renderStage(); return; }
+          if (!String(S.auth.password || '').trim()) { S.auth.pwdError = '请输入登录密码'; renderStage(); return; }
+          S.auth.phoneError = ''; S.auth.pwdError = ''; S.auth.agreeError = false;
+          S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn';
+          if (acc.indexOf('@') !== -1) S.demoAccount.email = acc;
+          toast('老账号密码登录成功！（未绑手机账号将在首次支付前按需引导补绑）'); renderSpecAndJson();
           return;
         }
         var d = String(S.auth.phone || '').replace(/\D+/g, '');
         if (d.length > 0 && d.length !== 11) { S.auth.phoneError = '请输入 11 位有效手机号'; renderStage(); return; }
-        if (S.auth.cnMethod === 'password' && !String(S.auth.password || '').trim()) { S.auth.pwdError = '请输入登录密码'; renderStage(); return; }
-        S.auth.phoneError = ''; S.auth.codeError = ''; S.auth.pwdError = ''; S.auth.agreeError = false;
+        S.auth.phoneError = ''; S.auth.codeError = ''; S.auth.agreeError = false;
         S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn'; S.demoAccount.phoneBound = true; S.demoAccount.phone = '138****8000';
-        toast(S.auth.cnMethod === 'password' ? '手机号密码登录成功！' : '注册/登录成功！手机号已默认完成个人认证'); renderSpecAndJson();
+        toast('注册/登录成功！手机号已默认完成个人认证'); renderSpecAndJson();
       };
       var emf = root.querySelector('#auth-em-form');
       if (emf) emf.onsubmit = function (ev) {
