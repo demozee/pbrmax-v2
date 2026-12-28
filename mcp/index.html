@@ -1174,6 +1174,450 @@ a { color: inherit; }
   transition: opacity 160ms, transform 160ms;
 }
 .mcp-local-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.mcp-local-toast.ok { background: #33CD96; color: #000000; border-color: #33CD96; font-weight: 600; }
+
+/* =========================================================
+   HQ v2.4: 3-TAB ENTERPRISE CONSOLE (快速接入 / API 密钥 / 确认与记录)
+   ========================================================= */
+.mcp-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: #0F0F0F;
+  flex-wrap: wrap;
+}
+.mcp-ctabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #090909;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.mcp-ctab {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--t2);
+  transition: background-color 150ms, color 150ms;
+}
+.mcp-ctab:hover { color: #FFFFFF; }
+.mcp-ctab.active { background: #FFFFFF; color: #090909; font-weight: 600; }
+.mcp-ctab-cnt {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(252,211,77,0.18);
+  border: 1px solid rgba(252,211,77,0.45);
+  color: #FCD34D;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mcp-ctab.active .mcp-ctab-cnt {
+  background: #090909;
+  border-color: #090909;
+  color: #FAE319;
+}
+.mcp-ctab-cnt.zero { display: none; }
+.mcp-space-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--t2);
+}
+.mcp-space-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: #161616;
+  color: #E5E5E5;
+  font-size: 12px;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.mcp-space-btn:hover { background: #242424; border-color: rgba(255,255,255,0.24); color: #FFFFFF; }
+.mcp-panel { display: none; }
+.mcp-panel.active { display: block; }
+
+/* Divider sub-sections inside panel (flat surface, zero card-in-card U02) */
+.mcp-subsec {
+  padding: 22px 26px 26px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mcp-subsec-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mcp-subsec-t {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: -0.01em;
+}
+.mcp-subsec-k {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--t3);
+  letter-spacing: 0.04em;
+}
+
+/* 4 Standard Agent Tool Contracts */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  overflow: hidden;
+}
+@media (max-width: 820px) { .tools-grid { grid-template-columns: 1fr; } }
+.tool-cell {
+  background: #0C0C0C;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tool-cell-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tool-fn {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+  word-break: break-all;
+}
+.tool-role {
+  font-size: 11.5px;
+  color: var(--t2);
+  white-space: nowrap;
+}
+.tool-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--t2);
+  line-height: 1.55;
+}
+.tool-ex {
+  margin-top: auto;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #141414;
+  border: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #CCCCCC;
+  text-align: left;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.tool-ex:hover { background: #1C1C1C; border-color: rgba(255,255,255,0.18); color: #FFFFFF; }
+.tool-ex-act { font-family: var(--mono); font-size: 11px; color: var(--t3); flex-shrink: 0; }
+.tool-ex:hover .tool-ex-act { color: #FFFFFF; }
+
+/* Scene BOM Receiver & Single Commercial License Summary */
+.bom-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+}
+@media (max-width: 860px) { .bom-grid { grid-template-columns: 1fr; } }
+.bom-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bom-pills-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bom-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #090909;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.bom-seg-btn {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--t2);
+  transition: background-color 150ms, color 150ms;
+}
+.bom-seg-btn:hover { color: #FFFFFF; }
+.bom-seg-btn.active { background: #262626; color: #FFFFFF; font-weight: 600; }
+.bom-cmd-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #090909;
+  border: 1px solid rgba(255,255,255,0.08);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: #DCDCDC;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.bom-lic-box {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #0C0C0C;
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bom-lic-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.bom-lic-title { font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
+.bom-sim-tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(252,211,77,0.38);
+  background: rgba(252,211,77,0.08);
+  color: #FCD34D;
+}
+.bom-kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.bom-kv-k { color: var(--t3); }
+.bom-kv-v { color: #F0F0F0; font-variant-numeric: tabular-nums; text-align: right; }
+.bom-kv-v.mono { font-family: var(--mono); font-size: 12px; }
+.bom-honest-note {
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--t3);
+}
+
+/* Panel 2: API Keys + Enterprise Budget Fuse */
+.tok-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.tok-row {
+  padding: 13px 16px;
+  background: #0C0C0C;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tok-row + .tok-row { border-top: 1px solid rgba(255,255,255,0.07); }
+.tok-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tok-name { font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
+.tok-sub { font-family: var(--mono); font-size: 11.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
+.tok-acts { display: inline-flex; align-items: center; gap: 8px; }
+.tok-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: #161616;
+  color: #E5E5E5;
+  font-size: 12px;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.tok-btn:hover { background: #242424; border-color: rgba(255,255,255,0.24); color: #FFFFFF; }
+
+.fuse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 820px) { .fuse-grid { grid-template-columns: 1fr; } }
+.fuse-block {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #0C0C0C;
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fuse-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fuse-lbl { font-size: 13px; font-weight: 600; color: #FFFFFF; }
+.fuse-val { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; color: #F8F8F8; }
+.fuse-input-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fuse-input {
+  width: 96px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: #141414;
+  color: #FFFFFF;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fuse-presets { display: inline-flex; gap: 4px; }
+.fuse-preset {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: #141414;
+  color: var(--t2);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.fuse-preset:hover { color: #FFFFFF; border-color: rgba(255,255,255,0.24); }
+.fuse-preset.active { background: #262626; border-color: rgba(255,255,255,0.28); color: #FFFFFF; }
+.fuse-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #1E1E1E;
+  overflow: hidden;
+}
+.fuse-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #33CD96;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+.fuse-bar-fill.warn { background: #FCD34D; }
+.fuse-hint { margin: 0; font-size: 12px; color: var(--t3); line-height: 1.5; }
+.fuse-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Panel 3: Approvals & Call Records (U14 full-row clickable, U09 status tags only for blocking/abnormal) */
+.audit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.audit-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.audit-item {
+  background: #0C0C0C;
+  transition: background-color 150ms;
+}
+.audit-item + .audit-item { border-top: 1px solid rgba(255,255,255,0.07); }
+.audit-row {
+  width: 100%;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.audit-item:hover .audit-row { background: #141414; }
+.audit-l { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.audit-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.audit-fn { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: #FFFFFF; }
+.audit-tag-pending {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(252,211,77,0.45);
+  background: rgba(252,211,77,0.12);
+  color: #FCD34D;
+}
+.audit-tag-rejected {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(252,165,165,0.38);
+  background: rgba(252,165,165,0.10);
+  color: #FCA5A5;
+}
+.audit-status-muted { font-size: 11.5px; color: var(--t3); }
+.audit-status-ok { font-size: 11.5px; color: #33CD96; }
+.audit-desc { font-size: 12.5px; color: var(--t2); }
+.audit-r { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.audit-cr { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--t2); white-space: nowrap; }
+.audit-detail {
+  display: none;
+  padding: 0 16px 14px;
+  font-size: 12px;
+  color: var(--t3);
+  border-top: 1px dashed rgba(255,255,255,0.06);
+}
+.audit-item.open .audit-detail { display: block; padding-top: 10px; }
+.audit-detail-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--t2);
+  font-variant-numeric: tabular-nums;
+}
 
 .mcp-limit-txt, .mcp-tok-key, .out-cnt, .log-cr { font-variant-numeric: tabular-nums; }
 
@@ -1296,8 +1740,25 @@ a { color: inherit; }
       </p>
     </section>
 
-    <!-- 2. INTERACTIVE 2-STEP ONBOARDING CARD -->
-    <section class="onboard-card" aria-label="两步接入你的 Agent">
+    <!-- 2. INTERACTIVE 3-TAB ENTERPRISE MCP CONSOLE (快速接入 / API 密钥 / 确认与记录) -->
+    <section class="onboard-card" id="mcp-console-section" aria-label="PBRMAX MCP 接入与企业级治理台">
+      <div class="mcp-console-head">
+        <div class="mcp-ctabs" id="mcp-ctabs" role="tablist" aria-label="MCP 功能视图切换">
+          <button type="button" class="mcp-ctab active" data-console-tab="connect" role="tab" aria-selected="true">快速接入</button>
+          <button type="button" class="mcp-ctab" data-console-tab="tokens" role="tab" aria-selected="false">API 密钥</button>
+          <button type="button" class="mcp-ctab" data-console-tab="audit" role="tab" aria-selected="false">
+            <span>确认与记录</span>
+            <span class="mcp-ctab-cnt" id="mcp-pending-cnt">2</span>
+          </button>
+        </div>
+        <div class="mcp-space-toggle">
+          <span id="console-space-hint">企业商用空间 · 幻境视觉</span>
+          <button type="button" class="mcp-space-btn" id="toggle-demo-space-btn">切换个人/企业视图</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: 快速接入 -->
+      <div class="mcp-panel active" id="panel-connect" role="tabpanel">
       <div class="onboard-top">
         <div class="agent-seg" id="agent-seg" role="radiogroup" aria-label="选择 Agent">
           <button type="button" class="agent-btn active" data-agent="codex" title="Codex">
@@ -1379,11 +1840,112 @@ a { color: inherit; }
           </div>
 
           <div class="step2-acts">
-            <button type="button" class="btn-white" id="step2-manage-btn">管理 API 密钥与接入设置</button>
+            <button type="button" class="btn-white" id="step2-manage-btn">配置 API 密钥与积分熔断</button>
             <button type="button" class="btn-ghost" id="step2-assets-btn">从个人中心选择资产发给 Agent →</button>
           </div>
         </div>
       </div>
+
+      <!-- 4 大标准 Agent 工具契约 -->
+      <div class="mcp-subsec" id="mcp-tools-contract">
+        <div class="mcp-subsec-hd">
+          <h3 class="mcp-subsec-t">4 大标准 Agent 工具契约</h3>
+          <span class="mcp-subsec-k">MCP v2.4 · 4 STANDARD TOOLS · 点击示例可复制</span>
+        </div>
+        <div class="tools-grid" id="mcp-tools-grid"></div>
+      </div>
+
+      <!-- Scene BOM 整包推送与单张商用授权回执 -->
+      <div class="mcp-subsec" id="mcp-scene-bom">
+        <div class="mcp-subsec-hd">
+          <h3 class="mcp-subsec-t">Scene BOM 整包推送与单张商用授权回执</h3>
+          <div class="bom-pills-row">
+            <div class="bom-seg" id="bom-sample-seg" role="radiogroup" aria-label="切换场景 BOM 示例">
+              <button type="button" class="bom-seg-btn active" data-bom-idx="0">江南雨巷 · 14件</button>
+              <button type="button" class="bom-seg-btn" data-bom-idx="1">宋代禅院 · 9件</button>
+            </div>
+            <div class="bom-seg" id="bom-target-seg" role="radiogroup" aria-label="选择目标客户端">
+              <button type="button" class="bom-seg-btn active" data-bom-target="ue5">UE5</button>
+              <button type="button" class="bom-seg-btn" data-bom-target="blender">Blender</button>
+              <button type="button" class="bom-seg-btn" data-bom-target="claude">Claude</button>
+              <button type="button" class="bom-seg-btn" data-bom-target="cursor">Cursor</button>
+            </div>
+          </div>
+        </div>
+        <div class="bom-grid" id="mcp-bom-body"></div>
+      </div>
+      </div><!-- /panel-connect -->
+
+      <!-- TAB 2: API 密钥 + 企业积分预算熔断安全阀 -->
+      <div class="mcp-panel" id="panel-tokens" role="tabpanel">
+        <div class="mcp-subsec" style="border-top:none">
+          <div class="mcp-subsec-hd">
+            <h3 class="mcp-subsec-t">工作空间 API 密钥</h3>
+            <button type="button" class="tok-btn" id="mcp-new-key-btn">+ 生成新密钥</button>
+          </div>
+          <div class="tok-list" id="mcp-tok-list"></div>
+        </div>
+
+        <div class="mcp-subsec">
+          <div class="mcp-subsec-hd">
+            <h3 class="mcp-subsec-t">企业积分预算熔断安全阀</h3>
+            <span class="mcp-subsec-k" id="fuse-status-summary">单次 ≤ 20 积分自动放行 · 单日上限 200 积分</span>
+          </div>
+          <div class="fuse-grid">
+            <div class="fuse-block">
+              <div class="fuse-top">
+                <span class="fuse-lbl">单次调用自动放行上限</span>
+                <span class="fuse-val">≤ <span class="num-y" id="fuse-single-disp">20</span> 积分静默放行</span>
+              </div>
+              <div class="fuse-input-row">
+                <input type="number" class="fuse-input" id="fuse-single-input" min="0" max="500" step="5" value="20" aria-label="单次调用自动放行上限（积分）" />
+                <div class="fuse-presets" id="fuse-single-presets">
+                  <button type="button" class="fuse-preset" data-fs="10">10</button>
+                  <button type="button" class="fuse-preset active" data-fs="20">20</button>
+                  <button type="button" class="fuse-preset" data-fs="50">50</button>
+                </div>
+              </div>
+              <p class="fuse-hint">单次工具调用预估消耗低于或等于该阈值时静默执行；超出后自动挂起至「确认与记录」待人工审批。</p>
+            </div>
+
+            <div class="fuse-block">
+              <div class="fuse-top">
+                <span class="fuse-lbl">单日总预算熔断上限</span>
+                <span class="fuse-val"><span class="num-y" id="fuse-daily-used">42</span> / <span id="fuse-daily-disp">200</span> 积分 / 日</span>
+              </div>
+              <div class="fuse-input-row">
+                <input type="number" class="fuse-input" id="fuse-daily-input" min="20" max="5000" step="20" value="200" aria-label="单日总预算熔断上限（积分）" />
+                <div class="fuse-presets" id="fuse-daily-presets">
+                  <button type="button" class="fuse-preset" data-fd="100">100</button>
+                  <button type="button" class="fuse-preset active" data-fd="200">200</button>
+                  <button type="button" class="fuse-preset" data-fd="500">500</button>
+                </div>
+              </div>
+              <div class="fuse-bar-track"><div class="fuse-bar-fill" id="fuse-bar-fill" style="width:21%"></div></div>
+              <p class="fuse-hint">当日累计消耗触达熔断上限后，所有付费工具调用自动暂停，需管理员人工审批或提高配额后放行。</p>
+            </div>
+          </div>
+          <div class="fuse-foot">
+            <button type="button" class="btn-ghost" id="fuse-sim-trigger-btn">模拟触发超限调用（65 积分）→</button>
+            <button type="button" class="btn-white" id="fuse-save-btn">保存安全阀策略</button>
+          </div>
+        </div>
+      </div><!-- /panel-tokens -->
+
+      <!-- TAB 3: 确认与记录 -->
+      <div class="mcp-panel" id="panel-audit" role="tabpanel">
+        <div class="mcp-subsec" style="border-top:none">
+          <div class="audit-bar">
+            <div class="bom-seg" id="audit-filter-seg" role="radiogroup" aria-label="筛选调用记录">
+              <button type="button" class="bom-seg-btn active" data-af="all">全部记录</button>
+              <button type="button" class="bom-seg-btn" data-af="pending">待人工审批</button>
+              <button type="button" class="bom-seg-btn" data-af="auto">预算内自动放行</button>
+            </div>
+            <span class="mcp-subsec-k" id="audit-rule-meta">单次上限 ≤ 20 积分 · 单日熔断 42 / 200 积分</span>
+          </div>
+          <div class="audit-list" id="mcp-audit-list"></div>
+        </div>
+      </div><!-- /panel-audit -->
     </section>
 
     <!-- 3. INTERACTIVE 3-CASE SHOWCASE (LIBTV 3:2 THEATER) -->
@@ -1473,33 +2035,38 @@ a { color: inherit; }
     window.location.href = '../pbrmax-workshop-merged.html#' + (pageId || 'discover');
   }
   function openShellMcpConsole(tab) {
-    if (window.parent && window.parent !== window) {
-      try {
-        window.parent.postMessage({ type: 'pbrmax-open-mcp-modal', tab: tab || 'tokens' }, '*');
-        return;
-      } catch (_) {}
-    }
-    toast('当前为独立预览模式，点击右上角「在主站中打开」可联调完整密钥管理弹窗');
+    state.consoleTab = tab || 'tokens';
+    renderConsoleTabs();
+    var sec = document.getElementById('mcp-console-section');
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  function toast(msg) {
+  function toast(msg, isOk) {
     var el = document.getElementById('mcp-local-toast');
     if (!el) return;
     el.textContent = msg;
+    el.classList.toggle('ok', isOk !== false);
     el.classList.add('show');
     clearTimeout(el._tm);
-    el._tm = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    el._tm = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
   function getSpace() {
+    if (state.spaceOverride === 'enterprise') {
+      return { mode: 'enterprise', label: '企业空间 · 幻境视觉', shortVal: 'enterprise · 幻境视觉' };
+    }
+    if (state.spaceOverride === 'personal') {
+      return { mode: 'personal', label: '个人空间 · 林蔚', shortVal: 'personal · 林蔚' };
+    }
     var cr = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
     if (cr && cr.accountType === 'enterprise') {
-      var co = (cr.enterpriseProfile && cr.enterpriseProfile.company) || '企业空间';
+      var co = (cr.enterpriseProfile && cr.enterpriseProfile.company) || '幻境视觉';
       return { mode: 'enterprise', label: '企业空间 · ' + co, shortVal: 'enterprise · ' + co.slice(0, 8) };
     }
-    var nm = (cr && cr.personalProfile && cr.personalProfile.name) || '林蔚';
-    return { mode: 'personal', label: '个人空间 · ' + nm, shortVal: 'personal · ' + nm };
+    return { mode: 'enterprise', label: '企业空间 · 幻境视觉', shortVal: 'enterprise · 幻境视觉' };
   }
 
   var state = {
+    consoleTab: 'connect',
+    spaceOverride: null,
     agent: 'codex',
     proto: 'native',
     showJson: false,
@@ -1509,8 +2076,118 @@ a { color: inherit; }
     gsMode: 'splat',
     packIdx: 0,
     packType: 'all',
-    wsView: '3d'
+    wsView: '3d',
+    bomIdx: 0,
+    bomTarget: 'ue5',
+    incomingBom: null,
+    singleLimit: 20,
+    dailyLimit: 200,
+    dailyUsed: 42,
+    auditFilter: 'all',
+    openAuditId: null,
+    tokens: [
+      { id: 'tok-1', name: 'UE5 / Blender 本地管线主密钥', prefix: 'pmx_ent_live_9f3a••••c812', raw: 'pmx_ent_live_9f3a8d20e41b77c812', scope: '检索 · 换肤 · 变体 · OpenUSD 导出', lastUsed: '2 分钟前' },
+      { id: 'tok-2', name: 'Claude / Cursor 日常检索密钥', prefix: 'pmx_ent_live_4b1d••••a09e', raw: 'pmx_ent_live_4b1d7c09e2aa31a09e', scope: '双品牌检索 · 3DGS 预览', lastUsed: '今天 10:18' }
+    ],
+    auditLogs: [
+      {
+        id: 'log-101',
+        tool: 'export_openusd_scene_package',
+        client: 'UE5 · Claude Code',
+        summary: '拉取「江南雨巷 Scene BOM」整包 OpenUSD 场景包（14 件资产）',
+        credits: 180,
+        status: 'pending',
+        reason: '超出单次 20 积分自动放行上限',
+        time: '11:24:18',
+        traceId: 'tr_bom_8412a'
+      },
+      {
+        id: 'log-102',
+        tool: 'edit_asset_part_or_spawn_variants',
+        client: 'Blender · Cursor',
+        summary: '基于「宋代石灯笼 (ast-108)」繁衍 6 个风化与高度变体',
+        credits: 65,
+        status: 'pending',
+        reason: '超出单次 20 积分自动放行上限',
+        time: '11:19:04',
+        traceId: 'tr_var_7910c'
+      },
+      {
+        id: 'log-103',
+        tool: 'apply_pbr_material_and_weathering',
+        client: 'Blender · Codex',
+        summary: '为「青苔石阶」批量替换湿润砂岩 8K PBR 材质（雨湿 0.65）',
+        credits: 12,
+        status: 'auto',
+        reason: '预算内自动放行（≤ 20 积分）',
+        time: '10:52:41',
+        traceId: 'tr_mat_6632b'
+      },
+      {
+        id: 'log-104',
+        tool: 'search_dual_track_assets',
+        client: 'Claude Desktop',
+        summary: '双品牌库检索：PBRMax 8K 古建石阶 + Eco Plants 禅意松竹',
+        credits: 0,
+        status: 'free',
+        reason: '检索与 3DGS 试景免费调用',
+        time: '10:48:09',
+        traceId: 'tr_src_5201f'
+      }
+    ]
   };
+
+  var STANDARD_TOOLS = [
+    {
+      name: 'search_dual_track_assets',
+      role: '检索双品牌库',
+      desc: '同时检索 PBRMax 8K 实扫建筑/器物与 Eco Plants 生态植物，返回真实厘米尺度、LOD 与授权类型。',
+      example: '用 search_dual_track_assets 检索宋代古建石阶（PBRMax）与配套禅意松竹（Eco Plants）'
+    },
+    {
+      name: 'apply_pbr_material_and_weathering',
+      role: '批量换肤',
+      desc: '对目标资产或子集批量替换 8K PBR 材质通道，并叠加雨湿、青苔、风化等环境做旧参数。',
+      example: '用 apply_pbr_material_and_weathering 为当前巷陌石墙批量切换湿润青苔砂岩，雨湿 0.65'
+    },
+    {
+      name: 'edit_asset_part_or_spawn_variants',
+      role: '改参 / 微调 / 变体繁衍',
+      desc: '按部件参数微调比例结构，或基于实扫母版批量繁衍多套无重复变体，保持拓扑与 UV 规范。',
+      example: '用 edit_asset_part_or_spawn_variants 基于宋代石灯笼母版繁衍 4 个不同风化程度变体'
+    },
+    {
+      name: 'export_openusd_scene_package',
+      role: '拉取 OpenUSD 场景包',
+      desc: '承接心灵宫殿/工坊 Scene BOM 清单，打包 OpenUSD（.usd / .usdz）与 8K 贴图并推入本地 UE5 / Blender。',
+      example: '用 export_openusd_scene_package 拉取当前 Scene BOM 的 OpenUSD 场景包并推入本地 UE5'
+    }
+  ];
+
+  var SAMPLE_BOMS = [
+    {
+      id: 'BOM-2026-8412',
+      title: '江南雨巷 · 场景拆解 BOM',
+      source: '来自心灵宫殿（#atlas）',
+      totalCount: 14,
+      scanCount: 8,
+      ecoCount: 4,
+      aiFillCount: 2,
+      credits: 180,
+      certNo: 'PBRMAX-ENT-BOM-2026-8412'
+    },
+    {
+      id: 'BOM-2026-9035',
+      title: '宋代禅院 · 工坊补差 BOM',
+      source: '来自工坊（#generate）',
+      totalCount: 9,
+      scanCount: 5,
+      ecoCount: 3,
+      aiFillCount: 1,
+      credits: 115,
+      certNo: 'PBRMAX-ENT-BOM-2026-9035'
+    }
+  ];
 
   var AGENTS = {
     codex: { name: 'Codex', nativeLabel: 'Plugin', targetText: '你的 Agent', cliFlag: '--client codex' },
@@ -2535,7 +3212,412 @@ a { color: inherit; }
     }
   }
 
+  /* =========================================================
+     HQ v2.4: 3-TAB CONSOLE + 4 TOOLS + BUDGET FUSE + SCENE BOM
+     ========================================================= */
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function copyText(txt, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(function () {});
+    }
+    toast(msg || '已复制到剪贴板', true);
+  }
+  function parseIncomingSceneBom() {
+    var raw = null;
+    try {
+      if (window.__QUERY_PARAMS__ && window.__QUERY_PARAMS__.sceneBom) raw = window.__QUERY_PARAMS__.sceneBom;
+    } catch (_) {}
+    if (!raw) {
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        if (sp.get('sceneBom')) raw = sp.get('sceneBom');
+      } catch (_) {}
+    }
+    if (!raw) {
+      try {
+        raw = sessionStorage.getItem('pbrmax_scene_bom') || localStorage.getItem('pbrmax_scene_bom');
+      } catch (_) {}
+    }
+    if (!raw) return null;
+    try {
+      var obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (obj && (obj.title || obj.items || obj.id)) {
+        var items = Array.isArray(obj.items) ? obj.items : [];
+        var scanC = obj.scanCount != null ? obj.scanCount : items.filter(function (x) { return x.kind === 'scan_3d'; }).length;
+        var ecoC = obj.ecoCount != null ? obj.ecoCount : items.filter(function (x) { return x.kind === 'eco_plant'; }).length;
+        var aiC = obj.aiFillCount != null ? obj.aiFillCount : Math.max(0, items.length - scanC - ecoC);
+        return {
+          id: obj.id || 'BOM-LIVE-01',
+          title: obj.title || '已接收的场景 BOM 清单',
+          source: obj.source || '来自心灵宫殿 / 工坊透传',
+          totalCount: obj.totalCount || items.length || (scanC + ecoC + aiC) || 12,
+          scanCount: scanC || 7,
+          ecoCount: ecoC || 3,
+          aiFillCount: aiC || 2,
+          credits: obj.credits || 160,
+          certNo: obj.certNo || ('PBRMAX-ENT-' + (obj.id || 'BOM-2026-LIVE'))
+        };
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function renderConsoleTabs() {
+    var sp = getSpace();
+    var spHint = document.getElementById('console-space-hint');
+    if (spHint) spHint.textContent = sp.mode === 'enterprise' ? ('企业商用空间 · ' + sp.label.split(' · ')[1]) : sp.label;
+
+    document.querySelectorAll('#mcp-ctabs [data-console-tab]').forEach(function (b) {
+      var act = b.getAttribute('data-console-tab') === state.consoleTab;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-selected', act ? 'true' : 'false');
+    });
+    ['connect', 'tokens', 'audit'].forEach(function (k) {
+      var p = document.getElementById('panel-' + k);
+      if (p) p.classList.toggle('active', state.consoleTab === k);
+    });
+    var pendingCnt = state.auditLogs.filter(function (x) { return x.status === 'pending'; }).length;
+    var badge = document.getElementById('mcp-pending-cnt');
+    if (badge) {
+      badge.textContent = String(pendingCnt);
+      badge.classList.toggle('zero', pendingCnt === 0);
+    }
+  }
+
+  function renderToolsContract() {
+    var grid = document.getElementById('mcp-tools-grid');
+    if (!grid) return;
+    grid.innerHTML = STANDARD_TOOLS.map(function (t, i) {
+      return '<div class="tool-cell">' +
+        '<div class="tool-cell-hd">' +
+          '<span class="tool-fn">' + escHtml(t.name) + '</span>' +
+          '<span class="tool-role">' + escHtml(t.role) + '</span>' +
+        '</div>' +
+        '<p class="tool-desc">' + escHtml(t.desc) + '</p>' +
+        '<button type="button" class="tool-ex" data-tool-ex="' + i + '" title="点击复制示例指令">' +
+          '<span>' + escHtml(t.example) + '</span>' +
+          '<span class="tool-ex-act">复制</span>' +
+        '</button>' +
+      '</div>';
+    }).join('');
+    grid.querySelectorAll('[data-tool-ex]').forEach(function (b) {
+      b.onclick = function () {
+        var idx = Number(b.getAttribute('data-tool-ex'));
+        var t = STANDARD_TOOLS[idx];
+        if (t) copyText(t.example, '已复制工具调用示例（原型指令，粘贴给你的 Agent 执行）');
+      };
+    });
+  }
+
+  function getActiveBom() {
+    if (state.incomingBom && state.bomIdx === -1) return state.incomingBom;
+    return SAMPLE_BOMS[state.bomIdx] || SAMPLE_BOMS[0];
+  }
+
+  function renderSceneBom() {
+    var body = document.getElementById('mcp-bom-body');
+    if (!body) return;
+    var bom = getActiveBom();
+    var sp = getSpace();
+    var tgtMap = {
+      ue5: { name: 'Unreal Engine 5', fmt: 'openusd_nanite_8k', cmd: 'export_openusd_scene_package(bom_id="' + bom.id + '", target="ue5_nanite", textures="8k_pbr", space="' + sp.mode + '")' },
+      blender: { name: 'Blender 4.3', fmt: 'openusd_blender_4k', cmd: 'export_openusd_scene_package(bom_id="' + bom.id + '", target="blender_4_3", auto_lighting=true, space="' + sp.mode + '")' },
+      claude: { name: 'Claude', fmt: 'mcp_prompt', cmd: '请调用 PBRMAX MCP 的 export_openusd_scene_package 工具，拉取场景清单 ' + bom.id + '（' + bom.title + '，共 ' + bom.totalCount + ' 件）的 OpenUSD 场景包与 8K 贴图清单，并按真实厘米尺度导入本地引擎。' },
+      cursor: { name: 'Cursor', fmt: 'mcp_prompt', cmd: '@pbrmax 调用 export_openusd_scene_package 拉取 ' + bom.id + '（PBRMax 实扫 ' + bom.scanCount + ' + Eco Plants ' + bom.ecoCount + ' + 补差 ' + bom.aiFillCount + '），输出 OpenUSD 场景装配清单。' }
+    };
+    var tInfo = tgtMap[state.bomTarget] || tgtMap.ue5;
+    var isEnt = sp.mode === 'enterprise';
+    var licTitle = isEnt ? '单张场景级企业商用授权明细摘要' : '个人空间非商溯源明细摘要';
+    var licHolder = isEnt ? ('企业商业授权 · ' + (sp.label.split(' · ')[1] || '幻境视觉')) : (sp.label + '（非商业用途）');
+
+    document.querySelectorAll('#bom-sample-seg [data-bom-idx]').forEach(function (b) {
+      b.classList.toggle('active', Number(b.getAttribute('data-bom-idx')) === state.bomIdx);
+    });
+    document.querySelectorAll('#bom-target-seg [data-bom-target]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-bom-target') === state.bomTarget);
+    });
+
+    body.innerHTML =
+      '<div class="bom-pane">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+          '<span style="font-size:13px;font-weight:600;color:#FFFFFF">' + escHtml(bom.title) + '</span>' +
+          '<span style="font-family:var(--mono);font-size:11px;color:var(--t3)">' + escHtml(bom.source) + ' · ' + escHtml(bom.id) + '</span>' +
+        '</div>' +
+        '<div class="bom-cmd-box" id="bom-cmd-preview">' + escHtml(tInfo.cmd) + '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+          '<span style="font-size:12px;color:var(--t3)">目标端：' + escHtml(tInfo.name) + ' · 触发单次预算校验（预估 <span class="num-y">' + bom.credits + '</span> 积分）</span>' +
+          '<button type="button" class="btn-white" style="height:34px;padding:0 14px;font-size:12.5px" id="bom-copy-cmd-btn">复制整包拉取指令</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bom-lic-box">' +
+        '<div class="bom-lic-hd">' +
+          '<span class="bom-lic-title">' + escHtml(licTitle) + '</span>' +
+          '<span class="bom-sim-tag">原型模拟态</span>' +
+        '</div>' +
+        '<div class="bom-kv"><span class="bom-kv-k">授权主体</span><span class="bom-kv-v">' + escHtml(licHolder) + '</span></div>' +
+        '<div class="bom-kv"><span class="bom-kv-k">资产明细构成</span><span class="bom-kv-v">CLEAN-IP 实扫 ' + bom.scanCount + ' · Eco Plants ' + bom.ecoCount + ' · AI 补差 ' + bom.aiFillCount + '</span></div>' +
+        '<div class="bom-kv"><span class="bom-kv-k">整包合计与凭证号</span><span class="bom-kv-v mono"><span class="num-y">' + bom.credits + '</span> 积分 · ' + escHtml(bom.certNo) + '</span></div>' +
+        '<p class="bom-honest-note">边界声明：当前复制的是 OpenUSD 场景拉取配置与授权摘要原型预览，尚未向本地 UE5/Blender 写入二进制资产包；正式生产包与具备法律效力的签章凭证将在站内结算核验后生成。</p>' +
+      '</div>';
+
+    var copyBomBtn = document.getElementById('bom-copy-cmd-btn');
+    if (copyBomBtn) copyBomBtn.onclick = function () {
+      copyText(tInfo.cmd, '已复制 ' + tInfo.name + ' 整包拉取指令（原型配置态，尚未推送本地二进制文件）');
+    };
+  }
+
+  function renderTokensAndFuse() {
+    var list = document.getElementById('mcp-tok-list');
+    if (list) {
+      list.innerHTML = state.tokens.map(function (tk, i) {
+        return '<div class="tok-row">' +
+          '<div class="tok-meta">' +
+            '<span class="tok-name">' + escHtml(tk.name) + '</span>' +
+            '<span class="tok-sub">' + escHtml(tk.prefix) + ' · ' + escHtml(tk.scope) + ' · 最近调用 ' + escHtml(tk.lastUsed) + '</span>' +
+          '</div>' +
+          '<div class="tok-acts">' +
+            '<button type="button" class="tok-btn" data-copy-tok="' + i + '">复制密钥</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      list.querySelectorAll('[data-copy-tok]').forEach(function (b) {
+        b.onclick = function () {
+          var tk = state.tokens[Number(b.getAttribute('data-copy-tok'))];
+          if (tk) copyText(tk.raw, '已复制演示密钥：' + tk.prefix);
+        };
+      });
+    }
+
+    var sDisp = document.getElementById('fuse-single-disp');
+    var dDisp = document.getElementById('fuse-daily-disp');
+    var dUsed = document.getElementById('fuse-daily-used');
+    var sIn = document.getElementById('fuse-single-input');
+    var dIn = document.getElementById('fuse-daily-input');
+    var bar = document.getElementById('fuse-bar-fill');
+    var sum = document.getElementById('fuse-status-summary');
+    if (sDisp) sDisp.textContent = String(state.singleLimit);
+    if (dDisp) dDisp.textContent = String(state.dailyLimit);
+    if (dUsed) dUsed.textContent = String(state.dailyUsed);
+    if (sIn && Number(sIn.value) !== state.singleLimit) sIn.value = String(state.singleLimit);
+    if (dIn && Number(dIn.value) !== state.dailyLimit) dIn.value = String(state.dailyLimit);
+    if (bar) {
+      var pct = Math.min(100, Math.round((state.dailyUsed / Math.max(1, state.dailyLimit)) * 100));
+      bar.style.width = pct + '%';
+      bar.classList.toggle('warn', pct >= 80);
+    }
+    if (sum) sum.textContent = '单次 ≤ ' + state.singleLimit + ' 积分静默放行 · 单日熔断 ' + state.dailyUsed + ' / ' + state.dailyLimit + ' 积分';
+    document.querySelectorAll('#fuse-single-presets [data-fs]').forEach(function (b) {
+      b.classList.toggle('active', Number(b.getAttribute('data-fs')) === state.singleLimit);
+    });
+    document.querySelectorAll('#fuse-daily-presets [data-fd]').forEach(function (b) {
+      b.classList.toggle('active', Number(b.getAttribute('data-fd')) === state.dailyLimit);
+    });
+  }
+
+  function renderAuditLogs() {
+    var list = document.getElementById('mcp-audit-list');
+    if (!list) return;
+    var meta = document.getElementById('audit-rule-meta');
+    if (meta) meta.textContent = '单次上限 ≤ ' + state.singleLimit + ' 积分 · 单日熔断 ' + state.dailyUsed + ' / ' + state.dailyLimit + ' 积分';
+    document.querySelectorAll('#audit-filter-seg [data-af]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-af') === state.auditFilter);
+    });
+
+    var rows = state.auditLogs.filter(function (r) {
+      if (state.auditFilter === 'pending') return r.status === 'pending';
+      if (state.auditFilter === 'auto') return r.status === 'auto' || r.status === 'free' || r.status === 'approved';
+      return true;
+    });
+
+    if (!rows.length) {
+      list.innerHTML = '<div class="tok-row"><span style="font-size:12.5px;color:var(--t3)">当前筛选条件下暂无调用记录</span></div>';
+      return;
+    }
+
+    list.innerHTML = rows.map(function (r) {
+      var isOpen = state.openAuditId === r.id;
+      var statusHtml = '';
+      if (r.status === 'pending') statusHtml = '<span class="audit-tag-pending">待人工审批</span>';
+      else if (r.status === 'rejected') statusHtml = '<span class="audit-tag-rejected">已拒绝拦截</span>';
+      else if (r.status === 'approved') statusHtml = '<span class="audit-status-ok">已人工批准放行</span>';
+      else if (r.status === 'auto') statusHtml = '<span class="audit-status-muted">预算内自动放行</span>';
+      else statusHtml = '<span class="audit-status-muted">免费调用</span>';
+
+      var crHtml = r.credits > 0 ? ('<span class="num-y">' + r.credits + '</span> 积分') : '0 积分';
+      var actsHtml = r.status === 'pending'
+        ? ('<button type="button" class="ttc-cta subtle" data-reject-id="' + r.id + '">拒绝</button>' +
+           '<button type="button" class="ttc-cta" data-approve-id="' + r.id + '">批准放行</button>')
+        : '';
+
+      return '<div class="audit-item' + (isOpen ? ' open' : '') + '" data-audit-item="' + r.id + '">' +
+        '<div class="audit-row" role="button" tabindex="0" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+          '<div class="audit-l">' +
+            '<div class="audit-top"><span class="audit-fn">' + escHtml(r.tool) + '</span>' + statusHtml + '</div>' +
+            '<div class="audit-desc">' + escHtml(r.summary) + '</div>' +
+          '</div>' +
+          '<div class="audit-r">' +
+            '<span class="audit-cr">' + crHtml + '</span>' +
+            actsHtml +
+          '</div>' +
+        '</div>' +
+        '<div class="audit-detail">' +
+          '<div class="audit-detail-grid">' +
+            '<span>Trace: ' + escHtml(r.traceId) + '</span>' +
+            '<span>客户端: ' + escHtml(r.client) + '</span>' +
+            '<span>时间: ' + escHtml(r.time) + '</span>' +
+            '<span>判定: ' + escHtml(r.reason) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    list.querySelectorAll('[data-audit-item]').forEach(function (el) {
+      var id = el.getAttribute('data-audit-item');
+      var row = el.querySelector('.audit-row');
+      function toggleRow() {
+        state.openAuditId = state.openAuditId === id ? null : id;
+        renderAuditLogs();
+      }
+      if (row) {
+        row.onclick = toggleRow;
+        row.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleRow(); } };
+      }
+    });
+    list.querySelectorAll('[data-approve-id]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = b.getAttribute('data-approve-id');
+        var item = state.auditLogs.find(function (x) { return x.id === id; });
+        if (!item) return;
+        item.status = 'approved';
+        item.reason = '已人工审批放行（模拟审批态，正式扣分以站内结算为准）';
+        state.dailyUsed += item.credits;
+        renderConsoleTabs();
+        renderTokensAndFuse();
+        renderAuditLogs();
+        toast('已批准放行 ' + item.tool + '（+' + item.credits + ' 积分，原型模拟态）', true);
+      };
+    });
+    list.querySelectorAll('[data-reject-id]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = b.getAttribute('data-reject-id');
+        var item = state.auditLogs.find(function (x) { return x.id === id; });
+        if (!item) return;
+        item.status = 'rejected';
+        item.reason = '管理员已拒绝该次超限调用，未消耗空间积分';
+        renderConsoleTabs();
+        renderAuditLogs();
+        toast('已拒绝并拦截该次调用，未扣除积分', false);
+      };
+    });
+  }
+
   // Event bindings
+  document.querySelectorAll('#mcp-ctabs [data-console-tab]').forEach(function (b) {
+    b.onclick = function () {
+      state.consoleTab = b.getAttribute('data-console-tab');
+      renderConsoleTabs();
+    };
+  });
+  document.getElementById('toggle-demo-space-btn').onclick = function () {
+    var cur = getSpace().mode;
+    state.spaceOverride = cur === 'enterprise' ? 'personal' : 'enterprise';
+    renderOnboarding();
+    renderConsoleTabs();
+    renderSceneBom();
+    toast('已切换为' + getSpace().label, true);
+  };
+  document.querySelectorAll('#bom-sample-seg [data-bom-idx]').forEach(function (b) {
+    b.onclick = function () {
+      state.bomIdx = Number(b.getAttribute('data-bom-idx'));
+      renderSceneBom();
+    };
+  });
+  document.querySelectorAll('#bom-target-seg [data-bom-target]').forEach(function (b) {
+    b.onclick = function () {
+      state.bomTarget = b.getAttribute('data-bom-target');
+      renderSceneBom();
+    };
+  });
+  document.getElementById('mcp-new-key-btn').onclick = function () {
+    var rand = Math.random().toString(16).slice(2, 6);
+    var sp = getSpace();
+    var pfx = 'pmx_' + (sp.mode === 'enterprise' ? 'ent' : 'per') + '_live_' + rand + '••••9e04';
+    state.tokens.unshift({
+      id: 'tok-' + Date.now(),
+      name: '新建 Agent 专用密钥 #' + (state.tokens.length + 1),
+      prefix: pfx,
+      raw: 'pmx_' + (sp.mode === 'enterprise' ? 'ent' : 'per') + '_live_' + rand + '7f2a8c1b9e04',
+      scope: '4 大标准工具 · 受当前预算安全阀约束',
+      lastUsed: '刚刚生成'
+    });
+    renderTokensAndFuse();
+    toast('已生成演示密钥（' + pfx + '）', true);
+  };
+  document.querySelectorAll('#fuse-single-presets [data-fs]').forEach(function (b) {
+    b.onclick = function () { state.singleLimit = Number(b.getAttribute('data-fs')); renderTokensAndFuse(); renderAuditLogs(); };
+  });
+  document.querySelectorAll('#fuse-daily-presets [data-fd]').forEach(function (b) {
+    b.onclick = function () { state.dailyLimit = Number(b.getAttribute('data-fd')); renderTokensAndFuse(); renderAuditLogs(); };
+  });
+  document.getElementById('fuse-single-input').oninput = function (e) {
+    var v = Math.max(0, Math.min(500, Number(e.target.value) || 0));
+    state.singleLimit = v;
+    renderTokensAndFuse();
+    renderAuditLogs();
+  };
+  document.getElementById('fuse-daily-input').oninput = function (e) {
+    var v = Math.max(20, Math.min(5000, Number(e.target.value) || 20));
+    state.dailyLimit = v;
+    renderTokensAndFuse();
+    renderAuditLogs();
+  };
+  document.getElementById('fuse-save-btn').onclick = function () {
+    toast('已保存安全阀：单次 ≤ ' + state.singleLimit + ' 积分静默放行，单日熔断 ' + state.dailyLimit + ' 积分', true);
+  };
+  document.getElementById('fuse-sim-trigger-btn').onclick = function () {
+    var cost = Math.max(state.singleLimit + 15, 65);
+    var reason = (state.dailyUsed + cost > state.dailyLimit)
+      ? ('触发单日 ' + state.dailyLimit + ' 积分预算熔断上限')
+      : ('超出单次 ' + state.singleLimit + ' 积分自动放行上限');
+    state.auditLogs.unshift({
+      id: 'log-' + Date.now(),
+      tool: 'export_openusd_scene_package',
+      client: 'UE5 · Agent 模拟调用',
+      summary: '请求批量拉取 OpenUSD 场景子包（预估消耗 ' + cost + ' 积分）',
+      credits: cost,
+      status: 'pending',
+      reason: reason,
+      time: '刚刚',
+      traceId: 'tr_sim_' + String(Date.now()).slice(-5)
+    });
+    state.consoleTab = 'audit';
+    state.auditFilter = 'pending';
+    renderConsoleTabs();
+    renderAuditLogs();
+    toast('已触发安全阀拦截，请在此审批放行或拒绝', false);
+  };
+  document.querySelectorAll('#audit-filter-seg [data-af]').forEach(function (b) {
+    b.onclick = function () {
+      state.auditFilter = b.getAttribute('data-af');
+      renderAuditLogs();
+    };
+  });
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.type === 'pbrmax-mcp-scene-bom' && d.sceneBom) {
+      state.incomingBom = d.sceneBom;
+      state.bomIdx = -1;
+      state.consoleTab = 'connect';
+      renderConsoleTabs();
+      renderSceneBom();
+      toast('已承接来自上游的 Scene BOM 清单', true);
+    }
+  });
+
   document.querySelectorAll('#agent-seg [data-agent]').forEach(function (b) {
     b.onclick = function () {
       state.agent = b.getAttribute('data-agent');
@@ -2562,7 +3644,7 @@ a { color: inherit; }
     }
     btn.classList.add('done');
     btn.querySelector('span').textContent = '已复制';
-    toast('已复制安装指令，直接粘贴发送给你的 Agent 即可');
+    toast('已复制安装指令（原型配置态，粘贴给你的 Agent 即可引导接入）', true);
     clearTimeout(btn._tm);
     btn._tm = setTimeout(function () {
       btn.classList.remove('done');
@@ -2576,17 +3658,28 @@ a { color: inherit; }
     };
   });
   document.getElementById('trace-replay-btn').onclick = function () { renderShowcase(true); };
-  document.getElementById('hero-open-console').onclick = function () { openShellMcpConsole('tokens'); };
+  document.getElementById('hero-open-console').onclick = function () { openShellMcpConsole('audit'); };
   document.getElementById('step2-manage-btn').onclick = function () { openShellMcpConsole('tokens'); };
   document.getElementById('step2-assets-btn').onclick = function () { navTo('dashboard', { tab: '3d' }); };
   document.getElementById('cta-open-console').onclick = function () { openShellMcpConsole('tokens'); };
   document.getElementById('cta-open-library').onclick = function () { navTo('discover'); };
 
   function boot() {
+    var inc = parseIncomingSceneBom();
+    if (inc) { state.incomingBom = inc; state.bomIdx = -1; }
+    renderConsoleTabs();
     renderOnboarding();
+    renderToolsContract();
+    renderSceneBom();
+    renderTokensAndFuse();
+    renderAuditLogs();
     renderShowcase(false);
     if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.subscribe) {
-      window.PBRMAX_CREDITS.subscribe(renderOnboarding);
+      window.PBRMAX_CREDITS.subscribe(function () {
+        renderOnboarding();
+        renderConsoleTabs();
+        renderSceneBom();
+      });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
