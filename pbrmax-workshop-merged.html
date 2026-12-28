@@ -436,7 +436,19 @@ body.topbar-light .ud-sec-label {
   margin: 0; font-size: 11.5px; color: var(--auth-light-muted);
   text-align: center; line-height: 1.5;
 }
-.auth-terms a, .auth-terms span.lnk { color: var(--auth-light-link); text-decoration: none; }
+.auth-terms a, .auth-terms span.lnk, .auth-terms-check a.lnk, .cr-ob-agree a.lnk { color: var(--auth-light-blue-ink); text-decoration: none; font-weight: 500; }
+.auth-terms-check a.lnk:hover, .cr-ob-agree a.lnk:hover { text-decoration: underline; text-underline-offset: 2px; }
+.auth-terms-check {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 11.5px; color: var(--auth-light-sub); line-height: 1.45;
+  cursor: pointer; user-select: none; transition: color 140ms;
+}
+.auth-terms-check input {
+  width: 14px; height: 14px; margin: 0; flex-shrink: 0;
+  accent-color: var(--auth-light-ink); cursor: pointer;
+}
+.auth-terms-check.is-error { color:#D92D20; }
+.auth-terms-check.is-error input { outline:1.5px solid #D92D20; outline-offset: 1px; border-radius: 3px; }
 .auth-pill-wrap.is-error { border-color:#D92D20; background: var(--auth-light-bg); }
 .auth-merge-card {
   padding: 14px 16px; border-radius: 14px;
@@ -4588,7 +4600,7 @@ body.topbar-light .ud-sec-label {
     globalRole: '',
     globalRevenueTier: 'studio', // 'indie' | 'studio'
     conflictDemo: false,
-    agreed: true,
+    agreed: false,
     reviewStatus: 'form', // 'form' | 'pending' | 'rejected'
     rejectReason: '',
     fieldErrors: {},
@@ -4984,7 +4996,7 @@ body.topbar-light .ud-sec-label {
             '</button>' +
           '</div>' +
         '</div>' +
-        '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (entModalSt.agreed ? ' checked' : '') + ' /><span>I agree to the PBRMAX Enterprise Commercial License &amp; Tax Invoicing Terms</span></label>';
+        '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (entModalSt.agreed ? ' checked' : '') + ' /><span>I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">PBRMAX Enterprise Commercial License &amp; Terms</a></span></label>';
 
       var gcnIn = document.getElementById('ent-cname');
       if (gcnIn) gcnIn.oninput = function () { entModalSt.globalContactName = gcnIn.value; };
@@ -5165,7 +5177,7 @@ body.topbar-light .ud-sec-label {
           '</div>' +
         '</div>' +
       '</div>' +
-      '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (entModalSt.agreed ? ' checked' : '') + ' /><span>' + (isCn ? '我已阅读并同意《PBRMAX 企业空间商业授权与开票服务协议》' : 'I agree to the PBRMAX Enterprise Commercial License &amp; Invoicing Terms') + '</span></label>';
+      '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (entModalSt.agreed ? ' checked' : '') + ' /><span>' + (isCn ? '我已阅读并同意 <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">《PBRMAX 用户使用协议》</a> 与企业空间商业授权及开票条款' : 'I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">PBRMAX Enterprise Commercial License &amp; Terms</a>') + '</span></label>';
 
     var cnIn = document.getElementById('ent-cname');
     if (cnIn) cnIn.oninput = function () { entModalSt.contactName = cnIn.value; };
@@ -5204,7 +5216,7 @@ body.topbar-light .ud-sec-label {
     entModalSt.globalRole = cur.region === 'global' ? (cur.contactRole || '') : '';
     entModalSt.globalRevenueTier = cur.globalRevenueTier || 'studio';
     entModalSt.conflictDemo = false;
-    entModalSt.agreed = true;
+    entModalSt.agreed = false;
     entModalSt.reviewStatus = (opts && opts.reviewStatus) || ((cur.status === 'pending' || cur.status === 'rejected') ? cur.status : 'form');
     entModalSt.rejectReason = (opts && opts.rejectReason) || cur.rejectReason || '';
     entModalSt.fieldErrors = {};
@@ -5457,7 +5469,7 @@ body.topbar-light .ud-sec-label {
     globalPayoutVerified: false,
     reviewStatus: 'form', // 'form' | 'pending' | 'rejected'
     rejectReason: '',
-    agreed: true
+    agreed: false
   };
   function closeCreatorOnboardModal() {
     crObSt.open = false;
@@ -5796,7 +5808,7 @@ body.topbar-light .ud-sec-label {
                 '</div>' +
               '</div>') +
         '</div>' +
-        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (crObSt.agreed ? ' checked' : '') + ' /><span>我已阅读并同意《PBRMAX 创作者原创版权与 AI 透明披露协议》</span></label>';
+        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (crObSt.agreed ? ' checked' : '') + ' /><span>我已阅读并同意 <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">《PBRMAX 用户使用协议》</a> 与创作者原创版权及 AI 透明披露条款</span></label>';
 
       bd.querySelectorAll('[data-cnpay]').forEach(function (b) {
         b.onclick = function () { crObSt.cnPayoutMethod = b.getAttribute('data-cnpay'); renderCreatorOnboardModal(); };
@@ -5876,7 +5888,7 @@ body.topbar-light .ud-sec-label {
                 '</div>' +
               '</div>') +
         '</div>' +
-        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (crObSt.agreed ? ' checked' : '') + ' /><span>I agree to the PBRMAX Creator Distribution &amp; AI Disclosure Agreement</span></label>';
+        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (crObSt.agreed ? ' checked' : '') + ' /><span>I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">PBRMAX Terms of Service</a> &amp; Creator Distribution Agreement</span></label>';
 
       bd.querySelectorAll('[data-gpay]').forEach(function (b) {
         b.onclick = function () {
@@ -5938,7 +5950,7 @@ body.topbar-light .ud-sec-label {
     crObSt.globalPayoutVerified = false;
     crObSt.reviewStatus = (opts && opts.reviewStatus) || ((prof.status === 'pending' || prof.status === 'rejected') ? prof.status : 'form');
     crObSt.rejectReason = (opts && opts.rejectReason) || prof.rejectReason || '';
-    crObSt.agreed = true;
+    crObSt.agreed = false;
     renderCreatorOnboardModal();
     var ov = document.getElementById('creator-onboard-ov');
     if (ov) ov.classList.add('open');
@@ -6077,6 +6089,8 @@ body.topbar-light .ud-sec-label {
     codeError: '',
     emailError: '',
     mergeConflict: false,
+    agreed: false,
+    agreeError: false,
     freshAccount: true,
     reason: '',
     cd: 0,
@@ -6251,7 +6265,7 @@ body.topbar-light .ud-sec-label {
           '<div class="auth-div-row">其他登录方式</div>' +
           '<button type="button" class="auth-google-pill" id="auth-go-wechat">' + wechatSvg + '<span>使用微信登录</span></button>' +
         '</div>' +
-        '<div class="auth-foot-slot"><div class="auth-terms">继续即表示你同意我们的 <span class="lnk">使用条款</span> 和 <span class="lnk">隐私政策</span></div></div>';
+        '<div class="auth-foot-slot"><label class="auth-terms-check' + (authUi.agreeError ? ' is-error' : '') + '"><input type="checkbox" id="auth-agree"' + (authUi.agreed ? ' checked' : '') + ' /><span>我已阅读并同意 <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">用户使用协议</a> 和 <a class="lnk" href="legal.html?scene=privacy" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">隐私声明</a></span></label></div>';
     } else {
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title auth-title--brand"><span class="auth-title-kicker">Welcome to</span><img class="auth-title-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" /></h2></div>' +
@@ -6271,7 +6285,7 @@ body.topbar-light .ud-sec-label {
             '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">Continue</button>' +
           '</form>' +
         '</div>' +
-        '<div class="auth-foot-slot"><div class="auth-terms">By continuing, you agree to our <span class="lnk">Terms of Service</span> and <span class="lnk">Privacy Policy</span>.</div></div>';
+        '<div class="auth-foot-slot"><label class="auth-terms-check' + (authUi.agreeError ? ' is-error' : '') + '"><input type="checkbox" id="auth-agree"' + (authUi.agreed ? ' checked' : '') + ' /><span>I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms of Service</a> &amp; <a class="lnk" href="legal.html?scene=privacy" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy Policy</a></span></label></div>';
     }
 
     panel.innerHTML =
@@ -6298,8 +6312,14 @@ body.topbar-light .ud-sec-label {
     var sendBtn = document.getElementById('auth-send-code');
     if (sendBtn) sendBtn.onclick = startAuthOtpTimer;
 
+    var agIn = document.getElementById('auth-agree');
+    if (agIn) agIn.onchange = function () { authUi.agreed = agIn.checked; if (agIn.checked) authUi.agreeError = false; renderAuthModal(); };
+
     var goWechat = document.getElementById('auth-go-wechat');
-    if (goWechat) goWechat.onclick = function () { authUi.cnView = 'wechat'; renderAuthModal(); };
+    if (goWechat) goWechat.onclick = function () {
+      if (!authUi.agreed) { authUi.agreeError = true; renderAuthModal(); showShellToast('请先手动勾选同意《用户使用协议》和《隐私声明》', 'warn'); return; }
+      authUi.cnView = 'wechat'; renderAuthModal();
+    };
     var backPhone = document.getElementById('auth-back-phone');
     if (backPhone) backPhone.onclick = function () { authUi.cnView = 'phone'; renderAuthModal(); };
     var qrDemo = document.getElementById('auth-qr-demo');
@@ -6344,14 +6364,15 @@ body.topbar-light .ud-sec-label {
     if (cnForm) {
       cnForm.onsubmit = function (e) {
         e.preventDefault();
+        if (!authUi.agreed) { authUi.agreeError = true; renderAuthModal(); showShellToast('请先手动勾选同意《用户使用协议》和《隐私声明》', 'warn'); return; }
         var ph = (authUi.phone || '').trim();
         var d = ph.replace(/\D+/g, '');
         if (d.length > 0 && d.length !== 11) {
-          authUi.phoneError = '请输入有效的 11 位中国大陆手机号';
+          authUi.phoneError = '请输入 11 位有效手机号';
           renderAuthModal();
           return;
         }
-        authUi.phoneError = ''; authUi.codeError = '';
+        authUi.phoneError = ''; authUi.codeError = ''; authUi.agreeError = false;
         completeAuthSignIn({
           region: 'cn',
           phone: maskPhone(ph || '13800138000'),
@@ -6367,6 +6388,7 @@ body.topbar-light .ud-sec-label {
     var googleBtn = document.getElementById('auth-google-btn');
     if (googleBtn) {
       googleBtn.onclick = function () {
+        if (!authUi.agreed) { authUi.agreeError = true; renderAuthModal(); showShellToast('Please check to agree to the Terms of Service & Privacy Policy first', 'warn'); return; }
         completeAuthSignIn({
           region: 'global',
           email: 'creator@gmail.com',
@@ -6378,6 +6400,7 @@ body.topbar-light .ud-sec-label {
     if (emForm) {
       emForm.onsubmit = function (e) {
         e.preventDefault();
+        if (!authUi.agreed) { authUi.agreeError = true; renderAuthModal(); showShellToast('Please check to agree to the Terms of Service & Privacy Policy first', 'warn'); return; }
         var em = (authUi.email || '').trim() || 'alex@studio.io';
         completeAuthSignIn({
           region: 'global',
@@ -6396,6 +6419,8 @@ body.topbar-light .ud-sec-label {
     authUi.codeError = '';
     authUi.emailError = '';
     authUi.mergeConflict = false;
+    authUi.agreed = false;
+    authUi.agreeError = false;
     authUi.reason = (opts && opts.reason) || '';
     renderAuthModal();
     var ov = document.getElementById('auth-modal-ov');

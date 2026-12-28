@@ -298,7 +298,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
   margin: 0; font-size: 11.5px; color: var(--auth-light-muted);
   text-align: center; line-height: 1.5;
 }
-.auth-terms span.lnk { color: var(--auth-light-link); }
+.auth-terms-check {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 11.5px; color: var(--auth-light-sub); line-height: 1.45;
+  cursor: pointer; user-select: none; transition: color 140ms;
+}
+.auth-terms-check input {
+  width: 14px; height: 14px; margin: 0; flex-shrink: 0;
+  accent-color: var(--auth-light-ink); cursor: pointer;
+}
+.auth-terms-check.is-error { color: #D92D20; }
+.auth-terms-check.is-error input { outline: 1.5px solid #D92D20; outline-offset: 1px; border-radius: 3px; }
+.auth-terms a.lnk, .auth-terms-check a.lnk, .cr-ob-agree a.lnk {
+  color: var(--auth-light-blue-ink); text-decoration: none; font-weight: 500;
+}
+.auth-terms a.lnk:hover, .auth-terms-check a.lnk:hover, .cr-ob-agree a.lnk:hover {
+  text-decoration: underline; text-underline-offset: 2px;
+}
 .auth-pill-wrap.is-error { border-color: #D92D20; background: var(--auth-light-bg); }
 .auth-merge-card {
   padding: 14px 16px; border-radius: 14px;
@@ -1206,7 +1222,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       auth: {
         region: 'cn', cnView: 'phone', globalView: 'main',
         phone: '', email: '', code: '', reason: '', freshAccount: true, cd: 0, cdTm: null,
-        phoneError: '', codeError: '', emailError: '', loading: false, mergeConflict: false
+        phoneError: '', codeError: '', emailError: '', loading: false, mergeConflict: false,
+        agreed: false, agreeError: false
       },
       creator: {
         region: 'cn', step: 1, reviewStatus: 'form', rejectReason: '', loading: false, fieldErrors: {},
@@ -1218,7 +1235,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         cnPayoutMethod: 'bank', cnBankCard: '', cnBankPhone: '', cnBankOtp: '', cnBankOtpSent: false, cnBankVerified: false,
         cnAlipayAccount: '', cnAlipayVerified: false,
         globalPayoutMethod: 'paypal', globalPayoutAccount: '', globalSwift: '', globalPayoutVerified: false,
-        agreed: true
+        agreed: false
       },
       ent: {
         region: 'cn', step: 1, entityType: 'enterprise', reviewStatus: 'form', rejectReason: '', loading: false, fieldErrors: {},
@@ -1228,7 +1245,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         globalCompanyName: '', globalAddress: '', globalWorkEmail: '',
         globalContactName: 'Alex Lin', globalBillingEmail: '', globalRole: '',
         globalRevenueTier: 'studio',
-        conflictDemo: false, agreed: true
+        conflictDemo: false, agreed: false
       },
       acctPreset: 'personal_unverified',
       demoAccount: {
@@ -1245,7 +1262,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
   function applyAuthPreset(preset) {
     S.preset = preset;
     S.auth.phoneError = ''; S.auth.codeError = ''; S.auth.emailError = '';
-    S.auth.loading = false; S.auth.mergeConflict = false;
+    S.auth.loading = false; S.auth.mergeConflict = false; S.auth.agreeError = false;
     if (preset === 'cn_phone') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.phone = ''; S.auth.code = ''; S.auth.reason = ''; }
     else if (preset === 'cn_otp') { S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.phone = '13800138000'; S.auth.code = '886620'; S.auth.reason = ''; }
     else if (preset === 'cn_wechat') { S.auth.region = 'cn'; S.auth.cnView = 'wechat'; S.auth.reason = ''; }
@@ -1554,7 +1571,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           '<div class="auth-div-row">其他登录方式</div>' +
           '<button type="button" class="auth-google-pill" id="auth-go-wechat">' + wechatSvg + '<span>使用微信登录</span></button>' +
         '</div>' +
-        '<div class="auth-foot-slot"><div class="auth-terms">继续即表示你同意我们的 <span class="lnk">使用条款</span> 和 <span class="lnk">隐私政策</span></div></div>';
+        '<div class="auth-foot-slot"><label class="auth-terms-check' + (a.agreeError ? ' is-error' : '') + '"><input type="checkbox" id="auth-agree"' + (a.agreed ? ' checked' : '') + ' /><span>我已阅读并同意 <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">用户使用协议</a> 和 <a class="lnk" href="legal.html?scene=privacy" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">隐私声明</a></span></label></div>';
     } else {
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title auth-title--brand"><span class="auth-title-kicker">Welcome to</span><img class="auth-title-logo" src="../assets/pbrmax-wordmark.svg" alt="PBRMAX" /></h2></div>' +
@@ -1571,7 +1588,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
             '<button type="submit" class="auth-pri-pill"' + (a.loading ? ' disabled' : '') + '>' + (a.loading ? '<span class="auth-spinner" aria-hidden="true"></span><span>Signing in...</span>' : 'Continue') + '</button>' +
           '</form>' +
         '</div>' +
-        '<div class="auth-foot-slot"><div class="auth-terms">By continuing, you agree to our <span class="lnk">Terms of Service</span> and <span class="lnk">Privacy Policy</span>.</div></div>';
+        '<div class="auth-foot-slot"><label class="auth-terms-check' + (a.agreeError ? ' is-error' : '') + '"><input type="checkbox" id="auth-agree"' + (a.agreed ? ' checked' : '') + ' /><span>I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms of Service</a> &amp; <a class="lnk" href="legal.html?scene=privacy" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy Policy</a></span></label></div>';
     }
 
     return '<div class="auth-shell">' +
@@ -1719,7 +1736,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
               '<button type="button" class="cr-ob-qr-card" id="crob-ali-qr">' + aliQrSvg + '<span class="cr-ob-qr-cap">' + (c.cnAlipayVerified ? '已扫码授权绑定' : '支付宝扫一扫授权') + '</span></button>' +
             '</div></div>') +
         '</div>' +
-        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (c.agreed ? ' checked' : '') + ' /><span>我已阅读并同意《PBRMAX 创作者原创版权与 AI 透明披露协议》</span></label>';
+        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (c.agreed ? ' checked' : '') + ' /><span>我已阅读并同意 <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">《PBRMAX 用户使用协议》</a> 与创作者原创版权及 AI 透明披露条款</span></label>';
     } else {
       var pm = c.globalPayoutMethod;
       bdHtml = '<div class="cr-ob-lockbar"><span><span class="cr-ob-lockbar-ok">✓</span>Verified Identity: <strong>' + esc(c.globalLegalName || 'Alex Lin') + '</strong> (' + esc(c.globalCountry) + ' · ' + esc(c.taxForm) + ')</span><span class="cr-ob-lockbar-r">Payout account must match legal name</span></div>' +
@@ -1737,7 +1754,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
               '<div class="cr-ob-field"><label for="crob-gacc">' + (pm === 'paypal' ? 'PayPal Account Email *' : 'Payoneer Account Email *') + '</label><div class="cr-ob-ctrl"><input id="crob-gacc" class="cr-ob-in ent-mono' + (err.globalPayout ? ' is-error' : '') + '" type="email" value="' + esc(c.globalPayoutAccount) + '" placeholder="alex.lin@studio.io" />' + (err.globalPayout ? '<span class="cr-ob-err-notch">' + esc(err.globalPayout) + '</span>' : '') + '</div></div>' +
               '<div class="cr-ob-ver-row">' + (!c.globalPayoutVerified ? '<button type="button" class="cr-ob-ver-btn" id="crob-gverify"' + (c.loading ? ' disabled' : '') + ' style="display:inline-flex;align-items:center;gap:6px">' + (c.loading ? '<span class="auth-spinner" aria-hidden="true"></span><span>Connecting OAuth...</span>' : ('Connect &amp; Verify with ' + (pm === 'paypal' ? 'PayPal' : 'Payoneer'))) + '</button>' : '<span class="cr-ob-ver-badge">✓ ' + (pm === 'paypal' ? 'PayPal' : 'Payoneer') + ' OAuth Connected &amp; Name Matched</span>') + '</div></div>') +
         '</div>' +
-        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (c.agreed ? ' checked' : '') + ' /><span>I agree to the PBRMAX Creator Distribution &amp; AI Disclosure Agreement</span></label>';
+        '<label class="cr-ob-agree"><input type="checkbox" id="crob-agree"' + (c.agreed ? ' checked' : '') + ' /><span>I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">PBRMAX Terms of Service</a> &amp; Creator Distribution Agreement</span></label>';
     }
 
     var crSubDesc = isCn ? '享最高 80% 交易分成 · 个人实名认证通道' : 'Up to 80% revenue share · Individual Creator KYC';
@@ -1853,7 +1870,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
             '<button type="button" class="cr-ob-tax-opt' + (e.globalRevenueTier === 'indie' ? ' active' : '') + '" data-ent-gtier="indie"><span class="cr-ob-tax-t">Small Studio (≤ $100K / yr)</span><span class="cr-ob-tax-s">Standard commercial team license</span></button>' +
             '<button type="button" class="cr-ob-tax-opt' + (e.globalRevenueTier === 'studio' ? ' active' : '') + '" data-ent-gtier="studio"><span class="cr-ob-tax-t">Studio / Enterprise (&gt; $100K / yr)</span><span class="cr-ob-tax-s">Full commercial license · Unlimited project seats</span></button>' +
           '</div></div>' +
-          '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (e.agreed ? ' checked' : '') + ' /><span>I agree to the PBRMAX Enterprise Commercial License &amp; Tax Invoicing Terms</span></label>';
+          '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (e.agreed ? ' checked' : '') + ' /><span>I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">PBRMAX Enterprise Commercial License &amp; Terms</a></span></label>';
       }
     } else if (e.step === 1) {
       cancelTxt = '暂不认证';
@@ -1894,7 +1911,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           '<div class="cr-ob-field"><label for="ent-email">专票 / 授权证书接收邮箱（选填）</label><input id="ent-email" class="cr-ob-in" type="email" value="' + esc(e.contactEmail) + '" placeholder="finance@company.com" /></div>' +
           '<div class="cr-ob-field"><label for="ent-role">部门或职务（选填）</label><input id="ent-role" class="cr-ob-in" type="text" value="' + esc(e.contactRole) + '" placeholder="例如：美术总监 / 采购负责人" /></div>' +
         '</div></div>' +
-        '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (e.agreed ? ' checked' : '') + ' /><span>我已阅读并同意《PBRMAX 企业空间商业授权与开票服务协议》</span></label>';
+        '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (e.agreed ? ' checked' : '') + ' /><span>我已阅读并同意 <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">《PBRMAX 用户使用协议》</a> 与企业空间商业授权及开票条款</span></label>';
     }
 
     var entS1Cls = e.reviewStatus === 'pending' ? ' done' : (e.reviewStatus === 'rejected' ? ' is-err' : (e.step === 1 ? ' active' : ' done'));
@@ -2233,8 +2250,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           if (S.auth.cd <= 0) clearInterval(S.auth.cdTm);
         }, 1000);
       };
+      var aag = root.querySelector('#auth-agree');
+      if (aag) aag.onchange = function () { S.auth.agreed = aag.checked; if (aag.checked) S.auth.agreeError = false; renderStage(); renderSpecAndJson(); };
       var gw = root.querySelector('#auth-go-wechat');
-      if (gw) gw.onclick = function () { S.auth.cnView = 'wechat'; S.preset = 'cn_wechat'; renderAll(); };
+      if (gw) gw.onclick = function () {
+        if (!S.auth.agreed) { S.auth.agreeError = true; renderStage(); toast('请先手动勾选同意《用户使用协议》和《隐私声明》', 'warn'); return; }
+        S.auth.cnView = 'wechat'; S.preset = 'cn_wechat'; renderAll();
+      };
       var bp = root.querySelector('#auth-back-phone');
       if (bp) bp.onclick = function () { S.auth.cnView = 'phone'; S.preset = 'cn_phone'; renderAll(); };
       var ge = root.querySelector('#auth-go-email');
@@ -2272,24 +2294,27 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       };
       var gg = root.querySelector('#auth-google-btn');
       if (gg) gg.onclick = function () {
+        if (!S.auth.agreed) { S.auth.agreeError = true; renderStage(); toast('Please check to agree to the Terms of Service & Privacy Policy first', 'warn'); return; }
         S.demoAccount.loggedIn = true; S.demoAccount.region = 'global'; S.demoAccount.email = 'creator@gmail.com';
         toast('Signed in with Google! Synced to Account State tab.'); renderSpecAndJson();
       };
       var cnf = root.querySelector('#auth-cn-form');
       if (cnf) cnf.onsubmit = function (ev) {
         ev.preventDefault();
+        if (!S.auth.agreed) { S.auth.agreeError = true; renderStage(); toast('请先手动勾选同意《用户使用协议》和《隐私声明》', 'warn'); return; }
         var d = String(S.auth.phone || '').replace(/\D+/g, '');
-        if (d.length > 0 && d.length !== 11) { S.auth.phoneError = '请输入有效的 11 位中国大陆手机号'; renderStage(); return; }
-        S.auth.phoneError = ''; S.auth.codeError = '';
+        if (d.length > 0 && d.length !== 11) { S.auth.phoneError = '请输入 11 位有效手机号'; renderStage(); return; }
+        S.auth.phoneError = ''; S.auth.codeError = ''; S.auth.agreeError = false;
         S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn'; S.demoAccount.phoneBound = true; S.demoAccount.phone = '138****8000';
-        toast('注册/登录成功！手机号已默认完成个人认证（免身份证）'); renderSpecAndJson();
+        toast('注册/登录成功！手机号已默认完成个人认证'); renderSpecAndJson();
       };
       var emf = root.querySelector('#auth-em-form');
       if (emf) emf.onsubmit = function (ev) {
         ev.preventDefault();
+        if (!S.auth.agreed) { S.auth.agreeError = true; renderStage(); toast('Please check to agree to the Terms of Service & Privacy Policy first', 'warn'); return; }
         var emv = String(S.auth.email || '').trim();
-        if (emv && emv.indexOf('@') === -1) { S.auth.emailError = 'Please enter a valid email address'; renderStage(); return; }
-        S.auth.emailError = ''; S.auth.codeError = '';
+        if (emv && emv.indexOf('@') === -1) { S.auth.emailError = 'Enter a valid email address'; renderStage(); return; }
+        S.auth.emailError = ''; S.auth.codeError = ''; S.auth.agreeError = false;
         S.demoAccount.loggedIn = true; S.demoAccount.region = 'global'; S.demoAccount.email = emv || 'alex@studio.io';
         toast('Signed in via email! Synced to Account State tab.'); renderSpecAndJson();
       };
