@@ -3398,23 +3398,33 @@ body.studio-open #related-note{display:none!important}
 #mp-scene-bom .sb-svg {
   position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; display: block;
 }
-#mp-scene-bom .sb-poly {
-  fill: transparent; stroke: transparent; stroke-width: 1.5;
+#mp-scene-bom .sb-box {
+  fill: transparent; stroke-width: 1.2;
   vector-effect: non-scaling-stroke; cursor: pointer;
-  transition: stroke 160ms ease, fill 160ms ease, opacity 160ms ease;
+  transition: stroke-width 150ms ease, fill 150ms ease, opacity 160ms ease;
 }
-#mp-scene-bom .sb-poly.is-hi {
-  stroke: #3CE6FF; fill: rgba(60, 230, 255, 0.10);
-  filter: drop-shadow(0 0 4px rgba(60, 230, 255, 0.55));
+#mp-scene-bom .sb-box.tier-pbrmax { stroke: rgba(51, 205, 150, 0.86); }
+#mp-scene-bom .sb-box.tier-palace { stroke: rgba(47, 177, 255, 0.88); }
+#mp-scene-bom .sb-box.tier-unmatched { stroke: rgba(255, 255, 255, 0.82); stroke-dasharray: 5 4; }
+#mp-scene-bom .sb-svg.has-hi .sb-box:not(.is-hi) { opacity: 0.36; }
+#mp-scene-bom .sb-svg.has-hi .sb-tag-g:not(.is-hi) { opacity: 0.36; }
+#mp-scene-bom .sb-box.is-hi { stroke-width: 2; opacity: 1; }
+#mp-scene-bom .sb-box.tier-pbrmax.is-hi { stroke: #33CD96; fill: rgba(51, 205, 150, 0.14); }
+#mp-scene-bom .sb-box.tier-palace.is-hi { stroke: #2FB1FF; fill: rgba(47, 177, 255, 0.14); }
+#mp-scene-bom .sb-box.tier-unmatched.is-hi { stroke: #FFFFFF; fill: rgba(255, 255, 255, 0.14); }
+#mp-scene-bom .sb-tag-g { pointer-events: none; transition: opacity 160ms ease; }
+#mp-scene-bom .sb-tag-bg.tier-pbrmax { fill: #33CD96; }
+#mp-scene-bom .sb-tag-bg.tier-palace { fill: #2FB1FF; }
+#mp-scene-bom .sb-tag-bg.tier-unmatched { fill: rgba(20, 20, 20, 0.84); }
+#mp-scene-bom .sb-tag-txt {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  fill: #000000; dominant-baseline: central; text-anchor: middle;
 }
-#mp-scene-bom .sb-poly.is-hi.is-hit {
-  stroke: #33CD96; fill: rgba(51, 205, 150, 0.11);
-  filter: drop-shadow(0 0 4px rgba(51, 205, 150, 0.50));
-}
+#mp-scene-bom .sb-tag-txt.tier-unmatched { fill: #FFFFFF; }
 #mp-scene-bom .sb-pin-label {
   position: absolute; z-index: 5; pointer-events: none;
   padding: 4px 10px; border-radius: 999px;
-  background: rgba(20, 20, 20, 0.88); color: #FFFFFF;
+  background: rgba(20, 20, 20, 0.90); color: #FFFFFF;
   font-size: 12px; font-weight: 500; white-space: nowrap;
   transform: translate(-50%, -120%);
   opacity: 0; transition: opacity 150ms ease, transform 150ms ease;
@@ -3422,9 +3432,19 @@ body.studio-open #related-note{display:none!important}
 #mp-scene-bom .sb-pin-label.show { opacity: 1; transform: translate(-50%, -132%); }
 #mp-scene-bom .sb-pin-dot {
   display: inline-block; width: 6px; height: 6px; border-radius: 999px; margin-right: 6px; vertical-align: middle;
-  background: #3CE6FF;
+  background: #FFFFFF;
 }
-#mp-scene-bom .sb-pin-label.is-hit .sb-pin-dot { background: #33CD96; }
+#mp-scene-bom .sb-pin-label.tier-pbrmax .sb-pin-dot { background: #33CD96; }
+#mp-scene-bom .sb-pin-label.tier-palace .sb-pin-dot { background: #2FB1FF; }
+#mp-scene-bom .sb-legend {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  font-size: 12px; color: #5E5E5E;
+}
+#mp-scene-bom .sb-leg-item { display: inline-flex; align-items: center; gap: 6px; }
+#mp-scene-bom .sb-leg-sw { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+#mp-scene-bom .sb-leg-sw.tier-pbrmax { border: 1.5px solid #33CD96; background: rgba(51, 205, 150, 0.14); }
+#mp-scene-bom .sb-leg-sw.tier-palace { border: 1.5px solid #2FB1FF; background: rgba(47, 177, 255, 0.14); }
+#mp-scene-bom .sb-leg-sw.tier-unmatched { border: 1.5px dashed #848484; background: transparent; }
 
 #mp-scene-bom .sb-frames-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -3483,9 +3503,22 @@ body.studio-open #related-note{display:none!important}
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
 }
 #mp-scene-bom .sb-card:not(.is-checked) .sb-thumb { opacity: 0.56; }
-#mp-scene-bom .sb-thumb img {
+#mp-scene-bom .sb-thumb img,
+#mp-scene-bom .sb-thumb canvas {
   width: 100%; height: 100%; object-fit: contain; display: block;
 }
+#mp-scene-bom .sb-thumb.is-crop { padding: 0; background: #141414; }
+#mp-scene-bom .sb-thumb.is-crop canvas { object-fit: cover; }
+#mp-scene-bom .sb-num-badge {
+  position: absolute; top: 8px; left: 8px; z-index: 3;
+  height: 20px; min-width: 24px; padding: 0 6px; border-radius: 999px;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+#mp-scene-bom .sb-num-badge.tier-pbrmax { background: #33CD96; color: #000000; }
+#mp-scene-bom .sb-num-badge.tier-palace { background: #2FB1FF; color: #000000; }
+#mp-scene-bom .sb-num-badge.tier-unmatched { background: rgba(20, 20, 20, 0.82); color: #FFFFFF; }
 #mp-scene-bom .sb-check {
   position: absolute; top: 8px; right: 8px; z-index: 3;
   width: 24px; height: 24px; border-radius: 999px; padding: 0;
@@ -3517,8 +3550,9 @@ body.studio-open #related-note{display:none!important}
 #mp-scene-bom .sb-status {
   font-size: 11.5px; font-weight: 500; color: #5E5E5E; white-space: nowrap; flex-shrink: 0;
 }
-#mp-scene-bom .sb-status.is-hit { color: #0E8A5F; }
-#mp-scene-bom .sb-status.is-gap { color: #1B74B8; }
+#mp-scene-bom .sb-status.tier-pbrmax { color: #0E8A5F; }
+#mp-scene-bom .sb-status.tier-palace { color: #1B74B8; }
+#mp-scene-bom .sb-status.tier-unmatched { color: #848484; }
 
 #mp-scene-bom .sb-foot {
   height: 64px; flex-shrink: 0; padding: 0 24px;
@@ -10599,10 +10633,13 @@ function navTo(page, params) {
   }
 
   /* =========================================================
-     PURE-WHITE SCENE BOM WORKSPACE & DUAL HANDOFF ENGINE (v2.4)
+     PURE-WHITE SCENE BOM WORKSPACE & 3-TIER MATCHING ENGINE (v2.5)
+     - Tier 1 ('pbrmax'): PBRMAX 资产库命中 (3D 成品资产 · 绿框 · 可直接 MCP 推入引擎)
+     - Tier 2 ('palace'): 心灵宫殿命中 (2D 参考/四视图已就绪 · 蓝框 · 直接进工坊生 3D)
+     - Tier 3 ('unmatched'): 未命中 (原画真实裁切 · 虚线框 · 先补四视图再进工坊)
      - Inbound: pbrmax.atlas.scene_handoff.v1 (from Workshop #generate)
-     - Outbound 1: pbrmax.handoff.v2 -> Workshop (#generate) for gap/4-view/3D batch build
-     - Outbound 2: pbrmax.mcp.sceneBom.v1 -> MCP (#mcp) for direct UE5 / Blender scene pull
+     - Outbound 1: pbrmax.handoff.v2 -> Workshop (#generate)
+     - Outbound 2: pbrmax.mcp.sceneBom.v1 -> MCP (#mcp)
      ========================================================= */
   var SCENE_BOM_PRESETS = [
     {
@@ -10615,45 +10652,43 @@ function navTo(page, params) {
       items: [
         {
           itemId: 'sb_pavilion', title: '琉璃瓦方亭', role: 'architecture', countInScene: 1,
-          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          matchTier: 'pbrmax', sourceType: 'pbrmax_3d', assetKind: 'scan_3d', statusText: 'PBRMAX 资产库',
           assetId: 'landmark-pavilion', image: 'assets/landmarks/pavilion/front.png',
           referenceViews: ['assets/landmarks/pavilion/front.png','assets/landmarks/pavilion/left.png','assets/landmarks/pavilion/right.png','assets/landmarks/pavilion/back.png'],
-          poly: '420,92 592,76 666,142 644,316 446,318 408,150', cx: 536, cy: 176, checked: true
+          box: [412, 76, 250, 242], checked: true
+        },
+        {
+          itemId: 'sb_pine', title: '山道针叶松枝', role: 'foliage', countInScene: 4,
+          matchTier: 'pbrmax', sourceType: 'pbrmax_3d', assetKind: 'scan_3d', statusText: 'PBRMAX 资产库',
+          assetId: 'pbrmax-pine-01', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/01261bkvfqsG.png',
+          referenceViews: ['pbrmax_asset_samples/images/01_自然生态/01_森林植被/01261bkvfqsG.png'],
+          box: [684, 52, 246, 224], checked: true
         },
         {
           itemId: 'sb_gate', title: '朱漆青石院门', role: 'architecture', countInScene: 1,
-          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          matchTier: 'palace', sourceType: 'palace_2d', assetKind: 'four_view', statusText: '心灵宫殿',
           assetId: 'landmark-gate', image: 'assets/landmarks/gate/front.png',
           referenceViews: ['assets/landmarks/gate/front.png','assets/landmarks/gate/left.png','assets/landmarks/gate/right.png','assets/landmarks/gate/back.png'],
-          poly: '120,168 354,154 378,386 112,390', cx: 244, cy: 266, checked: true
-        },
-        {
-          itemId: 'sb_pine', title: '山道针叶古松', role: 'foliage', countInScene: 4,
-          sourceType: 'eco_plant', assetKind: 'scan_3d', statusText: 'Eco Plants 命中', isHit: true,
-          assetId: 'eco-pine-01', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/01261bkvfqsG.png',
-          referenceViews: ['pbrmax_asset_samples/images/01_自然生态/01_森林植被/01261bkvfqsG.png'],
-          poly: '690,46 894,58 932,262 720,276 672,148', cx: 808, cy: 158, checked: true
-        },
-        {
-          itemId: 'sb_fern', title: '湿润林下蕨丛', role: 'foliage', countInScene: 8,
-          sourceType: 'eco_plant', assetKind: 'scan_3d', statusText: 'Eco Plants 命中', isHit: true,
-          assetId: 'eco-fern-02', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/09k48RxkB2Bg.png',
-          referenceViews: ['pbrmax_asset_samples/images/01_自然生态/01_森林植被/09k48RxkB2Bg.png'],
-          poly: '660,348 920,336 944,492 648,498', cx: 794, cy: 416, checked: true
+          box: [112, 154, 264, 232], checked: true
         },
         {
           itemId: 'sb_rockarch', title: '风化砂岩山门石', role: 'nature', countInScene: 2,
-          sourceType: 'concept_2d', assetKind: 'four_view', statusText: '待补四视图', isHit: false,
+          matchTier: 'palace', sourceType: 'palace_2d', assetKind: 'four_view', statusText: '心灵宫殿',
           assetId: 'landmark-rockarch', image: 'assets/landmarks/rockarch/front.png',
           referenceViews: ['assets/landmarks/rockarch/front.png','assets/landmarks/rockarch/left.png','assets/landmarks/rockarch/right.png','assets/landmarks/rockarch/back.png'],
-          poly: '42,364 312,358 344,520 34,524', cx: 186, cy: 438, checked: true
+          box: [44, 362, 294, 162], checked: true
         },
         {
-          itemId: 'sb_lantern_gap', title: '异形铜制引路灯', role: 'prop', countInScene: 3,
-          sourceType: 'concept_2d', assetKind: 'scene_video_bom', statusText: '待补差', isHit: false,
-          assetId: 'scene-lamp', image: 'assets/everyday-cutouts/lamp/front.png',
-          referenceViews: ['assets/everyday-cutouts/lamp/front.png','assets/everyday-cutouts/lamp/left.png','assets/everyday-cutouts/lamp/right.png','assets/everyday-cutouts/lamp/back.png'],
-          poly: '458,342 572,340 582,506 452,508', cx: 516, cy: 422, checked: true
+          itemId: 'sb_steps_crop', title: '湿润苔藓石阶', role: 'environment', countInScene: 1,
+          matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+          useCrop: true, assetId: '', image: '', referenceViews: [],
+          box: [390, 344, 240, 178], checked: true
+        },
+        {
+          itemId: 'sb_shrub_crop', title: '山道崖壁灌丛', role: 'foliage', countInScene: 3,
+          matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+          useCrop: true, assetId: '', image: '', referenceViews: [],
+          box: [664, 326, 286, 188], checked: true
         }
       ]
     },
@@ -10667,86 +10702,125 @@ function navTo(page, params) {
       items: [
         {
           itemId: 'sb_clock', title: '铜顶砖砌钟楼', role: 'architecture', countInScene: 1,
-          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          matchTier: 'pbrmax', sourceType: 'pbrmax_3d', assetKind: 'scan_3d', statusText: 'PBRMAX 资产库',
           assetId: 'landmark-clocktower', image: 'assets/landmarks/clocktower/front.png',
           referenceViews: ['assets/landmarks/clocktower/front.png','assets/landmarks/clocktower/left.png','assets/landmarks/clocktower/right.png','assets/landmarks/clocktower/back.png'],
-          poly: '382,42 544,44 568,468 366,466', cx: 466, cy: 230, checked: true
+          box: [368, 44, 198, 412], checked: true
         },
         {
           itemId: 'sb_watertower', title: '铆接钢架水塔', role: 'architecture', countInScene: 1,
-          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          matchTier: 'pbrmax', sourceType: 'pbrmax_3d', assetKind: 'scan_3d', statusText: 'PBRMAX 资产库',
           assetId: 'landmark-watertower', image: 'assets/landmarks/watertower/front.png',
           referenceViews: ['assets/landmarks/watertower/front.png','assets/landmarks/watertower/left.png','assets/landmarks/watertower/right.png','assets/landmarks/watertower/back.png'],
-          poly: '672,72 886,82 874,412 664,408', cx: 774, cy: 238, checked: true
+          box: [668, 72, 224, 328], checked: true
         },
         {
-          itemId: 'sb_vine', title: '墙面攀爬常春藤', role: 'foliage', countInScene: 5,
-          sourceType: 'eco_plant', assetKind: 'scan_3d', statusText: 'Eco Plants 命中', isHit: true,
-          assetId: 'eco-vine-03', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/3GJbg6765C29.png',
-          referenceViews: ['pbrmax_asset_samples/images/01_自然生态/01_森林植被/3GJbg6765C29.png'],
-          poly: '76,184 268,176 286,374 68,380', cx: 176, cy: 274, checked: true
-        },
-        {
-          itemId: 'sb_relay_gap', title: '屋顶通信阵列塔', role: 'prop', countInScene: 1,
-          sourceType: 'concept_2d', assetKind: 'four_view', statusText: '待补四视图', isHit: false,
+          itemId: 'sb_relay', title: '屋顶通信阵列塔', role: 'prop', countInScene: 1,
+          matchTier: 'palace', sourceType: 'palace_2d', assetKind: 'four_view', statusText: '心灵宫殿',
           assetId: 'landmark-relay', image: 'assets/landmarks/relay/front.png',
           referenceViews: ['assets/landmarks/relay/front.png','assets/landmarks/relay/left.png','assets/landmarks/relay/right.png','assets/landmarks/relay/back.png'],
-          poly: '126,386 346,382 356,522 118,524', cx: 236, cy: 452, checked: true
+          box: [92, 160, 232, 228], checked: true
         },
         {
-          itemId: 'sb_chair_gap', title: '街角做旧折叠椅', role: 'prop', countInScene: 4,
-          sourceType: 'concept_2d', assetKind: 'scene_video_bom', statusText: '待补差', isHit: false,
-          assetId: 'scene-chair', image: 'assets/everyday-cutouts/chair/front.png',
-          referenceViews: ['assets/everyday-cutouts/chair/front.png','assets/everyday-cutouts/chair/left.png','assets/everyday-cutouts/chair/right.png','assets/everyday-cutouts/chair/back.png'],
-          poly: '620,418 824,414 834,530 612,532', cx: 722, cy: 472, checked: true
+          itemId: 'sb_shutter_crop', title: '旧式卷帘门铺面', role: 'architecture', countInScene: 2,
+          matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+          useCrop: true, assetId: '', image: '', referenceViews: [],
+          box: [96, 396, 256, 134], checked: true
+        },
+        {
+          itemId: 'sb_sign_crop', title: '街角锈蚀招牌架', role: 'prop', countInScene: 2,
+          matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+          useCrop: true, assetId: '', image: '', referenceViews: [],
+          box: [614, 410, 248, 126], checked: true
         }
       ]
     },
     {
       id: 'spatial_video',
       tabLabel: '参考视频 · 空间多帧',
-      title: '峡谷古城漫游 · 空间多帧视频 BOM',
+      title: '峡谷古城漫游 · 空间多帧拆解',
       mode: 'video',
       image: 'assets/live/banners/7_SCbr5gws.webp',
       styleAnchor: '空间多帧一致 · 写实石构与植被',
       frames: [
         { id: 'f0', label: '00:02 远景定场', image: 'assets/live/banners/7_SCbr5gws.webp', focusItemId: 'sb_vid_chapel' },
-        { id: 'f1', label: '00:06 中景拱构', image: 'assets/live/banners/8_SCx53s9i.webp', focusItemId: 'sb_vid_basalt' },
+        { id: 'f1', label: '00:06 中景崖构', image: 'assets/live/banners/8_SCx53s9i.webp', focusItemId: 'sb_vid_basalt' },
         { id: 'f2', label: '00:11 近景植被', image: 'assets/live/banners/4_SC1tgcxd.webp', focusItemId: 'sb_vid_moss' },
         { id: 'f3', label: '00:15 风格变体', image: 'assets/live/banners/5_SCyvqga7.webp', focusItemId: 'sb_vid_prop' }
       ],
       items: [
         {
           itemId: 'sb_vid_chapel', title: '石砌小礼拜堂', role: 'architecture', countInScene: 1,
-          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          matchTier: 'pbrmax', sourceType: 'pbrmax_3d', assetKind: 'scan_3d', statusText: 'PBRMAX 资产库',
           assetId: 'landmark-chapel', image: 'assets/landmarks/chapel/front.png',
           referenceViews: ['assets/landmarks/chapel/front.png','assets/landmarks/chapel/left.png','assets/landmarks/chapel/right.png','assets/landmarks/chapel/back.png'],
-          poly: '306,86 640,82 664,398 292,402', cx: 478, cy: 236, checked: true
+          box: [302, 84, 344, 308], checked: true
         },
         {
           itemId: 'sb_vid_basalt', title: '柱状玄武岩崖壁', role: 'nature', countInScene: 3,
-          sourceType: 'scan_3d', assetKind: 'scan_3d', statusText: '8K 实扫命中', isHit: true,
+          matchTier: 'pbrmax', sourceType: 'pbrmax_3d', assetKind: 'scan_3d', statusText: 'PBRMAX 资产库',
           assetId: 'landmark-basalt', image: 'assets/landmarks/basalt/front.png',
           referenceViews: ['assets/landmarks/basalt/front.png','assets/landmarks/basalt/left.png','assets/landmarks/basalt/right.png','assets/landmarks/basalt/back.png'],
-          poly: '46,162 270,152 288,488 40,492', cx: 164, cy: 320, checked: true
+          box: [46, 156, 232, 326], checked: true
         },
         {
-          itemId: 'sb_vid_moss', title: '崖壁苔藓灌木丛', role: 'foliage', countInScene: 6,
-          sourceType: 'eco_plant', assetKind: 'scan_3d', statusText: 'Eco Plants 命中', isHit: true,
-          assetId: 'eco-shrub-04', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/7iHNOEf58Nj1.png',
+          itemId: 'sb_vid_moss', title: '崖壁苔藓灌木', role: 'foliage', countInScene: 6,
+          matchTier: 'palace', sourceType: 'palace_2d', assetKind: 'four_view', statusText: '心灵宫殿',
+          assetId: 'pbrmax-shrub-04', image: 'pbrmax_asset_samples/images/01_自然生态/01_森林植被/7iHNOEf58Nj1.png',
           referenceViews: ['pbrmax_asset_samples/images/01_自然生态/01_森林植被/7iHNOEf58Nj1.png'],
-          poly: '696,174 934,166 948,448 688,452', cx: 818, cy: 308, checked: true
+          box: [688, 168, 254, 276], checked: true
         },
         {
-          itemId: 'sb_vid_prop', title: '异形定制铜炉道具', role: 'prop', countInScene: 2,
-          sourceType: 'concept_2d', assetKind: 'scene_video_bom', statusText: '待补差', isHit: false,
-          assetId: 'scene-mug', image: 'assets/everyday-cutouts/mug/front.png',
-          referenceViews: ['assets/everyday-cutouts/mug/front.png','assets/everyday-cutouts/mug/left.png','assets/everyday-cutouts/mug/right.png','assets/everyday-cutouts/mug/back.png'],
-          poly: '412,384 584,380 594,524 406,526', cx: 498, cy: 452, checked: true
+          itemId: 'sb_vid_prop', title: '画面局部异形构件', role: 'prop', countInScene: 2,
+          matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+          useCrop: true, assetId: '', image: '', referenceViews: [],
+          box: [406, 386, 198, 140], checked: true
         }
       ]
     }
   ];
+
+  function buildCustomUploadBomItems(title) {
+    var baseName = String(title || '当前原画').slice(0, 14);
+    return [
+      {
+        itemId: 'sb_up_01', title: '主体核心结构', role: 'architecture', countInScene: 1,
+        matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+        useCrop: true, assetId: '', image: '', referenceViews: [],
+        box: [286, 68, 356, 372], checked: true
+      },
+      {
+        itemId: 'sb_up_02', title: '左侧前景主体', role: 'nature', countInScene: 1,
+        matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+        useCrop: true, assetId: '', image: '', referenceViews: [],
+        box: [32, 186, 238, 294], checked: true
+      },
+      {
+        itemId: 'sb_up_03', title: '右侧背景主体', role: 'nature', countInScene: 1,
+        matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+        useCrop: true, assetId: '', image: '', referenceViews: [],
+        box: [668, 96, 286, 336], checked: true
+      },
+      {
+        itemId: 'sb_up_04', title: '前景地面局部', role: 'nature', countInScene: 1,
+        matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+        useCrop: true, assetId: '', image: '', referenceViews: [],
+        box: [248, 428, 256, 114], checked: true
+      },
+      {
+        itemId: 'sb_up_05', title: '中景局部道具', role: 'prop', countInScene: 1,
+        matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+        useCrop: true, assetId: '', image: '', referenceViews: [],
+        box: [524, 386, 152, 144], checked: true
+      },
+      {
+        itemId: 'sb_up_06', title: baseName + ' · 远景环境构型', role: 'environment', countInScene: 1,
+        matchTier: 'unmatched', sourceType: 'concept_crop', assetKind: 'scene_video_bom', statusText: '未命中',
+        useCrop: true, assetId: '', image: '', referenceViews: [],
+        box: [704, 424, 242, 118], checked: true
+      }
+    ];
+  }
 
   var sbState = {
     open: false,
@@ -10782,7 +10856,8 @@ function navTo(page, params) {
   function cloneBomItems(list) {
     return (list || []).map(function (it) {
       return Object.assign({}, it, {
-        referenceViews: Array.isArray(it.referenceViews) ? it.referenceViews.slice() : [it.image]
+        box: Array.isArray(it.box) ? it.box.slice() : [100, 100, 220, 180],
+        referenceViews: Array.isArray(it.referenceViews) ? it.referenceViews.slice() : (it.image ? [it.image] : [])
       });
     });
   }
@@ -10795,7 +10870,11 @@ function navTo(page, params) {
     sbState.frameIdx = 0;
     sbState.styleVar = 'base';
     sbState.hoverItemId = null;
-    sbState.items = cloneBomItems(preset.items);
+    if (sbState.customImage) {
+      sbState.items = cloneBomItems(buildCustomUploadBomItems(sbState.customTitle));
+    } else {
+      sbState.items = cloneBomItems(preset.items);
+    }
   }
 
   function getActiveBomPreset() {
@@ -10809,12 +10888,49 @@ function navTo(page, params) {
     return preset.image;
   }
 
+  function paintBomCropCanvas(canvasEl, srcUrl, box, onDataUrl) {
+    if (!canvasEl || !srcUrl || !box) return;
+    var im = new Image();
+    im.onload = function () {
+      var iw = im.naturalWidth || im.width;
+      var ih = im.naturalHeight || im.height;
+      if (!iw || !ih) return;
+      var sx = Math.max(0, Math.round((box[0] / 1000) * iw));
+      var sy = Math.max(0, Math.round((box[1] / 562) * ih));
+      var sw = Math.max(16, Math.min(iw - sx, Math.round((box[2] / 1000) * iw)));
+      var sh = Math.max(16, Math.min(ih - sy, Math.round((box[3] / 562) * ih)));
+      var ctx = canvasEl.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      var dstRatio = canvasEl.width / canvasEl.height;
+      var srcRatio = sw / sh;
+      var drawSx = sx, drawSy = sy, drawSw = sw, drawSh = sh;
+      if (srcRatio > dstRatio) {
+        drawSw = sh * dstRatio;
+        drawSx = sx + (sw - drawSw) / 2;
+      } else {
+        drawSh = sw / dstRatio;
+        drawSy = sy + (sh - drawSh) / 2;
+      }
+      ctx.drawImage(im, drawSx, drawSy, drawSw, drawSh, 0, 0, canvasEl.width, canvasEl.height);
+      if (typeof onDataUrl === 'function') {
+        try { onDataUrl(canvasEl.toDataURL('image/jpeg', 0.9)); } catch (_) {}
+      }
+    };
+    im.src = srcUrl;
+  }
+
   function syncBomHighlight(itemId) {
     sbState.hoverItemId = itemId || null;
     var modal = document.getElementById('mp-scene-bom-modal');
     if (!modal) return;
-    modal.querySelectorAll('.sb-poly').forEach(function (p) {
-      p.classList.toggle('is-hi', Boolean(itemId && p.dataset.sbId === itemId));
+    var svgEl = modal.querySelector('.sb-svg');
+    if (svgEl) svgEl.classList.toggle('has-hi', Boolean(itemId));
+    modal.querySelectorAll('.sb-box').forEach(function (b) {
+      b.classList.toggle('is-hi', Boolean(itemId && b.dataset.sbId === itemId));
+    });
+    modal.querySelectorAll('.sb-tag-g').forEach(function (g) {
+      g.classList.toggle('is-hi', Boolean(itemId && g.dataset.sbId === itemId));
     });
     modal.querySelectorAll('.sb-card').forEach(function (c) {
       c.classList.toggle('is-hi', Boolean(itemId && c.dataset.sbCard === itemId));
@@ -10825,13 +10941,15 @@ function navTo(page, params) {
       lbl.classList.remove('show');
       return;
     }
-    var it = sbState.items.find(function (x) { return x.itemId === itemId; });
+    var idx = sbState.items.findIndex(function (x) { return x.itemId === itemId; });
+    var it = idx >= 0 ? sbState.items[idx] : null;
     if (!it) { lbl.classList.remove('show'); return; }
-    lbl.classList.toggle('is-hit', Boolean(it.isHit));
-    lbl.style.left = (it.cx / 10) + '%';
-    lbl.style.top = (it.cy / 5.62) + '%';
-    lbl.innerHTML = '<span class="sb-pin-dot"></span>' + escapeAtlasText(it.title) + ' · ' + escapeAtlasText(it.statusText);
-    lbl.classList.add('show');
+    var cx = it.box[0] + it.box[2] / 2;
+    var cy = Math.max(44, it.box[1]);
+    lbl.className = 'sb-pin-label tier-' + it.matchTier + ' show';
+    lbl.style.left = (cx / 10) + '%';
+    lbl.style.top = (cy / 5.62) + '%';
+    lbl.innerHTML = '<span class="sb-pin-dot"></span>' + String(idx + 1).padStart(2, '0') + ' ' + escapeAtlasText(it.title) + ' · ' + escapeAtlasText(it.statusText);
   }
 
   function triggerBomScanAnim() {
@@ -10848,13 +10966,13 @@ function navTo(page, params) {
     var preset = getActiveBomPreset();
     var activeImg = getActiveBomCanvasImage();
     var selected = sbState.items.filter(function (x) { return x.checked; });
-    var scanCnt = selected.filter(function (x) { return x.sourceType === 'scan_3d'; }).length;
-    var ecoCnt = selected.filter(function (x) { return x.sourceType === 'eco_plant'; }).length;
-    var gapCnt = selected.filter(function (x) { return !x.isHit; }).length;
+    var pbrmaxCnt = selected.filter(function (x) { return x.matchTier === 'pbrmax'; }).length;
+    var palaceCnt = selected.filter(function (x) { return x.matchTier === 'palace'; }).length;
+    var unmatchedCnt = selected.filter(function (x) { return x.matchTier === 'unmatched'; }).length;
     var styleCls = sbState.styleVar === 'rain' ? ' is-rain' : (sbState.styleVar === 'mist' ? ' is-mist' : '');
 
     var framesBarHtml = '';
-    if (preset.mode === 'video' && Array.isArray(preset.frames)) {
+    if (!sbState.customImage && preset.mode === 'video' && Array.isArray(preset.frames)) {
       framesBarHtml =
         '<div class="sb-frames-bar">' +
           '<div class="sb-frames-list">' +
@@ -10869,19 +10987,36 @@ function navTo(page, params) {
           '</div>' +
         '</div>';
     } else {
-      framesBarHtml = '<div class="sb-left-hint">悬停画面或右侧资产卡片可双向定位贴边轮廓，已命中资产可零积分复用。</div>';
+      framesBarHtml =
+        '<div class="sb-legend">' +
+          '<span class="sb-leg-item"><span class="sb-leg-sw tier-pbrmax"></span>PBRMAX 资产库（3D 现成）</span>' +
+          '<span class="sb-leg-item"><span class="sb-leg-sw tier-palace"></span>心灵宫殿（2D/四视图）</span>' +
+          '<span class="sb-leg-item"><span class="sb-leg-sw tier-unmatched"></span>未命中（原画裁切待创作）</span>' +
+        '</div>';
     }
 
-    var svgPolysHtml = sbState.items.map(function (it) {
-      return '<polygon class="sb-poly' + (it.isHit ? ' is-hit' : '') + '" data-sb-id="' + escapeAtlasText(it.itemId) + '" points="' + escapeAtlasText(it.poly) + '"></polygon>';
+    var svgBoxesHtml = sbState.items.map(function (it, idx) {
+      var num = String(idx + 1).padStart(2, '0');
+      var b = it.box || [100, 100, 200, 160];
+      var tCls = 'tier-' + it.matchTier;
+      return '<rect class="sb-box ' + tCls + '" data-sb-id="' + escapeAtlasText(it.itemId) + '" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="4"></rect>' +
+        '<g class="sb-tag-g" data-sb-id="' + escapeAtlasText(it.itemId) + '">' +
+          '<rect class="sb-tag-bg ' + tCls + '" x="' + (b[0] + 6) + '" y="' + (b[1] + 6) + '" width="26" height="18" rx="9"></rect>' +
+          '<text class="sb-tag-txt ' + tCls + '" x="' + (b[0] + 19) + '" y="' + (b[1] + 15) + '">' + num + '</text>' +
+        '</g>';
     }).join('');
 
-    var cardsHtml = sbState.items.map(function (it) {
-      var stCls = it.isHit ? ' is-hit' : (it.assetKind === 'scene_video_bom' ? ' is-gap' : '');
-      var ctaLbl = it.isHit ? '查看实扫' : (it.statusText === '四视图已就绪' ? '精修四视图' : '补全四视图');
+    var cardsHtml = sbState.items.map(function (it, idx) {
+      var num = String(idx + 1).padStart(2, '0');
+      var tCls = 'tier-' + it.matchTier;
+      var ctaLbl = it.matchTier === 'pbrmax' ? '查看 3D 资产' : (it.matchTier === 'palace' ? '查看参考图' : '补全四视图');
+      var thumbInner = it.useCrop
+        ? '<canvas width="320" height="240" data-sb-crop-cv="' + escapeAtlasText(it.itemId) + '"></canvas>'
+        : '<img src="' + escapeAtlasText(it.image) + '" alt="' + escapeAtlasText(it.title) + '" />';
       return '<article class="sb-card' + (it.checked ? ' is-checked' : '') + '" data-sb-card="' + escapeAtlasText(it.itemId) + '">' +
-        '<div class="sb-thumb">' +
-          '<img src="' + escapeAtlasText(it.image) + '" alt="' + escapeAtlasText(it.title) + '" />' +
+        '<div class="sb-thumb' + (it.useCrop ? ' is-crop' : '') + '">' +
+          thumbInner +
+          '<span class="sb-num-badge ' + tCls + '">' + num + '</span>' +
           '<button type="button" class="sb-check" data-sb-toggle="' + escapeAtlasText(it.itemId) + '" aria-pressed="' + (it.checked ? 'true' : 'false') + '" aria-label="勾选 ' + escapeAtlasText(it.title) + '">' +
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>' +
           '</button>' +
@@ -10889,7 +11024,7 @@ function navTo(page, params) {
         '</div>' +
         '<div class="sb-meta">' +
           '<span class="sb-name">' + escapeAtlasText(it.title) + '</span>' +
-          '<span class="sb-status' + stCls + '">' + escapeAtlasText(it.statusText) + '</span>' +
+          '<span class="sb-status ' + tCls + '">' + escapeAtlasText(it.statusText) + '</span>' +
         '</div>' +
       '</article>';
     }).join('');
@@ -10916,7 +11051,7 @@ function navTo(page, params) {
           '<div class="sb-canvas-wrap">' +
             '<img class="sb-canvas-img' + styleCls + '" src="' + escapeAtlasText(activeImg) + '" alt="' + escapeAtlasText(sbState.customTitle || preset.title) + '" />' +
             '<div class="sb-scan-beam" aria-hidden="true"></div>' +
-            '<svg class="sb-svg" viewBox="0 0 1000 562" preserveAspectRatio="none" aria-hidden="true">' + svgPolysHtml + '</svg>' +
+            '<svg class="sb-svg" viewBox="0 0 1000 562" preserveAspectRatio="none" aria-hidden="true">' + svgBoxesHtml + '</svg>' +
             '<div class="sb-pin-label" id="sb-pin-label" aria-hidden="true"></div>' +
           '</div>' +
           framesBarHtml +
@@ -10924,7 +11059,7 @@ function navTo(page, params) {
         '<section class="sb-right">' +
           '<div class="sb-summary">' +
             '<span>已选 <strong>' + selected.length + ' / ' + sbState.items.length + '</strong> 项</span>' +
-            '<span>8K 实扫 <strong>' + scanCnt + '</strong> · Eco Plants <strong>' + ecoCnt + '</strong> · 待补差 <strong>' + gapCnt + '</strong></span>' +
+            '<span>PBRMAX 资产库 <strong>' + pbrmaxCnt + '</strong> · 心灵宫殿 <strong>' + palaceCnt + '</strong> · 未命中 <strong>' + unmatchedCnt + '</strong></span>' +
           '</div>' +
           '<div class="sb-grid-scroll"><div class="sb-grid">' + cardsHtml + '</div></div>' +
         '</section>' +
@@ -10936,11 +11071,22 @@ function navTo(page, params) {
         '<div class="sb-foot-r">' +
           '<button type="button" class="sb-btn-sec" id="sb-send-mcp-btn"' + (selected.length ? '' : ' disabled') + '>通过 MCP 推入 UE5 / Blender</button>' +
           '<button type="button" class="sb-btn-pri" id="sb-send-ws-btn"' + (selected.length ? '' : ' disabled') + '>' +
-            '<span>' + (gapCnt > 0 ? '导入工坊补差建 3D' : '导入工坊批量建 3D') + ' (' + selected.length + ')</span>' +
+            '<span>' + (unmatchedCnt > 0 ? '导入工坊补差建 3D' : '导入工坊批量建 3D') + ' (' + selected.length + ')</span>' +
             '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5"/></svg>' +
           '</button>' +
         '</div>' +
       '</footer>';
+
+    // Render real Canvas crops directly from the active reference image for crop-based items
+    modal.querySelectorAll('[data-sb-crop-cv]').forEach(function (cv) {
+      var id = cv.getAttribute('data-sb-crop-cv');
+      var it = sbState.items.find(function (x) { return x.itemId === id; });
+      if (!it) return;
+      paintBomCropCanvas(cv, activeImg, it.box, function (dataUrl) {
+        it.cropDataUrl = dataUrl;
+        if (!it.image) it.image = dataUrl;
+      });
+    });
 
     // Bind events cleanly
     var closeBtn = modal.querySelector('#sb-close-btn');
@@ -10969,11 +11115,11 @@ function navTo(page, params) {
         renderSceneBom(false);
       };
     });
-    modal.querySelectorAll('.sb-poly').forEach(function (poly) {
-      var id = poly.dataset.sbId;
-      poly.onmouseenter = function () { syncBomHighlight(id); };
-      poly.onmouseleave = function () { syncBomHighlight(null); };
-      poly.onclick = function () {
+    modal.querySelectorAll('.sb-box').forEach(function (boxEl) {
+      var id = boxEl.dataset.sbId;
+      boxEl.onmouseenter = function () { syncBomHighlight(id); };
+      boxEl.onmouseleave = function () { syncBomHighlight(null); };
+      boxEl.onclick = function () {
         var card = modal.querySelector('.sb-card[data-sb-card="' + id + '"]');
         if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         syncBomHighlight(id);
@@ -10998,7 +11144,7 @@ function navTo(page, params) {
         var id = btn.getAttribute('data-sb-refine');
         var it = sbState.items.find(function (x) { return x.itemId === id; });
         if (!it) return;
-        if (it.isHit && it.assetId && window.PBRMAX_STORE.get(it.assetId)) {
+        if ((it.matchTier === 'pbrmax' || it.matchTier === 'palace') && it.assetId && window.PBRMAX_STORE.get(it.assetId)) {
           closeSceneBom();
           openInspector(it.assetId, false);
           return;
@@ -11008,22 +11154,26 @@ function navTo(page, params) {
           if (bomRoot) { bomRoot.classList.remove('open'); bomRoot.setAttribute('aria-hidden', 'true'); }
           document.body.classList.remove('bd-open');
           sbScrollLock(false);
+          var seedImg = it.cropDataUrl || it.image || activeImg;
           window.__openStudioForBreakdownItem({
             itemId: it.itemId,
             title: it.title,
-            image: it.image,
-            views: it.referenceViews,
-            initStage: it.statusText === '四视图已就绪' ? 4 : 1,
+            image: seedImg,
+            views: (it.referenceViews && it.referenceViews.length >= 4) ? it.referenceViews : [seedImg, seedImg, seedImg, seedImg],
+            initStage: it.matchTier === 'palace' ? 4 : 1,
             onConfirm: function (res) {
               if (res && res.views && res.views.length >= 4) {
                 it.referenceViews = res.views.slice();
-                it.image = res.views[0] || it.image;
+                it.image = res.views[0] || seedImg;
+                it.useCrop = false;
+                it.matchTier = 'palace';
+                it.sourceType = 'palace_2d';
                 it.assetKind = 'four_view';
-                it.statusText = '四视图已就绪';
+                it.statusText = '心灵宫殿 · 已补全';
                 it.checked = true;
               }
               reopenSceneBomAfterStudio();
-              toast('已将「' + it.title + '」四视图回写至场景 BOM', 'success');
+              toast('已将「' + it.title + '」洗图四视图回写至场景清单', 'success');
             },
             onCancel: function () {
               reopenSceneBomAfterStudio();
@@ -11037,7 +11187,7 @@ function navTo(page, params) {
     if (addClBtn) {
       addClBtn.onclick = function () {
         var ids = selected.map(function (x) { return x.assetId; }).filter(function (aid) { return aid && window.PBRMAX_STORE.get(aid); });
-        if (!ids.length) return toast('请先勾选至少 1 项场景资产', 'warn');
+        if (!ids.length) return toast('当前所选多为未命中裁切项，可先补全四视图或直接导入工坊', 'info');
         var curList = loadBookmarks();
         var added = 0;
         ids.forEach(function (aid) {
@@ -11061,20 +11211,21 @@ function navTo(page, params) {
           from: 'atlas_scene_bom',
           projectId: 'bom_' + Date.now(),
           projectTitle: sbState.customTitle || preset.title,
-          sourceMode: preset.mode,
+          sourceMode: sbState.customImage ? 'concept' : preset.mode,
           sourceImage: activeImg,
           createdAt: Date.now(),
-          summary: { total: selected.length, scan3d: scanCnt, ecoPlants: ecoCnt, gap: gapCnt },
+          summary: { total: selected.length, pbrmax3d: pbrmaxCnt, palace2d: palaceCnt, unmatched: unmatchedCnt },
           items: selected.map(function (it) {
             return {
               itemId: it.itemId,
               assetId: it.assetId || it.itemId,
               title: it.title,
+              matchTier: it.matchTier,
               sourceType: it.sourceType,
               assetKind: it.assetKind,
               status: it.statusText,
               countInScene: it.countInScene || 1,
-              image: it.image
+              image: it.cropDataUrl || it.image || activeImg
             };
           })
         };
@@ -11084,7 +11235,7 @@ function navTo(page, params) {
           localStorage.setItem(mcpKey, JSON.stringify(bomPayload));
         } catch (_) {}
         closeSceneBom();
-        toast('已携带 ' + selected.length + ' 项场景 BOM 清单前往 MCP（可在 UE5 / Blender 中拉取）', 'info');
+        toast('已携带 ' + selected.length + ' 项场景清单前往 MCP（可在 UE5 / Blender 中拉取）', 'info');
         navTo('mcp', { sceneBom: true, count: selected.length });
       };
     }
@@ -11093,7 +11244,6 @@ function navTo(page, params) {
     if (wsBtn) {
       wsBtn.onclick = function () {
         if (!selected.length) return;
-        // Also sync matched library IDs into active Creation List (up to 10)
         var curList = loadBookmarks();
         selected.forEach(function (it) {
           if (it.assetId && window.PBRMAX_STORE.get(it.assetId) && curList.indexOf(it.assetId) === -1 && curList.length < MAX_CREATION_LIST) {
@@ -11108,22 +11258,24 @@ function navTo(page, params) {
           version: 2,
           from: 'atlas_breakdown',
           batchId: batchId,
-          projectId: 'proj_' + preset.id,
+          projectId: 'proj_' + (sbState.customImage ? 'custom' : preset.id),
           projectTitle: sbState.customTitle || preset.title,
           sourceConceptThumb: activeImg,
           styleAnchor: preset.styleAnchor,
           items: selected.map(function (it) {
+            var imgSrc = it.cropDataUrl || it.image || activeImg;
             return {
               itemId: it.itemId,
               title: it.title,
               role: it.role || 'prop',
               countInScene: it.countInScene || 1,
+              matchTier: it.matchTier,
               sourceType: it.sourceType,
               assetKind: it.assetKind,
-              recommendedRoute: it.isHit ? 'reuse_library' : 'generate_3d',
+              recommendedRoute: it.matchTier === 'pbrmax' ? 'reuse_library' : (it.matchTier === 'palace' ? 'generate_3d' : 'crop_to_4view'),
               assetId: it.assetId || it.itemId,
-              image: it.image,
-              referenceViews: it.referenceViews || [it.image],
+              image: imgSrc,
+              referenceViews: (it.referenceViews && it.referenceViews.length) ? it.referenceViews : [imgSrc],
               prompt: it.title + ' · ' + preset.styleAnchor,
               worldTags: { style: preset.styleAnchor }
             };
@@ -11134,7 +11286,7 @@ function navTo(page, params) {
           sessionStorage.setItem(key, JSON.stringify(handoff));
         } catch (_) {}
         closeSceneBom();
-        toast('已打包 ' + selected.length + ' 项场景 BOM 前往工坊批量建 3D', 'success');
+        toast('已打包 ' + selected.length + ' 项场景清单前往工坊批量建 3D', 'success');
         navTo('generate', { from: 'atlas_breakdown', batchId: batchId });
       };
     }
@@ -11229,7 +11381,7 @@ function navTo(page, params) {
         var url = URL.createObjectURL(f);
         loadBomPreset('temple_path', { title: f.name.replace(/\.[^.]+$/, ''), image: url });
         renderSceneBom(true);
-        toast('已完成原画元素识别与 8K 实扫 / Eco Plants 比对', 'success');
+        toast('已完成原画识别，已按 PBRMAX 资产库 / 心灵宫殿 / 未命中分类', 'success');
       });
     }
     document.addEventListener('keydown', function (e) {

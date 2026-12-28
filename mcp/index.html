@@ -2101,7 +2101,7 @@ a { color: inherit; }
     openAuditId: null,
     tokens: [
       { id: 'tok-1', name: 'UE5 / Blender 本地管线主密钥', prefix: 'pmx_ent_live_9f3a••••c812', raw: 'pmx_ent_live_9f3a8d20e41b77c812', scope: '检索 · 换肤 · 变体 · OpenUSD 导出', lastUsed: '2 分钟前' },
-      { id: 'tok-2', name: 'Claude / Cursor 日常检索密钥', prefix: 'pmx_ent_live_4b1d••••a09e', raw: 'pmx_ent_live_4b1d7c09e2aa31a09e', scope: '双品牌检索 · 3DGS 预览', lastUsed: '今天 10:18' }
+      { id: 'tok-2', name: 'Claude / Cursor 日常检索密钥', prefix: 'pmx_ent_live_4b1d••••a09e', raw: 'pmx_ent_live_4b1d7c09e2aa31a09e', scope: 'PBRMAX 检索 · 3DGS 预览', lastUsed: '今天 10:18' }
     ],
     auditLogs: [
       {
@@ -2139,9 +2139,9 @@ a { color: inherit; }
       },
       {
         id: 'log-104',
-        tool: 'search_dual_track_assets',
+        tool: 'search_pbrmax_assets',
         client: 'Claude Desktop',
-        summary: '双品牌库检索：PBRMax 8K 古建石阶 + Eco Plants 禅意松竹',
+        summary: 'PBRMAX 资产库检索：8K 古建石阶与配套禅意松竹',
         credits: 0,
         status: 'free',
         reason: '检索与 3DGS 试景免费调用',
@@ -2153,10 +2153,10 @@ a { color: inherit; }
 
   var STANDARD_TOOLS = [
     {
-      name: 'search_dual_track_assets',
-      role: '检索双品牌库',
-      desc: '同时检索 PBRMax 8K 实扫建筑/器物与 Eco Plants 生态植物，返回真实厘米尺度、LOD 与授权类型。',
-      example: '用 search_dual_track_assets 检索宋代古建石阶（PBRMax）与配套禅意松竹（Eco Plants）'
+      name: 'search_pbrmax_assets',
+      role: '检索 PBRMAX 资产库',
+      desc: '统一检索 PBRMAX 资产库中的 8K 实扫建筑、器物、生态植物、岩石与 PBR 材质，返回真实厘米尺度、LOD 与授权类型。',
+      example: '用 search_pbrmax_assets 检索宋代古建石阶与配套禅意松竹（均属 PBRMAX 资产库 8K 实扫）'
     },
     {
       name: 'apply_pbr_material_and_weathering',
@@ -2184,9 +2184,9 @@ a { color: inherit; }
       title: '江南雨巷 · 场景拆解 BOM',
       source: '来自心灵宫殿（#atlas）',
       totalCount: 14,
-      scanCount: 8,
-      ecoCount: 4,
-      aiFillCount: 2,
+      pbrmax3dCount: 8,
+      palace2dCount: 4,
+      unmatchedCount: 2,
       credits: 180,
       certNo: 'PBRMAX-ENT-BOM-2026-8412'
     },
@@ -2195,9 +2195,9 @@ a { color: inherit; }
       title: '宋代禅院 · 工坊补差 BOM',
       source: '来自工坊（#generate）',
       totalCount: 9,
-      scanCount: 5,
-      ecoCount: 3,
-      aiFillCount: 1,
+      pbrmax3dCount: 5,
+      palace2dCount: 3,
+      unmatchedCount: 1,
       credits: 115,
       certNo: 'PBRMAX-ENT-BOM-2026-9035'
     }
@@ -3259,19 +3259,21 @@ a { color: inherit; }
       var obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (obj && (obj.title || obj.items || obj.id)) {
         var items = Array.isArray(obj.items) ? obj.items : [];
-        var scanC = obj.scanCount != null ? obj.scanCount : items.filter(function (x) { return x.kind === 'scan_3d'; }).length;
-        var ecoC = obj.ecoCount != null ? obj.ecoCount : items.filter(function (x) { return x.kind === 'eco_plant'; }).length;
-        var aiC = obj.aiFillCount != null ? obj.aiFillCount : Math.max(0, items.length - scanC - ecoC);
+        var sum = obj.summary || {};
+        var pbrmaxC = obj.pbrmax3dCount != null ? obj.pbrmax3dCount : (sum.pbrmax3d != null ? sum.pbrmax3d : items.filter(function (x) { return x.matchTier === 'pbrmax' || x.sourceType === 'pbrmax_3d'; }).length);
+        var palaceC = obj.palace2dCount != null ? obj.palace2dCount : (sum.palace2d != null ? sum.palace2d : items.filter(function (x) { return x.matchTier === 'palace' || x.sourceType === 'palace_2d'; }).length);
+        var unmC = obj.unmatchedCount != null ? obj.unmatchedCount : (sum.unmatched != null ? sum.unmatched : Math.max(0, items.length - pbrmaxC - palaceC));
+        var totC = obj.totalCount || sum.total || items.length || (pbrmaxC + palaceC + unmC);
         return {
-          id: obj.id || 'BOM-LIVE-01',
-          title: obj.title || '已接收的场景 BOM 清单',
+          id: obj.id || obj.projectId || 'BOM-LIVE-01',
+          title: obj.title || obj.projectTitle || '已接收的场景 BOM 清单',
           source: obj.source || '来自心灵宫殿 / 工坊透传',
-          totalCount: obj.totalCount || items.length || (scanC + ecoC + aiC) || 12,
-          scanCount: scanC || 7,
-          ecoCount: ecoC || 3,
-          aiFillCount: aiC || 2,
+          totalCount: totC,
+          pbrmax3dCount: pbrmaxC,
+          palace2dCount: palaceC,
+          unmatchedCount: unmC,
           credits: obj.credits || 160,
-          certNo: obj.certNo || ('PBRMAX-ENT-' + (obj.id || 'BOM-2026-LIVE'))
+          certNo: obj.certNo || ('PBRMAX-ENT-' + (obj.id || obj.projectId || 'BOM-2026-LIVE'))
         };
       }
     } catch (_) {}
@@ -3339,7 +3341,7 @@ a { color: inherit; }
       ue5: { name: 'Unreal Engine 5', fmt: 'openusd_nanite_8k', cmd: 'export_openusd_scene_package(bom_id="' + bom.id + '", target="ue5_nanite", textures="8k_pbr", space="' + sp.mode + '")' },
       blender: { name: 'Blender 4.3', fmt: 'openusd_blender_4k', cmd: 'export_openusd_scene_package(bom_id="' + bom.id + '", target="blender_4_3", auto_lighting=true, space="' + sp.mode + '")' },
       claude: { name: 'Claude', fmt: 'mcp_prompt', cmd: '请调用 PBRMAX MCP 的 export_openusd_scene_package 工具，拉取场景清单 ' + bom.id + '（' + bom.title + '，共 ' + bom.totalCount + ' 件）的 OpenUSD 场景包与 8K 贴图清单，并按真实厘米尺度导入本地引擎。' },
-      cursor: { name: 'Cursor', fmt: 'mcp_prompt', cmd: '@pbrmax 调用 export_openusd_scene_package 拉取 ' + bom.id + '（PBRMax 实扫 ' + bom.scanCount + ' + Eco Plants ' + bom.ecoCount + ' + 补差 ' + bom.aiFillCount + '），输出 OpenUSD 场景装配清单。' }
+      cursor: { name: 'Cursor', fmt: 'mcp_prompt', cmd: '@pbrmax 调用 export_openusd_scene_package 拉取 ' + bom.id + '（PBRMAX 资产库 3D ' + bom.pbrmax3dCount + ' + 心灵宫殿 2D ' + bom.palace2dCount + ' + 未命中补差 ' + bom.unmatchedCount + '），输出 OpenUSD 场景装配清单。' }
     };
     var tInfo = tgtMap[state.bomTarget] || tgtMap.ue5;
     var isEnt = sp.mode === 'enterprise';
@@ -3371,7 +3373,7 @@ a { color: inherit; }
           '<span class="bom-sim-tag">原型模拟态</span>' +
         '</div>' +
         '<div class="bom-kv"><span class="bom-kv-k">授权主体</span><span class="bom-kv-v">' + escHtml(licHolder) + '</span></div>' +
-        '<div class="bom-kv"><span class="bom-kv-k">资产明细构成</span><span class="bom-kv-v">CLEAN-IP 实扫 ' + bom.scanCount + ' · Eco Plants ' + bom.ecoCount + ' · AI 补差 ' + bom.aiFillCount + '</span></div>' +
+        '<div class="bom-kv"><span class="bom-kv-k">资产明细构成</span><span class="bom-kv-v">PBRMAX 资产库 3D ' + bom.pbrmax3dCount + ' · 心灵宫殿 2D ' + bom.palace2dCount + ' · 未命中补差 ' + bom.unmatchedCount + '</span></div>' +
         '<div class="bom-kv"><span class="bom-kv-k">整包合计与凭证号</span><span class="bom-kv-v mono"><span class="num-y">' + bom.credits + '</span> 积分 · ' + escHtml(bom.certNo) + '</span></div>' +
         '<p class="bom-honest-note">边界声明：当前复制的是 OpenUSD 场景拉取配置与授权摘要原型预览，尚未向本地 UE5/Blender 写入二进制资产包；正式生产包与具备法律效力的签章凭证将在站内结算核验后生成。</p>' +
       '</div>';
