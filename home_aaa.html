@@ -4,877 +4,1028 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
 <title>PBRMAX · 把时间留给创意，把质感交给 PBRMAX</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-<script src="pbrmax_real_catalog.js?v=2"></script>
-<script src="pbrmax_live_media.js?v=1"></script>
+<script src="pbrmax_real_catalog.js?v=3"></script>
+<script src="pbrmax_live_media.js?v=2"></script>
 <style>
+@font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Bold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@property --rim-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 :root {
-  --canvas: #0D0D0D;
-  --tonal: #171717;
-  --tonal-2: #1F1F1F;
-  --tonal-hover: #242424;
-  --hairline: rgba(255, 255, 255, 0.10);
-  --hairline-strong: rgba(255, 255, 255, 0.22);
+  /* strict neutral greys (R = G = B), see AGENTS.md */
+  --bg: #000000;
+  --s1: #0B0B0B;
+  --s2: #121212;
+  --s3: #1A1A1A;
+  --line: rgba(255,255,255,0.08);
+  --line-2: rgba(255,255,255,0.14);
   --t1: #FFFFFF;
-  --t2: #A3A3A3;
-  --t3: #6E6E6E;
+  --t2: rgba(255,255,255,0.64);
+  --t3: rgba(255,255,255,0.52);
+  --brand-a: #33CD96;
+  --brand-b: #2FB1FF;
   --yellow: #FAE319;
-  --sans: "PingFang SC", "Geist", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --r-xs: 8px; --r-sm: 12px; --r-lg: 20px; --r-xl: 24px; --r-pill: 999px;
+  --sans: "PBRMAXSans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
-  margin: 0; padding: 0; background: var(--canvas); color: var(--t1);
+  margin: 0; padding: 0; background: var(--bg); color: var(--t1);
   font-family: var(--sans); font-size: 15px; line-height: 1.6;
   -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
-button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
 input { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+h1, h2, .closing-h { text-wrap: balance; }
+p, .lead, .b-d, .br-d, .case-d, .lic-v, .step-d, .pack-d { text-wrap: pretty; }
+html:lang(ja) body { word-break: auto-phrase; line-break: strict; }
+:focus-visible { outline: 2px solid var(--brand-b); outline-offset: 3px; border-radius: var(--r-xs); }
 .mono { font-family: var(--mono); }
-.yellow { color: var(--yellow); font-family: var(--mono); font-weight: 600; }
+.num, .mono, .pts { font-variant-numeric: tabular-nums; }
+.pts { color: var(--yellow); font-family: var(--mono); font-weight: 600; }
 
-/* Standalone fallback nav (auto-hidden inside shell) */
+/* Standalone fallback nav (hidden inside the shell) */
 .nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 56px; padding: 0 28px;
-  background: rgba(13,13,13,0.85); backdrop-filter: blur(14px);
-  display: flex; align-items: center; justify-content: space-between;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 54px; padding: 0 28px;
+  background: rgba(0,0,0,0.86); display: flex; align-items: center; gap: 32px;
 }
-.nav-left { display: flex; align-items: center; gap: 32px; height: 100%; }
-.brand { font-weight: 600; font-size: 15px; letter-spacing: 0.04em; }
-.tabs { display: flex; align-items: center; gap: 22px; }
-.tab { font-size: 13.5px; color: var(--t2); transition: color 140ms; }
-.tab:hover { color: var(--t1); }
+.nav img { height: 15px; filter: invert(1); }
+.nav-tabs { display: flex; gap: 24px; }
+.nav-tabs button { font-size: 14px; color: var(--t2); transition: color 160ms var(--ease); }
+.nav-tabs button:hover { color: var(--t1); }
+html:not([data-in-shell]) .hero { padding-top: 136px; }
 
-/* OpenAI-style Full-Pill Buttons */
-.pill-primary {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  height: 44px; padding: 0 24px; border-radius: 9999px;
-  background: #FFFFFF; color: #0D0D0D; font-size: 14.5px; font-weight: 600;
-  transition: background 150ms, transform 150ms; white-space: nowrap;
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  flex: none; height: 44px; padding: 0 24px; border-radius: var(--r-pill); white-space: nowrap;
+  font-size: 14.5px; font-weight: 600;
+  transition: transform 200ms var(--ease), color 200ms var(--ease), background-color 200ms var(--ease), border-color 200ms var(--ease);
 }
-.pill-primary:hover { background: #E6E6E6; transform: translateY(-1px); }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: #F4F5F7; color: #0B0B0B; }
+.btn-primary::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand-a), var(--brand-b));
+  transform: translateX(-101%); transition: transform 240ms var(--ease);
+}
+.btn-primary:hover { color: #FFFFFF; }
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-ghost { box-shadow: inset 0 0 0 1px var(--line-2); color: var(--t1); font-weight: 500; }
+.btn-ghost:hover { background: rgba(255,255,255,0.06); }
+.btn-sm { height: 36px; padding: 0 16px; font-size: 13px; }
+.link-arrow { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--t2); transition: color 160ms var(--ease), gap 200ms var(--ease); }
+.link-arrow:hover { color: var(--t1); gap: 10px; }
 
-.pill-outline {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  height: 44px; padding: 0 22px; border-radius: 9999px;
-  background: transparent; border: 1px solid var(--hairline-strong); color: #FFFFFF;
-  font-size: 14.5px; font-weight: 500;
-  transition: background 150ms, border-color 150ms; white-space: nowrap;
-}
-.pill-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.36); }
+/* ---------- Layout ---------- */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+.sec { padding: 152px 0 0; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--t3); }
+.h2 { margin: 16px 0 0; font-size: 48px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.14; }
+.lead { margin: 18px 0 0; font-size: 17px; line-height: 1.7; color: var(--t2); max-width: 560px; }
+.sec-head { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: end; margin-bottom: 56px; }
+.sec-head .lead { margin: 0; }
+.sec-head-r { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.dim-2 { color: rgba(255,255,255,0.52); }
 
-.pill-sm { height: 36px; padding: 0 18px; font-size: 13px; }
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+.d1 { transition-delay: 60ms; } .d2 { transition-delay: 120ms; } .d3 { transition-delay: 180ms; }
 
-/* Container & Generous Editorial Spacing */
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
-.sec { padding: 120px 0 0; }
+.card {
+  position: relative; border-radius: var(--r-lg); background: var(--s1); overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+button.card { transition: background-color 200ms var(--ease), box-shadow 200ms var(--ease); }
+button.card:hover { background: var(--s2); box-shadow: inset 0 0 0 1px var(--line-2); }
 
-/* Scroll reveal */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 600ms ease, transform 600ms cubic-bezier(0.22,1,0.36,1); }
-.reveal.in { opacity: 1; transform: translateY(0); }
+/* ========== 1. HERO ========== */
+.hero { position: relative; padding: 88px 0 0; text-align: center; }
+.announce {
+  display: inline-flex; align-items: center; gap: 12px; height: 34px; padding: 0 6px 0 16px; border-radius: var(--r-pill);
+  background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; color: var(--t2);
+  transition: background-color 200ms var(--ease);
+}
+.announce:hover { background: var(--s2); }
+.announce b { color: var(--t1); font-weight: 600; }
+.announce .go { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill); background: var(--s3); color: var(--t1); font-size: 12px; }
+.hero-h1 { margin: 28px auto 0; max-width: 920px; font-size: 76px; font-weight: 600; letter-spacing: -0.045em; line-height: 1.08; }
+.hero-h1 .l2 { color: rgba(255,255,255,0.56); }
+.hero-sub { margin: 24px auto 0; max-width: 640px; font-size: 18px; line-height: 1.65; color: var(--t2); }
 
-/* ========================
-   1. CENTERED EDITORIAL HERO + PEEKING 3D LIVE STAGE
-======================== */
-.hero {
-  padding: 76px 0 0;
-  text-align: center;
+.search {
+  position: relative; margin: 40px auto 0; max-width: 680px; height: 60px; border-radius: var(--r-pill);
+  display: flex; align-items: center; gap: 12px; padding: 0 6px 0 22px;
+  background: var(--s2); box-shadow: inset 0 0 0 1px var(--line-2);
 }
-.hero-h1 {
-  margin: 0 auto; max-width: 780px;
-  font-size: 62px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.12;
-  color: var(--t1);
+.search::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--rim-angle), transparent 0deg, var(--brand-a) 40deg, var(--brand-b) 90deg, transparent 140deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 240ms var(--ease); animation: rim 4.5s linear infinite;
 }
-.hero-sub {
-  margin: 22px auto 0; max-width: 600px;
-  font-size: 17px; line-height: 1.65; color: var(--t2); font-weight: 400;
-}
-.hero-ctas {
-  margin-top: 30px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
-}
+.search:focus-within::before { opacity: 1; }
+@keyframes rim { to { --rim-angle: 360deg; } }
+.search svg { width: 20px; height: 20px; color: var(--t3); flex: none; }
+.search input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; font-size: 16px; color: var(--t1); }
+.search input::placeholder { color: var(--t3); }
+.search kbd { font-family: var(--mono); font-size: 11px; color: var(--t3); padding: 2px 8px; border-radius: var(--r-xs); box-shadow: inset 0 0 0 1px var(--line-2); }
+.search .btn { height: 48px; padding: 0 24px; }
+.hot { margin: 16px auto 0; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--t3); }
+.hot button { height: 32px; padding: 0 14px; border-radius: var(--r-pill); color: var(--t2); box-shadow: inset 0 0 0 1px var(--line); transition: color 160ms var(--ease), background-color 160ms var(--ease); }
+.hot button:hover { color: var(--t1); background: var(--s2); }
 
-/* Large Rounded Matte Live-3D Stage (Peeking into initial fold like ChatGPT Business) */
-.hero-stage-card {
-  position: relative; margin: 48px auto 0; max-width: 1060px; height: 500px;
-  border-radius: 12px; overflow: hidden;
-  background: radial-gradient(ellipse 68% 66% at 50% 48%, #222225 0%, #151517 58%, #101012 100%);
+.stage {
+  position: relative; margin: 64px auto 0; max-width: 1176px; height: 580px; border-radius: var(--r-xl); overflow: hidden;
+  background: radial-gradient(ellipse 60% 70% at 50% 45%, #1E1E1E 0%, #0F0F0F 62%, #000000 100%);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
-#hero-gl {
-  position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; z-index: 1;
-}
+#hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; z-index: 1; }
 #hero-gl:active { cursor: grabbing; }
+.wipe-line { position: absolute; top: 0; bottom: 0; width: 24px; margin-left: -12px; z-index: 10; cursor: ew-resize; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; }
+.wipe-line::before { content: ""; position: absolute; top: 8%; bottom: 8%; width: 1px; background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.5) 20%, rgba(255,255,255,0.5) 80%, transparent); pointer-events: none; }
+.wipe-grip { width: 32px; height: 32px; border-radius: 50%; background: #0B0B0B; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28); color: #FFF; display: inline-flex; align-items: center; justify-content: center; transition: transform 160ms var(--ease); }
+.wipe-grip svg { width: 16px; height: 16px; }
+.wipe-line:hover .wipe-grip, .wipe-line.active .wipe-grip { transform: scale(1.08); }
+.hud { position: absolute; left: 20px; right: 20px; z-index: 12; pointer-events: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.hud.top { top: 20px; } .hud.bot { bottom: 20px; }
+.chip { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; height: 32px; border-radius: var(--r-pill); background: rgba(11,11,11,0.82); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; color: var(--t2); }
+.chip strong { color: var(--t1); font-weight: 500; }
+.seg { pointer-events: auto; display: inline-flex; gap: 2px; padding: 4px; border-radius: var(--r-pill); background: rgba(11,11,11,0.86); box-shadow: inset 0 0 0 1px var(--line); }
+.seg button { height: 28px; padding: 0 12px; border-radius: var(--r-pill); font-size: 12px; color: var(--t2); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.seg button:hover { color: var(--t1); }
+.seg button.active { background: #2A2A2A; color: var(--t1); }
 
-.wipe-line {
-  position: absolute; top: 0; bottom: 0; width: 22px; margin-left: -11px;
-  z-index: 10; cursor: ew-resize; display: flex; align-items: center; justify-content: center;
-  touch-action: none; user-select: none;
-}
-.wipe-line::before {
-  content: ""; position: absolute; top: 10%; bottom: 10%; width: 1px;
-  background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.48) 18%, rgba(255,255,255,0.48) 82%, transparent);
-  pointer-events: none;
-}
-.wipe-grip {
-  width: 30px; height: 30px; border-radius: 50%;
-  background: rgba(13,13,13,0.9); border: 1px solid rgba(255,255,255,0.28); color: #FFFFFF;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 10px; letter-spacing: -1px; box-shadow: 0 6px 20px rgba(0,0,0,0.55);
-  transition: transform 140ms;
-}
-.wipe-line:hover .wipe-grip, .wipe-line.active .wipe-grip { transform: scale(1.1); }
+/* ========== 2. PROOF ========== */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 96px; }
+.stat { padding: 24px 28px 0; border-left: 1px solid var(--line); text-align: left; }
+.stat:first-child { border-left: none; padding-left: 0; }
+.stat-n { font-size: 52px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat-l { margin-top: 12px; font-size: 14px; color: var(--t2); }
+.marquee { margin-top: 80px; display: flex; align-items: center; gap: 32px; }
+.marquee-l { flex: none; font-size: 13px; color: var(--t3); }
+.marquee-track { position: relative; flex: 1; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee-inner { display: flex; gap: 64px; width: max-content; animation: marquee 40s linear infinite; }
+.marquee-inner span { font-size: 18px; font-weight: 600; color: rgba(255,255,255,0.6); white-space: nowrap; }
+.marquee-inner span em { font-style: normal; font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--t3); margin-left: 10px; letter-spacing: 0.1em; }
+@keyframes marquee { to { transform: translateX(-50%); } }
 
-.stage-top-hud {
-  position: absolute; top: 20px; left: 22px; right: 22px; z-index: 12; pointer-events: none;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-}
-.stage-tag {
-  pointer-events: auto;
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 14px; border-radius: 9999px;
-  background: rgba(13,13,13,0.72); backdrop-filter: blur(10px);
-  font-size: 12px; color: var(--t2);
-}
-.stage-tag strong { color: #FFFFFF; font-weight: 500; }
+/* ========== 3. DUAL BRAND LIBRARY ========== */
+.brands { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto auto; gap: 16px; }
+.br-main { grid-row: span 2; padding: 32px; display: flex; flex-direction: column; text-align: left; }
+.br-k { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--t3); text-transform: uppercase; }
+.br-t { margin-top: 8px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+.br-d { margin-top: 8px; font-size: 14px; color: var(--t2); line-height: 1.65; max-width: 460px; }
+.br-hero { position: relative; height: 240px; margin: 24px 0 8px; display: flex; align-items: flex-end; justify-content: center; gap: 4%; }
+.br-hero img { height: 100%; width: auto; max-width: 30%; object-fit: contain; filter: drop-shadow(0 24px 32px rgba(0,0,0,0.6)); transition: transform 250ms var(--ease); }
+.br-hero img:nth-child(2) { height: 88%; } .br-hero img:nth-child(3) { height: 72%; }
+.br-main:hover .br-hero img { transform: translateY(-4px); }
+.cat-list { margin-top: auto; }
+.cat-row { width: 100%; display: grid; grid-template-columns: 1fr auto 20px; align-items: center; gap: 16px; padding: 14px 4px; border-top: 1px solid var(--line); text-align: left; transition: background-color 160ms var(--ease); border-radius: 0; }
+.cat-row:hover { background: rgba(255,255,255,0.03); }
+.cat-row:hover .cat-go { color: var(--t1); transform: translateX(2px); }
+.cat-name { font-size: 15px; font-weight: 500; }
+.cat-name small { margin-left: 10px; font-size: 13px; font-weight: 400; color: var(--t3); }
+.cat-n { font-family: var(--mono); font-size: 13px; color: var(--t2); font-variant-numeric: tabular-nums; }
+.cat-go { width: 16px; height: 16px; color: var(--t3); transition: color 160ms var(--ease), transform 200ms var(--ease); }
+.br-side { padding: 28px; display: grid; grid-template-columns: 1fr 140px; gap: 20px; align-items: center; text-align: left; min-height: 260px; }
+.br-side .br-t { font-size: 22px; }
+.br-caps { margin-top: 14px; font-size: 13px; color: var(--t2); }
+.br-side .link-arrow { margin-top: 18px; font-size: 13px; }
+.br-plants { position: relative; height: 200px; }
+.br-plants img { position: absolute; object-fit: contain; filter: drop-shadow(0 16px 20px rgba(0,0,0,0.6)); }
+.br-plants img:nth-child(1) { width: 120px; height: 170px; right: 10px; top: 0; }
+.br-plants img:nth-child(2) { width: 80px; height: 100px; left: -6px; bottom: 0; }
+.mats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mats div { aspect-ratio: 1; border-radius: var(--r-sm); overflow: hidden; background: var(--s3); }
+.mats img { width: 100%; height: 100%; object-fit: cover; }
 
-.stage-bottom-hud {
-  position: absolute; left: 22px; right: 22px; bottom: 20px; z-index: 12; pointer-events: none;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-}
-.hud-pill {
-  pointer-events: auto;
-  display: inline-flex; align-items: center; gap: 3px; padding: 4px;
-  border-radius: 9999px; background: rgba(13,13,13,0.78); backdrop-filter: blur(12px);
-}
-.hud-btn {
-  padding: 6px 13px; border-radius: 9999px; font-size: 12px; color: var(--t2);
-  transition: background 130ms, color 130ms;
-}
-.hud-btn:hover { color: #FFFFFF; }
-.hud-btn.active { background: #2A2A2E; color: #FFFFFF; font-weight: 500; }
+/* ========== 4. SCENE PACKS ========== */
+.packs { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+.pack { display: block; text-align: left; }
+.pack img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--ease); }
+.pack:hover img { transform: scale(1.03); }
+.pack::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.86) 100%); pointer-events: none; }
+.pack-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 24px 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.pack-k { font-size: 12px; color: rgba(255,255,255,0.72); font-variant-numeric: tabular-nums; }
+.pack-t { margin-top: 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pack-d { margin-top: 8px; font-size: 14px; color: rgba(255,255,255,0.74); max-width: 480px; line-height: 1.6; }
+.pack-big { height: 520px; }
+.pack-big .pack-t { font-size: 32px; }
+.packs-r { display: grid; grid-template-rows: 1fr 1fr; gap: 16px; }
+.pack-go { flex: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.14); transition: background-color 200ms var(--ease), color 200ms var(--ease); }
+.pack-go svg { width: 16px; height: 16px; }
+.pack:hover .pack-go { background: #FFFFFF; color: #000; }
+.rail { margin-top: 16px; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px) / 4); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail .pack { height: 232px; scroll-snap-align: start; }
+.rail .pack-body { padding: 16px 20px; }
+.rail .pack-t { font-size: 16px; }
+.rail-ctrl { display: flex; gap: 8px; }
+.rail-ctrl button { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-2); display: inline-flex; align-items: center; justify-content: center; color: var(--t2); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.rail-ctrl button:hover { background: var(--s2); color: var(--t1); }
+.rail-ctrl svg { width: 16px; height: 16px; }
 
-/* Centered Search / Intent Pill Bar right below the Hero Stage (matching ChatGPT Business tab bar rhythm) */
-.hero-bar-wrap {
-  margin: 24px auto 0; max-width: 640px;
-  display: flex; flex-direction: column; align-items: center; gap: 14px;
-}
-.hero-search-pill {
-  width: 100%; display: flex; align-items: center; gap: 8px;
-  padding: 6px 6px 6px 20px; border-radius: 9999px;
-  background: var(--tonal); border: 1px solid var(--hairline);
-  transition: border-color 160ms, background 160ms;
-}
-.hero-search-pill:focus-within { border-color: rgba(255,255,255,0.34); background: #1B1B1B; }
-.hero-search-pill input {
-  flex: 1; min-width: 0; height: 36px; background: transparent; border: none; outline: none;
-  font-size: 14px; color: #FFFFFF;
-}
-.hero-search-pill input::placeholder { color: var(--t3); }
-.hero-caption { font-size: 13.5px; color: var(--t3); margin: 0; }
+/* ========== 5. IP HERITAGE ========== */
+.ip { min-height: 640px; display: flex; }
+.ip > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.64) 42%, rgba(0,0,0,0.04) 76%), linear-gradient(0deg, rgba(0,0,0,0.6), transparent 40%); }
+.ip-body { position: relative; z-index: 2; padding: 64px; display: flex; flex-direction: column; justify-content: space-between; max-width: 580px; }
+.ip-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin-top: 36px; }
+.ip-row { padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.14); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; transition: color 160ms var(--ease); color: rgba(255,255,255,0.82); }
+.ip-row:hover { color: #FFFFFF; }
+.ip-row .mono { font-size: 12px; color: var(--t3); }
+.ip-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
 
-/* ========================
-   2. THREE MODES OF WORK (ALTERNATING BORDERLESS 50/50 SPLITS)
-======================== */
-.center-head { text-align: center; max-width: 680px; margin: 0 auto 72px; }
-.sec-h2 {
-  margin: 0; font-size: 42px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.16; color: var(--t1);
-}
-.sec-p { margin: 14px 0 0; font-size: 16.5px; line-height: 1.65; color: var(--t2); }
+/* ========== 6. QUALITY BENTO ========== */
+.bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 240px; gap: 16px; }
+.b-tt { grid-column: span 2; grid-row: span 2; cursor: ew-resize; user-select: none; touch-action: pan-y; }
+.b-2 { grid-column: span 2; }
+.b-pad { padding: 24px; display: flex; flex-direction: column; }
+.b-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--t3); text-transform: uppercase; }
+.b-t { margin-top: 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.b-d { margin-top: 4px; font-size: 13.5px; color: var(--t2); line-height: 1.6; }
+.tt-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.b-tt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.84)); pointer-events: none; }
+.tt-top { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 2; display: flex; justify-content: space-between; }
+.tt-bot { position: absolute; left: 24px; right: 24px; bottom: 24px; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.wiki { display: grid; grid-template-columns: 168px 1fr; gap: 24px; height: 100%; padding: 20px 24px 20px 20px; text-align: left; }
+.wiki-img { border-radius: var(--r-sm); background: radial-gradient(closest-side, #242424, #121212); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.wiki-img img { max-height: 160px; object-fit: contain; }
+.wiki dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 12.5px; line-height: 1.55; }
+.wiki dt { color: var(--t3); }
+.wiki dd { margin: 0; color: var(--t2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.maps { margin-top: auto; font-family: var(--mono); font-size: 11.5px; line-height: 1.9; color: var(--t2); }
+.lods { margin-top: auto; margin-bottom: 20px; display: flex; align-items: flex-end; gap: 8px; height: 72px; }
+.lods div { flex: 1; border-radius: var(--r-xs) var(--r-xs) 0 0; background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.05)); position: relative; }
+.lods div span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 9.5px; color: var(--t3); }
+.engines { margin-top: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.engines span { height: 56px; border-radius: var(--r-sm); background: var(--s2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; color: var(--t2); }
+.engines img { width: 20px; height: 20px; filter: invert(1); opacity: 0.84; }
+.free { display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px; height: 100%; text-align: left; }
+.free-imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: center; }
+.free-imgs div { aspect-ratio: 1; border-radius: var(--r-sm); background: radial-gradient(closest-side, #242424, #121212); display: flex; align-items: center; justify-content: center; padding: 8px; }
+.free-imgs img { max-height: 100%; object-fit: contain; }
+.cd { margin-top: auto; font-family: var(--mono); font-size: 22px; font-weight: 500; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 
-.split-row {
-  display: grid; grid-template-columns: 1fr 1.12fr; gap: 64px; align-items: center;
-  margin-bottom: 108px;
-}
-.split-row:last-child { margin-bottom: 0; }
-.split-row.rev { grid-template-columns: 1.12fr 1fr; }
-.split-row.rev .split-copy { order: 2; }
-.split-row.rev .split-media { order: 1; }
+/* ========== 7. CASES ========== */
+.cases { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; }
+.case { text-align: left; display: flex; flex-direction: column; }
+.case-img { aspect-ratio: 16 / 10; overflow: hidden; background: var(--s2); }
+.case-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--ease); }
+.case:hover .case-img img { transform: scale(1.03); }
+.case-body { padding: 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.case-sub { font-family: var(--mono); font-size: 11px; color: var(--t3); letter-spacing: 0.1em; }
+.case-t { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.case-d { font-size: 14px; color: var(--t2); line-height: 1.65; flex: 1; }
 
-.split-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.split-h3 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
-.split-desc { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--t2); max-width: 430px; }
-.split-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
-.meta-chip {
-  padding: 5px 12px; border-radius: 9999px; background: var(--tonal);
-  font-size: 12px; color: var(--t2);
-}
+/* ========== 8. LICENSE + PRICE ========== */
+.lic { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.lic-col { padding: 32px; }
+.lic-row { display: grid; grid-template-columns: 136px 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid var(--line); }
+.lic-row:first-of-type { border-top: none; padding-top: 8px; }
+.lic-k { font-size: 15px; font-weight: 600; }
+.lic-v { font-size: 14px; color: var(--t2); line-height: 1.7; }
+.pt-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; column-gap: 16px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); font-size: 14px; font-variant-numeric: tabular-nums; }
+.pt-row:first-of-type { border-top: none; padding-top: 8px; font-size: 12px; color: var(--t3); font-family: var(--mono); letter-spacing: 0.08em; }
+.pt-row .c { text-align: right; }
+.pt-row small { white-space: nowrap; margin-left: 8px; color: var(--t3); font-size: 12px; }
+.muted { color: var(--t2); }
+.lic-foot { margin-top: 16px; font-size: 13px; color: var(--t3); }
 
-/* Signature Tonal Rounded Media Panels (12px radius like every card, borderless) */
-.media-panel {
-  position: relative; border-radius: 12px; overflow: hidden;
-  background: var(--tonal);
-}
-.media-panel.accent-warm {
-  background: radial-gradient(circle at 75% 25%, #2D2620 0%, #171717 65%);
-}
-.media-panel.accent-cool {
-  background: radial-gradient(circle at 25% 20%, #242A3E 0%, #16171C 68%);
-}
-.media-panel.accent-violet {
-  background: radial-gradient(circle at 78% 22%, #2B2440 0%, #16161B 68%);
-}
+/* ========== 9. AI EXTRAS (secondary) ========== */
+.ai-wrap { padding: 48px; border-radius: var(--r-xl); background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: stretch; }
+.ai-wrap .h2 { font-size: 36px; }
+.ai-wrap .lead { font-size: 15.5px; margin-top: 12px; }
+.steps { margin-top: 32px; }
+.step { width: 100%; display: grid; grid-template-columns: 36px 1fr 20px; gap: 16px; align-items: start; padding: 20px 8px; border-top: 1px solid var(--line); text-align: left; transition: background-color 160ms var(--ease); }
+.step:hover { background: rgba(255,255,255,0.03); }
+.step:hover .cat-go { color: var(--t1); transform: translateX(2px); }
+.step-n { font-family: var(--mono); font-size: 12px; color: var(--t3); padding-top: 3px; }
+.step-t { font-size: 16px; font-weight: 600; }
+.step-t small { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--t3); font-family: var(--mono); letter-spacing: 0.08em; }
+.step-d { margin-top: 4px; font-size: 13.5px; color: var(--t2); line-height: 1.6; }
+.bom { border-radius: var(--r-lg); background: var(--s2); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.bom-head { display: flex; justify-content: space-between; align-items: baseline; }
+.bom-head b { font-size: 15px; font-weight: 600; }
+.bom-head span { font-family: var(--mono); font-size: 12px; color: var(--t3); }
+.bom-ref { position: relative; border-radius: var(--r-sm); overflow: hidden; aspect-ratio: 16 / 8; background: var(--s3); }
+.bom-ref img { width: 100%; height: 100%; object-fit: cover; }
+.bom-ref svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bom-bar { height: 8px; border-radius: var(--r-pill); background: #2A2A2A; overflow: hidden; display: flex; }
+.bom-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand-a), var(--brand-b)); }
+.bom-rows { display: grid; gap: 8px; font-size: 13px; }
+.bom-rows div { display: flex; justify-content: space-between; gap: 16px; color: var(--t2); font-variant-numeric: tabular-nums; }
+.bom-rows b { color: var(--t1); font-weight: 600; white-space: nowrap; }
+.bom-out { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bom-out div { border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--line); padding: 12px 14px; font-size: 12.5px; color: var(--t2); line-height: 1.5; }
+.bom-out b { display: block; color: var(--t1); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
 
-/* Media 1: Interactive 360° Peach Turntable */
-.tt-panel {
-  height: 410px; cursor: ew-resize; user-select: none; touch-action: pan-y;
-  display: flex; flex-direction: column; justify-content: space-between;
+/* ========== 10. CREDITS ========== */
+.cr-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 40px; }
+.cur { flex: none; display: inline-flex; padding: 4px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--line-2); }
+.cur button { white-space: nowrap; height: 32px; padding: 0 16px; border-radius: var(--r-pill); font-size: 13px; color: var(--t2); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.cur button.active { background: #2A2A2A; color: var(--t1); }
+.packs4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.pk {
+  --rim: rgba(255,255,255,0.12), rgba(255,255,255,0.12); --rim-speed: 0s;
+  position: relative; text-align: left; padding: 28px; border-radius: var(--r-lg); min-height: 300px;
+  display: flex; flex-direction: column; gap: 4px; border: 1px solid transparent;
+  background: linear-gradient(180deg, #121212, #0B0B0B) padding-box, conic-gradient(from var(--rim-angle), var(--rim)) border-box;
+  transition: filter 200ms var(--ease);
 }
-.tt-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; }
-.tt-overlay-top, .tt-overlay-bot {
-  position: relative; z-index: 2; padding: 18px 20px;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-}
-.tt-overlay-bot {
-  background: linear-gradient(to top, rgba(13,13,13,0.88) 0%, rgba(13,13,13,0.35) 60%, transparent 100%);
-  padding-top: 44px; align-items: flex-end;
-}
+.pk:hover { filter: brightness(1.14); }
+.pk.flow { animation: rim var(--rim-speed) linear infinite; }
+.pk-2 { --rim: rgba(74,143,226,0.08) 0deg, #4A8FE2 60deg, rgba(74,143,226,0.08) 140deg, rgba(74,143,226,0.08) 360deg; --rim-speed: 9.5s; }
+.pk-3 { --rim: rgba(51,205,150,0.08) 0deg, #33CD96 50deg, #2FB1FF 100deg, rgba(47,177,255,0.08) 160deg, rgba(47,177,255,0.08) 360deg; --rim-speed: 6.5s; }
+.pk-4 { --rim: rgba(225,82,65,0.08) 0deg, #E15241 50deg, #F8E043 100deg, rgba(248,224,67,0.08) 160deg, rgba(248,224,67,0.08) 360deg; --rim-speed: 4.8s; }
+.pk-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.pk-name em { font-style: normal; font-size: 12px; font-weight: 500; color: #4A8FE2; }
+.pk-desc { font-size: 13px; color: var(--t3); min-height: 4.8em; }
+.pk-price { margin-top: 24px; font-size: 40px; font-weight: 600; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.pk-get { font-size: 13.5px; color: var(--t2); white-space: nowrap; }
+.pk-bonus { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 12.5px; color: var(--t2); font-variant-numeric: tabular-nums; }
+.cr-foot { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: var(--t3); }
+.cr-foot .links { display: flex; gap: 24px; }
 
-/* Media 2: Mind Palace 4-View Live Stage */
-.mp-panel { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
-.mp-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.mp-pill {
-  height: 32px; padding: 0 14px; border-radius: 9999px;
-  background: rgba(255,255,255,0.06); font-size: 12.5px; color: var(--t2);
-  transition: background 140ms, color 140ms;
-}
-.mp-pill:hover { color: #FFFFFF; background: rgba(255,255,255,0.12); }
-.mp-pill.active { background: #FFFFFF; color: #0D0D0D; font-weight: 600; }
+/* ========== 11. CLOSING + FOOTER ========== */
+.closing { padding: 200px 0 168px; text-align: center; }
+.closing-h { margin: 0 auto; font-size: 64px; font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; }
+.closing-h .l2 { color: rgba(255,255,255,0.56); }
+.closing-p { margin: 20px auto 36px; max-width: 520px; font-size: 17px; color: var(--t2); }
+.closing-cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.closing-note { margin-top: 28px; font-size: 13.5px; color: var(--t3); }
+.closing-note button { margin-left: 6px; color: var(--t2); text-decoration: underline; text-underline-offset: 4px; }
+.closing-note button:hover { color: var(--t1); }
+.footer { padding: 56px 0 48px; border-top: 1px solid var(--line); }
+.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 48px; }
+.footer-brand img { height: 15px; filter: invert(1); margin-bottom: 16px; }
+.footer-brand p { margin: 0; font-size: 13px; color: var(--t3); max-width: 280px; line-height: 1.7; }
+.f-h { font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.f-links { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.f-links button { text-align: left; font-size: 13.5px; color: var(--t2); transition: color 160ms var(--ease); }
+.f-links button:hover { color: var(--t1); }
+.footer-bot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--t3); }
 
-.mp-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.mp-tile {
-  position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden;
-  background: rgba(10,10,12,0.68); display: flex; align-items: center; justify-content: center; padding: 10px;
+@media (max-width: 1100px) {
+  .hero-h1 { font-size: 58px; }
+  .h2 { font-size: 38px; }
+  .brands { grid-template-columns: 1fr; } .br-main { grid-row: auto; }
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .packs4 { grid-template-columns: repeat(2, 1fr); }
+  .lic, .ai-wrap { grid-template-columns: 1fr; }
+  .cases { grid-template-columns: 1fr 1fr; }
+  .rail { grid-auto-columns: calc((100% - 16px) / 2); }
+  .stage { height: 480px; }
 }
-.mp-tile img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 240ms ease; }
-.mp-tile:hover img { transform: scale(1.04); }
-.mp-tile-lbl {
-  position: absolute; top: 9px; left: 10px; font-family: var(--mono); font-size: 10px;
-  color: rgba(255,255,255,0.65); background: rgba(0,0,0,0.48); padding: 2px 8px; border-radius: 9999px;
+@media (max-width: 760px) {
+  .wrap { padding: 0 20px; }
+  .sec { padding-top: 104px; }
+  .hero-h1 { font-size: 40px; }
+  .hero-sub { font-size: 16px; }
+  .search kbd { display: none; }
+  .stage { height: 56vh; border-radius: var(--r-lg); }
+  .hud.bot .seg:last-child { display: none; }
+  .stats { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+  .stat:nth-child(3) { border-left: none; padding-left: 0; }
+  .stat-n { font-size: 38px; }
+  .sec-head, .packs, .cases, .footer-grid { grid-template-columns: 1fr; }
+  .br-side { grid-template-columns: 1fr 100px; }
+  .bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .b-tt { height: 420px; } .b-tt, .b-2 { grid-column: span 1; }
+  .b-pad { min-height: 220px; }
+  .wiki, .free { grid-template-columns: 1fr; }
+  .packs4 { grid-template-columns: 1fr; }
+  .pack-big { height: 380px; } .packs-r .pack { height: 240px; }
+  .ip-body { padding: 36px 24px; } .ip-list { grid-template-columns: 1fr; }
+  .ai-wrap { padding: 28px 20px; } .cr-head { flex-direction: column; align-items: flex-start; }
+  .lic-row { grid-template-columns: 1fr; gap: 4px; }
+  .closing-h { font-size: 40px; }
+  .marquee { flex-direction: column; align-items: flex-start; gap: 16px; }
 }
-.mp-tags-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  padding-top: 4px; font-size: 12px; color: var(--t2);
-}
-
-/* Media 3: Workshop Dual-Mode Stage */
-.ws-panel { padding: 24px; display: flex; flex-direction: column; gap: 18px; min-height: 410px; justify-content: space-between; }
-.ws-sub { display: none; flex-direction: column; gap: 16px; flex: 1; justify-content: center; }
-.ws-sub.active { display: flex; }
-
-.blend-mini {
-  display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 14px; align-items: center;
-}
-.orb-tile {
-  padding: 14px 10px; border-radius: 12px; background: rgba(13,13,13,0.68);
-  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-}
-.orb-tile.clickable { cursor: pointer; transition: background 140ms; }
-.orb-tile.clickable:hover { background: rgba(255,255,255,0.08); }
-.orb-lbl { font-size: 11.5px; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-
-.blend-ctrl {
-  display: flex; flex-direction: column; gap: 10px; padding: 14px 18px;
-  border-radius: 12px; background: rgba(13,13,13,0.68);
-}
-.blend-slider {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px;
-  background: linear-gradient(to right, #FFFFFF 0%, #FFFFFF 50%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.16) 100%);
-  outline: none; cursor: pointer;
-}
-.blend-slider::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
-  background: #FFFFFF; border: 2px solid #0D0D0D; cursor: ew-resize;
-}
-
-.chat-mini {
-  display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; align-items: center;
-}
-.chat-stack { display: flex; flex-direction: column; gap: 10px; }
-.bubble { padding: 12px 15px; border-radius: 16px; font-size: 13px; line-height: 1.55; }
-.bubble.u { background: #FFFFFF; color: #0D0D0D; font-weight: 500; align-self: flex-end; }
-.bubble.a { background: rgba(13,13,13,0.72); color: #EAEAEA; }
-.chat-out-box {
-  padding: 16px; border-radius: 18px; background: rgba(13,13,13,0.68);
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-}
-
-/* ========================
-   3. SPLIT-HEADER CURATED & REAL 8K ARCHIVE
-======================== */
-.split-head {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end;
-  margin-bottom: 44px;
-}
-.split-head-right { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.split-head-right p { margin: 0; font-size: 15.5px; color: var(--t2); line-height: 1.65; }
-
-.curated-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
-.curated-card {
-  position: relative; height: 220px; border-radius: 12px; overflow: hidden;
-  background: var(--tonal); padding: 24px; text-align: left;
-  display: flex; flex-direction: column; justify-content: space-between;
-  transition: transform 180ms ease;
-}
-.curated-card:hover { transform: translateY(-3px); }
-.curated-card img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  opacity: 0.62; transition: transform 360ms ease, opacity 240ms ease;
-}
-.curated-card:hover img { transform: scale(1.04); opacity: 0.78; }
-.curated-card::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(13,13,13,0.18) 0%, rgba(13,13,13,0.88) 100%);
-  pointer-events: none;
-}
-.curated-card > * { position: relative; z-index: 2; }
-.curated-k { font-size: 12px; color: rgba(255,255,255,0.75); }
-.curated-t { font-size: 21px; font-weight: 600; color: #FFFFFF; margin-bottom: 2px; }
-.curated-d { font-size: 13px; color: rgba(255,255,255,0.78); }
-
-.catalog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.cat-card {
-  border-radius: 12px; overflow: hidden; background: var(--tonal); text-align: left;
-  display: flex; flex-direction: column; transition: transform 180ms ease, background 160ms;
-}
-.cat-card:hover { transform: translateY(-3px); background: var(--tonal-2); }
-.cat-thumb { aspect-ratio: 4 / 3; width: 100%; background: #111113; overflow: hidden; }
-.cat-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 320ms ease; }
-.cat-card:hover .cat-thumb img { transform: scale(1.04); }
-.cat-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
-.cat-title { font-size: 15px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cat-meta { font-size: 12px; color: var(--t3); display: flex; justify-content: space-between; align-items: center; }
-
-.engine-row {
-  margin-top: 44px; text-align: center;
-  display: flex; flex-direction: column; align-items: center; gap: 14px;
-}
-.engine-label { font-size: 13px; color: var(--t3); }
-.engine-list {
-  display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap;
-  font-family: var(--mono); font-size: 13px; color: var(--t2);
-}
-
-/* ========================
-   4. BUILT-IN CLEAN-IP & COMPLIANCE (OPENAI SECURITY STYLE)
-======================== */
-.sec-badge-icon {
-  width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 20px;
-  background: #FFFFFF; color: #0D0D0D;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.two-tonal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.tonal-card {
-  padding: 36px; border-radius: 12px; background: var(--tonal);
-  display: flex; flex-direction: column; gap: 14px;
-}
-.tonal-ico {
-  width: 40px; height: 40px; border-radius: 50%;   display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; margin-bottom: 4px;
-}
-.tonal-h3 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
-.tonal-p { margin: 0; font-size: 14.5px; color: var(--t2); line-height: 1.68; }
-
-/* ========================
-   5. FLEXIBLE PRICING (OPENAI 2-CARD MINIMALIST STYLE)
-======================== */
-.price-card {
-  padding: 40px; border-radius: 12px; background: var(--tonal);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
-}
-.price-k { font-size: 14px; font-weight: 500; color: var(--t2); }
-.price-big {
-  margin: 12px 0 6px; font-size: 40px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1;
-}
-.price-big.yellow-num { color: var(--yellow); font-family: var(--mono); }
-.price-sub { font-size: 13.5px; color: var(--t3); }
-.price-desc { margin: 18px 0 0; font-size: 14.5px; color: var(--t2); line-height: 1.7; }
-.price-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-/* ========================
-   6. CLOSING CTA & EDITORIAL FOOTER
-======================== */
-.closing {
-  padding: 132px 0 116px; text-align: center;
-}
-.closing-h2 {
-  margin: 0 auto; max-width: 680px; font-size: 50px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.12;
-}
-.closing-sub { margin: 16px auto 30px; max-width: 520px; font-size: 16px; color: var(--t2); }
-.closing-creator {
-  margin-top: 26px; font-size: 13.5px; color: var(--t3);
-}
-.closing-creator button { color: var(--t2); text-decoration: underline; text-underline-offset: 4px; }
-.closing-creator button:hover { color: #FFFFFF; }
-
-.footer {
-  padding: 48px 0 44px;
-}
-.footer-grid {
-  display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 28px; margin-bottom: 40px;
-}
-.footer-col-h { font-size: 13px; font-weight: 600; color: #FFFFFF; margin-bottom: 14px; }
-.footer-links { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-.footer-links button { font-size: 13.5px; color: var(--t2); padding: 0; transition: color 130ms; }
-.footer-links button:hover { color: #FFFFFF; }
-.footer-bot {
-  display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
-  font-size: 12.5px; color: var(--t3);
-}
-
-@media (max-width: 980px) {
-  .hero-h1 { font-size: 42px; }
-  .sec-h2 { font-size: 32px; }
-  .closing-h2 { font-size: 36px; }
-  .split-row, .split-row.rev, .split-head, .two-tonal-grid, .curated-grid { grid-template-columns: 1fr; gap: 28px; }
-  .split-row.rev .split-copy, .split-row.rev .split-media { order: initial; }
-  .catalog-grid { grid-template-columns: 1fr 1fr; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
-  .hero-stage-card { height: 400px; }
-}
-@media (max-width: 640px) {
-  .hero-h1 { font-size: 34px; }
-  .hero-search-pill { flex-wrap: wrap; border-radius: 20px; padding: 12px; }
-  .catalog-grid, .chat-mini, .blend-mini, .footer-grid { grid-template-columns: 1fr; }
-  .sec { padding-top: 84px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
 }
 </style>
 </head>
 <body>
   <header class="nav">
-    <div class="nav-left">
-      <button type="button" class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})"><img src="assets/pbrmax-logo.png" alt="PBRMAX" style="height:24px;width:auto;display:block;mix-blend-mode:lighten" /></button>
-      <nav class="tabs" aria-label="主导航">
-        <button type="button" class="tab" onclick="navTo('discover')">资产库</button>
-        <button type="button" class="tab" onclick="navTo('atlas')">心灵宫殿</button>
-        <button type="button" class="tab" onclick="navTo('generate')">工坊</button>
-        <button type="button" class="tab" onclick="navTo('dashboard')">我的资产</button>
-      </nav>
-    </div>
+    <img src="assets/pbrmax-wordmark.svg" alt="PBRMAX" />
+    <nav class="nav-tabs" aria-label="主导航">
+      <button type="button" onclick="navTo('atlas')">心灵宫殿</button>
+      <button type="button" onclick="navTo('discover')">资产库</button>
+      <button type="button" onclick="navTo('generate')">工坊</button>
+    </nav>
   </header>
 
-  <!-- 1. CENTERED EDITORIAL HERO + LIVE 3D SHOWCASE -->
+  <!-- 1. HERO -->
   <section class="hero">
     <div class="wrap">
-      <h1 class="hero-h1">把时间留给创意，<br/>把质感交给 PBRMAX</h1>
-      <p class="hero-sub">
-        将 8K 实景扫描资产库、心灵宫殿四视图创作与工坊双模生产汇聚一处，让游戏、影视与设计团队快速获得引擎级可商用 3D 资产。
-      </p>
-      <div class="hero-ctas">
-        <button type="button" class="pill-primary" onclick="navTo('discover')">探索资产库</button>
-        <button type="button" class="pill-outline" onclick="navTo('atlas')">进入心灵宫殿</button>
+      <button type="button" class="announce reveal" onclick="navTo('discover')">
+        <span><b>PBRMax</b> 8K 实扫 × <b>Eco Plants</b> 15,000 种生态植物</span>
+        <span class="go">进入资产库 →</span>
+      </button>
+      <h1 class="hero-h1 reveal d1">把时间留给创意，<br/><span class="l2">把质感交给 PBRMAX</span></h1>
+      <p class="hero-sub reveal d2">真实世界逐件扫描的建筑、器物与材质，加上一万五千种生态植物。搜到即用，下载就能放进游戏、影视与数字孪生项目。</p>
+
+      <form class="search reveal d3" id="hero-search" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17L21 21"/><path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z"/></svg>
+        <input id="hero-q" type="text" placeholder="搜索建筑构件、植物、8K 扫描材质…" autocomplete="off" aria-label="搜索资产" />
+        <kbd>/</kbd>
+        <button type="submit" class="btn btn-primary">搜索资产</button>
+      </form>
+      <div class="hot reveal d3" id="hot">
+        <span>热门：</span>
+        <button type="button">中式结构</button>
+        <button type="button">岩石</button>
+        <button type="button">森林植被</button>
+        <button type="button">墙面破损</button>
+        <button type="button">雕像</button>
+        <button type="button">家居用品</button>
       </div>
 
-      <!-- Large Matte Rounded 3D Live Stage -->
-      <div class="hero-stage-card" id="hero-stage">
-        <canvas id="hero-gl"></canvas>
-        <div id="wipe-line" class="wipe-line" style="left:54%" title="左右拖动实时剥离 PBR 通道">
-          <span class="wipe-grip">◀▶</span>
+      <div class="stage reveal" id="hero-stage">
+        <canvas id="hero-gl" aria-label="可拖动旋转的实扫 3D 模型"></canvas>
+        <div id="wipe-line" class="wipe-line" style="left:54%" title="左右拖动，对比 PBR 通道">
+          <span class="wipe-grip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L3 12L9 18"/><path d="M15 6L21 12L15 18"/></svg></span>
         </div>
-
-        <div class="stage-top-hud">
-          <span class="stage-tag"><strong id="hud-spec">实景扫描 · 岩石 Rock_LOD3 (13.8K 面)</strong></span>
-          <span class="stage-tag"><span id="hud-wipe">PBR / NORMAL</span></span>
+        <div class="hud top">
+          <span class="chip"><strong id="hud-spec">实景扫描 · 岩石 Rock_LOD3 (13.8K 面)</strong></span>
+          <span class="chip mono" id="hud-wipe">PBR / NORMAL</span>
         </div>
-
-        <div class="stage-bottom-hud">
-          <div class="hud-pill" role="group" aria-label="实扫资产切换">
-            <button type="button" class="hud-btn active" data-asset="0">岩石</button>
-            <button type="button" class="hud-btn" data-asset="1">鲜切桃子</button>
+        <div class="hud bot">
+          <div class="seg" role="group" aria-label="切换实扫资产">
+            <button type="button" class="active" data-asset="0">岩石</button>
+            <button type="button" data-asset="1">鲜切桃子</button>
           </div>
-          <div class="hud-pill" role="group" aria-label="着色器通道检视">
-            <button type="button" class="hud-btn active" data-inspect="3">Normal</button>
-            <button type="button" class="hud-btn" data-inspect="2">Roughness</button>
-            <button type="button" class="hud-btn" data-inspect="4">AO</button>
-            <button type="button" class="hud-btn" data-inspect="1">Albedo</button>
-            <button type="button" class="hud-btn" id="btn-hero-wire">Wire</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Intent Search Pill directly below stage -->
-      <div class="hero-bar-wrap">
-        <form class="hero-search-pill" id="hero-intent-form">
-          <input id="hero-intent-in" type="text" placeholder="搜索 8K 实扫资产，或描述你脑海里的 3D 物件…" autocomplete="off" />
-          <button type="submit" class="pill-primary pill-sm">搜资产库</button>
-          <button type="button" class="pill-outline pill-sm" id="hero-go-atlas">去心灵宫殿</button>
-        </form>
-        <p class="hero-caption">拖动模型旋转、拖动中线实时剥离 8K 无烘焙光照 PBR 通道。</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. THREE MODES OF WORK (BORDERLESS ALTERNATING 50/50 SPLITS) -->
-  <section class="sec reveal">
-    <div class="wrap">
-      <div class="center-head">
-        <h2 class="sec-h2">三种方式，完成 3D 资产生产</h2>
-        <p class="sec-p">现成实扫直接采购，缺合适素材就在心灵宫殿定四视图、送入工坊精细生成。</p>
-      </div>
-
-      <!-- Row 1: Library (Text Left · 360° Peach Turntable Right) -->
-      <div class="split-row">
-        <div class="split-copy">
-          <h3 class="split-h3">资产库：8K 实扫，现成即买</h3>
-          <p class="split-desc">
-            覆盖自然生态、设施构建、工艺制品与肌理透贴的三级分类检索。核对拓扑、通道与授权规格后直接积分结算，无需进入工坊。
-          </p>
-          <div class="split-meta">
-            <span class="meta-chip">792 件真实样本</span>
-            <span class="meta-chip">无烘焙光照</span>
-            <span class="meta-chip">每日限免 0 积分</span>
-          </div>
-          <button type="button" class="pill-outline pill-sm" onclick="navTo('discover')" style="margin-top:6px">浏览资产库 ↗</button>
-        </div>
-
-        <div class="split-media">
-          <div class="media-panel accent-warm tt-panel" id="peach-turntable" title="左右拖动 360° 旋转检视鲜切水蜜桃">
-            <img class="tt-img" id="peach-tt-img" src="assets/peach/turntable/frame_00.jpg" alt="鲜切水蜜桃 360° 实扫序列帧" />
-            <div class="tt-overlay-top">
-              <span class="stage-tag">360° 拖动旋转 · <strong id="peach-angle">0°</strong></span>
-              <span class="stage-tag">今日限免 <span class="yellow">0 积分</span></span>
-            </div>
-            <div class="tt-overlay-bot">
-              <div>
-                <div style="font-size:17px;font-weight:600;color:#FFFFFF">鲜切水蜜桃 · 8K 亚表面实扫</div>
-                <div style="font-size:12px;color:var(--t2);margin-top:2px">36.8K 面 · 36 帧转盘实拍 · 支持 3D 详情检视</div>
-              </div>
-              <button type="button" class="pill-primary pill-sm" onclick="event.stopPropagation();navTo('discover', { assetId: 'ast-013' })">检视详情</button>
-            </div>
+          <div class="seg" role="group" aria-label="通道检视">
+            <button type="button" class="active" data-inspect="3">Normal</button>
+            <button type="button" data-inspect="2">Roughness</button>
+            <button type="button" data-inspect="4">AO</button>
+            <button type="button" data-inspect="1">Albedo</button>
+            <button type="button" id="btn-hero-wire">Wire</button>
           </div>
         </div>
       </div>
 
-      <!-- Row 2: Mind Palace (Visual Left · Text Right) -->
-      <div class="split-row rev">
-        <div class="split-copy">
-          <h3 class="split-h3">心灵宫殿：从灵感锁定四视图</h3>
-          <p class="split-desc">
-            支持关键词与本地以图搜图，用「品类、风格、材质、成色」四个正交标签贯穿创作，先确认正/左/右/背四个方向的一致结构，再送入工坊。
-          </p>
-          <div class="split-meta">
-            <span class="meta-chip">30 组四视图灵感</span>
-            <span class="meta-chip">四维世界标签</span>
-            <span class="meta-chip">场景配套推荐</span>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-            <button type="button" class="pill-primary pill-sm" id="mp-send-ws">带四视图去工坊</button>
-            <button type="button" class="pill-outline pill-sm" onclick="navTo('atlas', { section: 'gallery' })">逛灵感图库 ↗</button>
-          </div>
-        </div>
-
-        <div class="split-media">
-          <div class="media-panel accent-cool mp-panel">
-            <div class="mp-pills" id="mp-case-pills"></div>
-            <div class="mp-grid-4" id="mp-views-grid"></div>
-            <div class="mp-tags-bar" id="mp-tags-bar"></div>
-          </div>
-        </div>
+      <div class="stats">
+        <div class="stat reveal"><div class="stat-n" data-count="8226">0</div><div class="stat-l">件 PBRMax 8K 实扫资产</div></div>
+        <div class="stat reveal d1"><div class="stat-n" data-count="15000">0</div><div class="stat-l">种 Eco Plants 生态植物</div></div>
+        <div class="stat reveal d2"><div class="stat-n" data-count="15">0</div><div class="stat-l">个成套实景场景包</div></div>
+        <div class="stat reveal d3"><div class="stat-n" data-count="694">0</div><div class="stat-l">份可追溯的实景档案</div></div>
       </div>
 
-      <!-- Row 3: Workshop (Text Left · Visual Right) -->
-      <div class="split-row">
-        <div class="split-copy">
-          <h3 class="split-h3">工坊：对话直出，亦支持节点画布</h3>
-          <p class="split-desc">
-            无缝接收心灵宫殿四视图参考。普通美术师用自然语言即可改材质、加风化；技术美术（TA）随时切入节点画布融合扫描母材，质感直接继承扫描库标准。
-          </p>
-          <div class="split-meta">
-            <span class="meta-chip">Agent 对话</span>
-            <span class="meta-chip">扫描母材融合</span>
-            <span class="meta-chip">Quad 引擎级拓扑</span>
-          </div>
-          <button type="button" class="pill-outline pill-sm" onclick="navTo('generate')" style="margin-top:6px">打开工坊 ↗</button>
-        </div>
-
-        <div class="split-media">
-          <div class="media-panel accent-violet ws-panel">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-              <div class="mp-pills">
-                <button type="button" class="mp-pill active" data-ws-mode="canvas">节点画布</button>
-                <button type="button" class="mp-pill" data-ws-mode="chat">Agent 对话</button>
-              </div>
-              <span class="mono" style="font-size:11.5px;color:var(--t2)" id="ws-status-tag">SCAN BLEND · 0.50</span>
-            </div>
-
-            <!-- Canvas Mode -->
-            <div class="ws-sub active" id="ws-sub-canvas">
-              <div class="blend-mini">
-                <div class="orb-tile clickable" id="blend-a-box" title="点击切换母材 A">
-                  <canvas id="blend-cv-a" width="180" height="180" style="width:94px;height:94px"></canvas>
-                  <span class="orb-lbl" id="blend-a-name">卡拉拉大理石柱础</span>
-                </div>
-                <div class="orb-tile">
-                  <canvas id="blend-cv-out" width="220" height="220" style="width:124px;height:124px"></canvas>
-                  <span class="orb-lbl" style="color:#FFFFFF" id="blend-out-meta">AI 融合结果 · 0.50</span>
-                </div>
-                <div class="orb-tile clickable" id="blend-b-box" title="点击切换母材 B">
-                  <canvas id="blend-cv-b" width="180" height="180" style="width:94px;height:94px"></canvas>
-                  <span class="orb-lbl" id="blend-b-name">玄武岩火山石块</span>
-                </div>
-              </div>
-              <div class="blend-ctrl">
-                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--t2)">
-                  <span>拖动调整母材融合权重（点击左右母材可切换）</span>
-                  <span class="mono" style="color:#FFFFFF" id="blend-val">0.50</span>
-                </div>
-                <input id="blend-range" class="blend-slider" type="range" min="0" max="100" value="50" aria-label="混合权重" />
-              </div>
-            </div>
-
-            <!-- Chat Mode -->
-            <div class="ws-sub" id="ws-sub-chat">
-              <div class="chat-mini">
-                <div class="chat-stack">
-                  <div class="bubble u" id="chat-user-msg">保留石块轮廓，表面增加一层潮湿青苔与细微水渍</div>
-                  <div class="bubble a" id="chat-ai-msg">已继承 @风化砂岩巨石 几何结构，并在缝隙融合 @苔藓实扫母材（无烘焙光照）。</div>
-                </div>
-                <div class="chat-out-box">
-                  <canvas id="chat-cv-out" width="200" height="200" style="width:126px;height:126px"></canvas>
-                  <span class="mono" style="font-size:11px;color:var(--t2)" id="chat-spec-rough">Roughness 0.34</span>
-                </div>
-              </div>
-              <div class="mp-pills">
-                <button type="button" class="mp-pill active" data-chat-preset="0">潮湿青苔</button>
-                <button type="button" class="mp-pill" data-chat-preset="1">风化青铜氧化</button>
-                <button type="button" class="mp-pill" data-chat-preset="2">丹霞砂岩风蚀</button>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="marquee reveal">
+        <span class="marquee-l">他们在用 PBRMAX</span>
+        <div class="marquee-track"><div class="marquee-inner" id="marquee"></div></div>
       </div>
     </div>
   </section>
 
-  <!-- 3. SPLIT-HEADER REAL 8K ARCHIVE & CURATED COLLECTIONS -->
-  <section class="sec reveal">
+  <!-- 2. DUAL-BRAND LIBRARY -->
+  <section class="sec">
     <div class="wrap">
-      <div class="split-head">
-        <h2 class="sec-h2">眼见为实的 8K 实扫，<br/>原生直通主流引擎</h2>
-        <div class="split-head-right">
-          <p>精选专题与真实扫描目录样本，保留完整 LOD 层级与无烘焙光照纯净基础色，下载即可用于游戏、影视、建筑可视化与数字孪生。</p>
-          <button type="button" class="pill-outline pill-sm" onclick="navTo('discover')">查看全部 792 件样本 ↗</button>
+      <div class="sec-head">
+        <div class="reveal">
+          <span class="eyebrow">资产库</span>
+          <h2 class="h2">一个资产库，<br/>两个真实世界的品牌</h2>
+        </div>
+        <div class="sec-head-r reveal d1">
+          <p class="lead">PBRMax 负责建筑、器物与材质，Eco Plants 负责植物。先在库里找合格件，找到就直接用。</p>
         </div>
       </div>
-
-      <div class="curated-grid">
-        <button type="button" class="curated-card" onclick="navTo('discover', { collection: 'alley' })">
-          <img src="assets/live/scene_packs/SC70m841/cover.webp" alt="斑驳巷陌" />
-          <span class="curated-k">场景包</span>
+      <div class="brands">
+        <div class="card br-main reveal">
+          <span class="br-k">PBRMax · 建筑与器物</span>
+          <div class="br-t">8K 实景扫描，五大门类</div>
+          <div class="br-d">从中式古建到家居器物，每件都带完整 PBR 通道与 LOD 层级，可调尺寸、一键换肤。</div>
+          <div class="br-hero" id="br-hero"></div>
+          <div class="cat-list" id="cat-list"></div>
+        </div>
+        <button type="button" class="card br-side reveal d1" onclick="navTo('discover', { q: '森林植被' })">
           <div>
-            <div class="curated-t">斑驳巷陌</div>
-            <div class="curated-d">老城区墙面、卷帘门与街景实扫合集 →</div>
+            <span class="br-k">Eco Plants · 生态植物</span>
+            <div class="br-t">15,000 种植物</div>
+            <div class="br-caps">季节变体 · 生长阶段 · LOD · 引擎就绪</div>
+            <span class="link-arrow">浏览生态植物 →</span>
           </div>
+          <div class="br-plants" id="br-plants"></div>
         </button>
-        <button type="button" class="curated-card" onclick="navTo('discover', { collection: 'heritage' })">
-          <img id="curated-img-heritage" src="assets/live/banners/30_buddha_presale.webp" alt="古寺彩塑" style="object-position:72% center" />
-          <span class="curated-k">IP 资产包</span>
+        <button type="button" class="card br-side reveal d2" onclick="navTo('discover', { q: '材质' })">
           <div>
-            <div class="curated-t">古寺彩塑</div>
-            <div class="curated-d">高精度文物造像与古建构件藏品 →</div>
+            <span class="br-k">PBR 材质</span>
+            <div class="br-t">8K 扫描材质与透贴</div>
+            <div class="br-caps">地面 · 墙面 · 树皮 · 破损印记</div>
+            <span class="link-arrow">浏览材质 →</span>
           </div>
-        </button>
-        <button type="button" class="curated-card" onclick="navTo('discover', { collection: 'daily' })">
-          <img id="curated-img-daily" src="assets/peach/turntable/frame_00.jpg" alt="今日限免" />
-          <span class="curated-k">限时活动 · 0 点更新</span>
-          <div>
-            <div class="curated-t">今日限免</div>
-            <div class="curated-d">每日精选实扫资产 <span class="yellow">0 积分</span> 领取 →</div>
-          </div>
+          <div class="mats" id="mats"></div>
         </button>
       </div>
-
-      <div class="catalog-grid" id="home-catalog-strip"></div>
-
-      <div class="engine-row">
-        <span class="engine-label">原生兼容主流 3D 创作与实时渲染管线</span>
-        <div class="engine-list">
-          <span>Unreal Engine 5</span>
-          <span>Blender</span>
-          <span>Unity</span>
-          <span>Maya</span>
-          <span>Houdini</span>
-          <span>Cinema 4D</span>
-          <span>FBX · GLB · USD</span>
-        </div>
-      </div>
     </div>
   </section>
 
-  <!-- 4. BUILT-IN CLEAN-IP & COMPLIANCE (OPENAI SECURITY STYLE) -->
-  <section class="sec reveal">
+  <!-- 3. SCENE PACKS -->
+  <section class="sec">
     <div class="wrap">
-      <div class="center-head" style="margin-bottom:48px">
-        <div class="sec-badge-icon" aria-hidden="true">
-          <svg width="20" height="20" aria-hidden="true" data-iconoir="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="sec-head">
+        <div class="reveal">
+          <span class="eyebrow">场景包</span>
+          <h2 class="h2">成套场景包，<br/>一次铺满整个场景</h2>
         </div>
-        <h2 class="sec-h2">内置 Clean-IP 与商用合规保障</h2>
-        <p class="sec-p">清晰区隔实景扫描与 AI 辅助生成来源，企业商用支持按具体项目下载电子正版授权证书。</p>
-      </div>
-
-      <div class="two-tonal-grid">
-        <div class="tonal-card">
-          <div class="tonal-ico" aria-hidden="true">
-            <svg width="18" height="18" aria-hidden="true" data-iconoir="shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11.5L11.5 14.5L16.5 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M5 18L3.13036 4.91253C3.05646 4.39524 3.39389 3.91247 3.90398 3.79912L11.5661 2.09641C11.8519 2.03291 12.1481 2.03291 12.4339 2.09641L20.096 3.79912C20.6061 3.91247 20.9435 4.39524 20.8696 4.91252L19 18C18.9293 18.495 18.5 21.5 12 21.5C5.5 21.5 5.07071 18.495 5 18Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="sec-head-r reveal d1">
+          <p class="lead">团队走进古村、旧巷、海滨与庙宇，把整个场景成套扫描回来。风格统一、比例一致，拖进引擎即可搭景。</p>
+          <div style="display:flex;gap:16px;align-items:center">
+            <button type="button" class="link-arrow" onclick="navTo('discover', { view: 'packs' })">全部 15 个场景包 →</button>
+            <div class="rail-ctrl">
+              <button type="button" id="rail-prev" aria-label="上一组"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6L9 12L15 18"/></svg></button>
+              <button type="button" id="rail-next" aria-label="下一组"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L15 12L9 18"/></svg></button>
+            </div>
           </div>
-          <h3 class="tonal-h3">Clean-IP · 0% GenAI 实扫溯源</h3>
-          <p class="tonal-p">实景光度扫描资产与 AI 辅助生成资产严格分轨标注，满足大厂上线法务审核；所有已购资产与证书永久归档于「我的资产」，随时可下载核验。</p>
-        </div>
-        <div class="tonal-card">
-          <div class="tonal-ico" aria-hidden="true">
-            <svg width="18" height="18" aria-hidden="true" data-iconoir="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12H17.4C17.7314 12 18 12.2686 18 12.6V19.4C18 19.7314 17.7314 20 17.4 20H6.6C6.26863 20 6 19.7314 6 19.4V12.6C6 12.2686 6.26863 12 6.6 12H8M16 12V8C16 6.66667 15.2 4 12 4C8.8 4 8 6.66667 8 8V12M16 12H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </div>
-          <h3 class="tonal-h3">按身份隔离，项目级合规交付</h3>
-          <p class="tonal-p">个人与企业账号购物车严格隔离。企业账号内全员不限席位共享，每笔采购绑定授权项目并自动签发《企业项目合规证书》，支持导出采购报价单与增值税发票。</p>
         </div>
       </div>
+      <div class="packs reveal" id="packs-top"></div>
+      <div class="rail reveal" id="packs-rail"></div>
     </div>
   </section>
 
-  <!-- 5. FLEXIBLE PRICING (OPENAI MINIMALIST 2-CARD STYLE) -->
-  <section class="sec reveal">
+  <!-- 4. IP HERITAGE -->
+  <section class="sec">
     <div class="wrap">
-      <div class="split-head">
-        <h2 class="sec-h2">灵活积分计费，<br/>契合个人与团队</h2>
-        <div class="split-head-right">
-          <p>资产采购与 AI 创作共用同一积分钱包，本金与活动赠分均永久有效不清零。充值最高加赠 20%，企业支持定制授权与实地扫描服务。</p>
-          <button type="button" class="pill-outline pill-sm" onclick="openCreditsModal('enterprise')">联系企业销售团队</button>
-        </div>
-      </div>
-
-      <div class="two-tonal-grid">
-        <div class="price-card">
+      <div class="card ip reveal">
+        <img src="assets/live/ip_heritage_scene.webp" alt="古寺彩塑 · 镇国寺实景扫描场景" loading="lazy" />
+        <div class="ip-body">
           <div>
-            <div class="price-k">个人非商业授权</div>
-            <div class="price-big yellow-num">1 积分 = ¥1</div>
-            <div class="price-sub">贴图 5 积分 · 3D 资产 10–50 积分 · 充值最高加赠 20%</div>
-            <p class="price-desc">
-              充值本金与活动赠分均永久有效，消费优先扣赠分；每日限免 0 积分直领，心灵宫殿四视图 13 积分/次，工坊生模型 5–20 积分，后续可补差价升级企业商用授权。
-            </p>
+            <span class="eyebrow" style="color:rgba(255,255,255,0.6)">IP 典藏 · 东方文物精扫</span>
+            <h2 class="h2">把千年古寺彩塑，<br/>带进你的项目</h2>
+            <p class="lead" style="color:rgba(255,255,255,0.74)">走进山西古寺，对彩塑与古建构件做文物级精细扫描，保留每一道衣纹与彩绘的真实肌理。</p>
+            <div class="ip-list" id="ip-list"></div>
           </div>
-          <div class="price-actions">
-            <button type="button" class="pill-primary pill-sm" onclick="openCreditsModal('topup')">查看充值包</button>
-            <button type="button" class="pill-outline pill-sm" onclick="navTo('discover')">逛资产库</button>
-          </div>
-        </div>
-
-        <div class="price-card">
-          <div>
-            <div class="price-k">企业 / 工作室方案</div>
-            <div class="price-big">10× 商用授权</div>
-            <div class="price-sub">企业定制授权 + 8K 定制扫描服务 · 对公结算与增值税专票</div>
-            <p class="price-desc">
-              支持单项目或多项目年度框架授权，签发《企业项目商用授权证书》；提供高精度实地扫描、NDA 保密隔离交付与 IP 重器专项商务对接。
-            </p>
-          </div>
-          <div class="price-actions">
-            <button type="button" class="pill-primary pill-sm" onclick="openCreditsModal('enterprise')">联系销售团队</button>
-            <button type="button" class="pill-outline pill-sm" onclick="navTo('dashboard')">查看证书示例</button>
+          <div class="ip-actions">
+            <button type="button" class="btn btn-primary" onclick="navTo('discover', { collection: 'heritage' })">进入 IP 典藏</button>
+            <button type="button" class="btn btn-ghost" onclick="openCreditsModal('enterprise')">项目授权咨询</button>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 6. CLOSING CTA & EDITORIAL FOOTER -->
-  <section class="closing reveal">
+  <!-- 5. QUALITY BENTO -->
+  <section class="sec">
     <div class="wrap">
-      <h2 class="closing-h2">开始使用 PBRMAX 创作</h2>
-      <p class="closing-sub">即刻探索 8K 实景扫描资产库，或在心灵宫殿与工坊中构建你的下一个 3D 世界。</p>
-      <div class="hero-ctas">
-        <button type="button" class="pill-primary" onclick="navTo('discover')">进入资产库</button>
-        <button type="button" class="pill-outline" onclick="navTo('atlas')">打开心灵宫殿</button>
-        <button type="button" class="pill-outline" onclick="navTo('generate')">进入工坊</button>
+      <div class="sec-head">
+        <div class="reveal">
+          <span class="eyebrow">扫描级质感</span>
+          <h2 class="h2">眼见为实的 8K，<br/>原生直通主流引擎</h2>
+        </div>
+        <div class="sec-head-r reveal d1">
+          <p class="lead">无烘焙光照的纯净基础色、从雕刻级到 LOD5 的完整层级，每件资产都有来历清楚的档案。</p>
+        </div>
       </div>
-      <div class="closing-creator">
-        拥有高质量实景扫描或原创 3D 资产？
-        <button type="button" onclick="navTo('creator_studio')">加入创作者工作室 ↗</button>
+      <div class="bento">
+        <div class="card b-tt reveal" id="peach-tt" title="左右拖动 360° 检视">
+          <img class="tt-img" id="peach-img" src="assets/peach/turntable/frame_00.jpg" alt="鲜切水蜜桃 360° 实扫序列" />
+          <div class="tt-top">
+            <span class="chip">拖动旋转 · <strong id="peach-ang" class="mono">0°</strong></span>
+            <span class="chip mono">36 FRAMES</span>
+          </div>
+          <div class="tt-bot">
+            <div>
+              <div class="b-t" style="font-size:24px">鲜切水蜜桃 · 8K 亚表面实扫</div>
+              <div class="b-d num">36.8K 面 · 果肉纤维与表皮绒毛清晰可见</div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="event.stopPropagation();navTo('discover', { q: '桃' })">查看资产</button>
+          </div>
+        </div>
+
+        <button type="button" class="card b-2 reveal d1" onclick="navTo('discover', { assetId: 'hm6tciffcyuy' })">
+          <div class="wiki">
+            <div class="wiki-img"><img id="wiki-img" src="" alt="四羊方尊" width="140" height="140" /></div>
+            <div style="display:flex;flex-direction:column;min-width:0">
+              <div class="b-k">实景档案</div>
+              <div class="b-t" style="margin-top:4px">四羊方尊</div>
+              <dl>
+                <dt>类属</dt><dd>青铜器 · 尊（盛酒礼器）· 四羊方尊器型</dd>
+                <dt>产地年代</dt><dd>原型为商代青铜器，1938 年出土于湖南宁乡，现藏中国国家博物馆</dd>
+              </dl>
+              <span class="link-arrow" style="margin-top:auto;font-size:13px">查看完整档案 →</span>
+            </div>
+          </div>
+        </button>
+
+        <div class="card b-pad reveal d2">
+          <div class="b-k">Full PBR</div>
+          <div class="b-t">最多 11 张贴图</div>
+          <div class="b-d">无烘焙光照，任意灯光下真实还原</div>
+          <div class="maps">Albedo · Normal · Roughness<br/>Metallic · AO · Displacement<br/>Specular · Gloss · Cavity · Opacity</div>
+        </div>
+
+        <div class="card b-pad reveal d3">
+          <div class="b-k">LOD</div>
+          <div class="b-t">雕刻级到 LOD5</div>
+          <div class="b-d">按项目性能自由取用</div>
+          <div class="lods">
+            <div style="height:100%"><span>ZTOOL</span></div><div style="height:84%"><span>HIGH</span></div><div style="height:66%"><span>LOD0</span></div><div style="height:50%"><span>LOD1</span></div><div style="height:36%"><span>LOD2</span></div><div style="height:22%"><span>LOD5</span></div>
+          </div>
+        </div>
+
+        <div class="card b-pad b-2 reveal">
+          <div class="b-k">Engine ready</div>
+          <div class="b-t">下载即用，原生兼容主流管线</div>
+          <div class="engines">
+            <span><img src="assets/icons/unrealengine.svg" alt="" width="20" height="20" />UE5</span>
+            <span><img src="assets/icons/unity.svg" alt="" width="20" height="20" />Unity</span>
+            <span><img src="assets/icons/blender.svg" alt="" width="20" height="20" />Blender</span>
+            <span><img src="assets/icons/autodeskmaya.svg" alt="" width="20" height="20" />Maya</span>
+            <span><img src="assets/icons/cinema4d.svg" alt="" width="20" height="20" />C4D</span>
+          </div>
+        </div>
+
+        <button type="button" class="card b-pad b-2 reveal d1" onclick="navTo('discover', { collection: 'daily' })">
+          <div class="free">
+            <div style="display:flex;flex-direction:column">
+              <div class="b-k">Daily free</div>
+              <div class="b-t">每日限免</div>
+              <div class="b-d">每天 0 点更新，个人用户 0 积分领取</div>
+              <div class="cd" id="cd">00:00:00</div>
+            </div>
+            <div class="free-imgs" id="free-imgs"></div>
+          </div>
+        </button>
       </div>
+    </div>
+  </section>
+
+  <!-- 6. CASES -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="reveal">
+          <span class="eyebrow">客户案例</span>
+          <h2 class="h2">已经出现在<br/>你玩过、看过的作品里</h2>
+        </div>
+        <div class="sec-head-r reveal d1">
+          <p class="lead">从 3A 游戏到纪录片，PBRMAX 实扫资产正在帮团队缩短美术周期。</p>
+        </div>
+      </div>
+      <div class="cases" id="cases"></div>
+    </div>
+  </section>
+
+  <!-- 7. LICENSE + PRICE -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="reveal">
+          <span class="eyebrow">授权与价格</span>
+          <h2 class="h2">买得明白，<br/>用得放心</h2>
+        </div>
+        <div class="sec-head-r reveal d1">
+          <p class="lead">按件购买，个人与企业分开定价。已购资产永久可下载。</p>
+        </div>
+      </div>
+      <div class="lic">
+        <div class="card lic-col reveal">
+          <div class="lic-row"><div class="lic-k">个人非商业</div><div class="lic-v">用于学习、作品集与个人非商业项目。购物车多件阶梯折扣，每日限免 0 积分领取，之后可补差价升级商用。</div></div>
+          <div class="lic-row"><div class="lic-k">企业商用</div><div class="lic-v">按具体项目签发电子授权证书，企业全员共享。整套场景一次采购，合并签发一张项目证书并附完整资产清单。</div></div>
+          <div class="lic-row"><div class="lic-k">来源清晰</div><div class="lic-v">官方库资产均为实景扫描，非 AI 生成。创作者市场作品统一标注「不含 AI」或「含 AI」。</div></div>
+          <div class="lic-row"><div class="lic-k">对公结算</div><div class="lic-v">支持国内增值税发票，以及海外 US / EU / JP 合规账单。</div></div>
+        </div>
+        <div class="card lic-col reveal d1">
+          <div class="pt-row"><span>资产类型</span><span class="c">个人非商业</span><span class="c">企业商用</span></div>
+          <div class="pt-row"><span>材质 / 贴花</span><span class="c"><span class="pts">5</span> <span class="muted">积分</span></span><span class="c"><span class="pts">50</span> <span class="muted">积分</span></span></div>
+          <div class="pt-row"><span>3D 小件 / 小道具</span><span class="c"><span class="pts">10</span> <span class="muted">积分</span></span><span class="c"><span class="pts">100</span> <span class="muted">积分</span></span></div>
+          <div class="pt-row"><span>3D 标准件</span><span class="c"><span class="pts">20</span> <span class="muted">积分</span></span><span class="c"><span class="pts">200</span> <span class="muted">积分</span></span></div>
+          <div class="pt-row"><span>3D 大件 / 特大件</span><span class="c"><span class="pts">30–40</span> <span class="muted">积分</span></span><span class="c"><span class="pts">300–400</span> <span class="muted">积分</span></span></div>
+          <div class="pt-row"><span>IP 典藏<small>彩塑、造像等</small></span><span class="c muted">单独咨询</span><span class="c muted">单独咨询</span></div>
+          <div class="lic-foot">1 积分 = ¥1 · 整套场景采购享场景打包折扣</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. AI EXTRAS (secondary) -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="ai-wrap reveal">
+        <div>
+          <span class="eyebrow">进阶工具</span>
+          <h2 class="h2">库里没有的，<br/>再用 AI 补齐</h2>
+          <p class="lead">先在库里找合格件，找到就复用；缺的几件再生成，整套清单一键送进你的引擎。</p>
+          <div class="steps">
+            <button type="button" class="step" onclick="navTo('atlas')">
+              <span class="step-n">01</span>
+              <span><span class="step-t">心灵宫殿<small>拆解</small></span><span class="step-d" style="display:block">上传一张场景原画，拆出资产清单，自动标出库里已有的件。</span></span>
+              <svg class="cat-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+            </button>
+            <button type="button" class="step" onclick="navTo('generate')">
+              <span class="step-n">02</span>
+              <span><span class="step-t">工坊<small>补齐</small></span><span class="step-d" style="display:block">缺的件逐个补：模型、拆件、拓扑、纹理，优先赋予 8K 实扫材质。</span></span>
+              <svg class="cat-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+            </button>
+            <button type="button" class="step" onclick="navTo('mcp')">
+              <span class="step-n">03</span>
+              <span><span class="step-t">MCP<small>交付</small></span><span class="step-d" style="display:block">整套清单推入本地 UE5 / Blender；Agent 调用可设单次与单日积分上限。</span></span>
+              <svg class="cat-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="bom" aria-label="场景拆解示例">
+          <div class="bom-head"><b>场景拆解示例</b><span>46 件</span></div>
+          <div class="bom-ref">
+            <img src="assets/live/scene_packs/SC70m841/r2.webp" alt="旧巷场景原画" loading="lazy" />
+            <svg viewBox="0 0 320 160" preserveAspectRatio="none" aria-hidden="true">
+              <polygon points="34,58 76,52 80,128 30,132" fill="rgba(47,177,255,0.10)" stroke="#2FB1FF" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+              <polygon points="130,90 178,86 182,136 126,138" fill="rgba(47,177,255,0.10)" stroke="#2FB1FF" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+              <polygon points="226,40 284,46 280,120 222,116" fill="rgba(47,177,255,0.10)" stroke="#2FB1FF" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+          <div class="bom-bar" aria-hidden="true"><i style="width:82.6%"></i></div>
+          <div class="bom-rows">
+            <div><span>库内命中 · PBRMax 实扫 + Eco Plants</span><b>38 件</b></div>
+            <div><span>待补差 · 送工坊逐件补齐</span><b>8 件</b></div>
+          </div>
+          <div class="bom-out">
+            <div><b>缺件 → 工坊</b>单件精造或小组合件</div>
+            <div><b>整套 → MCP</b>推入本地引擎总装</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. CREDITS -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="cr-head">
+        <div class="reveal">
+          <span class="eyebrow">积分方案</span>
+          <h2 class="h2">一个积分钱包，<br/>充值越多送得越多</h2>
+          <p class="lead">资产采购与 AI 创作通用。本金与赠送积分永久有效，生成失败自动退回。</p>
+        </div>
+        <div class="cur reveal d1" role="group" aria-label="币种">
+          <button type="button" class="active" data-cur="cny">¥ CNY</button>
+          <button type="button" data-cur="usd">$ USD</button>
+        </div>
+      </div>
+      <div class="packs4" id="packs4"></div>
+      <div class="cr-foot reveal">
+        <span>也可自定义金额充值 · 企业支持对公结算</span>
+        <div class="links">
+          <button type="button" class="link-arrow" onclick="openCreditsModal('enterprise')">企业定制授权 →</button>
+          <button type="button" class="link-arrow" onclick="openCreditsModal('enterprise')">定制扫描服务 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. CLOSING -->
+  <section class="closing">
+    <div class="wrap">
+      <h2 class="closing-h reveal">把时间留给创意，<br/><span class="l2">把质感交给 PBRMAX</span></h2>
+      <p class="closing-p reveal d1">现在就去资产库，找到项目里缺的那一件。</p>
+      <div class="closing-cta reveal d2">
+        <button type="button" class="btn btn-primary" onclick="navTo('discover')">探索资产库</button>
+        <button type="button" class="btn btn-ghost" onclick="navTo('discover', { view: 'packs' })">浏览场景包</button>
+      </div>
+      <div class="closing-note reveal d3">拥有原创 3D 资产？<button type="button" onclick="navTo('discover', { mode: 'market', publish: '1' })">上架到创作者市场，分成最高 80%</button></div>
     </div>
   </section>
 
   <footer class="footer">
     <div class="wrap">
       <div class="footer-grid">
-        <div>
-          <img src="assets/pbrmax-logo.png" alt="PBRMAX" style="height:24px;width:auto;display:block;mix-blend-mode:lighten;margin-bottom:12px" />
-          <div style="font-size:13px;color:var(--t3);max-width:260px;line-height:1.65">扫描级 8K PBR 3D 资产与 AI 创作工作台。</div>
+        <div class="footer-brand">
+          <img src="assets/pbrmax-wordmark.svg" alt="PBRMAX" width="96" height="15" />
+          <p>PBRMax 8K 实扫 × Eco Plants 生态植物。把时间留给创意，把质感交给 PBRMAX。</p>
         </div>
         <div>
-          <div class="footer-col-h">产品</div>
-          <div class="footer-links">
-            <button type="button" onclick="navTo('discover')">资产库</button>
+          <div class="f-h">资产库</div>
+          <div class="f-links">
+            <button type="button" onclick="navTo('discover')">官方实扫库</button>
+            <button type="button" onclick="navTo('discover', { view: 'packs' })">场景包</button>
+            <button type="button" onclick="navTo('discover', { collection: 'heritage' })">IP 典藏</button>
+            <button type="button" onclick="navTo('discover', { collection: 'daily' })">每日限免</button>
+            <button type="button" onclick="navTo('discover', { mode: 'market' })">创作者市场</button>
+          </div>
+        </div>
+        <div>
+          <div class="f-h">创作工具</div>
+          <div class="f-links">
             <button type="button" onclick="navTo('atlas')">心灵宫殿</button>
             <button type="button" onclick="navTo('generate')">工坊</button>
-            <button type="button" onclick="navTo('dashboard')">我的资产</button>
+            <button type="button" onclick="navTo('mcp')">MCP 接入</button>
           </div>
         </div>
         <div>
-          <div class="footer-col-h">商业与授权</div>
-          <div class="footer-links">
-            <button type="button" onclick="openCreditsModal('topup')">积分充值与开票</button>
-            <button type="button" onclick="openCreditsModal('enterprise')">企业年框与认证</button>
-            <button type="button" onclick="navTo('discover', { collection: 'daily' })">每日限免</button>
-          </div>
-        </div>
-        <div>
-          <div class="footer-col-h">创作者</div>
-          <div class="footer-links">
-            <button type="button" onclick="navTo('creator_studio')">创作者工作室</button>
+          <div class="f-h">商业与授权</div>
+          <div class="f-links">
+            <button type="button" onclick="openCreditsModal('topup')">积分充值</button>
+            <button type="button" onclick="openCreditsModal('enterprise')">企业定制授权</button>
+            <button type="button" onclick="openCreditsModal('enterprise')">定制扫描服务</button>
             <button type="button" onclick="navTo('creator_program')">创作者分成计划</button>
           </div>
         </div>
       </div>
       <div class="footer-bot">
         <span>PBRMAX © 2026</span>
-        <span>Clean-IP 实扫版权与 AI 溯源双轨保障</span>
+        <span>实景扫描 · 来源可追溯</span>
       </div>
     </div>
   </footer>
 
 <script>
 function navTo(pageId, params) {
-  try {
-    window.parent.postMessage({ type: 'navigate', name: 'navigate', data: { targetPageId: pageId, params: params || {} } }, '*');
-  } catch (_) {}
+  try { window.parent.postMessage({ type: 'navigate', name: 'navigate', data: { targetPageId: pageId, params: params || {} } }, '*'); } catch (_) {}
 }
 function openCreditsModal(tab) {
-  if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.openModal) {
-    window.PBRMAX_CREDITS.openModal(tab || 'topup');
-    return;
-  }
-  try {
-    window.parent.postMessage({ type: 'pbrmax-open-credits-modal', tab: tab || 'topup' }, '*');
-  } catch (_) {}
+  try { window.parent.postMessage({ type: 'pbrmax-open-credits-modal', tab: tab || 'topup' }, '*'); } catch (_) {}
 }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12H18M18 12L13 7M18 12L13 17"/></svg>';
+var CHEV = '<svg class="cat-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>';
+var CATALOG = Array.isArray(window.PBRMAX_REAL_ASSETS) ? window.PBRMAX_REAL_ASSETS : [];
+var BY_ID = Object.create(null); CATALOG.forEach(function (a) { BY_ID[a.id] = a; });
+var LIVE = window.PBRMAX_LIVE_MEDIA || {};
+var PACKS = LIVE.packs || {};
+function imgOf(id) { return BY_ID[id] ? BY_ID[id].image : ''; }
 
-/* === SCROLL REVEAL === */
-(function(){
-  var els = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('in'); }); return; }
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-  }, { threshold: 0.01 });
-  els.forEach(function(e){ io.observe(e); });
+/* --- Search --- */
+(function () {
+  var form = document.getElementById('hero-search'), input = document.getElementById('hero-q');
+  form.addEventListener('submit', function (e) { e.preventDefault(); var q = input.value.trim(); navTo('discover', q ? { q: q } : {}); });
+  document.querySelectorAll('#hot button').forEach(function (b) { b.addEventListener('click', function () { navTo('discover', { q: b.textContent.trim() }); }); });
+  document.addEventListener('keydown', function (e) {
+    var tag = ((document.activeElement || {}).tagName || '').toLowerCase();
+    if (e.key === '/' && tag !== 'input' && tag !== 'textarea') { e.preventDefault(); input.focus(); }
+  });
 })();
 
-/* === HERO SEARCH PILL === */
-(function(){
-  var form = document.getElementById('hero-intent-form');
-  var input = document.getElementById('hero-intent-in');
-  var atlasBtn = document.getElementById('hero-go-atlas');
-  if (form) {
-    form.addEventListener('submit', function(e){
-      e.preventDefault();
-      var q = (input && input.value || '').trim();
-      navTo('discover', q ? { q: q } : {});
-    });
+/* --- Marquee --- */
+(function () {
+  var items = [['《明末：渊虚之羽》', 'UE5 GAME'], ['《逆水寒》', '联名场景包'], ['《灵笼》', 'ANIMATION'], ['《你好！火星》', '4K 纪录片']];
+  var html = items.map(function (x) { return '<span>' + x[0] + '<em>' + x[1] + '</em></span>'; }).join('');
+  document.getElementById('marquee').innerHTML = html + html + html + html;
+})();
+
+/* --- Dual-brand library --- */
+(function () {
+  var src = window.PBRMAX_CATEGORIES;
+  try { if (!src && window.parent && window.parent !== window) src = window.parent.PBRMAX_CATEGORIES; } catch (_) {}
+  var tree = (src && src.tree) || [
+    { name: '自然生态', asset_count: 1384, children: [{ name: '森林植被', asset_count: 344 }, { name: '山地丘陵', asset_count: 317 }, { name: '碎石地', asset_count: 274 }] },
+    { name: '设施构建', asset_count: 3110, children: [{ name: '中式结构', asset_count: 883 }, { name: '山村城镇', asset_count: 767 }, { name: '雕像', asset_count: 613 }] },
+    { name: '商品货物', asset_count: 1632, children: [{ name: '家居用品', asset_count: 782 }, { name: '农产品', asset_count: 284 }, { name: '服装穿搭', asset_count: 157 }] },
+    { name: '工艺制品', asset_count: 1520, children: [{ name: '中药材', asset_count: 1126 }, { name: '精制器皿', asset_count: 255 }, { name: '艺术创作', asset_count: 68 }] },
+    { name: '肌理特效', asset_count: 606, children: [{ name: '墙面破损', asset_count: 181 }, { name: '地面破损', asset_count: 62 }, { name: '涂画', asset_count: 61 }] }
+  ];
+  document.getElementById('br-hero').innerHTML = ['MDCNTFXW2501', 'hm6tciffcyuy', 'MDCNRAOMLQ40'].map(function (id) {
+    return BY_ID[id] ? '<img src="' + esc(BY_ID[id].image) + '" alt="' + esc(BY_ID[id].title) + '" loading="lazy" />' : '';
+  }).join('');
+  var list = document.getElementById('cat-list');
+  list.innerHTML = tree.slice(0, 5).map(function (c) {
+    var subs = (c.children || []).slice().sort(function (x, y) { return y.asset_count - x.asset_count; }).slice(0, 3).map(function (s) { return s.name; }).join(' · ');
+    return '<button type="button" class="cat-row" data-q="' + esc(c.name) + '"><span class="cat-name">' + esc(c.name) + '<small>' + esc(subs) + '</small></span><span class="cat-n">' + Number(c.asset_count).toLocaleString('en-US') + '</span>' + CHEV + '</button>';
+  }).join('');
+  list.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { navTo('discover', { q: b.dataset.q }); }); });
+  document.getElementById('br-plants').innerHTML = ['01261bkvfqsG', '7iHNOEf58Nj1'].map(function (id) { return imgOf(id) ? '<img src="' + esc(imgOf(id)) + '" alt="" loading="lazy" />' : ''; }).join('');
+  document.getElementById('mats').innerHTML = ['29as7mztvn9o', 'SFCNRDIMZ640', '7ZFol7W4ukIa', 'L19b2CwYhs4F'].map(function (id) { return '<div>' + (imgOf(id) ? '<img src="' + esc(imgOf(id)) + '" alt="" loading="lazy" />' : '') + '</div>'; }).join('');
+})();
+
+/* --- Scene packs --- */
+(function () {
+  var ids = Object.keys(PACKS);
+  if (!ids.length) return;
+  var TOP = ['SCk6mfay', 'SC70m841', 'SCg04ios'].filter(function (id) { return PACKS[id]; });
+  function card(id, cls, withDesc) {
+    var p = PACKS[id];
+    return '<button type="button" class="card pack ' + cls + '" data-pack="' + id + '">' +
+      '<img src="' + esc(p.cover || p.card) + '" alt="' + esc(p.name) + '" loading="lazy" />' +
+      '<div class="pack-body"><div>' +
+        '<div class="pack-k">' + p.assetCount + ' 件资产</div>' +
+        '<div class="pack-t">' + esc(p.name.replace(/\s+/g, ' ')) + '</div>' +
+        (withDesc ? '<div class="pack-d">' + esc(p.description) + '</div>' : '') +
+      '</div><span class="pack-go">' + ARROW + '</span></div></button>';
   }
-  if (atlasBtn) {
-    atlasBtn.addEventListener('click', function(){
-      var q = (input && input.value || '').trim();
-      navTo('atlas', q ? { q: q, section: 'gallery' } : {});
-    });
+  document.getElementById('packs-top').innerHTML = card(TOP[0], 'pack-big', true) + '<div class="packs-r">' + card(TOP[1], '', false) + card(TOP[2], '', false) + '</div>';
+  var rail = document.getElementById('packs-rail');
+  rail.innerHTML = ids.filter(function (id) { return TOP.indexOf(id) < 0; }).map(function (id) { return card(id, '', false); }).join('');
+  document.querySelectorAll('[data-pack]').forEach(function (b) { b.addEventListener('click', function () { navTo('discover', { packId: b.dataset.pack }); }); });
+  document.getElementById('rail-prev').onclick = function () { rail.scrollBy({ left: -rail.clientWidth, behavior: 'smooth' }); };
+  document.getElementById('rail-next').onclick = function () { rail.scrollBy({ left: rail.clientWidth, behavior: 'smooth' }); };
+})();
+
+/* --- IP archives --- */
+(function () {
+  var rows = [['铁佛寺彩塑', 31], ['善业洞', 211], ['镇国寺彩塑', 33], ['佛光寺彩塑', 124]];
+  var el = document.getElementById('ip-list');
+  el.innerHTML = rows.map(function (r) { return '<button type="button" class="ip-row"><span>' + r[0] + '</span><span class="mono">' + r[1] + ' 件</span></button>'; }).join('');
+  el.querySelectorAll('.ip-row').forEach(function (b) { b.addEventListener('click', function () { navTo('discover', { collection: 'heritage' }); }); });
+})();
+
+/* --- Bento --- */
+(function () {
+  if (imgOf('hm6tciffcyuy')) document.getElementById('wiki-img').src = imgOf('hm6tciffcyuy');
+  var tt = document.getElementById('peach-tt'), img = document.getElementById('peach-img'), ang = document.getElementById('peach-ang');
+  var N = 36, cur = 0, drag = false, sx = 0, sf = 0, auto = true, urls = [], loaded = false, visible = false;
+  for (var i = 0; i < N; i++) urls.push('assets/peach/turntable/frame_' + String(i).padStart(2, '0') + '.jpg');
+  function preload() { if (loaded) return; loaded = true; urls.forEach(function (u) { new Image().src = u; }); }
+  function setF(f) { cur = ((Math.round(f) % N) + N) % N; img.src = urls[cur]; ang.textContent = (cur * 10) + '°'; }
+  tt.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; preload(); drag = true; auto = false; sx = e.clientX; sf = cur; tt.setPointerCapture(e.pointerId); });
+  tt.addEventListener('pointermove', function (e) { if (drag) setF(sf + (e.clientX - sx) / 10); });
+  tt.addEventListener('pointerup', function () { drag = false; });
+  tt.addEventListener('pointercancel', function () { drag = false; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) preload(); }).observe(tt);
+  setInterval(function () { if (auto && visible && !drag) setF(cur + 1); }, 160);
+
+  var free = ['MDCNR83W7J01', 'MDCNT34UXX77', '9s9f77r7w0kn'].map(function (id) { return BY_ID[id]; }).filter(Boolean);
+  if (free.length < 3) free = CATALOG.filter(function (a) { return a.alpha && a.typeZh === '3D模型'; }).slice(0, 3);
+  document.getElementById('free-imgs').innerHTML = free.map(function (a) { return '<div><img src="' + esc(a.image) + '" alt="' + esc(a.title) + '" loading="lazy" /></div>'; }).join('');
+  var cd = document.getElementById('cd');
+  function tick() {
+    var n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0);
+    var s = Math.max(0, Math.floor((m - n) / 1000));
+    cd.textContent = [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(function (v) { return String(v).padStart(2, '0'); }).join(':');
   }
+  tick(); setInterval(tick, 1000);
+})();
+
+/* --- Cases --- */
+(function () {
+  var C = [
+    { t: '《明末：渊虚之羽》', s: 'WUCHANG: FALLEN FEATHERS · UE5', pack: 'SCv1sfn5', d: '采用 PBRMAX 8K 中式古建与石雕实扫资产，还原明末巴蜀古刹的幽暗氛围与写实历史肌理。' },
+    { t: '《逆水寒》', s: 'JUSTICE · 联名场景包', pack: 'SCx53s9i', d: '与《逆水寒》联合推出东方美学实扫资产包，兼顾雕刻精度与开放世界的运行表现。' },
+    { t: '《你好！火星》', s: 'HELLO MARS · 4K 纪录片', pack: 'SCv42pua', d: '火星场景资产运用于中央广播电视总台制作播出的大型 4K 科学纪录片《你好！火星》。' }
+  ];
+  var el = document.getElementById('cases');
+  el.innerHTML = C.map(function (c, i) {
+    var p = PACKS[c.pack] || {};
+    return '<button type="button" class="card case reveal' + (i ? ' d' + i : '') + '" data-pack="' + c.pack + '">' +
+      '<div class="case-img"><img src="' + esc(p.card || p.cover || '') + '" alt="' + esc(c.t) + '" loading="lazy" /></div>' +
+      '<div class="case-body"><div class="case-sub">' + esc(c.s) + '</div><div class="case-t">' + esc(c.t) + '</div><div class="case-d">' + esc(c.d) + '</div>' +
+      '<span class="link-arrow">查看相关场景包 →</span></div></button>';
+  }).join('');
+  el.querySelectorAll('[data-pack]').forEach(function (b) { b.addEventListener('click', function () { navTo('discover', { packId: b.dataset.pack }); }); });
+})();
+
+/* --- Credit packs --- */
+(function () {
+  var P = [
+    { n: '体验包', d: '偶尔添购几件素材', cny: 100, usd: 18, total: 105, pct: 5 },
+    { n: '常用包', d: '日常创作，按需补充', cny: 1000, usd: 180, total: 1100, pct: 10, hot: true },
+    { n: '工作室包', d: '多项目素材储备', cny: 5000, usd: 900, total: 5750, pct: 15 },
+    { n: '项目包', d: '集中采购整套场景资产', cny: 10000, usd: 1800, total: 12000, pct: 20 }
+  ];
+  var cur = 'cny', el = document.getElementById('packs4');
+  function render() {
+    el.innerHTML = P.map(function (p, i) {
+      var price = cur === 'cny' ? '¥' + p.cny.toLocaleString('en-US') : '$' + p.usd.toLocaleString('en-US');
+      return '<button type="button" class="pk pk-' + (i + 1) + (i ? ' flow' : '') + '">' +
+        '<span class="pk-name">' + p.n + (p.hot ? '<em>推荐</em>' : '') + '</span>' +
+        '<span class="pk-desc">' + p.d + '</span>' +
+        '<span class="pk-price">' + price + '</span>' +
+        '<span class="pk-get">到账 <span class="pts">' + p.total.toLocaleString('en-US') + '</span> 积分</span>' +
+        '<span class="pk-bonus"><span>加赠</span><span>+' + p.pct + '%</span></span>' +
+      '</button>';
+    }).join('');
+    el.querySelectorAll('.pk').forEach(function (b) { b.addEventListener('click', function () { openCreditsModal('topup'); }); });
+  }
+  document.querySelectorAll('[data-cur]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cur = b.dataset.cur;
+      document.querySelectorAll('[data-cur]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      render();
+    });
+  });
+  render();
+})();
+
+/* --- Reveal + counters (after dynamic sections render) --- */
+(function () {
+  var els = document.querySelectorAll('.reveal');
+  function countUp(el) {
+    var target = Number(el.dataset.count), t0 = performance.now(), dur = 1200;
+    (function step(t) {
+      var p = Math.min(1, (t - t0) / dur), v = Math.round(target * (1 - Math.pow(1 - p, 4)));
+      el.textContent = v.toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('in');
+      en.target.querySelectorAll('[data-count]').forEach(countUp);
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.08 });
+  els.forEach(function (e) { io.observe(e); });
 })();
 
 /* === REAL PBRMAX SCANNED 3D ROCK & PEACH WEBGL STAGE === */
@@ -1121,250 +1272,7 @@ function openCreditsModal(tab) {
   frame();
 })();
 
-/* === 36-FRAME PEACH 360° TURNTABLE + REAL CATALOG === */
-(function(){
-  var tt = document.getElementById('peach-turntable');
-  var img = document.getElementById('peach-tt-img');
-  var ang = document.getElementById('peach-angle');
-  if (tt && img) {
-    var FRAMES = 36, cur = 0, dragging = false, startX = 0, startFrame = 0, idleAuto = true;
-    var urls = [];
-    for (var i = 0; i < FRAMES; i++) urls.push('assets/peach/turntable/frame_' + String(i).padStart(2, '0') + '.jpg');
-    var preloaded = false;
-    function preload(){
-      if (preloaded) return; preloaded = true;
-      urls.forEach(function(u){ var im = new Image(); im.src = u; });
-    }
-    function setFrame(f){
-      cur = ((Math.round(f) % FRAMES) + FRAMES) % FRAMES;
-      img.src = urls[cur];
-      if (ang) ang.textContent = (cur * 10) + '°';
-    }
-    tt.addEventListener('pointerenter', preload);
-    tt.addEventListener('pointerdown', function(e){
-      if (e.target.closest('button')) return;
-      preload(); dragging = true; idleAuto = false; startX = e.clientX; startFrame = cur;
-      tt.setPointerCapture(e.pointerId);
-    });
-    tt.addEventListener('pointermove', function(e){
-      if (!dragging) return;
-      setFrame(startFrame + (e.clientX - startX) / 10);
-    });
-    var endDrag = function(){ dragging = false; };
-    tt.addEventListener('pointerup', endDrag);
-    tt.addEventListener('pointercancel', endDrag);
-    setInterval(function(){ if (idleAuto && !dragging) setFrame(cur + 1); }, 180);
-  }
 
-  var catalog = Array.isArray(window.PBRMAX_REAL_ASSETS) ? window.PBRMAX_REAL_ASSETS : [];
-  if (catalog.length) {
-    var byId = Object.create(null);
-    catalog.forEach(function(it){ byId[it.id] = it; });
-    var hImg = document.getElementById('curated-img-heritage');
-    var dImg = document.getElementById('curated-img-daily');
-    // the IP card takes the site's own 北魏佛像 promo banner; the catalogue cut-out is the fallback
-    var ipPromo = ((window.PBRMAX_LIVE_MEDIA || {}).banners || []).filter(function(b){ return !b.packId && b.image; })[0];
-    if (hImg && ipPromo) hImg.src = ipPromo.image;
-    else if (hImg && byId.MDCNT9X0L301) hImg.src = byId.MDCNT9X0L301.image;
-    if (dImg && byId.MDCNR83W7J01) dImg.src = byId.MDCNR83W7J01.image;
-
-    var picks = [byId.MDCNTFXW2501, byId.MDCNT34UXX77, byId['087ig97trgmc'], byId['9s9f77r7w0kn']].filter(Boolean);
-    if (picks.length < 4) picks = catalog.slice(0, 4);
-    var strip = document.getElementById('home-catalog-strip');
-    function renderHomeCatalog() {
-      if (!strip) return;
-      var acct = 'personal';
-      try {
-        var cRaw = JSON.parse(localStorage.getItem('pbrmax.credits.v2') || '{}');
-        if (cRaw.accountType === 'enterprise') acct = 'enterprise';
-      } catch (_) {}
-      var isEnt = acct === 'enterprise';
-      strip.innerHTML = picks.map(function(it){
-        var priceText = it.priceTier === 'ip'
-          ? '单独咨询'
-          : (it.priceTier === 'texture'
-            ? (isEnt ? '50 积分' : '5 积分')
-            : (it.priceTier === 'l1' || it.priceTier === 's'
-              ? (isEnt ? '100 积分' : '10 积分')
-              : (isEnt ? '200 积分' : '20 积分')));
-        return '<button type="button" class="cat-card" onclick="navTo(\'discover\', { assetId: \''+it.id+'\' })">' +
-          '<div class="cat-thumb"><img src="'+it.image+'" alt="'+it.title+'" loading="lazy" /></div>' +
-          '<div class="cat-body">' +
-            '<div class="cat-title">'+it.title+'</div>' +
-            '<div class="cat-meta"><span>'+(it.res || '8K PBR')+' · '+(it.typeZh || '3D模型')+'</span><span class="yellow">'+priceText+'</span></div>' +
-          '</div></button>';
-      }).join('');
-    }
-    renderHomeCatalog();
-    window.addEventListener('message', function(e){
-      if (e.data && e.data.type === 'pbrmax-set-account-type') setTimeout(renderHomeCatalog, 60);
-    });
-    window.addEventListener('storage', function(e){
-      if (e.key === 'pbrmax.credits.v2') renderHomeCatalog();
-    });
-  }
-})();
-
-/* === MIND PALACE 4-VIEW LIVE STAGE === */
-(function(){
-  var CASES = [
-    { id: 'landmark-gate', name: '朱漆院门', dir: 'assets/landmarks/gate/', category: 'architecture', style: 'oriental', material: 'wood', condition: 'used', labels: ['建筑', '古风', '木材', '做旧'] },
-    { id: 'landmark-clocktower', name: '铜顶钟楼', dir: 'assets/landmarks/clocktower/', category: 'architecture', style: 'western', material: 'stone', condition: 'glaze', labels: ['建筑', '欧式', '石砖', '釉面'] },
-    { id: 'landmark-outpost', name: '荒漠科考站', dir: 'assets/landmarks/outpost/', category: 'architecture', style: 'scifi', material: 'metal', condition: 'weathered', labels: ['建筑', '废土', '金属', '风化'] },
-    { id: 'object-camera', name: '复古相机', dir: 'assets/everyday-cutouts/camera/', category: 'daily', style: 'modern', material: 'metal', condition: 'used', labels: ['日用', '现代', '金属', '做旧'] }
-  ];
-  var VIEWS = [
-    { key: 'front', lbl: 'FRONT' },
-    { key: 'left', lbl: 'LEFT' },
-    { key: 'right', lbl: 'RIGHT' },
-    { key: 'back', lbl: 'BACK' }
-  ];
-  var curCase = 0;
-  var pillsEl = document.getElementById('mp-case-pills');
-  var gridEl = document.getElementById('mp-views-grid');
-  var tagsEl = document.getElementById('mp-tags-bar');
-
-  function render(){
-    var c = CASES[curCase];
-    pillsEl.innerHTML = CASES.map(function(x, i){
-      return '<button type="button" class="mp-pill'+(i===curCase?' active':'')+'" data-c="'+i+'">'+x.name+'</button>';
-    }).join('');
-    pillsEl.querySelectorAll('[data-c]').forEach(function(b){
-      b.onclick = function(){ curCase = Number(b.dataset.c); render(); };
-    });
-    gridEl.innerHTML = VIEWS.map(function(v){
-      return '<div class="mp-tile"><span class="mp-tile-lbl">'+v.lbl+'</span><img src="'+c.dir+v.key+'.png" alt="'+c.name+' '+v.lbl+'" loading="lazy" /></div>';
-    }).join('');
-    tagsEl.innerHTML = '<span>'+c.labels.join(' · ')+'</span><span class="mono" style="color:var(--t3)">4-VIEW LOCKED</span>';
-  }
-  document.getElementById('mp-send-ws').onclick = function(){
-    var c = CASES[curCase];
-    try {
-      sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), JSON.stringify({
-        assetId: c.id, from: 'home_showcase', mode: 'four_view', title: c.name, image: c.dir + 'front.png',
-        worldTags: { category: c.category, style: c.style, material: c.material, condition: c.condition },
-        views: ['正面 FRONT', '左侧 LEFT', '右侧 RIGHT', '背面 BACK'],
-        scanMatName: 'PBRMAX 8K 实扫', scanLightName: '无烘焙影棚光'
-      }));
-    } catch (_) {}
-    navTo('generate', { assetId: c.id });
-  };
-  render();
-})();
-
-/* === WORKSHOP DUAL-MODE (LIVE SCAN-BLEND + AGENT CHAT) === */
-(function(){
-  var statusTag = document.getElementById('ws-status-tag');
-  document.querySelectorAll('[data-ws-mode]').forEach(function(b){
-    b.addEventListener('click', function(){
-      var m = b.dataset.wsMode;
-      document.querySelectorAll('[data-ws-mode]').forEach(function(x){ x.classList.toggle('active', x.dataset.wsMode === m); });
-      document.getElementById('ws-sub-canvas').classList.toggle('active', m === 'canvas');
-      document.getElementById('ws-sub-chat').classList.toggle('active', m === 'chat');
-      if (statusTag) statusTag.textContent = m === 'canvas' ? ('SCAN BLEND · ' + (Number(document.getElementById('blend-range').value)/100).toFixed(2)) : 'AGENT CHAT · LIVE PBR';
-    });
-  });
-
-  function hash2(x, y){ var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }
-  function noise2(x, y){
-    var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
-    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
-    var a = hash2(ix, iy), b = hash2(ix+1, iy), c = hash2(ix, iy+1), d = hash2(ix+1, iy+1);
-    return (a*(1-fx)+b*fx)*(1-fy) + (c*(1-fx)+d*fx)*fy;
-  }
-  function fbm(x, y){ return noise2(x,y)*0.55 + noise2(x*2.1,y*2.1)*0.30 + noise2(x*4.3,y*4.3)*0.15; }
-  function renderOrb(canvas, matA, matB, t){
-    if (!canvas) return;
-    var w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
-    var img = ctx.createImageData(w, h), d = img.data;
-    var rMax = w * 0.47, cx = w * 0.5, cy = h * 0.5, lx = -0.45, ly = -0.52, lz = 0.72;
-    for(var py = 0; py < h; py++){
-      var dy = (py - cy) / rMax;
-      for(var px = 0; px < w; px++){
-        var dx = (px - cx) / rMax, r2 = dx*dx + dy*dy, off = (py*w + px)*4;
-        if(r2 > 1.0){ d[off+3] = 0; continue; }
-        var dz = Math.sqrt(1.0 - r2), u = dx*2.6, v = dy*2.6;
-        var nA = fbm(u + matA.seed, v + matA.seed), nB = fbm(u*1.45 + matB.seed, v*1.45 + matB.seed);
-        var veinA = Math.pow(Math.abs(Math.sin((u + nA*2.4)*3.2)), 4.0), veinB = Math.pow(nB, 1.8);
-        var cAr = matA.base[0]*(1-veinA*0.32)+matA.vein[0]*veinA*0.32;
-        var cAg = matA.base[1]*(1-veinA*0.32)+matA.vein[1]*veinA*0.32;
-        var cAb = matA.base[2]*(1-veinA*0.32)+matA.vein[2]*veinA*0.32;
-        var cBr = matB.base[0]*(0.55+veinB*0.85)+matB.vein[0]*(1-veinB)*0.35;
-        var cBg = matB.base[1]*(0.55+veinB*0.85)+matB.vein[1]*(1-veinB)*0.35;
-        var cBb = matB.base[2]*(0.55+veinB*0.85)+matB.vein[2]*(1-veinB)*0.35;
-        var mask = Math.max(0, Math.min(1, t*1.35 - 0.17 + (nB - 0.5)*0.38));
-        var cr = cAr*(1-mask)+cBr*mask, cg = cAg*(1-mask)+cBg*mask, cb = cAb*(1-mask)+cBb*mask;
-        var rough = matA.rough*(1-t)+matB.rough*t, grain = (matA.grain*(1-t)+matB.grain*t)*0.42;
-        var bump = (fbm(u*3.8+1.2, v*3.8+3.4)-0.5)*grain;
-        var nx = dx+bump, ny = dy+bump*0.8, nz = dz, nl = Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl;
-        var diff = Math.max(0, nx*lx+ny*ly+nz*lz);
-        var hx = lx, hy = ly, hz = lz+1.0, hl = Math.hypot(hx,hy,hz);
-        var spec = Math.pow(Math.max(0, (nx*hx+ny*hy+nz*hz)/hl), 12+(1-rough)*64)*(1-rough)*0.65;
-        var rim = Math.pow(1-dz, 2.8)*0.22, shade = 0.20 + diff*0.92;
-        var alpha = r2 > 0.96 ? Math.max(0, (1.0-r2)/0.04) : 1.0;
-        d[off] = Math.min(255, Math.max(0, cr*shade+spec*240+rim*160));
-        d[off+1] = Math.min(255, Math.max(0, cg*shade+spec*238+rim*175));
-        d[off+2] = Math.min(255, Math.max(0, cb*shade+spec*232+rim*205));
-        d[off+3] = Math.round(alpha*255);
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-  }
-
-  var PRESETS_A = [
-    { name: '卡拉拉大理石柱础', base: [228,224,214], vein: [165,160,152], rough: 0.24, grain: 0.22, seed: 1.3 },
-    { name: '石灰岩科林斯柱头', base: [194,188,173], vein: [122,115,102], rough: 0.52, grain: 0.48, seed: 4.1 },
-    { name: '丹霞砂岩断面', base: [196,134,92], vein: [126,72,46], rough: 0.66, grain: 0.58, seed: 7.7 }
-  ];
-  var PRESETS_B = [
-    { name: '玄武岩火山石块', base: [44,48,54], vein: [22,26,30], rough: 0.78, grain: 0.85, seed: 2.9 },
-    { name: '苔藓覆盖岩石', base: [64,92,62], vein: [36,52,34], rough: 0.72, grain: 0.76, seed: 5.5 },
-    { name: '明清青砖墙段', base: [116,102,92], vein: [58,48,42], rough: 0.74, grain: 0.64, seed: 8.2 }
-  ];
-  var idxA = 0, idxB = 0;
-  var slider = document.getElementById('blend-range');
-  function updateBlend(){
-    var pct = Number(slider.value), t = pct / 100;
-    var mA = PRESETS_A[idxA], mB = PRESETS_B[idxB];
-    slider.style.background = 'linear-gradient(to right, #FFFFFF 0%, #FFFFFF ' + pct + '%, rgba(255,255,255,0.16) ' + pct + '%, rgba(255,255,255,0.16) 100%)';
-    document.getElementById('blend-val').textContent = t.toFixed(2);
-    if (statusTag && document.getElementById('ws-sub-canvas').classList.contains('active')) statusTag.textContent = 'SCAN BLEND · ' + t.toFixed(2);
-    document.getElementById('blend-a-name').textContent = mA.name;
-    document.getElementById('blend-b-name').textContent = mB.name;
-    document.getElementById('blend-out-meta').textContent = 'AI 融合结果 · ' + t.toFixed(2);
-    renderOrb(document.getElementById('blend-cv-out'), mA, mB, t);
-  }
-  function renderInputs(){
-    renderOrb(document.getElementById('blend-cv-a'), PRESETS_A[idxA], PRESETS_A[idxA], 0);
-    renderOrb(document.getElementById('blend-cv-b'), PRESETS_B[idxB], PRESETS_B[idxB], 1);
-    updateBlend();
-  }
-  slider.addEventListener('input', updateBlend);
-  document.getElementById('blend-a-box').addEventListener('click', function(){ idxA = (idxA+1)%PRESETS_A.length; renderInputs(); });
-  document.getElementById('blend-b-box').addEventListener('click', function(){ idxB = (idxB+1)%PRESETS_B.length; renderInputs(); });
-  renderInputs();
-
-  var CHAT_PRESETS = [
-    { u:'保留石块轮廓，表面增加一层潮湿青苔与细微水渍', a:'已继承 @风化砂岩巨石 几何结构，并在缝隙融合 @苔藓实扫母材（无烘焙光照）。', roughLabel:'Roughness 0.34', mA:{base:[138,132,124],vein:[82,78,74],rough:0.62,grain:0.68,seed:2.1}, mB:{base:[56,98,58],vein:[28,54,30],rough:0.26,grain:0.64,seed:5.8}, t:0.56 },
-    { u:'保持造型，材质换为带铜绿氧化的风化青铜', a:'已应用 @古青铜氧化母材，金属度 0.86，凹槽处保留哑光铜绿氧化层与边缘磨损。', roughLabel:'Metallic 0.86 · Rough 0.28', mA:{base:[126,102,68],vein:[64,50,34],rough:0.22,grain:0.32,seed:3.7}, mB:{base:[74,132,118],vein:[38,76,68],rough:0.62,grain:0.55,seed:6.4}, t:0.44 },
-    { u:'增强丹霞砂岩风蚀分层肌理，保持无烘焙影棚光', a:'已强化沉积层法线深度（Normal 1.35）并引入 @丹霞砂岩断面 实扫色调。', roughLabel:'Normal 1.35 · Rough 0.72', mA:{base:[196,128,88],vein:[124,68,44],rough:0.70,grain:0.72,seed:7.2}, mB:{base:[156,96,64],vein:[88,48,30],rough:0.76,grain:0.84,seed:1.9}, t:0.52 }
-  ];
-  function applyChatPreset(i){
-    var p = CHAT_PRESETS[i] || CHAT_PRESETS[0];
-    document.getElementById('chat-user-msg').textContent = p.u;
-    document.getElementById('chat-ai-msg').textContent = p.a;
-    document.getElementById('chat-spec-rough').textContent = p.roughLabel;
-    renderOrb(document.getElementById('chat-cv-out'), p.mA, p.mB, p.t);
-  }
-  document.querySelectorAll('[data-chat-preset]').forEach(function(b){
-    b.addEventListener('click', function(){
-      document.querySelectorAll('[data-chat-preset]').forEach(function(x){ x.classList.remove('active'); });
-      b.classList.add('active');
-      applyChatPreset(Number(b.dataset.chatPreset));
-    });
-  });
-  applyChatPreset(0);
-})();
 </script>
 </body>
 </html>

@@ -6303,9 +6303,9 @@ body.topbar-light .ud-sec-label {
     } catch (_) {}
   }
 
-  // Initial route: respect URL hash, otherwise land on 心灵宫殿 (atlas)
+  // Initial route: respect URL hash, otherwise land on the home page
   var initHash = (window.location.hash || '').replace(/^#/, '');
-  var initIdx = initHash && aliases[normalize(initHash)] !== undefined ? aliases[normalize(initHash)] : (aliases['atlas'] !== undefined ? aliases['atlas'] : (Number(data.entryFrameIndex) || 0));
+  var initIdx = initHash && aliases[normalize(initHash)] !== undefined ? aliases[normalize(initHash)] : (aliases['home'] !== undefined ? aliases['home'] : (Number(data.entryFrameIndex) || 0));
   var section = initSearch.get('section');
   var firstParams = ['everyday','gallery'].includes(section) ? { section: section } : {};
   var studio = initSearch.get('studio');
@@ -6314,10 +6314,10 @@ body.topbar-light .ud-sec-label {
     document.body.classList.add('studio-preview');
   }
   function restoreRoute(){
-    const name=normalize(location.hash.slice(1)||'atlas');
+    const name=normalize(location.hash.slice(1)||'home');
     const state=history.state;
     const saved=state?.space===activeSpace && state.page===name ? state : null;
-    render(aliases[name]??aliases.atlas,saved?.params||{},true,saved?.scroll||0);
+    render(aliases[name]??aliases.home,saved?.params||{},true,saved?.scroll||0);
   }
   window.addEventListener('popstate',restoreRoute);
   window.addEventListener('hashchange',()=>{
