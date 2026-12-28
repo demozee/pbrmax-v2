@@ -1332,48 +1332,6 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 }
 .dv-cap-chip.is-brand { color: #E4E4E4; border-color: #363636; background: #1E1E1E; }
 
-/* Same-Style / Same-Scene Pairings Section */
-.dv-pair-sec { display: flex; flex-direction: column; gap: 8px; }
-.dv-pair-hd {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
-.dv-pair-all {
-  font-size: 11.5px; color: #9E9E9E; font-weight: 500; padding: 2px 4px; border-radius: 6px;
-  transition: color 140ms ease, background-color 140ms ease;
-}
-.dv-pair-all:hover { color: #FFFFFF; background: #1E1E1E; }
-.dv-pair-all:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
-.dv-pair-list { display: flex; flex-direction: column; gap: 6px; }
-.dv-pair-row {
-  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
-  background: #161616; border: 1px solid #242424; cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-.dv-pair-row:hover { background: #1A1A1A; border-color: #363636; }
-.dv-pair-row:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
-.dv-pair-thumb {
-  width: 40px; height: 40px; border-radius: 8px; background: #121212; flex-shrink: 0;
-  overflow: hidden; display: flex; align-items: center; justify-content: center;
-}
-.dv-pair-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: block; }
-.dv-pair-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.dv-pair-name {
-  font-size: 12.5px; font-weight: 500; color: #ECECEC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.dv-pair-sub {
-  font-size: 11px; color: #848484; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  font-variant-numeric: tabular-nums;
-}
-.dv-pair-acts { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.dv-pair-btn {
-  height: 26px; padding: 0 8px; border-radius: 8px; border: 1px solid #2E2E2E; background: #1E1E1E;
-  color: #D4D4D4; font-size: 11px; font-weight: 500; white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-.dv-pair-btn:hover { background: #2A2A2A; border-color: #444444; color: #FFFFFF; }
-.dv-pair-btn:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
-.dv-pair-btn.in-cart { color: #8E8E8E; border-color: #242424; background: #141414; }
-
 /* User Asset Correction Modal (unified pure neutral PBRMAX dark dialog) */
 .corr-ov {
   position: fixed; inset: 0; z-index: 260; display: none;
@@ -6920,7 +6878,6 @@ function navTo(page, params) {
     }
 
     var wikiCardHtml = '';
-    var pairingSecHtml = '';
     var creatorCardHtml = '';
     if (isMarket) {
       var cr = getMarketCreator(it.creatorId);
@@ -6981,44 +6938,6 @@ function navTo(page, params) {
             '<div class="dv-wiki-more">' + wikiPillsHtml + wikiAuditHtml + wikiItemsHtml + wikiFootHtml + '</div>' +
           '</div>' +
         '</div>';
-
-      var pairList = getScenePairings(it);
-      if (pairList.length) {
-        var curCartIds = cartIdList();
-        var pairMode = getAccountType();
-        var addableCount = pairList.filter(function (p) {
-          var pOwned = isItemOwned(p.item);
-          return !pOwned && getPriceTier(p.item) !== 'ip';
-        }).length;
-        pairingSecHtml =
-          '<div class="dv-pair-sec" id="dv-pair-sec">' +
-            '<div class="dv-pair-hd">' +
-              '<span class="dv-lic-lbl">同规制 / 同场景搭配</span>' +
-              (addableCount > 0 ? '<button type="button" class="dv-pair-all" id="dv-pair-add-all">整组加购 (' + addableCount + ')</button>' : '') +
-            '</div>' +
-            '<div class="dv-pair-list">' +
-              pairList.map(function (p) {
-                var pit = p.item;
-                var pdp = getDisplayPrice(pit, pairMode);
-                var pOwned = isItemOwned(pit);
-                var pInCart = curCartIds.indexOf(pit.id) !== -1;
-                var pPrice = pOwned ? '已拥有' : pdp.text;
-                var canAdd = !pOwned && !pdp.isIp;
-                return '<div class="dv-pair-row" data-pair-open="' + pit.id + '" role="button" tabindex="0">' +
-                  '<div class="dv-pair-thumb"><img src="' + (pit.image || '') + '" alt="" loading="lazy" /></div>' +
-                  '<div class="dv-pair-info">' +
-                    '<div class="dv-pair-name">' + pit.title + '</div>' +
-                    '<div class="dv-pair-sub">' + p.role + ' · ' + pPrice + '</div>' +
-                  '</div>' +
-                  '<div class="dv-pair-acts">' +
-                    (canAdd ? '<button type="button" class="dv-pair-btn' + (pInCart ? ' in-cart' : '') + '" data-pair-cart="' + pit.id + '">' + (pInCart ? '已加购' : '加购') + '</button>' : '') +
-                    (!pdp.isIp ? '<button type="button" class="dv-pair-btn" data-pair-ws="' + pit.id + '">进工坊</button>' : '') +
-                  '</div>' +
-                '</div>';
-              }).join('') +
-            '</div>' +
-          '</div>';
-      }
     }
 
     var capInfoDetail = getAssetCapabilities(it);
@@ -7046,7 +6965,6 @@ function navTo(page, params) {
       '</div>' +
       creatorCardHtml +
       wikiCardHtml +
-      pairingSecHtml +
       licSectionHtml +
       middleContentHtml;
 
@@ -7511,53 +7429,6 @@ function navTo(page, params) {
     }
     var wsBtn = document.getElementById('dv-ws-btn');
     if (wsBtn) wsBtn.onclick = function () { handoffAssetToWorkshop(it); };
-
-    var pairSec = document.getElementById('dv-pair-sec');
-    if (pairSec) {
-      pairSec.querySelectorAll('[data-pair-open]').forEach(function (row) {
-        var pid = row.getAttribute('data-pair-open');
-        row.onclick = function () { openDetail(pid); };
-        row.onkeydown = function (e) {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(pid); }
-        };
-      });
-      pairSec.querySelectorAll('[data-pair-cart]').forEach(function (btn) {
-        btn.onclick = function (e) {
-          e.stopPropagation();
-          var pit = findAnyAsset(btn.getAttribute('data-pair-cart'));
-          if (!pit || !window.PBRMAX_CHECKOUT) return;
-          if (window.PBRMAX_CHECKOUT.addToCart(toCheckoutPayload(pit))) {
-            btn.classList.add('in-cart');
-            btn.textContent = '已加购';
-            try {
-              var r = btn.getBoundingClientRect();
-              window.parent.postMessage({ type: 'pbrmax-fly-to-cart', x: r.left + r.width / 2, y: r.top + r.height / 2 }, '*');
-            } catch (_) {}
-          }
-        };
-      });
-      pairSec.querySelectorAll('[data-pair-ws]').forEach(function (btn) {
-        btn.onclick = function (e) {
-          e.stopPropagation();
-          var pit = findAnyAsset(btn.getAttribute('data-pair-ws'));
-          if (pit) handoffAssetToWorkshop(pit);
-        };
-      });
-      var addAllPairBtn = document.getElementById('dv-pair-add-all');
-      if (addAllPairBtn) {
-        addAllPairBtn.onclick = function () {
-          if (!window.PBRMAX_CHECKOUT || !window.PBRMAX_CHECKOUT.addBatchToCart) return;
-          var payloads = getScenePairings(it)
-            .map(function (p) { return p.item; })
-            .filter(function (pit) { return !isItemOwned(pit) && getPriceTier(pit) !== 'ip'; })
-            .map(toCheckoutPayload);
-          if (payloads.length) {
-            window.PBRMAX_CHECKOUT.addBatchToCart(payloads);
-            renderDetailRight(it);
-          }
-        };
-      }
-    }
   }
 
   function handoffAssetToWorkshop(targetItem) {
@@ -7593,49 +7464,6 @@ function navTo(page, params) {
       sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), payload);
     } catch (_) {}
     navTo('generate', { assetId: targetItem.id, sourceAssetId: targetItem.id, assetKind: kind });
-  }
-
-  function getScenePairings(it) {
-    if (!it || it.isMarket || !REAL_LIST.length) return [];
-    var used = {};
-    used[it.id] = true;
-    var out = [];
-    function pick(role, pred) {
-      var found = REAL_LIST.find(function (x) {
-        return x && !used[x.id] && getPriceTier(x) !== 'ip' && pred(x);
-      });
-      if (found) {
-        used[found.id] = true;
-        out.push({ role: role, item: found });
-      }
-    }
-    var track = getDualBrandTrack(it);
-    var hay = (it.title || '') + ' ' + (it.categoryPath || '');
-    var isChineseArch = /中式|石灯|灯笼|石狮|牌坊|石阶|瓦|檐|桥|古建|雕像|浮雕|柱|基座|寺|祠/.test(hay);
-
-    if (track === 'eco_plants') {
-      pick('同场景构筑 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props' && /中式|石|岩|桥|基座/.test((x.title || '') + (x.categoryPath || '')); });
-      pick('配套地表 · PBR 材质', function (x) { return isMaterialAsset(x) && /苔藓|地面|石|土/.test((x.title || '') + (x.categoryPath || '')); });
-      pick('同生态位 · Eco Plants', function (x) { return isEcoPlantAsset(x); });
-    } else if (track === 'pbr_materials') {
-      pick('适用构筑 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props' && x.l1 === it.l1; });
-      pick('场景配景 · Eco Plants', function (x) { return isEcoPlantAsset(x); });
-      pick('关联 3D 资产 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props'; });
-    } else if (isChineseArch) {
-      pick('同场景青苔石阶 / 构筑', function (x) { return /石阶|石砖|苔藓|石板|中式结构|地面/.test((x.title || '') + (x.categoryPath || '')); });
-      pick('禅意配景 · Eco Plants', function (x) { return isEcoPlantAsset(x) && /竹|松|苔藓|安息香|树桩|植物/.test((x.title || '') + (x.categoryPath || '')); });
-      pick('同规制配套 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props' && (x.l2 === it.l2 || /中式/.test(x.categoryPath || '')); });
-    } else {
-      pick('同场景配套 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props' && (x.l2 === it.l2 || x.l1 === it.l1); });
-      pick('生态配景 · Eco Plants', function (x) { return isEcoPlantAsset(x); });
-      pick('配套表面 · PBR 材质', function (x) { return isMaterialAsset(x); });
-    }
-    if (out.length < 3) {
-      pick('生态配景 · Eco Plants', function (x) { return isEcoPlantAsset(x); });
-      pick('配套表面 · PBR 材质', function (x) { return isMaterialAsset(x); });
-      pick('同场景配套 · PBRMax', function (x) { return getDualBrandTrack(x) === 'arch_props'; });
-    }
-    return out.slice(0, 3);
   }
 
   function openCertModal(it) {
