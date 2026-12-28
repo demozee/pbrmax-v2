@@ -271,73 +271,77 @@ body.topbar-light .ud-sec-label {
 }
 .auth-ov.open { display: flex; }
 .auth-shell {
-  position: relative; width: min(940px, 94vw);
+  position: relative; width: min(432px, 92vw);
   display: flex; align-items: stretch;
 }
 .auth-card {
-  width: 100%; min-height: 576px; max-height: calc(100vh - 48px);
-  border-radius: 20px; overflow: hidden;
-  display: grid; grid-template-columns: 480px minmax(0, 1fr);
+  width: 100%; aspect-ratio: 3 / 4; max-height: calc(100vh - 48px);
+  border-radius: 24px; overflow: hidden;
+  display: flex; flex-direction: column;
   box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85);
-  background: var(--auth-light-bg);
+  background: linear-gradient(90deg, #33CD96 0%, #2FB1FF 100%);
 }
 .auth-x {
   position: absolute; top: 0; right: -48px; z-index: 5;
   width: 36px; height: 36px; border-radius: 50%;
   background: var(--grey-4); color: #EAEAEA;
   display: inline-flex; align-items: center; justify-content: center;
-  transition: background 130ms, color 130ms;
+  transition: background-color 130ms, color 130ms;
 }
 .auth-x:hover { background: var(--grey-6); color: #FFFFFF; }
-.auth-visual {
-  position: relative; background: #0A0A0A; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-}
-.auth-visual-bg {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: 41% 50%; display: block;
-}
-.auth-visual::before {
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: rgba(0, 0, 0, 0.28);
-}
-.auth-visual-foot {
-  position: relative; z-index: 2; padding: 0 56px;
-  display: flex; align-items: center; justify-content: center;
-}
-.auth-slogan {
-  font-family: "PBRMAXSans", "Geist", sans-serif;
-  font-size: 12px; font-weight: 400; letter-spacing: 0.04em; line-height: 1.2;
-  color: var(--ui-text-1); white-space: nowrap; text-align: center;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
+.auth-brand-top {
+  height: 28px; flex-shrink: 0;
 }
 .auth-panel {
-  position: relative; background: var(--auth-light-bg); color: var(--auth-light-ink);
-  padding: 24px 44px 28px;
-  display: flex; flex-direction: column; justify-content: center;
+  position: relative; flex: 1; min-height: 0;
+  background: var(--auth-light-bg); color: var(--auth-light-ink);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+  padding: 40px 36px 24px;
+  display: flex; flex-direction: column;
   overflow-y: auto;
 }
-.auth-site-bar {
-  position: absolute; top: 18px; right: 20px;
-  display: inline-flex; padding: 2px; border-radius: 999px;
-  background: var(--auth-light-field);
-}
-.auth-site-btn {
-  height: 24px; padding: 0 10px; border-radius: 999px;
-  font-size: 11.5px; font-weight: 500; color: var(--auth-light-sub);
-  transition: background 120ms, color 120ms;
-}
-.auth-site-btn.active {
-  background: var(--auth-light-bg); color: var(--auth-light-ink);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
-}
 .auth-inner {
-  width: 100%; max-width: 344px; margin: 16px auto 0;
-  display: flex; flex-direction: column; gap: 14px;
+  width: 100%; max-width: 344px; margin: 0 auto; flex: 1;
+  display: flex; flex-direction: column;
+}
+.auth-head-slot {
+  height: 76px; flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.auth-notice-slot {
+  height: 44px; margin-bottom: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-body-slot {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+}
+.auth-foot-slot {
+  margin-top: auto; height: 40px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
 }
 .auth-title {
-  margin: 0 0 2px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
+  margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
   color: var(--auth-light-ink); text-align: center; line-height: 1.3;
+}
+.auth-title--brand {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  margin: 0;
+}
+.auth-title-kicker {
+  font-size: 18px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--auth-light-ink); line-height: 1.25;
+}
+.auth-title-logo {
+  height: 22px; width: auto; display: block;
+}
+.auth-field-group { display: flex; flex-direction: column; gap: 14px; }
+.auth-err-notch {
+  position: absolute; left: 22px; bottom: -8px; z-index: 2;
+  padding: 0 6px; background: var(--auth-light-bg);
+  font-size: 11px; font-weight: 500; line-height: 15px; color: #D92D20;
+  white-space: nowrap; pointer-events: none;
 }
 .auth-badge-row {
   display: flex; justify-content: center; margin-top: -6px; margin-bottom: 4px;
@@ -349,12 +353,12 @@ body.topbar-light .ud-sec-label {
   font-size: 11.5px; font-weight: 500;
 }
 .auth-reason-light {
-  padding: 9px 13px; border-radius: 12px;
-  background: var(--auth-light-field); color: var(--auth-light-sub);
-  font-size: 12px; line-height: 1.5; text-align: center;
+  width: 100%; padding: 0 4px;
+  background: transparent; color: var(--auth-light-sub);
+  font-size: 13px; line-height: 1.45; text-align: center;
 }
 .auth-pill-wrap {
-  display: flex; align-items: center; height: 46px; border-radius: 999px;
+  position: relative; display: flex; align-items: center; height: 46px; border-radius: 999px;
   background: var(--auth-light-field); padding: 0 18px;
   border: 1.5px solid transparent; transition: border-color 140ms, background 140ms;
 }
@@ -375,18 +379,20 @@ body.topbar-light .ud-sec-label {
 .auth-otp-row .auth-pill-wrap { flex: 1; min-width: 0; }
 .auth-send-pill {
   height: 46px; padding: 0 18px; border-radius: 999px; flex-shrink: 0;
-  background: #2FB1FF; color: var(--grey-0); font-size: 13.5px; font-weight: 600;
-  white-space: nowrap; transition: filter 130ms, opacity 130ms;
+  background: var(--auth-light-bg); color: var(--auth-light-ink);
+  border: 1px solid var(--auth-light-line);
+  font-size: 13.5px; font-weight: 500;
+  white-space: nowrap; transition: background-color 130ms, border-color 130ms, opacity 130ms;
 }
-.auth-send-pill:hover:not(:disabled) { filter: brightness(0.95); }
+.auth-send-pill:hover:not(:disabled) { background: var(--auth-light-field); border-color: var(--auth-light-muted); }
 .auth-send-pill:disabled { opacity: 0.55; cursor: not-allowed; }
 .auth-pri-pill {
   width: 100%; height: 46px; border-radius: 999px;
-  background: #2FB1FF; color: var(--grey-0); font-size: 14.5px; font-weight: 600;
+  background: var(--auth-light-ink); color: var(--auth-light-bg); font-size: 14.5px; font-weight: 600;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  transition: filter 130ms;
+  transition: opacity 130ms;
 }
-.auth-pri-pill:hover { filter: brightness(0.95); }
+.auth-pri-pill:hover:not(:disabled) { opacity: 0.86; }
 .auth-sec-pill {
   width: 100%; height: 46px; border-radius: 999px;
   background: var(--auth-light-field); color: var(--auth-light-ink);
@@ -405,19 +411,20 @@ body.topbar-light .ud-sec-label {
 }
 .auth-google-pill:hover { background: var(--auth-light-field); border-color: var(--auth-light-muted); }
 .auth-div-row {
-  display: flex; align-items: center; gap: 12px; margin: 2px 0;
+  display: flex; align-items: center; gap: 12px; margin: 14px 0;
   font-size: 12px; color: var(--auth-light-muted);
 }
 .auth-div-row::before, .auth-div-row::after {
   content: ""; flex: 1; height: 1px; background: var(--auth-light-line);
 }
 .auth-qr-box {
-  width: 184px; height: 184px; margin: 4px auto; padding: 12px;
-  border-radius: 16px; background: var(--auth-light-bg);
+  width: 236px; height: 236px; margin: 0 auto; padding: 18px;
+  border-radius: 20px; background: var(--auth-light-bg);
   border: 1px solid var(--auth-light-line);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; transition: border-color 140ms, transform 140ms;
 }
+.auth-qr-box svg { width: 100%; height: 100%; display: block; }
 .auth-qr-box:hover { border-color: #2FB1FF; transform: scale(1.02); }
 .auth-qr-hint { font-size: 12.5px; color: var(--auth-light-sub); text-align: center; line-height: 1.5; }
 .auth-back-link {
@@ -426,23 +433,34 @@ body.topbar-light .ud-sec-label {
 }
 .auth-back-link:hover { color: var(--auth-light-ink); }
 .auth-terms {
-  margin-top: 6px; font-size: 11.5px; color: var(--auth-light-muted);
-  text-align: center; line-height: 1.6;
+  margin: 0; font-size: 11.5px; color: var(--auth-light-muted);
+  text-align: center; line-height: 1.5;
 }
 .auth-terms a, .auth-terms span.lnk { color: var(--auth-light-link); text-decoration: none; }
-.auth-demo-reset {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  font-size: 11px; color: var(--auth-light-muted); cursor: pointer; user-select: none;
+.auth-pill-wrap.is-error { border-color: #D92D20; background: var(--auth-light-bg); }
+.auth-merge-card {
+  padding: 14px 16px; border-radius: 14px;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-blue-border);
+  display: flex; flex-direction: column; gap: 8px;
 }
-.auth-demo-reset input { width: 13px; height: 13px; accent-color: #2FB1FF; cursor: pointer; }
-@media (max-width: 1060px) {
-  .auth-x { top: 14px; right: 14px; background: var(--auth-light-field); color: var(--auth-light-ink); }
+.auth-merge-t { font-size: 13px; font-weight: 600; color: var(--auth-light-ink); }
+.auth-merge-s { font-size: 12px; color: var(--auth-light-sub); line-height: 1.5; font-variant-numeric: tabular-nums; }
+@keyframes authSpin { to { transform: rotate(360deg); } }
+.auth-spinner {
+  width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid currentColor; border-top-color: transparent;
+  display: inline-block; animation: authSpin 650ms linear infinite;
+}
+.auth-pri-pill:disabled, .cr-ob-btn-pri:disabled, .cr-ob-ver-btn:disabled {
+  opacity: 0.6; cursor: not-allowed;
+}
+@media (max-width: 560px) {
+  .auth-x { top: 38px; right: 16px; background: var(--auth-light-field); color: var(--auth-light-ink); }
   .auth-x:hover { background: var(--auth-light-field-hover); color: var(--auth-light-ink); }
 }
 @media (max-width: 720px) {
-  .auth-card { grid-template-columns: 1fr; min-height: auto; }
-  .auth-visual { display: none; }
-  .auth-panel { padding: 48px 24px 28px; }
+  .auth-card { aspect-ratio: auto; min-height: 540px; }
+  .auth-panel { padding: 24px 24px 26px; }
 }
 @media(max-width:530px) {
   .top-mcp-btn { width:30px; height:30px; }
@@ -1304,11 +1322,11 @@ body.topbar-light .ud-sec-label {
 }
 .ent-ov.open { display: flex; }
 .ent-lic-slot {
-  position: relative; width: 100%; aspect-ratio: 1.42 / 1;
-  border-radius: 12px; padding: 18px 20px;
+  position: relative; width: 100%; height: 210px;
+  border-radius: 12px; padding: 16px 18px;
   background: var(--auth-light-bg); border: 1.5px dashed var(--auth-light-line);
   display: flex; flex-direction: column; justify-content: space-between; text-align: left;
-  cursor: pointer; overflow: hidden; transition: border-color 140ms;
+  cursor: pointer; overflow: visible; transition: border-color 140ms;
 }
 .ent-lic-slot:hover { border-color: var(--auth-light-blue-border); background: var(--auth-light-bg); }
 .ent-lic-slot:focus-visible { outline: 2px solid var(--auth-light-blue-border); outline-offset: 2px; }
@@ -1316,6 +1334,7 @@ body.topbar-light .ud-sec-label {
   border-style: solid; border-color: var(--auth-light-blue-border);
   background: var(--auth-light-bg);
 }
+.ent-lic-slot.is-error { border-color: #D92D20; }
 .ent-lic-slot.uploaded .cr-ob-idslot-tag {
   background: var(--auth-light-bg); border-color: var(--auth-light-blue-border);
   color: var(--auth-light-blue-ink); font-weight: 600;
@@ -1340,28 +1359,29 @@ body.topbar-light .ud-sec-label {
 }
 .ent-inline-link:hover { opacity: 0.78; text-decoration: underline; text-underline-offset: 2px; }
 .ent-inline-link:focus-visible { outline: 2px solid var(--auth-light-blue-border); outline-offset: 2px; border-radius: 4px; }
-.ent-hint { font-size: 12px; color: var(--auth-light-sub); line-height: 1.45; }
+.ent-hint { font-size: 12px; color: var(--auth-light-sub); line-height: 1.5; }
 .ent-mono { font-family: "Geist Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 .ent-conflict-title { font-size: 13.5px; font-weight: 600; color: var(--auth-light-ink); }
-.ent-conflict-desc { font-size: 12.5px; color: var(--auth-light-sub); line-height: 1.55; }
-.ent-conflict-open { gap: 10px; padding-top: 12px; padding-bottom: 12px; }
-.ent-conflict-open .cr-ob-sec { gap: 8px; }
-.ent-conflict-open .ent-lic-slot { aspect-ratio: 2.08 / 1; padding: 14px 18px; }
-.ent-conflict-open .cr-ob-idslot-art { margin: 6px 0; }
-.ent-conflict-card { padding: 12px 16px; gap: 8px; }
+.ent-conflict-desc { font-size: 12.5px; color: var(--auth-light-sub); line-height: 1.5; }
+.ent-conflict-card { padding: 14px 18px; gap: 8px; }
 .ent-conflict-card .cr-ob-ver-btn { height: 34px; padding: 0 15px; font-size: 12.5px; }
-.ent-tax-row { display: flex; align-items: center; gap: 10px; }
+.ent-tax-row { position: relative; display: flex; align-items: center; gap: 10px; }
 .ent-tax-row .cr-ob-in { flex: 1; min-width: 0; }
-.ent-tax-card { padding: 15px 18px; gap: 11px; }
-.ent-conflict-open .ent-tax-card { padding: 10px 16px; gap: 7px; }
-.ent-conflict-open .cr-ob-in { height: 36px; }
-.ent-conflict-open .cr-ob-ver-btn { height: 34px; }
-.ent-conflict-open .cr-ob-field { gap: 4px; }
+.ent-tax-card { padding: 14px 18px; gap: 10px; }
 .ent-tax-tag { font-size: 11.5px; font-weight: 500; color: var(--auth-light-sub); }
 .ent-tax-tag.ok { color: var(--auth-light-blue-ink); font-weight: 600; }
 .ent-g2-card { padding: 16px 20px; gap: 12px; }
 .ent-tier-sec { gap: 10px; }
-.ent-step2-bd { gap: 16px; padding-top: 20px; padding-bottom: 20px; }
+.cr-ob-step.is-err { color: #D92D20; font-weight: 600; }
+.cr-ob-step.is-err .cr-ob-snum { background: var(--auth-light-bg); border-color: #D92D20; color: #D92D20; }
+.cr-ob-ctrl { position: relative; width: 100%; }
+.cr-ob-err-notch {
+  position: absolute; left: 12px; bottom: -8px; z-index: 3;
+  padding: 0 5px; background: var(--auth-light-bg);
+  font-size: 11px; font-weight: 500; line-height: 15px; color: #D92D20;
+  white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
+}
 /* === FIXED-SIZE WHITE LIGHT-THEME 3-STEP CREATOR CERTIFICATION MODAL (PRODUCTION GRADE, CN + GLOBAL) === */
 .cr-ob-dlg {
   width: min(820px, 94vw); height: min(690px, 88vh);
@@ -1457,6 +1477,36 @@ body.topbar-light .ud-sec-label {
 .cr-ob-in { height: 42px; padding: 0 14px; }
 .cr-ob-ta { min-height: 92px; padding: 11px 14px; resize: none; line-height: 1.6; font-family: inherit; }
 .cr-ob-in:focus, .cr-ob-ta:focus { background: var(--auth-light-bg); border-color: #2FB1FF; }
+.cr-ob-in.is-error, .cr-ob-ta.is-error, .cr-ob-handle.is-error { border-color: #D92D20; background: var(--auth-light-bg); }
+.cr-ob-status-wrap {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  max-width: 580px; width: 100%; margin: 0 auto; padding: 8px 0;
+}
+.cr-ob-status-head { display: flex; align-items: flex-start; gap: 14px; }
+.cr-ob-status-ico {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  background: var(--auth-light-bg); border: 1.5px solid var(--auth-light-blue-border);
+  color: var(--auth-light-blue-ink);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cr-ob-status-ico.is-err { border-color: #D92D20; color: #D92D20; }
+.cr-ob-status-t { margin: 0; font-size: 17px; font-weight: 700; color: var(--auth-light-ink); letter-spacing: -0.015em; }
+.cr-ob-status-s { margin: 5px 0 0; font-size: 13px; color: var(--auth-light-sub); line-height: 1.55; }
+.cr-ob-reason-box {
+  padding: 14px 16px; border-radius: 12px;
+  background: var(--auth-light-bg); border: 1px solid #D92D20;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.cr-ob-reason-lbl { font-size: 12px; font-weight: 600; color: #D92D20; }
+.cr-ob-reason-txt { font-size: 13px; color: var(--auth-light-ink); line-height: 1.55; }
+.cr-ob-kv-card {
+  padding: 16px 18px; border-radius: 12px;
+  background: var(--auth-light-bg); border: 1px solid var(--auth-light-line);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px;
+}
+.cr-ob-kv { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cr-ob-kv-k { font-size: 11.5px; color: var(--auth-light-muted); }
+.cr-ob-kv-v { font-size: 13px; font-weight: 500; color: var(--auth-light-ink); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-ob-in::placeholder, .cr-ob-ta::placeholder { color: var(--auth-light-muted); }
 .cr-ob-in[readonly] { background: var(--auth-light-field); color: var(--auth-light-sub); }
 
@@ -1954,19 +2004,14 @@ body.topbar-light .ud-sec-label {
     </div>
   </div>
 
-  <!-- SPLIT LOGIN / REGISTER MODAL (LEFT: PBRMAX OFFICIAL SIGNIN ARTWORK, RIGHT: DOMESTIC PHONE+WECHAT / OVERSEAS GOOGLE+EMAIL) -->
+  <!-- 3:4 LAYERED BRAND-GRADIENT LOGIN / REGISTER MODAL (DOMESTIC PHONE+WECHAT / OVERSEAS GOOGLE+EMAIL) -->
   <div class="auth-ov" id="auth-modal-ov" role="dialog" aria-modal="true" aria-label="登录或注册 PBRMAX">
     <div class="auth-shell">
       <button type="button" class="auth-x" id="auth-modal-close" aria-label="关闭">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <div class="auth-card">
-        <div class="auth-visual">
-          <video class="auth-visual-bg" id="auth-visual-video" src="assets/pbrmax-login-motion.mp4" poster="assets/pbrmax-login-poster.jpg" muted playsinline preload="auto"></video>
-          <div class="auth-visual-foot">
-            <div class="auth-slogan" translate="no">Enlighten your creativity</div>
-          </div>
-        </div>
+        <div class="auth-brand-top" aria-hidden="true"></div>
         <div class="auth-panel" id="auth-modal-panel"></div>
       </div>
     </div>
@@ -3128,6 +3173,9 @@ body.topbar-light .ud-sec-label {
     globalRevenueTier: 'studio', // 'indie' | 'studio'
     conflictDemo: false,
     agreed: true,
+    reviewStatus: 'form', // 'form' | 'pending' | 'rejected'
+    rejectReason: '',
+    fieldErrors: {},
     reason: '',
     pendingAssetId: ''
   };
@@ -3310,25 +3358,47 @@ body.topbar-light .ud-sec-label {
     if (regCnBtn) regCnBtn.classList.toggle('active', isCn);
     if (regGlBtn) regGlBtn.classList.toggle('active', !isCn);
     if (titleEl) titleEl.textContent = isCn ? '开通企业空间' : 'Verify Business Workspace';
-    if (subEl) subEl.textContent = isCn ? '商用授权证书 · 增值税专票' : 'Commercial Licenses · Tax-Compliant Invoicing';
+    if (subEl) subEl.textContent = isCn ? '商用授权证书 · 增值税专票（支持企业与个体工商户）' : 'Commercial Licenses · Tax-Compliant Invoicing';
     if (s1Lbl) s1Lbl.textContent = isCn ? '主体与证照' : 'Company & Tax';
     if (s2Lbl) s2Lbl.textContent = isCn ? '联系人与开通' : 'Billing & Activate';
-    if (l1) l1.classList.toggle('done', entModalSt.step > 1);
+    if (l1) l1.classList.toggle('done', entModalSt.reviewStatus === 'pending' || entModalSt.step > 1);
 
     document.querySelectorAll('[data-ent-step]').forEach(function (el) {
       var n = Number(el.getAttribute('data-ent-step'));
-      el.classList.toggle('active', entModalSt.step === n);
-      el.classList.toggle('done', entModalSt.step > n);
+      var isDone = entModalSt.reviewStatus === 'pending' || (entModalSt.reviewStatus === 'form' && entModalSt.step > n);
+      var isErr = entModalSt.reviewStatus === 'rejected' && n === 1;
+      el.classList.toggle('active', entModalSt.reviewStatus === 'form' && entModalSt.step === n);
+      el.classList.toggle('done', isDone);
+      el.classList.toggle('is-err', isErr);
       var numEl = el.querySelector('.cr-ob-snum');
-      if (numEl) numEl.textContent = entModalSt.step > n ? '✓' : String(n);
+      if (numEl) numEl.textContent = isDone ? '✓' : (isErr ? '!' : String(n));
     });
+
+    if (entModalSt.reviewStatus === 'pending' || entModalSt.reviewStatus === 'rejected') {
+      var isPen = entModalSt.reviewStatus === 'pending';
+      var stIco = isPen
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
+      if (cancel) cancel.textContent = isPen ? (isCn ? '撤回并修改资料' : 'Withdraw & Edit') : (isCn ? '暂不修改' : 'Close');
+      if (sub) sub.textContent = isPen ? (isCn ? '先去个人空间逛逛' : 'Continue Browsing') : (isCn ? '保留原资料，返回修改' : 'Edit & Resubmit');
+      bd.innerHTML = '<div class="cr-ob-status-wrap">' +
+        '<div class="cr-ob-status-head"><div class="cr-ob-status-ico' + (isPen ? '' : ' is-err') + '">' + stIco + '</div><div>' +
+          '<h3 class="cr-ob-status-t">' + (isPen ? (isCn ? '企业资质人工审核中' : 'Business Verification Under Review') : (isCn ? '企业认证未通过' : 'Business Verification Rejected')) + '</h3>' +
+          '<p class="cr-ob-status-s">' + (isPen ? (isCn ? '承诺 1 个工作日内完成复核，结果将通过短信与站内消息通知。审核期间您可在个人空间自由浏览。' : 'Manual verification typically completes within 1 business day.') : (isCn ? '您此前填写的企业信息均已保留，修正以下问题后可直接重新提交。' : 'All previously filled company fields are preserved. Fix the issue below and resubmit.')) + '</p>' +
+        '</div></div>' +
+        (!isPen ? '<div class="cr-ob-reason-box"><span class="cr-ob-reason-lbl">' + (isCn ? '驳回原因' : 'Reason for Rejection') + '</span><span class="cr-ob-reason-txt">' + escA(entModalSt.rejectReason || (isCn ? '营业执照照片反光无法清晰辨认统一社会信用代码，请重新上传清晰原件照片。' : 'Tax ID lookup returned inactive status. Please update and resubmit.')) + '</span></div>' : '') +
+        '<div class="cr-ob-kv-card">' +
+          '<div class="cr-ob-kv"><span class="cr-ob-kv-k">' + (isCn ? '认证主体全称' : 'Company Legal Name') + '</span><span class="cr-ob-kv-v">' + escA(isCn ? (entModalSt.entityName || '深空互动娱乐有限公司') : (entModalSt.globalCompanyName || 'Klangwerk Interactive GmbH')) + '</span></div>' +
+          '<div class="cr-ob-kv"><span class="cr-ob-kv-k">' + (isCn ? '统一社会信用代码' : 'Tax / VAT ID') + '</span><span class="cr-ob-kv-v ent-mono">' + escA(isCn ? (entModalSt.creditCode || '91310104MA1FR8X29B') : (entModalSt.globalTaxId || 'DE298410532')) + '</span></div>' +
+        '</div>' +
+      '</div>';
+      return;
+    }
 
     // === GLOBAL B2B FLOW (US / EU & UK / JAPAN / OTHER — NO BUSINESS LICENSE PDF REQUIRED) ===
     if (!isCn) {
       var meta = entGlobalMarketMeta(entModalSt.globalMarket);
       if (entModalSt.step === 1) {
-        bd.classList.remove('ent-step2-bd');
-        bd.classList.toggle('ent-conflict-open', Boolean(entModalSt.conflictDemo));
         if (cancel) cancel.textContent = 'Cancel';
         if (sub) sub.textContent = entModalSt.conflictDemo ? 'Request to Join Workspace' : 'Next: Billing & Activate';
 
@@ -3451,8 +3521,6 @@ body.topbar-light .ud-sec-label {
       }
 
       // === GLOBAL STEP 2: BILLING CONTACT, FAB-STYLE REVENUE TIER & AGREEMENT ===
-      bd.classList.remove('ent-conflict-open');
-      bd.classList.add('ent-step2-bd');
       if (cancel) cancel.textContent = '← Back';
       if (sub) sub.textContent = 'Complete & Activate Workspace';
       var taxSummary = entModalSt.globalTaxId.trim()
@@ -3522,9 +3590,7 @@ body.topbar-light .ud-sec-label {
     }
 
     // === CN STEP 1: ENTITY TYPE, BUSINESS LICENSE UPLOAD & COMPANY INFO ===
-    bd.classList.remove('ent-step2-bd');
     if (entModalSt.step === 1) {
-      bd.classList.toggle('ent-conflict-open', Boolean(entModalSt.conflictDemo));
       if (cancel) cancel.textContent = isCn ? '暂不认证' : 'Cancel';
       if (sub) {
         sub.textContent = entModalSt.conflictDemo
@@ -3544,7 +3610,7 @@ body.topbar-light .ud-sec-label {
               '<button type="button" data-ent-type="studio"' + (isStudio ? ' class="active"' : '') + '>' + (isCn ? '工作室（个体工商户）' : 'Studio / LLC') + '</button>' +
             '</div>' +
           '</div>' +
-          '<div class="cr-ob-grid2" style="align-items:center">' +
+          '<div class="cr-ob-grid2">' +
             '<button type="button" class="ent-lic-slot' + (entModalSt.uploaded ? ' uploaded' : '') + '" id="ent-ocr-drop">' +
               '<div class="cr-ob-idslot-top">' +
                 '<span class="cr-ob-idslot-title">' + (isCn ? '营业执照正本 / 副本' : 'Business Registration') + '</span>' +
@@ -3573,7 +3639,7 @@ body.topbar-light .ud-sec-label {
                 '<label for="ent-code"><span>' + (isCn ? '统一社会信用代码 *' : 'Registration / Tax ID *') + '</span><button type="button" class="ent-inline-link" id="ent-conflict-tog">' + (entModalSt.conflictDemo ? (isCn ? '返回正常认证' : 'Back to normal') : (isCn ? '演示：已被同事认证' : 'Demo: Already verified')) + '</button></label>' +
                 '<input id="ent-code" class="cr-ob-in ent-mono" type="text" required value="' + escA(entModalSt.creditCode) + '" placeholder="' + (isCn ? '18 位统一社会信用代码' : 'Business registration or VAT ID') + '" />' +
               '</div>' +
-              '<div class="ent-hint">' + (isCn ? '将作为《企业项目商用授权证书》与增值税专票抬头' : 'Used on commercial license certificates and corporate invoices') + '</div>' +
+              '<div class="ent-hint">' + (isCn ? '将作为《企业项目商用授权证书》与增值税专票抬头；个人空间仅限非商，个体工商户凭营业执照即可开通商用' : 'Used on commercial license certificates and corporate invoices') + '</div>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -3651,7 +3717,6 @@ body.topbar-light .ud-sec-label {
     }
 
     // === STEP 2: CONTACT INFO, CONFIRMATION & AGREEMENT ===
-    bd.classList.remove('ent-conflict-open');
     if (cancel) cancel.textContent = isCn ? '← 上一步' : '← Back';
     if (sub) sub.textContent = isCn ? '完成认证并开通企业空间' : 'Complete & Activate Workspace';
 
@@ -3724,6 +3789,9 @@ body.topbar-light .ud-sec-label {
     entModalSt.globalRevenueTier = cur.globalRevenueTier || 'studio';
     entModalSt.conflictDemo = false;
     entModalSt.agreed = true;
+    entModalSt.reviewStatus = (opts && opts.reviewStatus) || ((cur.status === 'pending' || cur.status === 'rejected') ? cur.status : 'form');
+    entModalSt.rejectReason = (opts && opts.rejectReason) || cur.rejectReason || '';
+    entModalSt.fieldErrors = {};
     entModalSt.reason = (opts && opts.reason) || '';
     entModalSt.pendingAssetId = (opts && opts.pendingAssetId) || '';
     renderEnterpriseCertModal();
@@ -3759,6 +3827,17 @@ body.topbar-light .ud-sec-label {
   });
   var entCancel = document.getElementById('ent-cert-cancel');
   if (entCancel) entCancel.addEventListener('click', function () {
+    if (entModalSt.reviewStatus === 'pending') {
+      entModalSt.reviewStatus = 'form';
+      entModalSt.step = 1;
+      renderEnterpriseCertModal();
+      showShellToast('已撤回企业认证申请，原填写资料已保留', 'info');
+      return;
+    }
+    if (entModalSt.reviewStatus === 'rejected') {
+      closeEnterpriseCertModal();
+      return;
+    }
     if (entModalSt.step > 1) {
       entModalSt.step -= 1;
       renderEnterpriseCertModal();
@@ -3770,6 +3849,17 @@ body.topbar-light .ud-sec-label {
   if (entForm) {
     entForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (entModalSt.reviewStatus === 'pending') {
+        closeEnterpriseCertModal();
+        return;
+      }
+      if (entModalSt.reviewStatus === 'rejected') {
+        entModalSt.reviewStatus = 'form';
+        entModalSt.step = 1;
+        renderEnterpriseCertModal();
+        showShellToast('已保留原填写字段，请修正后重新提交', 'info');
+        return;
+      }
       var isCn = entModalSt.region === 'cn';
       var today = new Date().toISOString().slice(0, 10);
 
@@ -3949,6 +4039,8 @@ body.topbar-light .ud-sec-label {
     globalPayoutAccount: '',
     globalSwift: '',
     globalPayoutVerified: false,
+    reviewStatus: 'form', // 'form' | 'pending' | 'rejected'
+    rejectReason: '',
     agreed: true
   };
   function closeCreatorOnboardModal() {
@@ -3993,20 +4085,44 @@ body.topbar-light .ud-sec-label {
     if (regCnBtn) regCnBtn.classList.toggle('active', isCn);
     if (regGlBtn) regGlBtn.classList.toggle('active', !isCn);
     if (titleEl) titleEl.textContent = isCn ? '开通创作者工作室' : 'Become a PBRMAX Creator';
-    if (subEl) subEl.textContent = isCn ? '享最高 80% 交易分成' : 'Up to 80% revenue share';
+    if (subEl) subEl.textContent = isCn ? '享最高 80% 交易分成 · 个人实名认证通道' : 'Up to 80% revenue share · Individual Creator KYC';
     if (s1Lbl) s1Lbl.textContent = isCn ? '主页与简介' : 'Creator Profile';
     if (s2Lbl) s2Lbl.textContent = isCn ? '实名认证' : 'Identity & Tax';
     if (s3Lbl) s3Lbl.textContent = isCn ? '收款验证' : 'Payout & Verify';
-    if (l1) l1.classList.toggle('done', crObSt.step > 1);
-    if (l2) l2.classList.toggle('done', crObSt.step > 2);
+    if (l1) l1.classList.toggle('done', crObSt.reviewStatus !== 'form' || crObSt.step > 1);
+    if (l2) l2.classList.toggle('done', crObSt.reviewStatus === 'pending' || crObSt.step > 2);
 
     document.querySelectorAll('[data-crob-step]').forEach(function (el) {
       var n = Number(el.getAttribute('data-crob-step'));
-      el.classList.toggle('active', crObSt.step === n);
-      el.classList.toggle('done', crObSt.step > n);
+      var isDone = crObSt.reviewStatus === 'pending' || (crObSt.reviewStatus === 'rejected' && n === 1) || (crObSt.reviewStatus === 'form' && crObSt.step > n);
+      var isErr = crObSt.reviewStatus === 'rejected' && n === 2;
+      el.classList.toggle('active', crObSt.reviewStatus === 'form' && crObSt.step === n);
+      el.classList.toggle('done', isDone);
+      el.classList.toggle('is-err', isErr);
       var numEl = el.querySelector('.cr-ob-snum');
-      if (numEl) numEl.textContent = crObSt.step > n ? '✓' : String(n);
+      if (numEl) numEl.textContent = isDone ? '✓' : (isErr ? '!' : String(n));
     });
+
+    if (crObSt.reviewStatus === 'pending' || crObSt.reviewStatus === 'rejected') {
+      var isPenCr = crObSt.reviewStatus === 'pending';
+      var crIco = isPenCr
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
+      if (cancel) cancel.textContent = isPenCr ? (isCn ? '撤回并修改资料' : 'Withdraw & Edit') : (isCn ? '暂不修改' : 'Close');
+      if (sub) sub.textContent = isPenCr ? (isCn ? '我知道了' : 'Got It') : (isCn ? '保留原资料，返回修改' : 'Edit & Resubmit');
+      bd.innerHTML = '<div class="cr-ob-status-wrap">' +
+        '<div class="cr-ob-status-head"><div class="cr-ob-status-ico' + (isPenCr ? '' : ' is-err') + '">' + crIco + '</div><div>' +
+          '<h3 class="cr-ob-status-t">' + (isPenCr ? (isCn ? '创作者认证人工复核中' : 'Creator Verification Under Review') : (isCn ? '创作者认证未通过' : 'Creator Verification Needs Attention')) + '</h3>' +
+          '<p class="cr-ob-status-s">' + (isPenCr ? (isCn ? '预计 1 个工作日内完成审核，结果将通过短信与站内消息通知。' : 'Manual KYC review typically completes within 1 business day.') : (isCn ? '您此前填写的个人主页、证件与收款信息均已保留，修正后可直接重新提交。' : 'All previously filled fields are preserved. Fix the issue below and resubmit.')) + '</p>' +
+        '</div></div>' +
+        (!isPenCr ? '<div class="cr-ob-reason-box"><span class="cr-ob-reason-lbl">' + (isCn ? '驳回原因' : 'Reason for Rejection') + '</span><span class="cr-ob-reason-txt">' + escA(crObSt.rejectReason || (isCn ? '身份证国徽面有效期区域反光模糊，请重新上传清晰证件照片。' : 'ID photo was cropped. Please re-upload a clear full-frame photo.')) + '</span></div>' : '') +
+        '<div class="cr-ob-kv-card">' +
+          '<div class="cr-ob-kv"><span class="cr-ob-kv-k">' + (isCn ? '创作者名称' : 'Display Name') + '</span><span class="cr-ob-kv-v">' + escA(crObSt.displayName || (isCn ? '林蔚' : 'Alex Lin')) + '</span></div>' +
+          '<div class="cr-ob-kv"><span class="cr-ob-kv-k">' + (isCn ? '状态' : 'Status') + '</span><span class="cr-ob-kv-v" style="' + (isPenCr ? '' : 'color:#D92D20') + '">' + (isPenCr ? (isCn ? '人工复核中' : 'Under Review') : (isCn ? '已驳回 · 待重提' : 'Rejected')) + '</span></div>' +
+        '</div>' +
+      '</div>';
+      return;
+    }
 
     // === STEP 1: PROFILE, SPECIALTY QUICK-PICK & BIO ===
     if (crObSt.step === 1) {
@@ -4404,6 +4520,8 @@ body.topbar-light .ud-sec-label {
     crObSt.globalPayoutAccount = '';
     crObSt.globalSwift = '';
     crObSt.globalPayoutVerified = false;
+    crObSt.reviewStatus = (opts && opts.reviewStatus) || ((prof.status === 'pending' || prof.status === 'rejected') ? prof.status : 'form');
+    crObSt.rejectReason = (opts && opts.rejectReason) || prof.rejectReason || '';
     crObSt.agreed = true;
     renderCreatorOnboardModal();
     var ov = document.getElementById('creator-onboard-ov');
@@ -4437,6 +4555,17 @@ body.topbar-light .ud-sec-label {
   var crObCancel = document.getElementById('cr-ob-cancel');
   if (crObCancel) {
     crObCancel.addEventListener('click', function () {
+      if (crObSt.reviewStatus === 'pending') {
+        crObSt.reviewStatus = 'form';
+        crObSt.step = 2;
+        renderCreatorOnboardModal();
+        showShellToast('已撤回创作者审核申请，原填写资料已保留', 'info');
+        return;
+      }
+      if (crObSt.reviewStatus === 'rejected') {
+        closeCreatorOnboardModal();
+        return;
+      }
       if (crObSt.step > 1) {
         crObSt.step -= 1;
         renderCreatorOnboardModal();
@@ -4449,6 +4578,17 @@ body.topbar-light .ud-sec-label {
   if (crObForm) {
     crObForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (crObSt.reviewStatus === 'pending') {
+        closeCreatorOnboardModal();
+        return;
+      }
+      if (crObSt.reviewStatus === 'rejected') {
+        crObSt.reviewStatus = 'form';
+        crObSt.step = 2;
+        renderCreatorOnboardModal();
+        showShellToast('已保留原填写资料，请修正后重新提交', 'info');
+        return;
+      }
       var isCn = crObSt.region === 'cn';
       if (crObSt.step === 1) {
         if (!(crObSt.displayName || '').trim()) {
@@ -4512,11 +4652,15 @@ body.topbar-light .ud-sec-label {
   var authUi = {
     open: false,
     region: 'cn', // 'cn' | 'global' (auto-synced with pbrmax.ui.language on open)
-    cnView: 'phone', // 'phone' | 'wechat'
+    cnView: 'phone', // 'phone' | 'wechat' | 'bind_phone'
     globalView: 'main', // 'main' | 'email'
     phone: '',
     email: '',
     code: '',
+    phoneError: '',
+    codeError: '',
+    emailError: '',
+    mergeConflict: false,
     freshAccount: true,
     reason: '',
     cd: 0,
@@ -4562,8 +4706,6 @@ body.topbar-light .ud-sec-label {
     authUi.open = false;
     var ov = document.getElementById('auth-modal-ov');
     if (ov) ov.classList.remove('open');
-    var vid = document.getElementById('auth-visual-video');
-    if (vid) { try { vid.pause(); } catch (_) {} }
   }
   function maskPhone(p) {
     var d = String(p || '').replace(/\D+/g, '');
@@ -4618,12 +4760,10 @@ body.topbar-light .ud-sec-label {
   }
   function renderAuthModal() {
     var panel = document.getElementById('auth-modal-panel');
-    var foot = document.getElementById('auth-visual-foot');
     if (!panel) return;
     var isCn = authUi.region === 'cn';
-    if (foot) foot.textContent = isCn ? '8K 超写实数字资产 · 3D 创作空间' : '8K Photorealistic 3D Assets & Studio';
 
-    var wechatSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.69 4C4.99 4 2 6.57 2 9.74c0 1.8.97 3.41 2.49 4.46-.11.4-.41 1.49-.47 1.72-.07.29.11.28.23.2.09-.06 1.52-1.03 2.13-1.45.73.21 1.51.33 2.31.33.31 0 .61-.02.91-.05-.2-.59-.31-1.22-.31-1.87 0-3.09 2.91-5.6 6.5-5.6.3 0 .59.02.88.06C15.86 5.5 12.6 4 8.69 4zm-2.3 3.7a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.6 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.8 1.58c-3.06 0-5.54 2.12-5.54 4.74s2.48 4.74 5.54 4.74c.67 0 1.32-.1 1.91-.28.51.35 1.7.115 1.77 1.2.1.06.24.07.18-.17-.05-.19-.3-.109-.39-1.42 1.25-.86 2.07-2.2 2.07-3.71 0-2.62-2.48-4.74-5.54-4.74zm-1.86 3.1a.76.76 0 1 1 0 1.52.76.76 0 0 1 0-1.52zm3.72 0a.76.76 0 1 1 0 1.52.76.76 0 0 1 0-1.52z"/></svg>';
+    var wechatSvg = '<svg width="23" height="23" viewBox="0 0 24 24" fill="#07C160" aria-hidden="true"><path d="M8.69 4C4.99 4 2 6.57 2 9.74c0 1.8.97 3.41 2.49 4.46-.11.4-.41 1.49-.47 1.72-.07.29.11.28.23.2.09-.06 1.52-1.03 2.13-1.45.73.21 1.51.33 2.31.33.31 0 .61-.02.91-.05-.2-.59-.31-1.22-.31-1.87 0-3.09 2.91-5.6 6.5-5.6.3 0 .59.02.88.06C15.86 5.5 12.6 4 8.69 4zm-2.3 3.7a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.6 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.8 1.58c-3.06 0-5.54 2.12-5.54 4.74s2.48 4.74 5.54 4.74c.67 0 1.32-.1 1.91-.28.51.35 1.7.115 1.77 1.2.1.06.24.07.18-.17-.05-.19-.3-.109-.39-1.42 1.25-.86 2.07-2.2 2.07-3.71 0-2.62-2.48-4.74-5.54-4.74zm-1.86 3.1a.76.76 0 1 1 0 1.52.76.76 0 0 1 0-1.52zm3.72 0a.76.76 0 1 1 0 1.52.76.76 0 0 1 0-1.52z"/></svg>';
     var googleSvg = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>';
     var mailSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>';
     var qrSvg = '<svg width="154" height="154" viewBox="0 0 154 154" fill="none" aria-hidden="true">' +
@@ -4641,61 +4781,86 @@ body.topbar-light .ud-sec-label {
     var bodyHtml = '';
     if (isCn && authUi.cnView === 'wechat') {
       bodyHtml =
-        '<h2 class="auth-title">微信扫码登录</h2>' +
-        '<div class="auth-qr-box" id="auth-qr-demo" title="点击模拟微信扫码登录">' + qrSvg + '</div>' +
-        '<div class="auth-qr-hint">打开微信扫一扫，一键登录 PBRMAX<br><span style="font-size:11.5px;opacity:0.78">（点击上方二维码可直接模拟扫码登录）</span></div>' +
-        '<button type="button" class="auth-back-link" id="auth-back-phone">← 返回手机号登录</button>';
+        '<div class="auth-head-slot"><h2 class="auth-title">微信扫码登录</h2></div>' +
+        '<div class="auth-notice-slot"><div class="auth-reason-light">打开微信扫一扫，一键登录 PBRMAX</div></div>' +
+        '<div class="auth-body-slot" style="justify-content:flex-start;align-items:center;padding-top:6px">' +
+          '<div class="auth-qr-box" id="auth-qr-demo" title="使用微信扫一扫登录">' + qrSvg + '</div>' +
+        '</div>' +
+        '<div class="auth-foot-slot"><button type="button" class="auth-back-link" id="auth-back-phone">← 返回手机号登录</button></div>';
+    } else if (isCn && authUi.cnView === 'bind_phone') {
+      bodyHtml =
+        '<div class="auth-head-slot"><h2 class="auth-title">绑定手机号</h2></div>' +
+        '<div class="auth-notice-slot">' + (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') + '</div>' +
+        '<div class="auth-body-slot">' +
+        (authUi.mergeConflict
+          ? '<div class="auth-merge-card">' +
+              '<div class="auth-merge-t">检测到该手机号已存在 PBRMAX 账号</div>' +
+              '<div class="auth-merge-s">账号 <strong>138****8000</strong>（个人积分 938 · 已购资产 12 件）。将当前微信直接合并绑定至已有账号，可保留全部历史订单与权益。</div>' +
+              '<button type="button" class="auth-pri-pill" id="auth-merge-confirm" style="margin-top:6px">合并微信至已有账号</button>' +
+              '<button type="button" class="auth-sec-pill" id="auth-merge-change">更换其他手机号</button>' +
+            '</div>'
+          : '<form id="auth-bind-form" class="auth-field-group">' +
+              '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '">' +
+                '<span class="auth-pill-prefix">+86</span>' +
+                '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="输入本人常用手机号" />' +
+                (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') +
+              '</div>' +
+              '<div class="auth-otp-row">' +
+                '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="短信验证码" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
+                '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : '发送验证码') + '</button>' +
+              '</div>' +
+              '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">完成绑定并继续</button>' +
+            '</form>') +
+        '</div>' +
+        '<div class="auth-foot-slot">' +
+          '<button type="button" class="auth-back-link" id="auth-bind-skip">暂不绑定，继续浏览</button>' +
+        '</div>';
     } else if (isCn) {
       bodyHtml =
-        '<h2 class="auth-title">欢迎使用 PBRMAX</h2>' +
-        (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') +
-        '<form id="auth-cn-form" style="display:flex;flex-direction:column;gap:12px">' +
-          '<div class="auth-pill-wrap">' +
-            '<span class="auth-pill-prefix">+86</span>' +
-            '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" required value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="输入电话号码" />' +
-          '</div>' +
-          '<div class="auth-otp-row">' +
-            '<div class="auth-pill-wrap"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="验证码" /></div>' +
-            '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : '发送验证码') + '</button>' +
-          '</div>' +
-          '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">登录 / 注册</button>' +
-        '</form>' +
-        '<div class="auth-div-row">其他登录方式</div>' +
-        '<button type="button" class="auth-sec-pill" id="auth-go-wechat">' + wechatSvg + '<span>使用微信登录</span></button>' +
-        '<div class="auth-terms">继续即表示你同意我们的 <span class="lnk">使用条款</span> 和 <span class="lnk">隐私政策</span></div>';
-    } else if (authUi.globalView === 'email') {
-      bodyHtml =
-        '<h2 class="auth-title">Continue with Email</h2>' +
-        '<form id="auth-em-form" style="display:flex;flex-direction:column;gap:12px">' +
-          '<div class="auth-pill-wrap">' +
-            '<input id="auth-email" class="auth-pill-input" type="email" required value="' + authUi.email.replace(/"/g, '&quot;') + '" placeholder="name@studio.com" />' +
-          '</div>' +
-          '<div class="auth-otp-row">' +
-            '<div class="auth-pill-wrap"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="Verification code" /></div>' +
-            '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : 'Send Code') + '</button>' +
-          '</div>' +
-          '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">Continue</button>' +
-        '</form>' +
-        '<button type="button" class="auth-back-link" id="auth-back-global">← Back to Google / Email</button>' +
-        '<div class="auth-terms">By continuing, you agree to our <span class="lnk">Terms of Service</span> and <span class="lnk">Privacy Policy</span>.</div>';
+        '<div class="auth-head-slot"><h2 class="auth-title auth-title--brand"><span class="auth-title-kicker">欢迎使用</span><img class="auth-title-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" /></h2></div>' +
+        '<div class="auth-notice-slot">' + (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') + '</div>' +
+        '<div class="auth-body-slot">' +
+          '<form id="auth-cn-form" class="auth-field-group">' +
+            '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '">' +
+              '<span class="auth-pill-prefix">+86</span>' +
+              '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" required value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="输入电话号码" />' +
+              (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') +
+            '</div>' +
+            '<div class="auth-otp-row">' +
+              '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="验证码" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
+              '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : '发送验证码') + '</button>' +
+            '</div>' +
+            '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">登录 / 注册</button>' +
+          '</form>' +
+          '<div class="auth-div-row">其他登录方式</div>' +
+          '<button type="button" class="auth-google-pill" id="auth-go-wechat">' + wechatSvg + '<span>使用微信登录</span></button>' +
+        '</div>' +
+        '<div class="auth-foot-slot"><div class="auth-terms">继续即表示你同意我们的 <span class="lnk">使用条款</span> 和 <span class="lnk">隐私政策</span></div></div>';
     } else {
       bodyHtml =
-        '<h2 class="auth-title">Welcome to PBRMAX</h2>' +
-        (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') +
-        '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
-        '<div class="auth-div-row">or</div>' +
-        '<button type="button" class="auth-sec-pill" id="auth-go-email">' + mailSvg + '<span>Continue with Email</span></button>' +
-        '<div class="auth-terms">By continuing, you agree to our <span class="lnk">Terms of Service</span> and <span class="lnk">Privacy Policy</span>.</div>';
+        '<div class="auth-head-slot"><h2 class="auth-title auth-title--brand"><span class="auth-title-kicker">Welcome to</span><img class="auth-title-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" /></h2></div>' +
+        '<div class="auth-notice-slot">' + (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') + '</div>' +
+        '<div class="auth-body-slot">' +
+          '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
+          '<div class="auth-div-row">or continue with email</div>' +
+          '<form id="auth-em-form" class="auth-field-group">' +
+            '<div class="auth-pill-wrap' + (authUi.emailError ? ' is-error' : '') + '">' +
+              '<input id="auth-email" class="auth-pill-input" type="email" required value="' + authUi.email.replace(/"/g, '&quot;') + '" placeholder="name@studio.com" />' +
+              (authUi.emailError ? '<span class="auth-err-notch">' + authUi.emailError + '</span>' : '') +
+            '</div>' +
+            '<div class="auth-otp-row">' +
+              '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="Verification code" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
+              '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : 'Send Code') + '</button>' +
+            '</div>' +
+            '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">Continue</button>' +
+          '</form>' +
+        '</div>' +
+        '<div class="auth-foot-slot"><div class="auth-terms">By continuing, you agree to our <span class="lnk">Terms of Service</span> and <span class="lnk">Privacy Policy</span>.</div></div>';
     }
 
     panel.innerHTML =
-      '<div class="auth-site-bar" role="group" aria-label="站点登录样式预览">' +
-        '<button type="button" class="auth-site-btn' + (isCn ? ' active' : '') + '" data-auth-reg="cn">国内站</button>' +
-        '<button type="button" class="auth-site-btn' + (!isCn ? ' active' : '') + '" data-auth-reg="global">海外站</button>' +
-      '</div>' +
       '<div class="auth-inner">' +
         bodyHtml +
-        '<label class="auth-demo-reset"><input type="checkbox" id="auth-fresh"' + (authUi.freshAccount ? ' checked' : '') + ' /><span>' + (isCn ? '演示：登录时重置为全新未认证账号' : 'Demo: start as fresh uncertified account') + '</span></label>' +
       '</div>';
 
     panel.querySelectorAll('[data-auth-reg]').forEach(function (b) {
@@ -4732,15 +4897,49 @@ body.topbar-light .ud-sec-label {
       };
     }
 
+    var bindSkip = document.getElementById('auth-bind-skip');
+    if (bindSkip) bindSkip.onclick = closeAuthModal;
+    var mergeTog = document.getElementById('auth-merge-tog');
+    if (mergeTog) mergeTog.onclick = function () { authUi.mergeConflict = !authUi.mergeConflict; renderAuthModal(); };
+    var mergeChg = document.getElementById('auth-merge-change');
+    if (mergeChg) mergeChg.onclick = function () { authUi.mergeConflict = false; authUi.phone = ''; renderAuthModal(); };
+    var mergeConf = document.getElementById('auth-merge-confirm');
+    if (mergeConf) {
+      mergeConf.onclick = function () {
+        completeAuthSignIn({ region: 'cn', phone: '138****8000', toastMsg: '已将当前微信合并至已有账号 138****8000，历史积分与资产已保留' });
+      };
+    }
+    var bindForm = document.getElementById('auth-bind-form');
+    if (bindForm) {
+      bindForm.onsubmit = function (e) {
+        e.preventDefault();
+        var d = String(authUi.phone || '').replace(/\D+/g, '');
+        if (d.length !== 11) {
+          authUi.phoneError = '请输入有效的 11 位中国大陆手机号';
+          renderAuthModal();
+          return;
+        }
+        authUi.phoneError = ''; authUi.codeError = '';
+        completeAuthSignIn({ region: 'cn', phone: maskPhone(d), toastMsg: '手机号绑定成功！已自动继续刚才的操作' });
+      };
+    }
+
     var cnForm = document.getElementById('auth-cn-form');
     if (cnForm) {
       cnForm.onsubmit = function (e) {
         e.preventDefault();
-        var ph = (authUi.phone || '').trim() || '13800138000';
+        var ph = (authUi.phone || '').trim();
+        var d = ph.replace(/\D+/g, '');
+        if (d.length > 0 && d.length !== 11) {
+          authUi.phoneError = '请输入有效的 11 位中国大陆手机号';
+          renderAuthModal();
+          return;
+        }
+        authUi.phoneError = ''; authUi.codeError = '';
         completeAuthSignIn({
           region: 'cn',
-          phone: maskPhone(ph),
-          toastMsg: '注册/登录成功！手机号已默认完成个人认证，可直接浏览与购买个人资产'
+          phone: maskPhone(ph || '13800138000'),
+          toastMsg: '注册/登录成功！手机号已默认完成个人认证，可直接浏览与购买个人非商资产'
         });
       };
     }
@@ -4772,39 +4971,19 @@ body.topbar-light .ud-sec-label {
       };
     }
   }
-  function playAuthVideoFromStart() {
-    var vid = document.getElementById('auth-visual-video');
-    if (!vid) return;
-    vid.muted = true;
-    vid.playsInline = true;
-    var tryPlay = function () {
-      try {
-        vid.currentTime = 0;
-        var p = vid.play();
-        if (p && p.catch) p.catch(function () {});
-      } catch (_) {}
-    };
-    if (vid.readyState >= 2) {
-      tryPlay();
-    } else {
-      vid.addEventListener('canplay', function onReady() {
-        vid.removeEventListener('canplay', onReady);
-        if (authUi.open) tryPlay();
-      });
-      try { vid.load(); } catch (_) {}
-    }
-  }
-
   function openAuthModal(opts) {
     authUi.open = true;
     authUi.region = (opts && opts.region) || detectSiteRegion();
-    authUi.cnView = 'phone';
-    authUi.globalView = 'main';
+    authUi.cnView = (opts && opts.cnView) || 'phone';
+    authUi.globalView = (opts && opts.globalView) || 'main';
+    authUi.phoneError = '';
+    authUi.codeError = '';
+    authUi.emailError = '';
+    authUi.mergeConflict = false;
     authUi.reason = (opts && opts.reason) || '';
     renderAuthModal();
     var ov = document.getElementById('auth-modal-ov');
     if (ov) ov.classList.add('open');
-    playAuthVideoFromStart();
   }
   var authOvEl = document.getElementById('auth-modal-ov');
   if (authOvEl) authOvEl.addEventListener('click', function (e) { if (e.target === authOvEl) closeAuthModal(); });
