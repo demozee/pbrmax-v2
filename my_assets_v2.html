@@ -846,12 +846,19 @@ function openWorkshopWith(assetOrId) {
   }
   if (id) {
     try {
+      var hayKind = (title || '') + ' ' + ((isObj && (assetOrId.categoryPath || assetOrId.spec || assetOrId.typeZh)) || '');
+      var isEco = Boolean(
+        (isObj && (assetOrId.assetKind === 'eco_plant' || assetOrId.brandTrack === 'eco_plants' || assetOrId.l2 === 151)) ||
+        /植物|森林植被|树叶|树干|树桩|树枝|灌木|松树|竹叶|枯竹|苔藓|花卉|蓝花丹|安息香|枇杷|桑叶|Eco Plants/.test(hayKind)
+      );
+      var aKind = isEco ? 'eco_plant' : 'scan_3d';
       var payload = JSON.stringify({
         assetId: id,
+        sourceAssetId: id,
         referenceId: id,
-        assetKind: 'scan_3d',
+        assetKind: aKind,
         from: 'my_assets',
-        mode: 'scan_modify',
+        mode: isEco ? 'eco_plant_tune' : 'scan_modify',
         title: title,
         image: image,
         tier: (isObj && (assetOrId.priceTier || assetOrId.tier)) || 'l2',
@@ -861,7 +868,7 @@ function openWorkshopWith(assetOrId) {
       sessionStorage.setItem(window.PBRMAX_STORE.scopedKey('pbrmax.handoff.v1'), payload);
     } catch (_) {}
   }
-  navTo('generate', id ? { assetId: id } : {});
+  navTo('generate', id ? { assetId: id, sourceAssetId: id } : {});
 }
 
 (function () {
@@ -1630,31 +1637,51 @@ function openWorkshopWith(assetOrId) {
         box.innerHTML = '<div class="list-wrap">' +
           '<div class="list-head no-chk"><span>授权证书与项目</span><span>授权类型</span><span class="col-spec">包含资产与签发时间</span><span style="text-align:right">操作</span></div>' +
           filteredCerts.map(function (c) {
-            var isClean = c.provenance !== 'ai_assisted';
-            return '<div class="list-row no-chk" style="cursor:default">' +
+            var isBom = c.certScope === 'scene_bom' || Boolean(c.bomSummary);
+            var isClean = c.provenance !== 'ai_assisted' && c.provenance !== 'scene_bom_mixed';
+            var bomSum = c.bomSummary || null;
+            var specLine = isBom && bomSum
+              ? ('场景 BOM 共 ' + bomSum.totalCount + ' 件 · CLEAN-IP 实扫 ' + bomSum.cleanScanCount + ' 件 / AI 补差 ' + bomSum.aiFillCount + ' 件')
+              : c.items.map(function (i) { return i.name; }).join('、');
+            var badgeHtml = isBom
+              ? '<span class="badge scan" style="margin-left:6px;font-family:var(--sans)">场景 BOM 整包</span>'
+              : '<span class="badge ' + (isClean ? 'scan' : 'ai3d') + '" style="margin-left:6px;font-family:var(--sans)">' + (isClean ? 'CLEAN-IP' : 'AI 辅助') + '</span>';
+            return '<div class="list-row no-chk" data-cert-row="' + c.id + '" role="button" tabindex="0">' +
               '<div class="row-main">' +
                 '<div style="min-width:0">' +
-                  '<div class="row-title" style="font-family:var(--mono)">' + c.id + ' <span class="badge ' + (isClean ? 'scan' : 'ai3d') + '" style="margin-left:6px;font-family:var(--sans)">' + (isClean ? 'CLEAN-IP' : 'AI 辅助') + '</span></div>' +
-                  '<div class="row-meta">' + c.holderName + ' · 授权项目：' + c.projectName + '</div>' +
+                  '<div class="row-title" style="font-family:var(--mono);font-variant-numeric:tabular-nums">' + c.id + ' ' + badgeHtml + '</div>' +
+                  '<div class="row-meta">' + c.holderName + ' · 授权项目：' + c.projectName + ' · 支持 CN 专票 / US·EU·JP 账单</div>' +
                 '</div>' +
               '</div>' +
-              '<div><span class="badge scan">企业商用授权</span></div>' +
-              '<div class="col-spec" style="font-size:12px;color:var(--t2)">' + c.items.map(function (i) { return i.name; }).join('、') + '<div style="font-family:var(--mono);font-size:11px;color:var(--t3);margin-top:2px">' + c.issuedAt + ' · <span style="color:#FAE319">' + c.totalPaid + ' 积分</span></div></div>' +
+              '<div><span class="badge scan">' + (isBom ? '场景级企业商用' : '企业商用授权') + '</span></div>' +
+              '<div class="col-spec" style="font-size:12px;color:var(--t2)">' + specLine + '<div style="font-family:var(--mono);font-size:11px;color:var(--t3);margin-top:2px;font-variant-numeric:tabular-nums">' + c.issuedAt + ' · <span style="color:#FAE319">' + c.totalPaid + ' 积分</span></div></div>' +
               '<div class="row-acts">' +
                 '<button type="button" class="act-btn" data-cert-proj="' + c.id + '">绑定项目</button>' +
-                '<button type="button" class="act-btn ws" data-cert-view="' + c.id + '">下载证书</button>' +
+                '<button type="button" class="act-btn ws" data-cert-view="' + c.id + '">' + (isBom ? '查看场景证书' : '下载证书') + '</button>' +
               '</div>' +
             '</div>';
           }).join('') +
         '</div>';
+        box.querySelectorAll('[data-cert-row]').forEach(function (row) {
+          var openRowCert = function () {
+            var found = certs.find(function (x) { return x.id === row.getAttribute('data-cert-row'); });
+            if (found && window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.openCertificateModal(found, false);
+          };
+          row.onclick = openRowCert;
+          row.onkeydown = function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRowCert(); }
+          };
+        });
         box.querySelectorAll('[data-cert-view]').forEach(function (b) {
-          b.onclick = function () {
+          b.onclick = function (e) {
+            e.stopPropagation();
             var found = certs.find(function (x) { return x.id === b.getAttribute('data-cert-view'); });
             if (found && window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.openCertificateModal(found, false);
           };
         });
         box.querySelectorAll('[data-cert-proj]').forEach(function (b) {
-          b.onclick = function () {
+          b.onclick = function (e) {
+            e.stopPropagation();
             var cid = b.getAttribute('data-cert-proj');
             var found = certs.find(function (x) { return x.id === cid; });
             var nextProj = window.prompt('输入该授权证书绑定的具体商用项目名称：', (found && found.projectName) || '');

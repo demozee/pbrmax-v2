@@ -30,7 +30,74 @@
 
   var DEFAULT_CERTS = [
     {
+      id: 'PBRMAX-BOM-2026-0108',
+      certScope: 'scene_bom',
+      issuedAt: '2026-12-28 10:15',
+      licenseType: 'enterprise',
+      provenance: 'scene_bom_mixed',
+      holderName: '深空互动娱乐有限公司',
+      contact: '91310115MA1K48X92Q',
+      projectName: '宋代雨后禅意庭院 · UE5',
+      bomSummary: {
+        sceneTitle: '宋代雨后禅意庭院（46 件整包 BOM）',
+        totalCount: 46,
+        cleanScanCount: 38,
+        cleanBreakdown: 'PBRMax 8K 实扫 26 件 + Eco Plants 生态植物 12 件',
+        aiFillCount: 8,
+        discountLabel: '场景整包阶梯折（较单购省 32%）'
+      },
+      billing: {
+        defaultRegion: 'CN',
+        regions: {
+          CN: {
+            label: '国内专票 (CN)',
+            invoiceType: '增值税专用发票（数电专票）',
+            taxIdLabel: '统一社会信用代码',
+            taxId: '91310115MA1K48X92Q',
+            entity: '深空互动娱乐有限公司',
+            settlement: '企业积分预存核销 · 支持按月汇总开票'
+          },
+          US: {
+            label: 'US Invoice',
+            invoiceType: 'US Commercial Invoice (Digital Asset License)',
+            taxIdLabel: 'US EIN / Tax ID',
+            taxId: '88-4192034',
+            entity: 'DeepSpace Interactive Studios Inc.',
+            settlement: 'Enterprise Credit Ledger · Net-0 Settlement'
+          },
+          EU: {
+            label: 'EU VAT',
+            invoiceType: 'EU B2B Commercial Invoice (Reverse Charge Art. 196)',
+            taxIdLabel: 'EU VAT ID',
+            taxId: 'DE319847261',
+            entity: 'DeepSpace Interactive GmbH',
+            settlement: '0% Reverse Charge · Enterprise Credit Ledger'
+          },
+          JP: {
+            label: 'JP 適格請求書',
+            invoiceType: '適格請求書（インボイス制度対応）',
+            taxIdLabel: '登録番号 (T-Number)',
+            taxId: 'T8010401129845',
+            entity: '株式会社ディープスペース・インタラクティブ',
+            settlement: '法人クレジット精算 · 消費税込明細発行'
+          }
+        }
+      },
+      items: [
+        { id: '9cxy8lxzgxj3', name: '宋式青石灯笼（主景）', brand: 'PBRMax', provenance: 'clean_scan', priceTier: 'l', paid: 48, tierLabel: 'CLEAN-IP 实扫' },
+        { id: 'ga3vtyx43qg8', name: '雨后青苔石阶与排水沟', brand: 'PBRMax', provenance: 'clean_scan', priceTier: 'm', paid: 32, tierLabel: 'CLEAN-IP 实扫' },
+        { id: '9s9f77r7w0kn', name: '庭院安息香与禅意灌木组', brand: 'Eco Plants', provenance: 'clean_scan', priceTier: 'm', paid: 36, tierLabel: 'CLEAN-IP 实扫' },
+        { id: 'Rxon4xjbAsL6', name: '湿润枯竹叶与苔藓地表（12 件植物集群）', brand: 'Eco Plants', provenance: 'clean_scan', priceTier: 's', paid: 144, tierLabel: 'CLEAN-IP 实扫' },
+        { id: 'ast-004', name: '风化砂岩庭石与叠山（24 件构筑集群）', brand: 'PBRMax', provenance: 'clean_scan', priceTier: 'm', paid: 380, tierLabel: 'CLEAN-IP 实扫' },
+        { id: 'bom-ai-001', name: '破损古檐滴水异形补件（×4）', brand: '工坊补差', provenance: 'ai_fill', priceTier: 'm', paid: 40, tierLabel: 'AI 补差' },
+        { id: 'bom-ai-002', name: '定制禅院木格窗棂补件（×4）', brand: '工坊补差', provenance: 'ai_fill', priceTier: 'm', paid: 40, tierLabel: 'AI 补差' }
+      ],
+      totalPaid: 720,
+      hash: '7f4a9d82c1e03b6594d2f8a1e7c04b3928f1a6d5c4e2b9a7f0e3d2c1b8a76541'
+    },
+    {
       id: 'PBRMAX-CIP-2026-0041',
+      certScope: 'standard',
       issuedAt: '2026-12-08 14:22',
       licenseType: 'enterprise',
       provenance: 'clean_ip',
@@ -133,6 +200,11 @@
       } else {
         var arr = JSON.parse(raw);
         all = Array.isArray(arr) ? arr : DEFAULT_CERTS.slice();
+        var hasBomSeed = all.some(function (c) { return c && (c.certScope === 'scene_bom' || c.id === 'PBRMAX-BOM-2026-0108'); });
+        if (!hasBomSeed && DEFAULT_CERTS[0]) {
+          all.unshift(DEFAULT_CERTS[0]);
+          localStorage.setItem(CERT_KEY, JSON.stringify(all));
+        }
       }
     } catch (_) { all = DEFAULT_CERTS.slice(); }
     if (includeAll) return all.filter(function (c) { return c.licenseType === 'enterprise'; });
@@ -261,7 +333,34 @@
       '.pco-modal{width:100%;max-width:600px;max-height:90vh;overflow:auto;border-radius:14px;border:1px solid #363636;background:#141414;box-shadow:0 30px 90px rgba(0,0,0,0.9);}',
       '.pco-cert-box{padding:20px;border-radius:10px;border:1px solid #363636;background:#1A1A1A;display:flex;flex-direction:column;gap:12px;}',
       '.pco-cert-kv{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:12px;padding:7px 0;border-bottom:1px solid #262626;}',
-      '.pco-cert-kv:last-child{border-bottom:none;}'
+      '.pco-cert-kv:last-child{border-bottom:none;}',
+      '.pco-dlg.is-bom{max-width:680px;}',
+      '.pco-bom-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}',
+      '.pco-bom-stat{padding:10px 12px;border-radius:10px;background:#1A1A1A;border:1px solid #2A2A2A;min-width:0;}',
+      '.pco-bom-sk{font-size:11px;color:#848484;}',
+      '.pco-bom-sv{font-family:"Geist Mono",ui-monospace,monospace;font-size:15px;font-weight:600;color:#FFFFFF;margin-top:3px;font-variant-numeric:tabular-nums;}',
+      '.pco-bom-ss{font-size:11px;color:#8E8E8E;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-bom-list{border-radius:12px;background:#161616;border:1px solid #262626;overflow:hidden;}',
+      '.pco-bom-list-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #242424;font-size:12px;font-weight:600;color:#B8B8B8;}',
+      '.pco-bom-rows{max-height:190px;overflow-y:auto;}',
+      '.pco-bom-row{display:grid;grid-template-columns:1fr 84px 96px 64px;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid #202020;font-size:12px;color:#D4D4D4;}',
+      '.pco-bom-row:last-child{border-bottom:0;}',
+      '.pco-bom-rname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#EFEFEF;}',
+      '.pco-bom-rid{font-family:"Geist Mono",ui-monospace,monospace;font-size:10.5px;color:#787878;margin-top:1px;}',
+      '.pco-bom-brand{font-size:11px;color:#9A9A9A;white-space:nowrap;}',
+      '.pco-bom-tag{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 7px;border-radius:6px;font-size:10.5px;font-weight:500;white-space:nowrap;}',
+      '.pco-bom-tag.clean{background:#1F2B26;color:#33CD96;border:1px solid rgba(51,205,150,0.28);}',
+      '.pco-bom-tag.ai{background:#242424;color:#D4D4D4;border:1px solid #363636;}',
+      '.pco-bom-paid{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:#B8B8B8;text-align:right;font-variant-numeric:tabular-nums;}',
+      '.pco-bill-sec{border-radius:12px;background:#161616;border:1px solid #262626;padding:12px 14px;display:flex;flex-direction:column;gap:10px;}',
+      '.pco-bill-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+      '.pco-bill-tabs{display:inline-flex;gap:3px;padding:2px;border-radius:999px;background:#0F0F0F;border:1px solid #262626;}',
+      '.pco-bill-tab{height:24px;padding:0 10px;border-radius:999px;border:0;background:transparent;color:#8E8E8E;font-size:11px;font-weight:500;cursor:pointer;transition:background-color 140ms ease,color 140ms ease;}',
+      '.pco-bill-tab:hover{color:#FFFFFF;}',
+      '.pco-bill-tab.active{background:#262626;color:#FFFFFF;}',
+      '.pco-bill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;font-size:12px;}',
+      '.pco-bill-k{font-size:11px;color:#7C7C7C;}',
+      '.pco-bill-v{color:#E4E4E4;margin-top:2px;font-variant-numeric:tabular-nums;word-break:break-all;}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -607,48 +706,141 @@
     }
   }
 
+  function defaultBillingRegions(cert) {
+    if (cert && cert.billing && cert.billing.regions) return cert.billing.regions;
+    var holder = (cert && cert.holderName) || '深空互动娱乐有限公司';
+    var tax = (cert && cert.contact) || '91310115MA1K48X92Q';
+    return {
+      CN: {
+        label: '国内专票 (CN)',
+        invoiceType: '增值税专用发票（数电专票）',
+        taxIdLabel: '统一社会信用代码',
+        taxId: tax,
+        entity: holder,
+        settlement: '企业积分预存核销 · 支持按月汇总开票'
+      },
+      US: {
+        label: 'US Invoice',
+        invoiceType: 'US Commercial Invoice (Digital Asset License)',
+        taxIdLabel: 'US EIN / Tax ID',
+        taxId: '88-4192034',
+        entity: holder,
+        settlement: 'Enterprise Credit Ledger · Net-0 Settlement'
+      },
+      EU: {
+        label: 'EU VAT',
+        invoiceType: 'EU B2B Commercial Invoice (Reverse Charge Art. 196)',
+        taxIdLabel: 'EU VAT ID',
+        taxId: 'DE319847261',
+        entity: holder,
+        settlement: '0% Reverse Charge · Enterprise Credit Ledger'
+      },
+      JP: {
+        label: 'JP 適格請求書',
+        invoiceType: '適格請求書（インボイス制度対応）',
+        taxIdLabel: '登録番号 (T-Number)',
+        taxId: 'T8010401129845',
+        entity: holder,
+        settlement: '法人クレジット精算 · 消費税込明細発行'
+      }
+    };
+  }
+
   function openCertificateModal(cert, justIssued) {
     ensureStyles();
     closeModal();
     var isEnt = cert.licenseType === 'enterprise';
-    var isClean = cert.provenance !== 'ai_assisted';
+    var isBom = cert.certScope === 'scene_bom' || Boolean(cert.bomSummary);
+    var isClean = cert.provenance !== 'ai_assisted' && cert.provenance !== 'scene_bom_mixed';
     var okSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#33CD96" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M5 13l4 4L19 7"/></svg>';
     var noSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C97A7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M18 6L6 18M6 6l12 12"/></svg>';
     var assetNames = (cert.items || []).map(function (i) { return i.name; }).join('、');
     var firstImg = (cert.items && cert.items[0] && cert.items[0].image) || '';
+    var regions = defaultBillingRegions(cert);
+    var activeRegion = (cert.billing && cert.billing.defaultRegion) || 'CN';
+    var bomSum = cert.bomSummary || null;
+    var cleanCnt = bomSum ? bomSum.cleanScanCount : (cert.items || []).filter(function (i) { return i.provenance !== 'ai_fill'; }).length;
+    var aiCnt = bomSum ? bomSum.aiFillCount : (cert.items || []).filter(function (i) { return i.provenance === 'ai_fill'; }).length;
+    var totalCnt = bomSum ? bomSum.totalCount : (cert.items ? cert.items.length : 1);
+
+    var titleTxt = isBom
+      ? (justIssued ? '整包结算成功 · 《场景级企业项目商用授权证书》已签发' : '《场景级企业项目商用授权证书》')
+      : (justIssued ? '付款成功 · 电子授权书已签发' : (isEnt ? '企业商用电子授权书' : '个人非商业授权凭证'));
+    var subTxt = isBom
+      ? '单张整包签发 · 覆盖全场景 BOM 明细 · 严格区隔 CLEAN-IP 实扫与 AI 补差'
+      : (isEnt ? '按项目商用交付 · 企业全员不限席位 · 永久可查验下载' : '个人学习与作品集使用 · 永久可重新下载');
+
+    var bomBlockHtml = isBom
+      ? '<div class="pco-bom-stats">' +
+          '<div class="pco-bom-stat"><div class="pco-bom-sk">场景 BOM 总计</div><div class="pco-bom-sv">' + totalCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.discountLabel) || '单张整包凭证') + '</div></div>' +
+          '<div class="pco-bom-stat"><div class="pco-bom-sk">CLEAN-IP 实扫</div><div class="pco-bom-sv" style="color:#33CD96">' + cleanCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.cleanBreakdown) || 'PBRMax 8K 实扫 + Eco Plants') + '</div></div>' +
+          '<div class="pco-bom-stat"><div class="pco-bom-sk">AI 补差（独立标注）</div><div class="pco-bom-sv">' + aiCnt + ' 件</div><div class="pco-bom-ss">不混同实扫血统 · 独立合规披露</div></div>' +
+        '</div>' +
+        '<div class="pco-bom-list">' +
+          '<div class="pco-bom-list-hd"><span>场景 BOM 资产明细清单</span><span style="font-family:Geist Mono,monospace;font-size:11px;color:#848484;font-variant-numeric:tabular-nums">实付 ' + cert.totalPaid + ' 积分</span></div>' +
+          '<div class="pco-bom-rows">' +
+            (cert.items || []).map(function (item) {
+              var isAiFill = item.provenance === 'ai_fill';
+              return '<div class="pco-bom-row">' +
+                '<div style="min-width:0"><div class="pco-bom-rname">' + item.name + '</div><div class="pco-bom-rid">ID: ' + item.id + '</div></div>' +
+                '<div class="pco-bom-brand">' + (item.brand || (isAiFill ? '工坊补差' : 'PBRMax')) + '</div>' +
+                '<div><span class="pco-bom-tag ' + (isAiFill ? 'ai' : 'clean') + '">' + (isAiFill ? 'AI 补差' : 'CLEAN-IP 实扫') + '</span></div>' +
+                '<div class="pco-bom-paid">' + (item.paid || 0) + ' 积分</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>'
+      : '<div class="pco-dlg-asset">' +
+          (firstImg ? '<div class="pco-dlg-thumb"><img src="' + firstImg + '" alt=""></div>' : '') +
+          '<div class="pco-dlg-ameta">' +
+            '<div class="pco-dlg-aname">' + assetNames + '</div>' +
+            '<div class="pco-dlg-asub">共 ' + totalCnt + ' 件资产 · 实付 ' + cert.totalPaid + ' 积分 · ' + cert.issuedAt + '</div>' +
+          '</div>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:4px 10px;border-radius:999px;background:#242424;font-size:11.5px;font-weight:500;color:#D4D4D4;white-space:nowrap">' +
+            '<span style="width:6px;height:6px;border-radius:50%;background:' + (isClean ? '#33CD96' : '#C8B874') + '"></span>' + (isClean ? '实景扫描 · 非 AI 生成' : 'AI 辅助标注') +
+          '</span>' +
+        '</div>';
+
+    var billingBlockHtml = isEnt
+      ? '<div class="pco-bill-sec">' +
+          '<div class="pco-bill-top">' +
+            '<span style="font-size:12px;font-weight:600;color:#B8B8B8">财务票据与税务账单语义</span>' +
+            '<div class="pco-bill-tabs" role="tablist" aria-label="选择票据地区">' +
+              ['CN', 'US', 'EU', 'JP'].map(function (rk) {
+                var rObj = regions[rk];
+                return '<button type="button" class="pco-bill-tab' + (rk === activeRegion ? ' active' : '') + '" data-bill-reg="' + rk + '" role="tab" aria-selected="' + (rk === activeRegion) + '">' + (rObj ? rObj.label : rk) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="pco-bill-grid" id="pco-bill-grid"></div>' +
+        '</div>'
+      : '';
+
     var ov = document.createElement('div');
     ov.id = 'pbrmax-co-modal-ov';
     ov.className = 'pco-ov center';
     ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
-    ov.innerHTML = '<div class="pco-dlg">' +
+    ov.innerHTML = '<div class="pco-dlg' + (isBom ? ' is-bom' : '') + '">' +
       '<div class="pco-dlg-hd">' +
         '<div>' +
-          '<h3 class="pco-dlg-title">' + (justIssued ? '付款成功 · 电子授权书已签发' : (isEnt ? '企业商用电子授权书' : '个人非商业授权凭证')) + '</h3>' +
-          '<div style="font-size:12.5px;color:#8A8A92;margin-top:4px">' + (isEnt ? '按项目商用交付 · 企业全员不限席位 · 永久可查验下载' : '个人学习与作品集使用 · 永久可重新下载') + '</div>' +
+          '<h3 class="pco-dlg-title">' + titleTxt + '</h3>' +
+          '<div style="font-size:12.5px;color:#848484;margin-top:4px">' + subTxt + '</div>' +
         '</div>' +
         '<button type="button" class="pco-dlg-x" id="pco-m-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
-      '<div class="pco-dlg-asset">' +
-        (firstImg ? '<div class="pco-dlg-thumb"><img src="' + firstImg + '" alt=""></div>' : '') +
-        '<div class="pco-dlg-ameta">' +
-          '<div class="pco-dlg-aname">' + assetNames + '</div>' +
-          '<div class="pco-dlg-asub">共 ' + (cert.items ? cert.items.length : 1) + ' 件资产 · 实付 ' + cert.totalPaid + ' 积分 · ' + cert.issuedAt + '</div>' +
-        '</div>' +
-        '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.05);font-size:11.5px;font-weight:500;color:#D4D4DC;white-space:nowrap">' +
-          '<span style="width:6px;height:6px;border-radius:50%;background:' + (isClean ? '#33CD96' : '#C8B874') + '"></span>' + (isClean ? '实景扫描 · 非 AI 生成' : 'AI 辅助标注') +
-        '</span>' +
-      '</div>' +
-      '<div style="border-radius:12px;background:#1B1B1B;border:1px solid rgba(255,255,255,0.06);overflow:hidden">' +
+      bomBlockHtml +
+      '<div style="border-radius:12px;background:#1A1A1A;border:1px solid #262626;overflow:hidden">' +
         '<div style="padding:14px 18px;display:flex;flex-direction:column;gap:9px">' +
-          '<div style="font-size:12px;font-weight:600;color:#A6A6B0">核心授权权益</div>' +
-          '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:#B4B4BE">' + okSvg + '<span><strong style="color:#FFFFFF">' + (isEnt ? '项目商用交付' : '个人学习与作品集') + '</strong> — ' + (isEnt ? '适用于已绑定项目的游戏、影视、广告、建筑与互动产品交付，支持全引擎二次修改' : '适用于个人学习与非商业作品集，支持全引擎自由编辑') + '</span></div>' +
-          '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:#B4B4BE">' + noSvg + '<span><strong style="color:#FFFFFF">使用限制</strong> — 禁止二次分发/转售原文件，禁止用于生成式 AI 模型训练（NoAI）</span></div>' +
+          '<div style="font-size:12px;font-weight:600;color:#A6A6A6">核心授权权益</div>' +
+          '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:#B4B4B4">' + okSvg + '<span><strong style="color:#FFFFFF">' + (isBom ? '单张整包项目商用交付' : (isEnt ? '项目商用交付' : '个人学习与作品集')) + '</strong> — ' + (isBom ? '本单张证书统一覆盖整套 Scene BOM 内全部资产，企业全员及外包协作成员均可在绑定项目内跨 UE5 / Blender / Unity 交付' : (isEnt ? '适用于已绑定项目的游戏、影视、广告、建筑与互动产品交付，支持全引擎二次修改' : '适用于个人学习与非商业作品集，支持全引擎自由编辑')) + '</span></div>' +
+          '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:#B4B4B4">' + noSvg + '<span><strong style="color:#FFFFFF">血统隔离与使用限制</strong> — CLEAN-IP 实扫资产严禁二次分发转售及用于生成式 AI 模型训练（NoAI）；AI 补差件已单独列明便于发行平台披露</span></div>' +
         '</div>' +
       '</div>' +
-      '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:13px 16px;border-radius:12px;background:#161616;border:1px solid rgba(255,255,255,0.06)">' +
-        '<div style="min-width:0"><div style="font-size:11px;color:#7C7C86">被授权主体</div><div style="font-size:12.5px;font-weight:500;color:#E4E4EC;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + cert.holderName + '</div></div>' +
-        '<div style="min-width:0"><div style="font-size:11px;color:#7C7C86">绑定项目</div><div style="font-size:12.5px;font-weight:500;color:#E4E4EC;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + cert.projectName + '</div></div>' +
-        '<div style="min-width:0"><div style="font-size:11px;color:#7C7C86">证书编号</div><div style="font-family:Geist Mono,monospace;font-size:12px;font-weight:500;color:#E4E4EC;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + cert.id + '</div></div>' +
+      billingBlockHtml +
+      '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:13px 16px;border-radius:12px;background:#161616;border:1px solid #262626">' +
+        '<div style="min-width:0"><div style="font-size:11px;color:#7C7C7C">被授权主体</div><div style="font-size:12.5px;font-weight:500;color:#E4E4E4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + cert.holderName + '</div></div>' +
+        '<div style="min-width:0"><div style="font-size:11px;color:#7C7C7C">绑定项目</div><div style="font-size:12.5px;font-weight:500;color:#E4E4E4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + cert.projectName + '</div></div>' +
+        '<div style="min-width:0"><div style="font-size:11px;color:#7C7C7C">证书编号</div><div style="font-family:Geist Mono,monospace;font-size:12px;font-weight:500;color:#E4E4E4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">' + cert.id + '</div></div>' +
       '</div>' +
       '<div class="pco-dlg-ft">' +
         '<button type="button" class="pco-dlg-cancel" id="pco-dl-cert">下载电子授权书</button>' +
@@ -659,18 +851,53 @@
       '</div>' +
     '</div>';
     document.body.appendChild(ov);
+
+    function renderBillingRegion(rk) {
+      activeRegion = rk;
+      var rObj = regions[rk] || regions.CN;
+      var grid = ov.querySelector('#pco-bill-grid');
+      if (grid && rObj) {
+        grid.innerHTML =
+          '<div><div class="pco-bill-k">票据类型</div><div class="pco-bill-v">' + rObj.invoiceType + '</div></div>' +
+          '<div><div class="pco-bill-k">' + rObj.taxIdLabel + '</div><div class="pco-bill-v" style="font-family:Geist Mono,monospace">' + rObj.taxId + '</div></div>' +
+          '<div><div class="pco-bill-k">结算主体</div><div class="pco-bill-v">' + rObj.entity + '</div></div>' +
+          '<div><div class="pco-bill-k">结算方式</div><div class="pco-bill-v">' + rObj.settlement + '</div></div>';
+      }
+      ov.querySelectorAll('[data-bill-reg]').forEach(function (btn) {
+        var act = btn.getAttribute('data-bill-reg') === rk;
+        btn.classList.toggle('active', act);
+        btn.setAttribute('aria-selected', String(act));
+      });
+    }
+    if (isEnt) {
+      renderBillingRegion(activeRegion);
+      ov.querySelectorAll('[data-bill-reg]').forEach(function (btn) {
+        btn.onclick = function () { renderBillingRegion(btn.getAttribute('data-bill-reg')); };
+      });
+    }
+
     ov.querySelector('#pco-m-close').onclick = closeModal;
     ov.querySelector('#pco-dl-cert').onclick = function () {
-      var htmlDoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>PBRMAX 正式授权书 - ' + cert.id + '<' + '/title>' +
-        '<style>body{font-family:-apple-system,"PingFang SC",sans-serif;color:#111;max-width:680px;margin:48px auto;padding:0 24px;line-height:1.7}h1{font-size:22px;margin:0 0 6px}.sub{color:#666;font-size:13px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e5e5e5}.box{background:#f7f7f8;border-radius:10px;padding:16px 20px;margin:16px 0;font-size:13px}<' + '/style><' + '/head><body>' +
-        '<h1>PBRMAX 正版商用授权书</h1><div class="sub">证书编号：' + cert.id + ' · 签发时间：' + cert.issuedAt + '</div>' +
-        '<div class="box"><div><strong>被授权主体：</strong>' + cert.holderName + '（' + cert.contact + '）</div><div><strong>授权类型：</strong>' + (isEnt ? '企业商用授权（企业全员不限席位）' : '个人非商业授权') + '</div><div><strong>绑定项目：</strong>' + cert.projectName + '</div><div><strong>授权资产：</strong>' + assetNames + '</div><div><strong>内容来源：</strong>' + (isClean ? '实景扫描 / 人工原创（非 AI 生成）' : 'AI 辅助生成商用授权') + '</div></div>' +
+      var curBill = regions[activeRegion] || regions.CN;
+      var bomTableHtml = isBom
+        ? '<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:12px"><thead><tr style="border-bottom:1px solid #ddd;text-align:left"><th style="padding:6px 4px">编号</th><th style="padding:6px 4px">资产名称</th><th style="padding:6px 4px">来源</th><th style="padding:6px 4px">血统分类</th><th style="padding:6px 4px;text-align:right">积分</th></tr></thead><tbody>' +
+          (cert.items || []).map(function (item) {
+            var isAiFill = item.provenance === 'ai_fill';
+            return '<tr style="border-bottom:1px solid #eee"><td style="padding:6px 4px;font-family:monospace">' + item.id + '</td><td style="padding:6px 4px">' + item.name + '</td><td style="padding:6px 4px">' + (item.brand || 'PBRMax') + '</td><td style="padding:6px 4px">' + (isAiFill ? 'AI 补差' : 'CLEAN-IP 实扫') + '</td><td style="padding:6px 4px;text-align:right">' + (item.paid || 0) + '</td></tr>';
+          }).join('') +
+          '</tbody></table>'
+        : '';
+      var htmlDoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + (isBom ? 'PBRMAX 场景级企业项目商用授权证书' : 'PBRMAX 正式授权书') + ' - ' + cert.id + '<' + '/title>' +
+        '<style>body{font-family:-apple-system,"PingFang SC",sans-serif;color:#111;max-width:740px;margin:48px auto;padding:0 24px;line-height:1.7}h1{font-size:22px;margin:0 0 6px}.sub{color:#666;font-size:13px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e5e5e5}.box{background:#f7f7f7;border-radius:10px;padding:16px 20px;margin:16px 0;font-size:13px}<' + '/style><' + '/head><body>' +
+        '<h1>' + (isBom ? 'PBRMAX 场景级企业项目商用授权证书' : 'PBRMAX 正版商用授权书') + '</h1><div class="sub">证书编号：' + cert.id + ' · 签发时间：' + cert.issuedAt + '</div>' +
+        '<div class="box"><div><strong>被授权主体：</strong>' + cert.holderName + '（' + cert.contact + '）</div><div><strong>授权类型：</strong>' + (isBom ? ('场景 BOM 整包企业商用授权（共 ' + totalCnt + ' 件：CLEAN-IP 实扫 ' + cleanCnt + ' 件 / AI 补差 ' + aiCnt + ' 件）') : (isEnt ? '企业商用授权（企业全员不限席位）' : '个人非商业授权')) + '</div><div><strong>绑定项目：</strong>' + cert.projectName + '</div>' + (isBom ? bomTableHtml : ('<div><strong>授权资产：</strong>' + assetNames + '</div><div><strong>内容来源：</strong>' + (isClean ? '实景扫描 / 人工原创（非 AI 生成）' : 'AI 辅助生成商用授权') + '</div>')) + '</div>' +
+        (isEnt && curBill ? '<div class="box"><div><strong>财务票据语义（' + curBill.label + '）：</strong>' + curBill.invoiceType + '</div><div><strong>' + curBill.taxIdLabel + '：</strong>' + curBill.taxId + '</div><div><strong>结算主体：</strong>' + curBill.entity + '</div><div><strong>结算方式：</strong>' + curBill.settlement + '</div></div>' : '') +
         '<div class="box"><strong>核验指纹：</strong>' + cert.hash + '</div><' + '/body><' + '/html>';
       try {
         var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'PBRMAX-授权书-' + cert.id + '.html';
+        a.download = (isBom ? 'PBRMAX-场景级商用授权证书-' : 'PBRMAX-授权书-') + cert.id + '.html';
         a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
       } catch (_) {}
@@ -854,10 +1081,56 @@
     else renderDrawer();
   });
 
+  function issueSceneBomCertificate(bomOrder) {
+    if (!bomOrder || !Array.isArray(bomOrder.items) || !bomOrder.items.length) return null;
+    var items = bomOrder.items.map(function (it) {
+      return {
+        id: it.id || ('bom-' + Math.random().toString(36).slice(2, 8)),
+        name: it.name || it.title || it.id,
+        brand: it.brand || (it.provenance === 'ai_fill' ? '工坊补差' : 'PBRMax'),
+        provenance: it.provenance === 'ai_fill' ? 'ai_fill' : 'clean_scan',
+        priceTier: it.priceTier || 'm',
+        paid: Number(it.paid || 0),
+        tierLabel: it.provenance === 'ai_fill' ? 'AI 补差' : 'CLEAN-IP 实扫'
+      };
+    });
+    var cleanCount = bomOrder.cleanScanCount != null ? bomOrder.cleanScanCount : items.filter(function (x) { return x.provenance !== 'ai_fill'; }).length;
+    var aiCount = bomOrder.aiFillCount != null ? bomOrder.aiFillCount : items.filter(function (x) { return x.provenance === 'ai_fill'; }).length;
+    var totalCount = bomOrder.totalCount != null ? bomOrder.totalCount : (cleanCount + aiCount);
+    var totalPaid = bomOrder.totalPaid != null ? bomOrder.totalPaid : items.reduce(function (s, x) { return s + (x.paid || 0); }, 0);
+    var cert = {
+      id: 'PBRMAX-BOM-' + new Date().getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000)),
+      certScope: 'scene_bom',
+      issuedAt: nowStr(),
+      licenseType: 'enterprise',
+      provenance: aiCount > 0 ? 'scene_bom_mixed' : 'clean_ip',
+      holderName: bomOrder.holderName || '深空互动娱乐有限公司',
+      contact: bomOrder.contact || '91310115MA1K48X92Q',
+      projectName: bomOrder.projectName || '企业场景项目 · UE5',
+      bomSummary: {
+        sceneTitle: bomOrder.sceneTitle || (bomOrder.projectName || '场景 BOM 整包订单'),
+        totalCount: totalCount,
+        cleanScanCount: cleanCount,
+        cleanBreakdown: bomOrder.cleanBreakdown || ('PBRMax 8K 实扫 + Eco Plants 共 ' + cleanCount + ' 件'),
+        aiFillCount: aiCount,
+        discountLabel: bomOrder.discountLabel || '场景整包阶梯折'
+      },
+      billing: bomOrder.billing || { defaultRegion: 'CN', regions: defaultBillingRegions(bomOrder) },
+      items: items,
+      totalPaid: totalPaid,
+      hash: fakeHash(String(Date.now()) + totalCount + totalPaid)
+    };
+    var certs = loadCerts(true);
+    certs.unshift(cert);
+    saveCerts(certs);
+    return cert;
+  }
+
   window.PBRMAX_CHECKOUT = {
     getCart: loadCart,
     getOwnedItems: loadOwned,
     updateCertificateProject: updateCertificateProject,
+    issueSceneBomCertificate: issueSceneBomCertificate,
     isOwned: isOwned,
     addToCart: addToCart,
     addBatchToCart: addBatchToCart,
