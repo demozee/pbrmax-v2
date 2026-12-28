@@ -297,7 +297,7 @@ body.topbar-light .ud-sec-label {
   background: var(--auth-light-bg); color: var(--auth-light-ink);
   border-radius: 20px 20px 0 0;
   box-shadow:0 -2px 12px rgba(0, 0, 0, 0.05);
-  padding: 40px 36px 24px;
+  padding: 32px 36px 20px;
   display: flex; flex-direction: column;
   overflow-y: auto;
 }
@@ -306,13 +306,34 @@ body.topbar-light .ud-sec-label {
   display: flex; flex-direction: column;
 }
 .auth-head-slot {
-  height: 76px; flex-shrink: 0;
+  height: 70px; flex-shrink: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .auth-notice-slot {
-  height: 44px; margin-bottom: 12px; flex-shrink: 0;
+  height: 36px; margin-bottom: 8px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
 }
+.auth-mode-tabs {
+  display: flex; align-items: center; gap: 20px;
+  height: 30px; margin-bottom: 14px; border-bottom: 1px solid var(--auth-light-line);
+  flex-shrink: 0;
+}
+.auth-mode-tab {
+  position: relative; height: 30px; padding: 0 2px;
+  font-size: 13px; font-weight: 500; color: var(--auth-light-muted);
+  transition: color 130ms;
+}
+.auth-mode-tab:hover { color: var(--auth-light-ink); }
+.auth-mode-tab.active { color: var(--auth-light-ink); font-weight: 600; }
+.auth-mode-tab.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 2px; border-radius: 999px; background: var(--auth-light-ink);
+}
+.auth-inline-act {
+  flex-shrink: 0; font-size: 12px; font-weight: 500; color: var(--auth-light-sub);
+  padding-left: 10px; white-space: nowrap; transition: color 120ms;
+}
+.auth-inline-act:hover { color: var(--auth-light-ink); }
 .auth-body-slot {
   flex: 1; min-height: 0;
   display: flex; flex-direction: column;
@@ -6080,14 +6101,17 @@ body.topbar-light .ud-sec-label {
   var authUi = {
     open: false,
     region: 'cn', // 'cn' | 'global' (auto-synced with pbrmax.ui.language on open)
-    cnView: 'phone', // 'phone' | 'wechat' | 'bind_phone'
-    globalView: 'main', // 'main' | 'email'
+    cnView: 'phone', // 'phone' | 'password' | 'wechat' | 'bind_phone' | 'reset_pwd'
+    globalView: 'main', // 'main' | 'password' | 'reset_pwd'
     phone: '',
     email: '',
+    account: '',
+    password: '',
     code: '',
     phoneError: '',
     codeError: '',
     emailError: '',
+    pwdError: '',
     mergeConflict: false,
     agreed: false,
     agreeError: false,
@@ -6245,44 +6269,94 @@ body.topbar-light .ud-sec-label {
         '<div class="auth-foot-slot">' +
           '<button type="button" class="auth-back-link" id="auth-bind-skip">暂不绑定，继续浏览</button>' +
         '</div>';
+    } else if (isCn && authUi.cnView === 'reset_pwd') {
+      bodyHtml =
+        '<div class="auth-head-slot"><h2 class="auth-title">重置密码</h2></div>' +
+        '<div class="auth-notice-slot"><div class="auth-reason-light">支持通过已绑定的邮箱或手机号接收验证码重置密码</div></div>' +
+        '<div class="auth-body-slot">' +
+          '<form id="auth-reset-form" class="auth-field-group">' +
+            '<div class="auth-pill-wrap"><input id="auth-account" class="auth-pill-input" type="text" value="' + authUi.account.replace(/"/g, '&quot;') + '" placeholder="输入注册邮箱或手机号" /></div>' +
+            '<div class="auth-otp-row">' +
+              '<div class="auth-pill-wrap"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="验证码" /></div>' +
+              '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : '发送验证码') + '</button>' +
+            '</div>' +
+            '<div class="auth-pill-wrap"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + authUi.password.replace(/"/g, '&quot;') + '" placeholder="设置新密码（至少 8 位）" /></div>' +
+            '<button type="submit" class="auth-pri-pill">确认重置并登录</button>' +
+          '</form>' +
+        '</div>' +
+        '<div class="auth-foot-slot"><button type="button" class="auth-back-link" id="auth-back-pwd">← 返回密码登录</button></div>';
     } else if (isCn) {
+      var isPwdCn = authUi.cnView === 'password';
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title auth-title--brand"><span class="auth-title-kicker">欢迎使用</span><img class="auth-title-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" /></h2></div>' +
         '<div class="auth-notice-slot">' + (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') + '</div>' +
         '<div class="auth-body-slot">' +
-          '<form id="auth-cn-form" class="auth-field-group">' +
-            '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '">' +
-              '<span class="auth-pill-prefix">+86</span>' +
-              '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" required value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="输入电话号码" />' +
-              (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') +
-            '</div>' +
-            '<div class="auth-otp-row">' +
-              '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="验证码" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
-              '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : '发送验证码') + '</button>' +
-            '</div>' +
-            '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">登录 / 注册</button>' +
-          '</form>' +
+          '<div class="auth-mode-tabs" role="tablist">' +
+            '<button type="button" class="auth-mode-tab' + (!isPwdCn ? ' active' : '') + '" data-cn-mode="phone">验证码登录</button>' +
+            '<button type="button" class="auth-mode-tab' + (isPwdCn ? ' active' : '') + '" data-cn-mode="password">密码登录（邮箱/手机）</button>' +
+          '</div>' +
+          (isPwdCn
+            ? '<form id="auth-cn-pwd-form" class="auth-field-group">' +
+                '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '"><input id="auth-account" class="auth-pill-input" type="text" value="' + authUi.account.replace(/"/g, '&quot;') + '" placeholder="输入邮箱或手机号" />' + (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') + '</div>' +
+                '<div class="auth-pill-wrap' + (authUi.pwdError ? ' is-error' : '') + '"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + authUi.password.replace(/"/g, '&quot;') + '" placeholder="输入登录密码" /><button type="button" class="auth-inline-act" id="auth-go-reset">忘记密码？</button>' + (authUi.pwdError ? '<span class="auth-err-notch">' + authUi.pwdError + '</span>' : '') + '</div>' +
+                '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">登录</button>' +
+              '</form>'
+            : '<form id="auth-cn-form" class="auth-field-group">' +
+                '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '">' +
+                  '<span class="auth-pill-prefix">+86</span>' +
+                  '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" required value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="输入电话号码" />' +
+                  (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') +
+                '</div>' +
+                '<div class="auth-otp-row">' +
+                  '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="验证码" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
+                  '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : '发送验证码') + '</button>' +
+                '</div>' +
+                '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">登录 / 注册</button>' +
+              '</form>') +
           '<div class="auth-div-row">其他登录方式</div>' +
           '<button type="button" class="auth-google-pill" id="auth-go-wechat">' + wechatSvg + '<span>使用微信登录</span></button>' +
         '</div>' +
         '<div class="auth-foot-slot"><label class="auth-terms-check' + (authUi.agreeError ? ' is-error' : '') + '"><input type="checkbox" id="auth-agree"' + (authUi.agreed ? ' checked' : '') + ' /><span>我已阅读并同意 <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">用户使用协议</a> 和 <a class="lnk" href="legal.html?scene=privacy" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">隐私声明</a></span></label></div>';
+    } else if (authUi.globalView === 'reset_pwd') {
+      bodyHtml =
+        '<div class="auth-head-slot"><h2 class="auth-title">Reset Password</h2></div>' +
+        '<div class="auth-notice-slot"><div class="auth-reason-light">Enter your account email to receive a reset verification code</div></div>' +
+        '<div class="auth-body-slot">' +
+          '<form id="auth-reset-form" class="auth-field-group">' +
+            '<div class="auth-pill-wrap"><input id="auth-email" class="auth-pill-input" type="email" value="' + authUi.email.replace(/"/g, '&quot;') + '" placeholder="name@studio.com" /></div>' +
+            '<div class="auth-otp-row">' +
+              '<div class="auth-pill-wrap"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="Verification code" /></div>' +
+              '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : 'Send Code') + '</button>' +
+            '</div>' +
+            '<div class="auth-pill-wrap"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + authUi.password.replace(/"/g, '&quot;') + '" placeholder="New password (min 8 chars)" /></div>' +
+            '<button type="submit" class="auth-pri-pill">Reset &amp; Sign In</button>' +
+          '</form>' +
+        '</div>' +
+        '<div class="auth-foot-slot"><button type="button" class="auth-back-link" id="auth-back-pwd">← Back to Password Sign In</button></div>';
     } else {
+      var isPwdGl = authUi.globalView === 'password';
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title auth-title--brand"><span class="auth-title-kicker">Welcome to</span><img class="auth-title-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" /></h2></div>' +
         '<div class="auth-notice-slot">' + (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') + '</div>' +
         '<div class="auth-body-slot">' +
           '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
-          '<div class="auth-div-row">or continue with email</div>' +
+          '<div class="auth-div-row" style="margin:10px 0">or</div>' +
+          '<div class="auth-mode-tabs" role="tablist" style="margin-bottom:12px">' +
+            '<button type="button" class="auth-mode-tab' + (!isPwdGl ? ' active' : '') + '" data-gl-mode="main">Email Code</button>' +
+            '<button type="button" class="auth-mode-tab' + (isPwdGl ? ' active' : '') + '" data-gl-mode="password">Password</button>' +
+          '</div>' +
           '<form id="auth-em-form" class="auth-field-group">' +
             '<div class="auth-pill-wrap' + (authUi.emailError ? ' is-error' : '') + '">' +
               '<input id="auth-email" class="auth-pill-input" type="email" required value="' + authUi.email.replace(/"/g, '&quot;') + '" placeholder="name@studio.com" />' +
               (authUi.emailError ? '<span class="auth-err-notch">' + authUi.emailError + '</span>' : '') +
             '</div>' +
-            '<div class="auth-otp-row">' +
-              '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="Verification code" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
-              '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : 'Send Code') + '</button>' +
-            '</div>' +
-            '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">Continue</button>' +
+            (isPwdGl
+              ? '<div class="auth-pill-wrap' + (authUi.pwdError ? ' is-error' : '') + '"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + authUi.password.replace(/"/g, '&quot;') + '" placeholder="Password" /><button type="button" class="auth-inline-act" id="auth-go-reset">Forgot?</button>' + (authUi.pwdError ? '<span class="auth-err-notch">' + authUi.pwdError + '</span>' : '') + '</div>'
+              : '<div class="auth-otp-row">' +
+                  '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="Verification code" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
+                  '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : 'Send Code') + '</button>' +
+                '</div>') +
+            '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">' + (isPwdGl ? 'Sign In' : 'Continue') + '</button>' +
           '</form>' +
         '</div>' +
         '<div class="auth-foot-slot"><label class="auth-terms-check' + (authUi.agreeError ? ' is-error' : '') + '"><input type="checkbox" id="auth-agree"' + (authUi.agreed ? ' checked' : '') + ' /><span>I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms of Service</a> &amp; <a class="lnk" href="legal.html?scene=privacy" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy Policy</a></span></label></div>';
@@ -6305,10 +6379,38 @@ body.topbar-light .ud-sec-label {
     if (frIn) frIn.onchange = function () { authUi.freshAccount = frIn.checked; };
     var phIn = document.getElementById('auth-phone');
     if (phIn) phIn.oninput = function () { authUi.phone = phIn.value; };
+    var acIn = document.getElementById('auth-account');
+    if (acIn) acIn.oninput = function () { authUi.account = acIn.value; };
+    var pwIn = document.getElementById('auth-pwd');
+    if (pwIn) pwIn.oninput = function () { authUi.password = pwIn.value; };
     var emIn = document.getElementById('auth-email');
     if (emIn) emIn.oninput = function () { authUi.email = emIn.value; };
     var cdIn = document.getElementById('auth-code');
     if (cdIn) cdIn.oninput = function () { authUi.code = cdIn.value; };
+    panel.querySelectorAll('[data-cn-mode]').forEach(function (b) {
+      b.onclick = function () { authUi.cnView = b.getAttribute('data-cn-mode'); authUi.phoneError = ''; authUi.codeError = ''; authUi.pwdError = ''; renderAuthModal(); };
+    });
+    panel.querySelectorAll('[data-gl-mode]').forEach(function (b) {
+      b.onclick = function () { authUi.globalView = b.getAttribute('data-gl-mode'); authUi.emailError = ''; authUi.codeError = ''; authUi.pwdError = ''; renderAuthModal(); };
+    });
+    var goReset = document.getElementById('auth-go-reset');
+    if (goReset) goReset.onclick = function () { if (isCn) authUi.cnView = 'reset_pwd'; else authUi.globalView = 'reset_pwd'; renderAuthModal(); };
+    var backPwd = document.getElementById('auth-back-pwd');
+    if (backPwd) backPwd.onclick = function () { if (isCn) authUi.cnView = 'password'; else authUi.globalView = 'password'; renderAuthModal(); };
+    var resetForm = document.getElementById('auth-reset-form');
+    if (resetForm) resetForm.onsubmit = function (e) {
+      e.preventDefault();
+      completeAuthSignIn({ region: authUi.region, email: authUi.email || authUi.account, toastMsg: isCn ? '密码已重置并自动登录！' : 'Password reset! Signed in.' });
+    };
+    var cnPwdForm = document.getElementById('auth-cn-pwd-form');
+    if (cnPwdForm) cnPwdForm.onsubmit = function (e) {
+      e.preventDefault();
+      if (!authUi.agreed) { authUi.agreeError = true; renderAuthModal(); showShellToast('请先手动勾选同意《用户使用协议》和《隐私声明》', 'warn'); return; }
+      if (!String(authUi.account || '').trim()) { authUi.phoneError = '请输入邮箱或手机号'; renderAuthModal(); return; }
+      if (!String(authUi.password || '').trim()) { authUi.pwdError = '请输入登录密码'; renderAuthModal(); return; }
+      authUi.phoneError = ''; authUi.pwdError = ''; authUi.agreeError = false;
+      completeAuthSignIn({ region: 'cn', email: authUi.account.indexOf('@') !== -1 ? authUi.account : '', phone: authUi.account.indexOf('@') === -1 ? maskPhone(authUi.account) : '', toastMsg: '账号密码登录成功！（兼容老邮箱/手机号账号）' });
+    };
     var sendBtn = document.getElementById('auth-send-code');
     if (sendBtn) sendBtn.onclick = startAuthOtpTimer;
 
