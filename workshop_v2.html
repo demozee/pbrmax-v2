@@ -1527,7 +1527,7 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
   font-size: 10.5px; font-weight: 500; color: #858894; letter-spacing: 0.01em;
 }
 .tm-pill-val {
-  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
   font-family: "Geist Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums;
   font-size: 10.5px; font-weight: 600;
   background: rgba(51, 205, 150, 0.14); color: #8DE4C7; border: 1px solid rgba(51, 205, 150, 0.3);
@@ -1680,13 +1680,36 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
 .tm-qc-score b { font-size: 18px; font-weight: 600; color: #FFFFFF; letter-spacing: -0.02em; }
 .tm-qc-score span { font-size: 10.5px; color: #7E818C; font-family: "Geist Mono", monospace; }
 
-/* Batch Rail Telemetry Matrix */
+/* Batch Rail Telemetry Matrix & 3-Tier Matching Badges (Tier 1 Green / Tier 2 Blue / Tier 3 Dashed Gray) */
 #br-stats { display: block !important; width: 100%; }
 .br-tm-matrix {
   display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; width: 100%;
   margin-top: 6px; padding: 6px; border-radius: 9px;
   background: #0D0E10; border: 1px solid rgba(255, 255, 255, 0.06);
 }
+.bom-tier-row {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+}
+.bom-tier-cell {
+  border-radius: 8px; padding: 6px 7px; background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.bom-tier-cell.t1 { border-color: rgba(51, 205, 150, 0.36); background: rgba(51, 205, 150, 0.08); }
+.bom-tier-cell.t2 { border-color: rgba(47, 177, 255, 0.36); background: rgba(47, 177, 255, 0.08); }
+.bom-tier-cell.t3 { border: 1px dashed rgba(160, 164, 176, 0.48); background: rgba(255, 255, 255, 0.02); }
+.bom-tier-cell b { font-family: "Geist", sans-serif; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: #FFFFFF; line-height: 1.1; }
+.bom-tier-cell.t1 b { color: #33CD96; }
+.bom-tier-cell.t2 b { color: #2FB1FF; }
+.bom-tier-cell.t3 b { color: #C2C5D0; }
+.bom-tier-cell span { font-size: 9.5px; color: #8E919D; line-height: 1.25; }
+.br-tier-chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 17px; padding: 0 6px; border-radius: 4px;
+  font-size: 9.5px; font-weight: 500; font-family: "Geist Mono", "PingFang SC", monospace;
+}
+.br-tier-chip.t1 { background: rgba(51, 205, 150, 0.14); color: #5BE0B0; border: 1px solid rgba(51, 205, 150, 0.36); }
+.br-tier-chip.t2 { background: rgba(47, 177, 255, 0.14); color: #69C8FF; border: 1px solid rgba(47, 177, 255, 0.36); }
+.br-tier-chip.t3 { background: rgba(255, 255, 255, 0.03); color: #A6A9B4; border: 1px dashed rgba(166, 169, 180, 0.48); }
 .br-stats-hero {
   display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 4px;
 }
@@ -3594,9 +3617,9 @@ body.in-shell .wel-drawer { top: 76px; }
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
           <span>模型</span>
         </button>
-        <button type="button" class="sr-btn" data-lstage="eco" id="btn-lstage-eco" title="Eco Plants 生态植物专属参数（季节 / 雨湿 / 生长 / LOD）" hidden>
+        <button type="button" class="sr-btn" data-lstage="eco" id="btn-lstage-eco" title="PBRMAX 资产库 · 植被专属参数（季节 / 雨湿 / 生长 / LOD）" hidden>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-          <span>生态</span>
+          <span>植被</span>
         </button>
         <button type="button" class="sr-btn" data-lstage="split" id="btn-lstage-split" title="部件拆分与图层列表">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -5176,7 +5199,7 @@ body.in-shell .wel-drawer { top: 76px; }
     state.versions = []; state.activeVersionId = null; state.vCompare = false;
     if (!opts.keepMessages) state.messages = [];
 
-    var isEcoPlantMode = opts.assetKind === 'eco_plant';
+    var isEcoPlantMode = opts.assetKind === 'plant_3d' || opts.assetKind === 'eco_plant';
     state.isEcoPlant = isEcoPlantMode;
     if (isEcoPlantMode) {
       var ecoSp = ECO_SPECIES_CATALOG.find(function (x) { return opts.speciesId && x.id === opts.speciesId; })
@@ -5198,12 +5221,12 @@ body.in-shell .wel-drawer { top: 76px; }
       var ecoSrcId = opts.assetId ? String(opts.assetId) : ecoSp.id;
       var nEco = makeNode('scan_asset', {
         title: opts.title || ecoSp.title,
-        craft: 'Eco Plants 实扫',
+        craft: 'PBRMAX 资产库 · 植被',
         locked: true,
         status: 'cached',
         params: { assetId: ecoSrcId, assetTitle: opts.title || ecoSp.title, resolution: '8K PBR', image: state.refImageUrl, lockGeom: true, ecoSpeciesId: ecoSp.id }
       });
-      var nEcoMat = makeNode('material_mix', { title: '生态季节与雨湿配方', status: 'cached', params: { matId: 'moss', moss: state.ecoParams.snowMoss, weathering: state.ecoParams.rainWet } });
+      var nEcoMat = makeNode('material_mix', { title: '植被季节与雨湿配方', status: 'cached', params: { matId: 'moss', moss: state.ecoParams.snowMoss, weathering: state.ecoParams.rainWet } });
       var nEcoOut = makeNode('qa_output', { status: 'cached', params: { engine: state.engineSpec } });
       state.nodes = [nEco, nEcoMat, nEcoOut];
       state.edges = [{ id: uid('e'), from: nEco.id, to: nEcoMat.id }, { id: uid('e'), from: nEcoMat.id, to: nEcoOut.id }];
@@ -5211,7 +5234,7 @@ body.in-shell .wel-drawer { top: 76px; }
       state.projectTitle = opts.title || ecoSp.title;
       state.builtClay = true; state.builtPbr = true; state.builtOnce = true;
       state.pipelineStage = 3; state.vMode = 'pbr';
-      pushVersionSnapshot('v1 · Eco Plants');
+      pushVersionSnapshot('v1 · 8K 实扫植被');
       autoLayoutGraph();
       syncNodeCosts();
       return true;
@@ -8638,7 +8661,7 @@ body.in-shell .wel-drawer { top: 76px; }
       var growthLabels = { seedling: '幼苗', mature: '成年', ancient: '古木' };
       var dimsArr = (curSp.dims && curSp.dims[ep.growth || 'mature']) || [340, 340, 680];
 
-      titleEl.textContent = 'Eco Plants 生态参数';
+      titleEl.textContent = 'PBRMAX 植被参数';
       badgeEl.textContent = (seasonLabels[ep.season] || '盛夏') + ' · ' + lodKey.toUpperCase();
       bodyEl.innerHTML =
         '<div class="tm-card compact">' +
@@ -8653,7 +8676,7 @@ body.in-shell .wel-drawer { top: 76px; }
             '<span class="tm-stat-sep"></span>' +
             '<span class="tm-stat-item blue">雨湿 <b>' + ep.rainWet + '%</b></span>' +
             '<span class="tm-stat-sep"></span>' +
-            '<span class="tm-stat-item">生态库 <b>15,000</b></span>' +
+            '<span class="tm-stat-item" style="white-space:nowrap"><b>PBRMAX 资产库</b></span>' +
           '</div>' +
         '</div>' +
         '<div class="sd-sec-lbl"><span>季节枯荣</span><span style="color:#8DE4C7">' + (seasonLabels[ep.season] || '盛夏') + '</span></div>' +
@@ -8689,7 +8712,7 @@ body.in-shell .wel-drawer { top: 76px; }
       bodyEl.querySelectorAll('[data-eco-season]').forEach(function (b) {
         b.onclick = function () {
           state.ecoParams.season = b.getAttribute('data-eco-season');
-          state.messages.push({ kind: 'edit', text: 'Eco Plants 季节切换为「' + seasonLabels[state.ecoParams.season] + '」（0 积分实时生效）' });
+          state.messages.push({ kind: 'edit', text: '植被季节切换为「' + seasonLabels[state.ecoParams.season] + '」（0 积分实时生效）' });
           syncViewerAppearance(); renderStudio();
         };
       });
@@ -9575,16 +9598,23 @@ body.in-shell .wel-drawer { top: 76px; }
       var names = b.items.slice(0, 4).map(function (x) { return x.title; }).join('、') + (b.items.length > 4 ? ' 等' : '');
       var bom = b.sceneBomMeta;
       if (bom) {
+        var t1N = Number(bom.tier1LibraryCount != null ? bom.tier1LibraryCount : bom.matchedCount) || 0;
+        var t2N = Number(bom.tier2PalaceCount != null ? bom.tier2PalaceCount : b.items.filter(function (x) { return x.matchTier === 2; }).length) || 0;
+        var t3N = Number(bom.tier3UnmatchedCount != null ? bom.tier3UnmatchedCount : b.items.filter(function (x) { return x.matchTier === 3; }).length) || 0;
         return '<div class="tl-item agent"><div class="ag-msg-body">' +
           '<div class="tm-ag-card">' +
             '<div class="tm-ag-top">' +
-              '<div><div class="tm-ag-title">' + escapeHtml(b.projectTitle) + ' · 场景 BOM 缺件补差</div><div class="tm-ag-sub">双轨库已命中 ' + bom.matchedCount + ' 件，Web 工坊仅承接 ' + b.items.length + ' 件异形缺口精造</div></div>' +
-              '<div class="tm-ag-cost free"><b>' + bom.matchedCount + '/' + bom.totalCount + '</b><span>已命中</span></div>' +
+              '<div><div class="tm-ag-title">' + escapeHtml(b.projectTitle) + ' · 三层归属 BOM</div><div class="tm-ag-sub">Tier 1 资产库 ' + t1N + ' 件 0 成本直推 #mcp；工坊仅承接 ' + b.items.length + ' 件 3D 生成</div></div>' +
+              '<div class="tm-ag-cost free"><b>' + t1N + '/' + bom.totalCount + '</b><span>资产库直复用</span></div>' +
             '</div>' +
-            '<div class="tm-seg-bar" style="height:6px"><i class="done"></i><i class="done"></i><i class="done"></i><i class="run"></i></div>' +
-            '<div style="font-size:11px;line-height:1.5;color:#8E919D">Web 工坊不在浏览器 WebGL 硬扛 ' + bom.totalCount + ' 件大场景高模总装；补齐缺件后请一键转交 <b>#mcp</b> 推入本地 UE5 / Blender 完成场景总装与打光。</div>' +
+            '<div class="bom-tier-row">' +
+              '<div class="bom-tier-cell t1"><b>' + t1N + '</b><span>Tier 1 · PBRMAX 资产库<br/>0 成本直推 #mcp</span></div>' +
+              '<div class="bom-tier-cell t2"><b>' + t2N + '</b><span>Tier 2 · 心灵宫殿<br/>跳过洗图进工坊建 3D</span></div>' +
+              '<div class="bom-tier-cell t3"><b>' + t3N + '</b><span>Tier 3 · 未命中裁切<br/>先在宫殿洗图转四视图</span></div>' +
+            '</div>' +
+            '<div style="font-size:11px;line-height:1.5;color:#8E919D">Web 工坊不在浏览器 WebGL 硬扛 ' + bom.totalCount + ' 件大场景高模总装；完成待建件后请一键转交 <b>#mcp</b> 将整包（含 Tier 1 实扫成品）推入本地 UE5 / Blender 总装打光。</div>' +
             '<div class="ag-cta-row">' +
-              (hasDraft ? '<button type="button" class="ws-cta" data-start-batch="' + b.batchId + '"><span>先补差这 ' + b.items.length + ' 件缺口 · ⚡' + totalCost + '</span></button>' : '') +
+              (hasDraft ? '<button type="button" class="ws-cta" data-start-batch="' + b.batchId + '"><span>批量生成当前 ' + b.items.length + ' 件 3D · ⚡' + totalCost + '</span></button>' : '') +
               '<button type="button" class="ws-btn ws-btn-sm" data-bom-to-mcp="' + b.batchId + '">一键转交 #mcp 推入 UE5 / Blender →</button>' +
             '</div>' +
           '</div>' +
@@ -9812,18 +9842,18 @@ body.in-shell .wel-drawer { top: 76px; }
         ]
       },
       {
-        title: 'Eco Plants 生态植物 · 季节 / 雨湿 / LOD 专态',
+        title: 'PBRMAX 植被 · 季节 / 雨湿 / LOD 专态',
         ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
         items: [
-          { label: '江南古银杏乔木 · 自动切换生态参数面板（隐藏拆件/拓扑）', tag: 'Eco Plants', act: 'eco_demo', val: 'eco-ginkgo' },
+          { label: '江南古银杏乔木 · 自动切换植被参数面板（隐藏拆件/拓扑）', tag: '8K 植被', act: 'eco_demo', val: 'eco-ginkgo' },
           { label: '鸡爪槭红枫乔木 · 秋黄/雨湿与同生态位一键替换', tag: '0分实时', act: 'eco_demo', val: 'eco-maple' }
         ]
       },
       {
-        title: '场景 BOM 缺件补差与清单批量 · 转交 #mcp',
+        title: '场景 BOM 三层匹配与清单批量 · 转交 #mcp',
         ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
         items: [
-          { label: '宋代雨后禅意庭院 BOM（46 件命中 38 · 4 件缺口补差）', tag: '转交 #mcp', act: 'bom_demo' },
+          { label: '宋代雨后禅意庭院 BOM（Tier 1 资产库 34 · Tier 2 宫殿 8 · Tier 3 未命中 4）', tag: '转交 #mcp', act: 'bom_demo' },
           { label: '载入心灵宫殿当前创作清单批量建 3D（≤8 件小组合）', tag: '批量生成', act: 'launch_cl' },
           { label: '按 OpenUSD / UE5 质检规范导出与血统溯源', tag: '合规交付', act: 'export_demo' }
         ]
@@ -9880,7 +9910,7 @@ body.in-shell .wel-drawer { top: 76px; }
             title: ecoSpDemo.title,
             assetId: ecoSpDemo.id,
             speciesId: ecoSpDemo.id,
-            assetKind: 'eco_plant',
+            assetKind: 'plant_3d',
             from: 'asset_library',
             season: val === 'eco-maple' ? 'autumn' : 'summer',
             rainWet: 35,
@@ -9888,7 +9918,7 @@ body.in-shell .wel-drawer { top: 76px; }
             growth: 'mature',
             lod: 'hero',
             image: 'assets/rock/Rock.jpg',
-            prompt: ecoSpDemo.title + ' · Eco Plants 生态参数微调'
+            prompt: ecoSpDemo.title + ' · PBRMAX 资产库植被参数微调'
           });
         } else if (act === 'bom_demo') {
           openBatchPreflight({
@@ -9899,18 +9929,19 @@ body.in-shell .wel-drawer { top: 76px; }
             projectTitle: '宋代雨后禅意庭院 BOM',
             sceneBom: {
               totalCount: 46,
-              matchedCount: 38,
-              matchedPbrMax: 24,
-              matchedEcoPlants: 14,
+              matchedCount: 34,
+              tier1LibraryCount: 34,
+              tier2PalaceCount: 8,
+              tier3UnmatchedCount: 4,
               gapCount: 4,
-              sourceLabel: '参考视频 12 帧 + 心灵宫殿风格原画'
+              sourceLabel: '原画 / 参考视频三层匹配归属（PBRMAX 资产库 34 · 心灵宫殿 8 · 未命中裁切 4）'
             },
             styleAnchor: { era: '宋代禅意', palette: ['青灰石', '氧化铜', '雨后湿苔'], finish: '8K 实扫雨湿 PBR', summary: '统一雨后微湿粗糙度与青苔附着配方' },
             items: [
-              { itemId: 'bom_gap_01', title: '定制青铜兽首香炉', role: 'hero', assetKind: 'four_view', recommendedRoute: 'hybrid', image: 'assets/upload-test-samples/03_渲染图_古寺三足青铜香炉.jpg', prompt: '古寺三足青铜香炉，镂空瑞兽盖与八角风化石座' },
-              { itemId: 'bom_gap_02', title: '残缺石刻经幢碑', role: 'hero', assetKind: 'concept_2d', recommendedRoute: 'hybrid', image: 'assets/rock/Rock.jpg', prompt: '风化青苔八角石刻经幢碑' },
-              { itemId: 'bom_gap_03', title: '雕花朱漆垂花门楣', role: 'prop', assetKind: 'four_view', recommendedRoute: 'hybrid', image: 'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNR5E5CB01.webp', prompt: '古建雕花朱漆木门楣构件' },
-              { itemId: 'bom_gap_04', title: '庭院八角石水钵', role: 'prop', assetKind: 'concept_2d', recommendedRoute: 'hybrid', image: 'assets/rock/Rock.jpg', prompt: '宋代八角风化石水钵，带水面湿痕与顶部青苔' }
+              { itemId: 'bom_gap_01', seqNo: '01', matchTier: 2, title: '定制青铜兽首香炉', role: 'hero', sourceType: 'atlas_matched', assetKind: 'four_view', recommendedRoute: 'hybrid', image: 'assets/upload-test-samples/03_渲染图_古寺三足青铜香炉.jpg', prompt: '古寺三足青铜香炉，镂空瑞兽盖与八角风化石座' },
+              { itemId: 'bom_gap_02', seqNo: '02', matchTier: 2, title: '雕花朱漆垂花门楣', role: 'prop', sourceType: 'atlas_matched', assetKind: 'four_view', recommendedRoute: 'hybrid', image: 'pbrmax_asset_samples/images/02_设施构建/02_中式结构/MDCNR5E5CB01.webp', prompt: '古建雕花朱漆木门楣构件' },
+              { itemId: 'bom_gap_03', seqNo: '03', matchTier: 3, croppedProductReady: true, title: '高原石堡收分主塔（原画裁切已洗图）', role: 'hero', sourceType: 'atlas_crop_washed', assetKind: 'four_view', recommendedRoute: 'hybrid', image: 'assets/upload-test-samples/05_原画_高原云海石堡群.jpg', prompt: '原画局部裁切并经心灵宫殿洗图转四视图后的石堡塔体' },
+              { itemId: 'bom_gap_04', seqNo: '04', matchTier: 3, needsWash: true, title: '峡谷双层渡槽桥墩（未命中 · 待洗图）', role: 'prop', sourceType: 'concept_crop_unwashed', assetKind: 'concept_2d', recommendedRoute: 'hybrid', image: 'assets/upload-test-samples/06_原画_峡谷渡槽崖壁古城.jpg', prompt: '未命中两库 · 需先在心灵宫殿完成原画裁切转白底主视图/四视图' }
             ]
           });
         } else if (act === 'launch_cl') {
@@ -11229,8 +11260,8 @@ body.in-shell .wel-drawer { top: 76px; }
       state.pipelineStage = 3; state.vMode = 'pbr';
       if (!state.versions.length) pushVersionSnapshot('v1 · 8K PBR');
     }
-    /* Stage 1 Smart Stage Auto-Routing (Eco Plants -> Eco Panel; 8K Scans -> Texture; Never force scans back to Step 1!) */
-    if (opts.assetKind === 'eco_plant' || state.isEcoPlant) {
+    /* Stage 1 Smart Stage Auto-Routing (PBRMAX Plant -> Plant Panel; 8K Scans -> Texture; Never force scans back to Step 1!) */
+    if (opts.assetKind === 'plant_3d' || opts.assetKind === 'eco_plant' || state.isEcoPlant) {
       state.leftStage = 'eco';
       state.leftDrawerOpen = true;
     } else if (opts.assetKind === 'scan_3d' || opts.preset === 'scan_modify') {
@@ -11452,9 +11483,15 @@ body.in-shell .wel-drawer { top: 76px; }
     return 'standard';
   }
   function sourceBadgeInfo(it) {
-    if (it.sourceType === 'scan_3d' || it.assetKind === 'scan_3d') return { label: '实扫改材质', cls: 'scan' };
-    if (it.assetKind === 'four_view' || it.sourceType === 'atlas_generated') return { label: '新生成四视图', cls: 'fv' };
-    return { label: '宫殿参考', cls: '' };
+    if (it.matchTier === 1) return { label: 'Tier 1 · PBRMAX 资产库', cls: 't1' };
+    if (it.matchTier === 3) return { label: it.needsWash ? 'Tier 3 · 未命中（待洗图）' : 'Tier 3 · 原画裁切已洗图', cls: 't3' };
+    if (it.matchTier === 2 || it.assetKind === 'four_view' || it.sourceType === 'atlas_matched' || it.sourceType === 'atlas_generated') {
+      return { label: 'Tier 2 · 心灵宫殿四视图', cls: 't2' };
+    }
+    if (it.sourceType === 'scan_3d' || it.assetKind === 'scan_3d' || it.assetKind === 'plant_3d') {
+      return { label: 'Tier 1 · PBRMAX 资产库', cls: 't1' };
+    }
+    return { label: it.needsWash ? 'Tier 3 · 未命中（待洗图）' : 'Tier 3 · 原画裁切已洗图', cls: 't3' };
   }
   function nowTimeStr() {
     var d = new Date();
@@ -11506,6 +11543,9 @@ body.in-shell .wel-drawer { top: 76px; }
         : (/门|亭|楼|塔|堂|建筑|柱|拱|泵房|水塔|科考/.test(hay) ? 'arch' : 'rock'));
       return {
         itemId: raw.itemId || ('el_' + String(idx + 1).padStart(2, '0')),
+        seqNo: raw.seqNo || String(idx + 1).padStart(2, '0'),
+        matchTier: Number(raw.matchTier) || ((raw.sourceType === 'scan_3d' || raw.assetKind === 'scan_3d' || raw.assetKind === 'plant_3d') ? 1 : ((raw.assetKind === 'four_view' || raw.sourceType === 'atlas_matched') ? 2 : 3)),
+        needsWash: Boolean(raw.needsWash),
         title: raw.title || ('资产 ' + (idx + 1)),
         role: raw.role || 'prop',
         countInScene: Math.max(1, Number(raw.countInScene) || 1),
@@ -12019,10 +12059,20 @@ body.in-shell .wel-drawer { top: 76px; }
       }
     }
     matrixHtml += '</div>';
+    var bomT1 = b.sceneBomMeta ? (Number(b.sceneBomMeta.tier1LibraryCount != null ? b.sceneBomMeta.tier1LibraryCount : b.sceneBomMeta.matchedCount) || 0) : 0;
+    var bomT2 = b.sceneBomMeta ? (Number(b.sceneBomMeta.tier2PalaceCount != null ? b.sceneBomMeta.tier2PalaceCount : b.items.filter(function (x) { return x.matchTier === 2; }).length) || 0) : 0;
+    var bomT3 = b.sceneBomMeta ? (Number(b.sceneBomMeta.tier3UnmatchedCount != null ? b.sceneBomMeta.tier3UnmatchedCount : b.items.filter(function (x) { return x.matchTier === 3; }).length) || 0) : 0;
     var bomBannerHtml = b.sceneBomMeta
       ? '<div class="tm-card compact" style="margin-top:8px;padding:9px 10px;gap:6px">' +
-          '<div class="tm-head"><span class="tm-kicker">Scene BOM · 边界护栏</span><span class="tm-pill-val">' + b.sceneBomMeta.matchedCount + '/' + b.sceneBomMeta.totalCount + ' 已命中</span></div>' +
-          '<div style="font-size:10.5px;line-height:1.45;color:#8E919D">当前仅在 Web 补差 ' + total + ' 件异形缺口；整包 ' + b.sceneBomMeta.totalCount + ' 件总装请转交本地引擎。</div>' +
+          '<div class="tm-head"><span class="tm-kicker">Scene BOM · 三层归属</span><span class="tm-pill-val">' + bomT1 + '/' + b.sceneBomMeta.totalCount + ' 资产库</span></div>' +
+          '<div class="tm-stat-strip" style="padding-top:4px;font-size:10px">' +
+            '<span class="tm-stat-item green">T1 <b>' + bomT1 + '</b></span>' +
+            '<span class="tm-stat-sep"></span>' +
+            '<span class="tm-stat-item blue">T2 <b>' + bomT2 + '</b></span>' +
+            '<span class="tm-stat-sep"></span>' +
+            '<span class="tm-stat-item">T3 <b>' + bomT3 + '</b></span>' +
+          '</div>' +
+          '<div style="font-size:10.5px;line-height:1.45;color:#8E919D">Web 仅承接 ' + total + ' 件 3D 生成；整包 ' + b.sceneBomMeta.totalCount + ' 件总装请转交本地引擎。</div>' +
           '<button type="button" class="sd-action-btn primary" id="btn-rail-bom-mcp" style="height:28px;font-size:11px">一键转交 #mcp 推入 UE5 / Blender →</button>' +
         '</div>'
       : '';
@@ -12042,12 +12092,16 @@ body.in-shell .wel-drawer { top: 76px; }
     if (stylePill) stylePill.style.display = 'none';
 
     var listEl = document.getElementById('br-list');
-    listEl.innerHTML = b.items.map(function (it) {
+    listEl.innerHTML = b.items.map(function (it, idx) {
       var act = it.itemId === state.activeBatchItemId;
       var stTxt = { draft: '待确认', queued: '等待中', running: Math.round(it.progress) + '%', done: '已完成', paused: '已暂停', failed: '未完成', cancelled: '已取消' }[it.status] || '';
       var imgSrc = it.image ? resolveUrl(it.image) : resolveUrl('assets/rock/Rock.jpg');
+      var seq = it.seqNo || String(idx + 1).padStart(2, '0');
+      var badge = sourceBadgeInfo(it);
       var actBtns = '';
-      if (it.status === 'draft' && b.items.length > 1) {
+      if (it.needsWash && it.status === 'draft') {
+        actBtns = '<button type="button" class="br-act-btn" data-br-act="wash" data-iid="' + it.itemId + '">去心灵宫殿洗图 →</button>';
+      } else if (it.status === 'draft' && b.items.length > 1) {
         actBtns = '<button type="button" class="br-act-btn danger" data-br-act="remove" data-iid="' + it.itemId + '">移出</button>';
       } else if (it.status === 'running') {
         actBtns = '<button type="button" class="br-act-btn" data-br-act="pause" data-iid="' + it.itemId + '">暂停</button>' +
@@ -12062,9 +12116,10 @@ body.in-shell .wel-drawer { top: 76px; }
           '<div class="br-th"><img src="' + imgSrc + '" alt="' + escapeHtml(it.title) + '" /></div>' +
           '<div class="br-meta">' +
             '<div class="br-name-row">' +
-              '<span class="br-name">' + escapeHtml(it.title) + '</span>' +
+              '<span class="br-name"><span style="font-family:Geist Mono,monospace;opacity:0.55;margin-right:4px">' + escapeHtml(seq) + '</span>' + escapeHtml(it.title) + '</span>' +
               '<span class="br-st ' + it.status + '"><i></i>' + stTxt + '</span>' +
             '</div>' +
+            '<div style="margin-top:4px"><span class="br-tier-chip ' + badge.cls + '">' + escapeHtml(badge.label) + '</span></div>' +
           '</div>' +
         '</div>' +
         (it.status === 'running' || it.status === 'paused' ? '<div class="br-mini-bar"><i style="width:' + Math.round(it.progress) + '%"></i></div>' : '') +
@@ -12083,7 +12138,8 @@ body.in-shell .wel-drawer { top: 76px; }
         e.stopPropagation();
         var act = btn.getAttribute('data-br-act');
         var iid = btn.getAttribute('data-iid');
-        if (act === 'remove') removeDraftBatchItem(b.batchId, iid);
+        if (act === 'wash') { showToast('Tier 3 未命中裁切件需先在心灵宫殿完成白底主视图 / 四视图洗图，正在跳转…', 'info'); navTo('atlas'); }
+        else if (act === 'remove') removeDraftBatchItem(b.batchId, iid);
         else if (act === 'pause' || act === 'resume') togglePauseBatchItem(b.batchId, iid);
         else if (act === 'cancel') cancelBatchItem(b.batchId, iid);
         else if (act === 'retry') retryBatchItem(b.batchId, iid);
