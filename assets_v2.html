@@ -4651,20 +4651,20 @@ function navTo(page, params) {
         setLibView('assets');
         return;
       }
-      collection='';
       heritageLicOpen=false;
-      resetFilters();
-      document.getElementById('lib-q').focus({preventScroll:true});
+      resetToAllAssets();
+      var qBack=document.getElementById('lib-q');
+      if(qBack) qBack.focus({preventScroll:true});
     }
     function returnToRoot(){
+      heritageLicOpen=false;
       if(libView!=='assets'){
         setLibView('assets');
         return;
       }
-      collection='';
-      heritageLicOpen=false;
-      resetFilters();
-      document.getElementById('lib-q').focus({preventScroll:true});
+      resetToAllAssets();
+      var qRoot=document.getElementById('lib-q');
+      if(qRoot) qRoot.focus({preventScroll:true});
     }
     document.getElementById('leave-feature').onclick=returnStepBack;
     document.getElementById('lib-root').onclick=returnToRoot;
@@ -5082,6 +5082,7 @@ function navTo(page, params) {
   var detailReturnCtx = null;
   function resetToAllAssets() {
     detailReturnCtx = null;
+    heritageLicOpen = false;
     collection = '';
     libView = 'assets';
     activePackId = '';
