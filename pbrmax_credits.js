@@ -46,7 +46,7 @@
         purchasedCredits: 10000,
         bonusCredits: 1900,
         ledger: [
-          { id: 'lg-e2', time: '昨天 14:22', title: '企业项目采购：唐代雨后废墟 · UE5（风化砂岩巨石）', delta: -100, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 11900 },
+          { id: 'lg-e2', time: '昨天 14:22', title: '企业采购：风化砂岩巨石（唐代雨后废墟 · UE5）', delta: -100, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 11900 },
           { id: 'lg-e1', time: '前天 11:10', title: '企业积分充值包（项目包 ¥10,000 · 赠 +2,000 积分）', delta: 12000, cny: 10000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥10,000 · 含赠 2,000 · 永久有效 · 可开票', balance: 12000 }
         ]
       }

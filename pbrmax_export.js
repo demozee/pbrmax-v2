@@ -85,11 +85,21 @@
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   }
-  function manifest(items, preset, target=null){
-    json('PBRMAX-export-'+Date.now(),{
+  function manifest(items, preset, target=null, meta=null){
+    const payload = {
       kind:'export-settings',target,preset,
       assets:items.map(it=>({id:it.id,title:it.title||it.name,resolution:it.resolution,maps:it.maps}))
-    });
+    };
+    if (meta && (meta.projectName || meta.certId)) {
+      payload.enterpriseLicense = {
+        holderName: meta.holderName || '',
+        projectName: meta.projectName || '',
+        certId: meta.certId || '',
+        downloadedAt: new Date().toISOString()
+      };
+    }
+    const prefix = (meta && meta.certId) ? ('PBRMAX-export-' + meta.certId + '-') : 'PBRMAX-export-';
+    json(prefix + Date.now(), payload);
   }
   window.PBRMAX_EXPORT = {
     json,manifest,
