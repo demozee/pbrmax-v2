@@ -1090,7 +1090,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         <div class="rv-prd-body">
           <h4>3.1 登录注册、老邮箱兼容与按需补绑手机（双站隔离架构）</h4>
           <ul class="rv-prd-ul">
-            <li><strong>中英文统一 3:4 卡片骨架 &amp; 按域名自动分站</strong>：双站共用同一套「<strong>主表单在上 → 分割线 → 下方 2 个线框按钮（上：渠道切换 / 下：第三方一键登录）</strong>」视觉模板（0 顶栏 Tab、0px 跳动）。国内站（<code>pbrmax.cn</code>）默认<strong>手机号验证码（支持 <code>+86 ▾</code> 国际区号下拉）</strong> + 下方「使用邮箱 / 密码登录」（仅限已注册老账号）与「使用微信登录」；海外站（<code>pbrmax.com</code>）默认<strong>邮箱验证码（输入框内支持 <code>Password</code> 轻切密码）</strong> + 下方「Continue with Phone（国际区号 <code>+1 ▾</code>）」与「Continue with Google」。双站账号与钱包物理隔离。</li>
+            <li><strong>中英文统一 3:4 卡片骨架 &amp; 按域名自动分站</strong>：双站共用同一套「<strong>主表单在上 → 分割线 → 下方 2 个线框按钮（上：渠道切换 / 下：第三方一键登录）</strong>」视觉模板（0 顶栏 Tab、0px 跳动）。国内站（<code>pbrmax.cn</code>）固定 <strong><code>+86</code> 大陆手机号验证码</strong>（仅走国内短信通道，零国际短信防刷负担）+ 下方「使用邮箱 / 密码登录」（仅限已注册老账号）与「使用微信登录」；海外站（<code>pbrmax.com</code>）默认<strong>邮箱验证码（输入框内支持 <code>Password</code> 轻切密码）</strong> + 下方「Continue with Phone（国际区号 <code>+1 ▾</code> 下拉）」与「Continue with Google」。双站账号与钱包物理隔离。</li>
             <li><strong>统一的延迟补绑手机机制（微信新客 &amp; 老邮箱未绑手机共用）</strong>：国内站只要 <code>phone_bound = false</code>（无论来自微信扫码还是历史未做个人认证的老邮箱账号），均允许<strong>正常登录、自由浏览全站、查看并重新下载历史已购资产</strong>（绝不在登录环节卡死老用户）；在首次触发<strong>充值、购买、领取限免、企业认证或创作者上架</strong>前，统一弹出可关闭的 1 步「绑定手机号」弹窗，满足《网络安全法》实名制、交易风控与电子发票通知合规要求。海外站免绑手机。</li>
             <li><strong>手机号冲突与老账号资产合并（防重复空号）</strong>：补绑手机号时，若后端检测到该手机号已注册过独立 PBRMAX 账号，返回 <code>code = PHONE_ALREADY_REGISTERED</code> 及脱敏资产摘要，前端展示「老账号合并确认卡」：用户确认后，后端在事务内合并双端积分、已购资产库、<code>wechat_unionid</code> 与 <code>email</code> 至主 <code>uid</code>。<strong>兜底红线</strong>：若冲突的两个账号分别担任不同企业空间的唯一 <code>owner</code>，禁止自动合并，返回 <code>MERGE_OWNER_CONFLICT</code> 并引导人工客服处理。</li>
             <li><strong>国内 &amp; 国际短信防刷风控（SMS Pumping 防护）</strong>：发送验证码前置无感滑动 / Cloudflare Turnstile 风控，单号 60s 冷却 + 单日上限 10 次 + 同 IP/设备频控；国际区号短信通道（单条 \$0.05–\$0.15）必须配置<strong>国家/地区白名单</strong>与异常高发号段熔断，拦截已知接码平台虚拟号段，严禁用身份证防刷。</li>
@@ -1647,7 +1647,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
               '<button type="button" class="auth-sec-pill" id="auth-merge-change">更换其他手机号</button>' +
             '</div>'
           : '<form id="auth-bind-form" class="auth-field-group">' +
-              '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '">' + buildDialSelect(a.dialCode || '+86', true) + '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + esc(a.phone) + '" placeholder="输入本人常用手机号" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>' +
+              '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '"><span class="auth-pill-prefix">+86</span><input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + esc(a.phone) + '" placeholder="输入本人常用手机号" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>' +
               '<div class="auth-otp-row">' +
                 '<div class="auth-pill-wrap' + (a.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + esc(a.code) + '" placeholder="短信验证码" />' + (a.codeError ? '<span class="auth-err-notch">' + esc(a.codeError) + '</span>' : '') + '</div>' +
                 '<button type="button" class="auth-send-pill" id="auth-send-code"' + (a.cd > 0 ? ' disabled' : '') + '>' + (a.cd > 0 ? (a.cd + 's') : '发送验证码') + '</button>' +
@@ -1684,7 +1684,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
             (isPwdCn
               ? '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '"><input id="auth-account" class="auth-pill-input" type="text" value="' + esc(a.account) + '" placeholder="输入已注册的邮箱或手机号" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>' +
                 '<div class="auth-pill-wrap' + (a.pwdError ? ' is-error' : '') + '"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + esc(a.password) + '" placeholder="输入登录密码" /><button type="button" class="auth-inline-act" id="auth-go-reset">忘记密码？</button>' + (a.pwdError ? '<span class="auth-err-notch">' + esc(a.pwdError) + '</span>' : '') + '</div>'
-              : '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '">' + buildDialSelect(a.dialCode || '+86', true) + '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + esc(a.phone) + '" placeholder="输入电话号码" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>' +
+              : '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '"><span class="auth-pill-prefix">+86</span><input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + esc(a.phone) + '" placeholder="输入电话号码" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>' +
                 '<div class="auth-otp-row">' +
                   '<div class="auth-pill-wrap' + (a.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + esc(a.code) + '" placeholder="验证码" />' + (a.codeError ? '<span class="auth-err-notch">' + esc(a.codeError) + '</span>' : '') + '</div>' +
                   '<button type="button" class="auth-send-pill" id="auth-send-code"' + (a.cd > 0 || a.loading ? ' disabled' : '') + '>' + (a.cd > 0 ? (a.cd + 's') : '发送验证码') + '</button>' +
@@ -2516,13 +2516,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           return;
         }
         var d = String(S.auth.phone || '').replace(/\D+/g, '');
-        var isCn86 = (S.auth.dialCode || '+86') === '+86';
-        if (d.length > 0 && (isCn86 ? d.length !== 11 : (d.length < 6 || d.length > 15))) {
-          S.auth.phoneError = isCn86 ? '请输入 11 位有效手机号' : '请输入有效手机号（6–15 位数字）';
-          renderStage(); return;
-        }
+        if (d.length > 0 && d.length !== 11) { S.auth.phoneError = '请输入 11 位有效手机号'; renderStage(); return; }
         S.auth.phoneError = ''; S.auth.codeError = ''; S.auth.agreeError = false;
-        S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn'; S.demoAccount.phoneBound = true; S.demoAccount.phone = (S.auth.dialCode || '+86') + ' 138****8000';
+        S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn'; S.demoAccount.phoneBound = true; S.demoAccount.phone = '138****8000';
         toast('注册/登录成功！手机号已默认完成个人认证'); renderSpecAndJson();
       };
       var emf = root.querySelector('#auth-em-form');
