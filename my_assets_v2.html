@@ -223,7 +223,9 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 .tb-search {
   height: 34px; width: 220px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08);
   background: #141414; font-size: 12.5px; color: var(--t1); outline: none; transition: border-color 130ms;
+  margin-bottom: 10px; flex-shrink: 0;
 }
+.tb-search[hidden] { display: none; }
 .tb-search:focus { border-color: rgba(255,255,255,0.24); }
 .ma-kind-pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .ma-kind-pills[hidden] { display: none; }
@@ -427,18 +429,19 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
 }
-.ma-proj-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ma-proj-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ma-proj-pill {
-  height: 28px; padding: 0 12px; border-radius: 999px; border: none;
-  background: var(--grey-2); color: #B8B8B8; font-size: 12px; font-weight: 500;
-  cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  height: 36px; padding: 0 18px; border-radius: 999px; border: none;
+  background: var(--grey-2); color: #B8B8B8; font-size: 13px; font-weight: 500;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
   transition: background 120ms, color 120ms;
 }
 .ma-proj-pill:hover { background: var(--grey-4); color: #FFFFFF; }
 .ma-proj-pill.active { background: #FFFFFF; color: #000000; font-weight: 600; }
 .ma-proj-pill.archived { opacity: 0.68; }
-.ma-proj-pill.add { background: var(--grey-2); color: #2FB1FF; }
+.ma-proj-pill.add { padding: 0 20px; background: var(--grey-2); color: #2FB1FF; font-weight: 500; }
 .ma-proj-pill.add:hover { background: var(--grey-4); color: #55C9FF; }
+.ma-proj-bar .act-btn { height: 34px; padding: 0 14px; font-size: 12.5px; }
 .ma-proj-engs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ma-proj-eng {
   height: 28px; padding: 0 12px; border-radius: 999px; border: none;
@@ -812,11 +815,11 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
             <button type="button" class="tb-tab" data-tab="certs" hidden>授权证书 <span class="tb-tab-cnt" id="tab-cnt-certs">0</span></button>
             <button type="button" class="tb-tab" data-tab="orders" id="tab-orders">订单记录 <span class="tb-tab-cnt" id="tab-cnt-orders">0</span></button>
           </div>
+          <input id="ma-search" class="tb-search" type="text" placeholder="搜索作品、资产或工坊画布…" />
         </div>
 
         <div class="ma-util-row" id="ma-util-row">
           <div class="ma-util-l">
-            <input id="ma-search" class="tb-search" type="text" placeholder="搜索作品、资产或工坊画布…" />
             <div class="ma-kind-pills" id="ma-kind-pills" hidden></div>
           </div>
           <div class="tb-right">
@@ -1929,8 +1932,10 @@ function openWorkshopWith(assetOrId) {
     var cnt2d = allMine.filter(function (x) { return x.stage === 'concept'; }).length;
     var certs = window.PBRMAX_CHECKOUT ? window.PBRMAX_CHECKOUT.getCertificates() : [];
 
+    var searchEl = document.getElementById('ma-search');
+    if (searchEl) searchEl.hidden = (st.tab === 'market_works' && !myMarketWorks.length);
     var utilRow = document.getElementById('ma-util-row');
-    if (utilRow) utilRow.hidden = (st.tab === 'market_works' && !myMarketWorks.length);
+    if (utilRow) utilRow.hidden = (st.tab === 'certs' || st.tab === 'orders' || st.tab === 'market_works');
     var kindPillsEl = document.getElementById('ma-kind-pills');
     if (kindPillsEl && st.tab !== '3d') kindPillsEl.hidden = true;
     var viewSeg = document.getElementById('ma-view-seg');
@@ -1989,7 +1994,7 @@ function openWorkshopWith(assetOrId) {
       var ordPillHtml = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">' +
         [['all', '全部订单 (' + ledgerList.length + ')'], ['topup', '积分充值 (' + ledgerList.filter(function (r) { return r.delta > 0; }).length + ')'], ['spend', '资产采购 (' + ledgerList.filter(function (r) { return r.delta < 0; }).length + ')']].map(function (p) {
           var act = ordFilter === p[0];
-          return '<button type="button" data-ord-filter="' + p[0] + '" style="height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:' + (act ? '#FFFFFF' : 'var(--grey-2)') + ';color:' + (act ? '#000000' : '#B8B8B8') + '">' + p[1] + '</button>';
+          return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + '" data-ord-filter="' + p[0] + '">' + p[1] + '</button>';
         }).join('') +
       '</div>';
       if (!ordItems.length) {
