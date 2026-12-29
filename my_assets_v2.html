@@ -268,6 +268,12 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   display: inline-flex; align-items: center; gap: 6px; transition: background 130ms, color 130ms;
 }
 .ma-empty-btn:hover { background: var(--grey-6); color: #FFFFFF; }
+.ma-empty-drop.compact { min-height: 276px; padding: 36px 24px; }
+.ma-empty-drop.compact .ma-empty-p { max-width: 420px; color: #9A9A9A; }
+.ma-empty-btn.primary {
+  height: 40px; padding: 0 24px; background: #FFFFFF; color: #0B0B0B; font-weight: 600;
+}
+.ma-empty-btn.primary:hover { background: #E6E6E6; color: #000000; }
 
 /* Published Market Works Grid (Unified 4-col Asset Library scale) */
 .ma-mkt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -2219,17 +2225,18 @@ function openWorkshopWith(assetOrId) {
         if (!st.assetProjFilter || !entActiveProjs.some(function (p) { return p.name === st.assetProjFilter; })) {
           st.assetProjFilter = entActiveProjs[0].name;
         }
-        assetProjBarHtml = '<div class="ma-proj-bar" style="margin-bottom:14px">' +
-          '<div class="ma-proj-pills">' +
-            entActiveProjs.map(function (p) {
-              var act = st.assetProjFilter === p.name;
-              return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + '" data-aproj-f="' + escHtml(p.name) + '">' + escHtml(p.name) + '</button>';
-            }).join('') +
-          '</div>' +
-        '</div>';
       } else {
         st.assetProjFilter = '';
       }
+      assetProjBarHtml = '<div class="ma-proj-bar" style="margin-bottom:14px">' +
+        '<div class="ma-proj-pills">' +
+          entActiveProjs.map(function (p) {
+            var act = st.assetProjFilter === p.name;
+            return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + '" data-aproj-f="' + escHtml(p.name) + '">' + escHtml(p.name) + '</button>';
+          }).join('') +
+          '<button type="button" class="ma-proj-pill add" id="ma-asset-add-proj-btn">＋ 新增项目</button>' +
+        '</div>' +
+      '</div>';
     }
 
     var itemsAll = getAssets(true);
@@ -2268,7 +2275,25 @@ function openWorkshopWith(assetOrId) {
     var showMultiChk = (st.tab === '3d' || st.tab === 'all') && pageItems.some(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
     var chkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     if (!items.length) {
-      box.innerHTML = assetProjBarHtml + '<div style="padding:44px 20px;text-align:center;border:1px solid rgba(255,255,255,0.06);border-radius:14px;background:var(--ui-surface);color:var(--t2);font-size:13px">' + (st.assetProjFilter ? ('项目「' + escHtml(st.assetProjFilter) + '」暂未购入资产。') : '当前分组暂无资产。') + '<button type="button" style="color:#FFFFFF;margin-left:8px;text-decoration:underline" onclick="navTo(\'' + (st.tab === 'concept' ? 'atlas' : 'discover') + '\')">' + (st.tab === 'concept' ? '去心灵宫殿收藏灵感 →' : '去资产库浏览 →') + '</button></div>';
+      var emptyTitle = st.assetProjFilter
+        ? ('项目「' + escHtml(st.assetProjFilter) + '」暂未购入资产')
+        : (st.tab === 'concept' ? '暂无灵感收藏' : '当前分组暂无资产');
+      var emptyDesc = st.assetProjFilter
+        ? '前往资产库选购 3D 模型、材质或透贴并绑定此项目，购入后资产与电子授权书将自动归档至此。'
+        : (st.tab === 'concept'
+          ? '在心灵宫殿收藏参考图与视觉灵感，即可在此集中管理并送入工坊。'
+          : '前往资产库浏览并获取 3D 模型、材质与透贴资产。');
+      var emptyTarget = st.tab === 'concept' ? 'atlas' : 'discover';
+      var emptyCta = st.tab === 'concept' ? '去心灵宫殿收藏灵感 →' : '去资产库浏览 →';
+      box.innerHTML = assetProjBarHtml +
+        '<div class="ma-empty-drop compact">' +
+          '<span class="ma-empty-ico" aria-hidden="true">' +
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>' +
+          '</span>' +
+          '<h2 class="ma-empty-t">' + emptyTitle + '</h2>' +
+          '<p class="ma-empty-p">' + emptyDesc + '</p>' +
+          '<button type="button" class="ma-empty-btn primary" onclick="navTo(\'' + emptyTarget + '\')">' + emptyCta + '</button>' +
+        '</div>';
     } else if (st.view === 'list') {
       var selectableInView = pageItems.filter(function (x) { return x.stage === 'ai3d' || x.stage === 'scan'; });
       var allChecked = selectableInView.length > 0 && selectableInView.every(function (x) { return selected3dIds.has(x.id); });
@@ -2326,6 +2351,8 @@ function openWorkshopWith(assetOrId) {
     box.querySelectorAll('[data-aproj-f]').forEach(function (b) {
       b.onclick = function () { st.assetProjFilter = b.getAttribute('data-aproj-f') || ''; st.page = 1; render(); };
     });
+    var assetAddProjBtn = document.getElementById('ma-asset-add-proj-btn');
+    if (assetAddProjBtn) assetAddProjBtn.onclick = openNewProjModal;
 
     box.querySelectorAll('[data-ma-pg]').forEach(function (b) {
       b.onclick = function () {
@@ -2733,6 +2760,8 @@ function openWorkshopWith(assetOrId) {
           return;
         }
         st.certProjFilter = res.project.name;
+        st.assetProjFilter = res.project.name;
+        st.page = 1;
         closeNewProjModal();
         render();
         toast(res.existed ? ('项目「' + res.project.name + '」已存在，已为你切换筛选') : (res.reactivated ? ('已恢复项目「' + res.project.name + '」') : ('已新增企业项目「' + res.project.name + '」')));
