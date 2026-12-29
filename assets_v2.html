@@ -6743,7 +6743,7 @@ function navTo(page, params) {
                   '<span style="font-size:13.5px;font-weight:600;color:#FFFFFF">标准企业商用授权</span>' +
                   '<span style="font-family:var(--mono);font-size:12.5px;font-weight:600;color:#FAE319">' + entPriceTxt + '</span>' +
                 '</div>' +
-                '<span style="font-size:11.5px;color:#9A9A9A;line-height:1.45">支持具体商用项目交付，企业全员共享，采购后签发电子授权证书（不含文物/品牌 IP 专项定制授权）。</span>' +
+                '<span style="font-size:11.5px;color:#9A9A9A;line-height:1.45">支持具体商用项目交付，采购后签发正式电子授权证书（不含文物/品牌 IP 专项定制授权）。</span>' +
               '</div>' +
               '<button type="button" class="dv-cert-link" id="open-cert-btn">预览企业授权证书样本 ↗</button>' +
             '</div>'
@@ -7519,7 +7519,7 @@ function navTo(page, params) {
           ? [
               '<strong>项目商用交付</strong> — 可用于已绑定项目的游戏、影视、广告、建筑可视化与 AR/VR 等商业成品交付',
               '<strong>全引擎兼容与修改</strong> — 支持 UE5 / Unity / Blender 等任意引擎，可自由改材质与网格并打包至成品',
-              '<strong>企业全员共享</strong> — 同一企业主体内不限席位使用，采购后可按项目随时下载正式电子授权书'
+              '<strong>按项目签发电子授权书</strong> — 绑定指定商用项目，采购后随时可查验与下载正式电子授权证书'
             ]
           : [
               '<strong>个人学习与作品集</strong> — 可用于个人练习、技术测试、教学演示及非盈利作品集展示',
@@ -7574,7 +7574,9 @@ function navTo(page, params) {
             '<div class="cert-asub">ID: ' + escC(it.id || '—') + ' · ' + escC(it.resolution || '8K PBR') + '</div>' +
           '</div>' +
         '</div>' +
-        '<span class="cert-origin-pill"><span class="cert-origin-dot' + (isClean ? '' : ' ai') + '"></span>' + (isMarket ? (isMarketHuman ? '市场作品 · 不含 AI' : '市场作品 · 含 AI') : (isClean ? '实景扫描 · 非 AI 生成' : '含 AI')) + '</span>' +
+        ((isMarket && !isMarketHuman) || (!isMarket && !isClean)
+          ? '<span class="cert-origin-pill"><span class="cert-origin-dot ai"></span>' + (isMarket ? '市场作品 · 含 AI' : '含 AI') + '</span>'
+          : '') +
       '</div>' +
       '<div class="cert-rights">' +
         '<div class="cert-rsec">' +

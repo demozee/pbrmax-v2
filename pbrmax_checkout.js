@@ -481,7 +481,22 @@
       '.pco-dlp-newlink:hover{background:rgba(47,177,255,0.10);}',
       '.pco-dlp-cancel{height:38px;padding:0 18px;border-radius:999px;border:none;background:#1A1A1A;color:#D0D0D0;font-size:13px;font-weight:500;cursor:pointer;transition:background 130ms,color 130ms;}',
       '.pco-dlp-cancel:hover{background:#262626;color:#FFFFFF;}',
-      '.pco-btn.primary:disabled{opacity:0.42;cursor:not-allowed;transform:none;box-shadow:none;}'
+      '.pco-btn.primary:disabled{opacity:0.42;cursor:not-allowed;transform:none;box-shadow:none;}',
+      '.pco-cert-dlg{width:100%;max-width:580px;max-height:min(90vh,780px);overflow-y:auto;border-radius:18px;border:1px solid rgba(255,255,255,0.10);background:#141414;box-shadow:0 28px 80px rgba(0,0,0,0.82);padding:28px 30px 24px;display:flex;flex-direction:column;gap:20px;}',
+      '.pco-cert-dlg>*{flex-shrink:0;}',
+      '.pco-cert-kicker{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:#2FB1FF;letter-spacing:0.02em;margin-bottom:6px;}',
+      '.pco-cert-asset{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,0.08);border-bottom:1px solid rgba(255,255,255,0.08);}',
+      '.pco-cert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;}',
+      '@media(max-width:520px){.pco-cert-grid{grid-template-columns:1fr;}}',
+      '.pco-cert-f{display:flex;flex-direction:column;gap:4px;min-width:0;}',
+      '.pco-cert-f.full{grid-column:1 / -1;}',
+      '.pco-cert-k{font-size:11.5px;color:#7C7C7C;}',
+      '.pco-cert-v{font-size:13.5px;font-weight:500;color:#F0F0F0;line-height:1.45;word-break:break-word;}',
+      '.pco-cert-v.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px;font-variant-numeric:tabular-nums;}',
+      '.pco-cert-v.hash{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:#8A8A8A;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-cert-terms{padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:10px;}',
+      '.pco-cert-term{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;line-height:1.6;color:#A6A6A6;}',
+      '.pco-cert-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -1049,165 +1064,143 @@
     };
   }
 
+  function resolveCertThumb(cert) {
+    var first = (cert && cert.items && cert.items[0]) || null;
+    if (first && first.image) return healSampleImg(first.image);
+    var id = first && first.id;
+    var nm = String((first && first.name) || '').trim();
+    var owned = loadOwned('enterprise');
+    var om = owned.find(function (x) { return x && ((id && x.id === id) || (nm && x.name === nm)); });
+    if (om && om.image) return healSampleImg(om.image);
+    var real = (window.PBRMAX_REAL_ASSETS || []);
+    var rm = real.find(function (x) { return x && ((id && x.id === id) || (nm && x.title === nm)); });
+    if (rm && rm.image) return healSampleImg(rm.image);
+    return '';
+  }
+
   function openCertificateModal(cert, justIssued) {
     ensureStyles();
     closeModal();
     var isEnt = cert.licenseType === 'enterprise';
     var isBom = cert.certScope === 'scene_bom' || Boolean(cert.bomSummary);
-    var isClean = cert.provenance !== 'ai_assisted' && cert.provenance !== 'scene_bom_mixed';
-    var okSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#33CD96" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M5 13l4 4L19 7"/></svg>';
-    var noSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C97A7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    var okSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33CD96" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:3px"><path d="M5 13l4 4L19 7"/></svg>';
+    var noSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#848484" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:3px"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    var shieldSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="ent-shd-cert-hd" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-cert-hd)"/></svg>';
     var assetNames = (cert.items || []).map(function (i) { return i.name; }).join('、');
-    var firstImg = (cert.items && cert.items[0] && cert.items[0].image) || '';
-    var regions = defaultBillingRegions(cert);
-    var activeRegion = (cert.billing && cert.billing.defaultRegion) || 'CN';
+    var firstImg = resolveCertThumb(cert);
     var bomSum = cert.bomSummary || null;
     var cleanCnt = bomSum ? bomSum.cleanScanCount : (cert.items || []).filter(function (i) { return i.provenance !== 'ai_fill'; }).length;
     var aiCnt = bomSum ? bomSum.aiFillCount : (cert.items || []).filter(function (i) { return i.provenance === 'ai_fill'; }).length;
     var totalCnt = bomSum ? bomSum.totalCount : (cert.items ? cert.items.length : 1);
 
-    var titleTxt = isBom
-      ? (justIssued ? '整包结算成功 · 《场景级企业项目商用授权证书》已签发' : '《场景级企业项目商用授权证书》')
-      : (justIssued ? '付款成功 · 电子授权书已签发' : (isEnt ? '企业商用电子授权书' : '个人非商业授权凭证'));
+    var titleTxt = justIssued
+      ? '电子授权书已签发'
+      : (isBom ? '场景级企业商用电子授权书' : (isEnt ? '企业商用电子授权书' : '个人非商业授权凭证'));
     var subTxt = isBom
-      ? '单张整包签发 · 覆盖全场景 BOM 明细 · 严格区隔 CLEAN-IP 实扫与 AI 补差'
-      : (isEnt ? '按项目商用交付 · 企业全员不限席位 · 永久可查验下载' : '个人学习与作品集使用 · 永久可重新下载');
+      ? '单张整包签发 · 覆盖全场景资产明细'
+      : (isEnt ? '按绑定项目商用交付 · 永久可查验下载' : '个人学习与作品集使用 · 永久可重新下载');
 
-    var bomBlockHtml = isBom
+    var assetBandHtml = isBom
       ? '<div class="pco-bom-stats">' +
-          '<div class="pco-bom-stat"><div class="pco-bom-sk">场景 BOM 总计</div><div class="pco-bom-sv">' + totalCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.discountLabel) || '单张整包凭证') + '</div></div>' +
-          '<div class="pco-bom-stat"><div class="pco-bom-sk">CLEAN-IP 实扫</div><div class="pco-bom-sv" style="color:#33CD96">' + cleanCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.cleanBreakdown) || 'PBRMAX 资产库 8K 实扫') + '</div></div>' +
-          '<div class="pco-bom-stat"><div class="pco-bom-sk">AI 补差（独立标注）</div><div class="pco-bom-sv">' + aiCnt + ' 件</div><div class="pco-bom-ss">不混同实扫血统 · 独立合规披露</div></div>' +
+          '<div class="pco-bom-stat"><div class="pco-bom-sk">场景资产总计</div><div class="pco-bom-sv">' + totalCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.discountLabel) || '单张整包凭证') + '</div></div>' +
+          '<div class="pco-bom-stat"><div class="pco-bom-sk">实扫资产</div><div class="pco-bom-sv" style="color:#33CD96">' + cleanCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.cleanBreakdown) || 'PBRMAX 资产库') + '</div></div>' +
+          '<div class="pco-bom-stat"><div class="pco-bom-sk">AI 补差</div><div class="pco-bom-sv">' + aiCnt + ' 件</div><div class="pco-bom-ss">独立标注便于合规披露</div></div>' +
         '</div>' +
         '<div class="pco-bom-list">' +
-          '<div class="pco-bom-list-hd"><span>场景 BOM 资产明细清单</span><span style="font-family:Geist Mono,monospace;font-size:11px;color:#848484;font-variant-numeric:tabular-nums">实付 ' + cert.totalPaid + ' 积分</span></div>' +
+          '<div class="pco-bom-list-hd"><span>资产明细清单</span><span style="font-family:Geist Mono,monospace;font-size:11px;color:#848484;font-variant-numeric:tabular-nums">实付 ' + cert.totalPaid + ' 积分</span></div>' +
           '<div class="pco-bom-rows">' +
             (cert.items || []).map(function (item) {
               var isAiFill = item.provenance === 'ai_fill';
               return '<div class="pco-bom-row">' +
-                '<div style="min-width:0"><div class="pco-bom-rname">' + item.name + '</div><div class="pco-bom-rid">ID: ' + item.id + '</div></div>' +
-                '<div class="pco-bom-brand">' + (item.brand || (isAiFill ? '工坊补差' : 'PBRMAX 资产库')) + '</div>' +
-                '<div><span class="pco-bom-tag ' + (isAiFill ? 'ai' : 'clean') + '">' + (isAiFill ? 'AI 补差' : 'CLEAN-IP 实扫') + '</span></div>' +
+                '<div style="min-width:0"><div class="pco-bom-rname">' + escHtml(item.name) + '</div><div class="pco-bom-rid">ID: ' + escHtml(item.id) + '</div></div>' +
+                '<div class="pco-bom-brand">' + escHtml(item.brand || (isAiFill ? '工坊补差' : 'PBRMAX 资产库')) + '</div>' +
+                '<div><span class="pco-bom-tag ' + (isAiFill ? 'ai' : 'clean') + '">' + (isAiFill ? 'AI 补差' : '实扫资产') + '</span></div>' +
                 '<div class="pco-bom-paid">' + (item.paid || 0) + ' 积分</div>' +
               '</div>';
             }).join('') +
           '</div>' +
         '</div>'
-      : '<div class="pco-dlg-asset">' +
-          (firstImg ? '<div class="pco-dlg-thumb"><img src="' + firstImg + '" alt=""></div>' : '') +
+      : '<div class="pco-cert-asset">' +
+          '<div class="pco-dlg-thumb">' + (firstImg ? ('<img src="' + escHtml(firstImg) + '" alt="" onerror="this.style.display=\'none\'">') : '<span style="color:#666;font-size:11px">3D</span>') + '</div>' +
           '<div class="pco-dlg-ameta">' +
-            '<div class="pco-dlg-aname">' + assetNames + '</div>' +
-            '<div class="pco-dlg-asub">共 ' + totalCnt + ' 件资产 · 实付 ' + cert.totalPaid + ' 积分 · ' + cert.issuedAt + '</div>' +
+            '<div style="font-size:15px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(assetNames) + '</div>' +
+            '<div class="pco-dlg-asub">共 ' + totalCnt + ' 件资产 · 实付 ' + cert.totalPaid + ' 积分 · ' + escHtml(cert.issuedAt) + '</div>' +
           '</div>' +
-          '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:4px 10px;border-radius:999px;background:#242424;font-size:11.5px;font-weight:500;color:#D4D4D4;white-space:nowrap">' +
-            '<span style="width:6px;height:6px;border-radius:50%;background:' + (isClean ? '#33CD96' : '#C8B874') + '"></span>' + (isClean ? '实景扫描 · 非 AI 生成' : 'AI 辅助标注') +
-          '</span>' +
         '</div>';
-
-    var billingBlockHtml = isEnt
-      ? '<div class="pco-bill-sec">' +
-          '<div class="pco-bill-top">' +
-            '<span style="font-size:12px;font-weight:600;color:#B8B8B8">开票与账单信息</span>' +
-          '</div>' +
-          '<div class="pco-bill-grid" id="pco-bill-grid"></div>' +
-        '</div>'
-      : '';
 
     var ov = document.createElement('div');
     ov.id = 'pbrmax-co-modal-ov';
     ov.className = 'pco-ov center';
     ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
-    ov.innerHTML = '<div class="pco-dlg' + (isBom ? ' is-bom' : '') + '">' +
-      '<div class="pco-dlg-hd">' +
+    ov.innerHTML = '<div class="pco-cert-dlg"' + (isBom ? ' style="max-width:680px"' : '') + '>' +
+      '<div class="pco-dlg-hd" style="align-items:flex-start">' +
         '<div>' +
-          '<h3 class="pco-dlg-title">' + titleTxt + '</h3>' +
+          (isEnt ? ('<div class="pco-cert-kicker">' + shieldSvg + '<span>PBRMAX · 企业商用授权凭证</span></div>') : '') +
+          '<h3 class="pco-dlg-title" style="font-size:19px">' + titleTxt + '</h3>' +
           '<div style="font-size:12.5px;color:#848484;margin-top:4px">' + subTxt + '</div>' +
         '</div>' +
         '<button type="button" class="pco-dlg-x" id="pco-m-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
-      bomBlockHtml +
-      '<div style="border-radius:12px;background:#1A1A1A;border:1px solid #262626;overflow:hidden">' +
-        '<div style="padding:14px 18px;display:flex;flex-direction:column;gap:9px">' +
-          '<div style="font-size:12px;font-weight:600;color:#A6A6A6">核心授权权益</div>' +
-          '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:#B4B4B4">' + okSvg + '<span><strong style="color:#FFFFFF">' + (isBom ? '单张整包项目商用交付' : (isEnt ? '项目商用交付' : '个人学习与作品集')) + '</strong> — ' + (isBom ? '本单张证书统一覆盖整套 Scene BOM 内全部资产，企业全员及外包协作成员均可在绑定项目内跨 UE5 / Blender / Unity 交付' : (isEnt ? '适用于已绑定项目的游戏、影视、广告、建筑与互动产品交付，支持全引擎二次修改' : '适用于个人学习与非商业作品集，支持全引擎自由编辑')) + '</span></div>' +
-          '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:#B4B4B4">' + noSvg + '<span><strong style="color:#FFFFFF">血统隔离与使用限制</strong> — CLEAN-IP 实扫资产严禁二次分发转售及用于生成式 AI 模型训练（NoAI）；AI 补差件已单独列明便于发行平台披露</span></div>' +
-        '</div>' +
+      assetBandHtml +
+      '<div class="pco-cert-grid">' +
+        '<div class="pco-cert-f full"><span class="pco-cert-k">证书编号</span><span class="pco-cert-v mono">' + escHtml(cert.id) + '</span></div>' +
+        '<div class="pco-cert-f"><span class="pco-cert-k">被授权主体</span><span class="pco-cert-v">' + escHtml(cert.holderName) + '</span></div>' +
+        '<div class="pco-cert-f"><span class="pco-cert-k">统一社会信用代码</span><span class="pco-cert-v mono">' + escHtml(cert.contact || '—') + '</span></div>' +
+        '<div class="pco-cert-f"><span class="pco-cert-k">绑定项目</span><span class="pco-cert-v">' + escHtml(cert.projectName) + '</span></div>' +
+        '<div class="pco-cert-f"><span class="pco-cert-k">签发时间</span><span class="pco-cert-v mono">' + escHtml(cert.issuedAt) + '</span></div>' +
+        '<div class="pco-cert-f full"><span class="pco-cert-k">存证指纹</span><span class="pco-cert-v hash" title="' + escHtml(cert.hash) + '">' + escHtml(cert.hash) + '</span></div>' +
       '</div>' +
-      billingBlockHtml +
-      '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:13px 16px;border-radius:12px;background:#161616;border:1px solid #262626">' +
-        '<div style="min-width:0"><div style="font-size:11px;color:#7C7C7C">被授权主体</div><div style="font-size:12.5px;font-weight:500;color:#E4E4E4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + cert.holderName + '</div></div>' +
-        '<div style="min-width:0"><div style="font-size:11px;color:#7C7C7C">绑定项目</div><div style="font-size:12.5px;font-weight:500;color:#E4E4E4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + cert.projectName + '</div></div>' +
-        '<div style="min-width:0"><div style="font-size:11px;color:#7C7C7C">证书编号</div><div style="font-family:Geist Mono,monospace;font-size:12px;font-weight:500;color:#E4E4E4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">' + cert.id + '</div></div>' +
+      '<div class="pco-cert-terms">' +
+        '<div class="pco-cert-term">' + okSvg + '<span><strong style="color:#E8E8E8;font-weight:500">授权范围：</strong>允许在已绑定项目「' + escHtml(cert.projectName) + '」内的游戏、影视、广告、建筑及互动产品中商用交付与二次编辑。</span></div>' +
+        '<div class="pco-cert-term">' + noSvg + '<span><strong style="color:#E8E8E8;font-weight:500">使用限制：</strong>禁止对原始资产及贴图进行二次转售、公开分发，或将本凭证用于未授权的其他商业项目。</span></div>' +
       '</div>' +
-      '<div class="pco-dlg-ft">' +
-        '<button type="button" class="pco-dlg-cancel" id="pco-dl-cert">下载电子授权书</button>' +
+      '<div class="pco-cert-ft">' +
+        '<button type="button" class="pco-dlp-cancel" id="pco-copy-id">复制证书编号</button>' +
         '<div class="pco-dlg-btns">' +
-          '<button type="button" class="pco-dlg-cancel" id="pco-go-certs">证书库</button>' +
-          '<button type="button" class="pco-btn primary pco-dlg-sub" id="pco-go-assets">前往我的资产 →</button>' +
+          (justIssued
+            ? '<button type="button" class="pco-dlp-cancel" id="pco-go-certs">前往证书库</button>'
+            : '<button type="button" class="pco-dlp-cancel" id="pco-m-close-ft">关闭</button>') +
+          '<button type="button" class="pco-btn primary pco-dlg-sub" id="pco-dl-cert">下载电子授权书</button>' +
         '</div>' +
       '</div>' +
     '</div>';
     document.body.appendChild(ov);
 
-    function renderBillingRegion(rk) {
-      activeRegion = rk;
-      var rObj = regions[rk] || regions.CN;
-      var grid = ov.querySelector('#pco-bill-grid');
-      if (grid && rObj) {
-        grid.innerHTML =
-          '<div><div class="pco-bill-k">票据类型</div><div class="pco-bill-v">' + rObj.invoiceType + '</div></div>' +
-          '<div><div class="pco-bill-k">' + rObj.taxIdLabel + '</div><div class="pco-bill-v" style="font-family:Geist Mono,monospace">' + rObj.taxId + '</div></div>' +
-          '<div><div class="pco-bill-k">结算主体</div><div class="pco-bill-v">' + rObj.entity + '</div></div>' +
-          '<div><div class="pco-bill-k">结算方式</div><div class="pco-bill-v">' + rObj.settlement + '</div></div>';
-      }
-      ov.querySelectorAll('[data-bill-reg]').forEach(function (btn) {
-        var act = btn.getAttribute('data-bill-reg') === rk;
-        btn.classList.toggle('active', act);
-        btn.setAttribute('aria-selected', String(act));
-      });
-    }
-    if (isEnt) {
-      renderBillingRegion(activeRegion);
-      ov.querySelectorAll('[data-bill-reg]').forEach(function (btn) {
-        btn.onclick = function () { renderBillingRegion(btn.getAttribute('data-bill-reg')); };
-      });
-    }
-
     ov.querySelector('#pco-m-close').onclick = closeModal;
+    var closeFtBtn = ov.querySelector('#pco-m-close-ft');
+    if (closeFtBtn) closeFtBtn.onclick = closeModal;
+    var copyIdBtn = ov.querySelector('#pco-copy-id');
+    if (copyIdBtn) copyIdBtn.onclick = function () {
+      try { navigator.clipboard.writeText(cert.id); } catch (_) {}
+      toast('已复制证书编号：' + cert.id);
+    };
     ov.querySelector('#pco-dl-cert').onclick = function () {
-      var curBill = regions[activeRegion] || regions.CN;
       var bomTableHtml = isBom
-        ? '<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:12px"><thead><tr style="border-bottom:1px solid #ddd;text-align:left"><th style="padding:6px 4px">编号</th><th style="padding:6px 4px">资产名称</th><th style="padding:6px 4px">来源</th><th style="padding:6px 4px">血统分类</th><th style="padding:6px 4px;text-align:right">积分</th></tr></thead><tbody>' +
+        ? '<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:12px"><thead><tr style="border-bottom:1px solid #ddd;text-align:left"><th style="padding:6px 4px">编号</th><th style="padding:6px 4px">资产名称</th><th style="padding:6px 4px">来源</th><th style="padding:6px 4px">类别</th><th style="padding:6px 4px;text-align:right">积分</th></tr></thead><tbody>' +
           (cert.items || []).map(function (item) {
             var isAiFill = item.provenance === 'ai_fill';
-            return '<tr style="border-bottom:1px solid #eee"><td style="padding:6px 4px;font-family:monospace">' + item.id + '</td><td style="padding:6px 4px">' + item.name + '</td><td style="padding:6px 4px">' + (item.brand || 'PBRMAX 资产库') + '</td><td style="padding:6px 4px">' + (isAiFill ? 'AI 补差' : 'CLEAN-IP 实扫') + '</td><td style="padding:6px 4px;text-align:right">' + (item.paid || 0) + '</td></tr>';
+            return '<tr style="border-bottom:1px solid #eee"><td style="padding:6px 4px;font-family:monospace">' + escHtml(item.id) + '</td><td style="padding:6px 4px">' + escHtml(item.name) + '</td><td style="padding:6px 4px">' + escHtml(item.brand || 'PBRMAX 资产库') + '</td><td style="padding:6px 4px">' + (isAiFill ? 'AI 补差' : '实扫资产') + '</td><td style="padding:6px 4px;text-align:right">' + (item.paid || 0) + '</td></tr>';
           }).join('') +
           '</tbody></table>'
         : '';
-      var htmlDoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + (isBom ? 'PBRMAX 场景级企业项目商用授权证书' : 'PBRMAX 正式授权书') + ' - ' + cert.id + '<' + '/title>' +
-        '<style>body{font-family:-apple-system,"PingFang SC",sans-serif;color:#111;max-width:740px;margin:48px auto;padding:0 24px;line-height:1.7}h1{font-size:22px;margin:0 0 6px}.sub{color:#666;font-size:13px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e5e5e5}.box{background:#f7f7f7;border-radius:10px;padding:16px 20px;margin:16px 0;font-size:13px}<' + '/style><' + '/head><body>' +
-        '<h1>' + (isBom ? 'PBRMAX 场景级企业项目商用授权证书' : 'PBRMAX 正版商用授权书') + '</h1><div class="sub">证书编号：' + cert.id + ' · 签发时间：' + cert.issuedAt + '</div>' +
-        '<div class="box"><div><strong>被授权主体：</strong>' + cert.holderName + '（' + cert.contact + '）</div><div><strong>授权类型：</strong>' + (isBom ? ('场景 BOM 整包企业商用授权（共 ' + totalCnt + ' 件：CLEAN-IP 实扫 ' + cleanCnt + ' 件 / AI 补差 ' + aiCnt + ' 件）') : (isEnt ? '企业商用授权（企业全员不限席位）' : '个人非商业授权')) + '</div><div><strong>绑定项目：</strong>' + cert.projectName + '</div>' + (isBom ? bomTableHtml : ('<div><strong>授权资产：</strong>' + assetNames + '</div><div><strong>内容来源：</strong>' + (isClean ? '实景扫描 / 人工原创（非 AI 生成）' : 'AI 辅助生成商用授权') + '</div>')) + '</div>' +
-        (isEnt && curBill ? '<div class="box"><div><strong>财务票据语义（' + curBill.label + '）：</strong>' + curBill.invoiceType + '</div><div><strong>' + curBill.taxIdLabel + '：</strong>' + curBill.taxId + '</div><div><strong>结算主体：</strong>' + curBill.entity + '</div><div><strong>结算方式：</strong>' + curBill.settlement + '</div></div>' : '') +
-        '<div class="box"><strong>核验指纹：</strong>' + cert.hash + '</div><' + '/body><' + '/html>';
+      var htmlDoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + (isBom ? 'PBRMAX 场景级企业项目商用授权书' : 'PBRMAX 企业商用电子授权书') + ' - ' + escHtml(cert.id) + '<' + '/title>' +
+        '<style>body{font-family:-apple-system,"PingFang SC",sans-serif;color:#111;max-width:740px;margin:48px auto;padding:0 24px;line-height:1.7}h1{font-size:22px;margin:0 0 6px}.sub{color:#666;font-size:13px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e5e5e5}.box{background:#f7f7f7;border-radius:10px;padding:16px 20px;margin:16px 0;font-size:13px}.kv{display:flex;justify-content:space-between;gap:16px;padding:4px 0}<' + '/style><' + '/head><body>' +
+        '<h1>' + (isBom ? 'PBRMAX 场景级企业商用电子授权书' : 'PBRMAX 企业商用电子授权书') + '</h1><div class="sub">证书编号：' + escHtml(cert.id) + ' · 签发时间：' + escHtml(cert.issuedAt) + '</div>' +
+        '<div class="box"><div class="kv"><span><strong>被授权主体</strong></span><span>' + escHtml(cert.holderName) + '</span></div><div class="kv"><span><strong>统一社会信用代码</strong></span><span style="font-family:monospace">' + escHtml(cert.contact || '—') + '</span></div><div class="kv"><span><strong>授权类型</strong></span><span>' + (isBom ? ('场景级企业项目商用授权（共 ' + totalCnt + ' 件）') : (isEnt ? '企业项目商用授权' : '个人非商业授权')) + '</span></div><div class="kv"><span><strong>绑定项目</strong></span><span>' + escHtml(cert.projectName) + '</span></div>' + (isBom ? bomTableHtml : ('<div class="kv"><span><strong>授权资产</strong></span><span>' + escHtml(assetNames) + '</span></div>')) + '</div>' +
+        '<div class="box"><div><strong>授权范围：</strong>允许在已绑定项目「' + escHtml(cert.projectName) + '」内的游戏、影视、广告、建筑及互动产品中商用交付与二次编辑。</div><div style="margin-top:6px"><strong>使用限制：</strong>禁止对原始资产及贴图进行二次转售、公开分发，或将本凭证用于未授权的其他商业项目。</div></div>' +
+        '<div class="box" style="word-break:break-all"><strong>存证指纹：</strong><span style="font-family:monospace;font-size:12px">' + escHtml(cert.hash) + '</span></div><' + '/body><' + '/html>';
       try {
         var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = (isBom ? 'PBRMAX-场景级商用授权证书-' : 'PBRMAX-授权书-') + cert.id + '.html';
+        a.download = (isBom ? 'PBRMAX-场景级商用授权书-' : 'PBRMAX-授权书-') + cert.id + '.html';
         a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
       } catch (_) {}
       toast('已下载电子授权书：' + cert.id);
     };
-    var goAssetsBtn = ov.querySelector('#pco-go-assets');
-    if (goAssetsBtn) goAssetsBtn.onclick = function () {
-      closeModal();
-      try {
-        window.parent.postMessage({ name: 'irise-prototype-export:navigate', data: { targetPage: 'dashboard', params: {} } }, '*');
-      } catch (_) {}
-    };
-    ov.querySelector('#pco-go-certs').onclick = function () {
+    var goCertsBtn = ov.querySelector('#pco-go-certs');
+    if (goCertsBtn) goCertsBtn.onclick = function () {
       closeModal();
       try {
         window.parent.postMessage({ name: 'irise-prototype-export:navigate', data: { targetPage: 'dashboard', params: { tab: 'certs' } } }, '*');
