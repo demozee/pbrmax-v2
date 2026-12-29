@@ -378,33 +378,37 @@
       '.pco-btn.primary:hover::after{animation:pcoPillSweep 0.78s cubic-bezier(.22,1,.36,1) forwards;}',
       '.pco-btn.pay-lg{height:42px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:0.01em;}',
       '.pco-btn.sm{height:28px;padding:0 10px;font-size:11.5px;}',
-      '.pco-in{width:100%;height:40px;padding:0 13px;border-radius:10px;border:1px solid rgba(255,255,255,0.10);background:#0E0E0E;color:#FFFFFF;font-size:13px;outline:none;transition:border-color 140ms ease;}',
-      '.pco-in:focus{border-color:rgba(51,205,150,0.55);}',
-      '.pco-in::placeholder{color:#5E5E5E;}',
-      '.pco-dlg{width:100%;max-width:560px;max-height:min(90vh,760px);overflow-y:auto;border-radius:18px;border:1px solid rgba(255,255,255,0.10);background:#141414;box-shadow:0 28px 80px rgba(0,0,0,0.78);padding:24px 26px 22px;display:flex;flex-direction:column;gap:16px;}',
+      '.pco-in{width:100%;height:42px;padding:0 14px;border-radius:12px;border:1px solid #E4E4E4;background:#F7F7F7;color:#111111;font-size:13.5px;outline:none;transition:border-color 130ms ease,background-color 130ms ease;}',
+      '.pco-in:focus{border-color:#2FB1FF;background:#FFFFFF;}',
+      '.pco-in::placeholder{color:#8C8C8C;}',
+      '.pco-dlg{width:100%;max-width:560px;max-height:min(90vh,780px);overflow-y:auto;border-radius:20px;border:1px solid #E4E4E4;background:#FFFFFF;color:#111111;box-shadow:0 32px 96px rgba(0,0,0,0.56);padding:24px 28px 22px;display:flex;flex-direction:column;gap:16px;}',
       '.pco-dlg>*{flex-shrink:0;}',
-      '.pco-dlg-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;}',
-      '.pco-dlg-title{margin:0;font-size:17px;font-weight:600;color:#FFFFFF;letter-spacing:-0.01em;}',
-      '.pco-dlg-x{width:32px;height:32px;border-radius:999px;border:0;background:transparent;color:#9A9A9A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background 130ms,color 130ms;}',
-      '.pco-dlg-x:hover{background:rgba(255,255,255,0.08);color:#FFFFFF;}',
-      '.pco-dlg-asset{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:#1A1A1A;border:1px solid rgba(255,255,255,0.06);}',
-      '.pco-dlg-thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;background:#0E0E0E;flex-shrink:0;display:flex;align-items:center;justify-content:center;}',
+      '.pco-dlg-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;}',
+      '.pco-dlg-title{margin:0;font-size:19px;font-weight:700;color:#111111;letter-spacing:-0.02em;line-height:1.25;}',
+      '.pco-dlg-x{width:32px;height:32px;border-radius:999px;border:0;background:#F0F0F0;color:#666666;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background 130ms,color 130ms;}',
+      '.pco-dlg-x:hover{background:#E6E6E6;color:#111111;}',
+      '.pco-dlg-asset{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:#F7F7F7;border:1px solid #E4E4E4;}',
+      '.pco-dlg-thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;background:#161616;flex-shrink:0;display:flex;align-items:center;justify-content:center;}',
       '.pco-dlg-thumb img{width:100%;height:100%;object-fit:contain;padding:3px;display:block;}',
       '.pco-dlg-ameta{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;}',
-      '.pco-dlg-aname{font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.pco-dlg-asub{font-size:12px;color:#848484;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.pco-dlg-desc{margin:-4px 0 0;font-size:12.5px;color:#969696;line-height:1.65;}',
+      '.pco-dlg-aname{font-size:14px;font-weight:600;color:#111111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-dlg-asub{font-size:12px;color:#666666;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-dlg-desc{margin:-4px 0 0;font-size:12.5px;color:#666666;line-height:1.65;}',
       '.pco-dlg-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}',
       '@media(max-width:540px){.pco-dlg-grid2{grid-template-columns:1fr;}}',
       '.pco-dlg-fld{display:flex;flex-direction:column;gap:7px;}',
-      '.pco-dlg-lbl{font-size:12px;font-weight:600;color:#D0D0D0;display:flex;align-items:center;justify-content:space-between;}',
-      '.pco-dlg-lbl span.opt{font-weight:400;color:#737373;font-size:11px;}',
-      '.pco-dlg-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px;}',
-      '.pco-dlg-hint{font-size:11.5px;color:#737373;}',
+      '.pco-dlg-lbl{font-size:12.5px;font-weight:600;color:#111111;display:flex;align-items:center;justify-content:space-between;}',
+      '.pco-dlg-lbl span.opt{font-weight:400;color:#8C8C8C;font-size:11.5px;}',
+      '.pco-dlg-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid #E4E4E4;}',
+      '.pco-dlg-hint{font-size:11.5px;color:#666666;}',
       '.pco-dlg-btns{display:flex;align-items:center;gap:10px;}',
-      '.pco-dlg-cancel{height:38px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);color:#D0D0D0;font-size:13px;font-weight:500;cursor:pointer;transition:background 130ms,color 130ms;}',
-      '.pco-dlg-cancel:hover{background:rgba(255,255,255,0.11);color:#FFFFFF;}',
-      '.pco-dlg-sub{height:38px;padding:0 22px;border-radius:999px;font-size:13px;}',
+      '.pco-dlg-cancel{height:38px;padding:0 16px;border-radius:999px;background:transparent;border:none;color:#666666;font-size:13.5px;font-weight:500;cursor:pointer;transition:background 130ms,color 130ms;}',
+      '.pco-dlg-cancel:hover{background:#F0F0F0;color:#111111;}',
+      '.pco-dlg-sub{height:40px;padding:0 24px;border-radius:999px;font-size:13.5px;}',
+      '.pco-dlg .pco-btn.primary,.pco-cert-dlg .pco-btn.primary{background:#111111;color:#FFFFFF;box-shadow:none;transform:none;}',
+      '.pco-dlg .pco-btn.primary::after,.pco-cert-dlg .pco-btn.primary::after{display:none;}',
+      '.pco-dlg .pco-btn.primary:hover,.pco-cert-dlg .pco-btn.primary:hover{background:#2A2A2A;box-shadow:none;transform:none;}',
+      '.pco-dlg .pco-btn.primary:disabled,.pco-cert-dlg .pco-btn.primary:disabled{background:#D4D4D4;color:#8C8C8C;opacity:1;}',
       '.pco-tabs{display:flex;gap:6px;padding:0 20px 10px;}',
       '.pco-tab{flex:1;height:34px;border-radius:8px;border:0;background:#161616;color:#A1A1A1;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background 130ms,color 130ms;}',
       '.pco-tab:hover{background:#1E1E1E;color:#FFFFFF;}',
@@ -420,22 +424,22 @@
       '.pco-cert-kv:last-child{border-bottom:none;}',
       '.pco-dlg.is-bom{max-width:680px;}',
       '.pco-bom-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}',
-      '.pco-bom-stat{padding:10px 12px;border-radius:10px;background:#1A1A1A;border:1px solid #2A2A2A;min-width:0;}',
-      '.pco-bom-sk{font-size:11px;color:#848484;}',
-      '.pco-bom-sv{font-family:"Geist Mono",ui-monospace,monospace;font-size:15px;font-weight:600;color:#FFFFFF;margin-top:3px;font-variant-numeric:tabular-nums;}',
-      '.pco-bom-ss{font-size:11px;color:#8E8E8E;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.pco-bom-list{border-radius:12px;background:#161616;border:1px solid #262626;overflow:hidden;}',
-      '.pco-bom-list-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #242424;font-size:12px;font-weight:600;color:#B8B8B8;}',
+      '.pco-bom-stat{padding:10px 12px;border-radius:10px;background:#F7F7F7;border:1px solid #E4E4E4;min-width:0;}',
+      '.pco-bom-sk{font-size:11px;color:#666666;}',
+      '.pco-bom-sv{font-family:"Geist Mono",ui-monospace,monospace;font-size:15px;font-weight:700;color:#111111;margin-top:3px;font-variant-numeric:tabular-nums;}',
+      '.pco-bom-ss{font-size:11px;color:#767676;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-bom-list{border-radius:12px;background:#FFFFFF;border:1px solid #E4E4E4;overflow:hidden;}',
+      '.pco-bom-list-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#F7F7F7;border-bottom:1px solid #E4E4E4;font-size:12px;font-weight:600;color:#333333;}',
       '.pco-bom-rows{max-height:190px;overflow-y:auto;}',
-      '.pco-bom-row{display:grid;grid-template-columns:1fr 84px 96px 64px;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid #202020;font-size:12px;color:#D4D4D4;}',
+      '.pco-bom-row{display:grid;grid-template-columns:1fr 84px 96px 64px;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid #F0F0F0;font-size:12px;color:#333333;}',
       '.pco-bom-row:last-child{border-bottom:0;}',
-      '.pco-bom-rname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#EFEFEF;}',
-      '.pco-bom-rid{font-family:"Geist Mono",ui-monospace,monospace;font-size:10.5px;color:#787878;margin-top:1px;}',
-      '.pco-bom-brand{font-size:11px;color:#9A9A9A;white-space:nowrap;}',
-      '.pco-bom-tag{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 7px;border-radius:6px;font-size:10.5px;font-weight:500;white-space:nowrap;}',
-      '.pco-bom-tag.clean{background:#1F2B26;color:#33CD96;border:1px solid rgba(51,205,150,0.28);}',
-      '.pco-bom-tag.ai{background:#242424;color:#D4D4D4;border:1px solid #363636;}',
-      '.pco-bom-paid{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:#B8B8B8;text-align:right;font-variant-numeric:tabular-nums;}',
+      '.pco-bom-rname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111111;font-weight:500;}',
+      '.pco-bom-rid{font-family:"Geist Mono",ui-monospace,monospace;font-size:10.5px;color:#8C8C8C;margin-top:1px;}',
+      '.pco-bom-brand{font-size:11px;color:#666666;white-space:nowrap;}',
+      '.pco-bom-tag{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 7px;border-radius:6px;font-size:10.5px;font-weight:600;white-space:nowrap;}',
+      '.pco-bom-tag.clean{background:#EBFAF4;color:#0F7A55;border:1px solid #8DE4C3;}',
+      '.pco-bom-tag.ai{background:#F0F0F0;color:#555555;border:1px solid #DCDCDC;}',
+      '.pco-bom-paid{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:#333333;text-align:right;font-variant-numeric:tabular-nums;}',
       '.pco-bill-sec{border-radius:12px;background:#161616;border:1px solid #262626;padding:12px 14px;display:flex;flex-direction:column;gap:10px;}',
       '.pco-bill-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
       '.pco-bill-tabs{display:inline-flex;gap:3px;padding:2px;border-radius:999px;background:#0F0F0F;border:1px solid #262626;}',
@@ -468,41 +472,46 @@
       '.pco-list-hd-proj{color:#FFFFFF;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
       '.pco-list-hd-cnt{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:#848484;flex-shrink:0;font-variant-numeric:tabular-nums;}',
       '.pco-dlp-sec{display:flex;flex-direction:column;gap:8px;}',
-      '.pco-dlp-lbl{font-size:12px;font-weight:600;color:#9A9A9A;display:flex;align-items:center;justify-content:space-between;}',
-      '.pco-dlp-row{width:100%;padding:11px 14px;border-radius:12px;background:#1A1A1A;border:1px solid transparent;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;transition:background 130ms,border-color 130ms;}',
+      '.pco-dlp-lbl{font-size:12px;font-weight:600;color:#666666;display:flex;align-items:center;justify-content:space-between;}',
+      '.pco-dlp-row{width:100%;padding:12px 14px;border-radius:12px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;transition:background 130ms,border-color 130ms;}',
       '.pco-dlp-row.is-pick{cursor:pointer;}',
-      '.pco-dlp-row.is-pick:hover{background:#222222;}',
-      '.pco-dlp-row.active{background:#202020;border-color:#33CD96;}',
+      '.pco-dlp-row.is-pick:hover{background:#F0F0F0;}',
+      '.pco-dlp-row.active{background:#EBFAF4;border-color:#0F7A55;}',
       '.pco-dlp-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}',
-      '.pco-dlp-rad{width:16px;height:16px;border-radius:50%;border:1.5px solid #5E5E5E;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}',
-      '.pco-dlp-row.active .pco-dlp-rad{border-color:#33CD96;}',
-      '.pco-dlp-row.active .pco-dlp-rad::after{content:"";width:8px;height:8px;border-radius:50%;background:#33CD96;}',
-      '.pco-dlp-name{font-size:13.5px;font-weight:500;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.pco-dlp-meta{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;color:#848484;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.pco-dlp-tag{font-size:11px;font-weight:500;color:#33CD96;white-space:nowrap;flex-shrink:0;}',
-      '.pco-dlp-tag.off{color:#737373;}',
-      '.pco-dlp-addbtn{height:30px;padding:0 12px;border-radius:999px;border:none;background:#262626;color:#FFFFFF;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background 130ms;}',
-      '.pco-dlp-addbtn:hover{background:#343434;}',
-      '.pco-dlp-newlink{height:34px;padding:0 12px;border-radius:999px;border:none;background:transparent;color:#2FB1FF;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background 130ms;}',
-      '.pco-dlp-newlink:hover{background:rgba(47,177,255,0.10);}',
-      '.pco-dlp-cancel{height:38px;padding:0 18px;border-radius:999px;border:none;background:#1A1A1A;color:#D0D0D0;font-size:13px;font-weight:500;cursor:pointer;transition:background 130ms,color 130ms;}',
-      '.pco-dlp-cancel:hover{background:#262626;color:#FFFFFF;}',
+      '.pco-dlp-rad{width:16px;height:16px;border-radius:50%;border:1.5px solid #BDBDBD;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}',
+      '.pco-dlp-row.active .pco-dlp-rad{border-color:#0F7A55;}',
+      '.pco-dlp-row.active .pco-dlp-rad::after{content:"";width:8px;height:8px;border-radius:50%;background:#0F7A55;}',
+      '.pco-dlp-name{font-size:13.5px;font-weight:600;color:#111111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-dlp-meta{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;color:#666666;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-dlp-tag{font-size:11px;font-weight:600;color:#0F7A55;white-space:nowrap;flex-shrink:0;}',
+      '.pco-dlp-tag.off{color:#8C8C8C;}',
+      '.pco-drawer .pco-dlp-addbtn{height:30px;padding:0 12px;border-radius:999px;border:none;background:#262626;color:#FFFFFF;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background 130ms;}',
+      '.pco-drawer .pco-dlp-addbtn:hover{background:#343434;}',
+      '.pco-dlg .pco-dlp-addbtn{height:30px;padding:0 13px;border-radius:999px;border:1px solid #D4D4D4;background:#FFFFFF;color:#111111;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background 130ms,border-color 130ms;}',
+      '.pco-dlg .pco-dlp-addbtn:hover{background:#F0F0F0;border-color:#B8B8B8;}',
+      '.pco-dlp-newlink{height:34px;padding:0 12px;border-radius:999px;border:none;background:transparent;color:#0A6EB0;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background 130ms;}',
+      '.pco-dlp-newlink:hover{background:#EEF8FF;}',
+      '.pco-dlp-cancel{height:38px;padding:0 18px;border-radius:999px;border:none;background:#F0F0F0;color:#333333;font-size:13px;font-weight:500;cursor:pointer;transition:background 130ms,color 130ms;}',
+      '.pco-dlp-cancel:hover{background:#E4E4E4;color:#111111;}',
       '.pco-btn.primary:disabled{opacity:0.42;cursor:not-allowed;transform:none;box-shadow:none;}',
-      '.pco-cert-dlg{width:100%;max-width:580px;max-height:min(90vh,780px);overflow-y:auto;border-radius:18px;border:1px solid rgba(255,255,255,0.10);background:#141414;box-shadow:0 28px 80px rgba(0,0,0,0.82);padding:28px 30px 24px;display:flex;flex-direction:column;gap:20px;}',
+      '.pco-cert-dlg{width:100%;max-width:600px;max-height:min(90vh,800px);overflow-y:auto;border-radius:20px;border:1px solid #E4E4E4;background:#FFFFFF;color:#111111;box-shadow:0 32px 96px rgba(0,0,0,0.56);padding:26px 30px 22px;display:flex;flex-direction:column;gap:18px;}',
       '.pco-cert-dlg>*{flex-shrink:0;}',
-      '.pco-cert-kicker{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:#2FB1FF;letter-spacing:0.02em;margin-bottom:6px;}',
-      '.pco-cert-asset{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,0.08);border-bottom:1px solid rgba(255,255,255,0.08);}',
-      '.pco-cert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;}',
+      '.pco-cert-kicker{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:#0A6EB0;letter-spacing:0.02em;margin-bottom:6px;}',
+      '.pco-cert-badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:#EBFAF4;border:1px solid #8DE4C3;color:#0F7A55;font-size:10.5px;font-weight:600;}',
+      '.pco-cert-asset{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:#F7F7F7;border:1px solid #E4E4E4;}',
+      '.pco-cert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 24px;padding:2px 0;}',
       '@media(max-width:520px){.pco-cert-grid{grid-template-columns:1fr;}}',
       '.pco-cert-f{display:flex;flex-direction:column;gap:4px;min-width:0;}',
       '.pco-cert-f.full{grid-column:1 / -1;}',
-      '.pco-cert-k{font-size:11.5px;color:#7C7C7C;}',
-      '.pco-cert-v{font-size:13.5px;font-weight:500;color:#F0F0F0;line-height:1.45;word-break:break-word;}',
+      '.pco-cert-k{font-size:11.5px;color:#767676;}',
+      '.pco-cert-v{font-size:13.5px;font-weight:600;color:#111111;line-height:1.45;word-break:break-word;}',
       '.pco-cert-v.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px;font-variant-numeric:tabular-nums;}',
-      '.pco-cert-v.hash{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:#8A8A8A;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.pco-cert-terms{padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:10px;}',
-      '.pco-cert-term{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;line-height:1.6;color:#A6A6A6;}',
-      '.pco-cert-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);}'
+      '.pco-cert-v.hash{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;color:#555555;font-weight:400;background:#F7F7F7;border:1px solid #EAEAEA;border-radius:8px;padding:8px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-cert-terms-wrap{padding-top:16px;border-top:1px solid #E4E4E4;display:flex;align-items:center;justify-content:space-between;gap:18px;}',
+      '.pco-cert-terms{display:flex;flex-direction:column;gap:9px;flex:1;min-width:0;}',
+      '.pco-cert-term{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.65;color:#555555;}',
+      '.pco-cert-seal{width:76px;height:76px;flex-shrink:0;opacity:0.82;transform:rotate(-10deg);pointer-events:none;}',
+      '.pco-cert-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid #E4E4E4;}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -1106,9 +1115,10 @@
     closeModal();
     var isEnt = cert.licenseType === 'enterprise';
     var isBom = cert.certScope === 'scene_bom' || Boolean(cert.bomSummary);
-    var okSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33CD96" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:3px"><path d="M5 13l4 4L19 7"/></svg>';
-    var noSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#848484" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:3px"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    var okSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F7A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:3px"><path d="M5 13l4.5 4.5L19 7"/></svg>';
+    var noSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:3px"><path d="M18 6L6 18M6 6l12 12"/></svg>';
     var shieldSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="ent-shd-cert-hd" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-cert-hd)"/></svg>';
+    var certSealSvg = '<svg class="pco-cert-seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="pco-seal-top" d="M 22,60 A 38,38 0 0,1 98,60"/><path id="pco-seal-bot" d="M 20,60 A 40,40 0 0,0 100,60"/></defs><circle cx="60" cy="60" r="54" fill="none" stroke="#C83232" stroke-width="3.6"/><circle cx="60" cy="60" r="47" fill="none" stroke="#C83232" stroke-width="1"/><polygon points="60,41 64.4,54.5 78.6,54.5 67.1,62.9 71.5,76.4 60,68 48.5,76.4 52.9,62.9 41.4,54.5 55.6,54.5" fill="#C83232"/><text fill="#C83232" font-size="11.5" font-weight="700" letter-spacing="2.2"><textPath href="#pco-seal-top" startOffset="50%" text-anchor="middle">PBRMAX</textPath></text><text fill="#C83232" font-size="9.5" font-weight="600" letter-spacing="1.2"><textPath href="#pco-seal-bot" startOffset="50%" text-anchor="middle">电子授权专用章</textPath></text></svg>';
     var assetNames = (cert.items || []).map(function (i) { return i.name; }).join('、');
     var firstImg = resolveCertThumb(cert);
     var bomSum = cert.bomSummary || null;
@@ -1126,11 +1136,11 @@
     var assetBandHtml = isBom
       ? '<div class="pco-bom-stats">' +
           '<div class="pco-bom-stat"><div class="pco-bom-sk">场景资产总计</div><div class="pco-bom-sv">' + totalCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.discountLabel) || '单张整包凭证') + '</div></div>' +
-          '<div class="pco-bom-stat"><div class="pco-bom-sk">实扫资产</div><div class="pco-bom-sv" style="color:#33CD96">' + cleanCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.cleanBreakdown) || 'PBRMAX 资产库') + '</div></div>' +
+          '<div class="pco-bom-stat"><div class="pco-bom-sk">实扫资产</div><div class="pco-bom-sv" style="color:#0F7A55">' + cleanCnt + ' 件</div><div class="pco-bom-ss">' + ((bomSum && bomSum.cleanBreakdown) || 'PBRMAX 资产库') + '</div></div>' +
           '<div class="pco-bom-stat"><div class="pco-bom-sk">AI 补差</div><div class="pco-bom-sv">' + aiCnt + ' 件</div><div class="pco-bom-ss">独立标注便于合规披露</div></div>' +
         '</div>' +
         '<div class="pco-bom-list">' +
-          '<div class="pco-bom-list-hd"><span>资产明细清单</span><span style="font-family:Geist Mono,monospace;font-size:11px;color:#848484;font-variant-numeric:tabular-nums">实付 ' + cert.totalPaid + ' 积分</span></div>' +
+          '<div class="pco-bom-list-hd"><span>资产明细清单</span><span style="font-family:Geist Mono,monospace;font-size:11px;color:#666666;font-variant-numeric:tabular-nums">实付 ' + cert.totalPaid + ' 积分</span></div>' +
           '<div class="pco-bom-rows">' +
             (cert.items || []).map(function (item) {
               var isAiFill = item.provenance === 'ai_fill';
@@ -1144,9 +1154,9 @@
           '</div>' +
         '</div>'
       : '<div class="pco-cert-asset">' +
-          '<div class="pco-dlg-thumb">' + (firstImg ? ('<img src="' + escHtml(firstImg) + '" alt="" onerror="this.style.display=\'none\'">') : '<span style="color:#666;font-size:11px">3D</span>') + '</div>' +
+          '<div class="pco-dlg-thumb">' + (firstImg ? ('<img src="' + escHtml(firstImg) + '" alt="" onerror="this.style.display=\'none\'">') : '<span style="color:#8C8C8C;font-size:11px">3D</span>') + '</div>' +
           '<div class="pco-dlg-ameta">' +
-            '<div style="font-size:15px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(assetNames) + '</div>' +
+            '<div style="font-size:15px;font-weight:700;color:#111111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(assetNames) + '</div>' +
             '<div class="pco-dlg-asub">共 ' + totalCnt + ' 件资产 · 实付 ' + cert.totalPaid + ' 积分 · ' + escHtml(cert.issuedAt) + '</div>' +
           '</div>' +
         '</div>';
@@ -1158,9 +1168,9 @@
     ov.innerHTML = '<div class="pco-cert-dlg"' + (isBom ? ' style="max-width:680px"' : '') + '>' +
       '<div class="pco-dlg-hd" style="align-items:flex-start">' +
         '<div>' +
-          (isEnt ? ('<div class="pco-cert-kicker">' + shieldSvg + '<span>PBRMAX · 企业商用授权凭证</span></div>') : '') +
-          '<h3 class="pco-dlg-title" style="font-size:19px">' + titleTxt + '</h3>' +
-          '<div style="font-size:12.5px;color:#848484;margin-top:4px">' + subTxt + '</div>' +
+          (isEnt ? ('<div class="pco-cert-kicker">' + shieldSvg + '<span>PBRMAX · 企业商用授权凭证</span><span class="pco-cert-badge">已存证生效</span></div>') : '') +
+          '<h3 class="pco-dlg-title" style="font-size:20px">' + titleTxt + '</h3>' +
+          '<div style="font-size:12.5px;color:#666666;margin-top:4px">' + subTxt + '</div>' +
         '</div>' +
         '<button type="button" class="pco-dlg-x" id="pco-m-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
@@ -1173,9 +1183,12 @@
         '<div class="pco-cert-f"><span class="pco-cert-k">签发时间</span><span class="pco-cert-v mono">' + escHtml(cert.issuedAt) + '</span></div>' +
         '<div class="pco-cert-f full"><span class="pco-cert-k">存证指纹</span><span class="pco-cert-v hash" title="' + escHtml(cert.hash) + '">' + escHtml(cert.hash) + '</span></div>' +
       '</div>' +
-      '<div class="pco-cert-terms">' +
-        '<div class="pco-cert-term">' + okSvg + '<span><strong style="color:#E8E8E8;font-weight:500">授权范围：</strong>允许在已绑定项目「' + escHtml(cert.projectName) + '」内的游戏、影视、广告、建筑及互动产品中商用交付与二次编辑。</span></div>' +
-        '<div class="pco-cert-term">' + noSvg + '<span><strong style="color:#E8E8E8;font-weight:500">使用限制：</strong>禁止对原始资产及贴图进行二次转售、公开分发，或将本凭证用于未授权的其他商业项目。</span></div>' +
+      '<div class="pco-cert-terms-wrap">' +
+        '<div class="pco-cert-terms">' +
+          '<div class="pco-cert-term">' + okSvg + '<span><strong style="color:#111111;font-weight:600">授权范围：</strong>允许在已绑定项目「' + escHtml(cert.projectName) + '」内的游戏、影视、广告、建筑及互动产品中商用交付与二次编辑。</span></div>' +
+          '<div class="pco-cert-term">' + noSvg + '<span><strong style="color:#111111;font-weight:600">使用限制：</strong>禁止对原始资产及贴图进行二次转售、公开分发，或将本凭证用于未授权的其他商业项目。</span></div>' +
+        '</div>' +
+        (isEnt ? certSealSvg : '') +
       '</div>' +
       '<div class="pco-cert-ft">' +
         '<button type="button" class="pco-dlp-cancel" id="pco-copy-id">复制证书编号</button>' +
@@ -1250,7 +1263,10 @@
     ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
     ov.innerHTML = '<div class="pco-dlg">' +
       '<div class="pco-dlg-hd">' +
-        '<h3 class="pco-dlg-title">IP 典藏 · 项目授权咨询</h3>' +
+        '<div>' +
+          '<div class="pco-cert-kicker"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-ip" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-ip)"/></svg><span>PBRMAX · IP 商用签约咨询</span></div>' +
+          '<h3 class="pco-dlg-title">IP 典藏 · 项目授权咨询</h3>' +
+        '</div>' +
         '<button type="button" class="pco-dlg-x" id="pco-ip-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button>' +
       '</div>' +
       '<div class="pco-dlg-asset">' +
@@ -1502,8 +1518,9 @@
     ov.innerHTML = '<div class="pco-dlg">' +
       '<div class="pco-dlg-hd">' +
         '<div>' +
+          '<div class="pco-cert-kicker"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-dlp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-dlp)"/></svg><span>PBRMAX · 企业资产合规溯源</span></div>' +
           '<h3 class="pco-dlg-title">' + (isPush ? '选择本次推送归属项目' : '选择本次下载归属项目') + '</h3>' +
-          '<div style="font-size:12.5px;color:#848484;margin-top:4px">企业商用资产按项目溯源，本次导出清单将写入所选项目授权证书编号。</div>' +
+          '<div style="font-size:12.5px;color:#666666;margin-top:4px">企业商用资产按项目溯源，本次导出清单将写入所选项目授权证书编号。</div>' +
         '</div>' +
         '<button type="button" class="pco-dlg-x" id="pco-dlp-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
@@ -1531,7 +1548,7 @@
                 '<span class="pco-dlp-tag">' + (partial ? '部分已授权' : '已授权') + '</span>' +
               '</button>';
             }).join('')
-          : '<div style="padding:18px 14px;border-radius:12px;background:#1A1A1A;color:#8E8E8E;font-size:12.5px;text-align:center">当前暂无已授权该项目资产的证书，请先在下方选择项目追加授权。</div>') +
+          : '<div style="padding:18px 14px;border-radius:12px;background:#F7F7F7;border:1px solid #E4E4E4;color:#666666;font-size:12.5px;text-align:center">当前暂无已授权该项目资产的证书，请先在下方选择项目追加授权。</div>') +
       '</div>' +
       (unlicensedList.length
         ? '<div class="pco-dlp-sec">' +
@@ -1540,7 +1557,7 @@
               return '<div class="pco-dlp-row">' +
                 '<div class="pco-dlp-l">' +
                   '<div style="min-width:0">' +
-                    '<div class="pco-dlp-name" style="color:#C8C8C8">' + escHtml(up.name) + '</div>' +
+                    '<div class="pco-dlp-name" style="color:#333333">' + escHtml(up.name) + '</div>' +
                     '<div class="pco-dlp-meta" style="font-family:inherit">未授权 · 使用前需追加该项目商用授权</div>' +
                   '</div>' +
                 '</div>' +
