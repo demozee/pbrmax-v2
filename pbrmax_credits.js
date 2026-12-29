@@ -316,9 +316,12 @@
     st.purchasedCredits += principal;
     st.bonusCredits += bonus;
     st.balance = st.purchasedCredits + st.bonusCredits;
+    var curLang = '';
+    try { curLang = localStorage.getItem('pbrmax.lang.v1') || ''; } catch (_) {}
+    var isIntlPaid = Boolean(usdPaid) || st.region === 'intl' || curLang === 'en' || curLang === 'ja';
     var paidLabel = usdPaid
       ? ('实付 $' + formatMoneyAmt(usdPaid) + ' USD')
-      : (cnyPaid ? ('实付 ¥' + formatMoneyAmt(cnyPaid)) : '');
+      : (cnyPaid ? (isIntlPaid ? ('实付 $' + formatMoneyAmt(Math.round((Number(cnyPaid) / 7.2) * 100) / 100) + ' USD') : ('实付 ¥' + formatMoneyAmt(cnyPaid))) : '');
     var note = paidLabel
       ? (paidLabel + (bonus > 0 ? (' · 含赠 ' + bonus.toLocaleString('en-US') + ' 积分') : '') + ' · 永久有效 · 联系客服按实付开票')
       : '永久有效';

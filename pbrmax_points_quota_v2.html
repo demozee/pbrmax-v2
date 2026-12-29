@@ -473,7 +473,7 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
           <button type="button" class="pms-custom-cta" id="custom-buy-btn">立即购买</button>
         </div>
       </div>
-      <p class="notice" id="notice-line"><svg width="15" height="15" aria-hidden="true" data-iconoir="info-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.5V16.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 7.51L12.01 7.49889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="notice-txt">已认证账号可不限次购买 · 充值后不支持退款、提现或转赠 · 如需开票请联系工作人员按实付金额办理。</span></p>
+      <p class="notice" id="notice-line"><svg width="15" height="15" aria-hidden="true" data-iconoir="info-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.5V16.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 7.51L12.01 7.49889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="notice-txt">所有已注册账号均可自由充值（无次数限制）· 充值后不支持退款、提现或转赠 · 如需开票请联系工作人员按实付金额办理。</span></p>
       <section class="pms-notes" id="faq-section">
         <h2 id="faq-title">常见问题</h2>
         <details>
@@ -487,7 +487,7 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
         </details>
         <details>
           <summary id="faq-q3">购买资格与开票说明？</summary>
-          <p id="faq-a3">已认证的个人、企业及工作室账号均可不限次购买（未认证账号需先完成认证）；充值后不支持退款、提现或转赠。本版本暂不接自助开票，可在「<button type="button" id="to-ledger">积分明细与开票</button>」查看实付记录并联系工作人员协助按实付金额开票，赠分与积分消费部分不重复开票。</p>
+          <p id="faq-a3">所有已注册账号均可自由充值购买，无次数限制；个人空间采购非商业素材免实名认证，完成企业主体认证后即可采购商业项目授权并开具专票。充值后不支持退款、提现或转赠。本版本暂不接自助开票，可在「<button type="button" id="to-ledger">积分明细与开票</button>」查看实付记录并联系工作人员协助按实付金额开票，赠分与积分消费部分不重复开票。</p>
         </details>
       </section>
     </section>
@@ -853,7 +853,7 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
             : ('已切换为跨币种支付：将按 ' + activeAmtStr + ' 重新拉起三方支付单，订单表如实记录最终实付币种与金额，用于对账与人工开票。')) + '</div>'
         : '') +
       '<div class="pay-auth-row">' +
-        '<span class="pay-auth-ok">✓ ' + (isEn ? 'Verified account · Unlimited top-ups' : '已认证账号 · 支持不限次购买') + '</span>' +
+        '<span class="pay-auth-ok">✓ ' + (isEn ? 'Unlimited top-ups · Credits never expire' : (state.lang==='ja' ? '回数制限なし · クレジット無期限' : '自由充值 · 无次数限制')) + '</span>' +
         '<span>' + (isEn ? 'Server-verified credits' : '积分由服务端按配置核算') + '</span>' +
       '</div>' +
       '<div class="pay-ft">' +
@@ -922,8 +922,10 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
   function applyLang(lang) {
     state.lang = ['en','ja'].includes(lang)?lang:'zh';
     var isEn = state.lang === 'en';
+    var isIntl = (state.lang === 'en' || state.lang === 'ja');
+    if (isIntl) state.usd = true;
     document.documentElement.lang = state.lang==='zh'?'zh-CN':state.lang;
-    document.title = isEn ? 'PBRMAX · Credit Plans' : 'PBRMAX · 积分方案';
+    document.title = isEn ? 'PBRMAX · Credit Plans' : (state.lang==='ja' ? 'PBRMAX · クレジットプラン' : 'PBRMAX · 积分方案');
     document.querySelectorAll('[data-lang]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-lang') === state.lang);
     });
@@ -956,11 +958,13 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
     el('custom-in').placeholder = isEn ? 'Positive integer only' : '输入正整数金额';
     el('custom-buy-btn').textContent = isEn ? 'Buy Now' : state.lang==='ja'?'購入する':'立即购买';
     el('notice-txt').textContent = isEn
-      ? 'Verified accounts enjoy unlimited top-ups · Non-refundable & non-transferable · Contact support for paid-amount invoicing.'
-      : '已认证账号可不限次购买 · 充值后不支持退款、提现或转赠 · 如需开票请联系工作人员按实付金额办理。';
+      ? 'All registered accounts enjoy unlimited top-ups · Non-refundable & non-transferable · Contact support for paid-amount invoicing.'
+      : (state.lang==='ja'
+        ? '全アカウント回数制限なし · 返金・譲渡不可 · 海外決済は USD 統一（¥ 表記との混同防止）'
+        : '所有已注册账号均可自由充值（无次数限制）· 充值后不支持退款、提现或转赠 · 如需开票请联系工作人员按实付金额办理。');
 
     // FAQ
-    el('faq-title').textContent = isEn ? 'FAQ' : '常见问题';
+    el('faq-title').textContent = isEn ? 'FAQ' : (state.lang==='ja' ? 'よくある質問' : '常见问题');
     el('faq-q1').textContent = isEn ? 'How do fixed packs differ from custom top-ups?' : '固定充值包加赠与自定义金额有什么区别？';
     el('faq-a1a').textContent = isEn
       ? 'The 4 fixed packs ($18 / $180 / $900 / $1,800 USD, or ¥100 / ¥1,000 / ¥5,000 / ¥10,000 CNY) earn +5%, +10%, +15%, and +20% bonus credits (~5%–17% effective savings). No extra cart discounts apply.'
@@ -974,8 +978,8 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
       : '充值及加赠积分永久有效（官方赛事/活动赠分有效期以具体活动为准）；消费时优先扣除赠送积分；已购资产永久可下载。海外用积分部分抵扣补差时，剩余法币应付金额不得低于 $1.00 USD（积分充足时支持 0 元全额抵扣）。';
     el('faq-q3').textContent = isEn ? 'Eligibility and invoicing policy?' : '购买资格与开票说明？';
     el('faq-a3').innerHTML = isEn
-      ? 'Verified personal, enterprise, and studio accounts may top up without limit. Credits are non-refundable, non-withdrawable, and non-transferable. Self-service invoicing is not enabled in this release — view records in "<button type="button" id="to-ledger">History & Invoices</button>" and contact support to invoice the actual paid amount (bonus and credit spends are not invoiced separately).'
-      : '已认证的个人、企业及工作室账号均可不限次购买（未认证账号需先完成认证）；充值后不支持退款、提现或转赠。本版本暂不接自助开票，可在「<button type="button" id="to-ledger">积分明细与开票</button>」查看实付记录并联系工作人员协助按实付金额开票，赠分与积分消费部分不重复开票。';
+      ? 'All registered accounts may top up without limit. Personal non-commercial purchases require no ID verification; complete enterprise verification for commercial licenses and VAT invoicing. Credits are non-refundable, non-withdrawable, and non-transferable. Self-service invoicing is not enabled in this release — view records in "<button type="button" id="to-ledger">History & Invoices</button>" and contact support to invoice the actual paid amount.'
+      : '所有已注册账号均可自由充值购买，无次数限制；个人空间采购非商业素材免实名认证，完成企业主体认证后即可采购商业项目授权并开具专票。充值后不支持退款、提现或转赠。本版本暂不接自助开票，可在「<button type="button" id="to-ledger">积分明细与开票</button>」查看实付记录并联系工作人员协助按实付金额开票，赠分与积分消费部分不重复开票。';
     el('to-ledger').onclick = openLedgerShortcut;
 
     // Enterprise / Studio
@@ -1081,7 +1085,7 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
   document.querySelectorAll('[data-lang]').forEach(function (b) {
     b.onclick = function () {
       var nextLang = b.getAttribute('data-lang');
-      state.usd = (nextLang === 'en');
+      state.usd = (nextLang === 'en' || nextLang === 'ja');
       applyLang(nextLang);
     };
   });
@@ -1155,7 +1159,7 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
     var d = e.data || {};
     if (e.source===window.parent && d.type === 'pbrmax-points-init') {
       state.accountType=d.accountType;
-      state.usd=(d.lang === 'en') || (d.region === 'intl');
+      state.usd=(d.lang === 'en' || d.lang === 'ja') || (d.region === 'intl');
       state.purchased=d.purchased??d.balance??0;
       state.bonus=d.bonus??0;
       state.ledger=d.ledger||[];

@@ -33,6 +33,9 @@
       id: 'PBRMAX-CIP-2026-0041',
       certScope: 'standard',
       issuedAt: '2026-12-08 14:22',
+      issuedTs: Date.now() - 86400000,
+      projectEditCount: 0,
+      projectLocked: false,
       licenseType: 'enterprise',
       provenance: 'clean_ip',
       holderName: '深空互动娱乐有限公司',
@@ -43,6 +46,14 @@
       hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
     }
   ];
+
+  function canEditCertificateProject(cert) {
+    if (!cert || cert.licenseType !== 'enterprise') return false;
+    if (cert.projectLocked) return false;
+    if ((cert.projectEditCount || 0) >= 1) return false;
+    if (cert.issuedTs && (Date.now() - cert.issuedTs) > 7 * 86400000) return false;
+    return true;
+  }
 
   function healSampleImg(src) {
     return typeof src === 'string' ? src : '';
@@ -330,9 +341,10 @@
     renderDrawer();
   }
 
-  function buyNow(item) {
+  function buyNow(item, opts) {
     if (!item) return;
     if (item.priceTier === 'ip') { openIpInquiry(item); return; }
+    var isAddProj = Boolean(opts && opts.additionalProject);
     directBuyItem = {
       id: item.id,
       name: item.name,
@@ -344,7 +356,8 @@
       tierLabel: item.tierLabel || 'PBRMAX 扫描级',
       provenance: item.tier === 'gen' ? 'ai_assisted' : 'clean_ip',
       spec: item.spec || '8K PBR',
-      isDailyFree: !!item.isDailyFree
+      isDailyFree: !!item.isDailyFree,
+      _additionalProject: isAddProj
     };
     openCart(true);
   }
@@ -387,8 +400,9 @@
     var activeList = cartTab === 'inquiry' ? inqItems : payItems;
     var calc = calcTotals(payItems, st);
 
+    var isAddProjDirect = Boolean(isDirect && directBuyItem && directBuyItem._additionalProject);
     var headerHtml = '<div class="pco-head">' +
-      '<div style="font-size:15px;font-weight:600;color:#FFFFFF">' + (isDirect ? '确认结算' : '购物车') + (cart.length ? (' <span style="font-family:Geist Mono,monospace;font-size:12.5px;color:#7A7A7A;font-weight:500">' + cart.length + '</span>') : '') + '</div>' +
+      '<div style="font-size:15px;font-weight:600;color:#FFFFFF;display:flex;align-items:center;gap:8px">' + (isDirect ? (isAddProjDirect ? '为新项目追加授权' : '确认结算') : '购物车') + (cart.length ? (' <span style="font-family:Geist Mono,monospace;font-size:12.5px;color:#7A7A7A;font-weight:500">' + cart.length + '</span>') : '') + '</div>' +
       '<div style="display:flex;align-items:center;gap:8px">' +
         (!isDirect && activeList.length ? '<button type="button" id="pco-clear" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:11.5px;cursor:pointer">清空</button>' : '') +
         '<button type="button" id="pco-close" aria-label="关闭" style="width:28px;height:28px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:15px;cursor:pointer">×</button>' +
@@ -448,6 +462,28 @@
     var shortFall = Math.max(0, calc.finalTotal - st.balance);
     var remainBal = Math.max(0, st.balance - calc.finalTotal);
     var freeCnt = calc.items.filter(function (x) { return x.unitPrice === 0; }).length;
+    var projFieldHtml = '';
+    if (cartTab === 'pay' && isEnt && payItems.some(function (x) { return !x.noCertificate; })) {
+      var existProjs = [];
+      loadCerts(true).forEach(function (c) {
+        if (c && c.projectName && existProjs.indexOf(c.projectName) === -1) existProjs.push(c.projectName);
+      });
+      var defProjVal = isAddProjDirect ? '' : ((st.enterpriseProfile && st.enterpriseProfile.activeProject) || existProjs[0] || '');
+      var escProj = function (s) { return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+      projFieldHtml = '<div style="margin-top:4px;padding:12px 14px;border-radius:10px;background:#161616;border:1px solid #2A2A2A;display:flex;flex-direction:column;gap:8px">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+          '<label for="pco-proj-input" style="font-size:12px;font-weight:600;color:#E5E5E5">' + (isAddProjDirect ? '绑定新商业项目名称 *' : '授权绑定项目名称') + '</label>' +
+          (isAddProjDirect ? '<span style="font-size:10.5px;padding:1px 6px;border-radius:999px;border:1px solid #2FB1FF;color:#2FB1FF">追加授权</span>' : '') +
+        '</div>' +
+        '<input id="pco-proj-input" type="text" value="' + escProj(defProjVal) + '" placeholder="如：仙侠项目 B · UE5（可留空后续绑定）" style="width:100%;height:34px;padding:0 10px;border-radius:7px;border:1px solid #363636;background:#0F0F0F;color:#FFFFFF;font-size:12.5px;outline:none" />' +
+        (existProjs.length
+          ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + existProjs.slice(0, 4).map(function (pn) {
+              return '<button type="button" data-pco-pick-proj="' + escProj(pn) + '" style="height:22px;padding:0 8px;border-radius:999px;border:1px solid #333333;background:#1E1E1E;color:#B8B8B8;font-size:11px;cursor:pointer">' + escProj(pn) + '</button>';
+            }).join('') + '</div>'
+          : '') +
+        '<div style="font-size:11px;color:#808080">签发正式授权书后 7 天内支持自助修正 1 次，逾期锁定。</div>' +
+      '</div>';
+    }
     var footHtml = '';
     if (cartTab === 'inquiry' && inqItems.length) {
       footHtml = '<div class="pco-foot">' +
@@ -459,6 +495,7 @@
       '</div>';
     } else if (cartTab === 'pay' && payItems.length) {
       footHtml = '<div class="pco-foot">' +
+        projFieldHtml +
         '<div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#A1A1A1">' +
           '<div class="pco-row"><span>当前余额</span><span style="font-family:Geist Mono,monospace;color:#C6C6C6">' + st.balance.toLocaleString('en-US') + ' 积分</span></div>' +
           '<div class="pco-row"><span>本次扣减（共 ' + payItems.length + ' 件' + (freeCnt ? (' · 含限免 ' + freeCnt + ' 件') : '') + '）</span><span class="pco-y">' + (calc.finalTotal > 0 ? ('-' + calc.finalTotal.toLocaleString('en-US')) : '0') + ' 积分</span></div>' +
@@ -482,6 +519,12 @@
     });
     box.querySelectorAll('[data-pco-rm]').forEach(function (b) {
       b.onclick = function () { removeFromCart(b.getAttribute('data-pco-rm')); };
+    });
+    box.querySelectorAll('[data-pco-pick-proj]').forEach(function (b) {
+      b.onclick = function () {
+        var inp = box.querySelector('#pco-proj-input');
+        if (inp) { inp.value = b.getAttribute('data-pco-pick-proj') || ''; inp.focus(); }
+      };
     });
     var topupBtn = box.querySelector('#pco-go-topup');
     if (topupBtn) {
@@ -575,11 +618,16 @@
           if (isEnt && certEligible.length) {
             var ep = latest.enterpriseProfile || {};
             var holderName = ep.company || '深空互动娱乐有限公司';
-            var projectName = ep.activeProject || '唐代雨后废墟 · UE5';
+            var projInputEl = box.querySelector('#pco-proj-input');
+            var typedProj = projInputEl ? String(projInputEl.value || '').trim() : '';
+            var projectName = typedProj || (isAddProjDirect ? '待补充新项目' : (ep.activeProject || '唐代雨后废墟 · UE5'));
             var certPaid = certEligible.reduce(function (s, x) { return s + (x.unitPrice || 0); }, 0);
             var cert = {
               id: 'PBRMAX-CIP-' + crypto.randomUUID().slice(0,12).toUpperCase(),
               issuedAt: nowStr(),
+              issuedTs: Date.now(),
+              projectEditCount: 0,
+              projectLocked: false,
               licenseType: 'enterprise',
               provenance: 'clean_ip',
               holderName: holderName,
@@ -978,12 +1026,19 @@
     var certs = loadCerts(true);
     var target = certs.find(function (c) { return c.id === certId; });
     if (!target) return null;
+    if (!canEditCertificateProject(target)) {
+      toast('该授权书项目归属已锁定（7 天内仅支持自助修正 1 次），如需立项更名请提交工单人工审核');
+      return null;
+    }
     target.projectName = projectName.trim();
+    target.projectEditCount = (target.projectEditCount || 0) + 1;
+    target.projectLocked = true;
+    target.projectEditedAt = nowStr();
     saveCerts(certs);
     const assets=loadOwned('enterprise');
     for(const asset of assets)if(asset.certId===certId)asset.projectName=target.projectName;
     saveOwned(assets,'enterprise');
-    toast('已更新授权项目为「' + target.projectName + '」');
+    toast('已锁定授权项目为「' + target.projectName + '」（后续更名请提工单留痕）');
     return target;
   }
 
@@ -1049,6 +1104,7 @@
     getCart: loadCart,
     getOwnedItems: loadOwned,
     updateCertificateProject: updateCertificateProject,
+    canEditCertificateProject: canEditCertificateProject,
     issueSceneBomCertificate: issueSceneBomCertificate,
     isOwned: isOwned,
     addToCart: addToCart,
