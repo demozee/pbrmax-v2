@@ -278,9 +278,9 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 }
 .prof-ov.open { display: flex; }
 .prof-dlg {
-  width: min(480px, 94vw); border-radius: 12px;
+  width: min(500px, 94vw); max-height: 88vh; border-radius: 12px;
   background: #141414; border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 28px 80px rgba(0,0,0,0.88); overflow: hidden;
+  box-shadow: 0 28px 80px rgba(0,0,0,0.88); overflow-y: auto;
 }
 .prof-hd {
   padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -841,20 +841,90 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
     </div>
   </div>
 
-  <!-- Project Binding Modal (replaces native window.prompt) -->
+  <!-- Enterprise Profile & Verification Lock Modal (strictly isolated from personal profile) -->
+  <div class="prof-ov" id="ent-edit-ov" role="dialog" aria-modal="true" aria-labelledby="ent-edit-title">
+    <div class="prof-dlg">
+      <div class="prof-hd">
+        <strong id="ent-edit-title">企业资料与认证信息</strong>
+        <button type="button" class="ma-mcp-x" id="ent-edit-close" aria-label="关闭">×</button>
+      </div>
+      <div class="prof-bd" id="ent-edit-main">
+        <div style="background:#121212;border:1px solid #262626;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#FFFFFF">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              <span>已认证主体与授权项目（已锁定）</span>
+            </span>
+            <button type="button" id="ent-open-chg-btn" style="font-size:11.5px;color:#2FB1FF;background:none;border:none;padding:0;cursor:pointer;white-space:nowrap">申请变更主体 / 项目 →</button>
+          </div>
+          <div style="display:grid;grid-template-columns:108px minmax(0,1fr);gap:6px 10px;font-size:12px">
+            <span style="color:#808080">企业全称</span>
+            <span id="ent-ro-name" style="color:#E5E5E5;font-weight:500"></span>
+            <span style="color:#808080">信用代码 / 税号</span>
+            <span id="ent-ro-code" style="color:#D4D4D4;font-family:var(--mono);font-variant-numeric:tabular-nums"></span>
+            <span style="color:#808080">已绑定商用项目</span>
+            <div id="ent-ro-projs" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+          </div>
+          <div id="ent-ro-pending" hidden style="font-size:11.5px;color:#2FB1FF;padding-top:4px;border-top:1px solid #222222"></div>
+          <div style="font-size:11px;color:#7A7A7A;line-height:1.45">认证通过后企业主体与授权项目不可自助修改；涉及更名或变更须提交证明材料重新审核留痕。</div>
+        </div>
+        <form id="ent-edit-form" style="display:flex;flex-direction:column;gap:12px">
+          <div class="prof-field"><label for="ee-intro">企业简介 / 业务方向（展示信息）</label><input id="ee-intro" class="prof-input" type="text" placeholder="例如：3A 游戏与影视 PBR 资产制作团队" /></div>
+          <div class="prof-field"><label for="ee-city">所在城市</label><input id="ee-city" class="prof-input" type="text" placeholder="例如：上海 · 中国" /></div>
+          <div class="prof-field"><label for="ee-website">企业官网</label><input id="ee-website" class="prof-input" type="text" placeholder="例如：deepspace.studio" /></div>
+          <div class="prof-field"><label for="ee-email">专票与授权书接收邮箱</label><input id="ee-email" class="prof-input" type="email" placeholder="例如：finance@deepspace.studio" /></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+            <button type="button" class="act-btn" id="ent-edit-cancel">取消</button>
+            <button type="submit" class="act-btn ws" style="background:#FFFFFF;color:#000000;border-color:#FFFFFF">保存展示信息</button>
+          </div>
+        </form>
+      </div>
+      <div class="prof-bd" id="ent-edit-chg" hidden>
+        <button type="button" id="ent-chg-back" style="align-self:flex-start;font-size:12px;color:#A3A3A3;background:none;border:none;padding:0;cursor:pointer">← 返回企业资料</button>
+        <div style="font-size:12px;color:#A3A3A3;line-height:1.5">提交后将进入 <strong style="color:#FFFFFF">1–2 个工作日人工审核</strong>。审核期间原认证主体与已签发授权书保持有效且不可覆盖。</div>
+        <div class="prof-field">
+          <label for="ent-chg-type">变更类型 *</label>
+          <select id="ent-chg-type" class="prof-input">
+            <option value="企业工商更名（信用代码不变）">企业工商更名（信用代码不变）</option>
+            <option value="授权项目立项更名">授权项目立项更名</option>
+            <option value="企业管理员交接">企业管理员交接</option>
+          </select>
+        </div>
+        <div class="prof-field"><label for="ent-chg-val">拟变更目标信息 *</label><input id="ent-chg-val" class="prof-input" type="text" placeholder="填写新企业全称 / 新项目名称 / 新管理员姓名及手机" /></div>
+        <div class="prof-field"><label for="ent-chg-reason">变更原因说明 *</label><input id="ent-chg-reason" class="prof-input" type="text" placeholder="例如：公司工商变更完成，统一社会信用代码不变" /></div>
+        <div class="prof-field">
+          <label>证明材料（核准变更通知书 / 公章更名函）*</label>
+          <button type="button" id="ent-chg-file-btn" style="height:40px;padding:0 12px;border-radius:8px;border:1px dashed #3A3A3A;background:#0F0F0F;color:#B8B8B8;font-size:12px;text-align:left;cursor:pointer">点击上传 PDF 或加盖公章扫描件（演示可一键附带）</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+          <button type="button" class="act-btn" id="ent-chg-cancel">返回</button>
+          <button type="button" class="act-btn ws" id="ent-chg-submit" style="background:#FFFFFF;color:#000000;border-color:#FFFFFF">提交变更申请</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Project Change Application Modal (never mutates issued certs directly) -->
   <div class="ma-mcp-ov" id="ma-proj-ov" role="dialog" aria-modal="true" aria-labelledby="ma-proj-title">
     <div class="ma-mcp-card" style="max-width:460px">
       <div class="ma-mcp-hd">
-        <strong id="ma-proj-title">修正授权绑定项目（限 1 次）</strong>
+        <strong id="ma-proj-title">提交授权项目变更申请</strong>
         <button type="button" class="ma-mcp-x" id="ma-proj-close" aria-label="关闭">×</button>
       </div>
       <div class="ma-mcp-bd" style="display:flex;flex-direction:column;gap:12px">
-        <div style="font-size:12px;color:#A3A3A3;line-height:1.55">下单后 <strong style="color:#FFFFFF">7 天内可自助修正 1 次</strong>项目名称，确认后即锁定不可转给其他项目；如后续立项更名，请提工单人工审核留痕。</div>
-        <div id="ma-proj-picks" style="display:flex;flex-wrap:wrap;gap:6px"></div>
-        <input id="ma-proj-in" type="text" placeholder="输入具体商用项目名称（如：仙侠项目 B · UE5）" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #363636;background:#0F0F0F;color:#FFFFFF;font-size:13px;outline:none" />
+        <div style="padding:10px 12px;border-radius:8px;background:#121212;border:1px solid #262626;font-size:12px;color:#A3A3A3">
+          当前已锁定项目：<strong id="ma-proj-cur" style="color:#FFFFFF"></strong>
+        </div>
+        <div style="font-size:12px;color:#A3A3A3;line-height:1.5">授权书签发后<strong style="color:#FFFFFF">不可自助修改</strong>；提交变更申请与证明材料后，由法务在 1–2 个工作日内审核并补充签发更名凭证。</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px" id="ma-proj-reasons">
+          <button type="button" data-proj-reason="项目立项更名" class="act-btn ws" style="height:26px;font-size:11.5px;background:#FFFFFF;color:#000000">项目立项更名</button>
+          <button type="button" data-proj-reason="下单录入勘误" class="act-btn" style="height:26px;font-size:11.5px">下单录入勘误</button>
+        </div>
+        <input id="ma-proj-in" type="text" placeholder="输入变更后的商用项目名称（如：唐代雨后废墟 · 正式定名）" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #363636;background:#0F0F0F;color:#FFFFFF;font-size:13px;outline:none" />
+        <button type="button" id="ma-proj-doc-btn" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px dashed #3A3A3A;background:#0F0F0F;color:#B8B8B8;font-size:12px;text-align:left;cursor:pointer">＋ 上传项目更名说明函（公章版 PDF）</button>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
           <button type="button" class="act-btn" id="ma-proj-cancel">取消</button>
-          <button type="button" class="act-btn ws" id="ma-proj-save" style="background:#FFFFFF;color:#000000;border-color:#FFFFFF">确认并锁定</button>
+          <button type="button" class="act-btn ws" id="ma-proj-save" style="background:#FFFFFF;color:#000000;border-color:#FFFFFF">提交变更申请</button>
         </div>
       </div>
     </div>
@@ -1008,7 +1078,85 @@ function openWorkshopWith(assetOrId) {
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  var ENT_PROF_KEY = 'pbrmax.enterprise.profile.v1';
+  var ENT_CHG_KEY = 'pbrmax.enterprise.changeReq.v1';
+  var CERT_CHG_KEY = 'pbrmax.cert.changeReq.v1';
+  var DEFAULT_ENT_PROF = {
+    intro: '企业级 PBR 扫描与项目商用授权空间',
+    city: '上海 · 中国',
+    website: 'deepspace.studio',
+    invoiceEmail: 'finance@deepspace.studio'
+  };
+  function loadEntProfile() {
+    try {
+      var raw = localStorage.getItem(ENT_PROF_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return Object.assign({}, DEFAULT_ENT_PROF, parsed);
+      }
+    } catch (_) {}
+    return Object.assign({}, DEFAULT_ENT_PROF);
+  }
+  function saveEntProfile(p) {
+    try { localStorage.setItem(ENT_PROF_KEY, JSON.stringify(p)); } catch (_) {}
+  }
+  function loadEntChangeReq() {
+    try { return JSON.parse(localStorage.getItem(ENT_CHG_KEY) || 'null'); } catch (_) { return null; }
+  }
+  function loadCertChangeMap() {
+    try { return JSON.parse(localStorage.getItem(CERT_CHG_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  var entChgFileAttached = false;
+  function openEntEditModal(showChange) {
+    var ep = loadEntProfile();
+    var ec = (window.PBRMAX_ENTERPRISE && window.PBRMAX_ENTERPRISE.getCert) ? window.PBRMAX_ENTERPRISE.getCert() : {};
+    var crState = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
+    var coName = ec.entityName || (crState && crState.enterpriseProfile && crState.enterpriseProfile.company) || '深空互动娱乐有限公司';
+    var coCode = ec.creditCode || (crState && crState.enterpriseProfile && crState.enterpriseProfile.creditCode) || '91310104MA1FR8X29B';
+    document.getElementById('ent-ro-name').textContent = coName;
+    document.getElementById('ent-ro-code').textContent = coCode;
+    var certs = (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.getCertificates) ? window.PBRMAX_CHECKOUT.getCertificates() : [];
+    var projs = [];
+    certs.forEach(function (c) { if (c.projectName && projs.indexOf(c.projectName) === -1) projs.push(c.projectName); });
+    var projBox = document.getElementById('ent-ro-projs');
+    if (projBox) {
+      projBox.innerHTML = projs.length
+        ? projs.map(function (p) { return '<span style="font-size:11px;padding:2px 8px;border-radius:999px;background:#1E1E1E;border:1px solid #333333;color:#D4D4D4">' + escHtml(p) + '</span>'; }).join('')
+        : '<span style="color:#7A7A7A">暂未绑定商用项目</span>';
+    }
+    var pend = loadEntChangeReq();
+    var pendEl = document.getElementById('ent-ro-pending');
+    var openChgBtn = document.getElementById('ent-open-chg-btn');
+    if (pendEl) {
+      if (pend && pend.status === 'pending') {
+        pendEl.hidden = false;
+        pendEl.textContent = '审核中申请：' + pend.type + ' → ' + pend.target + '（' + pend.submittedAt + ' 提交，1–2 个工作日处理）';
+      } else {
+        pendEl.hidden = true;
+      }
+    }
+    if (openChgBtn) openChgBtn.textContent = (pend && pend.status === 'pending') ? '重新提交变更申请 →' : '申请变更主体 / 项目 →';
+    document.getElementById('ee-intro').value = ep.intro || '';
+    document.getElementById('ee-city').value = ep.city || '';
+    document.getElementById('ee-website').value = ep.website || '';
+    document.getElementById('ee-email').value = ep.invoiceEmail || '';
+    entChgFileAttached = false;
+    var fBtn = document.getElementById('ent-chg-file-btn');
+    if (fBtn) { fBtn.textContent = '点击上传 PDF 或加盖公章扫描件（演示可一键附带）'; fBtn.style.borderColor = '#3A3A3A'; fBtn.style.color = '#B8B8B8'; }
+    document.getElementById('ent-edit-main').hidden = Boolean(showChange);
+    document.getElementById('ent-edit-chg').hidden = !showChange;
+    document.getElementById('ent-edit-title').textContent = showChange ? '提交主体 / 项目变更申请' : '企业资料与认证信息';
+    document.getElementById('ent-edit-ov').classList.add('open');
+  }
+  function closeEntEditModal() {
+    var ov = document.getElementById('ent-edit-ov');
+    if (ov) ov.classList.remove('open');
+  }
   function openEditProfileModal() {
+    if (getSpaceMode() === 'enterprise') {
+      openEntEditModal(false);
+      return;
+    }
     var prof = loadSelfProfile();
     document.getElementById('pe-name').value = prof.name || '';
     document.getElementById('pe-headline').value = prof.headline || '';
@@ -1045,11 +1193,12 @@ function openWorkshopWith(assetOrId) {
 
     var metaEl = document.getElementById('ma-meta-list');
     if (metaEl) {
+      var entProf = isEnt ? loadEntProfile() : null;
       var rows = isEnt
         ? [
-            { ico: 'briefcase', txt: '企业级 PBR 扫描与项目商用授权空间', empty: false },
-            { ico: 'globe', txt: prof.city || '上海 · 中国', empty: false },
-            { ico: 'link', txt: prof.website || 'pbrmax.cn/enterprise', empty: false }
+            { ico: 'briefcase', txt: entProf.intro || '企业级 PBR 扫描与项目商用授权空间', empty: false },
+            { ico: 'globe', txt: entProf.city || '上海 · 中国', empty: false },
+            { ico: 'link', txt: entProf.website || 'deepspace.studio', empty: false }
           ]
         : [
             { ico: 'info', txt: prof.headline || '添加头衔或创作方向', empty: !prof.headline },
@@ -1085,8 +1234,9 @@ function openWorkshopWith(assetOrId) {
       var vb = document.getElementById('ma-creator-btn');
       if (isEnt) {
         var ec = (window.PBRMAX_ENTERPRISE && window.PBRMAX_ENTERPRISE.getCert) ? window.PBRMAX_ENTERPRISE.getCert() : {};
+        var entPend = loadEntChangeReq();
         if (vt) vt.textContent = '企业主体 · 已认证';
-        if (vp) vp.textContent = (ec.entityName || '深空互动娱乐有限公司') + (ec.creditCode ? (' · 信用代码 ' + ec.creditCode) : '') + '，享商用项目授权与专票服务。';
+        if (vp) vp.textContent = (ec.entityName || '深空互动娱乐有限公司') + (ec.creditCode ? (' · 信用代码 ' + ec.creditCode) : '') + '，享商用项目授权与专票服务。' + (entPend && entPend.status === 'pending' ? '（主体/项目变更申请审核中）' : '');
         if (vb) {
           vb.hidden = true;
           vb.onclick = null;
@@ -1819,9 +1969,13 @@ function openWorkshopWith(assetOrId) {
                 '<div class="tbl-num-sub">' + c.issuedAt + '</div>' +
               '</div>' +
               '<div class="row-acts">' +
-                (canEdit
-                  ? '<button type="button" class="act-btn" data-cert-proj="' + c.id + '">修正项目（限1次）</button>'
-                  : '<button type="button" class="act-btn" data-cert-locked="' + c.id + '" style="color:var(--t3)">已锁定项目</button>') +
+                (function () {
+                  var chgReq = loadCertChangeMap()[c.id];
+                  if (chgReq && chgReq.status === 'pending') {
+                    return '<button type="button" class="act-btn" data-cert-chg-pending="' + c.id + '" style="color:#2FB1FF">变更审核中</button>';
+                  }
+                  return '<button type="button" class="act-btn" data-cert-proj="' + c.id + '">申请变更项目</button>';
+                })() +
                 '<button type="button" class="act-btn ws" data-cert-view="' + c.id + '">' + (isBom ? '查看场景证书' : '下载证书') + '</button>' +
               '</div>' +
             '</div>';
@@ -1844,10 +1998,12 @@ function openWorkshopWith(assetOrId) {
             if (found && window.PBRMAX_CHECKOUT) window.PBRMAX_CHECKOUT.openCertificateModal(found, false);
           };
         });
-        box.querySelectorAll('[data-cert-locked]').forEach(function (b) {
+        box.querySelectorAll('[data-cert-chg-pending]').forEach(function (b) {
           b.onclick = function (e) {
             e.stopPropagation();
-            toast('项目归属已锁定（7 天内限自助修正 1 次），如需立项更名请提工单留痕变更');
+            var cid = b.getAttribute('data-cert-chg-pending');
+            var req = loadCertChangeMap()[cid];
+            toast(req ? ('项目变更申请审核中：拟变更为「' + req.target + '」（1–2 个工作日）') : '项目变更申请审核中');
           };
         });
         box.querySelectorAll('[data-cert-proj]').forEach(function (b) {
@@ -2157,49 +2313,138 @@ function openWorkshopWith(assetOrId) {
     openMcpShare({ kind: 'batch', items: chosen });
   };
   var projModalCertId = '';
+  var projModalReason = '项目立项更名';
+  var projModalDocAttached = false;
   function closeProjectModal() {
     projModalCertId = '';
     var ov = document.getElementById('ma-proj-ov');
     if (ov) ov.classList.remove('open');
   }
-  function openProjectModal(certId, curName, picks) {
+  function openProjectModal(certId, curName) {
     projModalCertId = certId;
+    projModalReason = '项目立项更名';
+    projModalDocAttached = false;
     var ov = document.getElementById('ma-proj-ov');
     var inp = document.getElementById('ma-proj-in');
-    var boxP = document.getElementById('ma-proj-picks');
+    var curEl = document.getElementById('ma-proj-cur');
+    var docBtn = document.getElementById('ma-proj-doc-btn');
     if (!ov || !inp) return;
-    inp.value = curName || '';
-    if (boxP) {
-      boxP.innerHTML = (picks || []).map(function (pn) {
-        var safe = String(pn).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-        return '<button type="button" data-proj-pick="' + safe + '" style="height:24px;padding:0 10px;border-radius:999px;border:1px solid #363636;background:#1A1A1A;color:#C8C8C8;font-size:11.5px;cursor:pointer">' + safe + '</button>';
-      }).join('');
-      boxP.querySelectorAll('[data-proj-pick]').forEach(function (btn) {
-        btn.onclick = function () { inp.value = btn.getAttribute('data-proj-pick') || ''; inp.focus(); };
-      });
-    }
+    if (curEl) curEl.textContent = curName || '未绑定项目';
+    inp.value = '';
+    if (docBtn) { docBtn.textContent = '＋ 上传项目更名说明函（公章版 PDF）'; docBtn.style.borderColor = '#3A3A3A'; docBtn.style.color = '#B8B8B8'; }
+    ov.querySelectorAll('[data-proj-reason]').forEach(function (btn, idx) {
+      var act = idx === 0;
+      btn.style.background = act ? '#FFFFFF' : '';
+      btn.style.color = act ? '#000000' : '';
+    });
     ov.classList.add('open');
-    setTimeout(function () { inp.focus(); inp.select(); }, 30);
+    setTimeout(function () { inp.focus(); }, 30);
+  }
+  var entOvEl = document.getElementById('ent-edit-ov');
+  if (entOvEl) {
+    entOvEl.onclick = function (e) { if (e.target === entOvEl) closeEntEditModal(); };
+    document.getElementById('ent-edit-close').onclick = closeEntEditModal;
+    document.getElementById('ent-edit-cancel').onclick = closeEntEditModal;
+    document.getElementById('ent-open-chg-btn').onclick = function () {
+      document.getElementById('ent-edit-main').hidden = true;
+      document.getElementById('ent-edit-chg').hidden = false;
+      document.getElementById('ent-edit-title').textContent = '提交主体 / 项目变更申请';
+    };
+    var goBackEnt = function () {
+      document.getElementById('ent-edit-main').hidden = false;
+      document.getElementById('ent-edit-chg').hidden = true;
+      document.getElementById('ent-edit-title').textContent = '企业资料与认证信息';
+    };
+    document.getElementById('ent-chg-back').onclick = goBackEnt;
+    document.getElementById('ent-chg-cancel').onclick = goBackEnt;
+    document.getElementById('ent-chg-file-btn').onclick = function () {
+      entChgFileAttached = true;
+      this.textContent = '✓ 已附带：工商更名核准通知书_公章版.pdf';
+      this.style.borderColor = '#33CD96';
+      this.style.color = '#33CD96';
+    };
+    document.getElementById('ent-edit-form').onsubmit = function (e) {
+      e.preventDefault();
+      var ep = loadEntProfile();
+      ep.intro = (document.getElementById('ee-intro').value || '').trim() || DEFAULT_ENT_PROF.intro;
+      ep.city = (document.getElementById('ee-city').value || '').trim() || DEFAULT_ENT_PROF.city;
+      ep.website = (document.getElementById('ee-website').value || '').trim() || DEFAULT_ENT_PROF.website;
+      ep.invoiceEmail = (document.getElementById('ee-email').value || '').trim();
+      saveEntProfile(ep);
+      closeEntEditModal();
+      render();
+      toast('已保存企业展示与开票联络信息（认证主体与授权项目保持锁定）');
+    };
+    document.getElementById('ent-chg-submit').onclick = function () {
+      var type = document.getElementById('ent-chg-type').value;
+      var target = String(document.getElementById('ent-chg-val').value || '').trim();
+      var reason = String(document.getElementById('ent-chg-reason').value || '').trim();
+      if (!target) { toast('请填写拟变更目标信息'); return; }
+      if (!reason) { toast('请填写变更原因说明'); return; }
+      if (!entChgFileAttached) { toast('请先上传证明材料（点击虚线框可一键模拟附带）'); return; }
+      try {
+        localStorage.setItem(ENT_CHG_KEY, JSON.stringify({
+          type: type,
+          target: target,
+          reason: reason,
+          docName: '工商更名核准通知书_公章版.pdf',
+          submittedAt: new Date().toLocaleString('zh-CN'),
+          status: 'pending'
+        }));
+      } catch (_) {}
+      document.getElementById('ent-chg-val').value = '';
+      document.getElementById('ent-chg-reason').value = '';
+      closeEntEditModal();
+      render();
+      toast('已提交企业变更申请（1–2 个工作日审核），原认证主体保持锁定');
+    };
   }
   var projOvEl = document.getElementById('ma-proj-ov');
   if (projOvEl) {
     projOvEl.onclick = function (e) { if (e.target === projOvEl) closeProjectModal(); };
     document.getElementById('ma-proj-close').onclick = closeProjectModal;
     document.getElementById('ma-proj-cancel').onclick = closeProjectModal;
+    projOvEl.querySelectorAll('[data-proj-reason]').forEach(function (btn) {
+      btn.onclick = function () {
+        projModalReason = btn.getAttribute('data-proj-reason') || '项目立项更名';
+        projOvEl.querySelectorAll('[data-proj-reason]').forEach(function (b) {
+          var act = b === btn;
+          b.style.background = act ? '#FFFFFF' : '';
+          b.style.color = act ? '#000000' : '';
+        });
+      };
+    });
+    document.getElementById('ma-proj-doc-btn').onclick = function () {
+      projModalDocAttached = true;
+      this.textContent = '✓ 已附带：项目更名说明函_公章版.pdf';
+      this.style.borderColor = '#33CD96';
+      this.style.color = '#33CD96';
+    };
     document.getElementById('ma-proj-save').onclick = function () {
       var val = String(document.getElementById('ma-proj-in').value || '').trim();
-      if (!val) { toast('请输入具体商用项目名称'); return; }
-      if (projModalCertId && window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.updateCertificateProject) {
-        window.PBRMAX_CHECKOUT.updateCertificateProject(projModalCertId, val);
+      if (!val) { toast('请输入变更后的商用项目名称'); return; }
+      if (!projModalDocAttached) { toast('请先上传项目更名说明函（点击虚线框可一键模拟附带）'); return; }
+      if (projModalCertId) {
+        var map = loadCertChangeMap();
+        map[projModalCertId] = {
+          target: val,
+          reason: projModalReason,
+          docName: '项目更名说明函_公章版.pdf',
+          submittedAt: new Date().toLocaleString('zh-CN'),
+          status: 'pending'
+        };
+        try { localStorage.setItem(CERT_CHG_KEY, JSON.stringify(map)); } catch (_) {}
         closeProjectModal();
         render();
+        toast('已提交项目变更申请，法务审核通过后将补充签发更名凭证');
       }
     };
   }
   document.getElementById('ma-mcp-close').onclick = closeMcpShare;
   document.getElementById('ma-mcp-ov').onclick = function (e) { if (e.target === this) closeMcpShare(); };
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && document.getElementById('ma-proj-ov') && document.getElementById('ma-proj-ov').classList.contains('open')) closeProjectModal();
+    if (e.key === 'Escape' && document.getElementById('ent-edit-ov') && document.getElementById('ent-edit-ov').classList.contains('open')) closeEntEditModal();
+    else if (e.key === 'Escape' && document.getElementById('ma-proj-ov') && document.getElementById('ma-proj-ov').classList.contains('open')) closeProjectModal();
     else if (e.key === 'Escape' && document.getElementById('prof-edit-ov').classList.contains('open')) closeEditProfileModal();
     else if (e.key === 'Escape' && mcpShareState.open) closeMcpShare();
   });

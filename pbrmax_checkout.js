@@ -481,7 +481,7 @@
               return '<button type="button" data-pco-pick-proj="' + escProj(pn) + '" style="height:22px;padding:0 8px;border-radius:999px;border:1px solid #333333;background:#1E1E1E;color:#B8B8B8;font-size:11px;cursor:pointer">' + escProj(pn) + '</button>';
             }).join('') + '</div>'
           : '') +
-        '<div style="font-size:11px;color:#808080">签发正式授权书后 7 天内支持自助修正 1 次，逾期锁定。</div>' +
+        '<div style="font-size:11px;color:#808080">签发后即锁定项目归属，不可自助修改；如后续立项更名，请在企业中心提交变更申请审核。</div>' +
       '</div>';
     }
     var footHtml = '';
