@@ -1090,7 +1090,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         <div class="rv-prd-body">
           <h4>3.1 登录注册、老邮箱兼容与按需补绑手机（双站隔离架构）</h4>
           <ul class="rv-prd-ul">
-            <li><strong>中英文统一 3:4 卡片骨架 &amp; 按域名自动分站</strong>：双站共用同一套「<strong>主表单在上 → 分割线 → 下方 2 个线框按钮</strong>」视觉模板（0 顶栏 Tab、0px 跳动）。国内站（<code>pbrmax.cn</code>）默认<strong>手机号验证码（支持 <code>+86 ▾</code> 国际区号下拉）</strong> + 下方「使用邮箱 / 密码登录」（仅限已注册老账号）与「使用微信登录」；海外站（<code>pbrmax.com</code>）默认<strong>邮箱验证码（输入框内支持 <code>Use password</code> 轻切密码）</strong> + 下方「Continue with Google」与「Continue with Phone（国际区号 <code>+1 ▾</code>）」。双站账号与钱包物理隔离。</li>
+            <li><strong>中英文统一 3:4 卡片骨架 &amp; 按域名自动分站</strong>：双站共用同一套「<strong>主表单在上 → 分割线 → 下方 2 个线框按钮（上：渠道切换 / 下：第三方一键登录）</strong>」视觉模板（0 顶栏 Tab、0px 跳动）。国内站（<code>pbrmax.cn</code>）默认<strong>手机号验证码（支持 <code>+86 ▾</code> 国际区号下拉）</strong> + 下方「使用邮箱 / 密码登录」（仅限已注册老账号）与「使用微信登录」；海外站（<code>pbrmax.com</code>）默认<strong>邮箱验证码（输入框内支持 <code>Password</code> 轻切密码）</strong> + 下方「Continue with Phone（国际区号 <code>+1 ▾</code>）」与「Continue with Google」。双站账号与钱包物理隔离。</li>
             <li><strong>统一的延迟补绑手机机制（微信新客 &amp; 老邮箱未绑手机共用）</strong>：国内站只要 <code>phone_bound = false</code>（无论来自微信扫码还是历史未做个人认证的老邮箱账号），均允许<strong>正常登录、自由浏览全站、查看并重新下载历史已购资产</strong>（绝不在登录环节卡死老用户）；在首次触发<strong>充值、购买、领取限免、企业认证或创作者上架</strong>前，统一弹出可关闭的 1 步「绑定手机号」弹窗，满足《网络安全法》实名制、交易风控与电子发票通知合规要求。海外站免绑手机。</li>
             <li><strong>手机号冲突与老账号资产合并（防重复空号）</strong>：补绑手机号时，若后端检测到该手机号已注册过独立 PBRMAX 账号，返回 <code>code = PHONE_ALREADY_REGISTERED</code> 及脱敏资产摘要，前端展示「老账号合并确认卡」：用户确认后，后端在事务内合并双端积分、已购资产库、<code>wechat_unionid</code> 与 <code>email</code> 至主 <code>uid</code>。<strong>兜底红线</strong>：若冲突的两个账号分别担任不同企业空间的唯一 <code>owner</code>，禁止自动合并，返回 <code>MERGE_OWNER_CONFLICT</code> 并引导人工客服处理。</li>
             <li><strong>国内 &amp; 国际短信防刷风控（SMS Pumping 防护）</strong>：发送验证码前置无感滑动 / Cloudflare Turnstile 风控，单号 60s 冷却 + 单日上限 10 次 + 同 IP/设备频控；国际区号短信通道（单条 \$0.05–\$0.15）必须配置<strong>国家/地区白名单</strong>与异常高发号段熔断，拦截已知接码平台虚拟号段，严禁用身份证防刷。</li>
@@ -1739,8 +1739,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           '</form>' +
           '<div class="auth-div-row">Or continue with</div>' +
           '<div class="auth-alt-stack">' +
-            '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
             '<button type="button" class="auth-google-pill" id="auth-gl-channel-tog">' + (isPhoneGl ? (mailSvg + '<span>Continue with Email</span>') : (phoneSvg + '<span>Continue with Phone</span>')) + '</button>' +
+            '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
           '</div>' +
         '</div>' +
         '<div class="auth-foot-slot"><label class="auth-terms-check' + (a.agreeError ? ' is-error' : '') + '"><input type="checkbox" id="auth-agree"' + (a.agreed ? ' checked' : '') + ' /><span>I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms of Service</a> &amp; <a class="lnk" href="legal.html?scene=privacy" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy Policy</a></span></label></div>';
