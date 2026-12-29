@@ -747,16 +747,27 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
     tb.innerHTML = state.ledger.map(function (r) {
       var pos = r.delta >= 0;
       var paid = r.usd || r.cny;
-      var sym = r.usd?'$':'¥';
+      var useUsd = Boolean(r.usd) || state.usd;
+      var paidDisp = r.usd ? Number(r.usd) : (r.cny ? (state.usd ? Math.round((Number(r.cny) / CONFIG.fxCnyPerUsd) * 100) / 100 : Number(r.cny)) : 0);
+      var sym = useUsd ? '$' : '¥';
       var invHtml = paid > 0
         ? (r.invoiced
           ? '<span class="pms-inv-done">' + (isEn ? 'Support Notified' : state.lang==='ja'?'受付済み':'已登记人工开票') + '</span>'
           : '<button type="button" class="pms-inv-btn" data-inv="' + r.id + '">' + (isEn ? 'Contact Support' : state.lang==='ja'?'サポートへ依頼':'联系客服开票') + '</button>')
         : '<span class="pms-inv-done">—</span>';
+      var rawTitle = isEn && r.titleEn ? r.titleEn : String(r.title || '');
+      if (useUsd && rawTitle.indexOf('¥') !== -1) {
+        rawTitle = rawTitle.replace(/¥\s*([\d,]+(?:\.\d+)?)/g, function (_, numStr) {
+          var n = Number(numStr.replace(/,/g, ''));
+          if (!Number.isFinite(n)) return '';
+          var usdN = Math.round((n / CONFIG.fxCnyPerUsd) * 100) / 100;
+          return '$' + fmtMoney(usdN, false) + ' USD';
+        });
+      }
       return '<tr>' +
         '<td style="color:#939393;font-family:var(--mono);font-size:12px">' + escapeText(r.time) + '</td>' +
-        '<td style="color:#F5F5F5">' + escapeText(isEn && r.titleEn ? r.titleEn : r.title) + '</td>' +
-        '<td style="font-family:var(--mono)">' + (paid > 0 ? (sym + fmtMoney(paid, false) + (r.usd ? ' USD' : '')) : '—') + '</td>' +
+        '<td style="color:#F5F5F5">' + escapeText(rawTitle) + '</td>' +
+        '<td style="font-family:var(--mono)">' + (paid > 0 ? (sym + fmtMoney(paidDisp, false) + (useUsd ? ' USD' : '')) : '—') + '</td>' +
         '<td style="font-family:var(--mono);font-weight:600;color:' + (pos ? '#74e6c8' : '#CBCBCB') + '">' + (pos ? '+' : '') + r.delta.toLocaleString('en-US') + (isEn ? ' Credits' : state.lang==='ja'?' クレジット':' 积分') + '</td>' +
         '<td style="font-family:var(--mono)">' + r.balance.toLocaleString('en-US') + '</td>' +
         '<td style="text-align:right">' + invHtml + '</td>' +

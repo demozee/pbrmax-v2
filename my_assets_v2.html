@@ -359,7 +359,7 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   padding: 13px 18px;
 }
 .list-head.tbl-certs, .list-row.tbl-certs {
-  grid-template-columns: minmax(0, 2.25fr) minmax(0, 0.95fr) 128px 190px;
+  grid-template-columns: minmax(0, 2.0fr) minmax(0, 0.9fr) 136px 218px;
   gap: 16px;
   padding: 13px 18px;
 }
@@ -1188,12 +1188,15 @@ function openWorkshopWith(assetOrId) {
       badgeEl.style.color = isCreatorVerified ? '#33CD96' : '';
       badgeEl.style.borderColor = isCreatorVerified ? 'rgba(51,205,150,0.28)' : '';
     }
+    var entProf = isEnt ? loadEntProfile() : null;
     var covImg = document.getElementById('ma-cover-img');
-    if (covImg && prof.cover) covImg.src = prof.cover;
+    if (covImg) {
+      covImg.src = isEnt ? (entProf.cover || DEFAULT_SELF_PROF.cover) : (prof.cover || DEFAULT_SELF_PROF.cover);
+      covImg.alt = isEnt ? '企业主页封面' : '个人主页封面';
+    }
 
     var metaEl = document.getElementById('ma-meta-list');
     if (metaEl) {
-      var entProf = isEnt ? loadEntProfile() : null;
       var rows = isEnt
         ? [
             { ico: 'briefcase', txt: entProf.intro || '企业级 PBR 扫描与项目商用授权空间', empty: false },
@@ -1946,7 +1949,6 @@ function openWorkshopWith(assetOrId) {
             var isBom = c.certScope === 'scene_bom' || Boolean(c.bomSummary);
             var isClean = c.provenance !== 'ai_assisted' && c.provenance !== 'scene_bom_mixed';
             var bomSum = c.bomSummary || null;
-            var canEdit = window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.canEditCertificateProject ? window.PBRMAX_CHECKOUT.canEditCertificateProject(c) : !c.projectLocked;
             var specLine = isBom && bomSum
               ? ('场景 BOM 共 ' + bomSum.totalCount + ' 件 · 实扫 ' + bomSum.cleanScanCount + ' / AI ' + bomSum.aiFillCount)
               : c.items.map(function (i) { return i.name; }).join('、');
@@ -2256,12 +2258,20 @@ function openWorkshopWith(assetOrId) {
     rd.onload = function (ev) {
       var dataUrl = ev.target && ev.target.result;
       if (!dataUrl) return;
-      var prof = loadSelfProfile();
-      prof.cover = dataUrl;
-      saveSelfProfile(prof);
       var covImg = document.getElementById('ma-cover-img');
-      if (covImg) covImg.src = dataUrl;
-      toast('已更换个人主页横幅图像');
+      if (getSpaceMode() === 'enterprise') {
+        var ep = loadEntProfile();
+        ep.cover = dataUrl;
+        saveEntProfile(ep);
+        if (covImg) covImg.src = dataUrl;
+        toast('已更换企业主页横幅图像');
+      } else {
+        var prof = loadSelfProfile();
+        prof.cover = dataUrl;
+        saveSelfProfile(prof);
+        if (covImg) covImg.src = dataUrl;
+        toast('已更换个人主页横幅图像');
+      }
     };
     rd.readAsDataURL(f);
   };

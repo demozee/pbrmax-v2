@@ -602,9 +602,26 @@
           renderDrawer();toast('订单或余额已变更，请重新确认');return;
         }
         const owned=new Set(loadOwned().map(x=>x.id));
-        if(current.some(x=>owned.has(x.id))){
+        if(!isAddProjDirect && current.some(x=>owned.has(x.id))){
           saveCart(cartNow.filter(x=>!owned.has(x.id)));
           closeDrawer();toast('已拥有该资产，无需重复购买');return;
+        }
+        var preProjInput = box.querySelector('#pco-proj-input');
+        var preTypedProj = preProjInput ? String(preProjInput.value || '').trim() : '';
+        if (isAddProjDirect && isEnt) {
+          if (!preTypedProj) {
+            toast('请先输入需要追加授权的新商用项目名称');
+            if (preProjInput) preProjInput.focus();
+            return;
+          }
+          var dupProjCert = loadCerts(true).find(function (c) {
+            return c && c.projectName === preTypedProj && Array.isArray(c.items) && c.items.some(function (x) { return x.id === current[0].id; });
+          });
+          if (dupProjCert) {
+            toast('该项目「' + preTypedProj + '」已拥有此资产授权，请输入其他新项目名称');
+            if (preProjInput) { preProjInput.focus(); preProjInput.select(); }
+            return;
+          }
         }
         // Roll back the local demo if a later storage write fails.
         const before=['pbrmax.credits.v2',ownedKey(),CERT_KEY,cartKey()].map(k=>[k,localStorage.getItem(k)]);
@@ -618,9 +635,7 @@
           if (isEnt && certEligible.length) {
             var ep = latest.enterpriseProfile || {};
             var holderName = ep.company || '深空互动娱乐有限公司';
-            var projInputEl = box.querySelector('#pco-proj-input');
-            var typedProj = projInputEl ? String(projInputEl.value || '').trim() : '';
-            var projectName = typedProj || (isAddProjDirect ? '待补充新项目' : (ep.activeProject || '唐代雨后废墟 · UE5'));
+            var projectName = preTypedProj || (isAddProjDirect ? '待补充新项目' : (ep.activeProject || '唐代雨后废墟 · UE5'));
             var certPaid = certEligible.reduce(function (s, x) { return s + (x.unitPrice || 0); }, 0);
             var cert = {
               id: 'PBRMAX-CIP-' + crypto.randomUUID().slice(0,12).toUpperCase(),
@@ -1027,7 +1042,7 @@
     var target = certs.find(function (c) { return c.id === certId; });
     if (!target) return null;
     if (!canEditCertificateProject(target)) {
-      toast('该授权书项目归属已锁定（7 天内仅支持自助修正 1 次），如需立项更名请提交工单人工审核');
+      toast('该授权书项目归属已锁定，如需立项更名请在企业中心提交变更申请审核');
       return null;
     }
     target.projectName = projectName.trim();
@@ -1046,7 +1061,7 @@
   window.addEventListener('storage',function(e){
     if(e.key===ownedKey()){
       window.dispatchEvent(new CustomEvent('pbrmax:owned-changed'));
-      if(directBuyItem && isOwned(directBuyItem.id))closeDrawer();
+      if(directBuyItem && !directBuyItem._additionalProject && isOwned(directBuyItem.id))closeDrawer();
     }
     if(e.key===cartKey() || e.key===ownedKey())renderDrawer();
   });
