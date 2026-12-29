@@ -2203,7 +2203,11 @@ body:has(#dv.open, #scene-lb.open, #pmcp-ov.open, #cert-ov.open, #pco-drawer.ope
 }
 .grid-back:hover{background:#262626;color:#FFFFFF}
 .grid-back[hidden]{display:none}
-.grid-title{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.015em;color:#FFFFFF;line-height:1.3;min-width:0}
+.grid-title{margin:0;display:inline-flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:18px;font-weight:700;letter-spacing:-0.015em;color:#FFFFFF;line-height:1.3;min-width:0}
+.grid-title-parent{font-size:18px;font-weight:500;color:var(--t3);letter-spacing:-0.015em;cursor:pointer;transition:color 130ms;background:none;border:none;padding:0;font-family:inherit;line-height:1.3}
+.grid-title-parent:hover{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
+.grid-title-sep{color:var(--t3);font-size:16px;font-weight:400;line-height:1;user-select:none;opacity:0.7}
+.grid-title-cur{font-size:18px;font-weight:700;color:#FFFFFF;letter-spacing:-0.015em}
 .grid-cnt{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--ui-text-muted);white-space:nowrap;margin-top:2px}
 
 @media(max-width:1180px){
@@ -3246,7 +3250,7 @@ function navTo(page, params) {
         var hasL3 = Array.isArray(l2.children) && l2.children.length > 0;
         var l2Open = Boolean(st.openL2[l2.id]);
         var l2Act = st.catId === l2.id && st.catLevel === 2;
-        html += '<button type="button" class="fg-tree-row' + (l2Act ? ' active' : '') + '" data-l2="' + l2.id + '" data-label="' + l1.name + ' › ' + l2.name + '">' +
+        html += '<button type="button" class="fg-tree-row' + (l2Act ? ' active' : '') + '" data-l2="' + l2.id + '" data-label="' + l1.name + ' / ' + l2.name + '">' +
           '<span class="fg-tree-l"><span class="fg-tree-arrow' + (l2Open ? ' open' : '') + '">' + (hasL3 ? '›' : '') + '</span><span>' + l2.name + '</span></span>' +
           '<span class="fg-tree-cnt">' + scopeItems().filter(x=>x.l2===l2.id).length + '</span>' +
         '</button>';
@@ -3254,7 +3258,7 @@ function navTo(page, params) {
           html += '<div class="fg-l3-list' + (l2Open ? ' open' : '') + '">';
           l2.children.forEach(function (l3) {
             var l3Act = st.catId === l3.id && st.catLevel === 3;
-            html += '<button type="button" class="fg-tree-row' + (l3Act ? ' active' : '') + '" data-l3="' + l3.id + '" data-label="' + l1.name + ' › ' + l2.name + ' › ' + l3.name + '">' +
+            html += '<button type="button" class="fg-tree-row' + (l3Act ? ' active' : '') + '" data-l3="' + l3.id + '" data-label="' + l1.name + ' / ' + l2.name + ' / ' + l3.name + '">' +
               '<span class="fg-tree-l"><span>' + l3.name + '</span></span>' +
               '<span class="fg-tree-cnt">' + scopeItems().filter(x=>x.l3===l3.id || x.cats?.includes(l3.id)).length + '</span>' +
             '</button>';
@@ -5318,7 +5322,69 @@ function navTo(page, params) {
       backDetailBtn.setAttribute('aria-label', backLbl);
       backDetailBtn.setAttribute('title', backLbl);
     }
-    document.getElementById('grid-title').textContent = title;
+    var titleEl = document.getElementById('grid-title');
+    if (titleEl) {
+      titleEl.textContent = '';
+      if (title === '全部资产') {
+        titleEl.textContent = '全部资产';
+      } else {
+        var rawSegs = String(title).split(/\s*(?:\/|›|·)\s*/).filter(Boolean);
+        var segs = (rawSegs.length && rawSegs[0] === '全部资产') ? rawSegs : ['全部资产'].concat(rawSegs);
+        var catTree = (window.PBRMAX_CATEGORIES && Array.isArray(window.PBRMAX_CATEGORIES.tree)) ? window.PBRMAX_CATEGORIES.tree : [];
+        segs.forEach(function (seg, idx) {
+          if (idx > 0) {
+            var sep = document.createElement('span');
+            sep.className = 'grid-title-sep';
+            sep.textContent = '/';
+            sep.setAttribute('aria-hidden', 'true');
+            titleEl.appendChild(sep);
+          }
+          if (idx < segs.length - 1) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'grid-title-parent';
+            btn.textContent = seg;
+            btn.onclick = function () {
+              if (idx === 0 && seg === '全部资产') {
+                resetToAllAssets();
+                return;
+              }
+              if (st.catId && catTree.length) {
+                for (var i = 0; i < catTree.length; i++) {
+                  var l1 = catTree[i];
+                  if (l1.name === seg) {
+                    detailReturnCtx = null;
+                    st.openL1[l1.id] = true;
+                    st.catId = l1.id; st.catLevel = 1; st.catLabel = l1.name; st.pageSize = 48;
+                    renderCategoryTree(); syncFilterUI(); renderGrid();
+                    return;
+                  }
+                  var l2List = l1.children || [];
+                  for (var j = 0; j < l2List.length; j++) {
+                    var l2 = l2List[j];
+                    if (l2.name === seg) {
+                      detailReturnCtx = null;
+                      st.openL1[l1.id] = true;
+                      st.openL2[l2.id] = true;
+                      st.catId = l2.id; st.catLevel = 2; st.catLabel = l1.name + ' / ' + l2.name; st.pageSize = 48;
+                      renderCategoryTree(); syncFilterUI(); renderGrid();
+                      return;
+                    }
+                  }
+                }
+              }
+              resetToAllAssets();
+            };
+            titleEl.appendChild(btn);
+          } else {
+            var cur = document.createElement('span');
+            cur.className = 'grid-title-cur';
+            cur.textContent = seg;
+            titleEl.appendChild(cur);
+          }
+        });
+      }
+    }
     document.getElementById('grid-cnt').textContent = count + ' 件';
   }
 
