@@ -1721,7 +1721,6 @@ a { color: inherit; }
         </div>
         <div class="mcp-space-toggle">
           <span id="console-space-hint">企业商用空间 · 幻境视觉</span>
-          <button type="button" class="mcp-space-btn" id="toggle-demo-space-btn">切换个人/企业视图</button>
         </div>
       </div>
 
@@ -1818,7 +1817,7 @@ a { color: inherit; }
       <div class="mcp-subsec" id="mcp-tools-contract">
         <div class="mcp-subsec-hd">
           <h3 class="mcp-subsec-t">4 大标准 Agent 工具契约</h3>
-          <span class="mcp-subsec-k">MCP v2.4 · 4 STANDARD TOOLS · 点击示例可复制</span>
+          <span class="mcp-subsec-k">点击示例可复制</span>
         </div>
         <div class="tools-grid" id="mcp-tools-grid"></div>
       </div>
@@ -1893,8 +1892,7 @@ a { color: inherit; }
               <p class="fuse-hint">当日累计消耗触达熔断上限后，所有付费工具调用自动暂停，需管理员人工审批或提高配额后放行。</p>
             </div>
           </div>
-          <div class="fuse-foot">
-            <button type="button" class="btn-ghost" id="fuse-sim-trigger-btn">模拟触发超限调用（65 积分）→</button>
+          <div class="fuse-foot" style="justify-content:flex-end">
             <button type="button" class="btn-white" id="fuse-save-btn">保存安全阀策略</button>
           </div>
         </div>
@@ -3276,7 +3274,7 @@ a { color: inherit; }
       b.onclick = function () {
         var idx = Number(b.getAttribute('data-tool-ex'));
         var t = STANDARD_TOOLS[idx];
-        if (t) copyText(t.example, '已复制工具调用示例（原型指令，粘贴给你的 Agent 执行）');
+        if (t) copyText(t.example, '已复制工具调用示例');
       };
     });
   }
@@ -3324,17 +3322,15 @@ a { color: inherit; }
       '<div class="bom-lic-box">' +
         '<div class="bom-lic-hd">' +
           '<span class="bom-lic-title">' + escHtml(licTitle) + '</span>' +
-          '<span class="bom-sim-tag">原型模拟态</span>' +
         '</div>' +
         '<div class="bom-kv"><span class="bom-kv-k">授权主体</span><span class="bom-kv-v">' + escHtml(licHolder) + '</span></div>' +
         '<div class="bom-kv"><span class="bom-kv-k">资产明细构成</span><span class="bom-kv-v">PBRMAX 资产库 3D ' + bom.pbrmax3dCount + ' · 心灵宫殿 2D ' + bom.palace2dCount + ' · 未命中补差 ' + bom.unmatchedCount + '</span></div>' +
         '<div class="bom-kv"><span class="bom-kv-k">整包合计与凭证号</span><span class="bom-kv-v mono"><span class="num-y">' + bom.credits + '</span> 积分 · ' + escHtml(bom.certNo) + '</span></div>' +
-        '<p class="bom-honest-note">边界声明：当前复制的是 OpenUSD 场景拉取配置与授权摘要原型预览，尚未向本地 UE5/Blender 写入二进制资产包；正式生产包与具备法律效力的签章凭证将在站内结算核验后生成。</p>' +
       '</div>';
 
     var copyBomBtn = document.getElementById('bom-copy-cmd-btn');
     if (copyBomBtn) copyBomBtn.onclick = function () {
-      copyText(tInfo.cmd, '已复制 ' + tInfo.name + ' 整包拉取指令（原型配置态，尚未推送本地二进制文件）');
+      copyText(tInfo.cmd, '已复制 ' + tInfo.name + ' 场景拉取指令');
     };
   }
 
@@ -3462,12 +3458,12 @@ a { color: inherit; }
         var item = state.auditLogs.find(function (x) { return x.id === id; });
         if (!item) return;
         item.status = 'approved';
-        item.reason = '已人工审批放行（模拟审批态，正式扣分以站内结算为准）';
+        item.reason = '已人工审批放行';
         state.dailyUsed += item.credits;
         renderConsoleTabs();
         renderTokensAndFuse();
         renderAuditLogs();
-        toast('已批准放行 ' + item.tool + '（+' + item.credits + ' 积分，原型模拟态）', true);
+        toast('已批准放行 ' + item.tool + '（+' + item.credits + ' 积分）', true);
       };
     });
     list.querySelectorAll('[data-reject-id]').forEach(function (b) {
@@ -3492,14 +3488,6 @@ a { color: inherit; }
       renderConsoleTabs();
     };
   });
-  document.getElementById('toggle-demo-space-btn').onclick = function () {
-    var cur = getSpace().mode;
-    state.spaceOverride = cur === 'enterprise' ? 'personal' : 'enterprise';
-    renderOnboarding();
-    renderConsoleTabs();
-    renderSceneBom();
-    toast('已切换为' + getSpace().label, true);
-  };
   document.querySelectorAll('#bom-sample-seg [data-bom-idx]').forEach(function (b) {
     b.onclick = function () {
       state.bomIdx = Number(b.getAttribute('data-bom-idx'));
@@ -3548,28 +3536,6 @@ a { color: inherit; }
   document.getElementById('fuse-save-btn').onclick = function () {
     toast('已保存安全阀：单次 ≤ ' + state.singleLimit + ' 积分静默放行，单日熔断 ' + state.dailyLimit + ' 积分', true);
   };
-  document.getElementById('fuse-sim-trigger-btn').onclick = function () {
-    var cost = Math.max(state.singleLimit + 15, 65);
-    var reason = (state.dailyUsed + cost > state.dailyLimit)
-      ? ('触发单日 ' + state.dailyLimit + ' 积分预算熔断上限')
-      : ('超出单次 ' + state.singleLimit + ' 积分自动放行上限');
-    state.auditLogs.unshift({
-      id: 'log-' + Date.now(),
-      tool: 'export_openusd_scene_package',
-      client: 'UE5 · Agent 模拟调用',
-      summary: '请求批量拉取 OpenUSD 场景子包（预估消耗 ' + cost + ' 积分）',
-      credits: cost,
-      status: 'pending',
-      reason: reason,
-      time: '刚刚',
-      traceId: 'tr_sim_' + String(Date.now()).slice(-5)
-    });
-    state.consoleTab = 'audit';
-    state.auditFilter = 'pending';
-    renderConsoleTabs();
-    renderAuditLogs();
-    toast('已触发安全阀拦截，请在此审批放行或拒绝', false);
-  };
   document.querySelectorAll('#audit-filter-seg [data-af]').forEach(function (b) {
     b.onclick = function () {
       state.auditFilter = b.getAttribute('data-af');
@@ -3614,7 +3580,7 @@ a { color: inherit; }
     }
     btn.classList.add('done');
     btn.querySelector('span').textContent = '已复制';
-    toast('已复制安装指令（原型配置态，粘贴给你的 Agent 即可引导接入）', true);
+    toast('已复制安装指令', true);
     clearTimeout(btn._tm);
     btn._tm = setTimeout(function () {
       btn.classList.remove('done');

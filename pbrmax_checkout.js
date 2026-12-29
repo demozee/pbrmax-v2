@@ -195,26 +195,10 @@
     try {
       var raw = localStorage.getItem(CERT_KEY);
       if (!raw) {
-        localStorage.setItem(CERT_KEY, JSON.stringify(DEFAULT_CERTS));
-        all = DEFAULT_CERTS.slice();
+        all = [];
       } else {
         var arr = JSON.parse(raw);
-        all = Array.isArray(arr) ? arr : DEFAULT_CERTS.slice();
-        var hasBomSeed = all.some(function (c) { return c && (c.certScope === 'scene_bom' || c.id === 'PBRMAX-BOM-2026-0108'); });
-        if (!hasBomSeed && DEFAULT_CERTS[0]) {
-          all.unshift(DEFAULT_CERTS[0]);
-          localStorage.setItem(CERT_KEY, JSON.stringify(all));
-        } else if (DEFAULT_CERTS[0]) {
-          var healed = false;
-          all = all.map(function (c) {
-            if (c && c.id === 'PBRMAX-BOM-2026-0108' && Array.isArray(c.items) && c.items.some(function (it) { return it && it.brand && it.brand !== 'PBRMAX 资产库' && it.brand !== '工坊补差'; })) {
-              healed = true;
-              return Object.assign({}, DEFAULT_CERTS[0], { projectName: c.projectName || DEFAULT_CERTS[0].projectName });
-            }
-            return c;
-          });
-          if (healed) localStorage.setItem(CERT_KEY, JSON.stringify(all));
-        }
+        all = Array.isArray(arr) ? arr : [];
       }
     } catch (_) { all = DEFAULT_CERTS.slice(); }
     if (includeAll) return all.filter(function (c) { return c.licenseType === 'enterprise'; });
@@ -814,13 +798,7 @@
     var billingBlockHtml = isEnt
       ? '<div class="pco-bill-sec">' +
           '<div class="pco-bill-top">' +
-            '<span style="font-size:12px;font-weight:600;color:#B8B8B8">财务票据与税务账单语义</span>' +
-            '<div class="pco-bill-tabs" role="tablist" aria-label="选择票据地区">' +
-              ['CN', 'US', 'EU', 'JP'].map(function (rk) {
-                var rObj = regions[rk];
-                return '<button type="button" class="pco-bill-tab' + (rk === activeRegion ? ' active' : '') + '" data-bill-reg="' + rk + '" role="tab" aria-selected="' + (rk === activeRegion) + '">' + (rObj ? rObj.label : rk) + '</button>';
-              }).join('') +
-            '</div>' +
+            '<span style="font-size:12px;font-weight:600;color:#B8B8B8">开票与账单信息</span>' +
           '</div>' +
           '<div class="pco-bill-grid" id="pco-bill-grid"></div>' +
         '</div>'

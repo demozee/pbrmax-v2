@@ -5069,8 +5069,8 @@ function inPort(n) {
     tokens_css = (ROOT / "pbrmax_ui_tokens.css").read_text(encoding="utf-8")
     components_css = (ROOT / "pbrmax_ui_components.css").read_text(encoding="utf-8")
     catalog_reuse_js = (
-        '<script>(function(){try{if(window.parent&&window.parent!==window&&Array.isArray(window.parent.PBRMAX_REAL_ASSETS))'
-        '{window.PBRMAX_REAL_ASSETS=window.parent.PBRMAX_REAL_ASSETS;return;}}catch(_){}'
+        '<script>(function(){try{if(window.parent&&window.parent!==window&&Array.isArray(window.parent.PBRMAX_REAL_ASSETS)&&window.parent.PBRMAX_CATEGORIES)'
+        '{window.PBRMAX_REAL_ASSETS=window.parent.PBRMAX_REAL_ASSETS;window.PBRMAX_CATEGORIES=window.parent.PBRMAX_CATEGORIES;return;}}catch(_){}'
         'document.write(\'<script src="pbrmax_real_catalog.js?v=2"><\\/script>\');})();</script>'
     )
 

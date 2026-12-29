@@ -1581,7 +1581,7 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
 }
 .tm-radar-svg { width: 148px; height: 148px; display: block; overflow: visible; }
 .tm-radar-lbl {
-  font-family: "PingFang SC", "Geist", sans-serif; font-size: 9.5px; fill: #8E919D; font-weight: 500;
+  font-family: "PingFang SC", "Geist", sans-serif; font-size: 9.5px; fill: #909090; font-weight: 500;
 }
 .tm-radar-val {
   font-family: "Geist Mono", ui-monospace, monospace; font-size: 9px; fill: #8DE4C7; font-weight: 600;
@@ -1647,8 +1647,8 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
 .tm-ag-top {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
 }
-.tm-ag-title { font-size: 12.5px; font-weight: 600; color: #F2F3F7; line-height: 1.35; }
-.tm-ag-sub { font-size: 11px; color: #8E919D; line-height: 1.45; margin-top: 2px; }
+.tm-ag-title { font-size: 12.5px; font-weight: 600; color: #F5F5F5; line-height: 1.35; }
+.tm-ag-sub { font-size: 11px; color: #909090; line-height: 1.45; margin-top: 2px; }
 .tm-ag-cost {
   flex-shrink: 0; text-align: right;
   font-family: "Geist", "PBRMAXSans", sans-serif; font-variant-numeric: tabular-nums;
@@ -8182,7 +8182,6 @@ body.in-shell .wel-drawer { top: 76px; }
       return '<button type="button" data-exp="' + x[0] + '"' + (canExp ? '' : ' disabled') + '><span>' + x[1] + '</span><small>' + x[2] + '</small></button>';
     }).join('') +
     '<hr />' +
-    '<div style="padding:6px 10px 4px;font-size:10.5px;line-height:1.45;color:#8A8A94">当前原型下载的是导出配置与参数清单（JSON），正式二进制资产包由后端交付管线输出。</div>' +
     '<button type="button" id="btn-exp-archive"><span>归档至我的资产库</span><small>' + (isEnt ? '企业空间' : '个人空间') + '</small></button>' +
     '<button type="button"' + (state.isIpRestricted ? ' class="ip-blocked" aria-disabled="true"' : '') + ' id="btn-exp-mcp"><span>MCP 指令 · Blender / UE5</span><small>' + (state.isIpRestricted ? 'IP 限制' : '复制待确认') + '</small></button>';
 
@@ -9582,10 +9581,10 @@ body.in-shell .wel-drawer { top: 76px; }
               '<div class="tm-ag-cost free"><b>' + bom.matchedCount + '/' + bom.totalCount + '</b><span>已命中</span></div>' +
             '</div>' +
             '<div class="tm-seg-bar" style="height:6px"><i class="done"></i><i class="done"></i><i class="done"></i><i class="run"></i></div>' +
-            '<div style="font-size:11px;line-height:1.5;color:#8E919D">Web 工坊不在浏览器 WebGL 硬扛 ' + bom.totalCount + ' 件大场景高模总装；补齐缺件后请一键转交 <b>#mcp</b> 推入本地 UE5 / Blender 完成场景总装与打光。</div>' +
+            '<div style="font-size:11px;line-height:1.5;color:#909090">补齐缺件后可直接通过 MCP 推入本地 UE5 / Blender 完成场景装配。</div>' +
             '<div class="ag-cta-row">' +
               (hasDraft ? '<button type="button" class="ws-cta" data-start-batch="' + b.batchId + '"><span>先补差这 ' + b.items.length + ' 件缺口 · ⚡' + totalCost + '</span></button>' : '') +
-              '<button type="button" class="ws-btn ws-btn-sm" data-bom-to-mcp="' + b.batchId + '">一键转交 #mcp 推入 UE5 / Blender →</button>' +
+              '<button type="button" class="ws-btn ws-btn-sm" data-bom-to-mcp="' + b.batchId + '">通过 MCP 推入 UE5 / Blender →</button>' +
             '</div>' +
           '</div>' +
         '</div></div>';
@@ -9815,15 +9814,15 @@ body.in-shell .wel-drawer { top: 76px; }
         title: '植物实扫参数 · 季节 / 雨湿 / LOD 微调',
         ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
         items: [
-          { label: '江南古银杏乔木 · 自动切换植物生态参数面板（隐藏拆件/拓扑）', tag: '植物参数', act: 'eco_demo', val: 'eco-ginkgo' },
+          { label: '江南古银杏乔木 · 季节与雨湿参数调节', tag: '植物参数', act: 'eco_demo', val: 'eco-ginkgo' },
           { label: '鸡爪槭红枫乔木 · 秋黄/雨湿与同生态位一键替换', tag: '0分实时', act: 'eco_demo', val: 'eco-maple' }
         ]
       },
       {
-        title: '场景 BOM 缺件补差与清单批量 · 转交 #mcp',
+        title: '场景 BOM 缺件补差与批量生成',
         ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
         items: [
-          { label: '宋代雨后禅意庭院 BOM（46 件命中 38 · 4 件缺口补差）', tag: '转交 #mcp', act: 'bom_demo' },
+          { label: '宋代雨后禅意庭院 BOM（46 件命中 38 · 4 件缺口补差）', tag: '场景 BOM', act: 'bom_demo' },
           { label: '载入心灵宫殿当前创作清单批量建 3D（≤8 件小组合）', tag: '批量生成', act: 'launch_cl' },
           { label: '按 OpenUSD / UE5 质检规范导出与血统溯源', tag: '合规交付', act: 'export_demo' }
         ]
@@ -11484,7 +11483,7 @@ body.in-shell .wel-drawer { top: 76px; }
     try { sessionStorage.setItem(k, JSON.stringify(payload)); } catch (_) {}
     var cmd = 'pbrmax_mcp.export_openusd_scene_package(project="' + b.projectTitle + '", total=' + bom.totalCount + ', target="ue5_blender")';
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd).catch(function () {});
-    showToast('已将整套 ' + bom.totalCount + ' 件场景 BOM 打包转交 #mcp（指令已复制，正在前往 MCP 通道）', 'success');
+    showToast('已将整套 ' + bom.totalCount + ' 件场景清单打包转交 MCP', 'success');
     navTo('mcp');
   }
 
@@ -12023,9 +12022,9 @@ body.in-shell .wel-drawer { top: 76px; }
     matrixHtml += '</div>';
     var bomBannerHtml = b.sceneBomMeta
       ? '<div class="tm-card compact" style="margin-top:8px;padding:9px 10px;gap:6px">' +
-          '<div class="tm-head"><span class="tm-kicker">Scene BOM · 边界护栏</span><span class="tm-pill-val">' + b.sceneBomMeta.matchedCount + '/' + b.sceneBomMeta.totalCount + ' 已命中</span></div>' +
-          '<div style="font-size:10.5px;line-height:1.45;color:#8E919D">当前仅在 Web 补差 ' + total + ' 件异形缺口；整包 ' + b.sceneBomMeta.totalCount + ' 件总装请转交本地引擎。</div>' +
-          '<button type="button" class="sd-action-btn primary" id="btn-rail-bom-mcp" style="height:28px;font-size:11px">一键转交 #mcp 推入 UE5 / Blender →</button>' +
+          '<div class="tm-head"><span class="tm-kicker">场景 BOM</span><span class="tm-pill-val">' + b.sceneBomMeta.matchedCount + '/' + b.sceneBomMeta.totalCount + ' 已命中</span></div>' +
+          '<div style="font-size:10.5px;line-height:1.45;color:#909090">当前补差 ' + total + ' 件缺口；整包 ' + b.sceneBomMeta.totalCount + ' 件可通过 MCP 推入本地引擎。</div>' +
+          '<button type="button" class="sd-action-btn primary" id="btn-rail-bom-mcp" style="height:28px;font-size:11px">通过 MCP 推入 UE5 / Blender →</button>' +
         '</div>'
       : '';
     statsEl.innerHTML =
