@@ -1950,7 +1950,7 @@ body.topbar-light .ud-sec-label {
         </button>
 
         <div class="user-dropdown" id="user-dropdown" role="menu" aria-label="用户信息菜单">
-          <button type="button" class="ud-head" data-nav="dashboard" role="menuitem" title="前往个人中心">
+          <button type="button" class="ud-head" id="ud-head-btn" data-nav="dashboard" role="menuitem" title="前往个人中心">
             <div class="ud-head-row">
               <span class="ud-av-lg" id="ud-av-lg" translate="no">林</span>
               <div class="ud-info">
@@ -1964,7 +1964,7 @@ body.topbar-light .ud-sec-label {
           <button type="button" class="ud-item" data-nav="dashboard" role="menuitem">
             <span class="ud-item-l">
               <svg aria-hidden="true" data-iconoir="user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V19C5 15.134 8.13401 12 12 12V12C15.866 12 19 15.134 19 19V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>个人中心</span>
+              <span id="ud-center-label">个人中心</span>
             </span>
           </button>
 
@@ -2263,6 +2263,13 @@ body.topbar-light .ud-sec-label {
       if (swLbl) swLbl.textContent = entCert.status === 'verified' ? '切换至企业空间' : '开通企业空间';
       if (swPill) swPill.textContent = entCert.status === 'verified' ? '企业' : '认证';
     }
+    var udCenterLbl = document.getElementById('ud-center-label');
+    if (udCenterLbl) udCenterLbl.textContent = mode === 'enterprise' ? '企业中心' : '个人中心';
+    var udHeadBtn = document.getElementById('ud-head-btn');
+    if (udHeadBtn) udHeadBtn.setAttribute('title', mode === 'enterprise' ? '前往企业中心' : '前往个人中心');
+    if (currentFrameName === 'dashboard') {
+      document.title = mode === 'enterprise' ? 'PBRMAX · 企业中心' : 'PBRMAX · 个人中心';
+    }
     var creatorSec = document.getElementById('ud-creator-section');
     if (creatorSec) creatorSec.style.display = (mode === 'enterprise') ? 'none' : '';
     updateRailCartCount(undefined, mode);
@@ -2515,7 +2522,7 @@ body.topbar-light .ud-sec-label {
     frameRevealTimer = setTimeout(function () { revealFrame(mySeq); }, 420);
     iframe.srcdoc = html;
     var FRAME_TITLES = { home: '首页', discover: '资产库', atlas: '心灵宫殿', generate: '工坊', dashboard: '个人中心', mcp: 'MCP 接入', creator_studio: '创作者工作室', creator_program: '创作者计划' };
-    document.title = 'PBRMAX · ' + (FRAME_TITLES[frame.name] || frame.name);
+    document.title = 'PBRMAX · ' + (frame.name === 'dashboard' ? (readCreditsState().accountType === 'enterprise' ? '企业中心' : '个人中心') : (FRAME_TITLES[frame.name] || frame.name));
     railSyncTimer = setTimeout(updateRailCredits, 150);
   }
 

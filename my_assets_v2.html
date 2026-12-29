@@ -353,6 +353,47 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 .list-head.no-chk, .list-row.no-chk {
   grid-template-columns: 2fr 1fr 1fr;
 }
+.list-head.tbl-orders, .list-row.tbl-orders {
+  grid-template-columns: minmax(0, 1.9fr) 92px 190px 108px;
+  gap: 16px;
+  padding: 13px 18px;
+}
+.list-head.tbl-certs, .list-row.tbl-certs {
+  grid-template-columns: minmax(0, 2.25fr) minmax(0, 0.95fr) 128px 190px;
+  gap: 16px;
+  padding: 13px 18px;
+}
+.list-head.tbl-orders, .list-head.tbl-certs {
+  padding: 10px 18px;
+  letter-spacing: 0.02em;
+}
+.list-row.tbl-orders { cursor: default; }
+.list-row.tbl-orders .row-meta,
+.list-row.tbl-certs .row-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tbl-num {
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tbl-num-main { font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+.tbl-num-sub { font-size: 11px; color: var(--t3); margin-top: 2px; line-height: 1.3; }
+.tbl-spec-main { font-size: 12.5px; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbl-spec-sub { font-size: 11px; color: var(--t3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-row.tbl-orders .row-acts,
+.list-row.tbl-certs .row-acts { white-space: nowrap; flex-shrink: 0; }
+.list-row.tbl-orders .act-btn,
+.list-row.tbl-certs .act-btn { white-space: nowrap; }
+@media (max-width: 900px) {
+  .list-head.tbl-orders, .list-row.tbl-orders { grid-template-columns: minmax(0, 1fr) 150px 96px; }
+  .list-head.tbl-orders .col-type, .list-row.tbl-orders .col-type { display: none; }
+  .list-head.tbl-certs, .list-row.tbl-certs { grid-template-columns: minmax(0, 1fr) 120px 186px; }
+  .list-head.tbl-certs .col-spec, .list-row.tbl-certs .col-spec { display: none; }
+}
 .list-row { border-top: 1px solid rgba(255,255,255,0.045); cursor: pointer; transition: background 120ms; }
 .list-row.selected { background: color-mix(in srgb, #2FB1FF 10%, transparent); }
 
@@ -990,6 +1031,9 @@ function openWorkshopWith(assetOrId) {
     var pTitle = document.getElementById('ma-page-title');
     if (pTitle) pTitle.textContent = displayName;
     var isCreatorVerified = Boolean(!isEnt && window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isVerified());
+    var editBtn = document.getElementById('ma-edit-prof-btn');
+    if (editBtn) editBtn.textContent = isEnt ? '编辑企业资料' : '编辑个人资料';
+    document.title = isEnt ? '企业中心 · PBRMAX' : '个人中心 · PBRMAX';
     var badgeEl = document.getElementById('ma-space-badge');
     if (badgeEl) {
       badgeEl.textContent = isEnt ? '企业空间' : (isCreatorVerified ? '认证创作者' : '个人空间');
@@ -1675,10 +1719,11 @@ function openWorkshopWith(assetOrId) {
         box.innerHTML = ordPillHtml + '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">暂无匹配的订单记录。</div>';
       } else {
         box.innerHTML = ordPillHtml + '<div class="list-wrap">' +
-          '<div class="list-head no-chk"><span>订单号与明细</span><span>类型</span><span class="col-spec">时间与金额</span><span style="text-align:right">凭证</span></div>' +
+          '<div class="list-head tbl-orders"><span>订单明细</span><span class="col-type">类型</span><span style="text-align:right">金额与时间</span><span style="text-align:right">操作</span></div>' +
           ordItems.map(function (row) {
             var isTopup = row.delta > 0;
             var ordNo = 'ORD-' + String(row.id || '').replace(/^lg-/, '').toUpperCase();
+            var shortNote = row.expiry ? String(row.expiry).split('·')[0].trim() : '';
             var moneyTxt = '';
             if (row.usd) moneyTxt = '$' + Number(row.usd).toLocaleString('en-US') + ' USD';
             else if (row.cny) moneyTxt = isIntlOrd ? ('$' + (Math.round((Number(row.cny) / 7.2) * 100) / 100).toLocaleString('en-US') + ' USD') : ('¥' + Number(row.cny).toLocaleString('en-US'));
@@ -1688,16 +1733,15 @@ function openWorkshopWith(assetOrId) {
                   ? '<span class="badge scan">已申请开票</span>'
                   : (moneyTxt ? '<button type="button" class="act-btn" data-ord-inv="' + String(row.id) + '">申请开票</button>' : '<span style="font-size:11.5px;color:var(--t3)">系统赠分</span>'))
               : (isEnt && certs.length ? '<button type="button" class="act-btn" data-ord-go-cert="1">查看授权书</button>' : '<span style="font-size:11.5px;color:var(--t3)">已完成</span>');
-            return '<div class="list-row no-chk">' +
+            return '<div class="list-row tbl-orders">' +
               '<div class="row-main"><div style="min-width:0">' +
                 '<div class="row-title">' + String(row.title || '订单').replace(/</g,'&lt;') + '</div>' +
-                '<div class="row-meta" style="font-family:var(--mono);font-variant-numeric:tabular-nums">' + ordNo + (row.expiry ? (' · ' + String(row.expiry).replace(/</g,'&lt;')) : '') + '</div>' +
+                '<div class="row-meta" style="font-family:var(--mono);font-variant-numeric:tabular-nums">' + ordNo + (shortNote ? (' · ' + shortNote.replace(/</g,'&lt;')) : '') + '</div>' +
               '</div></div>' +
-              '<div><span class="badge ' + (isTopup ? 'scan' : 'ai3d') + '">' + (isTopup ? '积分充值' : '资产采购') + '</span></div>' +
-              '<div class="col-spec" style="font-size:12px;color:var(--t2);font-family:var(--mono);font-variant-numeric:tabular-nums">' +
-                '<span style="color:' + (isTopup ? '#33CD96' : '#FAE319') + ';font-weight:600">' + deltaTxt + '</span>' +
-                (moneyTxt ? (' · ' + moneyTxt) : '') +
-                '<div style="font-size:11px;color:var(--t3);margin-top:2px">' + String(row.time || '').replace(/</g,'&lt;') + '</div>' +
+              '<div class="col-type"><span class="badge ' + (isTopup ? 'scan' : 'ai3d') + '">' + (isTopup ? '积分充值' : '资产采购') + '</span></div>' +
+              '<div class="tbl-num">' +
+                '<div class="tbl-num-main" style="color:' + (isTopup ? '#33CD96' : '#FAE319') + '">' + deltaTxt + (moneyTxt ? (' · ' + moneyTxt) : '') + '</div>' +
+                '<div class="tbl-num-sub">' + String(row.time || '').replace(/</g,'&lt;') + '</div>' +
               '</div>' +
               '<div class="row-acts">' + actHtml + '</div>' +
             '</div>';
@@ -1753,31 +1797,37 @@ function openWorkshopWith(assetOrId) {
         box.innerHTML = projBarHtml + '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">暂无企业授权证书。在企业空间采购资产后，可在此绑定具体项目并下载电子授权证书。</div>';
       } else {
         box.innerHTML = projBarHtml + '<div class="list-wrap">' +
-          '<div class="list-head no-chk"><span>授权证书与项目</span><span>授权类型</span><span class="col-spec">包含资产与签发时间</span><span style="text-align:right">操作</span></div>' +
+          '<div class="list-head tbl-certs"><span>证书编号与项目</span><span class="col-spec">包含资产与授权</span><span style="text-align:right">积分与签发</span><span style="text-align:right">操作</span></div>' +
           filteredCerts.map(function (c) {
             var isBom = c.certScope === 'scene_bom' || Boolean(c.bomSummary);
             var isClean = c.provenance !== 'ai_assisted' && c.provenance !== 'scene_bom_mixed';
             var bomSum = c.bomSummary || null;
             var canEdit = window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.canEditCertificateProject ? window.PBRMAX_CHECKOUT.canEditCertificateProject(c) : !c.projectLocked;
             var specLine = isBom && bomSum
-              ? ('场景 BOM 共 ' + bomSum.totalCount + ' 件 · CLEAN-IP 实扫 ' + bomSum.cleanScanCount + ' 件 / AI 补差 ' + bomSum.aiFillCount + ' 件')
+              ? ('场景 BOM 共 ' + bomSum.totalCount + ' 件 · 实扫 ' + bomSum.cleanScanCount + ' / AI ' + bomSum.aiFillCount)
               : c.items.map(function (i) { return i.name; }).join('、');
             var badgeHtml = isBom
-              ? '<span class="badge scan" style="margin-left:6px;font-family:var(--sans)">场景 BOM 整包</span>'
-              : '<span class="badge ' + (isClean ? 'scan' : 'ai3d') + '" style="margin-left:6px;font-family:var(--sans)">' + (isClean ? 'CLEAN-IP' : 'AI 辅助') + '</span>';
-            return '<div class="list-row no-chk" data-cert-row="' + c.id + '" role="button" tabindex="0">' +
+              ? '<span class="badge scan" style="flex-shrink:0;font-family:var(--sans)">场景 BOM</span>'
+              : '<span class="badge ' + (isClean ? 'scan' : 'ai3d') + '" style="flex-shrink:0;font-family:var(--sans)">' + (isClean ? 'CLEAN-IP' : 'AI 辅助') + '</span>';
+            return '<div class="list-row tbl-certs" data-cert-row="' + c.id + '" role="button" tabindex="0">' +
               '<div class="row-main">' +
                 '<div style="min-width:0">' +
-                  '<div class="row-title" style="font-family:var(--mono);font-variant-numeric:tabular-nums">' + c.id + ' ' + badgeHtml + '</div>' +
-                  '<div class="row-meta">' + c.holderName + ' · 授权项目：' + String(c.projectName || '').replace(/</g,'&lt;') + '</div>' +
+                  '<div style="display:flex;align-items:center;gap:6px;min-width:0"><span class="row-title" style="font-family:var(--mono);font-variant-numeric:tabular-nums">' + c.id + '</span>' + badgeHtml + '</div>' +
+                  '<div class="row-meta">' + c.holderName + ' · ' + String(c.projectName || '').replace(/</g,'&lt;') + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div><span class="badge scan">' + (isBom ? '场景级企业商用' : '标准企业商用') + '</span></div>' +
-              '<div class="col-spec" style="font-size:12px;color:var(--t2)">' + specLine + '<div style="font-family:var(--mono);font-size:11px;color:var(--t3);margin-top:2px;font-variant-numeric:tabular-nums">' + c.issuedAt + ' · <span style="color:#FAE319">' + c.totalPaid + ' 积分</span></div></div>' +
+              '<div class="col-spec">' +
+                '<div class="tbl-spec-main">' + specLine + '</div>' +
+                '<div class="tbl-spec-sub">' + (isBom ? '场景级企业商用' : '标准企业商用') + '</div>' +
+              '</div>' +
+              '<div class="tbl-num">' +
+                '<div class="tbl-num-main" style="color:#FAE319">' + c.totalPaid + ' 积分</div>' +
+                '<div class="tbl-num-sub">' + c.issuedAt + '</div>' +
+              '</div>' +
               '<div class="row-acts">' +
                 (canEdit
                   ? '<button type="button" class="act-btn" data-cert-proj="' + c.id + '">修正项目（限1次）</button>'
-                  : '<button type="button" class="act-btn" data-cert-locked="' + c.id + '" style="color:var(--t3);border-color:var(--b-subtle)">已锁定项目</button>') +
+                  : '<button type="button" class="act-btn" data-cert-locked="' + c.id + '" style="color:var(--t3)">已锁定项目</button>') +
                 '<button type="button" class="act-btn ws" data-cert-view="' + c.id + '">' + (isBom ? '查看场景证书' : '下载证书') + '</button>' +
               '</div>' +
             '</div>';
