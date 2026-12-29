@@ -30,72 +30,6 @@
 
   var DEFAULT_CERTS = [
     {
-      id: 'PBRMAX-BOM-2026-0108',
-      certScope: 'scene_bom',
-      issuedAt: '2026-12-28 10:15',
-      licenseType: 'enterprise',
-      provenance: 'scene_bom_mixed',
-      holderName: '深空互动娱乐有限公司',
-      contact: '91310115MA1K48X92Q',
-      projectName: '宋代雨后禅意庭院 · UE5',
-      bomSummary: {
-        sceneTitle: '宋代雨后禅意庭院（46 件整包 BOM）',
-        totalCount: 46,
-        cleanScanCount: 38,
-        cleanBreakdown: 'PBRMAX 资产库 8K 实扫 38 件（建筑 / 器物 / 植物 / 材质）',
-        aiFillCount: 8,
-        discountLabel: '场景整包阶梯折（较单购省 32%）'
-      },
-      billing: {
-        defaultRegion: 'CN',
-        regions: {
-          CN: {
-            label: '国内专票 (CN)',
-            invoiceType: '增值税专用发票（数电专票）',
-            taxIdLabel: '统一社会信用代码',
-            taxId: '91310115MA1K48X92Q',
-            entity: '深空互动娱乐有限公司',
-            settlement: '企业积分预存核销 · 支持按月汇总开票'
-          },
-          US: {
-            label: 'US Invoice',
-            invoiceType: 'US Commercial Invoice (Digital Asset License)',
-            taxIdLabel: 'US EIN / Tax ID',
-            taxId: '88-4192034',
-            entity: 'DeepSpace Interactive Studios Inc.',
-            settlement: 'Enterprise Credit Ledger · Net-0 Settlement'
-          },
-          EU: {
-            label: 'EU VAT',
-            invoiceType: 'EU B2B Commercial Invoice (Reverse Charge Art. 196)',
-            taxIdLabel: 'EU VAT ID',
-            taxId: 'DE319847261',
-            entity: 'DeepSpace Interactive GmbH',
-            settlement: '0% Reverse Charge · Enterprise Credit Ledger'
-          },
-          JP: {
-            label: 'JP 適格請求書',
-            invoiceType: '適格請求書（インボイス制度対応）',
-            taxIdLabel: '登録番号 (T-Number)',
-            taxId: 'T8010401129845',
-            entity: '株式会社ディープスペース・インタラクティブ',
-            settlement: '法人クレジット精算 · 消費税込明細発行'
-          }
-        }
-      },
-      items: [
-        { id: '9cxy8lxzgxj3', name: '宋式青石灯笼（主景）', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 'l', paid: 48, tierLabel: 'CLEAN-IP 实扫' },
-        { id: 'ga3vtyx43qg8', name: '雨后青苔石阶与排水沟', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 'm', paid: 32, tierLabel: 'CLEAN-IP 实扫' },
-        { id: '9s9f77r7w0kn', name: '庭院安息香与禅意灌木组', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 'm', paid: 36, tierLabel: 'CLEAN-IP 实扫' },
-        { id: 'Rxon4xjbAsL6', name: '湿润枯竹叶与苔藓地表（12 件植物集群）', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 's', paid: 144, tierLabel: 'CLEAN-IP 实扫' },
-        { id: 'ast-004', name: '风化砂岩庭石与叠山（24 件构筑集群）', brand: 'PBRMAX 资产库', provenance: 'clean_scan', priceTier: 'm', paid: 380, tierLabel: 'CLEAN-IP 实扫' },
-        { id: 'bom-ai-001', name: '破损古檐滴水异形补件（×4）', brand: '工坊补差', provenance: 'ai_fill', priceTier: 'm', paid: 40, tierLabel: 'AI 补差' },
-        { id: 'bom-ai-002', name: '定制禅院木格窗棂补件（×4）', brand: '工坊补差', provenance: 'ai_fill', priceTier: 'm', paid: 40, tierLabel: 'AI 补差' }
-      ],
-      totalPaid: 720,
-      hash: '7f4a9d82c1e03b6594d2f8a1e7c04b3928f1a6d5c4e2b9a7f0e3d2c1b8a76541'
-    },
-    {
       id: 'PBRMAX-CIP-2026-0041',
       certScope: 'standard',
       issuedAt: '2026-12-08 14:22',
@@ -111,11 +45,7 @@
   ];
 
   function healSampleImg(src) {
-    if (!src || typeof src !== 'string') return src || '';
-    if (/^pbrmax_asset_samples\/images\/.+\.(?:webp|jpe?g)$/i.test(src)) {
-      return src.replace(/\.(?:webp|jpe?g)$/i, '.png');
-    }
-    return src;
+    return typeof src === 'string' ? src : '';
   }
   function healItemList(arr) {
     if (!Array.isArray(arr)) return [];
@@ -195,10 +125,11 @@
     try {
       var raw = localStorage.getItem(CERT_KEY);
       if (!raw) {
-        all = [];
+        localStorage.setItem(CERT_KEY, JSON.stringify(DEFAULT_CERTS));
+        all = DEFAULT_CERTS.slice();
       } else {
         var arr = JSON.parse(raw);
-        all = Array.isArray(arr) ? arr : [];
+        all = Array.isArray(arr) ? arr.filter(function (c) { return c && c.id !== 'PBRMAX-BOM-2026-0108'; }) : DEFAULT_CERTS.slice();
       }
     } catch (_) { all = DEFAULT_CERTS.slice(); }
     if (includeAll) return all.filter(function (c) { return c.licenseType === 'enterprise'; });

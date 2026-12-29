@@ -2738,8 +2738,7 @@ body.topbar-light .ud-sec-label {
     { title: '鲜切水蜜桃', type: '3D模型', image: 'assets/peach/Peach.jpg', page: 'discover', assetId: 'ast-013' }
   ];
   function healRecentImg(src) {
-    if (!src || typeof src !== 'string') return '';
-    return /^pbrmax_asset_samples\/images\/.+\.(?:webp|jpe?g)$/i.test(src) ? src.replace(/\.(?:webp|jpe?g)$/i, '.png') : src;
+    return typeof src === 'string' ? src : '';
   }
   function resolveRecentThumb(it) {
     if (it.image) return healRecentImg(it.image);
@@ -5683,7 +5682,7 @@ body.topbar-light .ud-sec-label {
       return JSON.stringify({
         mcpServers: {
           pbrmax: {
-            url: 'https://mcp.pbrmax.cn/v1/sse',
+            url: 'https://mcp.pbrmax.cn/mcp',
             headers: {
               Authorization: 'Bearer ' + tokenMask,
               'X-PBRMAX-Space': spaceTag
@@ -5710,7 +5709,7 @@ body.topbar-light .ud-sec-label {
     if (client === 'blender') {
       return JSON.stringify({
         addon: 'PBRMAX Blender Bridge MCP v2.0',
-        endpoint: 'https://mcp.pbrmax.cn/v1/sse',
+        endpoint: 'https://mcp.pbrmax.cn/mcp',
         auth_token: tokenMask,
         workspace_scope: spaceTag,
         workflow: {
@@ -5722,7 +5721,7 @@ body.topbar-light .ud-sec-label {
     }
     return JSON.stringify({
       plugin: 'PBRMAX Unreal Engine 5 MCP Bridge',
-      endpoint: 'https://mcp.pbrmax.cn/v1/sse',
+      endpoint: 'https://mcp.pbrmax.cn/mcp',
       auth_token: tokenMask,
       workspace_scope: spaceTag,
       import_preset: {
@@ -6083,13 +6082,13 @@ body.topbar-light .ud-sec-label {
           '<div class="mcp-ep-row">' +
             '<div class="mcp-ep-l">' +
               '<span class="mcp-ep-k">远程端点</span>' +
-              '<span class="mcp-ep-url">https://mcp.pbrmax.cn/v1/sse</span>' +
+              '<span class="mcp-ep-url">https://mcp.pbrmax.cn/mcp</span>' +
               '<span class="mcp-ep-path">· ' + clientLabelMap[mcpUi.client] + '</span>' +
             '</div>' +
             '<button type="button" class="mcp-btn-txt" id="mcp-copy-ep">复制端点</button>' +
           '</div>' +
           '<div class="mcp-code-wrap">' +
-            '<div class="mcp-code-hd"><span>' + clientLabelMap[mcpUi.client] + '</span><span>SSE · JSON-RPC 2.0</span></div>' +
+            '<div class="mcp-code-hd"><span>' + clientLabelMap[mcpUi.client] + '</span><span>Streamable HTTP · JSON-RPC 2.0</span></div>' +
             '<pre class="mcp-code-pre" id="mcp-cfg-pre">' + mcpEsc(cfgCode) + '</pre>' +
           '</div>' +
         '</div>' +
@@ -6132,7 +6131,7 @@ body.topbar-light .ud-sec-label {
       var ddCreateBtn = document.getElementById('mcp-dd-create-tok');
       if (ddCreateBtn) ddCreateBtn.onclick = function (e) { e.stopPropagation(); openMcpCreateForm(mode, null); };
       document.getElementById('mcp-copy-cfg').onclick = function () { copyMcpText(cfgCode, '已复制客户端配置'); };
-      document.getElementById('mcp-copy-ep').onclick = function () { copyMcpText('https://mcp.pbrmax.cn/v1/sse', '已复制远程端点地址'); };
+      document.getElementById('mcp-copy-ep').onclick = function () { copyMcpText('https://mcp.pbrmax.cn/mcp', '已复制远程端点地址'); };
       var clrSim = document.getElementById('mcp-clear-sim');
       if (clrSim) clrSim.onclick = function () { mcpUi.simOutput = ''; renderMcpModal(); };
 

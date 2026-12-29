@@ -11230,9 +11230,14 @@ function navTo(page, params) {
           })
         };
         try {
+          var mcpJson = JSON.stringify(bomPayload);
           var mcpKey = window.PBRMAX_STORE ? window.PBRMAX_STORE.scopedKey('pbrmax.mcp.sceneBom.v1') : 'pbrmax.mcp.sceneBom.v1';
-          sessionStorage.setItem(mcpKey, JSON.stringify(bomPayload));
-          localStorage.setItem(mcpKey, JSON.stringify(bomPayload));
+          sessionStorage.setItem(mcpKey, mcpJson);
+          localStorage.setItem(mcpKey, mcpJson);
+          if (mcpKey !== 'pbrmax.mcp.sceneBom.v1') {
+            sessionStorage.setItem('pbrmax.mcp.sceneBom.v1', mcpJson);
+            localStorage.setItem('pbrmax.mcp.sceneBom.v1', mcpJson);
+          }
         } catch (_) {}
         closeSceneBom();
         toast('已携带 ' + selected.length + ' 项场景清单前往 MCP（可在 UE5 / Blender 中拉取）', 'info');

@@ -3239,18 +3239,31 @@ a { color: inherit; }
   function parseIncomingSceneBom() {
     var raw = null;
     try {
-      if (window.__QUERY_PARAMS__ && window.__QUERY_PARAMS__.sceneBom) raw = window.__QUERY_PARAMS__.sceneBom;
+      var qp = window.__QUERY_PARAMS__ && window.__QUERY_PARAMS__.sceneBom;
+      if (qp && ((typeof qp === 'object') || (typeof qp === 'string' && qp.trim().charAt(0) === '{'))) {
+        raw = qp;
+      }
     } catch (_) {}
     if (!raw) {
       try {
         var sp = new URLSearchParams(window.location.search);
-        if (sp.get('sceneBom')) raw = sp.get('sceneBom');
+        var sqp = sp.get('sceneBom');
+        if (sqp && sqp.trim().charAt(0) === '{') raw = sqp;
       } catch (_) {}
     }
     if (!raw) {
+      var keys = [];
       try {
-        raw = sessionStorage.getItem('pbrmax_scene_bom') || localStorage.getItem('pbrmax_scene_bom');
+        if (window.PBRMAX_STORE && typeof window.PBRMAX_STORE.scopedKey === 'function') {
+          keys.push(window.PBRMAX_STORE.scopedKey('pbrmax.mcp.sceneBom.v1'));
+        }
       } catch (_) {}
+      keys.push('pbrmax.mcp.sceneBom.v1', 'pbrmax_scene_bom');
+      for (var ki = 0; ki < keys.length && !raw; ki++) {
+        var k = keys[ki];
+        if (!k) continue;
+        try { raw = sessionStorage.getItem(k) || localStorage.getItem(k); } catch (_) {}
+      }
     }
     if (!raw) return null;
     try {
