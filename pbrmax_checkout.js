@@ -366,7 +366,7 @@
       '.pco-body::-webkit-scrollbar,.pco-dlg::-webkit-scrollbar,.pco-modal::-webkit-scrollbar{width:4px;height:4px;}',
       '.pco-body::-webkit-scrollbar-track,.pco-dlg::-webkit-scrollbar-track,.pco-modal::-webkit-scrollbar-track{background:transparent;}',
       '.pco-body::-webkit-scrollbar-thumb,.pco-dlg::-webkit-scrollbar-thumb,.pco-modal::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:999px;}',
-      '.pco-foot{padding:18px 20px 20px;background:#0F0F0F;display:flex;flex-direction:column;gap:12px;}',
+      '.pco-foot{padding:16px 20px 20px;background:#0F0F0F;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:12px;}',
       '.pco-card{padding:12px 14px;border-radius:8px;border:1px solid #262626;background:#161616;}',
       '.pco-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
       '.pco-btn{height:36px;padding:0 14px;border-radius:8px;border:1px solid #363636;background:#262626;color:#FFFFFF;font-size:12.5px;font-weight:500;cursor:pointer;transition:background-color 120ms,border-color 120ms,color 120ms;}',
@@ -445,22 +445,28 @@
       '.pco-bill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;font-size:12px;}',
       '.pco-bill-k{font-size:11px;color:#7C7C7C;}',
       '.pco-bill-v{color:#E4E4E4;margin-top:2px;font-variant-numeric:tabular-nums;word-break:break-all;}',
-      '.pco-proj-card{padding:12px 14px;border-radius:12px;background:#161616;display:flex;flex-direction:column;gap:10px;}',
+      '.pco-proj-top{padding:14px 20px 15px;background:#151515;border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:11px;flex-shrink:0;}',
       '.pco-proj-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;}',
-      '.pco-proj-pills{display:flex;flex-wrap:wrap;gap:6px;}',
-      '.pco-proj-pill{height:28px;padding:0 12px;border-radius:999px;border:none;background:#242424;color:#D0D0D0;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background 130ms,color 130ms;}',
-      '.pco-proj-pill:hover:not(:disabled){background:#303030;color:#FFFFFF;}',
+      '.pco-proj-title{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#FFFFFF;letter-spacing:-0.01em;}',
+      '.pco-proj-pills{display:flex;flex-wrap:wrap;gap:7px;max-height:118px;overflow-y:auto;}',
+      '.pco-proj-pill{height:34px;padding:0 15px;border-radius:999px;border:none;background:#222222;color:#CCCCCC;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background 130ms,color 130ms;}',
+      '.pco-proj-pill:hover:not(:disabled):not(.active){background:#2E2E2E;color:#FFFFFF;}',
       '.pco-proj-pill.active{background:#FFFFFF;color:#000000;font-weight:600;}',
-      '.pco-proj-pill:disabled{background:#1A1A1A;color:#626262;cursor:not-allowed;}',
-      '.pco-proj-pill.add{background:#1E1E1E;color:#2FB1FF;}',
-      '.pco-proj-pill.add:hover{background:#262626;color:#55C9FF;}',
-      '.pco-proj-new{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:#121212;}',
+      '.pco-proj-pill:disabled{background:#1A1A1A;color:#5E5E5E;cursor:not-allowed;}',
+      '.pco-proj-pill.add{background:#222222;color:#2FB1FF;font-weight:500;}',
+      '.pco-proj-pill.add:hover{background:#2E2E2E;color:#55C9FF;}',
+      '.pco-proj-new{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:#101010;border:1px solid rgba(255,255,255,0.07);}',
       '.pco-proj-new-row{display:flex;align-items:center;gap:8px;}',
       '.pco-proj-engs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}',
       '.pco-proj-eng{height:24px;padding:0 10px;border-radius:999px;border:none;background:#1E1E1E;color:#9A9A9A;font-size:11px;font-weight:500;cursor:pointer;transition:background 120ms,color 120ms;}',
       '.pco-proj-eng:hover{background:#282828;color:#FFFFFF;}',
       '.pco-proj-eng.active{background:#FFFFFF;color:#000000;}',
       '.pco-proj-err{font-size:11.5px;color:#FE6E6E;line-height:1.4;}',
+      '.pco-list-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 2px;}',
+      '.pco-list-hd-t{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#A1A1A1;min-width:0;}',
+      '.pco-list-hd-dot{width:6px;height:6px;border-radius:50%;background:#33CD96;flex-shrink:0;}',
+      '.pco-list-hd-proj{color:#FFFFFF;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pco-list-hd-cnt{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:#848484;flex-shrink:0;font-variant-numeric:tabular-nums;}',
       '.pco-dlp-sec{display:flex;flex-direction:column;gap:8px;}',
       '.pco-dlp-lbl{font-size:12px;font-weight:600;color:#9A9A9A;display:flex;align-items:center;justify-content:space-between;}',
       '.pco-dlp-row{width:100%;padding:11px 14px;border-radius:12px;background:#1A1A1A;border:1px solid transparent;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;transition:background 130ms,border-color 130ms;}',
@@ -665,19 +671,6 @@
       '</div>';
     }
 
-    var bodyHtml = '';
-    if (!cart.length) {
-      bodyHtml = '<div style="padding:64px 16px;text-align:center;color:#7A7A7A;font-size:13px">购物车暂无资产</div>';
-    } else if (cartTab === 'inquiry') {
-      bodyHtml = inqItems.length
-        ? '<div style="display:flex;flex-direction:column;gap:8px">' + inqItems.map(function (it) { return renderItemCard(it, true); }).join('') + '</div>'
-        : '<div style="padding:64px 16px;text-align:center;color:#7A7A7A;font-size:13px">暂无待咨询资产</div>';
-    } else {
-      bodyHtml = calc.items.length
-        ? '<div style="display:flex;flex-direction:column;gap:8px">' + calc.items.map(function (it) { return renderItemCard(it, false); }).join('') + '</div>'
-        : '<div style="padding:64px 16px;text-align:center;color:#7A7A7A;font-size:13px">暂无可直接积分结算的资产</div>';
-    }
-
     var shortFall = Math.max(0, calc.finalTotal - st.balance);
     var remainBal = Math.max(0, st.balance - calc.finalTotal);
     var freeCnt = calc.items.filter(function (x) { return x.unitPrice === 0; }).length;
@@ -706,10 +699,13 @@
         }
       }
       var engList = ['UE5', 'Unity', 'Blender', '影视 CG'];
-      projFieldHtml = '<div class="pco-proj-card">' +
+      var shieldSvg = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="pco-ent-sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#pco-ent-sh)"/></svg>';
+      projFieldHtml = '<div class="pco-proj-top">' +
         '<div class="pco-proj-hd">' +
-          '<span style="font-size:12px;font-weight:600;color:#E5E5E5">' + (isAddProjDirect ? '追加授权归属项目 *' : '授权归属项目 *') + '</span>' +
-          (isAddProjDirect ? '<span style="font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid #2FB1FF;color:#2FB1FF">追加授权</span>' : '') +
+          '<span class="pco-proj-title">' + shieldSvg + (isAddProjDirect ? '追加授权归属项目' : '授权归属项目') + '<span style="color:#2FB1FF">*</span></span>' +
+          (isAddProjDirect
+            ? '<span style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(47,177,255,0.12);color:#55C9FF;font-weight:500">追加授权</span>'
+            : '<span style="font-size:11.5px;color:#848484">授权书将绑定此项目</span>') +
         '</div>' +
         '<div class="pco-proj-pills">' +
           activeProjs.map(function (p) {
@@ -733,9 +729,35 @@
             '</div>'
           : '') +
         (checkoutProjErr ? '<div class="pco-proj-err" id="pco-proj-err">' + escHtml(checkoutProjErr) + '</div>' : '<div class="pco-proj-err" id="pco-proj-err" hidden></div>') +
-        '<div style="font-size:11px;color:#7C7C7C;line-height:1.45">签发后即锁定项目归属；后续如需跨项目使用，可随时为新项目追加授权。</div>' +
+        '<div style="font-size:11px;color:#7C7C7C;line-height:1.45">签发后即锁定项目归属；跨项目使用可随时追加授权。</div>' +
       '</div>';
     }
+
+    var bodyHtml = '';
+    if (!cart.length) {
+      bodyHtml = '<div style="padding:64px 16px;text-align:center;color:#7A7A7A;font-size:13px">购物车暂无资产</div>';
+    } else if (cartTab === 'inquiry') {
+      bodyHtml = inqItems.length
+        ? '<div style="display:flex;flex-direction:column;gap:8px">' + inqItems.map(function (it) { return renderItemCard(it, true); }).join('') + '</div>'
+        : '<div style="padding:64px 16px;text-align:center;color:#7A7A7A;font-size:13px">暂无待咨询资产</div>';
+    } else if (calc.items.length) {
+      var listHdHtml = '';
+      if (needsEntProj) {
+        var projDisplay = checkoutNewProjOpen ? (String(checkoutNewProjName || '').trim() || '新建项目') : (checkoutSelectedProj || '待选项目');
+        listHdHtml = '<div class="pco-list-hd">' +
+          '<div class="pco-list-hd-t">' +
+            '<span class="pco-list-hd-dot"></span>' +
+            '<span class="pco-list-hd-proj" id="pco-list-hd-proj">「' + escHtml(projDisplay) + '」</span>' +
+            '<span>待购资产</span>' +
+          '</div>' +
+          '<span class="pco-list-hd-cnt">共 ' + calc.items.length + ' 件</span>' +
+        '</div>';
+      }
+      bodyHtml = listHdHtml + '<div style="display:flex;flex-direction:column;gap:8px">' + calc.items.map(function (it) { return renderItemCard(it, false); }).join('') + '</div>';
+    } else {
+      bodyHtml = '<div style="padding:64px 16px;text-align:center;color:#7A7A7A;font-size:13px">暂无可直接积分结算的资产</div>';
+    }
+
     var footHtml = '';
     if (cartTab === 'inquiry' && inqItems.length) {
       footHtml = '<div class="pco-foot">' +
@@ -747,7 +769,6 @@
       '</div>';
     } else if (cartTab === 'pay' && payItems.length) {
       footHtml = '<div class="pco-foot">' +
-        projFieldHtml +
         '<div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#A1A1A1">' +
           '<div class="pco-row"><span>当前余额</span><span style="font-family:Geist Mono,monospace;color:#C6C6C6">' + st.balance.toLocaleString('en-US') + ' 积分</span></div>' +
           '<div class="pco-row"><span>本次扣减（共 ' + payItems.length + ' 件' + (freeCnt ? (' · 含限免 ' + freeCnt + ' 件') : '') + '）</span><span class="pco-y">' + (calc.finalTotal > 0 ? ('-' + calc.finalTotal.toLocaleString('en-US')) : '0') + ' 积分</span></div>' +
@@ -760,7 +781,7 @@
       '</div>';
     }
 
-    box.innerHTML = headerHtml + tabsHtml + '<div class="pco-body">' + bodyHtml + '</div>' + footHtml;
+    box.innerHTML = headerHtml + tabsHtml + projFieldHtml + '<div class="pco-body">' + bodyHtml + '</div>' + footHtml;
 
     box.querySelector('#pco-close').onclick = closeDrawer;
     box.querySelectorAll('[data-pco-tab]').forEach(function (b) {
@@ -800,6 +821,8 @@
         checkoutProjErr = '';
         var errEl = box.querySelector('#pco-proj-err');
         if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+        var hdProj = box.querySelector('#pco-list-hd-proj');
+        if (hdProj) hdProj.textContent = '「' + (String(newProjIn.value || '').trim() || '新建项目') + '」';
       };
       newProjIn.onkeydown = function (e) {
         if (e.key === 'Enter') {
@@ -879,7 +902,7 @@
           entTotal += ep;
           return (idx + 1) + '. ' + it.name + (it.noCertificate ? ' — 含 AI 统一单价（无授权证书） ' : ' — 企业商用授权 ') + ep + ' 积分';
         });
-        var content = 'PBRMAX 企业采购清单\n生成时间：' + nowStr() + '\n----------------------------------------\n' +
+        var content = 'PBRMAX 企业采购清单\n生成时间：' + nowStr() + (checkoutSelectedProj ? ('\n归属项目：' + checkoutSelectedProj) : '') + '\n----------------------------------------\n' +
           lines.join('\n') + '\n----------------------------------------\n' +
           '所需积分合计：' + entTotal + ' 积分\n';
         try {
