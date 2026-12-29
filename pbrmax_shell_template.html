@@ -2645,7 +2645,7 @@ body.topbar-light .ud-sec-label {
       return;
     }
     if(message.type === 'pbrmax-open-enterprise-cert') {
-      openEnterpriseCertModal({ reason: message.reason || '', pendingAssetId: message.assetId || '' });
+      openEnterpriseCertModal({ reason: message.reason || '', pendingAssetId: message.assetId || '', reverify: Boolean(message.reverify) });
       return;
     }
     if(message.type === 'pbrmax-open-creator-onboard') {
@@ -3592,8 +3592,10 @@ body.topbar-light .ud-sec-label {
 
     if (regCnBtn) regCnBtn.classList.toggle('active', isCn);
     if (regGlBtn) regGlBtn.classList.toggle('active', !isCn);
-    if (titleEl) titleEl.textContent = isCn ? '开通企业空间' : 'Verify Business Workspace';
-    if (subEl) subEl.textContent = isCn ? '商用授权证书 · 增值税专票（支持企业与个体工商户）' : 'Commercial Licenses · Tax-Compliant Invoicing';
+    if (titleEl) titleEl.textContent = entModalSt.reverify ? (isCn ? '变更企业主体 · 重新认证' : 'Update Enterprise Verification') : (isCn ? '开通企业空间' : 'Verify Business Workspace');
+    if (subEl) subEl.textContent = entModalSt.reverify
+      ? (isCn ? '提交新主体营业执照与联系人信息重新核验 · 审核期间原认证主体与历史授权书继续有效' : 'Submit updated business verification details · Your current workspace and issued licenses remain active during review')
+      : (isCn ? '商用授权证书 · 增值税专票（支持企业与个体工商户）' : 'Commercial Licenses · Tax-Compliant Invoicing');
     if (s1Lbl) s1Lbl.textContent = isCn ? '主体与证照' : 'Company & Tax';
     if (s2Lbl) s2Lbl.textContent = isCn ? '联系人与开通' : 'Billing & Activate';
     if (l1) l1.classList.toggle('done', entModalSt.reviewStatus === 'pending' || entModalSt.step > 1);
@@ -3975,8 +3977,8 @@ body.topbar-light .ud-sec-label {
             '<input id="ent-cphone" class="cr-ob-in ent-mono" type="text" required value="' + escA(entModalSt.contactPhone) + '" placeholder="' + (isCn ? '默认复用注册手机号' : '+44 20 7946 0192') + '" />' +
           '</div>' +
           '<div class="cr-ob-field">' +
-            '<label for="ent-email">' + (isCn ? '专票 / 授权证书接收邮箱（选填）' : 'Invoicing & License Email (Optional)') + '</label>' +
-            '<input id="ent-email" class="cr-ob-in" type="email" value="' + escA(entModalSt.contactEmail) + '" placeholder="' + (isCn ? 'finance@company.com' : 'billing@company.com') + '" />' +
+            '<label for="ent-email">' + (isCn ? '专票 / 授权证书接收邮箱 *' : 'Invoicing & License Email *') + '</label>' +
+            '<input id="ent-email" class="cr-ob-in" type="email" required value="' + escA(entModalSt.contactEmail) + '" placeholder="' + (isCn ? 'finance@company.com' : 'billing@company.com') + '" />' +
           '</div>' +
           '<div class="cr-ob-field">' +
             '<label for="ent-role">' + (isCn ? '部门或职务（选填）' : 'Department / Role (Optional)') + '</label>' +
@@ -3999,7 +4001,12 @@ body.topbar-light .ud-sec-label {
   }
   function openEnterpriseCertModal(opts) {
     var cur = readEnterpriseCert();
+    var savedEntProf = {};
+    try { savedEntProf = JSON.parse(localStorage.getItem('pbrmax.enterprise.profile.v1') || '{}') || {}; } catch (_) {}
+    var authInfo = readAuthState();
+    var prefillEmail = (savedEntProf.invoiceEmail || '').trim() || (authInfo && authInfo.email ? String(authInfo.email).trim() : '');
     entModalSt.open = true;
+    entModalSt.reverify = Boolean(opts && opts.reverify);
     entModalSt.step = 1;
     entModalSt.region = (opts && opts.region) || cur.region || detectSiteRegion();
     entModalSt.entityType = cur.entityType || 'enterprise';
@@ -4009,7 +4016,7 @@ body.topbar-light .ud-sec-label {
     entModalSt.creditCode = cur.region === 'global' ? '' : (cur.creditCode || '');
     entModalSt.contactName = cur.region === 'global' ? '林蔚' : (cur.contactName || '林蔚');
     entModalSt.contactPhone = cur.contactPhone || '138****6620';
-    entModalSt.contactEmail = cur.region === 'global' ? '' : (cur.contactEmail || '');
+    entModalSt.contactEmail = (cur.region === 'global' ? '' : (cur.contactEmail || '')) || prefillEmail || 'finance@deepspace.studio';
     entModalSt.contactRole = cur.region === 'global' ? '' : (cur.contactRole || '');
     // Global fields
     entModalSt.globalMarket = cur.globalMarket || 'eu';
@@ -4019,7 +4026,7 @@ body.topbar-light .ud-sec-label {
     entModalSt.globalAddress = cur.globalAddress || '';
     entModalSt.globalWorkEmail = cur.globalWorkEmail || '';
     entModalSt.globalContactName = cur.region === 'global' ? (cur.contactName || 'Alex Lin') : 'Alex Lin';
-    entModalSt.globalBillingEmail = cur.region === 'global' ? (cur.contactEmail || '') : '';
+    entModalSt.globalBillingEmail = (cur.region === 'global' ? (cur.contactEmail || '') : '') || prefillEmail || 'billing@deepspace.studio';
     entModalSt.globalRole = cur.region === 'global' ? (cur.contactRole || '') : '';
     entModalSt.globalRevenueTier = cur.globalRevenueTier || 'studio';
     entModalSt.conflictDemo = false;
@@ -4131,6 +4138,27 @@ body.topbar-light .ud-sec-label {
           return;
         }
         var finalName = entModalSt.globalCompanyName.trim();
+        try {
+          var gp0 = JSON.parse(localStorage.getItem('pbrmax.enterprise.profile.v1') || '{}') || {};
+          gp0.invoiceEmail = gBill;
+          localStorage.setItem('pbrmax.enterprise.profile.v1', JSON.stringify(gp0));
+        } catch (_) {}
+        if (entModalSt.reverify) {
+          try {
+            localStorage.setItem('pbrmax.enterprise.changeReq.v1', JSON.stringify({
+              type: '企业主体重新认证',
+              target: finalName,
+              email: gBill,
+              submittedAt: new Date().toLocaleString('zh-CN'),
+              status: 'pending'
+            }));
+          } catch (_) {}
+          entModalSt.reviewStatus = 'pending';
+          renderEnterpriseCertModal();
+          try { iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'enterprise' }, '*'); } catch (_) {}
+          showShellToast('Verification update submitted for "' + finalName + '" (1 business day). Current workspace remains active.');
+          return;
+        }
         saveEnterpriseCert({
           status: 'verified',
           region: 'global',
@@ -4177,12 +4205,38 @@ body.topbar-light .ud-sec-label {
       }
       var cNameVal = (entModalSt.contactName || '').trim();
       var cPhoneVal = (entModalSt.contactPhone || '').trim();
+      var cEmailVal = (entModalSt.contactEmail || '').trim();
       if (!cNameVal || !cPhoneVal) {
         showShellToast('请填写授权联系人姓名与联系手机号', 'warn');
         return;
       }
+      if (!cEmailVal || cEmailVal.indexOf('@') === -1) {
+        showShellToast('请填写有效的专票 / 授权证书接收邮箱', 'warn');
+        return;
+      }
       if (!entModalSt.agreed) {
         showShellToast('请先勾选同意企业空间商业授权与开票服务协议', 'warn');
+        return;
+      }
+      try {
+        var epSync = JSON.parse(localStorage.getItem('pbrmax.enterprise.profile.v1') || '{}') || {};
+        epSync.invoiceEmail = cEmailVal;
+        localStorage.setItem('pbrmax.enterprise.profile.v1', JSON.stringify(epSync));
+      } catch (_) {}
+      if (entModalSt.reverify) {
+        try {
+          localStorage.setItem('pbrmax.enterprise.changeReq.v1', JSON.stringify({
+            type: '企业主体重新认证',
+            target: entModalSt.entityName.trim(),
+            email: cEmailVal,
+            submittedAt: new Date().toLocaleString('zh-CN'),
+            status: 'pending'
+          }));
+        } catch (_) {}
+        entModalSt.reviewStatus = 'pending';
+        renderEnterpriseCertModal();
+        try { iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'enterprise' }, '*'); } catch (_) {}
+        showShellToast('已提交「' + entModalSt.entityName.trim() + '」重新认证申请（1 个工作日内复核），审核期间原主体保持有效');
         return;
       }
       saveEnterpriseCert({
@@ -4194,7 +4248,7 @@ body.topbar-light .ud-sec-label {
         licenseFileName: entModalSt.licenseFileName || (entModalSt.entityName.trim() + '_营业执照.pdf'),
         contactName: cNameVal,
         contactPhone: cPhoneVal,
-        contactEmail: (entModalSt.contactEmail || '').trim(),
+        contactEmail: cEmailVal,
         contactRole: (entModalSt.contactRole || '').trim(),
         certifiedAt: today
       });
