@@ -93,13 +93,32 @@ button { background: none; border: none; cursor: pointer; }
   color: #FFFFFF; font-size: 34px; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center;
 }
+.ma-ent-v {
+  position: absolute; right: 0; bottom: 0; width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center; pointer-events: none;
+}
+.ma-ent-v[hidden] { display: none; }
 .ma-ident { display: flex; flex-direction: column; gap: 5px; }
 .ma-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .px-h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #FFFFFF; line-height: 1.25; }
 .ma-space-badge {
-  padding: 2px 7px; border-radius: 8px; font-size: 10.5px; font-weight: 500;
-  background: rgba(255,255,255,0.08); color: #C9C9C9;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500;
+  background: rgba(255,255,255,0.08); border: 1px solid transparent; color: #C9C9C9;
+  line-height: 1.35;
 }
+.ma-space-badge.is-ent {
+  padding-left: 5px;
+  background: rgba(47,177,255,0.12);
+  border-color: rgba(47,177,255,0.36);
+  color: #2FB1FF;
+}
+.ma-space-badge.is-creator {
+  background: rgba(51,205,150,0.10);
+  border-color: rgba(51,205,150,0.30);
+  color: #33CD96;
+}
+.ma-space-badge svg { width: 13px; height: 13px; flex-shrink: 0; display: block; }
 .ma-meta-list { display: flex; flex-direction: column; gap: 9px; font-size: 12.5px; color: #AAAAAA; line-height: 1.45; }
 .ma-meta-row {
   display: flex; align-items: flex-start; gap: 9px; text-align: left; padding: 0;
@@ -302,6 +321,7 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   .px-wrap { padding: 8px 16px 88px; }
   .ma-layout { grid-template-columns: 1fr; padding: 0 12px; gap: 24px; }
   .ma-av { width: 76px; height: 76px; font-size: 28px; margin-top: -38px; margin-left: 0; }
+  .ma-ent-v { width: 22px; height: 22px; }
   .ma-cover { height: 160px; }
 }
 
@@ -682,7 +702,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
     <!-- Behance-Style 2-Column Layout: Left Profile Rail + Right Works & Workspace -->
     <div class="ma-layout">
       <aside class="ma-side" aria-label="个人资料与空间概览">
-        <div class="ma-av" id="ma-av">林</div>
+        <div class="ma-av" id="ma-av"><span id="ma-av-char">林</span><span class="ma-ent-v" id="ma-ent-v" hidden aria-label="企业认证" title="已通过企业主体认证"><svg width="26" height="26" style="width:100%;height:100%" viewBox="-2 -2 28 28" fill="none" aria-hidden="true"><defs><linearGradient id="ent-shd-av" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-av)" stroke="var(--bg)" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke fill"/></svg></span></div>
         <div class="ma-ident">
           <div class="ma-name-row">
             <h1 class="px-h1" id="ma-page-title">林蔚</h1>
@@ -730,9 +750,9 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
           <button type="button" class="ma-stat-row" data-kpi-tab="orders" id="stat-row-orders">
             <span>订单记录</span><strong id="kpi-orders">0</strong>
           </button>
-          <div class="ma-stat-div"></div>
-          <div class="ma-stat-row"><span>关注者</span><strong id="ma-followers-v">128</strong></div>
-          <div class="ma-stat-row"><span>关注</span><strong id="ma-following-v">24</strong></div>
+          <div class="ma-stat-div" id="stat-div-social"></div>
+          <div class="ma-stat-row" id="stat-row-followers"><span>关注者</span><strong id="ma-followers-v">128</strong></div>
+          <div class="ma-stat-row" id="stat-row-following"><span>关注</span><strong id="ma-following-v">24</strong></div>
         </div>
       </aside>
 
@@ -1145,8 +1165,10 @@ function openWorkshopWith(assetOrId) {
     var displayName = isEnt
       ? ((crState && crState.enterpriseProfile && crState.enterpriseProfile.company) || '青岚互娱工作室')
       : (prof.name || ((crState && crState.personalProfile && crState.personalProfile.name) || '林蔚'));
-    var avEl = document.getElementById('ma-av');
-    if (avEl) avEl.textContent = displayName.slice(0, 1);
+    var avChar = document.getElementById('ma-av-char');
+    if (avChar) avChar.textContent = displayName.slice(0, 1);
+    var avBadge = document.getElementById('ma-ent-v');
+    if (avBadge) avBadge.hidden = !isEnt;
     var pTitle = document.getElementById('ma-page-title');
     if (pTitle) pTitle.textContent = displayName;
     var isCreatorVerified = Boolean(!isEnt && window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isVerified());
@@ -1155,10 +1177,25 @@ function openWorkshopWith(assetOrId) {
     document.title = isEnt ? '企业中心 · PBRMAX' : '个人中心 · PBRMAX';
     var badgeEl = document.getElementById('ma-space-badge');
     if (badgeEl) {
-      badgeEl.textContent = isEnt ? '企业空间' : (isCreatorVerified ? '认证创作者' : '个人空间');
-      badgeEl.style.color = isCreatorVerified ? '#33CD96' : '';
-      badgeEl.style.borderColor = isCreatorVerified ? 'rgba(51,205,150,0.28)' : '';
+      badgeEl.style.color = '';
+      badgeEl.style.borderColor = '';
+      if (isEnt) {
+        badgeEl.className = 'ma-space-badge is-ent';
+        badgeEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="ent-shd-pill" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-pill)"/></svg><span>企业认证</span>';
+      } else if (isCreatorVerified) {
+        badgeEl.className = 'ma-space-badge is-creator';
+        badgeEl.textContent = '认证创作者';
+      } else {
+        badgeEl.className = 'ma-space-badge';
+        badgeEl.textContent = '个人空间';
+      }
     }
+    var socDiv = document.getElementById('stat-div-social');
+    var socFollowers = document.getElementById('stat-row-followers');
+    var socFollowing = document.getElementById('stat-row-following');
+    if (socDiv) socDiv.hidden = Boolean(isEnt);
+    if (socFollowers) socFollowers.hidden = Boolean(isEnt);
+    if (socFollowing) socFollowing.hidden = Boolean(isEnt);
     var entProf = isEnt ? loadEntProfile() : null;
     var covImg = document.getElementById('ma-cover-img');
     if (covImg) {
@@ -1203,10 +1240,12 @@ function openWorkshopWith(assetOrId) {
     var verCard = document.getElementById('ma-verify-card');
     if (verCard) {
       verCard.hidden = (!isEnt && !isCreatorVerified && st.tab === 'market_works');
+      var vi = verCard.querySelector('.ma-verify-ico');
       var vt = verCard.querySelector('.ma-verify-t');
       var vp = verCard.querySelector('.ma-verify-p');
       var vb = document.getElementById('ma-creator-btn');
       if (isEnt) {
+        if (vi) vi.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="ent-shd-card" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-card)"/></svg>';
         var ec = (window.PBRMAX_ENTERPRISE && window.PBRMAX_ENTERPRISE.getCert) ? window.PBRMAX_ENTERPRISE.getCert() : {};
         var entPend = loadEntChangeReq();
         if (vt) vt.textContent = '企业主体 · 已认证';
@@ -1216,6 +1255,7 @@ function openWorkshopWith(assetOrId) {
           vb.onclick = null;
         }
       } else {
+        if (vi) vi.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>';
         var sum = (window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.getEarningsSummary) ? window.PBRMAX_CREATOR.getEarningsSummary() : { publishedCount: 0, pendingBalance: 0, withdrawable: 0 };
         var kycDone = Boolean(window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isPayoutKycVerified && window.PBRMAX_CREATOR.isPayoutKycVerified());
         if (vb) {

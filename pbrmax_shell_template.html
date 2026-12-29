@@ -185,6 +185,8 @@ body.topbar-light .top-cr-pill:hover {
   background: rgba(0, 0, 0, 0.06);
 }
 body.topbar-light .user-unread-dot { border-color: #FFFFFF; }
+body.topbar-light .ent-v-badge--sm { --ent-cutout: #FFFFFF; }
+body.topbar-light .ent-v-badge--md { --ent-cutout: #F5F5F5; }
 body.topbar-light .user-dropdown {
   background: #FFFFFF;
   border: 1px solid rgba(0, 0, 0, 0.09);
@@ -643,6 +645,15 @@ body.topbar-light .ud-sec-label {
   background: #33CD96; border: 1.5px solid #0B0B0B; display: none;
 }
 .user-unread-dot.show { display: block; }
+.ud-av-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+.ent-v-badge {
+  position: absolute; right: -3px; bottom: -3px;
+  display: inline-flex; align-items: center; justify-content: center;
+  pointer-events: none; z-index: 2;
+}
+.ent-v-badge[hidden] { display: none; }
+.ent-v-badge--sm { width: 15px; height: 15px; --ent-cutout: #0B0B0B; }
+.ent-v-badge--md { width: 16px; height: 16px; --ent-cutout: #1C1C1C; }
 
 /* === ONE-SHOT MESSAGE & SIMPLE INBOX MODAL (TONAL, BORDERLESS) === */
 .inbox-ov {
@@ -1946,13 +1957,14 @@ body.topbar-light .ud-sec-label {
       <div class="user-menu-wrap" id="user-menu-wrap">
         <button type="button" class="user-trigger" id="user-menu-btn" aria-label="账号与个人信息" aria-controls="user-dropdown" aria-haspopup="menu" aria-expanded="false" title="账号与个人信息">
           <span id="rail-user-av" translate="no" aria-hidden="true">林</span>
+          <span class="ent-v-badge ent-v-badge--sm" id="rail-ent-v" hidden aria-hidden="true"><svg width="15" height="15" viewBox="-2 -2 28 28" fill="none"><defs><linearGradient id="ent-shd-rail" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-rail)" stroke="var(--ent-cutout, #0B0B0B)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke fill"/></svg></span>
           <span class="user-unread-dot" id="user-unread-dot" aria-hidden="true"></span>
         </button>
 
         <div class="user-dropdown" id="user-dropdown" role="menu" aria-label="用户信息菜单">
           <button type="button" class="ud-head" id="ud-head-btn" data-nav="dashboard" role="menuitem" title="前往个人中心">
             <div class="ud-head-row">
-              <span class="ud-av-lg" id="ud-av-lg" translate="no">林</span>
+              <span class="ud-av-wrap"><span class="ud-av-lg" id="ud-av-lg" translate="no">林</span><span class="ent-v-badge ent-v-badge--md" id="ud-ent-v" hidden aria-hidden="true"><svg width="16" height="16" viewBox="-2 -2 28 28" fill="none"><defs><linearGradient id="ent-shd-ud" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-ud)" stroke="var(--ent-cutout, #1C1C1C)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke fill"/></svg></span></span>
               <div class="ud-info">
                 <div class="ud-name" id="ud-user-name" translate="no">林蔚</div>
                 <div class="ud-sub" id="rail-acct-badge">个人空间</div>
@@ -2265,6 +2277,11 @@ body.topbar-light .ud-sec-label {
     }
     var udCenterLbl = document.getElementById('ud-center-label');
     if (udCenterLbl) udCenterLbl.textContent = mode === 'enterprise' ? '企业中心' : '个人中心';
+    var isEntMode = mode === 'enterprise';
+    var railEntV = document.getElementById('rail-ent-v');
+    if (railEntV) railEntV.hidden = !isEntMode;
+    var udEntV = document.getElementById('ud-ent-v');
+    if (udEntV) udEntV.hidden = !isEntMode;
     var udHeadBtn = document.getElementById('ud-head-btn');
     if (udHeadBtn) udHeadBtn.setAttribute('title', mode === 'enterprise' ? '前往企业中心' : '前往个人中心');
     if (currentFrameName === 'dashboard') {
