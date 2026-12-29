@@ -1865,21 +1865,6 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 @keyframes libDockOrbit {
   to { --dock-angle: 360deg; }
 }
-.lib-dock-scrim {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 96px;
-  pointer-events: none;
-  z-index: 41;
-  background: linear-gradient(to top, rgba(13, 13, 13, 0.92) 0%, rgba(13, 13, 13, 0.48) 55%, rgba(13, 13, 13, 0) 100%);
-  transition: opacity 200ms ease;
-}
-body:has(#dv.open, #scene-lb.open, #pmcp-ov.open, #cert-ov.open, #pco-drawer.open, #pco-modal.open) .lib-dock-scrim,
-body:has(.lib-search-dock[hidden]) .lib-dock-scrim {
-  opacity: 0;
-}
 .lib-search-dock {
   position: fixed;
   left: 50%;
@@ -1907,17 +1892,17 @@ body:has(#dv.open, #scene-lb.open, #pmcp-ov.open, #cert-ov.open, #pco-drawer.ope
 .lib-search-dock > * { pointer-events: auto; }
 .lib-search-dock .filter-tog-btn {
   width: 48px; height: 48px; border-radius: 50%;
-  background: rgba(34,34,34, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(22,22,22, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
-  color: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.82), 0 2px 10px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32);
   transition: background 150ms, border-color 150ms, color 150ms, transform 160ms;
 }
 .lib-search-dock .filter-tog-btn:hover {
-  background: rgba(46,46,46, 0.98);
-  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(33,33,33, 0.94);
+  border-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
   transform: translateY(-1px);
 }
@@ -1925,37 +1910,18 @@ body:has(#dv.open, #scene-lb.open, #pmcp-ov.open, #cert-ov.open, #pco-drawer.ope
   position: relative;
   isolation: isolate;
   height: 48px;
-  width: min(360px, calc(100vw - 180px));
+  width: min(310px, calc(100vw - 180px));
   padding: 0 7px 0 8px;
   border-radius: 999px;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(34,34,34, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(22,22,22, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.82), 0 2px 10px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition: width 260ms cubic-bezier(.22,1,.36,1), background 180ms ease, border-color 180ms ease;
-}
-.lib-search-kbd {
-  flex-shrink: 0;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.62);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 20px;
-  pointer-events: none;
-}
-.lib-search-pill:focus-within .lib-search-kbd,
-.lib-search-pill.has-q .lib-search-kbd,
-.lib-search-pill.has-ref .lib-search-kbd {
-  display: none;
 }
 .lib-search-pill:hover,
 .lib-search-pill:focus-within,
@@ -2060,7 +2026,7 @@ body:has(#dv.open, #scene-lb.open, #pmcp-ov.open, #cert-ov.open, #pco-drawer.ope
   border: 0; outline: none; background: transparent;
   font-size: 13.5px; color: #FFFFFF;
 }
-.lib-search-pill input::placeholder { color: rgba(255, 255, 255, 0.62); }
+.lib-search-pill input::placeholder { color: rgba(255, 255, 255, 0.46); }
 .lib-search-clear {
   width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
@@ -2781,7 +2747,6 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
   </div>
 
   <!-- COSMOS-STYLE FLOATING BOTTOM SEARCH DOCK -->
-  <div class="lib-dock-scrim" aria-hidden="true"></div>
   <div class="lib-search-dock" id="lib-search-dock" role="search">
     <button type="button" class="filter-tog-btn" id="toggle-filter-btn" aria-label="展开筛选" title="展开筛选">
       <svg width="17" height="17" aria-hidden="true" data-iconoir="filter-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M7 12L17 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M11 18L13 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2799,7 +2764,6 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
         <button type="button" class="lib-ref-x" id="lib-ref-x" aria-label="移除参考文件">×</button>
       </span>
       <input id="lib-q" type="text" placeholder="搜索资产、材质或拖入参考图..." autocomplete="off" />
-      <kbd class="lib-search-kbd" aria-hidden="true">⌘K</kbd>
       <button type="button" class="lib-search-clear" id="lib-q-clear" aria-label="清空搜索" hidden>
         <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426"/></svg>
       </button>
