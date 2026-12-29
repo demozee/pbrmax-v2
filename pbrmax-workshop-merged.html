@@ -456,6 +456,21 @@ body.topbar-light .ud-sec-label {
   color: var(--auth-light-ink); padding-right: 11px; margin-right: 11px;
   border-right: 1px solid var(--auth-light-line); flex-shrink: 0;
 }
+.auth-cc-wrap {
+  position: relative; display: inline-flex; align-items: center; gap: 3px;
+  padding-right: 10px; margin-right: 11px;
+  border-right: 1px solid var(--auth-light-line); flex-shrink: 0;
+  color: var(--auth-light-ink); cursor: pointer;
+}
+.auth-cc-label {
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 13.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.auth-cc-chev { color: var(--auth-light-muted); pointer-events: none; flex-shrink: 0; }
+.auth-cc-select {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; cursor: pointer; font-size: 13px;
+}
 .auth-pill-input {
   width: 100%; height: 100%; border: none; background: transparent; outline: none;
   color: var(--auth-light-ink); font-size: 14px; font-family: inherit;
@@ -5388,7 +5403,8 @@ const I18N = {"en":{"\" alt=\"360° 序列帧预览\" draggable=\"false\" />":"\
     open: false,
     region: 'cn', // 'cn' | 'global' (auto-synced with pbrmax.ui.language on open)
     cnView: 'phone', // 'phone' | 'password' | 'wechat' | 'bind_phone' | 'reset_pwd'
-    globalView: 'main', // 'main' | 'password' | 'reset_pwd'
+    globalView: 'main', // 'main' | 'password' | 'phone' | 'reset_pwd'
+    dialCode: '+86',
     phone: '',
     email: '',
     account: '',
@@ -5498,6 +5514,31 @@ const I18N = {"en":{"\" alt=\"360° 序列帧预览\" draggable=\"false\" />":"\
       if (authUi.cd <= 0) clearInterval(authUi.cdTm);
     }, 1000);
   }
+  var AUTH_DIAL_CODES = [
+    { code: '+86', cn: '中国大陆 +86', en: 'China +86' },
+    { code: '+852', cn: '中国香港 +852', en: 'Hong Kong +852' },
+    { code: '+853', cn: '中国澳门 +853', en: 'Macau +853' },
+    { code: '+886', cn: '中国台湾 +886', en: 'Taiwan +886' },
+    { code: '+1', cn: '美国 / 加拿大 +1', en: 'US / Canada +1' },
+    { code: '+44', cn: '英国 +44', en: 'United Kingdom +44' },
+    { code: '+81', cn: '日本 +81', en: 'Japan +81' },
+    { code: '+82', cn: '韩国 +82', en: 'South Korea +82' },
+    { code: '+65', cn: '新加坡 +65', en: 'Singapore +65' },
+    { code: '+49', cn: '德国 +49', en: 'Germany +49' },
+    { code: '+33', cn: '法国 +33', en: 'France +33' },
+    { code: '+61', cn: '澳大利亚 +61', en: 'Australia +61' }
+  ];
+  function buildShellDialSelect(cur, isCn) {
+    var val = cur || (isCn ? '+86' : '+1');
+    var opts = AUTH_DIAL_CODES.map(function (item) {
+      return '<option value="' + item.code + '"' + (item.code === val ? ' selected' : '') + '>' + (isCn ? item.cn : item.en) + '</option>';
+    }).join('');
+    return '<span class="auth-cc-wrap" title="' + (isCn ? '选择国家或地区区号' : 'Select country code') + '">' +
+      '<span class="auth-cc-label">' + val + '</span>' +
+      '<svg class="auth-cc-chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '<select class="auth-cc-select" id="auth-dial" aria-label="' + (isCn ? '国际区号' : 'Country code') + '">' + opts + '</select>' +
+    '</span>';
+  }
   function renderAuthModal() {
     var panel = document.getElementById('auth-modal-panel');
     if (!panel) return;
@@ -5542,7 +5583,7 @@ const I18N = {"en":{"\" alt=\"360° 序列帧预览\" draggable=\"false\" />":"\
             '</div>'
           : '<form id="auth-bind-form" class="auth-field-group">' +
               '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '">' +
-                '<span class="auth-pill-prefix">+86</span>' +
+                buildShellDialSelect(authUi.dialCode || '+86', true) +
                 '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="输入本人常用手机号" />' +
                 (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') +
               '</div>' +
@@ -5583,7 +5624,7 @@ const I18N = {"en":{"\" alt=\"360° 序列帧预览\" draggable=\"false\" />":"\
               ? '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '"><input id="auth-account" class="auth-pill-input" type="text" value="' + authUi.account.replace(/"/g, '&quot;') + '" placeholder="输入已注册的邮箱或手机号" />' + (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') + '</div>' +
                 '<div class="auth-pill-wrap' + (authUi.pwdError ? ' is-error' : '') + '"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + authUi.password.replace(/"/g, '&quot;') + '" placeholder="输入登录密码" /><button type="button" class="auth-inline-act" id="auth-go-reset">忘记密码？</button>' + (authUi.pwdError ? '<span class="auth-err-notch">' + authUi.pwdError + '</span>' : '') + '</div>'
               : '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '">' +
-                  '<span class="auth-pill-prefix">+86</span>' +
+                  buildShellDialSelect(authUi.dialCode || '+86', true) +
                   '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="输入电话号码" />' +
                   (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') +
                 '</div>' +
@@ -5618,29 +5659,32 @@ const I18N = {"en":{"\" alt=\"360° 序列帧预览\" draggable=\"false\" />":"\
         '<div class="auth-foot-slot"><button type="button" class="auth-back-link" id="auth-back-pwd">← Back to Password Sign In</button></div>';
     } else {
       var isPwdGl = authUi.globalView === 'password';
+      var isPhoneGl = authUi.globalView === 'phone';
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title auth-title--brand"><span class="auth-title-kicker">Welcome to</span><img class="auth-title-logo" src="assets/pbrmax-wordmark.svg" alt="PBRMAX" /></h2></div>' +
-        '<div class="auth-notice-slot">' + (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') + '</div>' +
+        '<div class="auth-notice-slot">' + (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : (isPwdGl ? '<div class="auth-reason-light">Sign in with your existing email &amp; password</div>' : '')) + '</div>' +
         '<div class="auth-body-slot">' +
-          '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
-          '<div class="auth-div-row" style="margin:10px 0">or</div>' +
-          '<div class="auth-mode-tabs" role="tablist" style="margin-bottom:12px">' +
-            '<button type="button" class="auth-mode-tab' + (!isPwdGl ? ' active' : '') + '" data-gl-mode="main">Email Code</button>' +
-            '<button type="button" class="auth-mode-tab' + (isPwdGl ? ' active' : '') + '" data-gl-mode="password">Password</button>' +
-          '</div>' +
           '<form id="auth-em-form" class="auth-field-group">' +
-            '<div class="auth-pill-wrap' + (authUi.emailError ? ' is-error' : '') + '">' +
-              '<input id="auth-email" class="auth-pill-input" type="email" required value="' + authUi.email.replace(/"/g, '&quot;') + '" placeholder="name@studio.com" />' +
-              (authUi.emailError ? '<span class="auth-err-notch">' + authUi.emailError + '</span>' : '') +
-            '</div>' +
-            (isPwdGl
-              ? '<div class="auth-pill-wrap' + (authUi.pwdError ? ' is-error' : '') + '"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + authUi.password.replace(/"/g, '&quot;') + '" placeholder="Password" /><button type="button" class="auth-inline-act" id="auth-go-reset">Forgot?</button>' + (authUi.pwdError ? '<span class="auth-err-notch">' + authUi.pwdError + '</span>' : '') + '</div>'
-              : '<div class="auth-otp-row">' +
+            (isPhoneGl
+              ? '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '">' + buildShellDialSelect(authUi.dialCode || '+1', false) + '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="Phone number" />' + (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') + '</div>' +
+                '<div class="auth-otp-row">' +
                   '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="Verification code" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
                   '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : 'Send Code') + '</button>' +
-                '</div>') +
+                '</div>'
+              : '<div class="auth-pill-wrap' + (authUi.emailError ? ' is-error' : '') + '"><input id="auth-email" class="auth-pill-input" type="email" value="' + authUi.email.replace(/"/g, '&quot;') + '" placeholder="name@studio.com" /><button type="button" class="auth-inline-act" id="auth-gl-pwd-tog">' + (isPwdGl ? 'Use code' : 'Password') + '</button>' + (authUi.emailError ? '<span class="auth-err-notch">' + authUi.emailError + '</span>' : '') + '</div>' +
+                (isPwdGl
+                  ? '<div class="auth-pill-wrap' + (authUi.pwdError ? ' is-error' : '') + '"><input id="auth-pwd" class="auth-pill-input" type="password" value="' + authUi.password.replace(/"/g, '&quot;') + '" placeholder="Password" /><button type="button" class="auth-inline-act" id="auth-go-reset">Forgot?</button>' + (authUi.pwdError ? '<span class="auth-err-notch">' + authUi.pwdError + '</span>' : '') + '</div>'
+                  : '<div class="auth-otp-row">' +
+                      '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="Verification code" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
+                      '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : 'Send Code') + '</button>' +
+                    '</div>')) +
             '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">' + (isPwdGl ? 'Sign In' : 'Continue') + '</button>' +
           '</form>' +
+          '<div class="auth-div-row">Or continue with</div>' +
+          '<div class="auth-alt-stack">' +
+            '<button type="button" class="auth-google-pill" id="auth-google-btn">' + googleSvg + '<span>Continue with Google</span></button>' +
+            '<button type="button" class="auth-google-pill" id="auth-gl-channel-tog">' + (isPhoneGl ? (mailSvg + '<span>Continue with Email</span>') : (phoneSvg + '<span>Continue with Phone</span>')) + '</button>' +
+          '</div>' +
         '</div>' +
         '<div class="auth-foot-slot"><label class="auth-terms-check' + (authUi.agreeError ? ' is-error' : '') + '"><input type="checkbox" id="auth-agree"' + (authUi.agreed ? ' checked' : '') + ' /><span>I agree to the <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms of Service</a> &amp; <a class="lnk" href="legal.html?scene=privacy" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy Policy</a></span></label></div>';
     }
@@ -5670,15 +5714,27 @@ const I18N = {"en":{"\" alt=\"360° 序列帧预览\" draggable=\"false\" />":"\
     if (emIn) emIn.oninput = function () { authUi.email = emIn.value; };
     var cdIn = document.getElementById('auth-code');
     if (cdIn) cdIn.oninput = function () { authUi.code = cdIn.value; };
+    var dialSel = document.getElementById('auth-dial');
+    if (dialSel) dialSel.onchange = function () { authUi.dialCode = dialSel.value; renderAuthModal(); };
     var togCh = document.getElementById('auth-toggle-channel');
     if (togCh) togCh.onclick = function () {
       authUi.cnView = authUi.cnView === 'password' ? 'phone' : 'password';
       authUi.phoneError = ''; authUi.emailError = ''; authUi.codeError = ''; authUi.pwdError = '';
       renderAuthModal();
     };
-    panel.querySelectorAll('[data-gl-mode]').forEach(function (b) {
-      b.onclick = function () { authUi.globalView = b.getAttribute('data-gl-mode'); authUi.emailError = ''; authUi.codeError = ''; authUi.pwdError = ''; renderAuthModal(); };
-    });
+    var glPwdTog = document.getElementById('auth-gl-pwd-tog');
+    if (glPwdTog) glPwdTog.onclick = function () {
+      authUi.globalView = authUi.globalView === 'password' ? 'main' : 'password';
+      authUi.emailError = ''; authUi.codeError = ''; authUi.pwdError = '';
+      renderAuthModal();
+    };
+    var glChTog = document.getElementById('auth-gl-channel-tog');
+    if (glChTog) glChTog.onclick = function () {
+      if (authUi.globalView === 'phone') authUi.globalView = 'main';
+      else { authUi.globalView = 'phone'; authUi.dialCode = authUi.dialCode || '+1'; }
+      authUi.phoneError = ''; authUi.emailError = ''; authUi.codeError = ''; authUi.pwdError = '';
+      renderAuthModal();
+    };
     var goReset = document.getElementById('auth-go-reset');
     if (goReset) goReset.onclick = function () {
       if (isCn) authUi.cnView = 'reset_pwd';
@@ -5801,6 +5857,13 @@ const I18N = {"en":{"\" alt=\"360° 序列帧预览\" draggable=\"false\" />":"\
       emForm.onsubmit = function (e) {
         e.preventDefault();
         if (!authUi.agreed) { authUi.agreeError = true; renderAuthModal(); showShellToast('Please check to agree to the Terms of Service & Privacy Policy first', 'warn'); return; }
+        if (authUi.globalView === 'phone') {
+          var gd = String(authUi.phone || '').replace(/\D+/g, '');
+          if (gd.length > 0 && (gd.length < 6 || gd.length > 15)) { authUi.phoneError = 'Enter a valid phone number'; renderAuthModal(); return; }
+          authUi.phoneError = ''; authUi.codeError = ''; authUi.agreeError = false;
+          completeAuthSignIn({ region: 'global', phone: (authUi.dialCode || '+1') + ' ' + maskPhone(gd || '4155558820'), toastMsg: 'Signed in via phone (' + (authUi.dialCode || '+1') + ')! Ready to browse and purchase.' });
+          return;
+        }
         var em = (authUi.email || '').trim() || 'alex@studio.io';
         completeAuthSignIn({
           region: 'global',
@@ -5813,6 +5876,7 @@ const I18N = {"en":{"\" alt=\"360° 序列帧预览\" draggable=\"false\" />":"\
   function openAuthModal(opts) {
     authUi.open = true;
     authUi.region = (opts && opts.region) || detectSiteRegion();
+    authUi.dialCode = authUi.region === 'cn' ? '+86' : '+1';
     authUi.cnView = (opts && opts.cnView) || 'phone';
     authUi.globalView = (opts && opts.globalView) || 'main';
     authUi.phoneError = '';
