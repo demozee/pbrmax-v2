@@ -2212,11 +2212,32 @@ function openWorkshopWith(assetOrId) {
       return;
     }
 
+    var assetProjBarHtml = '';
+    if (isEnt && st.tab === '3d' && window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.getEnterpriseProjects) {
+      var entActiveProjs = window.PBRMAX_CHECKOUT.getEnterpriseProjects({ includeArchived: false });
+      if (entActiveProjs.length) {
+        if (!st.assetProjFilter || !entActiveProjs.some(function (p) { return p.name === st.assetProjFilter; })) {
+          st.assetProjFilter = entActiveProjs[0].name;
+        }
+        assetProjBarHtml = '<div class="ma-proj-bar" style="margin-bottom:14px">' +
+          '<div class="ma-proj-pills">' +
+            entActiveProjs.map(function (p) {
+              var act = st.assetProjFilter === p.name;
+              return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + '" data-aproj-f="' + escHtml(p.name) + '">' + escHtml(p.name) + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      } else {
+        st.assetProjFilter = '';
+      }
+    }
+
     var itemsAll = getAssets(true);
     var kindBar = document.getElementById('ma-kind-pills');
     if (kindBar) {
-      kindBar.hidden = (st.tab !== '3d' || !itemsAll.length);
+      kindBar.hidden = (st.tab !== '3d');
       if (!kindBar.hidden) {
+        if (!itemsAll.length) st.kind = 'all';
         var cModel = itemsAll.filter(function (x) { return inferAssetKind(x) === 'model'; }).length;
         var cMat = itemsAll.filter(function (x) { return inferAssetKind(x) === 'material'; }).length;
         var cDecal = itemsAll.filter(function (x) { return inferAssetKind(x) === 'decal'; }).length;
@@ -2237,24 +2258,6 @@ function openWorkshopWith(assetOrId) {
     }
 
     var items = getAssets(false);
-    var assetProjBarHtml = '';
-    if (isEnt && st.tab === '3d' && window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.getEnterpriseProjects) {
-      var entActiveProjs = window.PBRMAX_CHECKOUT.getEnterpriseProjects({ includeArchived: false });
-      if (entActiveProjs.length) {
-        if (st.assetProjFilter && !entActiveProjs.some(function (p) { return p.name === st.assetProjFilter; })) {
-          st.assetProjFilter = '';
-        }
-        assetProjBarHtml = '<div class="ma-proj-bar" style="margin-bottom:14px">' +
-          '<div class="ma-proj-pills">' +
-            '<button type="button" class="ma-proj-pill' + (!st.assetProjFilter ? ' active' : '') + '" data-aproj-f="">全部项目</button>' +
-            entActiveProjs.map(function (p) {
-              var act = st.assetProjFilter === p.name;
-              return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + '" data-aproj-f="' + escHtml(p.name) + '">' + escHtml(p.name) + '</button>';
-            }).join('') +
-          '</div>' +
-        '</div>';
-      }
-    }
     var pageSize = st.view === 'list' ? 12 : 16;
     var totalPages = Math.max(1, Math.ceil(items.length / pageSize));
     if (st.page > totalPages) st.page = totalPages;
