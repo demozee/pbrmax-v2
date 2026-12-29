@@ -1088,22 +1088,16 @@ function openWorkshopWith(assetOrId) {
         if (vt) vt.textContent = '企业主体 · 已认证';
         if (vp) vp.textContent = (ec.entityName || '深空互动娱乐有限公司') + (ec.creditCode ? (' · 信用代码 ' + ec.creditCode) : '') + '，享商用项目授权与专票服务。';
         if (vb) {
-          vb.textContent = '重置企业认证（重新体验）';
-          vb.onclick = function () {
-            try {
-              if (window.parent && window.parent !== window) {
-                window.parent.postMessage({ type: 'pbrmax-reset-enterprise-cert' }, '*');
-                return;
-              }
-            } catch (_) {}
-            if (window.PBRMAX_ENTERPRISE) window.PBRMAX_ENTERPRISE.resetCert();
-            if (window.PBRMAX_CREDITS) window.PBRMAX_CREDITS.setAccountType('personal');
-          };
+          vb.hidden = true;
+          vb.onclick = null;
         }
       } else {
         var sum = (window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.getEarningsSummary) ? window.PBRMAX_CREATOR.getEarningsSummary() : { publishedCount: 0, pendingBalance: 0, withdrawable: 0 };
         var kycDone = Boolean(window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isPayoutKycVerified && window.PBRMAX_CREATOR.isPayoutKycVerified());
-        if (vb) vb.onclick = function () { openCreatorEntry(false); };
+        if (vb) {
+          vb.hidden = false;
+          vb.onclick = function () { openCreatorEntry(false); };
+        }
         if (isCreatorVerified) {
           if (vt) vt.textContent = kycDone ? '创作者工作室 · 已实名' : '创作者工作室 · 已开通';
           if (vp) vp.textContent = '在架 ' + sum.publishedCount + ' 件 · T+7 账期 ¥' + Number(sum.pendingBalance || 0).toFixed(2) + ' · 可提现 ¥' + Number(sum.withdrawable || 0).toFixed(2) + '。';
