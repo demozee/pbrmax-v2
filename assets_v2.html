@@ -1157,13 +1157,14 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
   color: #EFEFEF; font-family: var(--mono); font-size: 11.5px; white-space: nowrap;
 }
 .dv-back {
-  width: 38px; height: 38px; padding: 0; border-radius: 12px;
-  background: rgba(26, 26, 26, 0.88);
-  color: #EAEAEA;
+  position: relative; width: 38px; height: 38px; padding: 0; border-radius: 12px;
+  border: none; background: transparent;
+  color: rgba(255, 255, 255, 0.78);
   display: inline-flex; align-items: center; justify-content: center;
-  transition: background 140ms, color 140ms;
+  cursor: pointer; overflow: visible;
+  transition: background-color 140ms ease, color 140ms ease;
 }
-.dv-back:hover { background: #2C2C2C; color: #FFFFFF; }
+.dv-back:hover, .dv-back:focus-visible { background: rgba(255, 255, 255, 0.10); color: #FFFFFF; }
 .dv-stage { position: absolute; inset: 0; overflow: hidden; }
 .dv-gl { width: 100%; height: 100%; display: block; cursor: grab; }
 .dv-gl:active { cursor: grabbing; }
@@ -1233,25 +1234,55 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
   display: inline-flex; align-items: center; gap: 6px;
   overflow: visible;
 }
-.dv-media-dock.is-model-only { width: 44px; padding: 0; justify-content: center; }
+.dv-media-dock.is-model-only {
+  left: 16px; bottom: 16px; transform: none;
+  width: 38px; height: 38px; padding: 0; border-radius: 12px;
+  background: transparent; border: none; box-shadow: none;
+  justify-content: center;
+}
 .dv-stage-nav[hidden], .dv-dock-3d[hidden], .dv-dock-div[hidden], .dv-dock-dots[hidden] { display: none !important; }
 .dv-dock-3d {
-  position: relative; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  position: relative; width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
   padding: 0; border: none; background: transparent; overflow: visible; cursor: pointer;
 }
 .dv-dock-3d-ico {
-  width: 32px; height: 32px; border-radius: 50%;
-  background: var(--ui-tint-05); color: rgba(255, 255, 255, 0.86);
+  width: 38px; height: 38px; border-radius: 12px;
+  background: transparent; color: rgba(255, 255, 255, 0.78);
   display: inline-flex; align-items: center; justify-content: center;
-  transition: background-color 140ms, color 140ms, transform 180ms cubic-bezier(.22,1,.36,1);
+  transition: background-color 140ms ease, color 140ms ease;
 }
 .dv-dock-3d:hover .dv-dock-3d-ico,
 .dv-dock-3d:focus-visible .dv-dock-3d-ico {
-  background: var(--ui-tint-15); color: #FFFFFF; transform: translateY(-5px) scale(1.08);
+  background: rgba(255, 255, 255, 0.10); color: #FFFFFF; transform: none;
 }
-.dv-dock-3d.active .dv-dock-3d-ico,
-.dv-dock-3d.active:hover .dv-dock-3d-ico {
+.dv-dock-3d.active .dv-dock-3d-ico {
   background: #FFFFFF; color: #000000;
+}
+.dv-dock-3d.active:hover .dv-dock-3d-ico {
+  background: #EDEDED; color: #000000;
+}
+.dv-corner-tip {
+  position: absolute; left: calc(100% + 10px); top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 5px 10px; border-radius: 7px;
+  background: #181818; border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  font-size: 11.5px; font-weight: 500; line-height: 1.25; color: #FFFFFF;
+  white-space: nowrap; pointer-events: none; opacity: 0; z-index: 30;
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(.22,1,.36,1);
+}
+.dv-corner-tip::after {
+  content: ''; position: absolute; left: -4.5px; top: 50%;
+  width: 8px; height: 8px; background: #181818;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  transform: translateY(-50%) rotate(45deg);
+}
+.dv-back:hover .dv-corner-tip,
+.dv-back:focus-visible .dv-corner-tip,
+.dv-dock-3d:hover .dv-corner-tip,
+.dv-dock-3d:focus-visible .dv-corner-tip {
+  opacity: 1; transform: translateY(-50%) translateX(0);
 }
 .dv-dock-div { width: 1px; height: 18px; background: var(--ui-outline-subtle); margin: 0 2px; flex-shrink: 0; }
 .dv-dock-dots { display: inline-flex; align-items: center; gap: 6px; }
@@ -1268,7 +1299,7 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 }
 .dv-dock-dot:hover .dv-dock-thumb,
 .dv-dock-dot:focus-visible .dv-dock-thumb {
-  opacity: 1; border-color: rgba(255, 255, 255, 0.45); transform: translateY(-5px) scale(1.08);
+  opacity: 1; border-color: rgba(255, 255, 255, 0.45); transform: translateY(-3px) scale(1.04);
 }
 .dv-dock-dot.active .dv-dock-thumb { opacity: 1; border: 1.5px solid #FFFFFF; box-shadow: none; }
 .dv-dock-thumb img { width: 100%; height: 100%; object-fit: cover; padding: 0; display: block; }
@@ -2987,7 +3018,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
       <div class="dv-left" id="dv-left">
         <div class="dv-stage-wrap" id="dv-stage-wrap">
           <div class="dv-top">
-            <button type="button" class="dv-back" id="dv-back" aria-label="返回" title="返回"><svg width="18" height="18" aria-hidden="true" data-iconoir="arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12L3 12M3 12L11.5 3.5M3 12L11.5 20.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="dv-back" id="dv-back" aria-label="返回资产库"><svg width="18" height="18" aria-hidden="true" data-iconoir="arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12L3 12M3 12L11.5 3.5M3 12L11.5 20.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dv-corner-tip" id="dv-back-tip" aria-hidden="true">返回资产库</span></button>
             <div class="dv-mode-seg" id="dv-mode-seg" role="group" aria-label="预览模式对比">
               <button type="button" class="active" data-vmode="turntable">360° 序列帧</button>
               <button type="button" data-vmode="webgl">WebGL 3D</button>
@@ -2998,8 +3029,8 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
           <div class="dv-stage" id="dv-stage"></div>
           <div class="dv-media-dock" id="dv-media-dock" role="toolbar" aria-label="预览与贴图切换">
             <button type="button" class="dv-dock-3d" id="dv-3d-btn" aria-label="开启 3D 预览" aria-pressed="false">
-              <span class="dv-dock-3d-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg></span>
-              <span class="dv-dock-tip" id="dv-3d-tip" aria-hidden="true">开启 3D 预览</span>
+              <span class="dv-dock-3d-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg></span>
+              <span class="dv-corner-tip" id="dv-3d-tip" aria-hidden="true">开启 3D 预览</span>
             </button>
             <span class="dv-dock-div" id="dv-dock-div" aria-hidden="true"></span>
             <div class="dv-dock-dots" id="dv-dock-dots" role="tablist" aria-label="材质通道缩略图"></div>
@@ -8394,7 +8425,9 @@ function navTo(page, params) {
         : (libView === 'archive' && activeArchiveId) ? '返回专题资产库'
         : '返回资产库';
       backBtn.setAttribute('aria-label', backHint);
-      backBtn.setAttribute('title', backHint);
+      backBtn.removeAttribute('title');
+      var backTip = document.getElementById('dv-back-tip');
+      if (backTip) backTip.textContent = backHint;
     }
     document.getElementById('dv').classList.add('open');
     requestAnimationFrame(function () {
