@@ -7374,12 +7374,18 @@ function navTo(page, params) {
         renderDetailRight(it);
       };
     });
+    function closeProjDropdownMenu() {
+      var pm = document.getElementById('dv-proj-dd-menu');
+      var pb = document.getElementById('dv-proj-dd-btn');
+      if (pm) pm.classList.remove('open');
+      if (pb) pb.setAttribute('aria-expanded', 'false');
+    }
     rbody.querySelectorAll('[data-buy-ent-proj]').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
         var projName = b.getAttribute('data-buy-ent-proj');
         var payload = buildCheckoutPayload();
-        closeDetail(true);
+        closeProjDropdownMenu();
         if (window.PBRMAX_CHECKOUT) {
           window.PBRMAX_CHECKOUT.buyNow(payload, { additionalProject: true, presetProject: projName || '' });
         }
@@ -7390,7 +7396,7 @@ function navTo(page, params) {
       projDdNewBtn.onclick = function (e) {
         e.stopPropagation();
         var payload = buildCheckoutPayload();
-        closeDetail(true);
+        closeProjDropdownMenu();
         if (window.PBRMAX_CHECKOUT) {
           window.PBRMAX_CHECKOUT.buyNow(payload, { additionalProject: true, createNewProject: true });
         }
@@ -7573,7 +7579,6 @@ function navTo(page, params) {
             toast((eng === 'dl' ? '已开始下载资产包' : ('已推送至 ' + eng)) + ' · 归属项目「' + sel.projectName + '」（' + sel.certId + '）');
           },
           onAddProject: function (projName, isNew) {
-            closeDetail(true);
             window.PBRMAX_CHECKOUT.buyNow(buildCheckoutPayload(), {
               additionalProject: true,
               presetProject: projName || '',
@@ -8438,6 +8443,12 @@ function navTo(page, params) {
         if (cur) renderDetailRight(cur);
       }
     });
+    window.addEventListener('pbrmax:projects-changed', function () {
+      if (st.activeId) {
+        var cur = findAnyAsset(st.activeId);
+        if (cur) renderDetailRight(cur);
+      }
+    });
 
     function syncImgChannelFilter() {
       var imgStage = document.querySelector('#dv-stage .dv-img-stage');
@@ -8521,6 +8532,7 @@ function navTo(page, params) {
         return;
       }
       if (e.key === 'Escape') {
+        if (document.getElementById('pbrmax-co-modal-ov') || document.getElementById('pbrmax-co-drawer-ov')) return;
         var qActive = document.getElementById('lib-q');
         if (qActive && document.activeElement === qActive) { qActive.blur(); return; }
         if(document.getElementById('pub-ov') && document.getElementById('pub-ov').classList.contains('open')) closePublishModal();

@@ -725,8 +725,17 @@
     var isAddProj = Boolean(opts && opts.additionalProject);
     var presetProj = String((opts && opts.presetProject) || '').trim();
     var createNew = Boolean(opts && opts.createNewProject);
+    if (createNew) {
+      openNewProjectModal({
+        onCreated: function (res) {
+          toast(res.existed ? ('已选择已有项目「' + res.project.name + '」') : ('已新增商用项目「' + res.project.name + '」'));
+          buyNow(item, { additionalProject: isAddProj, presetProject: res.project.name });
+        }
+      });
+      return;
+    }
     resetCheckoutProjState();
-    if (!createNew && presetProj) checkoutSelectedProj = presetProj;
+    if (presetProj) checkoutSelectedProj = presetProj;
     directBuyItem = {
       id: item.id,
       name: item.name,
@@ -741,19 +750,9 @@
       isDailyFree: !!item.isDailyFree,
       _additionalProject: isAddProj,
       _presetProject: presetProj,
-      _createNewProject: createNew
+      _createNewProject: false
     };
     openCart(true);
-    if (createNew) {
-      openNewProjectModal({
-        onCreated: function (res) {
-          checkoutSelectedProj = res.project.name;
-          checkoutProjErr = '';
-          renderDrawer();
-          toast(res.existed ? ('已选择已有项目「' + res.project.name + '」') : ('已新增商用项目「' + res.project.name + '」'));
-        }
-      });
-    }
   }
 
   function calcTotals(items, st) {
