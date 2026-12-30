@@ -385,9 +385,16 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   grid-template-columns: 2fr 1fr 1fr;
 }
 .list-head.tbl-orders, .list-row.tbl-orders {
-  grid-template-columns: minmax(0, 1.9fr) 92px 190px 108px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 96px 78px 162px 98px;
+  gap: 14px;
   padding: 13px 18px;
+}
+.tbl-time {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--t3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .list-head.tbl-certs, .list-row.tbl-certs {
   grid-template-columns: minmax(0, 2.0fr) minmax(0, 0.9fr) 136px 218px;
@@ -624,7 +631,8 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 }
 @media (max-width: 900px) {
   .list-head.tbl-orders, .list-row.tbl-orders { grid-template-columns: minmax(0, 1fr) 150px 96px; }
-  .list-head.tbl-orders .col-type, .list-row.tbl-orders .col-type { display: none; }
+  .list-head.tbl-orders .col-type, .list-row.tbl-orders .col-type,
+  .list-head.tbl-orders .col-time, .list-row.tbl-orders .col-time { display: none; }
   .list-head.tbl-certs, .list-row.tbl-certs { grid-template-columns: minmax(0, 1fr) 120px 186px; }
   .list-head.tbl-certs .col-spec, .list-row.tbl-certs .col-spec { display: none; }
 }
@@ -2239,7 +2247,7 @@ function openWorkshopWith(assetOrId) {
         box.innerHTML = ordPillHtml + '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">暂无匹配的订单记录。</div>';
       } else {
         box.innerHTML = ordPillHtml + '<div class="list-wrap">' +
-          '<div class="list-head tbl-orders"><span>订单明细</span><span class="col-type">类型</span><span style="text-align:right">金额与时间</span><span style="text-align:right">操作</span></div>' +
+          '<div class="list-head tbl-orders"><span>订单明细</span><span class="col-time">时间</span><span class="col-type">类型</span><span style="text-align:right">金额</span><span style="text-align:right">操作</span></div>' +
           ordItems.map(function (row) {
             var isTopup = row.delta > 0;
             var ordNo = 'ORD-' + String(row.id || '').replace(/^lg-/, '').toUpperCase();
@@ -2275,10 +2283,10 @@ function openWorkshopWith(assetOrId) {
                 '<div class="row-title">' + String(row.title || '订单').replace(/</g,'&lt;') + '</div>' +
                 '<div class="row-meta" style="font-family:var(--mono);font-variant-numeric:tabular-nums">' + ordNo + (shortNote ? (' · ' + shortNote.replace(/</g,'&lt;')) : '') + '</div>' +
               '</div></div>' +
+              '<div class="col-time tbl-time">' + String(row.time || '').replace(/</g,'&lt;') + '</div>' +
               '<div class="col-type"><span class="badge ' + (isTopup ? 'scan' : 'ai3d') + '">' + (isTopup ? '积分充值' : '资产采购') + '</span></div>' +
               '<div class="tbl-num">' +
                 '<div class="tbl-num-main" style="color:' + (isTopup ? '#33CD96' : '#FAE319') + '">' + deltaTxt + (moneyTxt ? (' · ' + moneyTxt) : '') + '</div>' +
-                '<div class="tbl-num-sub">' + String(row.time || '').replace(/</g,'&lt;') + '</div>' +
               '</div>' +
               '<div class="row-acts">' + actHtml + '</div>' +
             '</div>';
