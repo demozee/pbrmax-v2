@@ -361,8 +361,12 @@
       '@keyframes pcoSlideIn{from{transform:translate3d(100%,0,0);}to{transform:translate3d(0,0,0);}}',
       '.pco-drawer{width:100%;max-width:460px;height:100%;background:#0F0F0F;border-left:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;box-shadow:none;transform:translate3d(0,0,0);will-change:transform;contain:layout paint;animation:pcoSlideIn 220ms cubic-bezier(0.22,1,0.36,1);}',
       '.pco-drawer.no-anim{animation:none !important;}',
-      '.pco-head{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;}',
-      '.pco-body{flex:1;overflow-y:auto;padding:8px 20px 18px;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent;}',
+      '.pco-head{padding:18px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;}',
+      '.pco-head-clear{border:none;background:transparent;padding:4px 6px;color:#8A8A8A;font-size:12.5px;font-weight:500;cursor:pointer;transition:color 120ms;}',
+      '.pco-head-clear:hover{color:#FFFFFF;}',
+      '.pco-head-x{width:34px;height:34px;margin-right:-6px;border-radius:999px;border:none;background:transparent;color:#9A9A9A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background 130ms,color 130ms;}',
+      '.pco-head-x:hover{background:rgba(255,255,255,0.08);color:#FFFFFF;}',
+      '.pco-body{flex:1;overflow-y:auto;padding:4px 16px 18px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent;}',
       '.pco-body::-webkit-scrollbar,.pco-dlg::-webkit-scrollbar,.pco-modal::-webkit-scrollbar{width:4px;height:4px;}',
       '.pco-body::-webkit-scrollbar-track,.pco-dlg::-webkit-scrollbar-track,.pco-modal::-webkit-scrollbar-track{background:transparent;}',
       '.pco-body::-webkit-scrollbar-thumb,.pco-dlg::-webkit-scrollbar-thumb,.pco-modal::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:999px;}',
@@ -376,7 +380,7 @@
       '.pco-btn.primary::after{content:"";position:absolute;inset:-4px 0;width:44%;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.22) 50%,transparent 100%);transform:translateX(-130%) skewX(-22deg);opacity:0;}',
       '.pco-btn.primary:hover{background:linear-gradient(96deg,#21947B 0%,#2080C0 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.26),0 8px 22px rgba(26,110,168,0.30);transform:translateY(-1px);}',
       '.pco-btn.primary:hover::after{animation:pcoPillSweep 0.78s cubic-bezier(.22,1,.36,1) forwards;}',
-      '.pco-btn.pay-lg{height:42px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:0.01em;}',
+      '.pco-btn.pay-lg{height:44px;border-radius:999px;font-size:14.5px;font-weight:600;letter-spacing:0.01em;}',
       '.pco-btn.sm{height:28px;padding:0 10px;font-size:11.5px;}',
       '.pco-in{width:100%;height:42px;padding:0 14px;border-radius:12px;border:1px solid #E4E4E4;background:#F7F7F7;color:#111111;font-size:13.5px;outline:none;transition:border-color 130ms ease,background-color 130ms ease;}',
       '.pco-in:focus{border-color:#2FB1FF;background:#FFFFFF;}',
@@ -449,7 +453,7 @@
       '.pco-bill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;font-size:12px;}',
       '.pco-bill-k{font-size:11px;color:#7C7C7C;}',
       '.pco-bill-v{color:#E4E4E4;margin-top:2px;font-variant-numeric:tabular-nums;word-break:break-all;}',
-      '.pco-proj-top{padding:14px 20px 15px;background:#151515;border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:11px;flex-shrink:0;}',
+      '.pco-proj-card-box{margin:4px 16px 14px;padding:15px 16px;border-radius:14px;background:#141414;border:1px solid rgba(85,201,255,0.44);box-shadow:inset 0 1px 0 rgba(85,201,255,0.12);display:flex;flex-direction:column;gap:11px;flex-shrink:0;}',
       '.pco-proj-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;}',
       '.pco-proj-title{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#FFFFFF;letter-spacing:-0.01em;}',
       '.pco-proj-pills{display:flex;flex-wrap:wrap;gap:7px;max-height:118px;overflow-y:auto;}',
@@ -466,11 +470,13 @@
       '.pco-proj-eng:hover{background:#282828;color:#FFFFFF;}',
       '.pco-proj-eng.active{background:#FFFFFF;color:#000000;}',
       '.pco-proj-err{font-size:11.5px;color:#FE6E6E;line-height:1.4;}',
-      '.pco-list-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 2px;}',
-      '.pco-list-hd-t{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#A1A1A1;min-width:0;}',
+      '.pco-list-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 2px;}',
+      '.pco-list-hd-t{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#8E8E8E;min-width:0;}',
       '.pco-list-hd-dot{width:6px;height:6px;border-radius:50%;background:#33CD96;flex-shrink:0;}',
       '.pco-list-hd-proj{color:#FFFFFF;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.pco-list-hd-cnt{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:#848484;flex-shrink:0;font-variant-numeric:tabular-nums;}',
+      '.pco-list-hd-cnt{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:#737373;flex-shrink:0;font-variant-numeric:tabular-nums;}',
+      '.pco-list-exp{display:inline-flex;align-items:center;gap:5px;border:none;background:transparent;padding:4px 6px;margin-right:-6px;border-radius:6px;color:#8A8A8A;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:color 120ms,background 120ms;}',
+      '.pco-list-exp:hover{color:#FFFFFF;background:rgba(255,255,255,0.06);}',
       '.pco-dlp-sec{display:flex;flex-direction:column;gap:8px;}',
       '.pco-dlp-lbl{font-size:12px;font-weight:600;color:#666666;display:flex;align-items:center;justify-content:space-between;}',
       '.pco-dlp-row{width:100%;padding:12px 14px;border-radius:12px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;transition:background 130ms,border-color 130ms;}',
@@ -636,10 +642,10 @@
 
     var isAddProjDirect = Boolean(isDirect && directBuyItem && directBuyItem._additionalProject);
     var headerHtml = '<div class="pco-head">' +
-      '<div style="font-size:15px;font-weight:600;color:#FFFFFF;display:flex;align-items:center;gap:8px">' + (isDirect ? (isAddProjDirect ? '为新项目追加授权' : '确认结算') : '购物车') + (cart.length ? (' <span style="font-family:Geist Mono,monospace;font-size:12.5px;color:#7A7A7A;font-weight:500">' + cart.length + '</span>') : '') + '</div>' +
-      '<div style="display:flex;align-items:center;gap:8px">' +
-        (!isDirect && activeList.length ? '<button type="button" id="pco-clear" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:11.5px;cursor:pointer">清空</button>' : '') +
-        '<button type="button" id="pco-close" aria-label="关闭" style="width:28px;height:28px;border-radius:6px;border:1px solid #363636;background:#161616;color:#C6C6C6;font-size:15px;cursor:pointer">×</button>' +
+      '<div style="font-size:16px;font-weight:600;color:#FFFFFF;display:flex;align-items:center;gap:8px">' + (isDirect ? (isAddProjDirect ? '为新项目追加授权' : '确认结算') : '购物车') + (cart.length ? (' <span style="font-family:Geist Mono,monospace;font-size:13px;color:#7A7A7A;font-weight:500">' + cart.length + '</span>') : '') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+        (!isDirect && activeList.length ? '<button type="button" class="pco-head-clear" id="pco-clear">清空</button>' : '') +
+        '<button type="button" class="pco-head-x" id="pco-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
     '</div>';
 
@@ -663,7 +669,7 @@
       var priceTag = isInq
         ? '<span style="font-size:12px;color:#A1A1A1;font-weight:500">单独咨询</span>'
         : (it.unitPrice === 0 ? '<span style="font-size:12px;color:#A1A1A1;font-weight:500">' + (it.noCertificate ? '免费' : '限免') + '</span>' : ('<span class="pco-y">' + it.unitPrice + ' 积分</span>'));
-      return '<div class="pco-card" style="padding:8px 10px;border:0;border-radius:10px">' +
+      return '<div class="pco-card" style="padding:10px 12px;border:0;border-radius:12px;background:#151515">' +
         '<div class="pco-row" style="gap:12px">' +
           '<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">' +
             '<div style="width:48px;height:48px;border-radius:8px;background:#0F0F0F;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center">' + thumb + '</div>' +
@@ -709,7 +715,7 @@
       }
       var engList = ['UE5', 'Unity', 'Blender', '影视 CG'];
       var shieldSvg = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="pco-ent-sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#pco-ent-sh)"/></svg>';
-      projFieldHtml = '<div class="pco-proj-top">' +
+      projFieldHtml = '<div class="pco-proj-card-box">' +
         '<div class="pco-proj-hd">' +
           '<span class="pco-proj-title">' + shieldSvg + (isAddProjDirect ? '追加授权归属项目' : '授权归属项目') + '<span style="color:#2FB1FF">*</span></span>' +
           (isAddProjDirect
@@ -751,15 +757,27 @@
         : '<div style="padding:64px 16px;text-align:center;color:#7A7A7A;font-size:13px">暂无待咨询资产</div>';
     } else if (calc.items.length) {
       var listHdHtml = '';
+      var expBtnHtml = isEnt
+        ? '<button type="button" class="pco-list-exp" id="pco-export-quote" title="导出企业采购清单">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' +
+            '<span>导出清单</span>' +
+          '</button>'
+        : '';
       if (needsEntProj) {
         var projDisplay = checkoutNewProjOpen ? (String(checkoutNewProjName || '').trim() || '新建项目') : (checkoutSelectedProj || '待选项目');
         listHdHtml = '<div class="pco-list-hd">' +
           '<div class="pco-list-hd-t">' +
             '<span class="pco-list-hd-dot"></span>' +
             '<span class="pco-list-hd-proj" id="pco-list-hd-proj">「' + escHtml(projDisplay) + '」</span>' +
-            '<span>待购资产</span>' +
+            '<span style="flex-shrink:0">待购资产</span>' +
+            '<span class="pco-list-hd-cnt">· ' + calc.items.length + ' 件</span>' +
           '</div>' +
-          '<span class="pco-list-hd-cnt">共 ' + calc.items.length + ' 件</span>' +
+          expBtnHtml +
+        '</div>';
+      } else if (isEnt) {
+        listHdHtml = '<div class="pco-list-hd">' +
+          '<div class="pco-list-hd-t"><span>待购资产</span><span class="pco-list-hd-cnt">· ' + calc.items.length + ' 件</span></div>' +
+          expBtnHtml +
         '</div>';
       }
       bodyHtml = listHdHtml + '<div style="display:flex;flex-direction:column;gap:8px">' + calc.items.map(function (it) { return renderItemCard(it, false); }).join('') + '</div>';
@@ -778,15 +796,14 @@
       '</div>';
     } else if (cartTab === 'pay' && payItems.length) {
       footHtml = '<div class="pco-foot">' +
-        '<div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#A1A1A1">' +
-          '<div class="pco-row"><span>当前余额</span><span style="font-family:Geist Mono,monospace;color:#C6C6C6">' + st.balance.toLocaleString('en-US') + ' 积分</span></div>' +
+        '<div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#8A8A8A">' +
+          '<div class="pco-row"><span>当前余额</span><span style="font-family:Geist Mono,monospace;color:#B8B8B8">' + st.balance.toLocaleString('en-US') + ' 积分</span></div>' +
           '<div class="pco-row"><span>本次扣减（共 ' + payItems.length + ' 件' + (freeCnt ? (' · 含限免 ' + freeCnt + ' 件') : '') + '）</span><span class="pco-y">' + (calc.finalTotal > 0 ? ('-' + calc.finalTotal.toLocaleString('en-US')) : '0') + ' 积分</span></div>' +
-          '<div class="pco-row"><span style="color:#FFFFFF;font-weight:500">支付后余额</span><span style="font-family:Geist Mono,monospace;font-weight:600;color:' + (shortFall > 0 ? '#FE6E6E' : '#FFFFFF') + '">' + (shortFall > 0 ? ('还差 ' + shortFall.toLocaleString('en-US') + ' 积分') : (remainBal.toLocaleString('en-US') + ' 积分')) + '</span></div>' +
+          '<div class="pco-row" style="padding-top:4px;font-size:13.5px"><span style="color:#FFFFFF;font-weight:600">支付后余额</span><span style="font-family:Geist Mono,monospace;font-weight:600;color:' + (shortFall > 0 ? '#FE6E6E' : '#FFFFFF') + '">' + (shortFall > 0 ? ('还差 ' + shortFall.toLocaleString('en-US') + ' 积分') : (remainBal.toLocaleString('en-US') + ' 积分')) + '</span></div>' +
         '</div>' +
         (shortFall > 0
           ? '<button type="button" class="pco-btn primary pay-lg" id="pco-go-topup">积分不足（还差 ' + shortFall.toLocaleString('en-US') + ' 积分），去充值</button>'
           : '<button type="button" class="pco-btn primary pay-lg" id="pco-pay-now">' + (calc.finalTotal === 0 ? '免费领取' : ('确认支付 ' + calc.finalTotal.toLocaleString('en-US') + ' 积分')) + '</button>') +
-        (isEnt ? '<button type="button" class="pco-btn sm" id="pco-export-quote" style="width:100%">导出采购清单</button>' : '') +
       '</div>';
     }
 
