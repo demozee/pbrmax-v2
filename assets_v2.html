@@ -4950,10 +4950,10 @@ function navTo(page, params) {
       if (mktSt.assetType) base = base.filter(function (x) { return x.type === mktSt.assetType; });
       if (mktSt.category) base = base.filter(function (x) { return x.category === mktSt.category; });
       if (mktSt.creatorId) base = base.filter(function (x) { return x.creatorId === mktSt.creatorId; });
+      if (mktSt.origin === 'ai') mktSt.origin = 'all';
       var opts = [
         { k: 'all', ico: '全', label: '全部', cnt: base.length },
-        { k: 'human', ico: '无', label: '不含 AI', cnt: base.filter(function (x) { return x.originTier === 'human'; }).length },
-        { k: 'ai', ico: 'AI', label: '含 AI', cnt: base.filter(function (x) { return x.originTier !== 'human'; }).length }
+        { k: 'human', ico: '无', label: '不含 AI', cnt: base.filter(function (x) { return x.originTier === 'human'; }).length }
       ];
       originBox.innerHTML = opts.map(function (o) {
         return '<button type="button" class="fg-row' + (mktSt.origin === o.k ? ' active' : '') + '" data-mkt-origin="' + o.k + '">' +
