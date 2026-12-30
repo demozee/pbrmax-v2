@@ -593,7 +593,12 @@
       '.pco-cert-v.hash{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;color:#555555;font-weight:400;background:#F7F7F7;border:1px solid #EAEAEA;border-radius:8px;padding:8px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
       '.pco-cert-terms{padding-top:16px;border-top:1px solid #E4E4E4;display:flex;flex-direction:column;gap:10px;}',
       '.pco-cert-term{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.65;color:#555555;}',
-      '.pco-cert-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid #E4E4E4;}'
+      '.pco-cert-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid #E4E4E4;}',
+      '.pco-exp-wrap{position:relative;flex-shrink:0;}',
+      '.pco-exp-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:176px;padding:4px;border-radius:10px;background:#1E1E1E;border:1px solid rgba(255,255,255,0.12);box-shadow:0 12px 32px rgba(0,0,0,0.65);display:none;flex-direction:column;gap:2px;}',
+      '.pco-exp-menu.open{display:flex;}',
+      '.pco-exp-item{height:32px;padding:0 10px;border-radius:7px;border:0;background:transparent;color:#E4E4E4;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;text-align:left;transition:background-color 120ms ease,color 120ms ease;}',
+      '.pco-exp-item:hover{background:rgba(255,255,255,0.08);color:#FFFFFF;}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -911,10 +916,22 @@
     } else if (calc.items.length) {
       var listHdHtml = '';
       var expBtnHtml = isEnt
-        ? '<button type="button" class="pco-list-exp" id="pco-export-quote" title="导出企业采购清单">' +
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' +
-            '<span>导出清单</span>' +
-          '</button>'
+        ? '<div class="pco-exp-wrap">' +
+            '<button type="button" class="pco-list-exp" id="pco-export-quote" aria-haspopup="menu" aria-expanded="false">' +
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' +
+              '<span>导出清单</span>' +
+            '</button>' +
+            '<div class="pco-exp-menu" id="pco-exp-menu" role="menu">' +
+              '<button type="button" class="pco-exp-item" id="pco-exp-copy" role="menuitem">' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+                '<span>复制 Markdown</span>' +
+              '</button>' +
+              '<button type="button" class="pco-exp-item" id="pco-exp-dl" role="menuitem">' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' +
+                '<span>下载 .md 文件</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>'
         : '';
       if (needsEntProj) {
         var projDisplay = checkoutSelectedProj || '待选项目';
@@ -1020,28 +1037,69 @@
     }
 
     var quoteBtn = box.querySelector('#pco-export-quote');
-    if (quoteBtn) {
-      quoteBtn.onclick = function () {
-        var entTotal = 0;
-        var lines = payItems.map(function (it, idx) {
-          var ep = typeof it.fixedPrice === 'number'
-            ? it.fixedPrice
-            : (window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, 'enterprise') || 0);
-          entTotal += ep;
-          return (idx + 1) + '. ' + it.name + (it.noCertificate ? ' — 含 AI 统一单价（无电子授权书） ' : ' — 商业授权 ') + ep + ' 积分';
-        });
-        var content = 'PBRMAX 企业采购清单\n生成时间：' + nowStr() + (checkoutSelectedProj ? ('\n归属项目：' + checkoutSelectedProj) : '') + '\n----------------------------------------\n' +
-          lines.join('\n') + '\n----------------------------------------\n' +
-          '所需积分合计：' + entTotal + ' 积分\n';
-        try {
-          var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'PBRMAX-企业采购清单-' + Date.now() + '.txt';
-          a.click();
-        } catch (_) {}
-        toast('已导出企业采购清单');
+    var expMenu = box.querySelector('#pco-exp-menu');
+    if (quoteBtn && expMenu) {
+      var closeExpMenu = function () {
+        expMenu.classList.remove('open');
+        quoteBtn.setAttribute('aria-expanded', 'false');
       };
+      quoteBtn.onclick = function (e) {
+        e.stopPropagation();
+        var willOpen = !expMenu.classList.contains('open');
+        expMenu.classList.toggle('open', willOpen);
+        quoteBtn.setAttribute('aria-expanded', String(willOpen));
+      };
+      box.addEventListener('click', function (e) {
+        if (expMenu.classList.contains('open') && !e.target.closest('.pco-exp-wrap')) {
+          closeExpMenu();
+        }
+      });
+      var copyBtn = box.querySelector('#pco-exp-copy');
+      if (copyBtn) {
+        copyBtn.onclick = function () {
+          var md = buildProcurementMarkdown(payItems, inqItems, st, checkoutSelectedProj);
+          closeExpMenu();
+          var done = function () { toast('已复制 Markdown 采购清单'); };
+          var fallbackCopy = function () {
+            try {
+              var ta = document.createElement('textarea');
+              ta.value = md;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+              done();
+            } catch (_) { toast('复制失败，请使用下载 .md 文件'); }
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(md).then(done).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+        };
+      }
+      var dlBtn = box.querySelector('#pco-exp-dl');
+      if (dlBtn) {
+        dlBtn.onclick = function () {
+          var md = buildProcurementMarkdown(payItems, inqItems, st, checkoutSelectedProj);
+          closeExpMenu();
+          var rawProj = String(checkoutSelectedProj || '待选项目').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 32);
+          var fname = 'PBRMAX-采购清单-' + rawProj + '-' + dateCompactStr() + '.md';
+          try {
+            var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = fname;
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          } catch (_) {}
+          toast('已导出 Markdown 企业采购清单');
+        };
+      }
     }
 
     var payBtn = box.querySelector('#pco-pay-now');
@@ -1733,8 +1791,112 @@
     };
   }
 
+  function dateCompactStr() {
+    var d = new Date();
+    return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  }
+  function resolveAbsImageUrl(src) {
+    var s = String(src || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s) || /^data:/i.test(s)) return s;
+    try {
+      var base = (window.parent && window.parent.location && /^https?:\/\//i.test(window.parent.location.href))
+        ? window.parent.location.href
+        : window.location.href;
+      return new URL(s, base).href;
+    } catch (_) { return s; }
+  }
+  function escMdCell(s) {
+    return String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim();
+  }
+  function yamlStr(s) {
+    return JSON.stringify(String(s == null ? '' : s));
+  }
+  function buildProcurementMarkdown(payItems, inqItems, st, projName) {
+    var items = Array.isArray(payItems) ? payItems : [];
+    var inqs = Array.isArray(inqItems) ? inqItems : [];
+    var entProf = (st && st.enterpriseProfile) || {};
+    var company = entProf.company || '未认证企业';
+    var creditCode = entProf.creditCode || '';
+    var project = String(projName || '待选项目');
+    var ts = nowStr();
+    var entTotal = 0;
+    var assetIds = [];
+    var rows = items.map(function (it, idx) {
+      var ep = typeof it.fixedPrice === 'number'
+        ? it.fixedPrice
+        : ((window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, 'enterprise')) || 0);
+      entTotal += ep;
+      assetIds.push(it.id);
+      var absImg = resolveAbsImageUrl(it.image);
+      var imgCell = absImg ? ('<img src="' + absImg + '" width="56" alt="' + escMdCell(it.name) + '" />') : '—';
+      var nameCell = '[' + escMdCell(it.name) + '](https://pbrmax.cn/asset/' + encodeURIComponent(it.id) + ')';
+      var specParts = [];
+      if (it.typeZh) specParts.push(it.typeZh);
+      if (it.spec) specParts.push(it.spec);
+      var specCell = escMdCell(specParts.join(' · ') || '—');
+      var provCell = (it.provenance === 'ai_assisted' || it.noCertificate) ? '含 AI 生成' : '纯实景扫描（无 AI）';
+      var licCell = it.noCertificate ? '含 AI 统一单价（无电子授权书）' : '商业授权（含电子授权书）';
+      return '| ' + (idx + 1) + ' | ' + imgCell + ' | ' + nameCell + ' | `' + escMdCell(it.id) + '` | ' + specCell + ' | ' + provCell + ' | ' + licCell + ' | ' + ep + ' 积分 |';
+    });
+    var fm = [
+      '---',
+      'schema: pbrmax.procurement.v1',
+      'generated_at: ' + yamlStr(ts),
+      'company: ' + yamlStr(company)
+    ];
+    if (creditCode) fm.push('credit_code: ' + yamlStr(creditCode));
+    fm.push('project: ' + yamlStr(project));
+    fm.push('item_count: ' + items.length);
+    if (inqs.length) fm.push('inquiry_count: ' + inqs.length);
+    fm.push('total_credits: ' + entTotal);
+    if (st && typeof st.balance === 'number') fm.push('account_balance: ' + st.balance);
+    fm.push('asset_ids:');
+    assetIds.forEach(function (id) { fm.push('  - ' + yamlStr(id)); });
+    fm.push('---');
+
+    var md = fm.concat([
+      '',
+      '# PBRMAX 企业采购清单',
+      '',
+      '- **采购主体**：' + company + (creditCode ? ('（' + creditCode + '）') : ''),
+      '- **归属项目**：' + project + '（签发后锁定该项目商用归属）',
+      '- **生成时间**：' + ts,
+      '- **清单汇总**：共 **' + items.length + '** 件待购资产 · 所需积分合计 **' + entTotal + ' 积分**' + (inqs.length ? ('（另含 ' + inqs.length + ' 件待商务咨询资产）') : ''),
+      '',
+      '## 资产明细',
+      '',
+      '| # | 预览图 | 资产名称 | 资产 ID | 类型与规格 | 来源与合规 | 授权类型 | 单价 |',
+      '| :-: | :-: | :--- | :--- | :--- | :--- | :--- | ---: |'
+    ]).concat(rows).concat([
+      '',
+      '> **合计**：**' + entTotal + ' 积分**（商业授权均按单项目签发；若需用于其他项目，须另行追加授权）'
+    ]);
+
+    if (inqs.length) {
+      md.push('');
+      md.push('## 另含待商务咨询资产');
+      md.push('');
+      inqs.forEach(function (it) {
+        md.push('- ' + it.name + '（`' + it.id + '`）— 需单独提交商务询价');
+      });
+    }
+
+    md = md.concat([
+      '',
+      '## Agent / MCP 协作说明',
+      '',
+      '本清单可直接交由已接入 **PBRMAX MCP** 的 Agent 使用：',
+      '- 资产 ID：' + assetIds.map(function (id) { return '`' + id + '`'; }).join('、'),
+      '- 推荐流程：先调用 `preview_in_scene` 按真实物理尺寸在场景中代理占位确认，审批结算后再调用 `import_asset` 批量导入目标引擎。',
+      ''
+    ]);
+    return md.join('\n');
+  }
+
   window.PBRMAX_CHECKOUT = {
     getCart: loadCart,
+    buildProcurementMarkdown: buildProcurementMarkdown,
     getOwnedItems: loadOwned,
     getEnterpriseProjects: loadEnterpriseProjects,
     addEnterpriseProject: addEnterpriseProject,
