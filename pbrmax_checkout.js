@@ -39,7 +39,7 @@
       { id: 'ast-013', name: '鲜切水蜜桃', image: 'assets/peach/Peach.jpg', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 36.8K 面', typeZh: '3D模型', certId: '', ownedAt: '2026-12-09 11:05', licenseType: 'personal', projectName: '个人非商业用途' }
     ],
     enterprise: [
-      { id: 'ast-004', name: '风化砂岩巨石', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '8K PBR · 13.8K 面', typeZh: '3D模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟' }
+      { id: 'ast-004', name: '雕花石灯塔', image: 'assets/lantern_rakszo/lantern.jpg', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 120.3K 面', typeZh: '3D模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟' }
     ]
   };
 
@@ -56,7 +56,7 @@
       holderName: '深空互动娱乐有限公司',
       contact: '91310115MA1K48X92Q',
       projectName: '唐代雨后废墟',
-      items: [{ id: 'ast-004', name: '风化砂岩巨石', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', priceTier: 's', paid: 100, tierLabel: 'PBRMAX 扫描级' }],
+      items: [{ id: 'ast-004', name: '雕花石灯塔', image: 'assets/lantern_rakszo/lantern.jpg', priceTier: 's', paid: 100, tierLabel: 'PBRMAX 扫描级' }],
       totalPaid: 100,
       hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
     }
@@ -76,9 +76,18 @@
   function healItemList(arr) {
     if (!Array.isArray(arr)) return [];
     return arr.map(function (it) {
-      if (!it || !it.image) return it;
-      var fixed = healSampleImg(it.image);
-      return fixed !== it.image ? Object.assign({}, it, { image: fixed }) : it;
+      if (!it) return it;
+      var cur = it;
+      if (it.id === 'ast-004' && (String(it.image || '').indexOf('assets/rock/') !== -1 || it.name === '风化砂岩巨石')) {
+        cur = Object.assign({}, it, {
+          name: '雕花石灯塔',
+          image: 'assets/lantern_rakszo/lantern.jpg',
+          spec: '4K PBR · 120.3K 面'
+        });
+      }
+      if (!cur.image) return cur;
+      var fixed = healSampleImg(cur.image);
+      return fixed !== cur.image ? Object.assign({}, cur, { image: fixed }) : cur;
     });
   }
 
@@ -167,14 +176,23 @@
         all = Array.isArray(arr) ? arr.filter(function (c) { return c && c.id !== 'PBRMAX-BOM-2026-0108'; }) : DEFAULT_CERTS.slice();
         var certMigrated = false;
         all = all.map(function (c) {
-          if (c && c.projectName) {
+          if (!c) return c;
+          var nextC = c;
+          if (c.projectName) {
             var nextP = stripDefaultProjEngine(c.projectName);
             if (nextP !== c.projectName) {
               certMigrated = true;
-              return Object.assign({}, c, { projectName: nextP });
+              nextC = Object.assign({}, nextC, { projectName: nextP });
             }
           }
-          return c;
+          if (Array.isArray(c.items)) {
+            var healedItems = healItemList(c.items);
+            if (healedItems.some(function (it, idx) { return it !== c.items[idx]; })) {
+              certMigrated = true;
+              nextC = Object.assign({}, nextC, { items: healedItems });
+            }
+          }
+          return nextC;
         });
         if (certMigrated) {
           try { localStorage.setItem(CERT_KEY, JSON.stringify(all)); } catch (_) {}

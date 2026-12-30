@@ -2775,13 +2775,16 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
   // Dynamic Recent Items (persisted in localStorage['pbrmax.recent.v1'])
   function recentKey(){return 'pbrmax.recent.v1.'+activeSpace;}
   var DEFAULT_RECENT = [
-    { title: '风化砂岩巨石', type: '3D模型', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', page: 'discover', assetId: 'ast-004' },
+    { title: '雕花石灯塔', type: '3D模型', image: 'assets/lantern_rakszo/lantern.jpg', page: 'discover', assetId: 'ast-004' },
     { title: '鲜切水蜜桃', type: '3D模型', image: 'assets/peach/Peach.jpg', page: 'discover', assetId: 'ast-013' }
   ];
   function healRecentImg(src) {
     return typeof src === 'string' ? src : '';
   }
   function resolveRecentThumb(it) {
+    if (it && it.assetId === 'ast-004' && (!it.image || String(it.image).indexOf('assets/rock/') !== -1)) {
+      return 'assets/lantern_rakszo/lantern.jpg';
+    }
     if (it.image) return healRecentImg(it.image);
     if (!it.assetId) return '';
     try {
@@ -2795,12 +2798,13 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
       var live = cw && cw.PBRMAX_LIVE_MEDIA && cw.PBRMAX_LIVE_MEDIA.members;
       if (live && live[it.assetId] && live[it.assetId].cover) return live[it.assetId].cover;
     } catch (_) {}
-    if (it.assetId === 'ast-004') return 'assets/rock/8bit_T_Rock_Albedo_1K.png';
+    if (it.assetId === 'ast-004') return 'assets/lantern_rakszo/lantern.jpg';
     if (it.assetId === 'ast-013') return 'assets/peach/Peach.jpg';
     return '';
   }
   function normalizeRecentItem(it) {
     var rawTitle = String((it && it.title) || '');
+    if (it && it.assetId === 'ast-004' && rawTitle === '风化砂岩巨石') rawTitle = '雕花石灯塔';
     var type = (it && it.type) || '';
     var m = rawTitle.match(/^(.+?)\s*·\s*(3D模型|3D 资产|贴图|透贴|材质|灵感四视图|四视图|8K.*)$/);
     if (m) {
@@ -5604,7 +5608,7 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
         ],
         approvals: [],
         logs: [
-          { time: '14:18', tok: '个人默认密钥', tool: 'preview_in_scene', detail: '风化砂岩巨石 · 场景预览 (182×94×210cm)', status: 'ok', statusText: '已预览', credits: '0' },
+          { time: '14:18', tok: '个人默认密钥', tool: 'preview_in_scene', detail: '雕花石灯塔 · 场景预览 (98×104×287cm)', status: 'ok', statusText: '已预览', credits: '0' },
           { time: '14:05', tok: '个人默认密钥', tool: 'import_asset', detail: '老旧铁皮信箱 · Blender GLB 4K', status: 'ok', statusText: '已导入', credits: '-30' },
           { time: '13:42', tok: '个人默认密钥', tool: 'sync_scene_pack', detail: '同步个人资产库 3 件已拥有资产', status: 'ok', statusText: '已导入', credits: '0' }
         ]
@@ -6245,11 +6249,11 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
             mcpUi.simOutput = JSON.stringify({
               tool: 'preview_in_scene',
               status: 'OK',
-              asset: { id: 'ast-004', title: '风化砂岩巨石 · 8K 实扫', dimensions_cm: { w: 182, d: 94, h: 210 }, maps: '8K PBR · LOD 0–5' },
+              asset: { id: 'ast-004', title: '雕花石灯塔 · 4K 实扫', dimensions_cm: { w: 98, d: 104, h: 287 }, maps: '4K PBR · 120.3K 面' },
               preview_url: 'https://preview.pbrmax.cn/3dgs/ast-004_lite.ksplat',
               checkout_url: 'https://pbrmax.cn/asset/ast-004'
             }, null, 2);
-            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'preview_in_scene', detail: '风化砂岩巨石 · 场景预览 (182×94×210cm)', status: 'ok', statusText: '已预览', credits: '0' });
+            space.logs.unshift({ time: nowHHMM(), tok: tName, tool: 'preview_in_scene', detail: '雕花石灯塔 · 场景预览 (98×104×287cm)', status: 'ok', statusText: '已预览', credits: '0' });
             showMcpToast('测试成功：已返回真实尺寸与场景预览');
           } else if (kind === 'approval') {
             var cap = activeTok ? activeTok.perOrderCap : 100;

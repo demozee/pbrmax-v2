@@ -46,7 +46,7 @@
         purchasedCredits: 10000,
         bonusCredits: 1900,
         ledger: [
-          { id: 'lg-e2', time: '昨天 14:22', title: '企业采购：风化砂岩巨石（唐代雨后废墟）', delta: -100, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 11900 },
+          { id: 'lg-e2', time: '昨天 14:22', title: '企业采购：雕花石灯塔（唐代雨后废墟）', delta: -100, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 11900 },
           { id: 'lg-e1', time: '前天 11:10', title: '企业积分充值包（项目包 ¥10,000 · 赠 +2,000 积分）', delta: 12000, cny: 10000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥10,000 · 含赠 2,000 · 永久有效 · 可开票', balance: 12000 }
         ]
       }
@@ -65,6 +65,11 @@
     w.purchasedCredits = Number(w.purchasedCredits) || 0;
     w.bonusCredits = Number(w.bonusCredits) || 0;
     if (!Array.isArray(w.ledger)) w.ledger = [];
+    w.ledger.forEach(function (entry) {
+      if (entry && entry.id === 'lg-e2' && String(entry.title || '').indexOf('风化砂岩巨石') !== -1) {
+        entry.title = '企业采购：雕花石灯塔（唐代雨后废墟）';
+      }
+    });
     st.purchasedCredits = w.purchasedCredits;
     st.bonusCredits = w.bonusCredits;
     st.balance = w.purchasedCredits + w.bonusCredits;

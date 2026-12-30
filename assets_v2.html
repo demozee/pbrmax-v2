@@ -3340,7 +3340,7 @@ function navTo(page, params) {
 
   // Real physical width-to-height proportions for equal-height mixed-width gallery
   var ASSET_SCALE = {
-    'ast-004': { ratio: 1.48, dims: '2.4×1.6m' },
+    'ast-004': { ratio: 1.0, dims: '1.0×1.0×2.9m' },
     'ast-013': { ratio: 1.04, dims: '9×8cm' },
     'ast-001': { ratio: 0.72, dims: '0.8×1.2m' },
     'ast-003': { ratio: 0.84, dims: '1.8×2.2m' },
@@ -6121,6 +6121,16 @@ function navTo(page, params) {
   }
 
   var CURATED_WIKI_BY_ID = {
+    'ast-004': {
+      lead: '中式传统青石雕花石灯塔（香炉灯塔），自下而上由浮雕须弥基座、仰莲承盘、六角镂空灯室与莲花宝顶构成。',
+      items: [
+        ['类属', '石雕构件 · 石灯塔（古建庭院照明与供灯器物）'],
+        ['规格', '实景测量约 98 × 104 × 287 cm；原始高模 120,254 三角面，配套 4K PBR 贴图（Albedo / Normal / Roughness / AO / Metallic）。'],
+        ['特征', '顶设重瓣莲花宝顶与卷云翘角攒尖顶；中段六面开窗镂空并绕以栏杆望柱；下部刻仰莲瓣与山石云纹束腰，通体呈风化青灰石质。'],
+        ['适合用于', '古寺禅院、山水园林、历史遗址与雨夜中式建筑场景的中近景视觉锚点，支持 FBX / GLB / OBJ 跨引擎直导。']
+      ],
+      sources: []
+    },
     'hm6tciffcyuy': {
       lead: '商代青铜礼器「四羊方尊」的缩小仿制摆件。',
       items: [
@@ -6251,6 +6261,7 @@ function navTo(page, params) {
     }
   };
   var CURATED_WIKI_BY_NAME = {
+    '雕花石灯塔': CURATED_WIKI_BY_ID['ast-004'],
     '四羊方尊': CURATED_WIKI_BY_ID['hm6tciffcyuy'],
     '青铜簋': CURATED_WIKI_BY_ID['8997f1e68530'],
     '释迦殿彩塑': CURATED_WIKI_BY_ID['MDCNTFXW2501'],
@@ -8170,28 +8181,89 @@ function navTo(page, params) {
     var t0 = performance.now();
     var dur = 600;
 
+    if (useMode !== 'turntable' && it.glbUrl) {
+      var glCanvas = document.createElement('canvas');
+      glCanvas.className = 'dv-gl';
+      stage.insertBefore(glCanvas, stage.firstChild);
+      var glbReady = false;
+      var glbFailed = false;
+      var glbDoneRevealed = false;
+      var minElapsed = 450;
+
+      var revealGlb = function () {
+        if (glbDoneRevealed || myToken !== window.__dvGlbToken || st.activeId !== it.id || !dvMediaSt.threeMode) return;
+        glbDoneRevealed = true;
+        if (window.__dvLoadRaf) { cancelAnimationFrame(window.__dvLoadRaf); window.__dvLoadRaf = 0; }
+        if (fillEl) fillEl.style.width = '100%';
+        if (txtEl) txtEl.textContent = '正在加载 3D 预览… 100%';
+        setTimeout(function () {
+          if (myToken !== window.__dvGlbToken || st.activeId !== it.id || !dvMediaSt.threeMode) return;
+          var bd = stage.querySelector('.dv-3d-backdrop');
+          var ld = stage.querySelector('#dv-3d-loading');
+          if (bd) bd.remove();
+          if (ld) ld.remove();
+          dvMediaSt.threeState = 'loaded';
+          updateDvDockChrome(it);
+        }, 120);
+      };
+
+      var startGlb = function (api) {
+        if (myToken !== window.__dvGlbToken || !glCanvas.isConnected) return;
+        st.viewer = api.mount(glCanvas, {
+          url: it.glbUrl, channel: st.ch, wire: st.wire, env: st.envMode,
+          initPitch: 0.08,
+          onLoad: function () {
+            glbReady = true;
+            if (performance.now() - t0 >= minElapsed) revealGlb();
+          },
+          onError: function () {
+            glbFailed = true;
+            if (window.__dvLoadRaf) { cancelAnimationFrame(window.__dvLoadRaf); window.__dvLoadRaf = 0; }
+            if (myToken !== window.__dvGlbToken || !dvMediaSt.threeMode) return;
+            dvMediaSt.threeState = 'loaded';
+            mountOrbitFallback(stage, srcs);
+            updateDvDockChrome(it);
+          }
+        });
+      };
+
+      if (window.PBRMAX_GLB_VIEWER && window.PBRMAX_GLB_VIEWER.mount) startGlb(window.PBRMAX_GLB_VIEWER);
+      else {
+        var modUrl = new URL('assets/vendor/glb-viewer.js?v=3', document.baseURI).href;
+        import(modUrl).then(function (mod) {
+          startGlb(window.PBRMAX_GLB_VIEWER || { mount: mod.mountGlbViewer });
+        }).catch(function () {
+          glbFailed = true;
+          if (window.__dvLoadRaf) { cancelAnimationFrame(window.__dvLoadRaf); window.__dvLoadRaf = 0; }
+          if (myToken !== window.__dvGlbToken || !dvMediaSt.threeMode) return;
+          dvMediaSt.threeState = 'loaded';
+          mountOrbitFallback(stage, srcs);
+          updateDvDockChrome(it);
+        });
+      }
+
+      var stepGlb = function (now) {
+        if (glbFailed || glbDoneRevealed || myToken !== window.__dvGlbToken || st.activeId !== it.id || !dvMediaSt.threeMode) return;
+        var elapsed = now - t0;
+        var p = Math.min(1, elapsed / 1200);
+        var pct = Math.min(92, Math.round((1 - Math.pow(1 - p, 2.2)) * 92));
+        if (glbReady && elapsed >= minElapsed) {
+          revealGlb();
+          return;
+        }
+        if (fillEl) fillEl.style.width = pct + '%';
+        if (txtEl) txtEl.textContent = '正在加载 3D 预览… ' + pct + '%';
+        window.__dvLoadRaf = requestAnimationFrame(stepGlb);
+      };
+      window.__dvLoadRaf = requestAnimationFrame(stepGlb);
+      return;
+    }
+
     function finishMount() {
       if (myToken !== window.__dvGlbToken || st.activeId !== it.id || !dvMediaSt.threeMode) return;
       dvMediaSt.threeState = 'loaded';
       if (useMode === 'turntable' && ttCfg) {
         mountTurntable(stage, ttCfg);
-      } else if (it.glbUrl) {
-        stage.innerHTML = '<canvas class="dv-gl"></canvas>';
-        var glCanvas = stage.querySelector('canvas');
-        var startGlb = function (api) {
-          if (myToken !== window.__dvGlbToken || !glCanvas.isConnected) return;
-          st.viewer = api.mount(glCanvas, {
-            url: it.glbUrl, channel: st.ch, wire: st.wire, env: st.envMode,
-            onError: function () { mountOrbitFallback(stage, srcs); }
-          });
-        };
-        if (window.PBRMAX_GLB_VIEWER && window.PBRMAX_GLB_VIEWER.mount) startGlb(window.PBRMAX_GLB_VIEWER);
-        else {
-          var modUrl = new URL('assets/vendor/glb-viewer.js?v=2', document.baseURI).href;
-          import(modUrl).then(function (mod) {
-            startGlb(window.PBRMAX_GLB_VIEWER || { mount: mod.mountGlbViewer });
-          }).catch(function () { mountOrbitFallback(stage, srcs); });
-        }
       } else if (it.materialMaps) {
         stage.innerHTML = '<canvas class="dv-gl"></canvas>';
         var matCanvas = stage.querySelector('canvas');
@@ -8203,7 +8275,7 @@ function navTo(page, params) {
         };
         if (window.PBRMAX_GLB_VIEWER && window.PBRMAX_GLB_VIEWER.mountMaterial) startMat(window.PBRMAX_GLB_VIEWER);
         else {
-          var matModUrl = new URL('assets/vendor/glb-viewer.js?v=2', document.baseURI).href;
+          var matModUrl = new URL('assets/vendor/glb-viewer.js?v=3', document.baseURI).href;
           import(matModUrl).then(function (mod) {
             startMat(window.PBRMAX_GLB_VIEWER || { mount: mod.mountGlbViewer, mountMaterial: mod.mountMaterialSphere });
           }).catch(function () { mountOrbitFallback(stage, srcs); });

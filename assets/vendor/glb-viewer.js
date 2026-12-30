@@ -69,7 +69,7 @@ export function mountGlbViewer(canvas, opts = {}) {
   let lastX = 0, lastY = 0;
   let loaded = false;
 
-  const meshEntries = []; // { mesh, origMat, clayMat, albedoMat, roughMat, normalMat, wireMat }
+  const meshEntries = []; // { mesh, origMat, clayMat, aoMat, albedoMat, roughMat, normalMat, wireMat }
 
   function applyEnvPreset(mode) {
     curEnv = mode || 'studio';
@@ -114,7 +114,7 @@ export function mountGlbViewer(canvas, opts = {}) {
       } else if (curChannel === 3) {
         e.mesh.material = e.normalMat;
       } else if (curChannel === 4) {
-        e.mesh.material = e.clayMat;
+        e.mesh.material = e.aoMat || e.clayMat;
       } else {
         e.mesh.material = e.origMat;
       }
@@ -142,12 +142,20 @@ export function mountGlbViewer(canvas, opts = {}) {
       color: (origMat.map ? 0xffffff : (origMat.color ? origMat.color.clone() : 0xb8bcc4)),
       map: origMat.map || null
     });
-    const roughMat = new THREE.MeshBasicMaterial({
-      color: origMat.roughnessMap ? 0xffffff : new THREE.Color().setScalar(origMat.roughness ?? 0.55),
-      map: origMat.roughnessMap || null
+    const makeChannelGrayMat = (tex, chan) => new THREE.ShaderMaterial({
+      uniforms: { uMap: { value: tex } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform sampler2D uMap; varying vec2 vUv; void main(){ float v = texture2D(uMap, vUv).' + chan + '; gl_FragColor = vec4(vec3(v), 1.0); }'
     });
+    const roughMat = origMat.roughnessMap
+      ? makeChannelGrayMat(origMat.roughnessMap, 'g')
+      : new THREE.MeshBasicMaterial({
+          color: new THREE.Color().setScalar(origMat.roughness ?? 0.55)
+        });
+    const aoMat = origMat.aoMap ? makeChannelGrayMat(origMat.aoMap, 'r') : null;
     const normalMat = new THREE.MeshNormalMaterial({
-      flatShading: false
+      flatShading: false,
+      normalMap: origMat.normalMap || null
     });
     const wireMat = new THREE.MeshBasicMaterial({
       color: 0x8de4c7,
@@ -155,7 +163,7 @@ export function mountGlbViewer(canvas, opts = {}) {
       transparent: true,
       opacity: 0.75
     });
-    return { origMat, clayMat, albedoMat, roughMat, normalMat, wireMat, ownedOrig: !hasTex };
+    return { origMat, clayMat, aoMat, albedoMat, roughMat, normalMat, wireMat, ownedOrig: !hasTex };
   }
 
   function resize() {
@@ -312,7 +320,7 @@ export function mountGlbViewer(canvas, opts = {}) {
       canvas.removeEventListener('dblclick', onDblClick);
       meshEntries.forEach((e) => {
         if (e.mesh.geometry) e.mesh.geometry.dispose();
-        [e.clayMat, e.albedoMat, e.roughMat, e.normalMat, e.wireMat].forEach((m) => m && m.dispose());
+        [e.clayMat, e.aoMat, e.albedoMat, e.roughMat, e.normalMat, e.wireMat].forEach((m) => m && m.dispose());
         if (e.ownedOrig && e.origMat) e.origMat.dispose();
       });
       envTex.dispose();

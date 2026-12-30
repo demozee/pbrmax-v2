@@ -38,25 +38,36 @@
     scale: 0.78
   };
 
+  var LANTERN_MESH = {
+    url: ASSETS_ROOT + 'lantern_rakszo/lantern.glb',
+    albedo: ASSETS_ROOT + 'lantern_rakszo/albedo_1k.jpg',
+    normal: ASSETS_ROOT + 'lantern_rakszo/normal_1k.jpg',
+    roughness: ASSETS_ROOT + 'lantern_rakszo/roughness_1k.jpg',
+    ao: ASSETS_ROOT + 'lantern_rakszo/ao_1k.jpg',
+    defaultPitch: 0.08,
+    scale: 1.0
+  };
+
   var BUILTIN = [
     {
       id: 'ast-004',
-      title: '风化砂岩巨石',
+      title: '雕花石灯塔',
       stage: 'scan',
       source: 'scan',
-      category: 'nature',
-      tags: { style: ['写实自然', '峡谷岩体'], material: ['沉积砂岩', '哑光'], detail: ['层状风化', '无烘焙光照'] },
+      category: 'oriental',
+      tags: { style: ['中式古建', '寺院园林'], material: ['青石雕刻', '风化哑光'], detail: ['莲花宝顶', '实景扫描'] },
       surface: 'rough',
-      rough: 0.84,
+      rough: 0.82,
       metal: 0.0,
-      polyCount: '13.8K 面',
-      resolution: '8K PBR',
+      polyCount: '120.3K 面',
+      resolution: '4K PBR',
       formats: ['FBX', 'GLB', 'OBJ'],
-      aspect: 1.06,
-      image: ASSETS_ROOT + 'rock/Rock.jpg',
+      aspect: 1.0,
+      image: ASSETS_ROOT + 'lantern_rakszo/lantern.jpg',
+      glbUrl: ASSETS_ROOT + 'lantern_rakszo/lantern.glb',
       renderStyle: 'photo',
-      palette: ['#C5A072', '#7E6140', '#231C14'],
-      mesh: ROCK_MESH,
+      palette: ['#6D6E68', '#4A4B46', '#161616'],
+      mesh: LANTERN_MESH,
       priceCredits: 150,
       owner: 'pbrmax',
       isPublic: true,
@@ -1084,6 +1095,7 @@
     ASSETS_ROOT: ASSETS_ROOT,
     ROCK_MESH: ROCK_MESH,
     PEACH_MESH: PEACH_MESH,
+    LANTERN_MESH: LANTERN_MESH,
     list: list,
     get: get,
     search: search,
