@@ -377,6 +377,7 @@
       panX: opts.panX || 0,
       panY: opts.panY || 0,
       ortho: !!opts.ortho,
+      navTool: opts.navTool || 'select', // 'select' | 'orbit' | 'pan'
       autoRotate: opts.autoRotate !== false,
       userInteracted: false,
       channel: opts.channel || 0, // 0=final, 1=albedo, 2=rough, 3=normal, 4=ao
@@ -416,7 +417,7 @@
       if (e.button === 1 || e.button === 2) e.preventDefault();
       st.dragging = true;
       st.userInteracted = true;
-      st.dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+      st.dragMode = (e.button === 2 || e.shiftKey || st.navTool === 'pan') ? 'pan' : 'orbit';
       st.lx = e.clientX; st.ly = e.clientY;
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     };
@@ -678,6 +679,7 @@
         if (typeof panY === 'number') st.panY = Math.max(-1.6, Math.min(1.8, panY));
       },
       setOrtho: function (on) { st.ortho = !!on; st.userInteracted = true; },
+      setNavTool: function (tool) { st.navTool = tool === 'pan' ? 'pan' : (tool === 'orbit' ? 'orbit' : 'select'); },
       setAutoRotate: function (on) { st.autoRotate = !!on; if (on) st.userInteracted = false; },
       getCamera: function () { return { yaw: st.yaw, pitch: st.pitch, camZ: st.camZ, panX: st.panX, panY: st.panY, ortho: st.ortho }; },
       setActive: function (on) {

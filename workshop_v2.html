@@ -1839,9 +1839,9 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
 .ws-main.stage-drawer-open.agent-collapsed .ws-bottom-capsule,
 .ws-main.stage-drawer-open.agent-collapsed .vp-space-hint { left: calc(50% + 172px); }
 
-/* Blender-style Top-Right 3D Viewport Navigation Gizmo */
+/* Blender-style Top-Right 3D Viewport Navigation Gizmo + Secondary Display/View Utilities */
 .vp-gizmo-wrap {
-  position: absolute; top: 14px; right: 398px; z-index: 16;
+  position: absolute; top: 14px; right: 398px; z-index: 45;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   transition: right 220ms cubic-bezier(.22, 1, .36, 1);
 }
@@ -1864,24 +1864,56 @@ body.in-shell #ws-welcome.feed { padding-top: 68px; }
 }
 .vp-ortho-pill:hover { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.22); }
 .vp-ortho-pill.active { background: rgba(51, 205, 150, 0.16); border-color: rgba(51, 205, 150, 0.42); color: #9EEBCE; }
+.vp-gizmo-tools {
+  margin-top: 2px; padding: 4px; border-radius: 12px;
+  background: rgba(24, 25, 29, 0.80); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.vp-gizmo-tools .pop-wrap { position: relative; }
+.vp-gizmo-tool {
+  position: relative; width: 32px; height: 32px; padding: 0; border-radius: 8px;
+  color: #9FA3AE; display: inline-flex; align-items: center; justify-content: center;
+  transition: background 140ms, color 140ms, transform 110ms;
+}
+.vp-gizmo-tool svg { display: block; flex-shrink: 0; }
+.vp-gizmo-tool:hover { background: rgba(255, 255, 255, 0.09); color: #FFFFFF; }
+.vp-gizmo-tool:active { transform: scale(0.95); }
+.vp-gizmo-tool.active {
+  background: rgba(51, 205, 150, 0.16); color: #9EEBCE;
+  box-shadow: inset 0 0 0 1px rgba(51, 205, 150, 0.34);
+}
+.vp-gizmo-tool[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%) translateX(4px);
+  padding: 4px 8px; border-radius: 7px; white-space: nowrap; pointer-events: none;
+  background: rgba(16, 17, 20, 0.96); border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  color: #EAECEF; font-size: 11px; font-weight: 500; font-family: "PingFang SC", "Geist", sans-serif;
+  opacity: 0; transition: opacity 130ms ease, transform 130ms ease; z-index: 90;
+}
+.vp-gizmo-tool[data-tip]:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+.vp-gizmo-tools .flow-menu.cap-light-menu {
+  top: 0 !important; bottom: auto !important;
+  right: calc(100% + 10px) !important; left: auto !important;
+}
 .vp-flow-entry { display: none !important; }
 
-/* Figma / MiniMax Design Bottom-Center Floating Master Action Capsule */
+/* Figma UI3 × Blender 4.x Bottom-Center Floating Tool Dock (concentric 16px outer / 10px inner radii) */
 body.in-shell .ws-subbar { display: none !important; }
 .ws-bottom-capsule {
   position: absolute; bottom: 16px; left: calc(50% - 148px); transform: translateX(-50%); z-index: 44;
-  height: 44px; padding: 0 6px; border-radius: 999px;
-  background: rgba(18, 19, 22, 0.92);
+  height: 46px; padding: 0 7px; border-radius: 16px;
+  background: rgba(18, 19, 22, 0.94);
   backdrop-filter: blur(26px) saturate(140%); -webkit-backdrop-filter: blur(26px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
   transition: left 220ms cubic-bezier(.22, 1, .36, 1);
 }
-.ws-main.agent-collapsed body.in-shell .ws-subbar { display: none !important; }
-.ws-bottom-capsule { left: calc(50% + 43px); }
-.ws-main.batch-active body.in-shell .ws-subbar { display: none !important; }
-.ws-bottom-capsule { left: calc(50% - 67px); }
+.ws-main.agent-collapsed .ws-bottom-capsule { left: calc(50% + 43px); }
+.ws-main.batch-active .ws-bottom-capsule { left: calc(50% - 67px); }
 .cap-seg {
   display: inline-flex; align-items: center; gap: 2px; padding: 3px;
   border-radius: 999px; background: rgba(255, 255, 255, 0.05);
@@ -1893,16 +1925,51 @@ body.in-shell .ws-subbar { display: none !important; }
 }
 .cap-mode-btn:hover { color: #FFFFFF; }
 .cap-mode-btn.active { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
-.cap-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.10); margin: 0 3px; flex-shrink: 0; }
-.cap-grp { display: inline-flex; align-items: center; gap: 2px; }
+.cap-sep { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.10); margin: 0 4px; flex-shrink: 0; }
+.cap-grp { display: inline-flex; align-items: center; gap: 3px; }
+/* Figma UI3 × Blender 4.x Icon-First Tool Buttons */
+.cap-tool-btn {
+  position: relative; width: 34px; height: 34px; padding: 0; border-radius: 10px;
+  color: #A4A7B2; display: inline-flex; align-items: center; justify-content: center;
+  transition: background 140ms, color 140ms, transform 110ms;
+}
+.cap-tool-btn svg { display: block; flex-shrink: 0; }
+.cap-tool-btn:hover { background: rgba(255, 255, 255, 0.085); color: #FFFFFF; }
+.cap-tool-btn:active { transform: scale(0.95); }
+.cap-tool-btn.active {
+  background: rgba(255, 255, 255, 0.15); color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.cap-tool-btn.active.accent {
+  background: rgba(51, 205, 150, 0.18); color: #9EEBCE;
+  box-shadow: inset 0 0 0 1px rgba(51, 205, 150, 0.36);
+}
+.cap-tool-btn[hidden] { display: none !important; }
+.cap-tool-btn.has-caret { width: auto; padding: 0 7px 0 9px; gap: 3px; }
+.cap-tool-btn .cap-caret { opacity: 0.62; }
+/* Crisp Figma-style floating tooltip pill on hover */
+.cap-tool-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(4px);
+  padding: 4px 8px; border-radius: 7px; white-space: nowrap; pointer-events: none;
+  background: rgba(16, 17, 20, 0.96); border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  color: #EAECEF; font-size: 11px; font-weight: 500; font-family: "PingFang SC", "Geist", sans-serif;
+  opacity: 0; transition: opacity 130ms ease, transform 130ms ease; z-index: 90;
+}
+.cap-tool-btn[data-tip]:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+.ws-viewport.tool-select, .ws-viewport.tool-select #vp-canvas, .ws-viewport.tool-select #vp-grid-canvas { cursor: default; }
+.ws-viewport.tool-orbit, .ws-viewport.tool-orbit #vp-canvas, .ws-viewport.tool-orbit #vp-grid-canvas { cursor: alias; }
+.ws-viewport.tool-pan, .ws-viewport.tool-pan #vp-canvas, .ws-viewport.tool-pan #vp-grid-canvas { cursor: grab; }
+.ws-viewport.tool-pan:active, .ws-viewport.tool-pan #vp-canvas:active, .ws-viewport.tool-pan #vp-grid-canvas:active { cursor: grabbing; }
 .cap-btn {
-  height: 30px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; color: #C5C5C5;
+  height: 32px; padding: 0 10px; border-radius: 10px; font-size: 11.5px; color: #C5C5C5;
   display: inline-flex; align-items: center; gap: 5px; transition: background 130ms, color 130ms;
 }
 .cap-btn:hover { background: rgba(255, 255, 255, 0.09); color: #FFFFFF; }
 .cap-btn.active { background: rgba(51, 205, 150, 0.16); color: #9EEBCE; }
 .cap-export-btn {
-  height: 31px; padding: 0 13px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  height: 34px; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
   background: #F5F5F5; color: #0F0F0F; display: inline-flex; align-items: center; gap: 5px;
   transition: background 140ms, transform 110ms;
 }
@@ -1914,7 +1981,10 @@ body.in-shell .ws-subbar { display: none !important; }
   right: 0; left: auto;
 }
 .cap-light-menu {
-  min-width: 156px; padding: 5px;
+  min-width: 196px; padding: 6px;
+}
+.cap-menu-lbl {
+  padding: 4px 8px 3px; font-size: 10px; font-weight: 600; color: #747782; letter-spacing: 0.02em;
 }
 .ws-main[data-view="workbench"] #cap-grp-cv { display: none; }
 .ws-main[data-view="canvas"] #cap-grp-3d { display: none; }
@@ -2255,10 +2325,11 @@ body.in-shell .ws-subbar { display: none !important; }
 }
 .vp-grid-floor:active { cursor: grabbing; }
 .vp-space-hint {
-  position: absolute; bottom: 68px; left: calc(50% - 148px); transform: translateX(-50%); z-index: 13;
-  padding: 5px 13px; border-radius: 999px;
-  background: rgba(16, 16, 18, 0.72); border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 11.5px; color: #8B8B8B; pointer-events: none; white-space: nowrap;
+  position: absolute; top: 18px; left: calc(50% - 148px); transform: translateX(-50%); z-index: 13;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(18, 19, 22, 0.56); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 11.5px; color: #7E828E; pointer-events: none; white-space: nowrap;
   transition: left 220ms cubic-bezier(.22, 1, .36, 1), opacity 180ms;
 }
 .ws-main.agent-collapsed .vp-space-hint { left: calc(50% + 43px); }
@@ -3640,12 +3711,35 @@ body.in-shell .wel-drawer { top: 76px; }
         <canvas id="vp-grid-canvas" class="vp-grid-floor" aria-label="Blender 风格 3D 交互空间地面"></canvas>
         <canvas id="vp-canvas" aria-label="3D 实时预览"></canvas>
 
-        <!-- Blender-style Top-Right Interactive 3D Axis Navigation Gizmo -->
+        <!-- Blender-style Top-Right Interactive 3D Axis Navigation Gizmo + Secondary Viewport Utilities -->
         <div class="vp-gizmo-wrap" id="vp-gizmo-wrap">
           <button type="button" class="vp-gizmo-btn" id="btn-vp-gizmo" title="点击 X/Y/Z 轴切换三视图，点中心复位视角 (Home)" aria-label="Blender 3D 导航坐标轴">
             <canvas id="vp-gizmo-canvas" width="128" height="128"></canvas>
           </button>
           <button type="button" class="vp-ortho-pill" id="btn-vp-ortho" title="切换透视 / 正交视角 (快捷键 5)">透视</button>
+          <div class="vp-gizmo-tools" role="toolbar" aria-label="视口视角与光照设置">
+            <button type="button" class="vp-gizmo-tool" id="btn-cap-reset" data-tip="聚焦居中  F" aria-label="聚焦并复位 3D 视角">
+              <!-- Iconoir: cube-scan (MIT) -->
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H3V6"/><path d="M18 3H21V6"/><path d="M6 21H3V18"/><path d="M18 21H21V18"/><path d="M12.5145 17.6913L16.5145 15.2913C16.8157 15.1106 17 14.7851 17 14.4338V10.5662C17 10.2149 16.8157 9.88942 16.5145 9.7087L12.5145 7.3087C12.1978 7.11869 11.8022 7.11869 11.4855 7.3087L7.4855 9.7087C7.1843 9.88942 7 10.2149 7 10.5662V14.4338C7 14.7851 7.1843 15.1106 7.4855 15.2913L11.4855 17.6913C11.8022 17.8813 12.1978 17.8813 12.5145 17.6913Z"/><path d="M7.5 10.5L12 12.9995M12 12.9995C12 12.9995 15.7637 10.9492 16.5 10.5M12 12.9995V17.5"/></svg>
+            </button>
+            <div class="pop-wrap">
+              <button type="button" class="vp-gizmo-tool" id="btn-cap-light" data-tip="显示与光照" aria-label="显示与光照设置">
+                <!-- Lucide: sun (ISC) -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              </button>
+              <div class="flow-menu cap-light-menu" id="cap-light-menu" role="menu">
+                <div class="cap-menu-lbl">环境光照</div>
+                <button type="button" class="cur" data-light="studio"><span>棚光 · 均匀软光</span><small>默认</small></button>
+                <button type="button" data-light="hard"><span>硬光 · 侧向轮廓</span><small>验法线</small></button>
+                <button type="button" data-light="outdoor"><span>户外 · 天光日照</span><small>自然</small></button>
+                <hr />
+                <div class="cap-menu-lbl">视口检视</div>
+                <button type="button" id="btn-compare"><span>8K vs AI 卷帘对比</span><small>对照</small></button>
+                <button type="button" id="btn-ruler"><span>200cm 身高尺标</span><small>尺度</small></button>
+                <button type="button" id="btn-cap-ortho-item"><span>透视 / 正交切换</span><small>5</small></button>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="vp-space-hint hidden" id="vp-space-hint">Blender 3D 空间 · 中键/左键旋转 · Shift+中键/右键平移 · 滚轮缩放 · 按 1/3/7 切三视图</div>
 
@@ -3779,51 +3873,58 @@ body.in-shell .wel-drawer { top: 76px; }
         <div class="flow-menu cv-add-menu" id="cv-add-menu" role="menu"></div>
       </section>
 
-      <!-- Unified Figma / MiniMax Design Bottom-Center Floating Master Action Capsule (Clean Tools + Delivery) -->
-      <div class="ws-bottom-capsule" id="ws-bottom-capsule" role="toolbar" aria-label="主快捷操作胶囊">
-        <!-- Context Tools: 3D Space -->
+      <!-- Unified Figma UI3 × Blender 4.x Floating Bottom Tool Dock (Official Lucide ISC / Iconoir MIT / Tabler MIT DCC Icons) -->
+      <div class="ws-bottom-capsule" id="ws-bottom-capsule" role="toolbar" aria-label="3D 常用交互工具栏">
+        <!-- Context Tools: 3D Space (High-Frequency Figma × Blender Tools) -->
         <div class="cap-grp" id="cap-grp-3d">
-          <div class="pop-wrap">
-            <button type="button" class="cap-btn" id="btn-cap-light" title="切换影棚/硬光/户外与透视正交">
-              <span id="cap-light-lbl">棚光</span> ▾
-            </button>
-            <div class="flow-menu cap-light-menu" id="cap-light-menu" role="menu">
-              <button type="button" class="cur" data-light="studio"><span>棚光 · 均匀软光</span><small>默认</small></button>
-              <button type="button" data-light="hard"><span>硬光 · 侧向轮廓</span><small>验法线</small></button>
-              <button type="button" data-light="outdoor"><span>户外 · 天光日照</span><small>自然</small></button>
-              <hr />
-              <button type="button" id="btn-cap-ortho-item"><span>透视 / 正交切换</span><small>5</small></button>
-            </div>
-          </div>
-          <button type="button" class="cap-btn" id="btn-ruler" title="显示 200cm 身高参考尺标">尺标</button>
-          <button type="button" class="cap-btn" id="btn-compare" title="8K 实扫材质 vs 普通 AI 贴图卷帘对比">对比</button>
-          <button type="button" class="cap-btn" id="btn-cap-reset" title="居中复位 3D 视角 (Home)">复位</button>
-          <button type="button" class="cap-btn" id="btn-cap-help" title="Blender 3D 交互与快捷键操作说明 (?)">操作说明</button>
+          <!-- Pointer / Spatial Navigation Modes -->
+          <button type="button" class="cap-tool-btn active" id="btn-tool-select" data-vptool="select" data-tip="选择部件  V" aria-label="选择部件">
+            <!-- Lucide: mouse-pointer-2 (ISC) -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z"/></svg>
+          </button>
+          <button type="button" class="cap-tool-btn" id="btn-tool-orbit" data-vptool="orbit" data-tip="轨道旋转  R" aria-label="轨道旋转">
+            <!-- Lucide: rotate-3d (ISC) -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m15.194 13.707 3.814 1.86-1.86 3.814"/><path d="M16.472 7.528A5 10 0 1 0 13 21.798"/><path d="M21.798 11A10 5 0 1 0 19 15.57"/></svg>
+          </button>
+          <button type="button" class="cap-tool-btn" id="btn-tool-hand" data-vptool="pan" data-tip="抓手平移  H" aria-label="抓手平移">
+            <!-- Lucide: hand (ISC) -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+          </button>
+          <span class="cap-sep"></span>
+          <!-- High-Frequency Blender 3D Inspection & Manipulation Tools -->
+          <button type="button" class="cap-tool-btn" id="btn-tool-wire" data-tip="线框叠看  Z" aria-label="线框叠看">
+            <!-- Tabler: cube-3d-sphere (MIT) — dashed 3D isometric wireframe cube -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17.6l-2 -1.1v-2.5"/><path d="M4 10v-2.5l2 -1.1"/><path d="M10 4.1l2 -1.1l2 1.1"/><path d="M18 6.4l2 1.1v2.5"/><path d="M20 14v2.5l-2 1.12"/><path d="M14 19.9l-2 1.1l-2 -1.1"/><path d="M12 12l2 -1.1"/><path d="M18 8.6l2 -1.1"/><path d="M12 12l0 2.5"/><path d="M12 18.5l0 2.5"/><path d="M12 12l-2 -1.12"/><path d="M6 8.6l-2 -1.1"/></svg>
+          </button>
+          <button type="button" class="cap-tool-btn" id="btn-tool-explode" data-tip="爆炸展开  E" aria-label="爆炸展开部件">
+            <!-- Lucide: layers-2 (ISC) -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z"/><path d="m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845"/></svg>
+          </button>
         </div>
-        <!-- Context Tools: Infinite Node Canvas -->
+        <!-- Context Tools: Read-Only Build Recipe Canvas -->
         <div class="cap-grp" id="cap-grp-cv">
-          <button type="button" class="cap-btn" id="btn-cap-node-outline" title="打开左侧画布节点大纲（显隐与单独修改）">节点列表</button>
-          <button type="button" class="cap-btn" id="btn-cap-add-node" title="在画布添加新节点">＋ 节点</button>
-          <button type="button" class="cap-btn" id="btn-cv-layout" title="自动整理节点连线布局">整理</button>
+          <button type="button" class="cap-btn" id="btn-cap-node-outline" title="打开左侧构建配方大纲">配方列表</button>
+          <button type="button" class="cap-btn" id="btn-cv-layout" title="自动整理配方节点布局">整理</button>
           <button type="button" class="cap-btn" id="btn-cv-fit" title="缩放适配全部节点 (F)">适配</button>
-          <button type="button" class="cap-btn" id="btn-cap-help-cv" title="画布与快捷键操作说明 (?)">操作说明</button>
         </div>
         <span class="cap-sep"></span>
-        <!-- Delivery Actions + More Menu integrated cleanly in Bottom-Center Master Capsule -->
+        <!-- Delivery Primary CTA + More Menu (Share & Help cleanly tucked inside `···`) -->
         <div class="cap-grp">
-          <button type="button" class="cap-btn" id="btn-share-open" title="分享 3D 审阅或录制 360° 转盘短片">分享</button>
           <div class="pop-wrap">
-            <button type="button" class="cap-export-btn" id="btn-export-toggle">导出 ▾</button>
+            <button type="button" class="cap-export-btn" id="btn-export-toggle"><span>导出</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
             <div class="flow-menu" id="exp-menu" role="menu" style="width:306px"></div>
           </div>
           <div class="pop-wrap">
-            <button type="button" class="cap-btn" id="btn-more-toggle" title="更多操作（MCP 同步 / 模型师精修 / 保存与发布）" aria-label="更多操作" style="padding:0 7px">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+            <button type="button" class="cap-tool-btn" id="btn-more-toggle" data-tip="更多与分享" aria-label="更多操作">
+              <!-- Lucide: ellipsis (ISC) -->
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
             </button>
-            <div class="flow-menu" id="more-menu" role="menu" style="width:224px">
+            <div class="flow-menu" id="more-menu" role="menu" style="width:236px">
+              <button type="button" id="btn-share-open"><span>分享 3D 审阅与 360° 短片</span><small>转盘</small></button>
+              <button type="button" id="btn-share-link"><span>复制只读分享链接</span><small>团队</small></button>
+              <hr />
               <button type="button" id="btn-mcp-sync"><span>通过 MCP 同步</span><small>Blender / UE5</small></button>
               <button type="button" id="btn-artist-refine"><span>请模型师精修</span><small>扫描级人工</small></button>
-              <button type="button" id="btn-share-link"><span>复制只读分享链接</span><small>团队</small></button>
               <hr />
               <button type="button" id="btn-save-proj"><span>保存到我的画布</span><small>当前空间</small></button>
               <button type="button" id="btn-publish-proj"><span>发布作品</span><small>提交审核</small></button>
@@ -4293,6 +4394,7 @@ body.in-shell .wel-drawer { top: 76px; }
     cvMinimapOpen: true,
     editingNodeId: null,
     vOrtho: false,
+    vpTool: 'select',          // 'select' (V) | 'orbit' (R) | 'pan' (H)
     agentId: 'auto',           // 'auto' | 'struct' | 'organic'
     welAn: null,
     welAnBusy: false,
@@ -8296,8 +8398,8 @@ body.in-shell .wel-drawer { top: 76px; }
     if (spaceHint) {
       spaceHint.classList.toggle('hidden', !showBlankHint);
       spaceHint.textContent = state.nodes.length
-        ? '3D 空间待命中 · 拖拽可旋转视角 · 右侧确认后在此生成模型'
-        : '3D 空间画布 · 拖拽旋转视角 · 滚轮缩放 · 可直接拖入参考图或白模';
+        ? '右侧确认方案后，将在此 3D 空间生成模型'
+        : '拖拽参考图或 .glb 白模至此，或在右侧直接描述需求';
     }
     if (planStage) planStage.classList.toggle('open', showRefPreview);
     if (showRefPreview && planCard) {
@@ -8316,9 +8418,28 @@ body.in-shell .wel-drawer { top: 76px; }
     var vp = document.getElementById('ws-viewport');
     vp.classList.toggle('light-hard', state.vLight === 'hard');
     vp.classList.toggle('light-outdoor', state.vLight === 'outdoor');
+    vp.classList.toggle('tool-select', (state.vpTool || 'select') === 'select');
+    vp.classList.toggle('tool-orbit', state.vpTool === 'orbit');
+    vp.classList.toggle('tool-pan', state.vpTool === 'pan');
+    document.querySelectorAll('#ws-bottom-capsule [data-vptool]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-vptool') === (state.vpTool || 'select'));
+    });
+    var btnWireT = document.getElementById('btn-tool-wire');
+    if (btnWireT) btnWireT.classList.toggle('active', state.vMode === 'wire');
+    var btnExpT = document.getElementById('btn-tool-explode');
+    if (btnExpT) {
+      btnExpT.hidden = Boolean(state.isEcoPlant);
+      btnExpT.classList.toggle('active', Boolean(state.explodeView));
+      btnExpT.classList.toggle('accent', Boolean(state.explodeView));
+    }
+    var btnLightT = document.getElementById('btn-cap-light');
+    if (btnLightT) btnLightT.classList.toggle('active', state.vLight !== 'studio' || state.vCompare || state.vRuler);
     document.getElementById('vp-ruler').classList.toggle('open', has3dMesh && state.vRuler);
-    document.getElementById('btn-ruler').classList.toggle('active', state.vRuler);
-    document.getElementById('btn-compare').classList.toggle('active', state.vCompare);
+    var btnRuler = document.getElementById('btn-ruler');
+    if (btnRuler) btnRuler.classList.toggle('cur', state.vRuler);
+    var btnCompare = document.getElementById('btn-compare');
+    if (btnCompare) btnCompare.classList.toggle('cur', state.vCompare);
+    if (mainViewer && mainViewer.setNavTool) mainViewer.setNavTool(state.vpTool || 'select');
     document.getElementById('vp-split-line').classList.toggle('open', has3dMesh && state.vCompare);
     document.getElementById('vp-split-tags').classList.toggle('open', has3dMesh && state.vCompare);
     document.querySelectorAll('#vp-split-modes [data-cmp-mode]').forEach(function (b) {
@@ -10631,7 +10752,7 @@ body.in-shell .wel-drawer { top: 76px; }
       cvs.addEventListener('pointerdown', function (e) {
         if (e.button === 1 || e.button === 2) e.preventDefault();
         st3.dragging = true;
-        st3.dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+        st3.dragMode = (e.button === 2 || e.shiftKey || state.vpTool === 'pan') ? 'pan' : 'orbit';
         st3.lx = e.clientX; st3.ly = e.clientY;
         try { cvs.setPointerCapture(e.pointerId); } catch (_) {}
       });
@@ -13353,11 +13474,33 @@ body.in-shell .wel-drawer { top: 76px; }
     var cap3dB = document.getElementById('cap-mode-3d'), capCvB = document.getElementById('cap-mode-cv');
     if (cap3dB) cap3dB.onclick = function () { setViewMode('workbench'); };
     if (capCvB) capCvB.onclick = function () { setViewMode('canvas'); };
+    function setVpTool(tool, silent) {
+      state.vpTool = (tool === 'pan' || tool === 'orbit') ? tool : 'select';
+      if (mainViewer && mainViewer.setNavTool) mainViewer.setNavTool(state.vpTool);
+      renderViewportChrome();
+      if (!silent) {
+        var nm = { select: '选择部件 (V)', orbit: '轨道旋转 (R)', pan: '抓手平移 (H)' }[state.vpTool];
+        showToast('当前工具：' + nm, 'info');
+      }
+    }
+    document.querySelectorAll('#ws-bottom-capsule [data-vptool]').forEach(function (btn) {
+      btn.onclick = function () { setVpTool(btn.getAttribute('data-vptool'), false); };
+    });
+    var btnToolWire = document.getElementById('btn-tool-wire');
+    if (btnToolWire) btnToolWire.onclick = function () {
+      state.vMode = (state.vMode === 'wire') ? (state.builtPbr || Object.keys(state.partMaterials || {}).length ? 'pbr' : (state.isSplit ? 'parts' : 'clay')) : 'wire';
+      syncViewerAppearance(); renderViewportChrome();
+    };
+    var btnToolExplode = document.getElementById('btn-tool-explode');
+    if (btnToolExplode) btnToolExplode.onclick = function () {
+      if (!state.builtClay && !state.builtPbr) { showToast('请先载入或生成模型后再展开部件', 'info'); return; }
+      if (!state.isSplit) { state.isSplit = true; state.vMode = 'parts'; }
+      state.explodeView = !state.explodeView;
+      syncViewerAppearance(); renderViewportChrome(); renderStageDrawer();
+      showToast(state.explodeView ? '已爆炸展开各部件 (E)' : '已合拢恢复整件 (E)', 'info');
+    };
     var capResetB = document.getElementById('btn-cap-reset');
-    if (capResetB) capResetB.onclick = function () { studioSpace.setPresetView('reset'); };
-    var capHelp1 = document.getElementById('btn-cap-help'), capHelp2 = document.getElementById('btn-cap-help-cv');
-    if (capHelp1) capHelp1.onclick = function () { document.getElementById('ov-keys').classList.add('open'); };
-    if (capHelp2) capHelp2.onclick = function () { document.getElementById('ov-keys').classList.add('open'); };
+    if (capResetB) capResetB.onclick = function () { studioSpace.setPresetView('reset'); showToast('已聚焦居中并复位视角 (F)', 'info'); };
     var capOrthoIt = document.getElementById('btn-cap-ortho-item'), vpOrthoBtn = document.getElementById('btn-vp-ortho');
     if (capOrthoIt) capOrthoIt.onclick = function () { if (lightMenu) lightMenu.classList.remove('open'); studioSpace.toggleOrtho(); };
     if (vpOrthoBtn) vpOrthoBtn.onclick = function () { studioSpace.toggleOrtho(); };
@@ -13550,8 +13693,8 @@ body.in-shell .wel-drawer { top: 76px; }
         syncViewerAppearance(); renderViewportChrome();
       };
     });
-    document.getElementById('btn-ruler').onclick = function () { state.vRuler = !state.vRuler; renderViewportChrome(); };
-    document.getElementById('btn-compare').onclick = function () { state.vCompare = !state.vCompare; syncViewerAppearance(); renderViewportChrome(); renderHeader(); };
+    document.getElementById('btn-ruler').onclick = function () { state.vRuler = !state.vRuler; if (lightMenu) lightMenu.classList.remove('open'); renderViewportChrome(); };
+    document.getElementById('btn-compare').onclick = function () { state.vCompare = !state.vCompare; if (lightMenu) lightMenu.classList.remove('open'); syncViewerAppearance(); renderViewportChrome(); renderHeader(); };
     document.getElementById('vp-ref-hide').onclick = function () { document.getElementById('vp-ref-card').dataset.dismissed = '1'; document.getElementById('vp-ref-card').classList.add('hidden'); };
     var vpCanvasEl = document.getElementById('vp-canvas');
     if (vpCanvasEl) {
@@ -13845,7 +13988,7 @@ body.in-shell .wel-drawer { top: 76px; }
       tickShare();
     }
     var shOpenBtn = document.getElementById('btn-share-open');
-    if (shOpenBtn) shOpenBtn.onclick = function () { openShareModal(); };
+    if (shOpenBtn) shOpenBtn.onclick = function () { if (moreMenu) moreMenu.classList.remove('open'); openShareModal(); };
     var shWmChk = document.getElementById('share-wm-chk');
     if (shWmChk) shWmChk.onchange = drawSharePosterFrame;
     var shPosterBtn = document.getElementById('btn-share-poster');
@@ -13987,7 +14130,17 @@ body.in-shell .wel-drawer { top: 76px; }
       else if (state.viewMode === 'workbench' && (e.key === '3' || e.code === 'Numpad3')) { studioSpace.setPresetView('right'); }
       else if (state.viewMode === 'workbench' && (e.key === '7' || e.code === 'Numpad7')) { studioSpace.setPresetView('top'); }
       else if (state.viewMode === 'workbench' && (e.key === '5' || e.code === 'Numpad5')) { studioSpace.toggleOrtho(); }
-      else if (state.viewMode === 'workbench' && (e.key === 'Home' || e.key === '.' || e.code === 'NumpadDecimal')) { studioSpace.setPresetView('reset'); }
+      else if (state.viewMode === 'workbench' && (e.key === 'v' || e.key === 'V')) { setVpTool('select', false); }
+      else if (state.viewMode === 'workbench' && (e.key === 'r' || e.key === 'R')) { setVpTool('orbit', false); }
+      else if (state.viewMode === 'workbench' && (e.key === 'e' || e.key === 'E') && !state.isEcoPlant) {
+        if (state.builtClay || state.builtPbr) {
+          if (!state.isSplit) { state.isSplit = true; state.vMode = 'parts'; }
+          state.explodeView = !state.explodeView;
+          syncViewerAppearance(); renderViewportChrome(); renderStageDrawer();
+          showToast(state.explodeView ? '已爆炸展开各部件 (E)' : '已合拢恢复整件 (E)', 'info');
+        }
+      }
+      else if (state.viewMode === 'workbench' && (e.key === 'f' || e.key === 'F' || e.key === 'Home' || e.key === '.' || e.code === 'NumpadDecimal')) { studioSpace.setPresetView('reset'); }
       else if (state.viewMode === 'workbench' && (e.key === 'z' || e.key === 'Z')) {
         var order = ['pbr', 'clay', 'parts', 'wire'];
         var nextV = order[(order.indexOf(state.vMode) + 1) % order.length];
@@ -14000,9 +14153,8 @@ body.in-shell .wel-drawer { top: 76px; }
         if (e.altKey) {
           state.hiddenPartIds = {}; state.soloPartIdx = 0; syncViewerAppearance(); renderStageDrawer();
           showToast('已恢复显示全部部件 (Alt+H)', 'info');
-        } else if (state.selectedNodeId) {
-          state.hiddenPartIds[state.selectedNodeId] = true; syncViewerAppearance(); renderStageDrawer();
-          showToast('已隐藏选中部件 (按 Alt+H 恢复)', 'info');
+        } else {
+          setVpTool('pan', false);
         }
       }
       else if ((e.key === 'f' || e.key === 'F') && state.viewMode === 'canvas') fitCanvasToView();

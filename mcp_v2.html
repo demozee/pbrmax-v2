@@ -448,6 +448,12 @@ a { color: inherit; }
   transition: color 130ms;
 }
 .mini-link:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }
+.prompt-foot-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
 
 .step2-guard {
   margin-top: 6px;
@@ -1263,6 +1269,7 @@ a { color: inherit; }
   flex-direction: column;
   gap: 14px;
 }
+.mcp-subsec.is-hidden { display: none; }
 .mcp-subsec-hd {
   display: flex;
   align-items: center;
@@ -1782,7 +1789,10 @@ a { color: inherit; }
 
           <div class="prompt-foot">
             <span id="prompt-foot-hint">Remote MCP 端点：https://mcp.pbrmax.cn/mcp</span>
-            <button type="button" class="mini-link" id="toggle-json-btn">查看 JSON 配置</button>
+            <div class="prompt-foot-links">
+              <button type="button" class="mini-link" id="toggle-tools-btn" aria-expanded="false" aria-controls="mcp-tools-contract">查看支持的工具 (4)</button>
+              <button type="button" class="mini-link" id="toggle-json-btn">查看 JSON 配置</button>
+            </div>
           </div>
         </div>
 
@@ -1813,30 +1823,30 @@ a { color: inherit; }
         </div>
       </div>
 
-      <!-- 4 大标准 Agent 工具契约 -->
-      <div class="mcp-subsec" id="mcp-tools-contract">
+      <!-- 4 大标准 Agent 工具契约（默认折叠，点击「查看支持的工具 (4)」展开） -->
+      <div class="mcp-subsec is-hidden" id="mcp-tools-contract">
         <div class="mcp-subsec-hd">
           <h3 class="mcp-subsec-t">4 大标准 Agent 工具契约</h3>
-          <span class="mcp-subsec-k">点击示例可复制</span>
+          <div class="prompt-foot-links">
+            <span class="mcp-subsec-k">点击示例可复制</span>
+            <button type="button" class="mini-link" id="close-tools-btn">收起</button>
+          </div>
         </div>
         <div class="tools-grid" id="mcp-tools-grid"></div>
       </div>
 
-      <!-- Scene BOM 整包推送与单张商用授权回执 -->
-      <div class="mcp-subsec" id="mcp-scene-bom">
+      <!-- Scene BOM 整包推送与单张商用授权回执（仅在承接上游 sceneBom 清单时动态呈现） -->
+      <div class="mcp-subsec is-hidden" id="mcp-scene-bom">
         <div class="mcp-subsec-hd">
           <h3 class="mcp-subsec-t">Scene BOM 整包推送与单张商用授权回执</h3>
           <div class="bom-pills-row">
-            <div class="bom-seg" id="bom-sample-seg" role="radiogroup" aria-label="切换场景 BOM 示例">
-              <button type="button" class="bom-seg-btn active" data-bom-idx="0">江南雨巷 · 14件</button>
-              <button type="button" class="bom-seg-btn" data-bom-idx="1">宋代禅院 · 9件</button>
-            </div>
             <div class="bom-seg" id="bom-target-seg" role="radiogroup" aria-label="选择目标客户端">
               <button type="button" class="bom-seg-btn active" data-bom-target="ue5">UE5</button>
               <button type="button" class="bom-seg-btn" data-bom-target="blender">Blender</button>
               <button type="button" class="bom-seg-btn" data-bom-target="claude">Claude</button>
               <button type="button" class="bom-seg-btn" data-bom-target="cursor">Cursor</button>
             </div>
+            <button type="button" class="mini-link" id="bom-dismiss-btn">收起清单</button>
           </div>
         </div>
         <div class="bom-grid" id="mcp-bom-body"></div>
@@ -2036,6 +2046,7 @@ a { color: inherit; }
     agent: 'codex',
     proto: 'native',
     showJson: false,
+    showTools: false,
     activeCase: 'proxy',
     rockView: 'proxy',
     rockPurchased: false,
@@ -3190,6 +3201,26 @@ a { color: inherit; }
     }
     toast(msg || '已复制到剪贴板', true);
   }
+  function normalizeSceneBom(obj) {
+    if (!obj || !(obj.title || obj.items || obj.id)) return null;
+    var items = Array.isArray(obj.items) ? obj.items : [];
+    var sum = obj.summary || {};
+    var pbrmaxC = obj.pbrmax3dCount != null ? obj.pbrmax3dCount : (sum.pbrmax3d != null ? sum.pbrmax3d : items.filter(function (x) { return x.matchTier === 'pbrmax' || x.sourceType === 'pbrmax_3d'; }).length);
+    var palaceC = obj.palace2dCount != null ? obj.palace2dCount : (sum.palace2d != null ? sum.palace2d : items.filter(function (x) { return x.matchTier === 'palace' || x.sourceType === 'palace_2d'; }).length);
+    var unmC = obj.unmatchedCount != null ? obj.unmatchedCount : (sum.unmatched != null ? sum.unmatched : Math.max(0, items.length - pbrmaxC - palaceC));
+    var totC = obj.totalCount || sum.total || items.length || (pbrmaxC + palaceC + unmC);
+    return {
+      id: obj.id || obj.projectId || 'BOM-LIVE-01',
+      title: obj.title || obj.projectTitle || '已接收的场景 BOM 清单',
+      source: obj.source || '来自心灵宫殿 / 工坊透传',
+      totalCount: totC,
+      pbrmax3dCount: pbrmaxC,
+      palace2dCount: palaceC,
+      unmatchedCount: unmC,
+      credits: obj.credits || 160,
+      certNo: obj.certNo || ('PBRMAX-ENT-' + (obj.id || obj.projectId || 'BOM-2026-LIVE'))
+    };
+  }
   function parseIncomingSceneBom() {
     var raw = null;
     try {
@@ -3222,25 +3253,7 @@ a { color: inherit; }
     if (!raw) return null;
     try {
       var obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      if (obj && (obj.title || obj.items || obj.id)) {
-        var items = Array.isArray(obj.items) ? obj.items : [];
-        var sum = obj.summary || {};
-        var pbrmaxC = obj.pbrmax3dCount != null ? obj.pbrmax3dCount : (sum.pbrmax3d != null ? sum.pbrmax3d : items.filter(function (x) { return x.matchTier === 'pbrmax' || x.sourceType === 'pbrmax_3d'; }).length);
-        var palaceC = obj.palace2dCount != null ? obj.palace2dCount : (sum.palace2d != null ? sum.palace2d : items.filter(function (x) { return x.matchTier === 'palace' || x.sourceType === 'palace_2d'; }).length);
-        var unmC = obj.unmatchedCount != null ? obj.unmatchedCount : (sum.unmatched != null ? sum.unmatched : Math.max(0, items.length - pbrmaxC - palaceC));
-        var totC = obj.totalCount || sum.total || items.length || (pbrmaxC + palaceC + unmC);
-        return {
-          id: obj.id || obj.projectId || 'BOM-LIVE-01',
-          title: obj.title || obj.projectTitle || '已接收的场景 BOM 清单',
-          source: obj.source || '来自心灵宫殿 / 工坊透传',
-          totalCount: totC,
-          pbrmax3dCount: pbrmaxC,
-          palace2dCount: palaceC,
-          unmatchedCount: unmC,
-          credits: obj.credits || 160,
-          certNo: obj.certNo || ('PBRMAX-ENT-' + (obj.id || obj.projectId || 'BOM-2026-LIVE'))
-        };
-      }
+      return normalizeSceneBom(obj);
     } catch (_) {}
     return null;
   }
@@ -3292,15 +3305,26 @@ a { color: inherit; }
     });
   }
 
-  function getActiveBom() {
-    if (state.incomingBom && state.bomIdx === -1) return state.incomingBom;
-    return SAMPLE_BOMS[state.bomIdx] || SAMPLE_BOMS[0];
+  function renderToolsVisibility() {
+    var sec = document.getElementById('mcp-tools-contract');
+    var btn = document.getElementById('toggle-tools-btn');
+    if (sec) sec.classList.toggle('is-hidden', !state.showTools);
+    if (btn) {
+      btn.setAttribute('aria-expanded', state.showTools ? 'true' : 'false');
+      btn.textContent = state.showTools ? '收起支持的工具' : '查看支持的工具 (4)';
+    }
   }
 
   function renderSceneBom() {
+    var sec = document.getElementById('mcp-scene-bom');
     var body = document.getElementById('mcp-bom-body');
-    if (!body) return;
-    var bom = getActiveBom();
+    if (!sec || !body) return;
+    var bom = state.incomingBom;
+    if (!bom) {
+      sec.classList.add('is-hidden');
+      return;
+    }
+    sec.classList.remove('is-hidden');
     var sp = getSpace();
     var tgtMap = {
       ue5: { name: 'Unreal Engine 5', fmt: 'openusd_nanite_8k', cmd: 'export_openusd_scene_package(bom_id="' + bom.id + '", target="ue5_nanite", textures="8k_pbr", space="' + sp.mode + '")' },
@@ -3313,9 +3337,6 @@ a { color: inherit; }
     var licTitle = isEnt ? '单张场景级商业授权明细摘要' : '个人空间非商溯源明细摘要';
     var licHolder = isEnt ? ('企业商业授权 · ' + (sp.label.split(' · ')[1] || '幻境视觉')) : (sp.label + '（非商业用途）');
 
-    document.querySelectorAll('#bom-sample-seg [data-bom-idx]').forEach(function (b) {
-      b.classList.toggle('active', Number(b.getAttribute('data-bom-idx')) === state.bomIdx);
-    });
     document.querySelectorAll('#bom-target-seg [data-bom-target]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-bom-target') === state.bomTarget);
     });
@@ -3501,18 +3522,27 @@ a { color: inherit; }
       renderConsoleTabs();
     };
   });
-  document.querySelectorAll('#bom-sample-seg [data-bom-idx]').forEach(function (b) {
-    b.onclick = function () {
-      state.bomIdx = Number(b.getAttribute('data-bom-idx'));
-      renderSceneBom();
-    };
-  });
   document.querySelectorAll('#bom-target-seg [data-bom-target]').forEach(function (b) {
     b.onclick = function () {
       state.bomTarget = b.getAttribute('data-bom-target');
       renderSceneBom();
     };
   });
+  var bomDismissBtn = document.getElementById('bom-dismiss-btn');
+  if (bomDismissBtn) bomDismissBtn.onclick = function () {
+    state.incomingBom = null;
+    renderSceneBom();
+  };
+  var toggleToolsBtn = document.getElementById('toggle-tools-btn');
+  if (toggleToolsBtn) toggleToolsBtn.onclick = function () {
+    state.showTools = !state.showTools;
+    renderToolsVisibility();
+  };
+  var closeToolsBtn = document.getElementById('close-tools-btn');
+  if (closeToolsBtn) closeToolsBtn.onclick = function () {
+    state.showTools = false;
+    renderToolsVisibility();
+  };
   document.getElementById('mcp-new-key-btn').onclick = function () {
     var rand = Math.random().toString(16).slice(2, 6);
     var sp = getSpace();
@@ -3558,8 +3588,7 @@ a { color: inherit; }
   window.addEventListener('message', function (e) {
     var d = e.data || {};
     if (d.type === 'pbrmax-mcp-scene-bom' && d.sceneBom) {
-      state.incomingBom = d.sceneBom;
-      state.bomIdx = -1;
+      state.incomingBom = normalizeSceneBom(d.sceneBom) || d.sceneBom;
       state.consoleTab = 'connect';
       renderConsoleTabs();
       renderSceneBom();
@@ -3615,10 +3644,11 @@ a { color: inherit; }
 
   function boot() {
     var inc = parseIncomingSceneBom();
-    if (inc) { state.incomingBom = inc; state.bomIdx = -1; }
+    if (inc) { state.incomingBom = inc; }
     renderConsoleTabs();
     renderOnboarding();
     renderToolsContract();
+    renderToolsVisibility();
     renderSceneBom();
     renderTokensAndFuse();
     renderAuditLogs();
