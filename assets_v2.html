@@ -1109,15 +1109,6 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-stage-nav:hover { background: rgba(38, 38, 38, 0.92); color: #FFFFFF; }
 .dv-stage-nav.is-prev { left: 14px; }
 .dv-stage-nav.is-next { right: 14px; }
-.dv-stage-pill {
-  position: absolute; left: 16px; bottom: 26px; z-index: 12;
-  height: 26px; padding: 0 11px; border-radius: 999px;
-  background: rgba(16, 16, 16, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.80);
-  font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px;
-  pointer-events: none; white-space: nowrap;
-}
-.dv-stage-pill[hidden] { display: none; }
 .dv-mode-seg {
   display: none; align-items: center; gap: 2px; padding: 3px; border-radius: 8px;
   background: rgba(17, 17, 17, 0.88); backdrop-filter: blur(10px);
@@ -1232,51 +1223,44 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-3d-orbit.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
 .dv-3d-orbit.f-ao img { filter: grayscale(1) contrast(2.1) brightness(1.05); }
 .dv-3d-orbit.f-wire img { filter: grayscale(1) contrast(2.4) brightness(0.72); }
-/* Single frosted-glass floating capsule dock (matches .lib-search-pill & .float-dock) */
+/* Clean dark floating capsule dock (no heavy backdrop blur) */
 .dv-media-dock {
   position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 16;
-  height: 48px; padding: 0 7px; border-radius: 999px;
-  background: var(--glass-pill-bg);
-  border: 2px solid var(--glass-pill-border);
-  backdrop-filter: blur(28px) saturate(160%) brightness(1.12);
-  -webkit-backdrop-filter: blur(28px) saturate(160%) brightness(1.12);
-  box-shadow: var(--glass-pill-shadow);
+  height: 44px; padding: 0 6px; border-radius: 999px;
+  background: var(--ui-glass);
+  border: 1px solid var(--ui-outline-subtle);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
   display: inline-flex; align-items: center; gap: 6px;
   max-width: calc(100% - 32px); overflow-x: auto; scrollbar-width: none;
-  transition: background 180ms ease;
 }
 .dv-media-dock::-webkit-scrollbar { display: none; }
-.dv-media-dock:hover { background: var(--glass-pill-bg-hover); }
 .dv-dock-3d {
-  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; padding: 0; border: none;
-  background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.88);
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; padding: 0; border: none;
+  background: var(--ui-tint-05); color: rgba(255, 255, 255, 0.86);
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   transition: background 140ms, color 140ms, transform 140ms;
 }
-.dv-dock-3d:hover { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; transform: scale(1.05); }
+.dv-dock-3d:hover { background: var(--ui-tint-15); color: #FFFFFF; transform: scale(1.04); }
 .dv-dock-3d.active, .dv-dock-3d.active:hover { background: #FFFFFF; color: #000000; transition: none; }
-.dv-dock-div { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.14); margin: 0 2px; flex-shrink: 0; }
+.dv-dock-div { width: 1px; height: 18px; background: var(--ui-outline-subtle); margin: 0 2px; flex-shrink: 0; }
 .dv-dock-dots { display: inline-flex; align-items: center; gap: 6px; }
 .dv-dock-dot {
-  position: relative; width: 34px; height: 34px; border-radius: 50%; padding: 0;
+  position: relative; width: 32px; height: 32px; border-radius: 50%; padding: 0;
   overflow: hidden; flex-shrink: 0; background: #1B1B1B;
-  border: 1.5px solid rgba(255, 255, 255, 0.14); opacity: 0.72; cursor: pointer;
-  transition: opacity 140ms, border-color 140ms, transform 140ms, box-shadow 140ms;
+  border: 1px solid var(--ui-outline-subtle); opacity: 0.78; cursor: pointer;
+  transition: opacity 140ms, border-color 140ms, transform 140ms;
 }
-.dv-dock-dot:hover { opacity: 1; border-color: rgba(255, 255, 255, 0.48); transform: scale(1.06); }
-.dv-dock-dot.active { opacity: 1; border-color: #FFFFFF; box-shadow: 0 0 0 1.5px #FFFFFF; }
+.dv-dock-dot:hover { opacity: 1; border-color: rgba(255, 255, 255, 0.40); transform: scale(1.05); }
+.dv-dock-dot.active { opacity: 1; border: 1.5px solid #FFFFFF; box-shadow: none; }
 .dv-dock-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dv-dock-dot.f-albedo img { filter: brightness(1.12) contrast(0.92) saturate(1.1); }
 .dv-dock-dot.f-normal img { filter: hue-rotate(210deg) saturate(2.6) contrast(1.15) brightness(0.95); }
 .dv-dock-dot.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
 .dv-dock-dot.f-ao img { filter: grayscale(1) contrast(2.1) brightness(1.05); }
-.dv-dock-dot.f-wire { background: repeating-linear-gradient(0deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 7px), repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 7px), #0A0A0A; }
-.dv-dock-dot.f-wire img { opacity: 0.35; filter: grayscale(1) contrast(1.8); }
 .dv-img-stage.f-albedo img { filter: brightness(1.1) contrast(0.92) saturate(1.08); }
 .dv-img-stage.f-normal img { filter: hue-rotate(210deg) saturate(2.5) contrast(1.15); }
 .dv-img-stage.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
 .dv-img-stage.f-ao img { filter: grayscale(1) contrast(2.1) brightness(1.05); }
-.dv-img-stage.f-wire img { filter: grayscale(1) contrast(2.4) brightness(0.82); }
 .dv-cart-btn {
   flex: 0 0 auto; height: 42px; padding: 0 16px; border-radius: 999px;
   background: #1A1A1A; border: 1px solid rgba(255, 255, 255, 0.09); color: #C5C5C5;
@@ -2970,7 +2954,6 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
           <button type="button" class="dv-stage-nav is-prev" id="dv-slide-prev" aria-label="上一张"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg></button>
           <button type="button" class="dv-stage-nav is-next" id="dv-slide-next" aria-label="下一张"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
           <div class="dv-stage" id="dv-stage"></div>
-          <div class="dv-stage-pill" id="dv-stage-pill">主视图</div>
           <div class="dv-media-dock" id="dv-media-dock" role="toolbar" aria-label="预览与贴图切换">
             <button type="button" class="dv-dock-3d" id="dv-3d-btn" title="开启 3D 预览" aria-label="开启 3D 预览" aria-pressed="false">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg>
@@ -7991,14 +7974,13 @@ function navTo(page, params) {
     }
   }
 
-  var DV_MAP_ORDER = ['render', 'albedo', 'normal', 'rough', 'ao', 'wire'];
+  var DV_MAP_ORDER = ['render', 'albedo', 'normal', 'rough', 'ao'];
   var DV_MAP_META = {
-    render: { ch: 0, wire: false, label2d: '主视图', label3d: '3D · 综合 PBR', title: '主视图 / PBR' },
-    albedo: { ch: 1, wire: false, label2d: 'BaseColor · 固有色贴图', label3d: '3D · BaseColor', title: 'BaseColor 贴图', cls: 'f-albedo' },
-    normal: { ch: 3, wire: false, label2d: 'Normal · 法线贴图', label3d: '3D · Normal', title: 'Normal 法线贴图', cls: 'f-normal' },
-    rough: { ch: 2, wire: false, label2d: 'Roughness · 粗糙度贴图', label3d: '3D · Roughness', title: 'Roughness 粗糙度贴图', cls: 'f-rough' },
-    ao: { ch: 4, wire: false, label2d: 'AO · 环境光遮蔽', label3d: '3D · AO', title: 'AO 环境光遮蔽', cls: 'f-ao' },
-    wire: { ch: 0, wire: true, label2d: '线框 · 拓扑检视', label3d: '3D · 线框拓扑', title: '线框拓扑', cls: 'f-wire' }
+    render: { ch: 0, wire: false, label2d: '主视图', title: '主视图 / PBR' },
+    albedo: { ch: 1, wire: false, label2d: 'BaseColor', title: 'BaseColor 贴图', cls: 'f-albedo' },
+    normal: { ch: 3, wire: false, label2d: 'Normal', title: 'Normal 法线贴图', cls: 'f-normal' },
+    rough: { ch: 2, wire: false, label2d: 'Roughness', title: 'Roughness 粗糙度贴图', cls: 'f-rough' },
+    ao: { ch: 4, wire: false, label2d: 'AO', title: 'AO 环境光遮蔽', cls: 'f-ao' }
   };
   var DV_CUBE_SVG_LG = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg>';
   var dvMediaSt = { mapKey: 'render', threeMode: false, threeState: 'idle', vmode: 'webgl', sources: null, asset: null };
@@ -8044,8 +8026,7 @@ function navTo(page, params) {
       { key: 'albedo', img: srcs.albedo || srcs.render, cls: srcs.albedo ? '' : 'f-albedo', title: DV_MAP_META.albedo.title },
       { key: 'normal', img: srcs.normal || srcs.render, cls: srcs.normal ? '' : 'f-normal', title: DV_MAP_META.normal.title },
       { key: 'rough', img: srcs.rough || srcs.render, cls: srcs.rough ? '' : 'f-rough', title: DV_MAP_META.rough.title },
-      { key: 'ao', img: srcs.ao || srcs.render, cls: srcs.ao ? '' : 'f-ao', title: DV_MAP_META.ao.title },
-      { key: 'wire', img: srcs.render, cls: 'f-wire', title: DV_MAP_META.wire.title }
+      { key: 'ao', img: srcs.ao || srcs.render, cls: srcs.ao ? '' : 'f-ao', title: DV_MAP_META.ao.title }
     ];
     dots.innerHTML = items.map(function (g) {
       var act = dvMediaSt.mapKey === g.key;
@@ -8076,16 +8057,6 @@ function navTo(page, params) {
       var tip = dvMediaSt.threeMode ? '退出 3D 预览' : '开启 3D 预览';
       btn3d.setAttribute('title', tip);
       btn3d.setAttribute('aria-label', tip);
-    }
-    var pill = document.getElementById('dv-stage-pill');
-    if (pill) {
-      var meta = DV_MAP_META[dvMediaSt.mapKey] || DV_MAP_META.render;
-      if (dvMediaSt.threeMode && dvMediaSt.threeState === 'loading') {
-        pill.hidden = true;
-      } else {
-        pill.hidden = false;
-        pill.textContent = dvMediaSt.threeMode ? meta.label3d : meta.label2d;
-      }
     }
     var modeSeg = document.getElementById('dv-mode-seg');
     if (modeSeg) modeSeg.classList.toggle('show', Boolean(dvMediaSt.threeMode && dvMediaSt.threeState === 'loaded' && TURNTABLE_ASSETS[it.id]));
