@@ -1228,7 +1228,7 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 /* Quiet Muted Wiki / Field-Collection Annotation Card (same section level as 授权类型) */
 .dv-wiki-sec { display: flex; flex-direction: column; gap: 8px; }
 .dv-wiki-card {
-  padding: 13px 8px 13px 15px; border-radius: 12px;
+  padding: 13px 15px; border-radius: 12px;
   background: #161616; border: 1px solid transparent;
   display: flex; flex-direction: column;
   transition: background 150ms ease, border-color 150ms ease;
@@ -1236,7 +1236,7 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-wiki-card:hover { background: #1A1A1A; border-color: rgba(255, 255, 255, 0.16); }
 .dv-wiki-card.open { background: #1A1A1A; border-color: rgba(255, 255, 255, 0.20); }
 .dv-wiki-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
   cursor: pointer; text-align: left; width: 100%; padding: 0;
 }
 .dv-wiki-lead {
@@ -1244,17 +1244,17 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
   flex: 1; min-width: 0;
 }
 .dv-wiki-chev {
-  flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+  flex-shrink: 0; width: 16px; height: 21px;
   color: #8D8D8D;
   display: inline-flex; align-items: center; justify-content: center;
-  transition: background 130ms, color 130ms;
+  transition: color 130ms;
 }
 .dv-wiki-head:hover .dv-wiki-chev { color: #FFFFFF; }
 .dv-wiki-chev svg { transition: transform 160ms ease; }
 .dv-wiki-card.open .dv-wiki-chev svg { transform: rotate(180deg); }
 .dv-wiki-more {
   display: none; flex-direction: column; gap: 13px;
-  margin-top: 14px; padding-top: 2px; padding-right: 7px;
+  margin-top: 14px; padding-top: 2px;
 }
 .dv-wiki-card.open .dv-wiki-more { display: flex; }
 .dv-wiki-pills {
@@ -1478,7 +1478,8 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-util-btn.active { background: #2C2C2C; color: #FFFFFF; }
 .dv-owned-bar {
   position: relative;
-  padding: 13px 15px; border-radius: 12px; background: #161616;
+  padding: 13px 15px; border-radius: 12px;
+  background: #161616; border: 1px solid transparent;
   display: flex; flex-direction: column; gap: 6px;
 }
 .dv-owned-bar-hd {
@@ -1491,21 +1492,24 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-owned-bar-s { font-size: 12px; color: #8D8D8D; line-height: 1.45; }
 .dv-proj-dd-wrap { position: relative; flex-shrink: 0; }
 .dv-proj-dd-btn {
-  height: 28px; padding: 0 9px 0 11px; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #242424; color: #E5E5E5;
+  height: 26px; padding: 0 8px 0 10px; margin-right: -8px; border-radius: 999px;
+  border: none;
+  background: transparent; color: #B5B5B5;
   font-size: 12px; font-weight: 500; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; max-width: 180px;
-  transition: background 130ms, color 130ms, border-color 130ms;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; max-width: 188px;
+  transition: background 130ms, color 130ms;
 }
-.dv-proj-dd-btn:hover { background: #2D2D2D; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.14); }
-.dv-proj-dd-btn[aria-expanded="true"] { background: #2D2D2D; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.18); }
+.dv-proj-dd-btn:hover,
+.dv-proj-dd-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.07); color: #FFFFFF; }
 .dv-proj-dd-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .dv-proj-dd-chev {
+  width: 16px; height: 16px;
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  color: #9A9A9A; transition: transform 150ms cubic-bezier(.22,1,.36,1), color 130ms;
+  color: #8D8D8D; transition: transform 150ms cubic-bezier(.22,1,.36,1), color 130ms;
 }
-.dv-proj-dd-btn[aria-expanded="true"] .dv-proj-dd-chev { transform: rotate(180deg); color: #E5E5E5; }
+.dv-proj-dd-btn:hover .dv-proj-dd-chev,
+.dv-proj-dd-btn[aria-expanded="true"] .dv-proj-dd-chev { color: #FFFFFF; }
+.dv-proj-dd-btn[aria-expanded="true"] .dv-proj-dd-chev { transform: rotate(180deg); }
 .dv-proj-dd-menu {
   position: fixed; left: 0; top: 0; z-index: 96;
   min-width: 232px; max-width: 288px; max-height: min(360px, calc(100vh - 28px)); overflow-y: auto;
@@ -6863,16 +6867,16 @@ function navTo(page, params) {
             var activeProjObj = licensedProjs.find(function (lp) { return lp.projectName === savedProj; }) || licensedProjs[0] || null;
             var escP = function (s) { return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); };
             var shieldSmSvg = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="ent-shd-owned" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-owned)"/></svg>';
-            var chevSmSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+            var chevSmSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9L12 15L18 9"/></svg>';
             var checkSmSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:#E5E5E5"><path d="M20 6L9 17l-5-5"/></svg>';
-            var subLine = '已签发该项目电子授权书，下载与证书均按当前项目归属。';
+            var subLine = '已签发该项目电子授权书';
             if (!activeProjObj) {
               return '<div class="dv-owned-bar">' +
                 '<div class="dv-owned-bar-hd">' +
                   '<span class="dv-owned-bar-t">' + shieldSmSvg + '<span>标准商业授权</span></span>' +
                   '<span style="font-size:12px;color:#8D8D8D">已授权</span>' +
                 '</div>' +
-                '<div class="dv-owned-bar-s">已签发电子授权书，下载与证书均按项目归属。</div>' +
+                '<div class="dv-owned-bar-s">已签发电子授权书</div>' +
               '</div>';
             }
             var menuItemsHtml = '<div class="dv-proj-dd-sec">已授权项目（' + licensedProjs.length + '）</div>' +
@@ -7305,12 +7309,42 @@ function navTo(page, params) {
         projDdMenu.style.top = Math.max(12, rect.top - popH - 6) + 'px';
       }
     }
+    if (window.__dvProjDdTimer) { clearTimeout(window.__dvProjDdTimer); window.__dvProjDdTimer = null; }
     if (projDdBtn && projDdMenu) {
+      var projDdHoverAt = 0;
+      function openProjDd(fromHover) {
+        if (window.__dvProjDdTimer) { clearTimeout(window.__dvProjDdTimer); window.__dvProjDdTimer = null; }
+        projDdMenu.classList.add('open');
+        projDdBtn.setAttribute('aria-expanded', 'true');
+        positionProjDdMenu();
+        if (fromHover) projDdHoverAt = Date.now();
+      }
+      function scheduleCloseProjDd() {
+        if (window.__dvProjDdTimer) clearTimeout(window.__dvProjDdTimer);
+        window.__dvProjDdTimer = setTimeout(function () {
+          window.__dvProjDdTimer = null;
+          var pm = document.getElementById('dv-proj-dd-menu');
+          var pb = document.getElementById('dv-proj-dd-btn');
+          if (pm) pm.classList.remove('open');
+          if (pb) pb.setAttribute('aria-expanded', 'false');
+        }, 150);
+      }
+      projDdBtn.addEventListener('mouseenter', function () { openProjDd(true); });
+      projDdBtn.addEventListener('mouseleave', scheduleCloseProjDd);
+      projDdMenu.addEventListener('mouseenter', function () {
+        if (window.__dvProjDdTimer) { clearTimeout(window.__dvProjDdTimer); window.__dvProjDdTimer = null; }
+      });
+      projDdMenu.addEventListener('mouseleave', scheduleCloseProjDd);
       projDdBtn.onclick = function (e) {
         e.stopPropagation();
+        if (window.__dvProjDdTimer) { clearTimeout(window.__dvProjDdTimer); window.__dvProjDdTimer = null; }
+        if (projDdMenu.classList.contains('open') && Date.now() - projDdHoverAt < 320) {
+          projDdHoverAt = 0;
+          return;
+        }
         var isOpen = projDdMenu.classList.toggle('open');
         projDdBtn.setAttribute('aria-expanded', String(isOpen));
-        if (isOpen) positionProjDdMenu();
+        if (isOpen) { positionProjDdMenu(); projDdHoverAt = 0; }
       };
       projDdMenu.onclick = function (e) { e.stopPropagation(); };
       if (!rbody.dataset.projDdScrollBound) {
