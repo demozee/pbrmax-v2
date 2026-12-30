@@ -3,287 +3,430 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<title>PBRMAX · 全球领先的原生扫描 PBR 数字资产库</title>
+<title>PBRMAX · 把时间留给创意，把质感交给 PBRMAX</title>
 <style>
+@font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Bold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Black.ttf") format("truetype"); font-weight: 900; font-display: swap; }
 :root {
   --h-bg: #101014;
   --h-bg-2: #0b0b0f;
   --h-card: #16161a;
-  --h-line: rgba(255,255,255,0.15);
+  --h-card-hover: #1c1c22;
+  --h-line: rgba(255,255,255,0.14);
   --h-line-soft: rgba(255,255,255,0.08);
   --h-t1: #FFFFFF;
   --h-t2: rgba(255,255,255,0.65);
-  --h-t3: rgba(255,255,255,0.4);
-  --h-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --h-t3: rgba(255,255,255,0.42);
+  --h-brand-a: #33CD96;
+  --h-brand-b: #2FB1FF;
+  --h-sans: "PBRMAXSans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   --h-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --h-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; background: var(--h-bg) !important; color: var(--h-t1); font-family: var(--h-sans); font-size: 16px; line-height: 1.5; letter-spacing: 0.04em; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+html, body {
+  margin: 0; padding: 0; background: var(--h-bg) !important; color: var(--h-t1);
+  font-family: var(--h-sans); font-size: 16px; line-height: 1.5; letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
 button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: none; padding: 0; cursor: pointer; }
 img { display: block; max-width: 100%; }
-p { margin: 0; }
-h1, h2, h3 { margin: 0; font-weight: 500; }
+p { margin: 0; text-wrap: pretty; }
+h1, h2, h3, h4 { margin: 0; font-weight: 500; text-wrap: balance; }
 html:lang(ja) body { word-break: auto-phrase; line-break: strict; }
-:focus-visible { outline: 2px solid #2FB1FF; outline-offset: 3px; }
-.wrap { width: min(1248px, calc(100% - 48px)); margin: 0 auto; }
-.grad { background-size: cover; background-position: center; -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 16px; font-weight: 500; }
+:focus-visible { outline: 2px solid var(--h-brand-b); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(1160px, calc(100% - 64px)); margin: 0 auto; }
+.grad { background-size: cover; background-position: center; -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 15px; font-weight: 500; }
 .grad-a { background-image: url("assets/home/927b3dfed1fd844c.png"); }
 .grad-b { background-image: url("assets/home/173dc53c98d7a5c2.png"); }
-.sec-title { text-align: center; font-size: 40px; font-weight: 500; letter-spacing: 0.04em; }
-.reveal { opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--h-ease), transform 700ms var(--h-ease); }
+.sec-title { text-align: center; font-size: 40px; font-weight: 500; letter-spacing: 0.02em; }
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 650ms var(--h-ease), transform 650ms var(--h-ease); }
 .reveal.in { opacity: 1; transform: none; }
 
-/* ========== Hero ========== */
-.hero { position: relative; height: 648px; overflow: hidden; background: var(--h-bg); }
-.hero-bg { position: absolute; inset: 0; pointer-events: none; }
-.hero-bg img { position: absolute; left: 0; top: 12.35%; width: 100%; height: auto; }
-.hero-bg::after { content: ""; position: absolute; inset: 0; background: rgba(16,16,20,0.6); }
-.hero-badge { position: absolute; left: 24px; top: 29px; z-index: 2; }
-html[data-in-shell] .hero-badge { display: none; }
-.hero-in { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.mark-tile { margin-top: 81px; width: 160px; height: 160px; border-radius: 24px; background: var(--h-bg); display: flex; align-items: center; justify-content: center; }
-.hero-word { margin-top: 64px; }
-.hero-tag { margin-top: 40px; width: 553px; max-width: 100%; font-size: 24px; line-height: 40px; }
-.hero-cta { margin-top: 40px; display: flex; gap: 16px; }
-.btn-line { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 8px; border: 1px solid var(--h-line); font-size: 16px; font-weight: 500; transition: background-color 180ms var(--h-ease), border-color 180ms var(--h-ease); }
-.btn-line:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.3); }
-.btn-line .ico { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
-.btn-line.go { padding: 0 8px 0 16px; }
+/* Standalone nav fallback (hidden inside shell) */
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 40; height: 54px; padding: 0 28px; display: flex; align-items: center; gap: 32px; background: rgba(16,16,20,0.88); backdrop-filter: blur(12px); }
+.nav img { height: 15px; filter: invert(1); }
+.nav button { font-size: 14px; color: var(--h-t2); }
+.nav button:hover { color: var(--h-t1); }
+html:not([data-in-shell]) .hero { padding-top: 54px; }
 
-/* arrow icon (rotated 进入 glyph from the design) */
-.arr { width: 24px; height: 24px; position: relative; flex: none; }
+/* ========== 1. HERO ========== */
+.hero { position: relative; min-height: 620px; overflow: hidden; background: var(--h-bg); display: flex; align-items: center; justify-content: center; }
+.hero-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hero-bg img {
+  position: absolute; left: 50%; top: 56px; transform: translateX(-50%);
+  width: min(1080px, 84vw); height: auto; opacity: 0.92;
+}
+.hero-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 56% 64% at 50% 42%, rgba(16,16,20,0.28) 0%, rgba(16,16,20,0.72) 66%, var(--h-bg) 100%),
+    linear-gradient(180deg, rgba(16,16,20,0.25) 0%, rgba(16,16,20,0.18) 54%, var(--h-bg) 96%);
+}
+.hero-in {
+  position: relative; z-index: 2; width: min(760px, calc(100% - 48px));
+  padding: 68px 0 56px; display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.mark-tile {
+  width: 120px; height: 120px; border-radius: 24px; background: rgba(16,16,20,0.92);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 24px 60px rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+}
+.mark-tile img { width: 72px; height: 72px; }
+.hero-h1 {
+  margin-top: 40px; font-size: 52px; font-weight: 600; line-height: 1.18; letter-spacing: -0.02em;
+}
+.hero-sub {
+  margin-top: 20px; max-width: 560px; font-size: 17px; line-height: 1.75; color: var(--h-t2);
+}
+.hero-cta { margin-top: 36px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.btn-primary {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 26px; border-radius: 999px;
+  background: #F4F5F7; color: #0B0C0E; font-size: 15px; font-weight: 600;
+  transition: color 200ms var(--h-ease), transform 180ms var(--h-ease);
+}
+.btn-primary::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(90deg, var(--h-brand-a), var(--h-brand-b));
+  transform: translateX(-101%); transition: transform 260ms var(--h-ease);
+}
+.btn-primary:hover { color: #FFFFFF; }
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-line {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px;
+  border-radius: 999px; border: 1px solid var(--h-line); background: rgba(16,16,20,0.45);
+  font-size: 15px; font-weight: 500; color: var(--h-t1);
+  transition: background-color 180ms var(--h-ease), border-color 180ms var(--h-ease);
+}
+.btn-line:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.3); }
+
+/* rotated Figma arrow glyph */
+.arr { width: 20px; height: 20px; position: relative; flex: none; }
 .arr img { position: absolute; left: 20.83%; top: 32.15%; width: 56.19%; height: 35.35%; transform: rotate(-90deg); }
 
-/* ========== Entry cards ========== */
-.entries { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 48px 0 64px; }
-.entry { height: 204px; background: var(--h-card); padding: 24px 32px; display: flex; flex-direction: column; text-align: left; transition: background-color 200ms var(--h-ease); }
-.entry:hover { background: #1c1c21; }
-.entry h3 { margin-top: 12px; font-size: 24px; font-weight: 400; }
+/* ========== 2. THREE ENTRY CARDS ========== */
+.entries { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 20px 0 72px; }
+.entry {
+  height: 184px; background: var(--h-card); padding: 24px 28px;
+  display: flex; flex-direction: column; text-align: left;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+  transition: background-color 200ms var(--h-ease), box-shadow 200ms var(--h-ease);
+}
+.entry:hover { background: var(--h-card-hover); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+.entry h3 { margin-top: 10px; font-size: 22px; font-weight: 500; }
+.entry p { margin-top: 6px; font-size: 13px; color: var(--h-t3); }
 .entry .arr { margin-top: auto; transition: transform 200ms var(--h-ease); }
 .entry:hover .arr { transform: translateX(4px); }
 
-/* ========== Applications ========== */
-.apps { position: relative; height: 720px; background: var(--h-bg-2); overflow: hidden; }
-.apps-strips { position: absolute; top: 0; left: calc(50% - 264px); height: 720px; display: flex; transition: transform 700ms var(--h-ease); }
-.apps-strips img { width: 547px; height: 720px; flex: none; margin-right: -172px; }
-.apps-copy { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: 126px 0 72px; }
-.apps-copy h2 { margin-top: 18px; font-size: 40px; line-height: 1.4; }
-.apps-cap { margin-top: auto; width: 306px; }
-.apps-cap h3 { font-size: 24px; font-weight: 400; }
-.apps-cap p { margin-top: 16px; font-size: 12px; line-height: 20px; color: var(--h-t2); min-height: 60px; }
-.apps-nav { margin-top: 16px; display: flex; gap: 4px; }
-.apps-nav button img { transform: rotate(-90deg); }
-.apps-nav button { width: 16px; height: 16px; opacity: 0.7; transition: opacity 160ms var(--h-ease); }
-.apps-nav button:hover { opacity: 1; }
-.powered { position: absolute; right: 24px; bottom: 24px; z-index: 2; font-family: "PBRMAXSans", var(--h-sans); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+/* ========== 3. REAL-SCAN SHOWCASE (Slanted Strips) ========== */
+.apps { position: relative; height: 680px; background: var(--h-bg-2); overflow: hidden; }
+.apps-strips { position: absolute; top: 0; left: calc(50% - 170px); height: 680px; display: flex; transition: transform 700ms var(--h-ease); }
+.apps-strips img { width: 516px; height: 680px; flex: none; margin-right: -162px; object-fit: cover; }
+.apps-copy { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: 108px 0 64px; }
+.apps-copy h2 { margin-top: 14px; font-size: 36px; line-height: 1.38; max-width: 540px; }
+.apps-cap { margin-top: auto; width: 320px; }
+.apps-cap h3 { font-size: 22px; font-weight: 500; }
+.apps-cap p { margin-top: 12px; font-size: 13px; line-height: 22px; color: var(--h-t2); min-height: 66px; }
+.apps-nav { margin-top: 18px; display: flex; align-items: center; gap: 10px; }
+.apps-nav button {
+  width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--h-line-soft);
+  display: inline-flex; align-items: center; justify-content: center; opacity: 0.78;
+  transition: opacity 160ms var(--h-ease), background-color 160ms var(--h-ease);
+}
+.apps-nav button:hover { opacity: 1; background: rgba(255,255,255,0.06); }
+.apps-nav button img { transform: rotate(-90deg); width: 14px; height: 14px; }
+.apps-idx { font-family: var(--h-mono); font-size: 12px; color: var(--h-t3); margin-left: 6px; font-variant-numeric: tabular-nums; }
+.powered { position: absolute; right: 28px; bottom: 24px; z-index: 2; font-family: "PBRMAXSans", var(--h-sans); font-size: 13.5px; font-weight: 500; letter-spacing: 0; color: rgba(255,255,255,0.86); }
 .powered b { font-weight: 900; }
 
-/* ========== Creation flow (Mind Palace -> Workshop) ========== */
-.flow { padding: 160px 0 0; background: var(--h-bg); }
-.flow-head h2 { font-size: 40px; line-height: 1.3; letter-spacing: 0.02em; }
-.flow-head h2 span { display: block; color: rgba(255,255,255,0.45); }
-.steps { margin-top: 96px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 56px; position: relative; }
-.step { position: relative; height: 72px; border: 1px solid var(--h-line-soft); border-radius: 12px; display: flex; align-items: center; gap: 14px; padding: 0 24px; font-size: 18px; text-align: left; transition: border-color 200ms var(--h-ease), background-color 200ms var(--h-ease); }
-.step:hover { border-color: var(--h-line); background: rgba(255,255,255,0.02); }
-.step svg { width: 22px; height: 22px; color: var(--h-t2); flex: none; }
-.step small { margin-left: auto; font-size: 12px; color: var(--h-t3); letter-spacing: 0.04em; }
-.step:not(:last-child)::after { content: ""; position: absolute; right: -44px; top: 50%; width: 32px; height: 1px; background: rgba(255,255,255,0.22); }
-.step:not(:last-child)::before { content: ""; position: absolute; right: -45px; top: calc(50% - 4px); border-left: 6px solid rgba(255,255,255,0.4); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
-.rails { position: relative; height: 136px; margin-bottom: 32px; }
+/* ========== 4. CREATION FLOW (Mind Palace -> Workshop -> Engine) ========== */
+.flow { padding: 148px 0 0; background: var(--h-bg); }
+.flow-head h2 { font-size: 38px; line-height: 1.32; letter-spacing: 0.01em; }
+.flow-head h2 span { display: block; color: rgba(255,255,255,0.44); margin-top: 4px; }
+.steps { margin-top: 76px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px; position: relative; }
+.step {
+  position: relative; height: 68px; border: 1px solid var(--h-line-soft); border-radius: 12px;
+  display: flex; align-items: center; gap: 12px; padding: 0 20px; font-size: 16px; text-align: left;
+  transition: border-color 200ms var(--h-ease), background-color 200ms var(--h-ease);
+}
+.step:hover { border-color: var(--h-line); background: rgba(255,255,255,0.03); }
+.step svg { width: 20px; height: 20px; color: var(--h-t2); flex: none; }
+.step small { margin-left: auto; font-size: 12px; color: var(--h-t3); }
+.step:not(:last-child)::after { content: ""; position: absolute; right: -38px; top: 50%; width: 28px; height: 1px; background: rgba(255,255,255,0.22); }
+.step:not(:last-child)::before { content: ""; position: absolute; right: -39px; top: calc(50% - 4px); border-left: 6px solid rgba(255,255,255,0.42); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.rails { position: relative; height: 124px; margin-bottom: 28px; }
 .rails svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .base { position: absolute; left: 0; bottom: 0; transform: translateY(50%); font-size: 12px; color: var(--h-t3); background: var(--h-bg); padding-right: 12px; }
 .panels { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--h-line-soft); border-bottom: none; }
-.panel { position: relative; height: 460px; overflow: hidden; text-align: left; }
+.panel { position: relative; height: 420px; overflow: hidden; text-align: left; transition: background-color 200ms var(--h-ease); }
+.panel:hover { background: rgba(255,255,255,0.015); }
 .panel + .panel { border-left: 1px solid var(--h-line-soft); }
-.panel-k { position: absolute; left: 24px; top: 24px; z-index: 3; font-size: 13px; color: var(--h-t2); }
-.panel::after { content: ""; position: absolute; inset: auto 0 0 0; height: 96px; background: linear-gradient(transparent, var(--h-bg)); pointer-events: none; z-index: 2; }
+.panel-k { position: absolute; left: 24px; top: 22px; z-index: 3; font-size: 13px; color: var(--h-t2); }
+.panel::after { content: ""; position: absolute; inset: auto 0 0 0; height: 84px; background: linear-gradient(transparent, var(--h-bg)); pointer-events: none; z-index: 2; }
 
-.tiles { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(5, 88px); gap: 12px; }
-.tile { width: 88px; height: 88px; border-radius: 16px; background: #15151a; display: flex; align-items: center; justify-content: center; padding: 12px; opacity: 0.32; }
+/* Panel 1: Mind Palace inspiration grid */
+.tiles { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(5, 82px); gap: 10px; }
+.tile { width: 82px; height: 82px; border-radius: 14px; background: #15151a; display: flex; align-items: center; justify-content: center; padding: 10px; opacity: 0.3; }
 .tile img { max-height: 100%; object-fit: contain; filter: grayscale(1); }
-.tile.on { opacity: 1; background: #202026; box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.12); transform: scale(1.38); z-index: 2; }
+.tile.on { opacity: 1; background: #202026; box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.14); transform: scale(1.36); z-index: 2; }
 .tile.on img { filter: none; }
 
-.sheet-stack { position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%); width: 280px; height: 316px; }
+/* Panel 2: Four views / Scene breakdown */
+.sheet-stack { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); width: 268px; height: 304px; }
 .sheet { position: absolute; inset: 0; border-radius: 14px; background: #17171c; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
-.sheet.b1 { transform: translate(-14px, -10px) rotate(-3deg); opacity: 0.5; }
-.sheet.b2 { transform: translate(-7px, -5px) rotate(-1.5deg); opacity: 0.75; }
-.sheet.top { padding: 22px; }
-.sheet h4 { margin: 0; font-size: 15px; font-weight: 500; }
-.sheet .meta { margin-top: 4px; font-size: 12px; color: var(--h-t3); }
-.views { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.views div { aspect-ratio: 1; border-radius: 10px; background: #101014; display: flex; align-items: center; justify-content: center; padding: 10px; position: relative; }
+.sheet.b1 { transform: translate(-12px, -9px) rotate(-3deg); opacity: 0.5; }
+.sheet.b2 { transform: translate(-6px, -4px) rotate(-1.5deg); opacity: 0.75; }
+.sheet.top { padding: 18px; }
+.sheet h4 { font-size: 14.5px; font-weight: 500; }
+.sheet .meta { margin-top: 3px; font-size: 11.5px; color: var(--h-t3); }
+.views { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.views div { aspect-ratio: 1; border-radius: 10px; background: #101014; display: flex; align-items: center; justify-content: center; padding: 8px; position: relative; }
 .views img { max-height: 100%; object-fit: contain; }
-.views span { position: absolute; left: 8px; top: 6px; font-family: var(--h-mono); font-size: 9px; letter-spacing: 0.06em; color: var(--h-t3); }
+.views span { position: absolute; left: 7px; top: 5px; font-family: var(--h-mono); font-size: 8.5px; letter-spacing: 0.06em; color: var(--h-t3); }
 
-.tree { position: absolute; left: 22%; top: 21%; right: 8%; font-size: 15px; }
-.tree-root { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.85); }
-.tree-root i { width: 30px; height: 30px; border-radius: 50%; background: #1d1d22; display: inline-flex; align-items: center; justify-content: center; }
-.tree-root i svg { width: 16px; height: 16px; }
-.tree ul { list-style: none; margin: 18px 0 0 14px; padding: 0 0 0 22px; border-left: 1px solid rgba(255,255,255,0.1); display: grid; gap: 22px; }
+/* Panel 3: Workshop 4-step Light DCC */
+.tree { position: absolute; left: 18%; top: 22%; right: 8%; font-size: 14.5px; }
+.tree-root { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.88); }
+.tree-root i { width: 28px; height: 28px; border-radius: 50%; background: #1d1d22; display: inline-flex; align-items: center; justify-content: center; }
+.tree-root i svg { width: 15px; height: 15px; }
+.tree ul { list-style: none; margin: 18px 0 0 13px; padding: 0 0 0 22px; border-left: 1px solid rgba(255,255,255,0.1); display: grid; gap: 20px; }
 .tree li { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.72); white-space: nowrap; }
-.tree li em { font-style: normal; font-family: var(--h-mono); font-size: 13px; color: var(--h-t3); }
-.dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.35); flex: none; }
-.dot.done { border-color: #33CD96; background: radial-gradient(circle, #33CD96 0 3px, transparent 3.5px); }
+.tree li em { font-style: normal; font-family: var(--h-mono); font-size: 12.5px; color: var(--h-t3); }
+.dot { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.32); flex: none; }
+.dot.done { border-color: var(--h-brand-a); background: radial-gradient(circle, var(--h-brand-a) 0 3px, transparent 3.5px); }
 .dot.half { border-color: #E8B04A; background: linear-gradient(90deg, #E8B04A 50%, transparent 50%); background-clip: content-box; padding: 2px; }
 
-/* ========== MCP ========== */
-.mcp { padding: 160px 0 0; }
-.mcp-row { margin-top: 80px; display: grid; grid-template-columns: 1fr 730px; gap: 40px; align-items: center; }
-.mcp-copy { padding-left: 0; }
-.mcp-copy h3 { font-size: 28px; font-weight: 400; line-height: 39px; letter-spacing: 0; }
-.mcp-copy p { margin-top: 20px; font-size: 14px; line-height: 22px; color: #B3B3B3; letter-spacing: 0; max-width: 440px; }
-.plugins { margin-top: 24px; display: flex; gap: 16px; }
-.plugins div { width: 96px; height: 96px; border-radius: 8px; border: 1px solid rgba(77,77,77,0.4); display: flex; align-items: center; justify-content: center; }
-.btn-blue { margin-top: 28px; display: inline-flex; align-items: center; height: 42px; padding: 0 28px; border-radius: 100px; background: #1FA6FA; color: #FFFFFF; font-size: 14px; font-weight: 600; letter-spacing: 0; transition: background-color 180ms var(--h-ease); }
-.btn-blue:hover { background: #38B2FF; }
-.mcp-shot { height: 480px; border-radius: 8px; overflow: hidden; }
-.mcp-shot img { width: 100%; height: 100%; object-fit: cover; }
+/* ========== 5. MCP (Real PBRMAX MCP, zero Poliigon) ========== */
+.mcp { padding: 148px 0 0; }
+.mcp-row { margin-top: 68px; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center; }
+.mcp-copy h3 { font-size: 26px; font-weight: 500; line-height: 1.4; }
+.mcp-copy p { margin-top: 16px; font-size: 14.5px; line-height: 1.75; color: var(--h-t2); max-width: 440px; }
+.dcc-icons { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
+.dcc-tile {
+  width: 68px; height: 68px; border-radius: 12px; background: var(--h-card);
+  border: 1px solid var(--h-line-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  font-size: 10.5px; color: var(--h-t3); font-family: var(--h-mono);
+}
+.dcc-tile img { width: 22px; height: 22px; filter: invert(1); opacity: 0.85; }
+.mcp-actions { margin-top: 28px; display: flex; align-items: center; gap: 14px; }
+.btn-blue {
+  display: inline-flex; align-items: center; height: 42px; padding: 0 26px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--h-brand-a), var(--h-brand-b)); color: #0B0C0E;
+  font-size: 14px; font-weight: 600; transition: filter 180ms var(--h-ease), transform 180ms var(--h-ease);
+}
+.btn-blue:hover { filter: brightness(1.08); }
+.btn-blue:active { transform: scale(0.98); }
 
-/* ========== Users ========== */
-.users { padding: 160px 0 0; }
-.quote-row { margin-top: 104px; display: grid; grid-template-columns: 714px 1fr; gap: 68px; align-items: center; }
-.quote-img { height: 380px; background: #232323; overflow: hidden; position: relative; }
-.quote-img img { position: absolute; left: -152px; top: -110px; width: 1028px; height: 578px; max-width: none; object-fit: cover; }
-.quote p { font-size: 16px; line-height: 24px; max-width: 462px; }
-.quote p + p { margin-top: 12px; }
-.quote cite { display: block; margin-top: 40px; font-style: normal; font-size: 16px; color: rgba(255,255,255,0.65); letter-spacing: 0; white-space: pre; }
-.logos { margin-top: 120px; height: 80px; background: var(--h-bg); display: flex; align-items: center; justify-content: center; gap: 56px; overflow: hidden; }
-.logos img { height: 20px; width: auto; opacity: 0.9; }
+/* Clean PBRMAX MCP live preview stage */
+.mcp-stage {
+  border-radius: 16px; overflow: hidden; background: var(--h-bg-2);
+  border: 1px solid var(--h-line-soft); display: flex; flex-direction: column;
+}
+.mcp-bar {
+  height: 40px; padding: 0 16px; border-bottom: 1px solid var(--h-line-soft);
+  display: flex; align-items: center; justify-content: space-between; font-family: var(--h-mono); font-size: 11.5px; color: var(--h-t3);
+}
+.mcp-sw { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--h-card); }
+.mcp-sw button { height: 24px; padding: 0 11px; border-radius: 999px; font-size: 11.5px; color: var(--h-t3); transition: background-color 160ms var(--h-ease), color 160ms var(--h-ease); }
+.mcp-sw button.active { background: #26262c; color: var(--h-t1); }
+.mcp-view { position: relative; height: 280px; overflow: hidden; background: #070709; }
+.mcp-view img { width: 100%; height: 100%; object-fit: cover; transition: filter 320ms var(--h-ease), transform 320ms var(--h-ease); }
+.mcp-view.is-gs img { filter: saturate(0.78) contrast(0.92) blur(0.6px); transform: scale(1.02); }
+.mcp-grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 280ms var(--h-ease);
+  background-image: radial-gradient(rgba(51,205,150,0.22) 1px, transparent 1px); background-size: 14px 14px;
+}
+.mcp-view.is-gs .mcp-grid { opacity: 1; }
+.mcp-tag {
+  position: absolute; left: 16px; bottom: 14px; padding: 5px 12px; border-radius: 999px;
+  background: rgba(11,11,15,0.82); border: 1px solid var(--h-line-soft);
+  font-family: var(--h-mono); font-size: 11.5px; color: var(--h-t1); font-variant-numeric: tabular-nums;
+}
+.mcp-term {
+  padding: 16px 18px; border-top: 1px solid var(--h-line-soft);
+  font-family: var(--h-mono); font-size: 12px; line-height: 1.75; color: var(--h-t2);
+}
+.mcp-term .u { color: var(--h-t1); }
+.mcp-term .ok { color: var(--h-brand-a); }
+.mcp-term .dim { color: var(--h-t3); }
 
-/* ========== FAQ ========== */
-.faq { margin-top: 74px; background: var(--h-bg-2); padding: 109px 0 120px; }
-.faq-list { width: min(932px, calc(100% - 48px)); margin: 76px auto 0; }
+/* ========== 6. USERS ========== */
+.users { padding: 148px 0 0; }
+.quote-row { margin-top: 76px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
+.quote-img { height: 340px; background: #1c1c20; overflow: hidden; border-radius: 8px; }
+.quote-img img { width: 100%; height: 100%; object-fit: cover; }
+.quote p { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,0.9); }
+.quote p + p { margin-top: 14px; }
+.quote cite { display: block; margin-top: 32px; font-style: normal; font-size: 14.5px; color: var(--h-t2); letter-spacing: 0.02em; }
+.logos {
+  margin-top: 88px; padding: 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 36px; flex-wrap: wrap;
+}
+.logos img { height: 19px; width: auto; opacity: 0.85; }
+
+/* ========== 7. FAQ ========== */
+.faq { margin-top: 84px; background: var(--h-bg-2); padding: 104px 0 112px; }
+.faq-list { width: min(840px, calc(100% - 48px)); margin: 64px auto 0; }
 .faq-item { border-bottom: 1px solid var(--h-line); }
-.faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px 0; text-align: left; font-size: 16px; line-height: 24px; }
+.faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px 0; text-align: left; font-size: 16px; line-height: 24px; }
 .faq-q img { width: 16px; height: 16px; flex: none; transition: transform 200ms var(--h-ease); }
 .faq-item.open .faq-q img { transform: rotate(180deg); }
 .faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--h-ease); }
 .faq-a > div { overflow: hidden; }
-.faq-a p { width: 619px; max-width: 100%; padding-bottom: 20px; font-size: 12px; line-height: 20px; color: var(--h-t2); }
+.faq-a p { max-width: 680px; padding-bottom: 22px; font-size: 13.5px; line-height: 1.75; color: var(--h-t2); }
 .faq-item.open .faq-a { grid-template-rows: 1fr; }
 .faq-item:first-child .faq-q { padding-top: 0; }
 
-/* ========== Footer ========== */
-.foot { background: #101012; border-top: 1px solid var(--h-line-soft); }
-.foot-in { width: calc(100% - 48px); margin: 0 auto; padding: 48px 36px 48px 36px; display: flex; justify-content: space-between; align-items: flex-start; }
-.foot-cols { display: flex; gap: 96px; margin-right: 60px; }
-.foot-col h5 { margin: 0 0 14px; font-size: 12px; font-weight: 400; color: var(--h-t2); letter-spacing: 0; }
-.foot-col button { display: block; font-size: 16px; line-height: 24px; margin-bottom: 16px; transition: color 160ms var(--h-ease); }
-.foot-col button:hover { color: var(--h-t2); }
-.legal { background: #000; height: 64px; }
-.legal-in { width: calc(100% - 48px); height: 100%; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: 12px; color: var(--h-t2); letter-spacing: 0; }
-.legal-links { display: flex; align-items: center; }
-.legal-links button { padding: 0 12px; line-height: 16px; border-left: 1px solid rgba(255,255,255,0.2); }
+/* ========== 8. FOOTER ========== */
+.foot { background: var(--h-bg); border-top: 1px solid var(--h-line-soft); }
+.foot-in { width: min(1160px, calc(100% - 64px)); margin: 0 auto; padding: 52px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+.foot-brand p { margin-top: 16px; font-size: 13px; color: var(--h-t3); max-width: 240px; line-height: 1.7; }
+.foot-cols { display: flex; gap: 80px; }
+.foot-col h5 { margin: 0 0 14px; font-size: 12px; font-weight: 500; color: var(--h-t3); letter-spacing: 0.06em; }
+.foot-col button { display: block; font-size: 14.5px; line-height: 24px; margin-bottom: 12px; color: rgba(255,255,255,0.85); transition: color 160ms var(--h-ease); text-align: left; }
+.foot-col button:hover { color: var(--h-t1); }
+.legal { background: #000000; min-height: 60px; }
+.legal-in { width: min(1160px, calc(100% - 64px)); min-height: 60px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; font-size: 12px; color: var(--h-t3); }
+.legal-links { display: flex; align-items: center; flex-wrap: wrap; }
+.legal-links button { padding: 0 12px; line-height: 16px; border-left: 1px solid rgba(255,255,255,0.18); transition: color 160ms var(--h-ease); }
 .legal-links button:first-child { padding-left: 0; border-left: none; }
-.legal-in .c { font-size: 16px; font-weight: 500; }
+.legal-links button:hover { color: var(--h-t1); }
+.legal-in .c { font-size: 13px; color: var(--h-t2); }
 .legal-in .r { justify-self: end; }
 
-@media (max-width: 1280px) {
-  .mcp-row { grid-template-columns: 1fr 1fr; }
-  .quote-row { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 900px) {
-  .entries, .panels { grid-template-columns: 1fr; }
-  .panel + .panel { border-left: none; border-top: 1px solid var(--h-line-soft); }
-  .steps { grid-template-columns: 1fr 1fr; gap: 16px; } .step::before, .step::after { display: none; } .rails { display: none; }
-  .apps-strips { left: 30%; opacity: 0.45; }
+@media (max-width: 1024px) {
   .mcp-row, .quote-row { grid-template-columns: 1fr; }
-  .mcp-shot { height: 300px; }
-  .logos { flex-wrap: wrap; height: auto; padding: 24px; gap: 24px 32px; }
-  .foot-in { flex-direction: column; gap: 32px; } .foot-cols { gap: 48px; margin: 0; }
-  .legal-in { grid-template-columns: 1fr; gap: 6px; padding: 12px 0; } .legal { height: auto; } .legal-in .r { justify-self: start; }
-  .sec-title, .flow-head h2, .apps-copy h2 { font-size: 30px; }
+  .steps { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .step::before, .step::after, .rails { display: none; }
+  .panels { grid-template-columns: 1fr; }
+  .panel + .panel { border-left: none; border-top: 1px solid var(--h-line-soft); }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .reveal { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .wrap, .foot-in, .legal-in { width: calc(100% - 40px); }
+  .hero-h1 { font-size: 36px; }
+  .hero-sub { font-size: 15px; }
+  .entries { grid-template-columns: 1fr; }
+  .apps-strips { left: 32%; opacity: 0.42; }
+  .sec-title, .flow-head h2, .apps-copy h2 { font-size: 28px; }
+  .logos { justify-content: flex-start; gap: 24px 28px; }
+  .foot-in { flex-direction: column; } .foot-cols { gap: 40px; flex-wrap: wrap; }
+  .legal-in { grid-template-columns: 1fr; padding: 14px 0; } .legal-in .r { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
 </style>
 </head>
 <body>
+  <header class="nav">
+    <img src="assets/pbrmax-wordmark.svg" alt="PBRMAX" />
+    <button type="button" onclick="navTo('atlas')">心灵宫殿</button>
+    <button type="button" onclick="navTo('discover')">资产库</button>
+    <button type="button" onclick="navTo('generate')">工坊</button>
+  </header>
 
-  <!-- HERO -->
+  <!-- 1. HERO -->
   <section class="hero">
     <div class="hero-bg" aria-hidden="true"><img src="assets/home/hero_sphere.png" alt="" /></div>
-    <img class="hero-badge" src="assets/home/d52b55f018b31f19.svg" alt="" width="170.545" height="24" />
     <div class="hero-in">
-      <div class="mark-tile"><img src="assets/home/dd59460c9e2db1d3.svg" alt="" width="96.9697" height="96.9697" /></div>
-      <img class="hero-word" src="assets/home/cb4661616e718d18.svg" alt="PBRMAX" width="318" height="31" />
-      <p class="hero-tag">全球领先的原生扫描 PBR 数字资产库，<br/>资产经统一制作标准生产，提供 8K 分辨率<br/>16bit 原生 HDR 色彩与完整 PBR 贴图</p>
+      <div class="mark-tile"><img src="assets/home/dd59460c9e2db1d3.svg" alt="PBRMAX" width="72" height="72" /></div>
+      <h1 class="hero-h1">把时间留给创意，<br/>把质感交给 PBRMAX</h1>
+      <p class="hero-sub">PBRMax 8K 原生实扫 × Eco Plants 生态植物，辅以心灵宫殿与工坊，让真实世界的质感直接进入你的项目。</p>
       <div class="hero-cta">
-        <button type="button" class="btn-line" onclick="navTo('mcp')"><span class="ico"><img src="assets/home/9edb920bfece3c67.svg" alt="" width="14" height="16.17" /></span>下载客户端</button>
-        <button type="button" class="btn-line go" onclick="navTo('discover')">开始使用<span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span></button>
+        <button type="button" class="btn-primary" onclick="navTo('discover')">探索资产库</button>
+        <button type="button" class="btn-line" onclick="navTo('atlas')">进入心灵宫殿<span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span></button>
       </div>
     </div>
   </section>
 
-  <!-- ENTRY CARDS -->
+  <!-- 2. THREE ENTRY CARDS -->
   <div class="wrap entries">
-    <button type="button" class="entry reveal" onclick="navTo('discover', { collection: 'daily' })"><span class="grad grad-b">免费</span><h3>限时试用</h3><span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span></button>
-    <button type="button" class="entry reveal" onclick="navTo('discover', { collection: 'heritage' })"><span class="grad grad-b">探索</span><h3>东方瑰宝</h3><span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span></button>
-    <button type="button" class="entry reveal" onclick="navTo('creator_program')"><span class="grad grad-a">你的资产</span><h3>创作者计划</h3><span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span></button>
+    <button type="button" class="entry reveal" onclick="navTo('discover', { collection: 'daily' })">
+      <span class="grad grad-b">每日更新</span>
+      <h3>限时免费</h3>
+      <p>个人 0 积分直领实扫资产</p>
+      <span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span>
+    </button>
+    <button type="button" class="entry reveal" onclick="navTo('discover', { collection: 'heritage' })">
+      <span class="grad grad-b">东方文物精扫</span>
+      <h3>东方瑰宝</h3>
+      <p>山西古寺彩塑与古建构件典藏</p>
+      <span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span>
+    </button>
+    <button type="button" class="entry reveal" onclick="navTo('discover', { mode: 'market' })">
+      <span class="grad grad-a">双轨生态</span>
+      <h3>创作者市场</h3>
+      <p>透明标注是否含 AI，分成最高 80%</p>
+      <span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span>
+    </button>
   </div>
 
-  <!-- APPLICATIONS -->
+  <!-- 3. REAL-SCAN SHOWCASE -->
   <section class="apps">
     <div class="apps-strips" id="strips">
-      <img src="assets/home/50e3980f85dda56a.png" alt="" width="547" height="720" />
-      <img src="assets/home/cf05afb4e6eaa5e5.png" alt="" width="547" height="720" />
-      <img src="assets/home/380cb2e4afad12b8.png" alt="" width="547" height="720" />
-      <img src="assets/home/0e637182a9286981.png" alt="" width="547" height="720" />
+      <img src="assets/home/50e3980f85dda56a.png" alt="实景扫描彩塑" width="516" height="680" />
+      <img src="assets/home/cf05afb4e6eaa5e5.png" alt="古建室内场景扫描" width="516" height="680" />
+      <img src="assets/home/380cb2e4afad12b8.png" alt="微距亚表面荔枝扫描" width="516" height="680" />
+      <img src="assets/home/0e637182a9286981.png" alt="自然岩石材质扫描" width="516" height="680" />
     </div>
     <div class="wrap apps-copy">
-      <span class="grad grad-a">广泛应用</span>
-      <h2>游戏、影视、文旅、广告<br/>激发你的创造力</h2>
+      <span class="grad grad-a">资产库底座</span>
+      <h2>游戏、影视、文旅、数字孪生<br/>8K 实扫，所见即所得</h2>
       <div class="apps-cap">
-        <h3 id="cap-t">自研扫描，精度可控</h3>
-        <p id="cap-d">全部资产由 PBRMAX 自研扫描设备采集，覆盖微米级表面细节，从采集到输出全流程自主把控，确保每件资产达到影视级制作标准。</p>
+        <h3 id="cap-t">8K 实景扫描，无烘焙光照</h3>
+        <p id="cap-d">全部官方库资产由自研设备逐件采集，16bit 原生 HDR 与完整 LOD，每件附带可追溯的实景档案，下载即进引擎。</p>
         <div class="apps-nav">
-          <button type="button" id="cap-prev" aria-label="上一个"><img src="assets/home/08c2ddc9f3770e97.svg" alt="" width="16" height="16" /></button>
-          <button type="button" id="cap-next" aria-label="下一个"><img src="assets/home/ed9a4f40fe8bf6dc.svg" alt="" width="16" height="16" /></button>
+          <button type="button" id="cap-prev" aria-label="上一个"><img src="assets/home/08c2ddc9f3770e97.svg" alt="" width="14" height="14" /></button>
+          <button type="button" id="cap-next" aria-label="下一个"><img src="assets/home/ed9a4f40fe8bf6dc.svg" alt="" width="14" height="14" /></button>
+          <span class="apps-idx" id="cap-idx">01 / 03</span>
         </div>
       </div>
     </div>
     <p class="powered">Powered by <b>PBRMAX</b></p>
   </section>
 
-  <!-- CREATION FLOW: MIND PALACE -> WORKSHOP -->
+  <!-- 4. CREATION FLOW: MIND PALACE -> WORKSHOP -> ENGINE -->
   <section class="flow">
     <div class="wrap">
       <div class="flow-head reveal">
-        <h2>从一张灵感图，到引擎里的 3D 资产。<span>心灵宫殿与工坊，建立在同一个实扫资产库之上。</span></h2>
+        <h2>库里没有的，再交给 AI 补齐。<span>心灵宫殿与工坊，建立在同一个实扫资产库之上。</span></h2>
       </div>
       <div class="steps reveal">
         <button type="button" class="step" onclick="navTo('atlas')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17L21 21"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg>灵感<small>心灵宫殿</small>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17L21 21"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg>灵感与拆解<small>心灵宫殿</small>
         </button>
         <button type="button" class="step" onclick="navTo('atlas')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>四视图<small>心灵宫殿</small>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>多视图定型<small>心灵宫殿</small>
         </button>
         <button type="button" class="step" onclick="navTo('generate')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>3D 资产<small>工坊</small>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>3D 轻精控<small>工坊</small>
         </button>
         <button type="button" class="step" onclick="navTo('mcp')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5l5-5"/><path d="M4 18v2h16v-2"/></svg>引擎<small>MCP</small>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5l5-5"/><path d="M4 18v2h16v-2"/></svg>直通引擎<small>MCP</small>
         </button>
       </div>
       <div class="rails" aria-hidden="true">
         <svg id="rails" preserveAspectRatio="none"></svg>
-        <span class="base">PBRMAX 8K 实扫资产库</span>
+        <span class="base">PBRMax 8K 实扫 × Eco Plants 双品牌资产库</span>
       </div>
       <div class="panels reveal">
         <button type="button" class="panel" onclick="navTo('atlas')">
-          <span class="panel-k">灵感</span>
+          <span class="panel-k">心灵宫殿 · 灵感画廊</span>
           <div class="tiles" id="tiles"></div>
         </button>
         <button type="button" class="panel" onclick="navTo('atlas')">
-          <span class="panel-k">四视图</span>
+          <span class="panel-k">心灵宫殿 · 四视图定型</span>
           <div class="sheet-stack">
             <div class="sheet b1"></div><div class="sheet b2"></div>
             <div class="sheet top">
               <h4>朱漆院门</h4>
-              <div class="meta">主视图 → 四视图</div>
+              <div class="meta">主视图 → 四视图 → 六视图</div>
               <div class="views">
                 <div><span>FRONT</span><img src="assets/landmarks/gate/front.png" alt="" loading="lazy" /></div>
                 <div><span>LEFT</span><img src="assets/landmarks/gate/left.png" alt="" loading="lazy" /></div>
@@ -294,9 +437,9 @@ html[data-in-shell] .hero-badge { display: none; }
           </div>
         </button>
         <button type="button" class="panel" onclick="navTo('generate')">
-          <span class="panel-k">3D 资产</span>
+          <span class="panel-k">工坊 · 4 步轻 DCC</span>
           <div class="tree">
-            <div class="tree-root"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg></i>朱漆院门</div>
+            <div class="tree-root"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg></i>朱漆院门 · 实扫融合</div>
             <ul>
               <li><span class="dot done"></span><em>01</em>模型</li>
               <li><span class="dot done"></span><em>02</em>拆件</li>
@@ -309,28 +452,48 @@ html[data-in-shell] .hero-badge { display: none; }
     </div>
   </section>
 
-  <!-- MCP -->
+  <!-- 5. MCP -->
   <section class="mcp">
     <div class="wrap">
-      <h2 class="sec-title reveal">MCP协议快速接入</h2>
+      <h2 class="sec-title reveal">MCP 协议快速接入</h2>
       <div class="mcp-row reveal">
         <div class="mcp-copy">
-          <h3>使用 PBRMAX MCP 快速导入</h3>
-          <p>在 Codex、Claude Code、Cursor 中一句话检索 8K 实扫资产，直接导入 Blender、UE5 等主流软件。</p>
-          <div class="plugins">
-            <div><img src="assets/home/e53d27fa65a23f98.png" alt="" width="49" height="48" /></div>
-            <div><img src="assets/home/8d060ab1565663db.png" alt="" width="40" height="37" /></div>
-            <div><img src="assets/home/105bc4b9404d61dc.png" alt="" width="54" height="44" /></div>
-            <div><img src="assets/home/aa07b24e57e7e10b.png" alt="" width="40" height="50" /></div>
+          <h3>一句话检索双品牌实扫，<br/>先试景再购买</h3>
+          <p>在 Codex、Claude Code、Cursor 中直接调用 PBRMAX MCP：先按真实物理尺度免费试景，确认满意后原位升级 8K 成品，支持企业积分预算熔断。</p>
+          <div class="dcc-icons">
+            <div class="dcc-tile"><img src="assets/icons/unrealengine.svg" alt="" width="22" height="22" />UE5</div>
+            <div class="dcc-tile"><img src="assets/icons/blender.svg" alt="" width="22" height="22" />Blender</div>
+            <div class="dcc-tile"><img src="assets/icons/unity.svg" alt="" width="22" height="22" />Unity</div>
+            <div class="dcc-tile"><img src="assets/icons/autodeskmaya.svg" alt="" width="22" height="22" />Maya</div>
+            <div class="dcc-tile"><img src="assets/icons/cinema4d.svg" alt="" width="22" height="22" />C4D</div>
           </div>
-          <button type="button" class="btn-blue" onclick="navTo('mcp')">查看接入方式</button>
+          <div class="mcp-actions">
+            <button type="button" class="btn-blue" onclick="navTo('mcp')">查看接入方式</button>
+          </div>
         </div>
-        <div class="mcp-shot"><img src="assets/home/blender.jpg" alt="Blender 中导入的 PBRMAX 资产" loading="lazy" /></div>
+        <div class="mcp-stage">
+          <div class="mcp-bar">
+            <span>PBRMAX MCP · BLENDER / UE5</span>
+            <div class="mcp-sw" role="group" aria-label="试景与成品切换">
+              <button type="button" class="active" data-mcp="gs">3DGS 免费试景</button>
+              <button type="button" data-mcp="pbr">8K 原位升级</button>
+            </div>
+          </div>
+          <div class="mcp-view is-gs" id="mcp-view">
+            <img src="assets/peach/turntable/frame_00.jpg" alt="鲜切水蜜桃 3DGS 试景与 8K PBR 成品对比" loading="lazy" />
+            <div class="mcp-grid"></div>
+            <span class="mcp-tag" id="mcp-tag">3DGS 免费试景 · 12.4 × 11.8 × 9.6 cm</span>
+          </div>
+          <div class="mcp-term">
+            <div><span class="dim">›</span> <span class="u">找一颗鲜切水蜜桃，先放进 Blender 试试比例，合适再买 8K。</span></div>
+            <div class="ok" id="mcp-log">✓ 已按真实物理尺度置入 3DGS 预览 · 0 积分试景中</div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- USERS -->
+  <!-- 6. USERS -->
   <section class="users">
     <div class="wrap">
       <h2 class="sec-title reveal">哪些用户在使用</h2>
@@ -339,62 +502,88 @@ html[data-in-shell] .hero-badge { display: none; }
         <div class="quote">
           <p>PBRMAX 的东方古建和自然材质填补了我们长期以来的空缺，8K 原生扫描的质感是我们自制素材难以达到的水准。</p>
           <p>大量中国特色场景资产让我们在还原逆水寒世界观时事半功倍，极大压缩了美术团队的素材制作周期。</p>
-          <cite>王富贵   网易逆水寒  主美</cite>
+          <cite>王富贵 · 网易《逆水寒》主美</cite>
         </div>
       </div>
-    </div>
-    <div class="logos reveal">
-      <img src="assets/home/36062ca9abc0650c.svg" alt="" />
-      <img src="assets/home/31167e7acf1a8d3c.png" alt="" />
-      <img src="assets/home/74328ecbfacb3469.svg" alt="" />
-      <img src="assets/home/b3f432c62e03c9fa.svg" alt="" />
-      <img src="assets/home/aa892ce5428d5ec9.svg" alt="MOREVFX" />
-      <img src="assets/home/2cec6a7340ca7dd5.svg" alt="" />
-      <img src="assets/home/07e691580d8034b6.png" alt="潇湘电影集团" />
-      <span style="display:inline-block;width:68.75px;height:20px;-webkit-mask:url(assets/home/7980579a0e10aa02.svg) no-repeat center/68.75px 20px;mask:url(assets/home/7980579a0e10aa02.svg) no-repeat center/68.75px 20px"><img src="assets/home/42646f5395dcaee2.svg" alt="" style="height:20px;width:68.75px" /></span>
+      <div class="logos reveal">
+        <img src="assets/home/36062ca9abc0650c.svg" alt="NVIDIA" />
+        <img src="assets/home/31167e7acf1a8d3c.png" alt="摩尔线程" />
+        <img src="assets/home/74328ecbfacb3469.svg" alt="瑞云 Renderbus" />
+        <img src="assets/home/b3f432c62e03c9fa.svg" alt="爱奇艺" />
+        <img src="assets/home/aa892ce5428d5ec9.svg" alt="MOREVFX" />
+        <img src="assets/home/2cec6a7340ca7dd5.svg" alt="太极图形" />
+        <img src="assets/home/07e691580d8034b6.png" alt="潇湘电影集团" />
+        <span style="display:inline-block;width:68.75px;height:19px;-webkit-mask:url(assets/home/7980579a0e10aa02.svg) no-repeat center/68.75px 19px;mask:url(assets/home/7980579a0e10aa02.svg) no-repeat center/68.75px 19px"><img src="assets/home/42646f5395dcaee2.svg" alt="PICO" style="height:19px;width:68.75px" /></span>
+      </div>
     </div>
   </section>
 
-  <!-- FAQ -->
+  <!-- 7. FAQ -->
   <section class="faq">
     <h2 class="sec-title reveal">常见问题</h2>
     <div class="faq-list" id="faq">
       <div class="faq-item open">
-        <button type="button" class="faq-q" aria-expanded="true">PBRMAX 的资产与普通 PBR 素材有何区别？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
-        <div class="faq-a"><div><p>PBRMAX 专注于东方人文与自然景观的原生扫描，深入中国古建遗址、自然地貌进行实地采集，在石窟遗址、古典建筑构件、东方植被等题材上拥有国际资产库无法替代的独家内容。所有资产均经统一制作标准生产，提供 8K 分辨率、16bit 原生 HDR 色彩与完整 PBR 管线贴图，可与任何主流渲染器无缝衔接。</p></div></div>
+        <button type="button" class="faq-q" aria-expanded="true">PBRMAX 的资产与普通 3D 素材有何区别？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>PBRMAX 以 PBRMax 8K 原生实扫与 Eco Plants 15,000 种生态植物为双品牌底座，深入中国古建遗址、自然地貌实地采集，提供 8K 分辨率、16bit 原生 HDR 色彩、无烘焙光照完整贴图与可追溯实景档案，下载即可用于主流渲染管线。</p></div></div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" aria-expanded="false">资产下载后是否支持商业项目使用？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
-        <div class="faq-a"><div><p>支持。以企业身份购买的资产可用于商业项目，并按具体项目签发电子授权证书；个人身份购买仅限非商业用途，之后可补差价升级为企业授权。</p></div></div>
+        <button type="button" class="faq-q" aria-expanded="false">资产库、心灵宫殿与工坊是什么关系？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>资产库是全站底座，优先检索复用现成实扫资产；如果库里没有完全匹配的件，可以在心灵宫殿生成四视图或拆解场景原画，再送入工坊套用 8K 实扫材质补齐。</p></div></div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" aria-expanded="false">已购买的资产是否可以永久使用？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
-        <div class="faq-a"><div><p>可以。资产按件购买，已购资产永久可用，并可在个人中心随时重新下载。</p></div></div>
+        <button type="button" class="faq-q" aria-expanded="false">个人购买与企业商用授权有何区别？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>全站按件积分购买，已购资产永久可用。个人身份购买用于学习与非商业项目，后续可补差价升级商用；企业账号按具体项目签发电子授权证书，支持整套场景合并签发单张项目证书与对公专票。</p></div></div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" aria-expanded="false">支持哪些 DCC 软件的直接导入？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
-        <div class="faq-a"><div><p>资产提供 FBX、GLB 等通用格式与完整 PBR 贴图，可直接用于 Unreal Engine、Unity、Blender、Maya、Cinema 4D 等主流软件。</p></div></div>
+        <button type="button" class="faq-q" aria-expanded="false">支持哪些 3D 软件与 AI Agent 接入？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>资产提供 FBX、GLB 等通用格式，原生兼容 Unreal Engine、Unity、Blender、Maya、Cinema 4D；并支持通过 PBRMAX MCP 接入 Codex、Claude Code、Cursor，实现免费 3DGS 试景后原位升级 8K。</p></div></div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" aria-expanded="false">是否提供离线客户端或插件批量管理资产？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
-        <div class="faq-a"><div><p>可以通过 PBRMAX MCP 在 Codex、Claude Code、Cursor 等工具中检索、批量导入资产，接入方式见「MCP 接入」页面。</p></div></div>
+        <button type="button" class="faq-q" aria-expanded="false">创作者如何在平台上架作品变现？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>独立创作者与工作室完成实名认证后，可在创作者市场上架原创 3D 资产，透明标注是否含 AI，分成最高 80%。</p></div></div>
       </div>
     </div>
   </section>
 
-  <!-- FOOTER -->
+  <!-- 8. FOOTER -->
   <footer class="foot">
     <div class="foot-in">
-      <img src="assets/home/41e57cad432c5150.svg" alt="PBRMAX" width="72" height="72" />
+      <div class="foot-brand">
+        <img src="assets/home/41e57cad432c5150.svg" alt="PBRMAX" width="60" height="60" />
+        <p>把时间留给创意，把质感交给 PBRMAX。</p>
+      </div>
       <div class="foot-cols">
-        <div class="foot-col"><h5>资产库</h5><button type="button" onclick="navTo('discover')">资产库</button><button type="button" onclick="navTo('discover', { view: 'packs' })">场景组合</button><button type="button" onclick="navTo('discover', { view: 'packs' })">资产包</button></div>
-        <div class="foot-col"><h5>社区</h5><button type="button" onclick="navTo('discover', { mode: 'market' })">艺术家</button><button type="button" onclick="navTo('atlas')">画廊</button><button type="button" onclick="navTo('discover', { collection: 'heritage' })">IP联名</button></div>
-        <div class="foot-col"><h5>社交媒体</h5><button type="button">微信社群</button><button type="button">微信公众号</button><button type="button">小红书</button></div>
+        <div class="foot-col">
+          <h5>资产库</h5>
+          <button type="button" onclick="navTo('discover')">官方实扫库</button>
+          <button type="button" onclick="navTo('discover', { view: 'packs' })">场景包</button>
+          <button type="button" onclick="navTo('discover', { collection: 'heritage' })">IP 典藏</button>
+          <button type="button" onclick="navTo('discover', { mode: 'market' })">创作者市场</button>
+        </div>
+        <div class="foot-col">
+          <h5>创作与接入</h5>
+          <button type="button" onclick="navTo('atlas')">心灵宫殿</button>
+          <button type="button" onclick="navTo('generate')">工坊</button>
+          <button type="button" onclick="navTo('mcp')">MCP 接入</button>
+        </div>
+        <div class="foot-col">
+          <h5>商业与合作</h5>
+          <button type="button" onclick="openCreditsModal('topup')">积分方案</button>
+          <button type="button" onclick="openCreditsModal('enterprise')">企业定制授权</button>
+          <button type="button" onclick="openCreditsModal('enterprise')">定制扫描服务</button>
+          <button type="button" onclick="navTo('creator_program')">创作者计划</button>
+        </div>
       </div>
     </div>
     <div class="legal">
       <div class="legal-in">
-        <div class="legal-links"><button type="button">隐私声明</button><button type="button">付款协议</button><button type="button">用户使用协议</button><button type="button">COOKIES协议</button><button type="button">问题反馈</button></div>
+        <div class="legal-links">
+          <button type="button">隐私声明</button>
+          <button type="button">付款协议</button>
+          <button type="button">用户使用协议</button>
+          <button type="button">COOKIES协议</button>
+          <button type="button">问题反馈</button>
+        </div>
         <span class="c">© EcoPlants. 2026</span>
         <span class="r">沪ICP备2025147828号-1</span>
       </div>
@@ -405,19 +594,23 @@ html[data-in-shell] .hero-badge { display: none; }
 function navTo(pageId, params) {
   try { window.parent.postMessage({ type: 'navigate', name: 'navigate', data: { targetPageId: pageId, params: params || {} } }, '*'); } catch (_) {}
 }
+function openCreditsModal(tab) {
+  try { window.parent.postMessage({ type: 'pbrmax-open-credits-modal', tab: tab || 'topup' }, '*'); } catch (_) {}
+}
 
 /* Applications caption carousel */
 (function () {
   var caps = [
-    ['自研扫描，精度可控', '全部资产由 PBRMAX 自研扫描设备采集，覆盖微米级表面细节，从采集到输出全流程自主把控，确保每件资产达到影视级制作标准。'],
-    ['东方题材，独家采集', '深入中国古建遗址、石窟与自然地貌实地采集，古典建筑构件、东方植被等题材拥有独家内容。'],
-    ['统一标准，直通管线', '8K 分辨率、16bit 原生 HDR 色彩与完整 PBR 贴图，可与任何主流渲染器无缝衔接。']
+    ['8K 实景扫描，无烘焙光照', '全部官方库资产由自研设备逐件采集，16bit 原生 HDR 与完整 LOD，每件附带可追溯的实景档案，下载即进引擎。'],
+    ['PBRMax × Eco Plants 双品牌库', '东方古建与石窟造像独家实地采集，联动 15,000 种 Eco Plants 生态植物，覆盖游戏、影视与数字孪生。'],
+    ['成套场景包，拖进引擎即搭景', '15 个实地整套扫描场景包，涵盖古村、旧巷、海滨与古寺，风格与比例高度统一，开箱即用。']
   ];
-  var i = 0, t = document.getElementById('cap-t'), d = document.getElementById('cap-d'), strips = document.getElementById('strips');
+  var i = 0, t = document.getElementById('cap-t'), d = document.getElementById('cap-d'), idx = document.getElementById('cap-idx'), strips = document.getElementById('strips');
   function show(n) {
     i = (n + caps.length) % caps.length;
     t.textContent = caps[i][0]; d.textContent = caps[i][1];
-    strips.style.transform = 'translateX(' + (-i * 375 / 2) + 'px)';
+    idx.textContent = '0' + (i + 1) + ' / 0' + caps.length;
+    strips.style.transform = 'translateX(' + (-i * 176) + 'px)';
   }
   document.getElementById('cap-prev').onclick = function () { show(i - 1); };
   document.getElementById('cap-next').onclick = function () { show(i + 1); };
@@ -431,7 +624,7 @@ function navTo(pageId, params) {
   }).join('');
 })();
 
-/* Rails: the asset library feeds every step */
+/* Rails: shared library feeds every step */
 (function () {
   var svg = document.getElementById('rails'), steps = document.querySelectorAll('.step');
   function draw() {
@@ -448,6 +641,20 @@ function navTo(pageId, params) {
   }
   draw(); window.addEventListener('resize', draw);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+
+/* MCP 3DGS / 8K toggle */
+(function () {
+  var view = document.getElementById('mcp-view'), tag = document.getElementById('mcp-tag'), log = document.getElementById('mcp-log');
+  document.querySelectorAll('[data-mcp]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var isGs = b.dataset.mcp === 'gs';
+      document.querySelectorAll('[data-mcp]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      view.classList.toggle('is-gs', isGs);
+      tag.textContent = isGs ? '3DGS 免费试景 · 12.4 × 11.8 × 9.6 cm' : '已购 · 8K PBR 原位升级（保留坐标）';
+      log.textContent = isGs ? '✓ 已按真实物理尺度置入 3DGS 预览 · 0 积分试景中' : '✓ 已原位替换为 8K PBR 成品 · 10 积分（预算内自动放行）';
+    });
+  });
 })();
 
 /* FAQ accordion */
