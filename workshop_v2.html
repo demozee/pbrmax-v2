@@ -3594,9 +3594,9 @@ body.in-shell .wel-drawer { top: 76px; }
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
           <span>模型</span>
         </button>
-        <button type="button" class="sr-btn" data-lstage="eco" id="btn-lstage-eco" title="植物生态参数（季节 / 雨湿 / 生长 / LOD）" hidden>
+        <button type="button" class="sr-btn" data-lstage="eco" id="btn-lstage-eco" title="植物参数（季节 / 雨湿 / 生长 / LOD）" hidden>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-          <span>生态</span>
+          <span>植物</span>
         </button>
         <button type="button" class="sr-btn" data-lstage="split" id="btn-lstage-split" title="部件拆分与图层列表">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -5204,7 +5204,7 @@ body.in-shell .wel-drawer { top: 76px; }
         status: 'cached',
         params: { assetId: ecoSrcId, assetTitle: opts.title || ecoSp.title, resolution: '8K PBR', image: state.refImageUrl, lockGeom: true, ecoSpeciesId: ecoSp.id }
       });
-      var nEcoMat = makeNode('material_mix', { title: '生态季节与雨湿配方', status: 'cached', params: { matId: 'moss', moss: state.ecoParams.snowMoss, weathering: state.ecoParams.rainWet } });
+      var nEcoMat = makeNode('material_mix', { title: '植物季节与雨湿配方', status: 'cached', params: { matId: 'moss', moss: state.ecoParams.snowMoss, weathering: state.ecoParams.rainWet } });
       var nEcoOut = makeNode('qa_output', { status: 'cached', params: { engine: state.engineSpec } });
       state.nodes = [nEco, nEcoMat, nEcoOut];
       state.edges = [{ id: uid('e'), from: nEco.id, to: nEcoMat.id }, { id: uid('e'), from: nEcoMat.id, to: nEcoOut.id }];
@@ -8638,7 +8638,7 @@ body.in-shell .wel-drawer { top: 76px; }
       var growthLabels = { seedling: '幼苗', mature: '成年', ancient: '古木' };
       var dimsArr = (curSp.dims && curSp.dims[ep.growth || 'mature']) || [340, 340, 680];
 
-      titleEl.textContent = '植物生态参数';
+      titleEl.textContent = '植物参数';
       badgeEl.textContent = (seasonLabels[ep.season] || '盛夏') + ' · ' + lodKey.toUpperCase();
       bodyEl.innerHTML =
         '<div class="tm-card compact">' +
@@ -8653,7 +8653,7 @@ body.in-shell .wel-drawer { top: 76px; }
             '<span class="tm-stat-sep"></span>' +
             '<span class="tm-stat-item blue">雨湿 <b>' + ep.rainWet + '%</b></span>' +
             '<span class="tm-stat-sep"></span>' +
-            '<span class="tm-stat-item">生态库 <b>15,000</b></span>' +
+            '<span class="tm-stat-item">植物品类 <b>15,000</b></span>' +
           '</div>' +
         '</div>' +
         '<div class="sd-sec-lbl"><span>季节枯荣</span><span style="color:#8DE4C7">' + (seasonLabels[ep.season] || '盛夏') + '</span></div>' +
@@ -8680,7 +8680,7 @@ body.in-shell .wel-drawer { top: 76px; }
             return '<button type="button" class="' + (lodKey === lk[0] ? 'active' : '') + '" data-eco-lod="' + lk[0] + '">' + lk[1] + '</button>';
           }).join('') +
         '</div>' +
-        '<div class="sd-sec-lbl"><span>同生态位植物一键替换</span><span>' + escapeHtml(curSp.biome) + '</span></div>' +
+        '<div class="sd-sec-lbl"><span>同类植物一键替换</span><span>' + escapeHtml(curSp.biome) + '</span></div>' +
         ECO_SPECIES_CATALOG.map(function (sp) {
           return '<button type="button" class="sd-opt-card' + (sp.id === curSp.id ? ' active' : '') + '" data-eco-sp="' + sp.id + '"><b>' + escapeHtml(sp.title) + '</b><span>' + escapeHtml(sp.niche) + ' · Hero ' + sp.lodTris.hero + '</span></button>';
         }).join('');
@@ -8731,9 +8731,9 @@ body.in-shell .wel-drawer { top: 76px; }
           var dNow = (nextSp.dims && nextSp.dims[state.ecoParams.growth || 'mature']) || [340, 340, 680];
           state.expDims = { w: dNow[0], d: dNow[1], h: dNow[2] };
           if (state.nodes[0]) { state.nodes[0].title = nextSp.title; state.nodes[0].params.assetId = nextSp.id; state.nodes[0].params.assetTitle = nextSp.title; }
-          state.messages.push({ kind: 'edit', text: '同生态位替换为「' + nextSp.title + '」（0 积分实时预览）' });
+          state.messages.push({ kind: 'edit', text: '已替换为同类植物「' + nextSp.title + '」（0 积分实时预览）' });
           syncViewerAppearance(); renderStudio();
-          showToast('已一键替换为同生态位植物「' + nextSp.title + '」', 'success');
+          showToast('已一键替换为同类植物「' + nextSp.title + '」', 'success');
         };
       });
       var ecoExp = footEl.querySelector('#btn-eco-export');
@@ -9816,7 +9816,7 @@ body.in-shell .wel-drawer { top: 76px; }
         ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
         items: [
           { label: '江南古银杏乔木 · 季节与雨湿参数调节', tag: '植物参数', act: 'eco_demo', val: 'eco-ginkgo' },
-          { label: '鸡爪槭红枫乔木 · 秋黄/雨湿与同生态位一键替换', tag: '0分实时', act: 'eco_demo', val: 'eco-maple' }
+          { label: '鸡爪槭红枫乔木 · 秋黄/雨湿与同类植物一键替换', tag: '0分实时', act: 'eco_demo', val: 'eco-maple' }
         ]
       },
       {
@@ -9889,7 +9889,7 @@ body.in-shell .wel-drawer { top: 76px; }
             growth: 'mature',
             lod: 'hero',
             image: 'assets/rock/Rock.jpg',
-            prompt: ecoSpDemo.title + ' · 植物生态参数微调'
+            prompt: ecoSpDemo.title + ' · 植物参数微调'
           });
         } else if (act === 'bom_demo') {
           openBatchPreflight({

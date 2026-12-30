@@ -186,7 +186,7 @@ for (const r of Object.values(b001)) {
   '尺度', '成色', '时代', '风格', '场景', '暂无精确尺寸', '暂无尺寸数据',
   '实景扫描数字资产，保留真实物理尺度与自然表面肌理。',
   'PBRMAX 实景采集数字资产，保留真实物理尺度与自然表面肌理。',
-  '8K 实景扫描', 'Eco Plants', '未命名画布', '构建配方（只读）', '返回 3D 视口 →',
+  '8K 实景扫描', '未命名画布', '构建配方（只读）', '返回 3D 视口 →',
   'PBRMAX · 法律条款与隐私声明', 'MCP · 独立原型项目', '在主站中打开 ↗',
   'PBRMAX MCP 独立预览导航', '选择语言', '语言', '已切换语言',
   '个人', '企业', '个人中心', '个人空间', '企业空间',
@@ -249,7 +249,7 @@ for (const [shard, arr] of Object.entries(shardSets)) {
     // Filter Global Auth/Cert EN strings (exclude CSS/JS ids/code tokens)
     const filteredEn = [...shellEnUi].filter((t) =>
       /[a-z]/.test(t) &&
-      !/(?:Arial|Helvetica|Geist|PingFang|Microsoft|Noto|Segoe|Roboto|sans-serif|monospace|rgba|px|rem|linear-gradient|translate|opacity|display|flex|grid|border|margin|padding|Content-Type|Authorization|POST|GET|JSON|Bearer|DOM|SVG|Canvas|WebGL|URL|UTF-8|HTTP|HTTPS|API Key|MCP|OpenUSD|GLB|USDZ|FBX|UE5|Blender|Unity|PBRMAX|Eco Plants|EIN|VAT|VIES|NTA|W-8BEN|T-Number|ArtStation|Behance|Alipay|WeChat Pay|Stripe|PayPal|Wise)/.test(t)
+      !/(?:Arial|Helvetica|Geist|PingFang|Microsoft|Noto|Segoe|Roboto|sans-serif|monospace|rgba|px|rem|linear-gradient|translate|opacity|display|flex|grid|border|margin|padding|Content-Type|Authorization|POST|GET|JSON|Bearer|DOM|SVG|Canvas|WebGL|URL|UTF-8|HTTP|HTTPS|API Key|MCP|OpenUSD|GLB|USDZ|FBX|UE5|Blender|Unity|PBRMAX|EIN|VAT|VIES|NTA|W-8BEN|T-Number|ArtStation|Behance|Alipay|WeChat Pay|Stripe|PayPal|Wise)/.test(t)
     );
     // Keep concise curated UI English phrases from auth/cert global forms
     payload.en_ui_for_ja = filteredEn.sort();
