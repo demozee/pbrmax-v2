@@ -556,10 +556,8 @@
       '.pco-cert-v{font-size:13.5px;font-weight:600;color:#111111;line-height:1.45;word-break:break-word;}',
       '.pco-cert-v.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px;font-variant-numeric:tabular-nums;}',
       '.pco-cert-v.hash{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;color:#555555;font-weight:400;background:#F7F7F7;border:1px solid #EAEAEA;border-radius:8px;padding:8px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.pco-cert-terms-wrap{padding-top:16px;border-top:1px solid #E4E4E4;display:flex;align-items:center;justify-content:space-between;gap:18px;}',
-      '.pco-cert-terms{display:flex;flex-direction:column;gap:9px;flex:1;min-width:0;}',
-      '.pco-cert-term{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.65;color:#555555;}',
-      '.pco-cert-seal{width:76px;height:76px;flex-shrink:0;opacity:0.82;transform:rotate(-10deg);pointer-events:none;}',
+      '.pco-cert-terms{padding-top:16px;border-top:1px solid #E4E4E4;display:flex;flex-direction:column;gap:10px;}',
+      '.pco-cert-term{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.65;color:#555555;}',
       '.pco-cert-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid #E4E4E4;}'
     ].join('');
     document.head.appendChild(s);
@@ -1165,7 +1163,6 @@
     var okSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F7A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:3px"><path d="M5 13l4.5 4.5L19 7"/></svg>';
     var noSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:3px"><path d="M18 6L6 18M6 6l12 12"/></svg>';
     var shieldSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="ent-shd-cert-hd" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-cert-hd)"/></svg>';
-    var certSealSvg = '<svg class="pco-cert-seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="pco-seal-top" d="M 22,60 A 38,38 0 0,1 98,60"/><path id="pco-seal-bot" d="M 20,60 A 40,40 0 0,0 100,60"/></defs><circle cx="60" cy="60" r="54" fill="none" stroke="#C83232" stroke-width="3.6"/><circle cx="60" cy="60" r="47" fill="none" stroke="#C83232" stroke-width="1"/><polygon points="60,41 64.4,54.5 78.6,54.5 67.1,62.9 71.5,76.4 60,68 48.5,76.4 52.9,62.9 41.4,54.5 55.6,54.5" fill="#C83232"/><text fill="#C83232" font-size="11.5" font-weight="700" letter-spacing="2.2"><textPath href="#pco-seal-top" startOffset="50%" text-anchor="middle">PBRMAX</textPath></text><text fill="#C83232" font-size="9.5" font-weight="600" letter-spacing="1.2"><textPath href="#pco-seal-bot" startOffset="50%" text-anchor="middle">电子授权专用章</textPath></text></svg>';
     var assetNames = (cert.items || []).map(function (i) { return i.name; }).join('、');
     var firstImg = resolveCertThumb(cert);
     var bomSum = cert.bomSummary || null;
@@ -1230,12 +1227,9 @@
         '<div class="pco-cert-f"><span class="pco-cert-k">签发时间</span><span class="pco-cert-v mono">' + escHtml(cert.issuedAt) + '</span></div>' +
         '<div class="pco-cert-f full"><span class="pco-cert-k">存证指纹</span><span class="pco-cert-v hash" title="' + escHtml(cert.hash) + '">' + escHtml(cert.hash) + '</span></div>' +
       '</div>' +
-      '<div class="pco-cert-terms-wrap">' +
-        '<div class="pco-cert-terms">' +
-          '<div class="pco-cert-term">' + okSvg + '<span><strong style="color:#111111;font-weight:600">授权范围：</strong>允许在已绑定项目「' + escHtml(cert.projectName) + '」内的游戏、影视、广告、建筑及互动产品中商用交付与二次编辑。</span></div>' +
-          '<div class="pco-cert-term">' + noSvg + '<span><strong style="color:#111111;font-weight:600">使用限制：</strong>禁止对原始资产及贴图进行二次转售、公开分发，或将本凭证用于未授权的其他商业项目。</span></div>' +
-        '</div>' +
-        (isEnt ? certSealSvg : '') +
+      '<div class="pco-cert-terms">' +
+        '<div class="pco-cert-term">' + okSvg + '<span><strong style="color:#111111;font-weight:600">授权范围：</strong>允许在已绑定项目「' + escHtml(cert.projectName) + '」内的游戏、影视、广告、建筑及互动产品中商用交付与二次编辑。</span></div>' +
+        '<div class="pco-cert-term">' + noSvg + '<span><strong style="color:#111111;font-weight:600">使用限制：</strong>禁止对原始资产及贴图进行二次转售、公开分发，或将本凭证用于未授权的其他商业项目。</span></div>' +
       '</div>' +
       '<div class="pco-cert-ft">' +
         '<button type="button" class="pco-dlp-cancel" id="pco-copy-id">复制证书编号</button>' +
