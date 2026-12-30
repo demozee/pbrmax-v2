@@ -1477,20 +1477,60 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-util-btn:hover { background: #262626; color: #FFFFFF; }
 .dv-util-btn.active { background: #2C2C2C; color: #FFFFFF; }
 .dv-owned-bar {
-  padding: 13px 16px; border-radius: 12px; background: #161616;
+  position: relative;
+  padding: 13px 15px; border-radius: 12px; background: #161616;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.dv-owned-bar-hd {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
-.dv-owned-bar-l { display: flex; flex-direction: column; gap: 3px; }
-.dv-owned-bar-t { font-size: 13px; font-weight: 600; color: #FFFFFF; }
-.dv-owned-bar-s { font-size: 11.5px; color: #8D8D8D; }
-.dv-proj-pill {
-  height: 26px; padding: 0 11px; border-radius: 999px; border: none;
-  background: rgba(47, 177, 255, 0.14); color: #55C9FF;
-  font-size: 12px; font-weight: 500; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-  transition: background 130ms, color 130ms;
+.dv-owned-bar-t {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13.5px; font-weight: 600; color: #FFFFFF; min-width: 0; white-space: nowrap;
 }
-.dv-proj-pill:hover { background: rgba(47, 177, 255, 0.24); color: #FFFFFF; }
+.dv-owned-bar-s { font-size: 12px; color: #8D8D8D; line-height: 1.45; }
+.dv-proj-dd-wrap { position: relative; flex-shrink: 0; }
+.dv-proj-dd-btn {
+  height: 28px; padding: 0 9px 0 11px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #242424; color: #E5E5E5;
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; max-width: 180px;
+  transition: background 130ms, color 130ms, border-color 130ms;
+}
+.dv-proj-dd-btn:hover { background: #2D2D2D; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.14); }
+.dv-proj-dd-btn[aria-expanded="true"] { background: #2D2D2D; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.18); }
+.dv-proj-dd-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dv-proj-dd-chev {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  color: #9A9A9A; transition: transform 150ms cubic-bezier(.22,1,.36,1), color 130ms;
+}
+.dv-proj-dd-btn[aria-expanded="true"] .dv-proj-dd-chev { transform: rotate(180deg); color: #E5E5E5; }
+.dv-proj-dd-menu {
+  position: fixed; left: 0; top: 0; z-index: 96;
+  min-width: 232px; max-width: 288px; max-height: min(360px, calc(100vh - 28px)); overflow-y: auto;
+  padding: 6px; border-radius: 12px;
+  background: #1C1C1C; border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.72);
+  display: none; flex-direction: column; gap: 2px;
+}
+.dv-proj-dd-menu.open { display: flex; }
+.dv-proj-dd-sec {
+  padding: 5px 9px 4px; font-size: 11px; font-weight: 500; color: #7C7C7C; letter-spacing: 0.01em;
+}
+.dv-proj-dd-div { height: 1px; background: rgba(255, 255, 255, 0.07); margin: 4px 4px; }
+.dv-proj-dd-item {
+  width: 100%; padding: 7px 9px; border-radius: 8px; border: none; background: transparent;
+  color: #D8D8D8; font-size: 12.5px; font-weight: 500; text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  transition: background 120ms, color 120ms;
+}
+.dv-proj-dd-item:hover { background: #262626; color: #FFFFFF; }
+.dv-proj-dd-item.active { background: #242424; color: #FFFFFF; }
+.dv-proj-dd-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dv-proj-dd-buy { font-size: 11.5px; color: #2FB1FF; font-weight: 500; flex-shrink: 0; }
+.dv-proj-dd-item.is-new { color: #E5E5E5; }
+.dv-proj-dd-item.is-new:hover { color: #FFFFFF; }
 .dv-foot-sub-act {
   display: flex; align-items: center; justify-content: center; gap: 6px;
   padding-top: 2px; font-size: 12px; color: #7C7C7C;
@@ -6738,7 +6778,9 @@ function navTo(page, params) {
           '</div>'
         : (isOwned && isEnt)
         ? (function () {
+            window.__dvSelectedEntProj = window.__dvSelectedEntProj || {};
             var licensedProjs = [];
+            var allActiveProjs = [];
             try {
               var coApi = window.PBRMAX_CHECKOUT;
               if (coApi && coApi.getAssetLicensedProjects) {
@@ -6746,32 +6788,69 @@ function navTo(page, params) {
               } else if (coApi && coApi.getCertificates) {
                 licensedProjs = coApi.getCertificates().filter(function (c) { return Array.isArray(c.items) && c.items.some(function (x) { return x.id === it.id; }); }).map(function (c) { return { projectName: c.projectName, certId: c.id }; });
               }
+              if (coApi && coApi.getEnterpriseProjects) {
+                allActiveProjs = coApi.getEnterpriseProjects({ includeArchived: false }) || [];
+              }
             } catch (_) {}
-            var entCertCount = licensedProjs.length;
+            var licensedSet = {};
+            licensedProjs.forEach(function (lp) {
+              var pn = String((lp && lp.projectName) || '').trim();
+              if (pn) licensedSet[pn] = true;
+            });
+            var unlicensedProjs = allActiveProjs.filter(function (p) {
+              var pn = String((p && p.name) || '').trim();
+              return pn && !licensedSet[pn];
+            });
+            var savedProj = window.__dvSelectedEntProj[it.id];
+            var activeProjObj = licensedProjs.find(function (lp) { return lp.projectName === savedProj; }) || licensedProjs[0] || null;
             var escP = function (s) { return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); };
             var shieldSmSvg = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="ent-shd-owned" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-owned)"/></svg>';
-            if (entCertCount === 1) {
-              var onlyP = licensedProjs[0];
-              return '<div class="dv-owned-bar" style="gap:10px">' +
-                '<span style="display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#FFFFFF;min-width:0">' + shieldSmSvg + '<span>标准商业授权</span></span>' +
-                '<button type="button" class="dv-proj-pill" data-open-cert-id="' + escP(onlyP.certId) + '" title="查看电子授权证书">' + escP(onlyP.projectName) + ' ↗</button>' +
-              '</div>';
-            }
-            if (entCertCount > 1) {
-              var pillsHtml = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + licensedProjs.map(function (lp) {
-                return '<button type="button" class="dv-proj-pill" data-open-cert-id="' + escP(lp.certId) + '" title="查看电子授权证书">' + escP(lp.projectName) + ' ↗</button>';
-              }).join('') + '</div>';
-              return '<div class="dv-owned-bar" style="flex-direction:column;align-items:stretch;gap:0">' +
-                '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
-                  '<span style="display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#FFFFFF">' + shieldSmSvg + '<span>标准商业授权</span></span>' +
-                  '<span style="font-size:11.5px;color:#8D8D8D">已授权 ' + entCertCount + ' 个项目</span>' +
+            var chevSmSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+            var checkSmSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:#E5E5E5"><path d="M20 6L9 17l-5-5"/></svg>';
+            var subLine = '已签发该项目电子授权书，下载与证书均按当前项目归属。';
+            if (!activeProjObj) {
+              return '<div class="dv-owned-bar">' +
+                '<div class="dv-owned-bar-hd">' +
+                  '<span class="dv-owned-bar-t">' + shieldSmSvg + '<span>标准商业授权</span></span>' +
+                  '<span style="font-size:12px;color:#8D8D8D">已授权</span>' +
                 '</div>' +
-                pillsHtml +
+                '<div class="dv-owned-bar-s">已签发电子授权书，下载与证书均按项目归属。</div>' +
               '</div>';
             }
+            var menuItemsHtml = '<div class="dv-proj-dd-sec">已授权项目（' + licensedProjs.length + '）</div>' +
+              licensedProjs.map(function (lp) {
+                var isAct = lp.projectName === activeProjObj.projectName;
+                return '<button type="button" class="dv-proj-dd-item' + (isAct ? ' active' : '') + '" role="option" aria-selected="' + String(isAct) + '" data-pick-ent-proj="' + escP(lp.projectName) + '">' +
+                  '<span class="dv-proj-dd-item-name">' + escP(lp.projectName) + '</span>' +
+                  (isAct ? checkSmSvg : '') +
+                '</button>';
+              }).join('');
+            if (unlicensedProjs.length > 0) {
+              menuItemsHtml += '<div class="dv-proj-dd-div"></div>' +
+                '<div class="dv-proj-dd-sec">未授权项目</div>' +
+                unlicensedProjs.map(function (p) {
+                  return '<button type="button" class="dv-proj-dd-item" role="option" aria-selected="false" data-buy-ent-proj="' + escP(p.name) + '">' +
+                    '<span class="dv-proj-dd-item-name">' + escP(p.name) + '</span>' +
+                    '<span class="dv-proj-dd-buy">去购买</span>' +
+                  '</button>';
+                }).join('');
+            }
+            menuItemsHtml += '<div class="dv-proj-dd-div"></div>' +
+              '<button type="button" class="dv-proj-dd-item is-new" id="dv-proj-dd-new">' +
+                '<span class="dv-proj-dd-item-name">＋ 新建并购买授权</span>' +
+              '</button>';
             return '<div class="dv-owned-bar">' +
-              '<span style="display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#FFFFFF">' + shieldSmSvg + '<span>标准商业授权</span></span>' +
-              '<span style="font-size:12px;color:#8D8D8D">已授权</span>' +
+              '<div class="dv-owned-bar-hd">' +
+                '<span class="dv-owned-bar-t">' + shieldSmSvg + '<span>标准商业授权</span></span>' +
+                '<div class="dv-proj-dd-wrap">' +
+                  '<button type="button" class="dv-proj-dd-btn" id="dv-proj-dd-btn" aria-haspopup="listbox" aria-expanded="false" title="切换归属项目">' +
+                    '<span class="dv-proj-dd-name">' + escP(activeProjObj.projectName) + '</span>' +
+                    '<span class="dv-proj-dd-chev">' + chevSmSvg + '</span>' +
+                  '</button>' +
+                  '<div class="dv-proj-dd-menu" id="dv-proj-dd-menu" role="listbox" aria-label="切换归属项目">' + menuItemsHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="dv-owned-bar-s">' + subLine + '</div>' +
             '</div>';
           })()
         : (isEnt
@@ -7140,6 +7219,12 @@ function navTo(page, params) {
             var lt = document.getElementById('dv-lic-trigger');
             if (lt) lt.setAttribute('aria-expanded', 'false');
           }
+          var pm = document.getElementById('dv-proj-dd-menu');
+          if (pm && pm.classList.contains('open')) {
+            pm.classList.remove('open');
+            var pb = document.getElementById('dv-proj-dd-btn');
+            if (pb) pb.setAttribute('aria-expanded', 'false');
+          }
         }, { passive: true });
       }
     }
@@ -7152,6 +7237,76 @@ function navTo(page, params) {
         renderDetailRight(it);
       };
     });
+    var projDdBtn = document.getElementById('dv-proj-dd-btn');
+    var projDdMenu = document.getElementById('dv-proj-dd-menu');
+    function positionProjDdMenu() {
+      if (!projDdBtn || !projDdMenu || !projDdMenu.classList.contains('open')) return;
+      var rect = projDdBtn.getBoundingClientRect();
+      var menuW = Math.max(232, Math.min(288, projDdMenu.offsetWidth || 248));
+      var left = Math.max(12, Math.min(window.innerWidth - menuW - 12, rect.right - menuW));
+      projDdMenu.style.left = left + 'px';
+      projDdMenu.style.right = 'auto';
+      projDdMenu.style.width = menuW + 'px';
+      var popH = projDdMenu.offsetHeight || 220;
+      var spaceBelow = window.innerHeight - rect.bottom - 14;
+      var spaceAbove = rect.top - 14;
+      if (spaceBelow >= popH || spaceBelow >= spaceAbove) {
+        projDdMenu.style.top = Math.max(12, Math.min(window.innerHeight - popH - 12, rect.bottom + 6)) + 'px';
+      } else {
+        projDdMenu.style.top = Math.max(12, rect.top - popH - 6) + 'px';
+      }
+    }
+    if (projDdBtn && projDdMenu) {
+      projDdBtn.onclick = function (e) {
+        e.stopPropagation();
+        var isOpen = projDdMenu.classList.toggle('open');
+        projDdBtn.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) positionProjDdMenu();
+      };
+      projDdMenu.onclick = function (e) { e.stopPropagation(); };
+      if (!rbody.dataset.projDdScrollBound) {
+        rbody.dataset.projDdScrollBound = '1';
+        rbody.addEventListener('scroll', function () {
+          var pm = document.getElementById('dv-proj-dd-menu');
+          if (pm && pm.classList.contains('open')) {
+            pm.classList.remove('open');
+            var pb = document.getElementById('dv-proj-dd-btn');
+            if (pb) pb.setAttribute('aria-expanded', 'false');
+          }
+        }, { passive: true });
+      }
+    }
+    rbody.querySelectorAll('[data-pick-ent-proj]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var picked = b.getAttribute('data-pick-ent-proj');
+        window.__dvSelectedEntProj = window.__dvSelectedEntProj || {};
+        window.__dvSelectedEntProj[it.id] = picked;
+        renderDetailRight(it);
+      };
+    });
+    rbody.querySelectorAll('[data-buy-ent-proj]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var projName = b.getAttribute('data-buy-ent-proj');
+        var payload = buildCheckoutPayload();
+        closeDetail(true);
+        if (window.PBRMAX_CHECKOUT) {
+          window.PBRMAX_CHECKOUT.buyNow(payload, { additionalProject: true, presetProject: projName || '' });
+        }
+      };
+    });
+    var projDdNewBtn = document.getElementById('dv-proj-dd-new');
+    if (projDdNewBtn) {
+      projDdNewBtn.onclick = function (e) {
+        e.stopPropagation();
+        var payload = buildCheckoutPayload();
+        closeDetail(true);
+        if (window.PBRMAX_CHECKOUT) {
+          window.PBRMAX_CHECKOUT.buyNow(payload, { additionalProject: true, createNewProject: true });
+        }
+      };
+    }
     rbody.querySelectorAll('[data-open-cert-id]').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
@@ -7164,7 +7319,9 @@ function navTo(page, params) {
     var certPreviewBtn = document.getElementById('open-cert-btn');
     if (certPreviewBtn) certPreviewBtn.onclick = function () {
       const api=window.PBRMAX_CHECKOUT;
-      const cert=isOwned && api?.getCertificates().find(c=>c.items.some(item=>item.id===it.id));
+      const selProj = window.__dvSelectedEntProj && window.__dvSelectedEntProj[it.id];
+      const allMatching = (isOwned && api?.getCertificates) ? api.getCertificates(true).filter(c => Array.isArray(c.items) && c.items.some(item => item.id === it.id)) : [];
+      const cert = (selProj && allMatching.find(c => c.projectName === selProj)) || allMatching[0] || null;
       if(cert)api.openCertificateModal(cert,false);
       else openCertModal(it);
     };
@@ -8278,6 +8435,12 @@ function navTo(page, params) {
         var lt = document.getElementById('dv-lic-trigger');
         if (lt) lt.setAttribute('aria-expanded', 'false');
       }
+      var pm = document.getElementById('dv-proj-dd-menu');
+      if (pm) {
+        pm.classList.remove('open');
+        var pb = document.getElementById('dv-proj-dd-btn');
+        if (pb) pb.setAttribute('aria-expanded', 'false');
+      }
       var ap = document.getElementById('dv-ai-pop');
       if (ap) {
         ap.classList.remove('open');
@@ -8314,6 +8477,10 @@ function navTo(page, params) {
           document.getElementById('dv-menu').classList.remove('open');
           var db2 = document.getElementById('dv-drop-btn');
           if (db2) { db2.classList.remove('open'); db2.setAttribute('aria-expanded', 'false'); }
+        } else if (document.getElementById('dv-proj-dd-menu') && document.getElementById('dv-proj-dd-menu').classList.contains('open')) {
+          document.getElementById('dv-proj-dd-menu').classList.remove('open');
+          var pb2 = document.getElementById('dv-proj-dd-btn');
+          if (pb2) pb2.setAttribute('aria-expanded', 'false');
         } else if (document.getElementById('dv-lic-sec') && document.getElementById('dv-lic-sec').classList.contains('open')) {
           document.getElementById('dv-lic-sec').classList.remove('open');
           var lt2 = document.getElementById('dv-lic-trigger');
