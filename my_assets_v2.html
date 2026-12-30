@@ -1167,7 +1167,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
             <span>PBRMAX · 企业项目管理</span>
           </div>
           <h2 class="ent-l-title" id="ma-new-proj-title">新增企业商用项目</h2>
-          <p class="ent-l-sub">新增项目免审核，创建后即可在结账或追加授权时绑定；已签发证书的历史项目仍受锁定保护。</p>
+          <p class="ent-l-sub">新增项目免审核，创建后即可在结账或跨项目购买授权时绑定；已签发证书的历史项目仍受锁定保护。</p>
         </div>
         <button type="button" class="ent-l-x" id="ma-new-proj-close" aria-label="关闭">×</button>
       </div>
@@ -1175,17 +1175,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
         <div class="ent-l-bd">
           <div class="ent-l-fld">
             <label for="ma-new-proj-name">项目名称 *</label>
-            <input id="ma-new-proj-name" class="ent-l-in" type="text" maxlength="48" placeholder="例如：赛博古城 · UE5" autocomplete="off" />
-          </div>
-          <div class="ent-l-fld">
-            <label>所属引擎 / 类型（选填）</label>
-            <div class="ent-l-chips" id="ma-new-proj-engs">
-              <button type="button" class="ent-l-chip active" data-np-eng="UE5">UE5</button>
-              <button type="button" class="ent-l-chip" data-np-eng="Unity">Unity</button>
-              <button type="button" class="ent-l-chip" data-np-eng="Blender">Blender</button>
-              <button type="button" class="ent-l-chip" data-np-eng="影视 CG">影视 CG</button>
-              <button type="button" class="ent-l-chip" data-np-eng="其他">其他</button>
-            </div>
+            <input id="ma-new-proj-name" class="ent-l-in" type="text" maxlength="48" placeholder="例如：赛博古城" autocomplete="off" />
           </div>
           <div id="ma-new-proj-err" hidden style="font-size:12px;color:#D92D20;font-weight:500"></div>
         </div>
@@ -3028,16 +3018,11 @@ function openWorkshopWith(assetOrId) {
   }
   document.getElementById('ma-mcp-close').onclick = closeMcpShare;
   document.getElementById('ma-mcp-ov').onclick = function (e) { if (e.target === this) closeMcpShare(); };
-  var newProjEng = 'UE5';
   function openNewProjModal() {
-    newProjEng = 'UE5';
     var inp = document.getElementById('ma-new-proj-name');
     var err = document.getElementById('ma-new-proj-err');
     if (inp) inp.value = '';
     if (err) { err.hidden = true; err.textContent = ''; }
-    document.querySelectorAll('#ma-new-proj-engs [data-np-eng]').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-np-eng') === 'UE5');
-    });
     document.getElementById('ma-new-proj-ov').classList.add('open');
     setTimeout(function () { if (inp) inp.focus(); }, 30);
   }
@@ -3052,14 +3037,6 @@ function openWorkshopWith(assetOrId) {
   if (npClose) npClose.onclick = closeNewProjModal;
   if (npCancel) npCancel.onclick = closeNewProjModal;
   if (npOv) npOv.onclick = function (e) { if (e.target === npOv) closeNewProjModal(); };
-  document.querySelectorAll('#ma-new-proj-engs [data-np-eng]').forEach(function (b) {
-    b.onclick = function () {
-      newProjEng = b.getAttribute('data-np-eng') || 'UE5';
-      document.querySelectorAll('#ma-new-proj-engs [data-np-eng]').forEach(function (x) {
-        x.classList.toggle('active', x.getAttribute('data-np-eng') === newProjEng);
-      });
-    };
-  });
   if (npForm) {
     npForm.onsubmit = function (e) {
       e.preventDefault();
@@ -3072,7 +3049,7 @@ function openWorkshopWith(assetOrId) {
         return;
       }
       if (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.addEnterpriseProject) {
-        var res = window.PBRMAX_CHECKOUT.addEnterpriseProject({ name: val, engine: newProjEng });
+        var res = window.PBRMAX_CHECKOUT.addEnterpriseProject({ name: val });
         if (!res.ok) {
           if (err) { err.textContent = res.error || '创建失败'; err.hidden = false; }
           return;

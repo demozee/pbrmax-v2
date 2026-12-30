@@ -46,7 +46,7 @@
         purchasedCredits: 10000,
         bonusCredits: 1900,
         ledger: [
-          { id: 'lg-e2', time: '昨天 14:22', title: '企业采购：风化砂岩巨石（唐代雨后废墟 · UE5）', delta: -100, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 11900 },
+          { id: 'lg-e2', time: '昨天 14:22', title: '企业采购：风化砂岩巨石（唐代雨后废墟）', delta: -100, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 11900 },
           { id: 'lg-e1', time: '前天 11:10', title: '企业积分充值包（项目包 ¥10,000 · 赠 +2,000 积分）', delta: 12000, cny: 10000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥10,000 · 含赠 2,000 · 永久有效 · 可开票', balance: 12000 }
         ]
       }
@@ -92,8 +92,8 @@
         company: '深空互动娱乐有限公司',
         creditCode: '91310115MA1K48X92Q',
         verified: true,
-        activeProject: '唐代雨后废墟 · UE5',
-        projects: ['唐代雨后废墟 · UE5', '赛博工业区 · Blender'],
+        activeProject: '唐代雨后废墟',
+        projects: ['唐代雨后废墟', '赛博工业区'],
         contractTier: 'none',
         contractDiscount: 1.0
       },

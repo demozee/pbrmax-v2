@@ -11,12 +11,17 @@
   var checkoutSelectedProj = '';
   var checkoutNewProjOpen = false;
   var checkoutNewProjName = '';
-  var checkoutNewProjEngine = 'UE5';
   var checkoutProjErr = '';
   var DEFAULT_ENT_PROJECTS = [
-    { id: 'proj-tang-ue5', name: '唐代雨后废墟 · UE5', engine: 'UE5', status: 'active', createdAt: '2026-12-08' },
-    { id: 'proj-xianxia-ue5', name: '仙侠新项目 · UE5', engine: 'UE5', status: 'active', createdAt: '2026-12-18' }
+    { id: 'proj-tang-ue5', name: '唐代雨后废墟', engine: '', status: 'active', createdAt: '2026-12-08' },
+    { id: 'proj-xianxia-ue5', name: '仙侠新项目', engine: '', status: 'active', createdAt: '2026-12-18' }
   ];
+  function stripDefaultProjEngine(name) {
+    var s = String(name || '');
+    if (s === '唐代雨后废墟 · UE5') return '唐代雨后废墟';
+    if (s === '仙侠新项目 · UE5') return '仙侠新项目';
+    return s;
+  }
 
   function activeAcct() {
     if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) {
@@ -35,7 +40,7 @@
       { id: 'ast-013', name: '鲜切水蜜桃', image: 'assets/peach/Peach.jpg', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 36.8K 面', typeZh: '3D模型', certId: '', ownedAt: '2026-12-09 11:05', licenseType: 'personal', projectName: '个人非商业用途' }
     ],
     enterprise: [
-      { id: 'ast-004', name: '风化砂岩巨石', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '8K PBR · 13.8K 面', typeZh: '3D模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟 · UE5' }
+      { id: 'ast-004', name: '风化砂岩巨石', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '8K PBR · 13.8K 面', typeZh: '3D模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟' }
     ]
   };
 
@@ -51,7 +56,7 @@
       provenance: 'clean_ip',
       holderName: '深空互动娱乐有限公司',
       contact: '91310115MA1K48X92Q',
-      projectName: '唐代雨后废墟 · UE5',
+      projectName: '唐代雨后废墟',
       items: [{ id: 'ast-004', name: '风化砂岩巨石', image: 'assets/rock/8bit_T_Rock_Albedo_1K.png', priceTier: 's', paid: 100, tierLabel: 'PBRMAX 扫描级' }],
       totalPaid: 100,
       hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
@@ -98,6 +103,15 @@
         return init;
       }
       var arr = JSON.parse(raw);
+      if (mode === 'enterprise' && Array.isArray(arr)) {
+        arr = arr.map(function (it) {
+          if (it && it.projectName) {
+            var nextP = stripDefaultProjEngine(it.projectName);
+            if (nextP !== it.projectName) return Object.assign({}, it, { projectName: nextP });
+          }
+          return it;
+        });
+      }
       return healItemList(arr);
     } catch (_) { return (DEFAULT_OWNED[mode] || []).slice(); }
   }
@@ -152,6 +166,20 @@
       } else {
         var arr = JSON.parse(raw);
         all = Array.isArray(arr) ? arr.filter(function (c) { return c && c.id !== 'PBRMAX-BOM-2026-0108'; }) : DEFAULT_CERTS.slice();
+        var certMigrated = false;
+        all = all.map(function (c) {
+          if (c && c.projectName) {
+            var nextP = stripDefaultProjEngine(c.projectName);
+            if (nextP !== c.projectName) {
+              certMigrated = true;
+              return Object.assign({}, c, { projectName: nextP });
+            }
+          }
+          return c;
+        });
+        if (certMigrated) {
+          try { localStorage.setItem(CERT_KEY, JSON.stringify(all)); } catch (_) {}
+        }
       }
     } catch (_) { all = DEFAULT_CERTS.slice(); }
     if (includeAll) return all.filter(function (c) { return c.licenseType === 'enterprise'; });
@@ -177,6 +205,25 @@
       } else {
         var parsed = JSON.parse(raw);
         list = Array.isArray(parsed) ? parsed.filter(function (p) { return p && p.name; }) : DEFAULT_ENT_PROJECTS.map(function (p) { return Object.assign({}, p); });
+        var projMigrated = false;
+        list = list.map(function (p) {
+          var nextP = stripDefaultProjEngine(p.name);
+          if (nextP !== p.name) {
+            projMigrated = true;
+            return Object.assign({}, p, { name: nextP, engine: '' });
+          }
+          return p;
+        });
+        if (projMigrated) {
+          var seenPm = {};
+          list = list.filter(function (p) {
+            var k = String(p.name).trim();
+            if (seenPm[k]) return false;
+            seenPm[k] = true;
+            return true;
+          });
+          try { localStorage.setItem(PROJ_KEY, JSON.stringify(list)); } catch (_) {}
+        }
       }
     } catch (_) {
       list = DEFAULT_ENT_PROJECTS.map(function (p) { return Object.assign({}, p); });
@@ -191,7 +238,7 @@
         list.push({
           id: 'proj-' + fakeHash(pn).slice(0, 8),
           name: pn,
-          engine: pn.indexOf('Unity') >= 0 ? 'Unity' : (pn.indexOf('Blender') >= 0 ? 'Blender' : 'UE5'),
+          engine: '',
           status: 'active',
           createdAt: String((c && c.issuedAt) || nowStr()).slice(0, 10)
         });
@@ -206,7 +253,7 @@
 
   function addEnterpriseProject(input) {
     var name = String(typeof input === 'string' ? input : ((input && input.name) || '')).trim();
-    var engine = String((input && typeof input === 'object' && input.engine) || 'UE5').trim() || 'UE5';
+    var engine = String((input && typeof input === 'object' && input.engine) || '').trim();
     if (!name) return { ok: false, error: '请输入项目名称' };
     var list = loadEnterpriseProjects({ includeArchived: true });
     var existing = list.find(function (p) { return String(p.name).trim() === name; });
@@ -465,10 +512,6 @@
       '.pco-proj-pill.add:hover{background:#2E2E2E;color:#55C9FF;}',
       '.pco-proj-new{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:#101010;border:1px solid rgba(255,255,255,0.07);}',
       '.pco-proj-new-row{display:flex;align-items:center;gap:8px;}',
-      '.pco-proj-engs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}',
-      '.pco-proj-eng{height:24px;padding:0 10px;border-radius:999px;border:none;background:#1E1E1E;color:#9A9A9A;font-size:11px;font-weight:500;cursor:pointer;transition:background 120ms,color 120ms;}',
-      '.pco-proj-eng:hover{background:#282828;color:#FFFFFF;}',
-      '.pco-proj-eng.active{background:#FFFFFF;color:#000000;}',
       '.pco-proj-err{font-size:11.5px;color:#FE6E6E;line-height:1.4;}',
       '.pco-list-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 2px;}',
       '.pco-list-hd-t{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#8E8E8E;min-width:0;}',
@@ -534,7 +577,6 @@
     checkoutSelectedProj = '';
     checkoutNewProjOpen = false;
     checkoutNewProjName = '';
-    checkoutNewProjEngine = 'UE5';
     checkoutProjErr = '';
   }
 
@@ -642,7 +684,7 @@
 
     var isAddProjDirect = Boolean(isDirect && directBuyItem && directBuyItem._additionalProject);
     var headerHtml = '<div class="pco-head">' +
-      '<div style="font-size:16px;font-weight:600;color:#FFFFFF;display:flex;align-items:center;gap:8px">' + (isDirect ? (isAddProjDirect ? '为新项目追加授权' : '确认结算') : '购物车') + (cart.length ? (' <span style="font-family:Geist Mono,monospace;font-size:13px;color:#7A7A7A;font-weight:500">' + cart.length + '</span>') : '') + '</div>' +
+      '<div style="font-size:16px;font-weight:600;color:#FFFFFF;display:flex;align-items:center;gap:8px">' + (isDirect ? (isAddProjDirect ? '为其他项目购买授权' : '确认结算') : '购物车') + (cart.length ? (' <span style="font-family:Geist Mono,monospace;font-size:13px;color:#7A7A7A;font-weight:500">' + cart.length + '</span>') : '') + '</div>' +
       '<div style="display:flex;align-items:center;gap:10px">' +
         (!isDirect && activeList.length ? '<button type="button" class="pco-head-clear" id="pco-clear">清空</button>' : '') +
         '<button type="button" class="pco-head-x" id="pco-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
@@ -713,13 +755,12 @@
           }
         }
       }
-      var engList = ['UE5', 'Unity', 'Blender', '影视 CG'];
       var shieldSvg = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="pco-ent-sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#pco-ent-sh)"/></svg>';
       projFieldHtml = '<div class="pco-proj-card-box">' +
         '<div class="pco-proj-hd">' +
-          '<span class="pco-proj-title">' + shieldSvg + (isAddProjDirect ? '追加授权归属项目' : '授权归属项目') + '<span style="color:#2FB1FF">*</span></span>' +
+          '<span class="pco-proj-title">' + shieldSvg + (isAddProjDirect ? '购买授权归属项目' : '授权归属项目') + '<span style="color:#2FB1FF">*</span></span>' +
           (isAddProjDirect
-            ? '<span style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(47,177,255,0.12);color:#55C9FF;font-weight:500">追加授权</span>'
+            ? '<span style="font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(47,177,255,0.12);color:#55C9FF;font-weight:500">跨项目购入</span>'
             : '<span style="font-size:11.5px;color:#848484">授权书将绑定此项目</span>') +
         '</div>' +
         '<div class="pco-proj-pills">' +
@@ -735,16 +776,13 @@
         (checkoutNewProjOpen
           ? '<div class="pco-proj-new">' +
               '<div class="pco-proj-new-row">' +
-                '<input id="pco-new-proj-in" type="text" value="' + escHtml(checkoutNewProjName) + '" placeholder="输入新项目名称，如：赛博古城 · UE5" style="flex:1;height:34px;padding:0 11px;border-radius:8px;border:1px solid #303030;background:#0C0C0C;color:#FFFFFF;font-size:12.5px;outline:none" />' +
+                '<input id="pco-new-proj-in" type="text" value="' + escHtml(checkoutNewProjName) + '" placeholder="输入新项目名称，如：赛博古城" style="flex:1;height:34px;padding:0 11px;border-radius:8px;border:1px solid #303030;background:#0C0C0C;color:#FFFFFF;font-size:12.5px;outline:none" />' +
                 '<button type="button" class="pco-dlp-addbtn" id="pco-create-proj-btn">确定</button>' +
               '</div>' +
-              '<div class="pco-proj-engs">' + engList.map(function (eng) {
-                return '<button type="button" class="pco-proj-eng' + (checkoutNewProjEngine === eng ? ' active' : '') + '" data-pco-eng="' + escHtml(eng) + '">' + escHtml(eng) + '</button>';
-              }).join('') + '</div>' +
             '</div>'
           : '') +
         (checkoutProjErr ? '<div class="pco-proj-err" id="pco-proj-err">' + escHtml(checkoutProjErr) + '</div>' : '<div class="pco-proj-err" id="pco-proj-err" hidden></div>') +
-        '<div style="font-size:11px;color:#7C7C7C;line-height:1.45">签发后即锁定项目归属；跨项目使用可随时追加授权。</div>' +
+        '<div style="font-size:11px;color:#7C7C7C;line-height:1.45">签发后即锁定项目归属；若用于其他项目，需另行购买该项目的商用授权。</div>' +
       '</div>';
     }
 
@@ -858,14 +896,6 @@
         }
       };
     }
-    box.querySelectorAll('[data-pco-eng]').forEach(function (b) {
-      b.onclick = function () {
-        checkoutNewProjEngine = b.getAttribute('data-pco-eng') || 'UE5';
-        renderDrawer();
-        var np = box.querySelector('#pco-new-proj-in');
-        if (np) np.focus();
-      };
-    });
     var createProjBtn = box.querySelector('#pco-create-proj-btn');
     if (createProjBtn) {
       createProjBtn.onclick = function () {
@@ -877,7 +907,7 @@
           if (np) np.focus();
           return;
         }
-        var res = addEnterpriseProject({ name: nameVal, engine: checkoutNewProjEngine || 'UE5' });
+        var res = addEnterpriseProject({ name: nameVal });
         if (!res.ok) {
           checkoutProjErr = res.error || '新建项目失败';
           renderDrawer();
@@ -1306,7 +1336,7 @@
       '</div>' +
       '<div class="pco-dlg-fld">' +
         '<div class="pco-dlg-lbl"><span>使用项目与周期</span><span class="opt">选填</span></div>' +
-        '<input class="pco-in" id="pco-ip-proj" placeholder="例如：唐代雨后废墟 · UE5 / 预计 2027 Q2 上线" value="' + ((st.enterpriseProfile && st.enterpriseProfile.activeProject) || '') + '" />' +
+        '<input class="pco-in" id="pco-ip-proj" placeholder="例如：唐代雨后废墟 / 预计 2027 Q2 上线" value="' + ((st.enterpriseProfile && st.enterpriseProfile.activeProject) || '') + '" />' +
       '</div>' +
       '<div class="pco-dlg-ft">' +
         '<span class="pco-dlg-hint">提交后 15 分钟内由专属商务对接报价</span>' +
@@ -1575,16 +1605,16 @@
                 '<div class="pco-dlp-l">' +
                   '<div style="min-width:0">' +
                     '<div class="pco-dlp-name" style="color:#333333">' + escHtml(up.name) + '</div>' +
-                    '<div class="pco-dlp-meta" style="font-family:inherit">未授权 · 使用前需追加该项目商用授权</div>' +
+                    '<div class="pco-dlp-meta" style="font-family:inherit">未授权 · 跨项目使用需另行购买该项目商用授权</div>' +
                   '</div>' +
                 '</div>' +
-                '<button type="button" class="pco-dlp-addbtn" data-dlp-add="' + escHtml(up.name) + '">去追加授权 →</button>' +
+                '<button type="button" class="pco-dlp-addbtn" data-dlp-add="' + escHtml(up.name) + '">去购买授权 →</button>' +
               '</div>';
             }).join('') +
           '</div>'
         : '') +
       '<div class="pco-dlg-ft">' +
-        '<button type="button" class="pco-dlp-newlink" id="pco-dlp-new">＋ 为全新项目追加授权</button>' +
+        '<button type="button" class="pco-dlp-newlink" id="pco-dlp-new">＋ 为全新项目购买授权</button>' +
         '<div class="pco-dlg-btns">' +
           '<button type="button" class="pco-dlp-cancel" id="pco-dlp-cancel">取消</button>' +
           '<button type="button" class="pco-btn primary pco-dlg-sub" id="pco-dlp-confirm"' + (!selectedProj ? ' disabled' : '') + '>' + (isPush ? '确认推送' : '确认下载') + '</button>' +
