@@ -64,6 +64,12 @@
       formats: ['FBX', 'GLB', 'OBJ'],
       aspect: 1.0,
       image: ASSETS_ROOT + 'lantern_rakszo/lantern.png',
+      channelRenders: {
+        albedo: ASSETS_ROOT + 'lantern_rakszo/render_albedo.png',
+        normal: ASSETS_ROOT + 'lantern_rakszo/render_normal.png',
+        roughness: ASSETS_ROOT + 'lantern_rakszo/render_roughness.png',
+        ao: ASSETS_ROOT + 'lantern_rakszo/render_ao.png'
+      },
       glbUrl: ASSETS_ROOT + 'lantern_rakszo/lantern.glb',
       renderStyle: 'photo',
       palette: ['#6D6E68', '#4A4B46', '#161616'],

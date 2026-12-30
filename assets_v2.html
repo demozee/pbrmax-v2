@@ -1231,32 +1231,73 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
   border: 1px solid var(--ui-outline-subtle);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
   display: inline-flex; align-items: center; gap: 6px;
-  max-width: calc(100% - 32px); overflow-x: auto; scrollbar-width: none;
+  overflow: visible;
 }
-.dv-media-dock::-webkit-scrollbar { display: none; }
 .dv-dock-3d {
-  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; padding: 0; border: none;
-  background: var(--ui-tint-05); color: rgba(255, 255, 255, 0.86);
-  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  transition: background 140ms, color 140ms, transform 140ms;
+  position: relative; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  padding: 0; border: none; background: transparent; overflow: visible; cursor: pointer;
 }
-.dv-dock-3d:hover { background: var(--ui-tint-15); color: #FFFFFF; transform: scale(1.04); }
-.dv-dock-3d.active, .dv-dock-3d.active:hover { background: #FFFFFF; color: #000000; transition: none; }
+.dv-dock-3d-ico {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--ui-tint-05); color: rgba(255, 255, 255, 0.86);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color 140ms, color 140ms, transform 180ms cubic-bezier(.22,1,.36,1);
+}
+.dv-dock-3d:hover .dv-dock-3d-ico,
+.dv-dock-3d:focus-visible .dv-dock-3d-ico {
+  background: var(--ui-tint-15); color: #FFFFFF; transform: translateY(-5px) scale(1.08);
+}
+.dv-dock-3d.active .dv-dock-3d-ico,
+.dv-dock-3d.active:hover .dv-dock-3d-ico {
+  background: #FFFFFF; color: #000000;
+}
 .dv-dock-div { width: 1px; height: 18px; background: var(--ui-outline-subtle); margin: 0 2px; flex-shrink: 0; }
 .dv-dock-dots { display: inline-flex; align-items: center; gap: 6px; }
 .dv-dock-dot {
-  position: relative; width: 32px; height: 32px; border-radius: 50%; padding: 0;
-  overflow: hidden; flex-shrink: 0; background: #1B1B1B;
-  border: 1px solid var(--ui-outline-subtle); opacity: 0.78; cursor: pointer;
-  transition: opacity 140ms, border-color 140ms, transform 140ms;
+  position: relative; width: 32px; height: 32px; border-radius: 50%;
+  padding: 0; border: none; background: transparent; flex-shrink: 0;
+  overflow: visible; cursor: pointer;
 }
-.dv-dock-dot:hover { opacity: 1; border-color: rgba(255, 255, 255, 0.40); transform: scale(1.05); }
-.dv-dock-dot.active { opacity: 1; border: 1.5px solid #FFFFFF; box-shadow: none; }
-.dv-dock-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.dv-dock-dot.f-albedo img { filter: brightness(1.12) contrast(0.92) saturate(1.1); }
-.dv-dock-dot.f-normal img { filter: hue-rotate(210deg) saturate(2.6) contrast(1.15) brightness(0.95); }
-.dv-dock-dot.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
-.dv-dock-dot.f-ao img { filter: grayscale(1) contrast(2.1) brightness(1.05); }
+.dv-dock-thumb {
+  width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: #181818;
+  border: 1px solid var(--ui-outline-subtle); opacity: 0.82;
+  transition: opacity 140ms, border-color 140ms, transform 180ms cubic-bezier(.22,1,.36,1);
+}
+.dv-dock-dot:hover .dv-dock-thumb,
+.dv-dock-dot:focus-visible .dv-dock-thumb {
+  opacity: 1; border-color: rgba(255, 255, 255, 0.45); transform: translateY(-5px) scale(1.08);
+}
+.dv-dock-dot.active .dv-dock-thumb { opacity: 1; border: 1.5px solid #FFFFFF; box-shadow: none; }
+.dv-dock-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 2px; display: block; }
+.dv-dock-thumb img.is-flat-map { object-fit: cover; padding: 0; }
+.dv-dock-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 12px);
+  transform: translateX(-50%) translateY(4px);
+  padding: 5px 10px; border-radius: 7px;
+  background: #181818; border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  font-size: 11.5px; font-weight: 500; line-height: 1.25; color: #FFFFFF;
+  white-space: nowrap; pointer-events: none; opacity: 0; z-index: 30;
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(.22,1,.36,1);
+}
+.dv-dock-tip::after {
+  content: ''; position: absolute; left: 50%; bottom: -4.5px;
+  width: 8px; height: 8px; background: #181818;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  transform: translateX(-50%) rotate(45deg);
+}
+.dv-dock-dot:hover .dv-dock-tip,
+.dv-dock-dot:focus-visible .dv-dock-tip,
+.dv-dock-3d:hover .dv-dock-tip,
+.dv-dock-3d:focus-visible .dv-dock-tip {
+  opacity: 1; transform: translateX(-50%) translateY(0);
+}
+.dv-dock-dot.f-albedo .dv-dock-thumb img { filter: brightness(1.12) contrast(0.92) saturate(1.1); }
+.dv-dock-dot.f-normal .dv-dock-thumb img { filter: hue-rotate(210deg) saturate(2.6) contrast(1.15) brightness(0.95); }
+.dv-dock-dot.f-rough .dv-dock-thumb img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
+.dv-dock-dot.f-ao .dv-dock-thumb img { filter: grayscale(1) contrast(2.1) brightness(1.05); }
 .dv-img-stage.f-albedo img { filter: brightness(1.1) contrast(0.92) saturate(1.08); }
 .dv-img-stage.f-normal img { filter: hue-rotate(210deg) saturate(2.5) contrast(1.15); }
 .dv-img-stage.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
@@ -2955,8 +2996,9 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
           <button type="button" class="dv-stage-nav is-next" id="dv-slide-next" aria-label="下一张"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
           <div class="dv-stage" id="dv-stage"></div>
           <div class="dv-media-dock" id="dv-media-dock" role="toolbar" aria-label="预览与贴图切换">
-            <button type="button" class="dv-dock-3d" id="dv-3d-btn" title="开启 3D 预览" aria-label="开启 3D 预览" aria-pressed="false">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg>
+            <button type="button" class="dv-dock-3d" id="dv-3d-btn" aria-label="开启 3D 预览" aria-pressed="false">
+              <span class="dv-dock-3d-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg></span>
+              <span class="dv-dock-tip" id="dv-3d-tip" aria-hidden="true">开启 3D 预览</span>
             </button>
             <span class="dv-dock-div" aria-hidden="true"></span>
             <div class="dv-dock-dots" id="dv-dock-dots" role="tablist" aria-label="材质通道缩略图"></div>
@@ -7987,26 +8029,28 @@ function navTo(page, params) {
 
   var DV_MAP_ORDER = ['render', 'albedo', 'normal', 'rough', 'ao'];
   var DV_MAP_META = {
-    render: { ch: 0, wire: false, label2d: '主视图', title: '主视图 / PBR' },
-    albedo: { ch: 1, wire: false, label2d: 'BaseColor', title: 'BaseColor 贴图', cls: 'f-albedo' },
-    normal: { ch: 3, wire: false, label2d: 'Normal', title: 'Normal 法线贴图', cls: 'f-normal' },
-    rough: { ch: 2, wire: false, label2d: 'Roughness', title: 'Roughness 粗糙度贴图', cls: 'f-rough' },
-    ao: { ch: 4, wire: false, label2d: 'AO', title: 'AO 环境光遮蔽', cls: 'f-ao' }
+    render: { ch: 0, wire: false, label2d: '主视图', title: '综合 PBR' },
+    albedo: { ch: 1, wire: false, label2d: 'BaseColor', title: 'BaseColor 固有色', cls: 'f-albedo' },
+    normal: { ch: 3, wire: false, label2d: 'Normal', title: 'Normal 法线', cls: 'f-normal' },
+    rough: { ch: 2, wire: false, label2d: 'Roughness', title: 'Roughness 粗糙度', cls: 'f-rough' },
+    ao: { ch: 4, wire: false, label2d: 'AO', title: 'AO 环境遮蔽', cls: 'f-ao' }
   };
   var DV_CUBE_SVG_LG = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg>';
   var dvMediaSt = { mapKey: 'render', threeMode: false, threeState: 'idle', vmode: 'webgl', sources: null, asset: null };
 
   function getAssetPreviewSources(it) {
     var m = it.mesh || null;
+    var cr = it.channelRenders || null;
     var mm = it.materialMaps || null;
     var fallbackImg = (m && m.url && m.url.indexOf('peach') !== -1) ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg';
     var render = it.image || fallbackImg;
     var renderHi = it.origOpaque ? render : getAssetHiResUrl(it, 1200);
     var renderLb = getAssetHiResUrl(it, 2000);
-    var albedo = (m && m.albedo) || (mm && (mm.albedo || mm.baseColor)) || '';
-    var normal = (m && m.normal) || (mm && mm.normal) || '';
-    var rough = (m && m.roughness) || (mm && mm.roughness) || '';
-    var ao = (m && m.ao) || (mm && mm.ao) || '';
+    // Prefer model-mapped secondary renders; use flat maps only for tiling PBR materials (never raw UV sheets on 3D models)
+    var albedo = (cr && cr.albedo) || (!cr && mm && (mm.albedo || mm.baseColor)) || '';
+    var normal = (cr && cr.normal) || (!cr && mm && mm.normal) || '';
+    var rough = (cr && cr.roughness) || (!cr && mm && mm.roughness) || '';
+    var ao = (cr && cr.ao) || (!cr && mm && mm.ao) || '';
     return {
       render: render,
       renderHi: renderHi || render,
@@ -8015,6 +8059,8 @@ function navTo(page, params) {
       normal: normal,
       rough: rough,
       ao: ao,
+      isModelPasses: Boolean(cr),
+      isFlatMaterial: Boolean(!cr && mm),
       hasRealMaps: Boolean(albedo || normal || rough || ao),
       hasReal3d: Boolean(it.glbUrl || it.materialMaps || it.mesh || TURNTABLE_ASSETS[it.id])
     };
@@ -8032,6 +8078,7 @@ function navTo(page, params) {
   function renderDvDockDots(it, srcs) {
     var dots = document.getElementById('dv-dock-dots');
     if (!dots) return;
+    var imgCls = srcs.isFlatMaterial ? 'is-flat-map' : '';
     var items = [
       { key: 'render', img: srcs.render, cls: '', title: DV_MAP_META.render.title },
       { key: 'albedo', img: srcs.albedo || srcs.render, cls: srcs.albedo ? '' : 'f-albedo', title: DV_MAP_META.albedo.title },
@@ -8041,8 +8088,9 @@ function navTo(page, params) {
     ];
     dots.innerHTML = items.map(function (g) {
       var act = dvMediaSt.mapKey === g.key;
-      return '<button type="button" class="dv-dock-dot' + (g.cls ? (' ' + g.cls) : '') + (act ? ' active' : '') + '" data-map-key="' + g.key + '" role="tab" aria-selected="' + String(act) + '" title="' + g.title + '" aria-label="' + g.title + '">' +
-        '<img src="' + g.img + '" alt="' + g.title + '" loading="lazy" />' +
+      return '<button type="button" class="dv-dock-dot' + (g.cls ? (' ' + g.cls) : '') + (act ? ' active' : '') + '" data-map-key="' + g.key + '" role="tab" aria-selected="' + String(act) + '" aria-label="' + g.title + '">' +
+        '<span class="dv-dock-thumb"><img src="' + g.img + '"' + (imgCls ? (' class="' + imgCls + '"') : '') + ' alt="' + g.title + '" loading="lazy" /></span>' +
+        '<span class="dv-dock-tip" aria-hidden="true">' + g.title + '</span>' +
       '</button>';
     }).join('');
     dots.querySelectorAll('[data-map-key]').forEach(function (btn) {
@@ -8066,8 +8114,9 @@ function navTo(page, params) {
       btn3d.classList.toggle('active', dvMediaSt.threeMode);
       btn3d.setAttribute('aria-pressed', String(dvMediaSt.threeMode));
       var tip = dvMediaSt.threeMode ? '退出 3D 预览' : '开启 3D 预览';
-      btn3d.setAttribute('title', tip);
       btn3d.setAttribute('aria-label', tip);
+      var tipEl = document.getElementById('dv-3d-tip');
+      if (tipEl) tipEl.textContent = tip;
     }
     var modeSeg = document.getElementById('dv-mode-seg');
     if (modeSeg) modeSeg.classList.toggle('show', Boolean(dvMediaSt.threeMode && dvMediaSt.threeState === 'loaded' && TURNTABLE_ASSETS[it.id]));
@@ -8142,7 +8191,7 @@ function navTo(page, params) {
     var imgSrc = realMapUrl || (key === 'render' ? srcs.renderHi : srcs.render);
     var fallbackSrc = realMapUrl || srcs.render;
     var lbSrc = realMapUrl || srcs.renderLb;
-    var cls = 'dv-img-stage' + (realMapUrl ? ' is-map' : (DV_MAP_META[key].cls ? (' ' + DV_MAP_META[key].cls) : ''));
+    var cls = 'dv-img-stage' + ((srcs.isFlatMaterial && realMapUrl) ? ' is-map' : ((!realMapUrl && DV_MAP_META[key].cls) ? (' ' + DV_MAP_META[key].cls) : ''));
     stage.innerHTML = '<div class="' + cls + '"><img src="' + fallbackSrc + '" alt="' + it.title + '" tabindex="0" role="button"/></div>';
     var img = stage.querySelector('img');
     if (imgSrc && imgSrc !== fallbackSrc) {
