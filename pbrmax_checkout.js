@@ -9,9 +9,8 @@
   var directBuyItem = null;
   var cartTab = 'pay';
   var checkoutSelectedProj = '';
-  var checkoutNewProjOpen = false;
-  var checkoutNewProjName = '';
   var checkoutProjErr = '';
+  var activeModalEscHandler = null;
   var DEFAULT_ENT_PROJECTS = [
     { id: 'proj-tang-ue5', name: '唐代雨后废墟', engine: '', status: 'active', createdAt: '2026-12-08' },
     { id: 'proj-xianxia-ue5', name: '仙侠新项目', engine: '', status: 'active', createdAt: '2026-12-18' }
@@ -404,7 +403,7 @@
     s.id = 'pbrmax-co-styles';
     s.textContent = [
       '.pco-ov{position:fixed;inset:0;z-index:99985;background:transparent;display:flex;justify-content:flex-end;font-family:"PingFang SC","Geist","Microsoft YaHei",system-ui,sans-serif;color:#FFFFFF;}',
-      '.pco-ov.center{background:rgba(0,0,0,0.72);justify-content:center;align-items:center;padding:24px;}',
+      '.pco-ov.center{z-index:99992;background:rgba(0,0,0,0.72);justify-content:center;align-items:center;padding:24px;}',
       '@keyframes pcoSlideIn{from{transform:translate3d(100%,0,0);}to{transform:translate3d(0,0,0);}}',
       '.pco-drawer{width:100%;max-width:460px;height:100%;background:var(--drawer-bg,#141414);border-left:none;display:flex;flex-direction:column;box-shadow:-20px 0 48px rgba(0,0,0,0.55);transform:translate3d(0,0,0);will-change:transform;contain:layout paint;animation:pcoSlideIn 220ms cubic-bezier(0.22,1,0.36,1);}',
       '.pco-drawer.no-anim{animation:none !important;}',
@@ -440,8 +439,8 @@
       '.pco-dlg>*{flex-shrink:0;}',
       '.pco-dlg-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;}',
       '.pco-dlg-title{margin:0;font-size:19px;font-weight:700;color:#111111;letter-spacing:-0.02em;line-height:1.25;}',
-      '.pco-dlg-x{width:32px;height:32px;border-radius:999px;border:0;background:#F0F0F0;color:#666666;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background 130ms,color 130ms;}',
-      '.pco-dlg-x:hover{background:#E6E6E6;color:#111111;}',
+      '.pco-dlg-x{width:28px;height:28px;margin:-4px -6px 0 0;border-radius:6px;border:0;background:transparent;color:#767676;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:color 130ms;}',
+      '.pco-dlg-x:hover{background:transparent;color:#111111;}',
       '.pco-dlg-asset{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:#F7F7F7;border:1px solid #E4E4E4;}',
       '.pco-dlg-thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;background:#161616;flex-shrink:0;display:flex;align-items:center;justify-content:center;}',
       '.pco-dlg-thumb img{width:100%;height:100%;object-fit:contain;padding:3px;display:block;}',
@@ -514,13 +513,23 @@
       '.pco-proj-pill:disabled{background:#1A1A1A;color:#5E5E5E;cursor:not-allowed;}',
       '.pco-proj-pill.add{background:#222222;color:#2FB1FF;font-weight:500;}',
       '.pco-proj-pill.add:hover{background:#2E2E2E;color:#55C9FF;}',
-      '.pco-proj-new-row{display:flex;align-items:center;gap:8px;}',
-      '.pco-proj-in{flex:1;min-width:0;height:36px;padding:0 14px;border-radius:999px;border:none;background:#202020;color:#FFFFFF;font-size:12.5px;outline:none;box-shadow:inset 0 0 0 1px transparent;transition:background 130ms,box-shadow 130ms;}',
-      '.pco-proj-in::placeholder{color:#787878;}',
-      '.pco-proj-in:focus{background:#252525;box-shadow:inset 0 0 0 1px rgba(85,201,255,0.52);}',
-      '.pco-proj-ok{height:36px;padding:0 16px;border-radius:999px;border:none;background:#FFFFFF;color:#000000;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background 130ms;}',
-      '.pco-proj-ok:hover{background:#E5E5E5;}',
       '.pco-proj-err{font-size:11.5px;color:#FE6E6E;line-height:1.4;}',
+      '.pco-np-dlg{width:min(480px,94vw);border-radius:20px;border:1px solid #E4E4E4;background:#FFFFFF;color:#111111;box-shadow:0 32px 96px rgba(0,0,0,0.56);display:flex;flex-direction:column;overflow:hidden;}',
+      '.pco-np-hd{padding:22px 26px 18px;border-bottom:1px solid #EAEAEA;background:#FFFFFF;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}',
+      '.pco-np-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#0A6EB0;letter-spacing:0.01em;margin-bottom:6px;line-height:1.2;}',
+      '.pco-np-title{margin:0;font-size:20px;font-weight:700;color:#111111;letter-spacing:-0.02em;line-height:1.25;}',
+      '.pco-np-sub{margin:6px 0 0;font-size:12.5px;color:#666666;line-height:1.55;}',
+      '.pco-np-bd{padding:20px 26px 22px;background:#FFFFFF;display:flex;flex-direction:column;gap:8px;}',
+      '.pco-np-lbl{font-size:12.5px;font-weight:600;color:#111111;}',
+      '.pco-np-in{width:100%;height:42px;padding:0 14px;border-radius:12px;border:1px solid #D4D4D4;background:#FFFFFF;color:#111111;font-size:13.5px;outline:none;transition:border-color 130ms ease;}',
+      '.pco-np-in::placeholder{color:#8C8C8C;}',
+      '.pco-np-in:focus{border-color:#2FB1FF;}',
+      '.pco-np-err{font-size:12px;color:#D92D20;font-weight:500;line-height:1.4;}',
+      '.pco-np-ft{padding:15px 26px 18px;border-top:1px solid #EAEAEA;background:#FFFFFF;display:flex;align-items:center;justify-content:flex-end;gap:12px;}',
+      '.pco-np-cancel{height:38px;padding:0 16px;border-radius:999px;border:none;background:transparent;color:#666666;font-size:13.5px;font-weight:500;cursor:pointer;transition:background 130ms,color 130ms;}',
+      '.pco-np-cancel:hover{background:#F5F5F5;color:#111111;}',
+      '.pco-np-submit{height:38px;padding:0 22px;border-radius:999px;border:none;background:#111111;color:#FFFFFF;font-size:13.5px;font-weight:600;cursor:pointer;transition:opacity 130ms;}',
+      '.pco-np-submit:hover{opacity:0.86;}',
       '.pco-list-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 2px;}',
       '.pco-list-hd-t{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#8E8E8E;min-width:0;}',
       '.pco-list-hd-dot{width:6px;height:6px;border-radius:50%;background:#2FB1FF;flex-shrink:0;}',
@@ -579,10 +588,16 @@
     } catch (_) {}
   }
 
+  function notifyModal(isOpen) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'pbrmax-co-modal-state', open: Boolean(isOpen) }, '*');
+      }
+    } catch (_) {}
+  }
+
   function resetCheckoutProjState() {
     checkoutSelectedProj = '';
-    checkoutNewProjOpen = false;
-    checkoutNewProjName = '';
     checkoutProjErr = '';
   }
 
@@ -595,8 +610,90 @@
   }
 
   function closeModal() {
+    if (activeModalEscHandler) {
+      document.removeEventListener('keydown', activeModalEscHandler);
+      activeModalEscHandler = null;
+    }
     var el = document.getElementById('pbrmax-co-modal-ov');
     if (el) el.remove();
+    notifyModal(false);
+  }
+
+  function openNewProjectModal(opts) {
+    ensureStyles();
+    closeModal();
+    var shieldSvg = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="pco-np-shd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#pco-np-shd)"/></svg>';
+    var ov = document.createElement('div');
+    ov.id = 'pbrmax-co-modal-ov';
+    ov.className = 'pco-ov center';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'pco-np-title');
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
+    ov.innerHTML = '<div class="pco-np-dlg">' +
+      '<div class="pco-np-hd">' +
+        '<div>' +
+          '<div class="pco-np-kicker">' + shieldSvg + '<span>企业项目管理</span></div>' +
+          '<h2 class="pco-np-title" id="pco-np-title">新增商用项目</h2>' +
+          '<p class="pco-np-sub">新增项目免审核，创建后即可在结账或跨项目购买授权时绑定；已签发电子授权书的历史项目仍受锁定保护。</p>' +
+        '</div>' +
+        '<button type="button" class="pco-dlg-x" id="pco-np-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
+      '</div>' +
+      '<form id="pco-np-form" style="margin:0;display:flex;flex-direction:column">' +
+        '<div class="pco-np-bd">' +
+          '<label class="pco-np-lbl" for="pco-np-name">项目名称 *</label>' +
+          '<input id="pco-np-name" class="pco-np-in" type="text" maxlength="48" placeholder="例如：赛博古城" autocomplete="off" />' +
+          '<div id="pco-np-err" class="pco-np-err" hidden></div>' +
+        '</div>' +
+        '<div class="pco-np-ft">' +
+          '<button type="button" class="pco-np-cancel" id="pco-np-cancel">取消</button>' +
+          '<button type="submit" class="pco-np-submit">创建项目</button>' +
+        '</div>' +
+      '</form>' +
+    '</div>';
+    document.body.appendChild(ov);
+    notifyModal(true);
+    activeModalEscHandler = function (e) {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closeModal();
+      }
+    };
+    document.addEventListener('keydown', activeModalEscHandler);
+    var inp = ov.querySelector('#pco-np-name');
+    var err = ov.querySelector('#pco-np-err');
+    var form = ov.querySelector('#pco-np-form');
+    ov.querySelector('#pco-np-close').onclick = closeModal;
+    ov.querySelector('#pco-np-cancel').onclick = closeModal;
+    if (inp) {
+      inp.oninput = function () {
+        if (err) { err.hidden = true; err.textContent = ''; }
+      };
+      setTimeout(function () { inp.focus(); }, 30);
+    }
+    if (form) {
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        var val = String((inp && inp.value) || '').trim();
+        if (!val) {
+          if (err) { err.textContent = '请输入项目名称'; err.hidden = false; }
+          if (inp) inp.focus();
+          return;
+        }
+        var res = addEnterpriseProject({ name: val });
+        if (!res.ok) {
+          if (err) { err.textContent = res.error || '创建失败'; err.hidden = false; }
+          if (inp) inp.focus();
+          return;
+        }
+        closeModal();
+        if (opts && typeof opts.onCreated === 'function') {
+          opts.onCreated(res);
+        } else {
+          toast(res.existed ? ('已选择已有项目「' + res.project.name + '」') : ('已新增商用项目「' + res.project.name + '」'));
+        }
+      };
+    }
   }
 
   function openCart(preserveDirect, instant, silent) {
@@ -629,8 +726,7 @@
     var presetProj = String((opts && opts.presetProject) || '').trim();
     var createNew = Boolean(opts && opts.createNewProject);
     resetCheckoutProjState();
-    if (createNew) checkoutNewProjOpen = true;
-    else if (presetProj) checkoutSelectedProj = presetProj;
+    if (!createNew && presetProj) checkoutSelectedProj = presetProj;
     directBuyItem = {
       id: item.id,
       name: item.name,
@@ -648,6 +744,16 @@
       _createNewProject: createNew
     };
     openCart(true);
+    if (createNew) {
+      openNewProjectModal({
+        onCreated: function (res) {
+          checkoutSelectedProj = res.project.name;
+          checkoutProjErr = '';
+          renderDrawer();
+          toast(res.existed ? ('已选择已有项目「' + res.project.name + '」') : ('已新增商用项目「' + res.project.name + '」'));
+        }
+      });
+    }
   }
 
   function calcTotals(items, st) {
@@ -749,17 +855,11 @@
         });
       }
       var availProjs = activeProjs.filter(function (p) { return !projectHasConflict(p.name); });
-      if (!checkoutNewProjOpen) {
-        if (checkoutSelectedProj && (!activeProjs.some(function (p) { return p.name === checkoutSelectedProj; }) || projectHasConflict(checkoutSelectedProj))) {
-          checkoutSelectedProj = '';
-        }
-        if (!checkoutSelectedProj) {
-          if (availProjs.length) {
-            checkoutSelectedProj = availProjs[0].name;
-          } else {
-            checkoutNewProjOpen = true;
-          }
-        }
+      if (checkoutSelectedProj && (!activeProjs.some(function (p) { return p.name === checkoutSelectedProj; }) || projectHasConflict(checkoutSelectedProj))) {
+        checkoutSelectedProj = '';
+      }
+      if (!checkoutSelectedProj && availProjs.length) {
+        checkoutSelectedProj = availProjs[0].name;
       }
       var shieldSvg = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="pco-ent-sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#pco-ent-sh)"/></svg>';
       projFieldHtml = '<div class="pco-proj-card-box">' +
@@ -772,19 +872,13 @@
         '<div class="pco-proj-pills">' +
           activeProjs.map(function (p) {
             var conflict = Boolean(projectHasConflict(p.name));
-            var isAct = !checkoutNewProjOpen && checkoutSelectedProj === p.name;
+            var isAct = checkoutSelectedProj === p.name;
             return '<button type="button" class="pco-proj-pill' + (isAct ? ' active' : '') + '" data-pco-pick-proj="' + escHtml(p.name) + '"' + (conflict ? ' disabled title="该项目已拥有当前资产授权"' : '') + '>' +
               escHtml(p.name) + (conflict ? ' · 已授权' : '') +
             '</button>';
           }).join('') +
-          '<button type="button" class="pco-proj-pill add" id="pco-toggle-new-proj">' + (checkoutNewProjOpen ? '收起新建' : '＋ 新建项目') + '</button>' +
+          '<button type="button" class="pco-proj-pill add" id="pco-toggle-new-proj">＋ 新建项目</button>' +
         '</div>' +
-        (checkoutNewProjOpen
-          ? '<div class="pco-proj-new-row">' +
-              '<input id="pco-new-proj-in" class="pco-proj-in" type="text" value="' + escHtml(checkoutNewProjName) + '" placeholder="输入新项目名称，如：赛博古城" />' +
-              '<button type="button" class="pco-proj-ok" id="pco-create-proj-btn">确定</button>' +
-            '</div>'
-          : '') +
         (checkoutProjErr ? '<div class="pco-proj-err" id="pco-proj-err">' + escHtml(checkoutProjErr) + '</div>' : '<div class="pco-proj-err" id="pco-proj-err" hidden></div>') +
         '<div style="font-size:11px;color:#7C7C7C;line-height:1.45">签发后即锁定项目归属；若用于其他项目，需另行购买该项目的商用授权。</div>' +
       '</div>';
@@ -806,7 +900,7 @@
           '</button>'
         : '';
       if (needsEntProj) {
-        var projDisplay = checkoutNewProjOpen ? (String(checkoutNewProjName || '').trim() || '新建项目') : (checkoutSelectedProj || '待选项目');
+        var projDisplay = checkoutSelectedProj || '待选项目';
         listHdHtml = '<div class="pco-list-hd">' +
           '<div class="pco-list-hd-t">' +
             '<span class="pco-list-hd-dot"></span>' +
@@ -865,7 +959,6 @@
       b.onclick = function () {
         if (b.disabled) return;
         checkoutSelectedProj = b.getAttribute('data-pco-pick-proj') || '';
-        checkoutNewProjOpen = false;
         checkoutProjErr = '';
         renderDrawer();
       };
@@ -873,56 +966,14 @@
     var toggleNewProjBtn = box.querySelector('#pco-toggle-new-proj');
     if (toggleNewProjBtn) {
       toggleNewProjBtn.onclick = function () {
-        checkoutNewProjOpen = !checkoutNewProjOpen;
-        checkoutProjErr = '';
-        renderDrawer();
-        if (checkoutNewProjOpen) {
-          var npIn = box.querySelector('#pco-new-proj-in');
-          if (npIn) npIn.focus();
-        }
-      };
-    }
-    var newProjIn = box.querySelector('#pco-new-proj-in');
-    if (newProjIn) {
-      newProjIn.oninput = function () {
-        checkoutNewProjName = newProjIn.value;
-        checkoutProjErr = '';
-        var errEl = box.querySelector('#pco-proj-err');
-        if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
-        var hdProj = box.querySelector('#pco-list-hd-proj');
-        if (hdProj) hdProj.textContent = '「' + (String(newProjIn.value || '').trim() || '新建项目') + '」';
-      };
-      newProjIn.onkeydown = function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          var cBtn = box.querySelector('#pco-create-proj-btn');
-          if (cBtn) cBtn.click();
-        }
-      };
-    }
-    var createProjBtn = box.querySelector('#pco-create-proj-btn');
-    if (createProjBtn) {
-      createProjBtn.onclick = function () {
-        var nameVal = String(checkoutNewProjName || '').trim();
-        if (!nameVal) {
-          checkoutProjErr = '请输入新项目名称';
-          renderDrawer();
-          var np = box.querySelector('#pco-new-proj-in');
-          if (np) np.focus();
-          return;
-        }
-        var res = addEnterpriseProject({ name: nameVal });
-        if (!res.ok) {
-          checkoutProjErr = res.error || '新建项目失败';
-          renderDrawer();
-          return;
-        }
-        checkoutSelectedProj = res.project.name;
-        checkoutNewProjOpen = false;
-        checkoutNewProjName = '';
-        checkoutProjErr = '';
-        renderDrawer();
-        toast(res.existed ? ('已选择已有项目「' + res.project.name + '」') : ('已新建项目「' + res.project.name + '」'));
+        openNewProjectModal({
+          onCreated: function (res) {
+            checkoutSelectedProj = res.project.name;
+            checkoutProjErr = '';
+            renderDrawer();
+            toast(res.existed ? ('已选择已有项目「' + res.project.name + '」') : ('已新增商用项目「' + res.project.name + '」'));
+          }
+        });
       };
     }
     var topupBtn = box.querySelector('#pco-go-topup');
@@ -1008,14 +1059,10 @@
         var certEligibleNow = calc.items.filter(function (x) { return !x.noCertificate; });
         var chosenProj = '';
         if (isEnt && certEligibleNow.length) {
-          var liveNpIn = box.querySelector('#pco-new-proj-in');
-          var liveTyped = liveNpIn ? String(liveNpIn.value || '').trim() : String(checkoutNewProjName || '').trim();
-          chosenProj = checkoutNewProjOpen ? liveTyped : String(checkoutSelectedProj || '').trim();
+          chosenProj = String(checkoutSelectedProj || '').trim();
           if (!chosenProj) {
-            checkoutProjErr = '请选择或新建本次采购归属的商业项目';
+            checkoutProjErr = '请选择或点击「＋ 新建项目」创建本次采购归属的商用项目';
             renderDrawer();
-            var focusEl = box.querySelector('#pco-new-proj-in');
-            if (focusEl) focusEl.focus();
             return;
           }
           var existingCerts = loadCerts(true);
@@ -1222,7 +1269,7 @@
           '<h3 class="pco-dlg-title" style="font-size:20px">' + titleTxt + '</h3>' +
           '<div style="font-size:12.5px;color:#666666;margin-top:4px">' + subTxt + '</div>' +
         '</div>' +
-        '<button type="button" class="pco-dlg-x" id="pco-m-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
+        '<button type="button" class="pco-dlg-x" id="pco-m-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
       assetBandHtml +
       '<div class="pco-cert-grid">' +
@@ -1248,6 +1295,7 @@
       '</div>' +
     '</div>';
     document.body.appendChild(ov);
+    notifyModal(true);
 
     ov.querySelector('#pco-m-close').onclick = closeModal;
     var closeFtBtn = ov.querySelector('#pco-m-close-ft');
@@ -1314,7 +1362,7 @@
           '<div class="pco-cert-kicker"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-ip" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-ip)"/></svg><span>PBRMAX · IP 商用签约咨询</span></div>' +
           '<h3 class="pco-dlg-title">IP 典藏 · 项目授权咨询</h3>' +
         '</div>' +
-        '<button type="button" class="pco-dlg-x" id="pco-ip-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button>' +
+        '<button type="button" class="pco-dlg-x" id="pco-ip-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
       '<div class="pco-dlg-asset">' +
         '<div class="pco-dlg-thumb">' + (thumbSrc ? ('<img src="' + thumbSrc + '" alt="" onerror="this.style.display=\'none\'" />') : '<span style="color:#666;font-size:11px">IP</span>') + '</div>' +
@@ -1347,6 +1395,7 @@
       '</div>' +
     '</div>';
     document.body.appendChild(ov);
+    notifyModal(true);
     ov.querySelector('#pco-ip-close').onclick = closeModal;
     ov.querySelector('#pco-ip-cancel').onclick = closeModal;
     ov.querySelector('#pco-ip-sub').onclick = function () {
@@ -1569,7 +1618,7 @@
           '<h3 class="pco-dlg-title">' + (isPush ? '选择本次推送归属项目' : '选择本次下载归属项目') + '</h3>' +
           '<div style="font-size:12.5px;color:#666666;margin-top:4px">企业商用资产按项目溯源，本次导出清单将写入所选项目电子授权书编号。</div>' +
         '</div>' +
-        '<button type="button" class="pco-dlg-x" id="pco-dlp-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
+        '<button type="button" class="pco-dlg-x" id="pco-dlp-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
       '<div class="pco-dlg-asset">' +
         '<div class="pco-dlg-thumb">' + (thumbSrc ? ('<img src="' + escHtml(thumbSrc) + '" alt="" onerror="this.style.display=\'none\'">') : '<span style="color:#666;font-size:11px">3D</span>') + '</div>' +
@@ -1622,6 +1671,7 @@
       '</div>' +
     '</div>';
     document.body.appendChild(ov);
+    notifyModal(true);
 
     ov.querySelector('#pco-dlp-close').onclick = closeModal;
     ov.querySelector('#pco-dlp-cancel').onclick = closeModal;
@@ -1671,6 +1721,7 @@
     getOwnedItems: loadOwned,
     getEnterpriseProjects: loadEnterpriseProjects,
     addEnterpriseProject: addEnterpriseProject,
+    openNewProjectModal: openNewProjectModal,
     setEnterpriseProjectStatus: setEnterpriseProjectStatus,
     getAssetCertificates: getAssetCertificates,
     getAssetLicensedProjects: getAssetLicensedProjects,

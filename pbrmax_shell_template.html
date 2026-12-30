@@ -918,6 +918,7 @@ body.topbar-light .ud-sec-label {
 .float-dock.drawer-shifted { transform: translate3d(calc(-1 * min(100vw, 460px)), -50%, 0); }
 /* while a page shows its full-screen picture viewer (it reports 'pbrmax-lightbox-state'), the shell steps aside */
 .is-lightbox .app-topbar, .is-lightbox .float-dock { display: none !important; }
+body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
 .fd-btn {
   position: relative; width: 34px; height: 34px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
@@ -2505,6 +2506,7 @@ body.topbar-light .ud-sec-label {
     setUserMenuOpen(false);
     // a full-screen picture viewer never survives a page change
     document.documentElement.classList.remove('is-lightbox');
+    document.body.classList.remove('co-modal-open');
     // Show floating utility capsule ONLY on Tab 1 (资产库 / discover)
     var dockEl = document.getElementById('float-dock');
     if (dockEl) dockEl.style.display = frame.name === 'discover' ? 'flex' : 'none';
@@ -2622,6 +2624,10 @@ body.topbar-light .ud-sec-label {
     }
     if(message.type === 'pbrmax-lightbox-state') {
       document.documentElement.classList.toggle('is-lightbox', Boolean(message.open));
+      return;
+    }
+    if(message.type === 'pbrmax-co-modal-state') {
+      document.body.classList.toggle('co-modal-open', Boolean(message.open));
       return;
     }
     if(message.type === 'pbrmax-workshop-screen') {
