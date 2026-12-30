@@ -2775,15 +2775,15 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
   // Dynamic Recent Items (persisted in localStorage['pbrmax.recent.v1'])
   function recentKey(){return 'pbrmax.recent.v1.'+activeSpace;}
   var DEFAULT_RECENT = [
-    { title: '雕花石灯塔', type: '3D模型', image: 'assets/lantern_rakszo/lantern.jpg', page: 'discover', assetId: 'ast-004' },
+    { title: '雕花石灯塔', type: '3D模型', image: 'assets/lantern_rakszo/lantern.png', page: 'discover', assetId: 'ast-004' },
     { title: '鲜切水蜜桃', type: '3D模型', image: 'assets/peach/Peach.jpg', page: 'discover', assetId: 'ast-013' }
   ];
   function healRecentImg(src) {
     return typeof src === 'string' ? src : '';
   }
   function resolveRecentThumb(it) {
-    if (it && it.assetId === 'ast-004' && (!it.image || String(it.image).indexOf('assets/rock/') !== -1)) {
-      return 'assets/lantern_rakszo/lantern.jpg';
+    if (it && it.assetId === 'ast-004' && (!it.image || String(it.image).indexOf('assets/rock/') !== -1 || String(it.image).indexOf('lantern_rakszo/lantern.jpg') !== -1)) {
+      return 'assets/lantern_rakszo/lantern.png';
     }
     if (it.image) return healRecentImg(it.image);
     if (!it.assetId) return '';
@@ -2798,7 +2798,7 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
       var live = cw && cw.PBRMAX_LIVE_MEDIA && cw.PBRMAX_LIVE_MEDIA.members;
       if (live && live[it.assetId] && live[it.assetId].cover) return live[it.assetId].cover;
     } catch (_) {}
-    if (it.assetId === 'ast-004') return 'assets/lantern_rakszo/lantern.jpg';
+    if (it.assetId === 'ast-004') return 'assets/lantern_rakszo/lantern.png';
     if (it.assetId === 'ast-013') return 'assets/peach/Peach.jpg';
     return '';
   }

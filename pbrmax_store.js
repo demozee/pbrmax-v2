@@ -63,7 +63,7 @@
       resolution: '4K PBR',
       formats: ['FBX', 'GLB', 'OBJ'],
       aspect: 1.0,
-      image: ASSETS_ROOT + 'lantern_rakszo/lantern.jpg',
+      image: ASSETS_ROOT + 'lantern_rakszo/lantern.png',
       glbUrl: ASSETS_ROOT + 'lantern_rakszo/lantern.glb',
       renderStyle: 'photo',
       palette: ['#6D6E68', '#4A4B46', '#161616'],

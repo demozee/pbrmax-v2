@@ -39,7 +39,7 @@
       { id: 'ast-013', name: '鲜切水蜜桃', image: 'assets/peach/Peach.jpg', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 36.8K 面', typeZh: '3D模型', certId: '', ownedAt: '2026-12-09 11:05', licenseType: 'personal', projectName: '个人非商业用途' }
     ],
     enterprise: [
-      { id: 'ast-004', name: '雕花石灯塔', image: 'assets/lantern_rakszo/lantern.jpg', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 120.3K 面', typeZh: '3D模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟' }
+      { id: 'ast-004', name: '雕花石灯塔', image: 'assets/lantern_rakszo/lantern.png', priceTier: 's', tierLabel: 'PBRMAX 扫描级', spec: '4K PBR · 120.3K 面', typeZh: '3D模型', certId: 'PBRMAX-CIP-2026-0041', ownedAt: '2026-12-08 14:22', licenseType: 'enterprise', projectName: '唐代雨后废墟' }
     ]
   };
 
@@ -56,7 +56,7 @@
       holderName: '深空互动娱乐有限公司',
       contact: '91310115MA1K48X92Q',
       projectName: '唐代雨后废墟',
-      items: [{ id: 'ast-004', name: '雕花石灯塔', image: 'assets/lantern_rakszo/lantern.jpg', priceTier: 's', paid: 100, tierLabel: 'PBRMAX 扫描级' }],
+      items: [{ id: 'ast-004', name: '雕花石灯塔', image: 'assets/lantern_rakszo/lantern.png', priceTier: 's', paid: 100, tierLabel: 'PBRMAX 扫描级' }],
       totalPaid: 100,
       hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
     }
@@ -78,10 +78,10 @@
     return arr.map(function (it) {
       if (!it) return it;
       var cur = it;
-      if (it.id === 'ast-004' && (String(it.image || '').indexOf('assets/rock/') !== -1 || it.name === '风化砂岩巨石')) {
+      if (it.id === 'ast-004' && (String(it.image || '').indexOf('assets/rock/') !== -1 || String(it.image || '').indexOf('lantern_rakszo/lantern.jpg') !== -1 || it.name === '风化砂岩巨石')) {
         cur = Object.assign({}, it, {
           name: '雕花石灯塔',
-          image: 'assets/lantern_rakszo/lantern.jpg',
+          image: 'assets/lantern_rakszo/lantern.png',
           spec: '4K PBR · 120.3K 面'
         });
       }
