@@ -303,7 +303,7 @@ a { color: inherit; text-decoration: none; }
         <div class="card">
           <div class="card-num">03 / CURATION</div>
           <h3 class="card-h">首页专题策展与精准流量</h3>
-          <p class="card-p">资产库首页常设「斑驳巷陌」「古寺彩塑」「今日限免」等精选专题，优质创作者作品直接获得首屏曝光，精准触达游戏、影视与数字孪生采购方。</p>
+          <p class="card-p">资产库首页常设「南方老街与卷帘商铺」「古寺彩塑」「今日限免」等精选专题，优质创作者作品直接获得首屏曝光，精准触达游戏、影视与数字孪生采购方。</p>
         </div>
       </div>
     </div>
