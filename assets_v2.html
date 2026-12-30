@@ -3321,7 +3321,12 @@ function navTo(page, params) {
         albedo: 'assets/material_981E00C18202/albedo_1k.jpg',
         normal: 'assets/material_981E00C18202/normal_1k.jpg',
         roughness: 'assets/material_981E00C18202/roughness_1k.jpg',
-        ao: 'assets/material_981E00C18202/ao_1k.jpg'
+        ao: 'assets/material_981E00C18202/ao_1k.jpg',
+        displacement: 'assets/material_981E00C18202/displacement_1k.jpg',
+        cavity: 'assets/material_981E00C18202/cavity_1k.jpg',
+        specular: 'assets/material_981E00C18202/specular_1k.jpg',
+        gloss: 'assets/material_981E00C18202/gloss_1k.jpg',
+        metallic: 'assets/material_981E00C18202/metallic_1k.jpg'
       },
       isFreeSample: false,
       isPresale: false,
@@ -8123,13 +8128,19 @@ function navTo(page, params) {
     }
   }
 
-  var DV_MAP_ORDER = ['render', 'albedo', 'normal', 'rough', 'ao'];
+  var DV_ALL_MAP_ORDER = ['render', 'albedo', 'normal', 'rough', 'ao', 'displacement', 'cavity', 'specular', 'gloss', 'metallic'];
+  var DV_DEFAULT_MAP_ORDER = ['render', 'albedo', 'normal', 'rough', 'ao'];
   var DV_MAP_META = {
     render: { ch: 0, wire: false, label2d: '主视图', title: '综合 PBR' },
     albedo: { ch: 1, wire: false, label2d: 'BaseColor', title: 'BaseColor 固有色', cls: 'f-albedo' },
     normal: { ch: 3, wire: false, label2d: 'Normal', title: 'Normal 法线', cls: 'f-normal' },
     rough: { ch: 2, wire: false, label2d: 'Roughness', title: 'Roughness 粗糙度', cls: 'f-rough' },
-    ao: { ch: 4, wire: false, label2d: 'AO', title: 'AO 环境遮蔽', cls: 'f-ao' }
+    ao: { ch: 4, wire: false, label2d: 'AO', title: 'AO 环境遮蔽', cls: 'f-ao' },
+    displacement: { ch: 0, wire: false, label2d: 'Displacement', title: 'Displacement 置换' },
+    cavity: { ch: 0, wire: false, label2d: 'Cavity', title: 'Cavity 凹槽' },
+    specular: { ch: 0, wire: false, label2d: 'Specular', title: 'Specular 高光' },
+    gloss: { ch: 0, wire: false, label2d: 'Gloss', title: 'Gloss 光泽度' },
+    metallic: { ch: 0, wire: false, label2d: 'Metallic', title: 'Metallic 金属度' }
   };
   var DV_CUBE_SVG_LG = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17.6l-2 -1.1v-2.5"/><path d="M4 10v-2.5l2 -1.1"/><path d="M10 4.1l2 -1.1l2 1.1"/><path d="M18 6.4l2 1.1v2.5"/><path d="M20 14v2.5l-2 1.12"/><path d="M14 19.9l-2 1.1l-2 -1.1"/><path d="M12 12l2 -1.1"/><path d="M18 8.6l2 -1.1"/><path d="M12 12l0 2.5"/><path d="M12 18.5l0 2.5"/><path d="M12 12l-2 -1.12"/><path d="M6 8.6l-2 -1.1"/></svg>';
   var dvMediaSt = { mapKey: 'render', threeMode: false, threeState: 'idle', vmode: 'webgl', sources: null, asset: null };
@@ -8142,21 +8153,35 @@ function navTo(page, params) {
     var render = it.image || fallbackImg;
     var renderHi = it.origOpaque ? render : getAssetHiResUrl(it, 1200);
     var renderLb = getAssetHiResUrl(it, 2000);
-    var albedo = (isTextureMode && mm && (mm.albedo || mm.baseColor)) || '';
-    var normal = (isTextureMode && mm && mm.normal) || '';
-    var rough = (isTextureMode && mm && mm.roughness) || '';
-    var ao = (isTextureMode && mm && mm.ao) || '';
+    var mapsByKey = {};
+    if (isTextureMode && mm) {
+      if (mm.albedo || mm.baseColor) mapsByKey.albedo = mm.albedo || mm.baseColor;
+      if (mm.normal) mapsByKey.normal = mm.normal;
+      if (mm.roughness) mapsByKey.rough = mm.roughness;
+      if (mm.ao) mapsByKey.ao = mm.ao;
+      if (mm.displacement) mapsByKey.displacement = mm.displacement;
+      if (mm.cavity) mapsByKey.cavity = mm.cavity;
+      if (mm.specular) mapsByKey.specular = mm.specular;
+      if (mm.gloss) mapsByKey.gloss = mm.gloss;
+      if (mm.metallic) mapsByKey.metallic = mm.metallic;
+    }
+    var realKeys = DV_ALL_MAP_ORDER.slice(1).filter(function (k) { return Boolean(mapsByKey[k]); });
+    var mapKeys = isTextureMode
+      ? (realKeys.length ? ['render'].concat(realKeys) : DV_DEFAULT_MAP_ORDER.slice())
+      : ['render'];
     return {
       render: render,
       renderHi: renderHi || render,
       renderLb: renderLb || render,
-      albedo: albedo,
-      normal: normal,
-      rough: rough,
-      ao: ao,
+      albedo: mapsByKey.albedo || '',
+      normal: mapsByKey.normal || '',
+      rough: mapsByKey.rough || '',
+      ao: mapsByKey.ao || '',
+      mapsByKey: mapsByKey,
+      mapKeys: mapKeys,
       isTextureMode: isTextureMode,
       isFlatMaterial: isTextureMode,
-      hasRealMaps: Boolean(albedo || normal || rough || ao),
+      hasRealMaps: realKeys.length > 0,
       hasReal3d: Boolean(!isTextureMode && (it.glbUrl || it.mesh || TURNTABLE_ASSETS[it.id]))
     };
   }
@@ -8177,13 +8202,17 @@ function navTo(page, params) {
       dots.innerHTML = '';
       return;
     }
-    var items = [
-      { key: 'render', img: srcs.render, cls: '', title: DV_MAP_META.render.title },
-      { key: 'albedo', img: srcs.albedo || srcs.render, cls: srcs.albedo ? '' : 'f-albedo', title: DV_MAP_META.albedo.title },
-      { key: 'normal', img: srcs.normal || srcs.render, cls: srcs.normal ? '' : 'f-normal', title: DV_MAP_META.normal.title },
-      { key: 'rough', img: srcs.rough || srcs.render, cls: srcs.rough ? '' : 'f-rough', title: DV_MAP_META.rough.title },
-      { key: 'ao', img: srcs.ao || srcs.render, cls: srcs.ao ? '' : 'f-ao', title: DV_MAP_META.ao.title }
-    ];
+    var keys = Array.isArray(srcs.mapKeys) ? srcs.mapKeys : DV_DEFAULT_MAP_ORDER;
+    var items = keys.map(function (k) {
+      var meta = DV_MAP_META[k] || { title: k, cls: '' };
+      var real = (k !== 'render' && srcs.mapsByKey && srcs.mapsByKey[k]) || '';
+      return {
+        key: k,
+        img: k === 'render' ? srcs.render : (real || srcs.render),
+        cls: (k !== 'render' && !real && meta.cls) ? meta.cls : '',
+        title: meta.title
+      };
+    });
     dots.innerHTML = items.map(function (g) {
       var act = dvMediaSt.mapKey === g.key;
       return '<button type="button" class="dv-dock-dot' + (g.cls ? (' ' + g.cls) : '') + (act ? ' active' : '') + '" data-map-key="' + g.key + '" role="tab" aria-selected="' + String(act) + '" aria-label="' + g.title + '">' +
@@ -8285,7 +8314,7 @@ function navTo(page, params) {
     st.ch = DV_MAP_META[key].ch;
     st.wire = DV_MAP_META[key].wire;
 
-    var realMapUrl = (key === 'albedo' && srcs.albedo) || (key === 'normal' && srcs.normal) || (key === 'rough' && srcs.rough) || (key === 'ao' && srcs.ao) || '';
+    var realMapUrl = (key !== 'render' && srcs.mapsByKey && srcs.mapsByKey[key]) || '';
     var imgSrc = realMapUrl || (key === 'render' ? srcs.renderHi : srcs.render);
     var fallbackSrc = realMapUrl || srcs.render;
     var lbSrc = realMapUrl || srcs.renderLb;
@@ -8975,15 +9004,17 @@ function navTo(page, params) {
     var dvPrevBtn = document.getElementById('dv-slide-prev');
     var dvNextBtn = document.getElementById('dv-slide-next');
     if (dvPrevBtn) dvPrevBtn.onclick = function () {
-      if (!dvMediaSt.isTextureMode) return;
-      var idx = DV_MAP_ORDER.indexOf(dvMediaSt.mapKey);
-      var prev = DV_MAP_ORDER[(idx - 1 + DV_MAP_ORDER.length) % DV_MAP_ORDER.length];
+      if (!dvMediaSt.isTextureMode || !dvMediaSt.sources) return;
+      var order = dvMediaSt.sources.mapKeys || DV_DEFAULT_MAP_ORDER;
+      var idx = order.indexOf(dvMediaSt.mapKey);
+      var prev = order[(idx - 1 + order.length) % order.length];
       selectDvMap(prev);
     };
     if (dvNextBtn) dvNextBtn.onclick = function () {
-      if (!dvMediaSt.isTextureMode) return;
-      var idx = DV_MAP_ORDER.indexOf(dvMediaSt.mapKey);
-      var next = DV_MAP_ORDER[(idx + 1) % DV_MAP_ORDER.length];
+      if (!dvMediaSt.isTextureMode || !dvMediaSt.sources) return;
+      var order = dvMediaSt.sources.mapKeys || DV_DEFAULT_MAP_ORDER;
+      var idx = order.indexOf(dvMediaSt.mapKey);
+      var next = order[(idx + 1) % order.length];
       selectDvMap(next);
     };
     document.querySelectorAll('[data-env]').forEach(function (b) {
