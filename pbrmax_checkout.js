@@ -704,7 +704,7 @@
       var typeSub = isInq
         ? (it.typeZh || 'IP 典藏')
         : (it.noCertificate
-          ? ((it.typeZh || '3D模型') + ' · 含 AI · 无授权证书')
+          ? ((it.typeZh || '3D模型') + ' · 含 AI · 无电子授权书')
           : ((it.typeZh || '3D模型') + (it.isDailyFree && !isEnt ? ' · 限免' : '')));
       var priceTag = isInq
         ? '<span style="font-size:12px;color:#A1A1A1;font-weight:500">单独咨询</span>'
@@ -954,7 +954,7 @@
             ? it.fixedPrice
             : (window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, 'enterprise') || 0);
           entTotal += ep;
-          return (idx + 1) + '. ' + it.name + (it.noCertificate ? ' — 含 AI 统一单价（无授权证书） ' : ' — 企业商用授权 ') + ep + ' 积分';
+          return (idx + 1) + '. ' + it.name + (it.noCertificate ? ' — 含 AI 统一单价（无电子授权书） ' : ' — 企业商用授权 ') + ep + ' 积分';
         });
         var content = 'PBRMAX 企业采购清单\n生成时间：' + nowStr() + (checkoutSelectedProj ? ('\n归属项目：' + checkoutSelectedProj) : '') + '\n----------------------------------------\n' +
           lines.join('\n') + '\n----------------------------------------\n' +
@@ -1064,12 +1064,12 @@
             saveCerts(certs);
             recordOwnedItems(certEligible, cert);
           } else if (!isEnt && certEligible.length) {
-            // 个人版无授权证书，仅用于个人非商业项目
+            // 个人版无电子授权书，仅用于个人非商业项目
             recordOwnedItems(certEligible, { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
           }
           if (noCertItems.length) {
-            // 含 AI 资产：按现状提供，不签发项目授权证书
-            recordOwnedItems(noCertItems, { id: '', issuedAt: nowStr(), licenseType: 'ai_as_is', projectName: '含 AI · 按现状使用（无授权证书）' });
+            // 含 AI 资产：按现状提供，不签发电子授权书
+            recordOwnedItems(noCertItems, { id: '', issuedAt: nowStr(), licenseType: 'ai_as_is', projectName: '含 AI · 按现状使用（无电子授权书）' });
           }
 
           if (!isDirect) {
@@ -1093,9 +1093,9 @@
         closeDrawer();
         var allNoCert = calc.items.every(function (x) { return Boolean(x.noCertificate); });
         toast(allNoCert
-          ? ('已获取 ' + calc.items.length + ' 件含 AI 资产（按现状使用，不签发授权证书），可在「我的资产」查看')
+          ? ('已获取 ' + calc.items.length + ' 件含 AI 资产（按现状使用，不签发电子授权书），可在「我的资产」查看')
           : (isEnt
-            ? ('已购入 ' + calc.items.length + ' 件资产，已绑定至项目「' + boundProjToast + '」并签发授权证书')
+            ? ('已购入 ' + calc.items.length + ' 件资产，已绑定至项目「' + boundProjToast + '」并签发电子授权书')
             : ('已购入 ' + calc.items.length + ' 件资产（个人非商业用途），可在「我的资产」查看')));
       }
     }
@@ -1220,7 +1220,7 @@
       '</div>' +
       assetBandHtml +
       '<div class="pco-cert-grid">' +
-        '<div class="pco-cert-f full"><span class="pco-cert-k">证书编号</span><span class="pco-cert-v mono">' + escHtml(cert.id) + '</span></div>' +
+        '<div class="pco-cert-f full"><span class="pco-cert-k">授权书编号</span><span class="pco-cert-v mono">' + escHtml(cert.id) + '</span></div>' +
         '<div class="pco-cert-f"><span class="pco-cert-k">被授权主体</span><span class="pco-cert-v">' + escHtml(cert.holderName) + '</span></div>' +
         '<div class="pco-cert-f"><span class="pco-cert-k">统一社会信用代码</span><span class="pco-cert-v mono">' + escHtml(cert.contact || '—') + '</span></div>' +
         '<div class="pco-cert-f"><span class="pco-cert-k">绑定项目</span><span class="pco-cert-v">' + escHtml(cert.projectName) + '</span></div>' +
@@ -1232,10 +1232,10 @@
         '<div class="pco-cert-term">' + noSvg + '<span><strong style="color:#111111;font-weight:600">使用限制：</strong>禁止对原始资产及贴图进行二次转售、公开分发，或将本凭证用于未授权的其他商业项目。</span></div>' +
       '</div>' +
       '<div class="pco-cert-ft">' +
-        '<button type="button" class="pco-dlp-cancel" id="pco-copy-id">复制证书编号</button>' +
+        '<button type="button" class="pco-dlp-cancel" id="pco-copy-id">复制编号</button>' +
         '<div class="pco-dlg-btns">' +
           (justIssued
-            ? '<button type="button" class="pco-dlp-cancel" id="pco-go-certs">前往证书库</button>'
+            ? '<button type="button" class="pco-dlp-cancel" id="pco-go-certs">前往电子授权书</button>'
             : '<button type="button" class="pco-dlp-cancel" id="pco-m-close-ft">关闭</button>') +
           '<button type="button" class="pco-btn primary pco-dlg-sub" id="pco-dl-cert">下载电子授权书</button>' +
         '</div>' +
@@ -1249,7 +1249,7 @@
     var copyIdBtn = ov.querySelector('#pco-copy-id');
     if (copyIdBtn) copyIdBtn.onclick = function () {
       try { navigator.clipboard.writeText(cert.id); } catch (_) {}
-      toast('已复制证书编号：' + cert.id);
+      toast('已复制授权书编号：' + cert.id);
     };
     ov.querySelector('#pco-dl-cert').onclick = function () {
       var bomTableHtml = isBom
@@ -1260,9 +1260,9 @@
           }).join('') +
           '</tbody></table>'
         : '';
-      var htmlDoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + (isBom ? 'PBRMAX 场景级企业项目商用授权书' : 'PBRMAX 企业商用电子授权书') + ' - ' + escHtml(cert.id) + '<' + '/title>' +
+      var htmlDoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + (isBom ? 'PBRMAX 场景级企业商用电子授权书' : 'PBRMAX 企业商用电子授权书') + ' - ' + escHtml(cert.id) + '<' + '/title>' +
         '<style>body{font-family:-apple-system,"PingFang SC",sans-serif;color:#111;max-width:740px;margin:48px auto;padding:0 24px;line-height:1.7}h1{font-size:22px;margin:0 0 6px}.sub{color:#666;font-size:13px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e5e5e5}.box{background:#f7f7f7;border-radius:10px;padding:16px 20px;margin:16px 0;font-size:13px}.kv{display:flex;justify-content:space-between;gap:16px;padding:4px 0}<' + '/style><' + '/head><body>' +
-        '<h1>' + (isBom ? 'PBRMAX 场景级企业商用电子授权书' : 'PBRMAX 企业商用电子授权书') + '</h1><div class="sub">证书编号：' + escHtml(cert.id) + ' · 签发时间：' + escHtml(cert.issuedAt) + '</div>' +
+        '<h1>' + (isBom ? 'PBRMAX 场景级企业商用电子授权书' : 'PBRMAX 企业商用电子授权书') + '</h1><div class="sub">授权书编号：' + escHtml(cert.id) + ' · 签发时间：' + escHtml(cert.issuedAt) + '</div>' +
         '<div class="box"><div class="kv"><span><strong>被授权主体</strong></span><span>' + escHtml(cert.holderName) + '</span></div><div class="kv"><span><strong>统一社会信用代码</strong></span><span style="font-family:monospace">' + escHtml(cert.contact || '—') + '</span></div><div class="kv"><span><strong>授权类型</strong></span><span>' + (isBom ? ('场景级企业项目商用授权（共 ' + totalCnt + ' 件）') : (isEnt ? '企业项目商用授权' : '个人非商业授权')) + '</span></div><div class="kv"><span><strong>绑定项目</strong></span><span>' + escHtml(cert.projectName) + '</span></div>' + (isBom ? bomTableHtml : ('<div class="kv"><span><strong>授权资产</strong></span><span>' + escHtml(assetNames) + '</span></div>')) + '</div>' +
         '<div class="box"><div><strong>授权范围：</strong>允许在已绑定项目「' + escHtml(cert.projectName) + '」内的游戏、影视、广告、建筑及互动产品中商用交付与二次编辑。</div><div style="margin-top:6px"><strong>使用限制：</strong>禁止对原始资产及贴图进行二次转售、公开分发，或将本凭证用于未授权的其他商业项目。</div></div>' +
         '<div class="box" style="word-break:break-all"><strong>存证指纹：</strong><span style="font-family:monospace;font-size:12px">' + escHtml(cert.hash) + '</span></div><' + '/body><' + '/html>';
@@ -1297,7 +1297,7 @@
     var thumbSrc = healSampleImg(firstItem.image || '');
     var subMeta = list.length > 1
       ? ('共 ' + list.length + ' 件 IP 典藏 · ' + list.map(function (x) { return x.name; }).slice(0, 3).join('、'))
-      : ([firstItem.id ? ('ID:' + firstItem.id) : '', firstItem.spec || '8K 16-bit 原始扫描 · 专属合规证书'].filter(Boolean).join(' · '));
+      : ([firstItem.id ? ('ID:' + firstItem.id) : '', firstItem.spec || '8K 16-bit 原始扫描 · 专属电子授权书'].filter(Boolean).join(' · '));
     var ov = document.createElement('div');
     ov.id = 'pbrmax-co-modal-ov';
     ov.className = 'pco-ov center';
@@ -1317,7 +1317,7 @@
           '<div class="pco-dlg-asub">' + subMeta + '</div>' +
         '</div>' +
       '</div>' +
-      '<p class="pco-dlg-desc">彩塑、佛像与整栋古建等 IP 级资产采用按项目单独签约授权，交付全精度原始扫描数据与专属合规证书。</p>' +
+      '<p class="pco-dlg-desc">彩塑、佛像与整栋古建等 IP 级资产采用按项目单独签约授权，交付全精度原始扫描数据与专属电子授权书。</p>' +
       '<div class="pco-dlg-grid2">' +
         '<div class="pco-dlg-fld">' +
           '<div class="pco-dlg-lbl"><span>公司 / 工作室</span></div>' +
@@ -1561,7 +1561,7 @@
         '<div>' +
           '<div class="pco-cert-kicker"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-dlp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-dlp)"/></svg><span>PBRMAX · 企业资产合规溯源</span></div>' +
           '<h3 class="pco-dlg-title">' + (isPush ? '选择本次推送归属项目' : '选择本次下载归属项目') + '</h3>' +
-          '<div style="font-size:12.5px;color:#666666;margin-top:4px">企业商用资产按项目溯源，本次导出清单将写入所选项目授权证书编号。</div>' +
+          '<div style="font-size:12.5px;color:#666666;margin-top:4px">企业商用资产按项目溯源，本次导出清单将写入所选项目电子授权书编号。</div>' +
         '</div>' +
         '<button type="button" class="pco-dlg-x" id="pco-dlp-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
@@ -1589,7 +1589,7 @@
                 '<span class="pco-dlp-tag">' + (partial ? '部分已授权' : '已授权') + '</span>' +
               '</button>';
             }).join('')
-          : '<div style="padding:18px 14px;border-radius:12px;background:#F7F7F7;border:1px solid #E4E4E4;color:#666666;font-size:12.5px;text-align:center">当前暂无已授权该项目资产的证书，请先在下方选择项目追加授权。</div>') +
+          : '<div style="padding:18px 14px;border-radius:12px;background:#F7F7F7;border:1px solid #E4E4E4;color:#666666;font-size:12.5px;text-align:center">当前暂无该资产的已授权项目电子授权书，请先在下方选择项目追加授权。</div>') +
       '</div>' +
       (unlicensedList.length
         ? '<div class="pco-dlp-sec">' +

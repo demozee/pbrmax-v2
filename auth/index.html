@@ -1046,7 +1046,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
                 <tr><td><strong>老「邮箱注册·未绑手机」账号</strong>（未做过个人认证）</td><td>映射为<strong>个人用户（待补绑手机）</strong>，标记 <code>phone_bound = false</code></td><td>历史余额与已购资产 100% 保留</td><td>可正常通过「邮箱/密码」登录、逛站与下载已购资产；<strong>首次充值、购买、企业认证或上架前</strong>触发 1 步补绑手机号（若手机号已注册新号，支持资产合并）</td></tr>
                 <tr><td><strong>老「邮箱注册·已认证/已绑手机」账号</strong></td><td>正常<strong>个人用户</strong>（自动标记 <code>phone_bound = true</code>）</td><td>无损失，全部保留在个人空间</td><td>支持继续用邮箱密码或直接用已绑手机号验证码登录，全程无感直接交易</td></tr>
                 <tr><td><strong>老已认证「艺术家」账号</strong></td><td>映射为<strong>个人用户（非商）</strong>；历史身份证字段加密归档至 <code>legacy_kyc_archive</code></td><td>个人积分与历史已购资产 100% 保留</td><td>历史订单授权权益不变；后续如需商用须凭营业执照（含个体工商户）开通企业空间；二期开通创作者时可一键复用归档实名免重填</td></tr>
-                <tr><td><strong>老已认证「企业 / 工作室」账号</strong></td><td>自动生成 <code>enterprise_workspace (status=verified)</code> 并将当前账号设为 <code>owner</code>；同时开通默认个人空间</td><td>原企业积分、已购资产与商用授权证书全部保留在企业空间内</td><td>登录后默认停留在企业空间，顶栏头像显示「企」，下拉菜单「空间切换」可随时切回个人空间</td></tr>
+                <tr><td><strong>老已认证「企业 / 工作室」账号</strong></td><td>自动生成 <code>enterprise_workspace (status=verified)</code> 并将当前账号设为 <code>owner</code>；同时开通默认个人空间</td><td>原企业积分、已购资产与电子授权书全部保留在企业空间内</td><td>登录后默认停留在企业空间，顶栏头像显示「企」，下拉菜单「空间切换」可随时切回个人空间</td></tr>
                 <tr><td><strong>老过期积分公告（2026-06-04）</strong></td><td>全站下线阻断弹窗</td><td>仅对 <code>legacy_quota &gt; 0</code> 老账号在积分页顶部展示可关闭转换条</td><td>新用户不再看到过期公告干扰</td></tr>
               </tbody>
             </table>
@@ -1188,7 +1188,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           <ul class="rv-prd-ul">
             <li><strong>积分池隔离</strong>：个人积分与企业积分严禁互通或混抵，规避税务与财务报销风险。</li>
             <li><strong>已购资产库与购物车隔离</strong>：两空间各自独立账本，防止非商素材误混入企业商用工程。</li>
-            <li><strong>授权凭证隔离</strong>：个人空间仅留存「个人非商溯源记录」；企业空间仅对「不含 AI」资产签发带企业抬头的《企业项目商用授权证书》。</li>
+            <li><strong>授权凭证隔离</strong>：个人空间仅留存「个人非商溯源记录」；企业空间仅对「不含 AI」资产签发带企业抬头的《企业商用电子授权书》。</li>
             <li><strong>发票体系隔离</strong>：个人空间仅开个人电子普票；企业空间支持增值税专票与对公转账。</li>
             <li><strong>API / MCP Key 作用域隔离</strong>：鉴权层强制 <code>api_key</code> 绑定 <code>space_id</code>，个人密钥严禁拉取企业商用库资产，反之亦然。</li>
             <li><strong>账号注销安全边界</strong>：个人注销前强制校验无未结算创作者收益、且非企业空间唯一 <code>owner</code>；个人注销不影响企业空间内已购商用资产的归属权。</li>
@@ -2046,13 +2046,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           '<div style="display:flex;flex-direction:column;gap:16px">' +
             '<div class="cr-ob-field"><label for="ent-name">' + (isStudio ? '工作室全称 *' : '企业全称 *') + '</label><input id="ent-name" class="cr-ob-in" type="text" value="' + esc(e.entityName) + '" placeholder="' + (isStudio ? '例如：上海青瓦视觉设计工作室' : '例如：深空互动娱乐有限公司') + '" /></div>' +
             '<div class="cr-ob-field"><label for="ent-code">统一社会信用代码 *</label><div class="cr-ob-ctrl"><input id="ent-code" class="cr-ob-in ent-mono' + (err.creditCode ? ' is-error' : '') + '" type="text" value="' + esc(e.creditCode) + '" placeholder="18 位统一社会信用代码" />' + (err.creditCode ? '<span class="cr-ob-err-notch">请输入有效的 18 位统一社会信用代码</span>' : '') + '</div></div>' +
-            '<div class="ent-hint">将作为《企业项目商用授权证书》与增值税专票抬头；个人空间仅限非商，个体工商户凭营业执照即可开通商用</div>' +
+            '<div class="ent-hint">将作为《企业商用电子授权书》与增值税专票抬头；个人空间仅限非商，个体工商户凭营业执照即可开通商用</div>' +
           '</div>' +
         '</div></div>' +
         (e.conflictDemo
           ? '<div class="cr-ob-ver-card verified ent-conflict-card">' +
               '<div class="ent-conflict-title">该统一社会信用代码已开通企业空间</div>' +
-              '<div class="ent-conflict-desc">「深空互动娱乐有限公司」已由管理员 138****1234 完成认证。为避免资产库与授权证书割裂，可直接申请加入组织，或提交公章函变更离职管理员。</div>' +
+              '<div class="ent-conflict-desc">「深空互动娱乐有限公司」已由管理员 138****1234 完成认证。为避免资产库与电子授权书割裂，可直接申请加入组织，或提交公章函变更离职管理员。</div>' +
               '<div class="cr-ob-ver-row"><button type="button" class="cr-ob-ver-btn" id="ent-req-join">申请加入该企业空间</button><button type="button" class="cr-ob-ver-btn sec" id="ent-appeal-admin">管理员离职申诉</button></div>' +
             '</div>'
           : '');
@@ -2063,7 +2063,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         '<div class="cr-ob-ver-card"><div class="cr-ob-grid2">' +
           '<div class="cr-ob-field"><label for="ent-cname">授权联系人姓名 *</label><input id="ent-cname" class="cr-ob-in" type="text" value="' + esc(e.contactName) + '" placeholder="请输入联系人姓名" /></div>' +
           '<div class="cr-ob-field"><label for="ent-cphone">联系手机号 *</label><input id="ent-cphone" class="cr-ob-in ent-mono" type="text" value="' + esc(e.contactPhone) + '" placeholder="默认复用注册手机号" /></div>' +
-          '<div class="cr-ob-field"><label for="ent-email">专票 / 授权证书接收邮箱 *</label><input id="ent-email" class="cr-ob-in" type="email" required value="' + esc(e.contactEmail) + '" placeholder="finance@company.com" /></div>' +
+          '<div class="cr-ob-field"><label for="ent-email">专票 / 电子授权书接收邮箱 *</label><input id="ent-email" class="cr-ob-in" type="email" required value="' + esc(e.contactEmail) + '" placeholder="finance@company.com" /></div>' +
           '<div class="cr-ob-field"><label for="ent-role">部门或职务（选填）</label><input id="ent-role" class="cr-ob-in" type="text" value="' + esc(e.contactRole) + '" placeholder="例如：美术总监 / 采购负责人" /></div>' +
         '</div></div>' +
         '<label class="cr-ob-agree"><input type="checkbox" id="ent-agree"' + (e.agreed ? ' checked' : '') + ' /><span>我已阅读并同意 <a class="lnk" href="legal.html?scene=service" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">《PBRMAX 用户使用协议》</a> 与企业空间商业授权及开票条款</span></label>';
@@ -2072,7 +2072,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
     var entS1Cls = e.reviewStatus === 'pending' ? ' done' : (e.reviewStatus === 'rejected' ? ' is-err' : (e.step === 1 ? ' active' : ' done'));
     var entS2Cls = e.reviewStatus === 'pending' ? ' done' : (e.reviewStatus === 'rejected' ? '' : (e.step === 2 ? ' active' : ''));
     return '<div class="cr-ob-dlg">' +
-      '<div class="cr-ob-hd"><div class="cr-ob-hd-top"><div><h2>' + (isCn ? '开通企业空间' : 'Verify Business Workspace') + '</h2><p>' + (isCn ? '商用授权证书 · 增值税专票（支持企业与个体工商户）' : 'Commercial Licenses · Tax-Compliant Invoicing') + '</p></div>' +
+      '<div class="cr-ob-hd"><div class="cr-ob-hd-top"><div><h2>' + (isCn ? '开通企业空间' : 'Verify Business Workspace') + '</h2><p>' + (isCn ? '企业商用电子授权书 · 增值税专票（支持企业与个体工商户）' : 'Commercial Licenses · Tax-Compliant Invoicing') + '</p></div>' +
       '<div class="cr-ob-hd-r">' +
       '<button type="button" class="cr-ob-close" id="ent-close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>' +
       '<div class="cr-ob-steps">' +
@@ -2337,7 +2337,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
     } else if (S.tab === 'enterprise') {
       scope = S.ent.region === 'cn' ? '国内站 · 无执照不商用' : 'Global · 动态税号与域名去重';
       bullets = S.ent.region === 'cn' ? [
-        '<strong>无执照不商用（口径 A）</strong>：个人空间仅限非商业授权；企业与个体工商户均凭营业执照开通独立企业空间，签发商用授权证书并支持专票。',
+        '<strong>无执照不商用（口径 A）</strong>：个人空间仅限非商业授权；企业与个体工商户均凭营业执照开通独立企业空间，签发电子授权书并支持专票。',
         '<strong>防同事重复建空间</strong>：统一社会信用代码全局唯一，冲突时自动切为淡蓝描边冲突卡，引导「申请加入」或「管理员离职申诉」。',
         '<strong>审核中 &amp; 驳回闭环</strong>：OCR 模糊或新设个体户自动转人工（1 工作日内），支持撤回修改；驳回展示具体原因并保留原填字段原地重提。'
       ] : [
@@ -2352,7 +2352,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       bullets = [
         '<strong>游客 &amp; 微信待补绑</strong>：未登录隐藏积分与头像；微信已登但未绑手机时，下拉菜单给出「待补绑」轻量提醒。',
         '<strong>异常态标签克制（U09）</strong>：正常状态不堆砌彩色胶囊；仅对「待补绑」「审核中」「已驳回」等需介入状态展示状态标识。',
-        '<strong>多企业空间隔离</strong>：支持个人非商空间与多个已认证企业空间一键切换，积分账本、资产库、授权证书与 MCP 密钥严格隔离。'
+        '<strong>多企业空间隔离</strong>：支持个人非商空间与多个已认证企业空间一键切换，积分账本、资产库、电子授权书与 MCP 密钥严格隔离。'
       ];
       apis = ['GET /me/profile', 'GET /me/entitlements', 'GET /me/workspaces', 'POST /me/space/switch', 'POST /auth/logout'];
       snap = { activeTab: 'account', preset: S.acctPreset, account: S.demoAccount };

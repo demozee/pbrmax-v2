@@ -989,7 +989,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
             <span>灵感收藏</span><strong id="kpi-2d">0</strong>
           </button>
           <button type="button" class="ma-stat-row" data-kpi-tab="certs" id="stat-row-certs" hidden>
-            <span>授权证书</span><strong id="kpi-certs">0</strong>
+            <span>电子授权书</span><strong id="kpi-certs">0</strong>
           </button>
           <button type="button" class="ma-stat-row" data-kpi-tab="orders" id="stat-row-orders">
             <span>订单记录</span><strong id="kpi-orders">0</strong>
@@ -1008,7 +1008,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
             <button type="button" class="tb-tab" data-tab="3d">我的资产 <span class="tb-tab-cnt" id="tab-cnt-3d">0</span></button>
             <button type="button" class="tb-tab" data-tab="projects">工坊画布 <span class="tb-tab-cnt" id="tab-cnt-proj">0</span></button>
             <button type="button" class="tb-tab" data-tab="concept">灵感 <span class="tb-tab-cnt" id="tab-cnt-2d">0</span></button>
-            <button type="button" class="tb-tab" data-tab="certs" hidden>授权证书 <span class="tb-tab-cnt" id="tab-cnt-certs">0</span></button>
+            <button type="button" class="tb-tab" data-tab="certs" hidden>电子授权书 <span class="tb-tab-cnt" id="tab-cnt-certs">0</span></button>
             <button type="button" class="tb-tab" data-tab="orders" id="tab-orders">订单记录 <span class="tb-tab-cnt" id="tab-cnt-orders">0</span></button>
           </div>
           <input id="ma-search" class="tb-search" type="text" placeholder="搜索作品、资产或工坊画布…" />
@@ -1167,7 +1167,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
             <span>PBRMAX · 企业项目管理</span>
           </div>
           <h2 class="ent-l-title" id="ma-new-proj-title">新增企业商用项目</h2>
-          <p class="ent-l-sub">新增项目免审核，创建后即可在结账或跨项目购买授权时绑定；已签发证书的历史项目仍受锁定保护。</p>
+          <p class="ent-l-sub">新增项目免审核，创建后即可在结账或跨项目购买授权时绑定；已签发电子授权书的历史项目仍受锁定保护。</p>
         </div>
         <button type="button" class="ent-l-x" id="ma-new-proj-close" aria-label="关闭">×</button>
       </div>
@@ -1204,7 +1204,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
       <div class="ent-l-bd">
         <div class="ent-l-box">
           <div class="ent-l-kv2">
-            <div class="ent-l-kv"><span class="ent-l-k">关联证书编号</span><span class="ent-l-v mono" id="ma-proj-cert-id">—</span></div>
+            <div class="ent-l-kv"><span class="ent-l-k">关联授权书编号</span><span class="ent-l-v mono" id="ma-proj-cert-id">—</span></div>
             <div class="ent-l-kv"><span class="ent-l-k">当前已锁定项目</span><span class="ent-l-v" id="ma-proj-cur"></span></div>
           </div>
         </div>
@@ -2362,10 +2362,10 @@ function openWorkshopWith(assetOrId) {
         return hay.indexOf(st.q.toLowerCase()) !== -1;
       });
       if (!filteredCerts.length) {
-        box.innerHTML = projBarHtml + '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">' + (selProj ? ('项目「' + escHtml(selProj) + '」暂无已签发证书。在资产库采购时选择该项目即可自动归档。') : '暂无企业授权证书。在企业空间采购资产后，可在此按项目查看并下载电子授权证书。') + '</div>';
+        box.innerHTML = projBarHtml + '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">' + (selProj ? ('项目「' + escHtml(selProj) + '」暂无已签发电子授权书。在资产库采购时选择该项目即可自动归档。') : '暂无企业电子授权书。在企业空间采购资产后，可在此按项目查看并下载电子授权书。') + '</div>';
       } else {
         box.innerHTML = projBarHtml + '<div class="list-wrap">' +
-          '<div class="list-head tbl-certs"><span>证书编号与项目</span><span class="col-spec">包含资产与授权</span><span style="text-align:right">积分与签发</span><span style="text-align:right">操作</span></div>' +
+          '<div class="list-head tbl-certs"><span>授权书编号与项目</span><span class="col-spec">包含资产与授权</span><span style="text-align:right">积分与签发</span><span style="text-align:right">操作</span></div>' +
           filteredCerts.map(function (c) {
             var isBom = c.certScope === 'scene_bom' || Boolean(c.bomSummary);
             var isClean = c.provenance !== 'ai_assisted' && c.provenance !== 'scene_bom_mixed';
@@ -2403,7 +2403,7 @@ function openWorkshopWith(assetOrId) {
                   }
                   return '<button type="button" class="act-btn" data-cert-proj="' + c.id + '">申请变更项目</button>';
                 })() +
-                '<button type="button" class="act-btn ws" data-cert-view="' + c.id + '">' + (isBom ? '查看场景证书' : '下载证书') + '</button>' +
+                '<button type="button" class="act-btn ws" data-cert-view="' + c.id + '">' + (isBom ? '查看场景授权书' : '查看授权书') + '</button>' +
               '</div>' +
             '</div>';
           }).join('') +
@@ -2452,7 +2452,7 @@ function openWorkshopWith(assetOrId) {
         archBtn.onclick = function () {
           var nextSt = selProjObj.status === 'archived' ? 'active' : 'archived';
           window.PBRMAX_CHECKOUT.setEnterpriseProjectStatus(selProjObj.id || selProjObj.name, nextSt);
-          toast(nextSt === 'archived' ? ('已归档项目「' + selProjObj.name + '」（结账不再出现，历史证书仍可查）') : ('已恢复项目「' + selProjObj.name + '」'));
+          toast(nextSt === 'archived' ? ('已归档项目「' + selProjObj.name + '」（结账不再出现，历史电子授权书仍可查）') : ('已恢复项目「' + selProjObj.name + '」'));
           render();
         };
       }
@@ -2974,7 +2974,7 @@ function openWorkshopWith(assetOrId) {
         '<div class="red">' + escHtml(co) + ' · 文件</div>' +
         '<h1>关于商业授权项目名称变更的说明函</h1>' +
         '<p>致：PBRMAX 平台法务合规部</p>' +
-        '<p style="text-indent:2em">我司（<strong>' + escHtml(co) + '</strong>，统一社会信用代码：' + escHtml(code) + '）因<strong>' + escHtml(projModalReason) + '</strong>，现申请将贵司签发的电子授权书（证书编号：<strong>' + escHtml(projModalCertId || '—') + '</strong>）所绑定的商用项目名称，由「<strong>' + escHtml(oldN) + '</strong>」变更登记为「<strong>' + escHtml(newN) + '</strong>」。</p>' +
+        '<p style="text-indent:2em">我司（<strong>' + escHtml(co) + '</strong>，统一社会信用代码：' + escHtml(code) + '）因<strong>' + escHtml(projModalReason) + '</strong>，现申请将贵司签发的电子授权书（授权书编号：<strong>' + escHtml(projModalCertId || '—') + '</strong>）所绑定的商用项目名称，由「<strong>' + escHtml(oldN) + '</strong>」变更登记为「<strong>' + escHtml(newN) + '</strong>」。</p>' +
         '<p style="text-indent:2em">我司郑重承诺：变更前后确属同一商业制作项目，本说明函所载信息真实有效；原电子授权书项下数字资产不作跨项目转用或二次分发。由此产生的相关合规责任由我司自行承担。</p>' +
         '<div class="sign"><div>申请人：' + escHtml(co) + '（加盖公章）</div><div>法定代表人 / 授权代表签字：__________________</div><div>' + escHtml(dateStr) + '</div></div>' +
         '<' + '/body><' + '/html>';

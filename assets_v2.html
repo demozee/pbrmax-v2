@@ -6822,7 +6822,7 @@ function navTo(page, params) {
           '<div class="dv-lic-lbl">授权类型</div>' +
           '<div class="dv-lic-static">' +
             '<div class="dv-lic-cur">IP 项目定制授权</div>' +
-            '<div class="dv-lic-opt-d">按具体项目单独签约，提供全精度原始扫描数据与专属电子合规证书。</div>' +
+            '<div class="dv-lic-opt-d">按具体项目单独签约，提供全精度原始扫描数据与专属电子授权书。</div>' +
           '</div>' +
         '</div>'
       : isMarketAi
@@ -6833,7 +6833,7 @@ function navTo(page, params) {
                 '<span class="dv-ai-usage-tag">含 AI</span>' +
               '</div>' +
               '<div class="dv-ai-usage-list">' +
-                '<div class="dv-ai-usage-row"><strong>不签发授权证书：</strong>因含生成式 AI 参与，不提供企业项目授权证书与版权担保。</div>' +
+                '<div class="dv-ai-usage-row"><strong>不签发电子授权书：</strong>因含生成式 AI 参与，不提供企业商用电子授权书与版权担保。</div>' +
                 '<div class="dv-ai-usage-row"><strong>商业发行自查：</strong>用于商业发行前请结合当地法规与发行平台要求自行评估并履行 AI 披露。</div>' +
               '</div>' +
             '</div>' +
@@ -6920,9 +6920,8 @@ function navTo(page, params) {
               '<div class="dv-lic-lbl">授权类型</div>' +
               '<div style="padding:12px 14px;border-radius:10px;background:#161616;display:flex;flex-direction:column;gap:4px">' +
                 '<span style="font-size:13.5px;font-weight:600;color:#FFFFFF">标准商业授权</span>' +
-                '<span style="font-size:12px;color:#8E8E8E;line-height:1.5">支持具体商用项目交付，采购后签发正式电子授权证书。</span>' +
+                '<span style="font-size:12px;color:#8E8E8E;line-height:1.5">支持具体商用项目交付，采购后签发正式电子授权书。</span>' +
               '</div>' +
-              '<button type="button" class="dv-cert-link" id="open-cert-btn">预览企业授权证书样本 ↗</button>' +
             '</div>'
           : '<div class="dv-lic-sec" id="dv-lic-sec">' +
               '<div class="dv-lic-lbl">授权类型</div>' +
@@ -6938,7 +6937,7 @@ function navTo(page, params) {
                   '<span class="dv-lic-radio" aria-hidden="true"></span>' +
                   '<span class="dv-lic-opt-b">' +
                     '<span class="dv-lic-opt-t">个人非商业授权</span>' +
-                    '<span class="dv-lic-opt-d">仅限个人学习、作品集等非商业项目使用，不提供授权证书。</span>' +
+                    '<span class="dv-lic-opt-d">仅限个人学习、作品集等非商业项目使用，不提供电子授权书。</span>' +
                     '<span class="dv-lic-opt-p' + (isPersFree || ownedInPersonal ? ' free' : '') + '">' + persPriceTxt + '</span>' +
                   '</span>' +
                 '</button>' +
@@ -6946,7 +6945,7 @@ function navTo(page, params) {
                   '<span class="dv-lic-radio" aria-hidden="true"></span>' +
                   '<span class="dv-lic-opt-b">' +
                     '<span class="dv-lic-opt-t">标准企业商用授权</span>' +
-                    '<span class="dv-lic-opt-d">商用项目请切换至企业空间采购，全员共享并签发电子授权证书。</span>' +
+                    '<span class="dv-lic-opt-d">商用项目请切换至企业空间采购，全员共享并签发电子授权书。</span>' +
                     '<span class="dv-lic-opt-p">' + entPriceTxt + '</span>' +
                   '</span>' +
                 '</button>' +
@@ -6992,6 +6991,11 @@ function navTo(page, params) {
           '</div>' +
         '</span>'
       : aiGenTxt;
+    var licDetailRowHtml = isMarketAi
+      ? '<span class="dv-dk">使用说明</span><span class="dv-dv">不签发电子授权书</span>'
+      : (isEnt && !dp.isIp
+          ? ('<span class="dv-dk">电子授权书</span><span class="dv-dv"><button type="button" class="dv-dv-link" id="open-cert-btn">' + (isOwned ? '查看电子授权书 ↗' : '预览电子授权书样本 ↗') + '</button></span>')
+          : ('<span class="dv-dk">授权条款</span><span class="dv-dv"><button type="button" class="dv-dv-link" id="dv-terms-btn">' + termsLblTxt + '</button></span>'));
     var detailsSectionHtml =
       '<div class="dv-details">' +
         '<div class="dv-details-hd">详情</div>' +
@@ -6999,8 +7003,7 @@ function navTo(page, params) {
           '<span class="dv-dk">物理尺寸</span><span class="dv-dv mono">' + scaleTxt + '</span>' +
           (it.resolution ? '<span class="dv-dk">贴图规格</span><span class="dv-dv mono">' + it.resolution + '</span>' : '') +
           (isMarket && it.qa && it.qa.polys ? '<span class="dv-dk">拓扑面数</span><span class="dv-dv mono">' + it.qa.polys + '</span>' : '') +
-          '<span class="dv-dk">' + (isMarketAi ? '使用说明' : '授权条款') + '</span><span class="dv-dv">' + (isMarketAi ? '不签发授权证书' : ('<button type="button" class="dv-dv-link" id="dv-terms-btn">' + termsLblTxt + '</button>')) + '</span>' +
-          (isOwned && isEnt && !isMarketAi ? '<span class="dv-dk">授权证书</span><span class="dv-dv"><button type="button" class="dv-dv-link" id="open-cert-btn">查看电子授权书 ↗</button></span>' : '') +
+          licDetailRowHtml +
           '<span class="dv-dk">AI 生成</span><span class="dv-dv">' + aiHelpHtml + '</span>' +
           '<span class="dv-dk">AI 训练</span><span class="dv-dv">' + (isMarketAi ? '支持' : '不支持') + '</span>' +
         '</div>' +
@@ -7107,11 +7110,11 @@ function navTo(page, params) {
       ? '<strong class="dv-price-num neutral">单独咨询</strong><span class="dv-price-inline">按具体项目单独签约</span>'
       : isMarketAi
         ? (dp.isFree
-          ? '<strong class="dv-price-num neutral">免费</strong><span class="dv-price-inline">免费获取 · 不签发授权证书</span>'
-          : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">不签发授权证书</span>')
+          ? '<strong class="dv-price-num neutral">免费</strong><span class="dv-price-inline">免费获取 · 不签发电子授权书</span>'
+          : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">不签发电子授权书</span>')
         : (dp.isFree && (isMarket || !isEnt)
           ? '<strong class="dv-price-num neutral">' + (isMarket ? '免费' : '限免') + '</strong><span class="dv-price-inline">' + (isMarket ? '创作者免费共享 · 市场作品' : '今日限免 · 个人非商业使用') + '</span>'
-          : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '企业商用授权 · 含授权证书') : '个人非商业使用') + '</span>');
+          : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '企业商用授权 · 含电子授权书') : '个人非商业使用') + '</span>');
     var expDockHtml =
       '<div class="dv-exp-dock" id="dv-exp-dock">' +
         '<div class="exp-drawer' + (expDrawerOpen ? ' open' : '') + '" id="exp-drawer">' +
@@ -7167,8 +7170,8 @@ function navTo(page, params) {
               type: 'pbrmax-open-enterprise-cert',
               assetId: it.id,
               reason: ownedInPersonal
-                ? '您已在个人空间拥有「' + it.title + '」（个人非商）。商业项目使用须在企业空间采购并签发《企业项目商用授权证书》，完成营业执照核验后即可自动切换升级。'
-                : '「' + it.title + '」的企业商用授权须在企业空间采购并签发授权证书。完成营业执照核验即可开通企业空间（随时可关闭继续在个人空间浏览）。'
+                ? '您已在个人空间拥有「' + it.title + '」（个人非商）。商业项目使用须在企业空间采购并签发《企业商用电子授权书》，完成营业执照核验后即可自动切换升级。'
+                : '「' + it.title + '」的企业商用授权须在企业空间采购并签发电子授权书。完成营业执照核验即可开通企业空间（随时可关闭继续在个人空间浏览）。'
             }, '*');
             return;
           }
@@ -7745,7 +7748,7 @@ function navTo(page, params) {
     var heading = isMarket
       ? (isMarketHuman
           ? { title: isEnt ? '创作者项目商用授权' : '创作者个人非商业授权', sub: '认证创作者声明不含 AI · 平台提供交易凭证与违规下架保障' }
-          : { title: '含 AI 资产使用说明', sub: '按现状提供 · 统一单价获取 · 不签发企业项目授权证书与版权担保' })
+          : { title: '含 AI 资产使用说明', sub: '按现状提供 · 统一单价获取 · 不签发企业商用电子授权书与版权担保' })
       : (isIp
         ? { title: 'IP 项目定制授权', sub: '文物 / 古建 IP 级重器 · 按具体项目单独签约并附带专属电子授权书' }
         : (isEnt
@@ -7768,13 +7771,13 @@ function navTo(page, params) {
         ? [
             '<strong>专属商用交付</strong> — 按签约项目范围用于游戏、影视 VFX、展览或互动产品发行',
             '<strong>全精度数据与定制修改</strong> — 提供原始扫描级高精度网格与 8K PBR 贴图，支持全引擎二次加工',
-            '<strong>法务级合规凭证</strong> — 签约后签发盖章电子授权书，支持项目上线与版权审查归档'
+            '<strong>法务级合规凭证</strong> — 签约后签发正式电子授权书，支持项目上线与版权审查归档'
           ]
         : (isEnt
           ? [
               '<strong>项目商用交付</strong> — 可用于已绑定项目的游戏、影视、广告、建筑可视化与 AR/VR 等商业成品交付',
               '<strong>全引擎兼容与修改</strong> — 支持 UE5 / Unity / Blender 等任意引擎，可自由改材质与网格并打包至成品',
-              '<strong>按项目签发电子授权书</strong> — 绑定指定商用项目，采购后随时可查验与下载正式电子授权证书'
+              '<strong>按项目签发电子授权书</strong> — 绑定指定商用项目，采购后随时可查验与下载正式电子授权书'
             ]
           : [
               '<strong>个人学习与作品集</strong> — 可用于个人练习、技术测试、教学演示及非盈利作品集展示',
@@ -7808,7 +7811,7 @@ function navTo(page, params) {
       ? '<div class="cert-meta-bar">' +
           '<div class="cert-mcell"><span class="cert-mk">被授权主体</span><span class="cert-mv">签约企业（以订单为准）</span></div>' +
           '<div class="cert-mcell"><span class="cert-mk">适用范围</span><span class="cert-mv">' + (isIp ? '签约项目 · 永久有效' : '绑定商用项目 · 永久有效') + '</span></div>' +
-          '<div class="cert-mcell"><span class="cert-mk">证书样本编号</span><span class="cert-mv mono">' + certNo + '</span></div>' +
+          '<div class="cert-mcell"><span class="cert-mk">授权书样本编号</span><span class="cert-mv mono">' + certNo + '</span></div>' +
         '</div>'
       : '';
 
@@ -7848,11 +7851,11 @@ function navTo(page, params) {
       '</div>' +
       metaHtml +
       '<div class="cert-ft">' +
-        '<span class="cert-hint">' + (isMarketAiCert ? '含 AI 资产仅保留订单购买记录，不签发企业项目授权证书' : (showCertBlock ? '下单或签约后可在企业中心下载正式 PDF 授权书' : '如需商用与正式授权书，请在右侧切换「企业商用授权」')) + '</span>' +
+        '<span class="cert-hint">' + (isMarketAiCert ? '含 AI 资产仅保留订单购买记录，不签发企业商用电子授权书' : (showCertBlock ? '下单或签约后可在企业中心查看并下载正式电子授权书' : '如需商用与正式电子授权书，请在右侧切换「企业商用授权」')) + '</span>' +
         '<div class="cert-btns">' +
           (showCertBlock
             ? '<button type="button" class="cert-btn-sec" id="cert-close-btn">关闭</button>' +
-              '<button type="button" class="cert-btn-pri" id="cert-dl-btn">下载授权书样本 (PDF)</button>'
+              '<button type="button" class="cert-btn-pri" id="cert-dl-btn">下载电子授权书样本 (PDF)</button>'
             : '<button type="button" class="cert-btn-pri" id="cert-close-btn">我知道了</button>') +
         '</div>' +
       '</div>';
