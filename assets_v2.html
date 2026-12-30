@@ -916,7 +916,7 @@ input, select { font: inherit; color: inherit; }
 }
 .dv-img-stage img {
   max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0;
-  cursor: zoom-in; transition: opacity 160ms ease;
+  cursor: default; transition: opacity 160ms ease;
 }
 .dv-img-stage.is-map { padding: 0; }
 .dv-img-stage.is-map img {
@@ -8319,15 +8319,13 @@ function navTo(page, params) {
     var fallbackSrc = realMapUrl || srcs.render;
     var lbSrc = realMapUrl || srcs.renderLb;
     var cls = 'dv-img-stage' + ((srcs.isFlatMaterial && realMapUrl) ? ' is-map' : ((!realMapUrl && DV_MAP_META[key].cls) ? (' ' + DV_MAP_META[key].cls) : ''));
-    stage.innerHTML = '<div class="' + cls + '"><img src="' + fallbackSrc + '" alt="' + it.title + '" tabindex="0" role="button"/></div>';
+    stage.innerHTML = '<div class="' + cls + '"><img src="' + fallbackSrc + '" alt="' + it.title + '"/></div>';
     var img = stage.querySelector('img');
     if (imgSrc && imgSrc !== fallbackSrc) {
       var hiLoader = new Image();
       hiLoader.onload = function () { if (img.isConnected) img.src = imgSrc; };
       hiLoader.src = imgSrc;
     }
-    img.onclick = function () { openSceneLightbox(lbSrc, it.title + ' · ' + DV_MAP_META[key].label2d, null, fallbackSrc); };
-    img.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSceneLightbox(lbSrc, it.title, null, fallbackSrc); } };
     updateDvDockChrome(it);
   }
 
