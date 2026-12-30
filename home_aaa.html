@@ -3,270 +3,401 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<title>PBRMAX · 把时间留给创意，把质感交给 PBRMAX</title>
-<script src="pbrmax_real_catalog.js?v=3"></script>
+<title>PBRMAX · 全球领先的原生扫描 PBR 数字资产库</title>
 <style>
-@font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Bold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "PBRMAXSans"; src: url("assets/fonts/PBRMAXSans2.0-Black.ttf") format("truetype"); font-weight: 900; font-display: swap; }
 :root {
-  --bg: #000000;
-  --line: rgba(255,255,255,0.08);
-  --line-2: rgba(255,255,255,0.14);
-  --t1: #F7F8F8;
-  --t2: rgba(247,248,248,0.62);
-  --t3: rgba(247,248,248,0.42);
-  --sans: "PBRMAXSans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --h-bg: #101014;
+  --h-bg-2: #0b0b0f;
+  --h-card: #16161a;
+  --h-line: rgba(255,255,255,0.15);
+  --h-line-soft: rgba(255,255,255,0.08);
+  --h-t1: #FFFFFF;
+  --h-t2: rgba(255,255,255,0.65);
+  --h-t3: rgba(255,255,255,0.4);
+  --h-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --h-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --h-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--t1); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
-input { font: inherit; color: inherit; }
+html, body { margin: 0; background: var(--h-bg) !important; color: var(--h-t1); font-family: var(--h-sans); font-size: 16px; line-height: 1.5; letter-spacing: 0.04em; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: none; padding: 0; cursor: pointer; }
 img { display: block; max-width: 100%; }
-h1, h2 { text-wrap: balance; }
-p { text-wrap: pretty; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; font-weight: 500; }
 html:lang(ja) body { word-break: auto-phrase; line-break: strict; }
-:focus-visible { outline: 2px solid #2FB1FF; outline-offset: 3px; border-radius: 8px; }
-.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-
-.nav { position: fixed; inset: 0 0 auto 0; z-index: 40; height: 54px; padding: 0 28px; display: flex; align-items: center; gap: 32px; background: rgba(0,0,0,0.86); }
-.nav img { height: 15px; filter: invert(1); }
-.nav button { font-size: 14px; color: var(--t2); }
-html:not([data-in-shell]) .hero { padding-top: 168px; }
-
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
-
-.btn { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: background-color 180ms var(--ease), color 180ms var(--ease); }
-.btn-primary { background: #F7F8F8; color: #08090A; }
-.btn-primary:hover { background: #FFFFFF; }
-.link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--t2); transition: color 160ms var(--ease); }
-.link:hover { color: var(--t1); }
-.link svg { width: 14px; height: 14px; transition: transform 200ms var(--ease); }
-.link:hover svg { transform: translateX(2px); }
-
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
+:focus-visible { outline: 2px solid #2FB1FF; outline-offset: 3px; }
+.wrap { width: min(1248px, calc(100% - 48px)); margin: 0 auto; }
+.grad { background-size: cover; background-position: center; -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 16px; font-weight: 500; }
+.grad-a { background-image: url("assets/home/927b3dfed1fd844c.png"); }
+.grad-b { background-image: url("assets/home/173dc53c98d7a5c2.png"); }
+.sec-title { text-align: center; font-size: 40px; font-weight: 500; letter-spacing: 0.04em; }
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--h-ease), transform 700ms var(--h-ease); }
 .reveal.in { opacity: 1; transform: none; }
 
-/* ---------- Hero ---------- */
-.hero { padding: 120px 0 0; }
-.pill { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 13px; color: var(--t2); transition: color 160ms var(--ease); }
-.pill:hover { color: var(--t1); }
-.pill svg { width: 12px; height: 12px; }
-.h1 { margin: 24px 0 0; max-width: 880px; font-size: 72px; line-height: 1.06; font-weight: 600; letter-spacing: -0.045em;
-  background: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0.62) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.sub { margin: 24px 0 0; max-width: 640px; font-size: 18px; line-height: 1.6; color: var(--t2); }
-.cta { margin-top: 36px; display: flex; align-items: center; gap: 24px; }
+/* ========== Hero ========== */
+.hero { position: relative; height: 648px; overflow: hidden; background: var(--h-bg); }
+.hero-bg { position: absolute; inset: 0; pointer-events: none; }
+.hero-bg img { position: absolute; left: 0; top: 12.35%; width: 100%; height: auto; }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background: rgba(16,16,20,0.6); }
+.hero-badge { position: absolute; left: 24px; top: 29px; z-index: 2; }
+html[data-in-shell] .hero-badge { display: none; }
+.hero-in { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.mark-tile { margin-top: 81px; width: 160px; height: 160px; border-radius: 24px; background: var(--h-bg); display: flex; align-items: center; justify-content: center; }
+.hero-word { margin-top: 64px; }
+.hero-tag { margin-top: 40px; width: 553px; max-width: 100%; font-size: 24px; line-height: 40px; }
+.hero-cta { margin-top: 40px; display: flex; gap: 16px; }
+.btn-line { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 8px; border: 1px solid var(--h-line); font-size: 16px; font-weight: 500; transition: background-color 180ms var(--h-ease), border-color 180ms var(--h-ease); }
+.btn-line:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.3); }
+.btn-line .ico { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+.btn-line.go { padding: 0 8px 0 16px; }
 
-.stage-wrap { position: relative; margin-top: 88px; }
-.stage {
-  position: relative; height: 640px; border-radius: 16px; overflow: hidden;
-  background: radial-gradient(ellipse 55% 65% at 50% 45%, #1A1A1A 0%, #0B0B0B 60%, #000000 100%);
-  box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255,255,255,0.06);
-  -webkit-mask: linear-gradient(180deg, #000 70%, transparent 100%); mask: linear-gradient(180deg, #000 70%, transparent 100%);
+/* arrow icon (rotated 进入 glyph from the design) */
+.arr { width: 24px; height: 24px; position: relative; flex: none; }
+.arr img { position: absolute; left: 20.83%; top: 32.15%; width: 56.19%; height: 35.35%; transform: rotate(-90deg); }
+
+/* ========== Entry cards ========== */
+.entries { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 48px 0 64px; }
+.entry { height: 204px; background: var(--h-card); padding: 24px 32px; display: flex; flex-direction: column; text-align: left; transition: background-color 200ms var(--h-ease); }
+.entry:hover { background: #1c1c21; }
+.entry h3 { margin-top: 12px; font-size: 24px; font-weight: 400; }
+.entry .arr { margin-top: auto; transition: transform 200ms var(--h-ease); }
+.entry:hover .arr { transform: translateX(4px); }
+
+/* ========== Applications ========== */
+.apps { position: relative; height: 720px; background: var(--h-bg-2); overflow: hidden; }
+.apps-strips { position: absolute; top: 0; left: calc(50% - 264px); height: 720px; display: flex; transition: transform 700ms var(--h-ease); }
+.apps-strips img { width: 547px; height: 720px; flex: none; margin-right: -172px; }
+.apps-copy { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: 126px 0 72px; }
+.apps-copy h2 { margin-top: 18px; font-size: 40px; line-height: 1.4; }
+.apps-cap { margin-top: auto; width: 306px; }
+.apps-cap h3 { font-size: 24px; font-weight: 400; }
+.apps-cap p { margin-top: 16px; font-size: 12px; line-height: 20px; color: var(--h-t2); min-height: 60px; }
+.apps-nav { margin-top: 16px; display: flex; gap: 4px; }
+.apps-nav button img { transform: rotate(-90deg); }
+.apps-nav button { width: 16px; height: 16px; opacity: 0.7; transition: opacity 160ms var(--h-ease); }
+.apps-nav button:hover { opacity: 1; }
+.powered { position: absolute; right: 24px; bottom: 24px; z-index: 2; font-family: "PBRMAXSans", var(--h-sans); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.powered b { font-weight: 900; }
+
+/* ========== Creation flow (Mind Palace -> Workshop) ========== */
+.flow { padding: 160px 0 0; background: var(--h-bg); }
+.flow-head h2 { font-size: 40px; line-height: 1.3; letter-spacing: 0.02em; }
+.flow-head h2 span { display: block; color: rgba(255,255,255,0.45); }
+.steps { margin-top: 96px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 56px; position: relative; }
+.step { position: relative; height: 72px; border: 1px solid var(--h-line-soft); border-radius: 12px; display: flex; align-items: center; gap: 14px; padding: 0 24px; font-size: 18px; text-align: left; transition: border-color 200ms var(--h-ease), background-color 200ms var(--h-ease); }
+.step:hover { border-color: var(--h-line); background: rgba(255,255,255,0.02); }
+.step svg { width: 22px; height: 22px; color: var(--h-t2); flex: none; }
+.step small { margin-left: auto; font-size: 12px; color: var(--h-t3); letter-spacing: 0.04em; }
+.step:not(:last-child)::after { content: ""; position: absolute; right: -44px; top: 50%; width: 32px; height: 1px; background: rgba(255,255,255,0.22); }
+.step:not(:last-child)::before { content: ""; position: absolute; right: -45px; top: calc(50% - 4px); border-left: 6px solid rgba(255,255,255,0.4); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.rails { position: relative; height: 136px; margin-bottom: 32px; }
+.rails svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.base { position: absolute; left: 0; bottom: 0; transform: translateY(50%); font-size: 12px; color: var(--h-t3); background: var(--h-bg); padding-right: 12px; }
+.panels { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--h-line-soft); border-bottom: none; }
+.panel { position: relative; height: 460px; overflow: hidden; text-align: left; }
+.panel + .panel { border-left: 1px solid var(--h-line-soft); }
+.panel-k { position: absolute; left: 24px; top: 24px; z-index: 3; font-size: 13px; color: var(--h-t2); }
+.panel::after { content: ""; position: absolute; inset: auto 0 0 0; height: 96px; background: linear-gradient(transparent, var(--h-bg)); pointer-events: none; z-index: 2; }
+
+.tiles { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(5, 88px); gap: 12px; }
+.tile { width: 88px; height: 88px; border-radius: 16px; background: #15151a; display: flex; align-items: center; justify-content: center; padding: 12px; opacity: 0.32; }
+.tile img { max-height: 100%; object-fit: contain; filter: grayscale(1); }
+.tile.on { opacity: 1; background: #202026; box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.12); transform: scale(1.38); z-index: 2; }
+.tile.on img { filter: none; }
+
+.sheet-stack { position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%); width: 280px; height: 316px; }
+.sheet { position: absolute; inset: 0; border-radius: 14px; background: #17171c; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+.sheet.b1 { transform: translate(-14px, -10px) rotate(-3deg); opacity: 0.5; }
+.sheet.b2 { transform: translate(-7px, -5px) rotate(-1.5deg); opacity: 0.75; }
+.sheet.top { padding: 22px; }
+.sheet h4 { margin: 0; font-size: 15px; font-weight: 500; }
+.sheet .meta { margin-top: 4px; font-size: 12px; color: var(--h-t3); }
+.views { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.views div { aspect-ratio: 1; border-radius: 10px; background: #101014; display: flex; align-items: center; justify-content: center; padding: 10px; position: relative; }
+.views img { max-height: 100%; object-fit: contain; }
+.views span { position: absolute; left: 8px; top: 6px; font-family: var(--h-mono); font-size: 9px; letter-spacing: 0.06em; color: var(--h-t3); }
+
+.tree { position: absolute; left: 22%; top: 21%; right: 8%; font-size: 15px; }
+.tree-root { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.85); }
+.tree-root i { width: 30px; height: 30px; border-radius: 50%; background: #1d1d22; display: inline-flex; align-items: center; justify-content: center; }
+.tree-root i svg { width: 16px; height: 16px; }
+.tree ul { list-style: none; margin: 18px 0 0 14px; padding: 0 0 0 22px; border-left: 1px solid rgba(255,255,255,0.1); display: grid; gap: 22px; }
+.tree li { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.72); white-space: nowrap; }
+.tree li em { font-style: normal; font-family: var(--h-mono); font-size: 13px; color: var(--h-t3); }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.35); flex: none; }
+.dot.done { border-color: #33CD96; background: radial-gradient(circle, #33CD96 0 3px, transparent 3.5px); }
+.dot.half { border-color: #E8B04A; background: linear-gradient(90deg, #E8B04A 50%, transparent 50%); background-clip: content-box; padding: 2px; }
+
+/* ========== MCP ========== */
+.mcp { padding: 160px 0 0; }
+.mcp-row { margin-top: 80px; display: grid; grid-template-columns: 1fr 730px; gap: 40px; align-items: center; }
+.mcp-copy { padding-left: 0; }
+.mcp-copy h3 { font-size: 28px; font-weight: 400; line-height: 39px; letter-spacing: 0; }
+.mcp-copy p { margin-top: 20px; font-size: 14px; line-height: 22px; color: #B3B3B3; letter-spacing: 0; max-width: 440px; }
+.plugins { margin-top: 24px; display: flex; gap: 16px; }
+.plugins div { width: 96px; height: 96px; border-radius: 8px; border: 1px solid rgba(77,77,77,0.4); display: flex; align-items: center; justify-content: center; }
+.btn-blue { margin-top: 28px; display: inline-flex; align-items: center; height: 42px; padding: 0 28px; border-radius: 100px; background: #1FA6FA; color: #FFFFFF; font-size: 14px; font-weight: 600; letter-spacing: 0; transition: background-color 180ms var(--h-ease); }
+.btn-blue:hover { background: #38B2FF; }
+.mcp-shot { height: 480px; border-radius: 8px; overflow: hidden; }
+.mcp-shot img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ========== Users ========== */
+.users { padding: 160px 0 0; }
+.quote-row { margin-top: 104px; display: grid; grid-template-columns: 714px 1fr; gap: 68px; align-items: center; }
+.quote-img { height: 380px; background: #232323; overflow: hidden; position: relative; }
+.quote-img img { position: absolute; left: -152px; top: -110px; width: 1028px; height: 578px; max-width: none; object-fit: cover; }
+.quote p { font-size: 16px; line-height: 24px; max-width: 462px; }
+.quote p + p { margin-top: 12px; }
+.quote cite { display: block; margin-top: 40px; font-style: normal; font-size: 16px; color: rgba(255,255,255,0.65); letter-spacing: 0; white-space: pre; }
+.logos { margin-top: 120px; height: 80px; background: var(--h-bg); display: flex; align-items: center; justify-content: center; gap: 56px; overflow: hidden; }
+.logos img { height: 20px; width: auto; opacity: 0.9; }
+
+/* ========== FAQ ========== */
+.faq { margin-top: 74px; background: var(--h-bg-2); padding: 109px 0 120px; }
+.faq-list { width: min(932px, calc(100% - 48px)); margin: 76px auto 0; }
+.faq-item { border-bottom: 1px solid var(--h-line); }
+.faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px 0; text-align: left; font-size: 16px; line-height: 24px; }
+.faq-q img { width: 16px; height: 16px; flex: none; transition: transform 200ms var(--h-ease); }
+.faq-item.open .faq-q img { transform: rotate(180deg); }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--h-ease); }
+.faq-a > div { overflow: hidden; }
+.faq-a p { width: 619px; max-width: 100%; padding-bottom: 20px; font-size: 12px; line-height: 20px; color: var(--h-t2); }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-item:first-child .faq-q { padding-top: 0; }
+
+/* ========== Footer ========== */
+.foot { background: #101012; border-top: 1px solid var(--h-line-soft); }
+.foot-in { width: calc(100% - 48px); margin: 0 auto; padding: 48px 36px 48px 36px; display: flex; justify-content: space-between; align-items: flex-start; }
+.foot-cols { display: flex; gap: 96px; margin-right: 60px; }
+.foot-col h5 { margin: 0 0 14px; font-size: 12px; font-weight: 400; color: var(--h-t2); letter-spacing: 0; }
+.foot-col button { display: block; font-size: 16px; line-height: 24px; margin-bottom: 16px; transition: color 160ms var(--h-ease); }
+.foot-col button:hover { color: var(--h-t2); }
+.legal { background: #000; height: 64px; }
+.legal-in { width: calc(100% - 48px); height: 100%; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: 12px; color: var(--h-t2); letter-spacing: 0; }
+.legal-links { display: flex; align-items: center; }
+.legal-links button { padding: 0 12px; line-height: 16px; border-left: 1px solid rgba(255,255,255,0.2); }
+.legal-links button:first-child { padding-left: 0; border-left: none; }
+.legal-in .c { font-size: 16px; font-weight: 500; }
+.legal-in .r { justify-self: end; }
+
+@media (max-width: 1280px) {
+  .mcp-row { grid-template-columns: 1fr 1fr; }
+  .quote-row { grid-template-columns: 1fr 1fr; }
 }
-#hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; z-index: 1; }
-#hero-gl:active { cursor: grabbing; }
-.wipe-line { position: absolute; top: 0; bottom: 0; width: 24px; margin-left: -12px; z-index: 10; cursor: ew-resize; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; }
-.wipe-line::before { content: ""; position: absolute; top: 6%; bottom: 30%; width: 1px; background: linear-gradient(180deg, transparent, rgba(255,255,255,0.4) 20%, rgba(255,255,255,0.4) 80%, transparent); }
-.wipe-grip { width: 28px; height: 28px; border-radius: 50%; background: #0B0B0B; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.24); display: inline-flex; align-items: center; justify-content: center; margin-top: -18%; }
-.wipe-grip svg { width: 14px; height: 14px; }
-.hud { position: absolute; top: 20px; left: 20px; right: 20px; z-index: 12; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-.hud-l { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--t3); }
-.hud-l strong { color: var(--t2); font-weight: 500; }
-.seg { pointer-events: auto; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(8,8,8,0.8); box-shadow: inset 0 0 0 1px var(--line); }
-.seg button { height: 26px; padding: 0 11px; border-radius: 999px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--t3); transition: color 160ms var(--ease), background-color 160ms var(--ease); }
-.seg button:hover { color: var(--t1); }
-.seg button.active { background: #242424; color: var(--t1); }
-.hud-b { position: absolute; left: 20px; top: 64px; z-index: 12; }
-
-.proof { margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; font-size: 15px; color: var(--t3); }
-.proof span:first-child { font-size: 13px; }
-.proof b { font-weight: 500; color: rgba(247,248,248,0.56); }
-
-/* ---------- Section heads ---------- */
-.sec { padding-top: 200px; }
-.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; margin-bottom: 48px; }
-.h2 { margin: 0; max-width: 640px; font-size: 48px; line-height: 1.1; font-weight: 600; letter-spacing: -0.04em;
-  background: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0.62) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.head p { margin: 16px 0 0; max-width: 460px; font-size: 16px; color: var(--t2); }
-
-/* ---------- Asset grid ---------- */
-.grid { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-.cell { position: relative; aspect-ratio: 1; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 18%; text-align: left; transition: background-color 200ms var(--ease); }
-.cell:hover { background: rgba(255,255,255,0.025); }
-.cell img { max-height: 100%; width: auto; object-fit: contain; transition: transform 300ms var(--ease); }
-.cell:hover img { transform: scale(1.05); }
-.cell-cap { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--t3); opacity: 0; transition: opacity 200ms var(--ease); }
-.cell:hover .cell-cap, .cell:focus-visible .cell-cap { opacity: 1; }
-.cell-cap b { font-weight: 500; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* ---------- Fidelity ---------- */
-.fid { display: grid; grid-template-columns: 1.1fr 1fr; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-.tt { position: relative; aspect-ratio: 1; cursor: ew-resize; user-select: none; touch-action: pan-y; border-right: 1px solid var(--line); background: #0B0B0B; }
-.tt img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.tt-cap { position: absolute; left: 20px; right: 20px; bottom: 18px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; color: rgba(255,255,255,0.7); }
-.maps { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr auto; }
-.map { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
-.map:nth-child(odd) { border-right: 1px solid var(--line); }
-.map img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--ease); }
-.map:hover img { transform: scale(1.06); }
-.map span { position: absolute; left: 14px; top: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: #FFFFFF; mix-blend-mode: difference; }
-.specs { grid-column: span 2; display: grid; grid-template-columns: repeat(3, 1fr); }
-.spec { padding: 20px 22px; }
-.spec + .spec { border-left: 1px solid var(--line); }
-.spec b { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.spec span { font-size: 13px; color: var(--t3); }
-
-/* ---------- Closing ---------- */
-.closing { padding: 220px 0 160px; text-align: center; }
-.closing .h2 { margin: 0 auto; }
-.search { margin: 40px auto 0; max-width: 560px; height: 52px; border-radius: 999px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 20px; background: #0B0B0B; box-shadow: inset 0 0 0 1px var(--line-2); transition: box-shadow 180ms var(--ease); }
-.search:focus-within { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.32); }
-.search svg { width: 18px; height: 18px; color: var(--t3); flex: none; }
-.search input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; font-size: 15px; }
-.search input::placeholder { color: var(--t3); }
-
-.footer { border-top: 1px solid var(--line); padding: 28px 0 40px; }
-.footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--t3); }
-.footer img { height: 13px; filter: invert(1); opacity: 0.7; }
-.f-links { display: flex; gap: 24px; flex-wrap: wrap; }
-.f-links button { color: var(--t3); transition: color 160ms var(--ease); }
-.f-links button:hover { color: var(--t1); }
-
-@media (max-width: 1000px) {
-  .h1 { font-size: 52px; } .h2 { font-size: 36px; }
-  .stage { height: 480px; }
-  .grid { grid-template-columns: repeat(4, 1fr); }
-  .fid { grid-template-columns: 1fr; } .tt { border-right: none; border-bottom: 1px solid var(--line); }
-  .maps { grid-template-rows: auto auto auto; } .map { aspect-ratio: 1; }
-  .head { flex-direction: column; align-items: flex-start; gap: 20px; }
+@media (max-width: 900px) {
+  .entries, .panels { grid-template-columns: 1fr; }
+  .panel + .panel { border-left: none; border-top: 1px solid var(--h-line-soft); }
+  .steps { grid-template-columns: 1fr 1fr; gap: 16px; } .step::before, .step::after { display: none; } .rails { display: none; }
+  .apps-strips { left: 30%; opacity: 0.45; }
+  .mcp-row, .quote-row { grid-template-columns: 1fr; }
+  .mcp-shot { height: 300px; }
+  .logos { flex-wrap: wrap; height: auto; padding: 24px; gap: 24px 32px; }
+  .foot-in { flex-direction: column; gap: 32px; } .foot-cols { gap: 48px; margin: 0; }
+  .legal-in { grid-template-columns: 1fr; gap: 6px; padding: 12px 0; } .legal { height: auto; } .legal-in .r { justify-self: start; }
+  .sec-title, .flow-head h2, .apps-copy h2 { font-size: 30px; }
 }
-@media (max-width: 640px) {
-  .wrap { padding: 0 20px; }
-  .hero { padding-top: 72px; }
-  .h1 { font-size: 38px; } .sub { font-size: 16px; }
-  .stage { height: 60vh; } .hud .seg { display: none; }
-  .grid { grid-template-columns: repeat(2, 1fr); }
-  .cell-cap { opacity: 1; }
-  .specs { grid-template-columns: 1fr; } .spec + .spec { border-left: none; border-top: 1px solid var(--line); }
-  .sec { padding-top: 128px; } .closing { padding: 140px 0 112px; }
-}
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
-  <header class="nav">
-    <img src="assets/pbrmax-wordmark.svg" alt="PBRMAX" />
-    <button type="button" onclick="navTo('discover')">资产库</button>
-  </header>
 
+  <!-- HERO -->
   <section class="hero">
-    <div class="wrap">
-      <button type="button" class="pill reveal" onclick="navTo('discover', { view: 'packs' })">15 个实景场景包已上线 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
-      <h1 class="h1 reveal">把时间留给创意，<br/>把质感交给 PBRMAX</h1>
-      <p class="sub reveal">真实世界逐件扫描的 8K 3D 资产。下载即可用于游戏、影视与数字孪生。</p>
-      <div class="cta reveal">
-        <button type="button" class="btn btn-primary" onclick="navTo('discover')">探索资产库</button>
-        <button type="button" class="link" onclick="navTo('discover', { view: 'packs' })">浏览场景包 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12H19M19 12L13 6M19 12L13 18"/></svg></button>
+    <div class="hero-bg" aria-hidden="true"><img src="assets/home/hero_sphere.png" alt="" /></div>
+    <img class="hero-badge" src="assets/home/d52b55f018b31f19.svg" alt="" width="170.545" height="24" />
+    <div class="hero-in">
+      <div class="mark-tile"><img src="assets/home/dd59460c9e2db1d3.svg" alt="" width="96.9697" height="96.9697" /></div>
+      <img class="hero-word" src="assets/home/cb4661616e718d18.svg" alt="PBRMAX" width="318" height="31" />
+      <p class="hero-tag">全球领先的原生扫描 PBR 数字资产库，<br/>资产经统一制作标准生产，提供 8K 分辨率<br/>16bit 原生 HDR 色彩与完整 PBR 贴图</p>
+      <div class="hero-cta">
+        <button type="button" class="btn-line" onclick="navTo('mcp')"><span class="ico"><img src="assets/home/9edb920bfece3c67.svg" alt="" width="14" height="16.17" /></span>下载客户端</button>
+        <button type="button" class="btn-line go" onclick="navTo('discover')">开始使用<span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span></button>
       </div>
+    </div>
+  </section>
 
-      <div class="stage-wrap reveal">
-        <div class="stage" id="hero-stage">
-          <canvas id="hero-gl" aria-label="可拖动旋转的实扫 3D 模型"></canvas>
-          <div id="wipe-line" class="wipe-line" style="left:54%" title="左右拖动，对比 PBR 通道">
-            <span class="wipe-grip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L3 12L9 18"/><path d="M15 6L21 12L15 18"/></svg></span>
-          </div>
-          <div class="hud">
-            <span class="hud-l"><strong id="hud-spec">实景扫描 · 岩石 Rock_LOD3 (13.8K 面)</strong> &nbsp;·&nbsp; <span id="hud-wipe">PBR / NORMAL</span></span>
-            <div class="seg" role="group" aria-label="通道检视">
-              <button type="button" class="active" data-inspect="3">NORMAL</button>
-              <button type="button" data-inspect="2">ROUGHNESS</button>
-              <button type="button" data-inspect="4">AO</button>
-              <button type="button" data-inspect="1">ALBEDO</button>
-              <button type="button" id="btn-hero-wire">WIRE</button>
+  <!-- ENTRY CARDS -->
+  <div class="wrap entries">
+    <button type="button" class="entry reveal" onclick="navTo('discover', { collection: 'daily' })"><span class="grad grad-b">免费</span><h3>限时试用</h3><span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span></button>
+    <button type="button" class="entry reveal" onclick="navTo('discover', { collection: 'heritage' })"><span class="grad grad-b">探索</span><h3>东方瑰宝</h3><span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span></button>
+    <button type="button" class="entry reveal" onclick="navTo('creator_program')"><span class="grad grad-a">你的资产</span><h3>创作者计划</h3><span class="arr"><img src="assets/home/d6553b3b94349630.svg" alt="" /></span></button>
+  </div>
+
+  <!-- APPLICATIONS -->
+  <section class="apps">
+    <div class="apps-strips" id="strips">
+      <img src="assets/home/50e3980f85dda56a.png" alt="" width="547" height="720" />
+      <img src="assets/home/cf05afb4e6eaa5e5.png" alt="" width="547" height="720" />
+      <img src="assets/home/380cb2e4afad12b8.png" alt="" width="547" height="720" />
+      <img src="assets/home/0e637182a9286981.png" alt="" width="547" height="720" />
+    </div>
+    <div class="wrap apps-copy">
+      <span class="grad grad-a">广泛应用</span>
+      <h2>游戏、影视、文旅、广告<br/>激发你的创造力</h2>
+      <div class="apps-cap">
+        <h3 id="cap-t">自研扫描，精度可控</h3>
+        <p id="cap-d">全部资产由 PBRMAX 自研扫描设备采集，覆盖微米级表面细节，从采集到输出全流程自主把控，确保每件资产达到影视级制作标准。</p>
+        <div class="apps-nav">
+          <button type="button" id="cap-prev" aria-label="上一个"><img src="assets/home/08c2ddc9f3770e97.svg" alt="" width="16" height="16" /></button>
+          <button type="button" id="cap-next" aria-label="下一个"><img src="assets/home/ed9a4f40fe8bf6dc.svg" alt="" width="16" height="16" /></button>
+        </div>
+      </div>
+    </div>
+    <p class="powered">Powered by <b>PBRMAX</b></p>
+  </section>
+
+  <!-- CREATION FLOW: MIND PALACE -> WORKSHOP -->
+  <section class="flow">
+    <div class="wrap">
+      <div class="flow-head reveal">
+        <h2>从一张灵感图，到引擎里的 3D 资产。<span>心灵宫殿与工坊，建立在同一个实扫资产库之上。</span></h2>
+      </div>
+      <div class="steps reveal">
+        <button type="button" class="step" onclick="navTo('atlas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17L21 21"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg>灵感<small>心灵宫殿</small>
+        </button>
+        <button type="button" class="step" onclick="navTo('atlas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>四视图<small>心灵宫殿</small>
+        </button>
+        <button type="button" class="step" onclick="navTo('generate')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>3D 资产<small>工坊</small>
+        </button>
+        <button type="button" class="step" onclick="navTo('mcp')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5l5-5"/><path d="M4 18v2h16v-2"/></svg>引擎<small>MCP</small>
+        </button>
+      </div>
+      <div class="rails" aria-hidden="true">
+        <svg id="rails" preserveAspectRatio="none"></svg>
+        <span class="base">PBRMAX 8K 实扫资产库</span>
+      </div>
+      <div class="panels reveal">
+        <button type="button" class="panel" onclick="navTo('atlas')">
+          <span class="panel-k">灵感</span>
+          <div class="tiles" id="tiles"></div>
+        </button>
+        <button type="button" class="panel" onclick="navTo('atlas')">
+          <span class="panel-k">四视图</span>
+          <div class="sheet-stack">
+            <div class="sheet b1"></div><div class="sheet b2"></div>
+            <div class="sheet top">
+              <h4>朱漆院门</h4>
+              <div class="meta">主视图 → 四视图</div>
+              <div class="views">
+                <div><span>FRONT</span><img src="assets/landmarks/gate/front.png" alt="" loading="lazy" /></div>
+                <div><span>LEFT</span><img src="assets/landmarks/gate/left.png" alt="" loading="lazy" /></div>
+                <div><span>RIGHT</span><img src="assets/landmarks/gate/right.png" alt="" loading="lazy" /></div>
+                <div><span>BACK</span><img src="assets/landmarks/gate/back.png" alt="" loading="lazy" /></div>
+              </div>
             </div>
           </div>
-          <div class="hud-b">
-            <div class="seg" role="group" aria-label="切换实扫资产">
-              <button type="button" class="active" data-asset="0">岩石</button>
-              <button type="button" data-asset="1">鲜切桃子</button>
-            </div>
+        </button>
+        <button type="button" class="panel" onclick="navTo('generate')">
+          <span class="panel-k">3D 资产</span>
+          <div class="tree">
+            <div class="tree-root"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg></i>朱漆院门</div>
+            <ul>
+              <li><span class="dot done"></span><em>01</em>模型</li>
+              <li><span class="dot done"></span><em>02</em>拆件</li>
+              <li><span class="dot half"></span><em>03</em>拓扑</li>
+              <li><span class="dot"></span><em>04</em>纹理 · 8K 实扫材质</li>
+            </ul>
           </div>
-        </div>
-      </div>
-
-      <div class="proof reveal">
-        <span>已用于</span>
-        <b>《明末：渊虚之羽》</b><b>《逆水寒》</b><b>《灵笼》</b><b>《你好！火星》</b>
+        </button>
       </div>
     </div>
   </section>
 
-  <section class="sec">
+  <!-- MCP -->
+  <section class="mcp">
     <div class="wrap">
-      <div class="head reveal">
-        <div>
-          <h2 class="h2">每一件，都来自真实世界</h2>
-          <p>8,226 件资产，没有一件是凭空画出来的。</p>
-        </div>
-        <button type="button" class="link" onclick="navTo('discover')">进入资产库 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12H19M19 12L13 6M19 12L13 18"/></svg></button>
-      </div>
-      <div class="grid reveal" id="grid"></div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <div class="head reveal">
-        <div>
-          <h2 class="h2">质感，经得起放大</h2>
-          <p>无烘焙光照的贴图，在任何灯光下都还原真实。</p>
-        </div>
-      </div>
-      <div class="fid reveal">
-        <div class="tt" id="tt" title="左右拖动 360° 检视">
-          <img id="tt-img" src="assets/peach/turntable/frame_00.jpg" alt="鲜切水蜜桃 360° 实扫序列" />
-          <div class="tt-cap"><span>PEACH · SUB-SURFACE SCAN</span><span id="tt-ang">0°</span></div>
-        </div>
-        <div class="maps">
-          <div class="map"><img src="assets/rock/8bit_T_Rock_Albedo_1K.png" alt="" loading="lazy" /><span>ROCK · ALBEDO</span></div>
-          <div class="map"><img src="assets/rock/8bit_T_Rock_Normal_1K_LOD3.png" alt="" loading="lazy" /><span>ROCK · NORMAL</span></div>
-          <div class="map"><img src="assets/rock/8bit_T_Rock_Roughness_1K.png" alt="" loading="lazy" /><span>ROCK · ROUGHNESS</span></div>
-          <div class="map"><img src="assets/rock/8bit_T_Rock_AO_1K.png" alt="" loading="lazy" /><span>ROCK · AO</span></div>
-          <div class="specs">
-            <div class="spec"><b>8K</b><span>贴图分辨率</span></div>
-            <div class="spec"><b>11</b><span>张 PBR 贴图</span></div>
-            <div class="spec"><b>LOD0–5</b><span>完整层级</span></div>
+      <h2 class="sec-title reveal">MCP协议快速接入</h2>
+      <div class="mcp-row reveal">
+        <div class="mcp-copy">
+          <h3>使用 PBRMAX MCP 快速导入</h3>
+          <p>在 Codex、Claude Code、Cursor 中一句话检索 8K 实扫资产，直接导入 Blender、UE5 等主流软件。</p>
+          <div class="plugins">
+            <div><img src="assets/home/e53d27fa65a23f98.png" alt="" width="49" height="48" /></div>
+            <div><img src="assets/home/8d060ab1565663db.png" alt="" width="40" height="37" /></div>
+            <div><img src="assets/home/105bc4b9404d61dc.png" alt="" width="54" height="44" /></div>
+            <div><img src="assets/home/aa07b24e57e7e10b.png" alt="" width="40" height="50" /></div>
           </div>
+          <button type="button" class="btn-blue" onclick="navTo('mcp')">查看接入方式</button>
+        </div>
+        <div class="mcp-shot"><img src="assets/home/blender.jpg" alt="Blender 中导入的 PBRMAX 资产" loading="lazy" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- USERS -->
+  <section class="users">
+    <div class="wrap">
+      <h2 class="sec-title reveal">哪些用户在使用</h2>
+      <div class="quote-row reveal">
+        <div class="quote-img"><img src="assets/home/testimonial.jpg" alt="《逆水寒》中使用的 PBRMAX 古建实扫资产" loading="lazy" /></div>
+        <div class="quote">
+          <p>PBRMAX 的东方古建和自然材质填补了我们长期以来的空缺，8K 原生扫描的质感是我们自制素材难以达到的水准。</p>
+          <p>大量中国特色场景资产让我们在还原逆水寒世界观时事半功倍，极大压缩了美术团队的素材制作周期。</p>
+          <cite>王富贵   网易逆水寒  主美</cite>
         </div>
       </div>
     </div>
-  </section>
-
-  <section class="closing">
-    <div class="wrap">
-      <h2 class="h2 reveal">找到项目里缺的那一件</h2>
-      <form class="search reveal" id="search" role="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17L21 21"/><path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z"/></svg>
-        <input id="q" type="text" placeholder="搜索 8K 实扫资产" autocomplete="off" aria-label="搜索资产" />
-        <button type="submit" class="btn btn-primary">搜索</button>
-      </form>
+    <div class="logos reveal">
+      <img src="assets/home/36062ca9abc0650c.svg" alt="" />
+      <img src="assets/home/31167e7acf1a8d3c.png" alt="" />
+      <img src="assets/home/74328ecbfacb3469.svg" alt="" />
+      <img src="assets/home/b3f432c62e03c9fa.svg" alt="" />
+      <img src="assets/home/aa892ce5428d5ec9.svg" alt="MOREVFX" />
+      <img src="assets/home/2cec6a7340ca7dd5.svg" alt="" />
+      <img src="assets/home/07e691580d8034b6.png" alt="潇湘电影集团" />
+      <span style="display:inline-block;width:68.75px;height:20px;-webkit-mask:url(assets/home/7980579a0e10aa02.svg) no-repeat center/68.75px 20px;mask:url(assets/home/7980579a0e10aa02.svg) no-repeat center/68.75px 20px"><img src="assets/home/42646f5395dcaee2.svg" alt="" style="height:20px;width:68.75px" /></span>
     </div>
   </section>
 
-  <footer class="footer">
-    <div class="wrap">
-      <img src="assets/pbrmax-wordmark.svg" alt="PBRMAX" width="84" height="13" />
-      <div class="f-links">
-        <button type="button" onclick="navTo('discover')">资产库</button>
-        <button type="button" onclick="navTo('atlas')">心灵宫殿</button>
-        <button type="button" onclick="navTo('generate')">工坊</button>
-        <button type="button" onclick="navTo('mcp')">MCP</button>
-        <button type="button" onclick="openCreditsModal('topup')">积分方案</button>
+  <!-- FAQ -->
+  <section class="faq">
+    <h2 class="sec-title reveal">常见问题</h2>
+    <div class="faq-list" id="faq">
+      <div class="faq-item open">
+        <button type="button" class="faq-q" aria-expanded="true">PBRMAX 的资产与普通 PBR 素材有何区别？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>PBRMAX 专注于东方人文与自然景观的原生扫描，深入中国古建遗址、自然地貌进行实地采集，在石窟遗址、古典建筑构件、东方植被等题材上拥有国际资产库无法替代的独家内容。所有资产均经统一制作标准生产，提供 8K 分辨率、16bit 原生 HDR 色彩与完整 PBR 管线贴图，可与任何主流渲染器无缝衔接。</p></div></div>
       </div>
-      <span>© 2026 PBRMAX</span>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">资产下载后是否支持商业项目使用？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>支持。以企业身份购买的资产可用于商业项目，并按具体项目签发电子授权证书；个人身份购买仅限非商业用途，之后可补差价升级为企业授权。</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">已购买的资产是否可以永久使用？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>可以。资产按件购买，已购资产永久可用，并可在个人中心随时重新下载。</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">支持哪些 DCC 软件的直接导入？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>资产提供 FBX、GLB 等通用格式与完整 PBR 贴图，可直接用于 Unreal Engine、Unity、Blender、Maya、Cinema 4D 等主流软件。</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">是否提供离线客户端或插件批量管理资产？<img src="assets/home/6ada4a2836c83050.svg" alt="" width="16" height="16" /></button>
+        <div class="faq-a"><div><p>可以通过 PBRMAX MCP 在 Codex、Claude Code、Cursor 等工具中检索、批量导入资产，接入方式见「MCP 接入」页面。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="foot">
+    <div class="foot-in">
+      <img src="assets/home/41e57cad432c5150.svg" alt="PBRMAX" width="72" height="72" />
+      <div class="foot-cols">
+        <div class="foot-col"><h5>资产库</h5><button type="button" onclick="navTo('discover')">资产库</button><button type="button" onclick="navTo('discover', { view: 'packs' })">场景组合</button><button type="button" onclick="navTo('discover', { view: 'packs' })">资产包</button></div>
+        <div class="foot-col"><h5>社区</h5><button type="button" onclick="navTo('discover', { mode: 'market' })">艺术家</button><button type="button" onclick="navTo('atlas')">画廊</button><button type="button" onclick="navTo('discover', { collection: 'heritage' })">IP联名</button></div>
+        <div class="foot-col"><h5>社交媒体</h5><button type="button">微信社群</button><button type="button">微信公众号</button><button type="button">小红书</button></div>
+      </div>
+    </div>
+    <div class="legal">
+      <div class="legal-in">
+        <div class="legal-links"><button type="button">隐私声明</button><button type="button">付款协议</button><button type="button">用户使用协议</button><button type="button">COOKIES协议</button><button type="button">问题反馈</button></div>
+        <span class="c">© EcoPlants. 2026</span>
+        <span class="r">沪ICP备2025147828号-1</span>
+      </div>
     </div>
   </footer>
 
@@ -274,308 +405,66 @@ html:not([data-in-shell]) .hero { padding-top: 168px; }
 function navTo(pageId, params) {
   try { window.parent.postMessage({ type: 'navigate', name: 'navigate', data: { targetPageId: pageId, params: params || {} } }, '*'); } catch (_) {}
 }
-function openCreditsModal(tab) {
-  try { window.parent.postMessage({ type: 'pbrmax-open-credits-modal', tab: tab || 'topup' }, '*'); } catch (_) {}
-}
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-/* --- Search --- */
-document.getElementById('search').addEventListener('submit', function (e) {
-  e.preventDefault();
-  var q = document.getElementById('q').value.trim();
-  navTo('discover', q ? { q: q } : {});
+/* Applications caption carousel */
+(function () {
+  var caps = [
+    ['自研扫描，精度可控', '全部资产由 PBRMAX 自研扫描设备采集，覆盖微米级表面细节，从采集到输出全流程自主把控，确保每件资产达到影视级制作标准。'],
+    ['东方题材，独家采集', '深入中国古建遗址、石窟与自然地貌实地采集，古典建筑构件、东方植被等题材拥有独家内容。'],
+    ['统一标准，直通管线', '8K 分辨率、16bit 原生 HDR 色彩与完整 PBR 贴图，可与任何主流渲染器无缝衔接。']
+  ];
+  var i = 0, t = document.getElementById('cap-t'), d = document.getElementById('cap-d'), strips = document.getElementById('strips');
+  function show(n) {
+    i = (n + caps.length) % caps.length;
+    t.textContent = caps[i][0]; d.textContent = caps[i][1];
+    strips.style.transform = 'translateX(' + (-i * 375 / 2) + 'px)';
+  }
+  document.getElementById('cap-prev').onclick = function () { show(i - 1); };
+  document.getElementById('cap-next').onclick = function () { show(i + 1); };
+})();
+
+/* Inspiration tiles */
+(function () {
+  var names = ['basalt', 'chapel', 'clocktower', 'outpost', 'pavilion', 'pump', 'gate', 'relay', 'rockarch', 'watertower', 'chapel', 'pump', 'pavilion', 'basalt', 'outpost'];
+  document.getElementById('tiles').innerHTML = names.map(function (n, k) {
+    return '<div class="tile' + (k === 7 ? ' on' : '') + '"><img src="assets/landmarks/' + (k === 7 ? 'gate' : n) + '/front.png" alt="" loading="lazy" /></div>';
+  }).join('');
+})();
+
+/* Rails: the asset library feeds every step */
+(function () {
+  var svg = document.getElementById('rails'), steps = document.querySelectorAll('.step');
+  function draw() {
+    var box = svg.getBoundingClientRect(); if (!box.width) return;
+    svg.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+    var h = box.height, y = h - 1, r = 16, s = 'rgba(255,255,255,0.18)', out = '';
+    var xs = Array.prototype.map.call(steps, function (el) { var b = el.getBoundingClientRect(); return b.left - box.left + 24; });
+    xs.forEach(function (x, k) {
+      out += '<path d="M' + x + ' 10 V' + (y - (k ? r : 0)) + (k ? ' Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y : '') + '" stroke="' + s + '" fill="none"/>';
+      out += '<path d="M' + (x - 4) + ' 16 L' + x + ' 9 L' + (x + 4) + ' 16" stroke="rgba(255,255,255,0.4)" fill="none"/>';
+    });
+    out += '<path d="M' + xs[0] + ' ' + y + ' H' + (xs[xs.length - 1] - r) + '" stroke="' + s + '" fill="none"/>';
+    svg.innerHTML = out;
+  }
+  draw(); window.addEventListener('resize', draw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+
+/* FAQ accordion */
+document.querySelectorAll('.faq-q').forEach(function (q) {
+  q.addEventListener('click', function () {
+    var item = q.parentElement, open = !item.classList.contains('open');
+    item.classList.toggle('open', open); q.setAttribute('aria-expanded', String(open));
+  });
 });
 
-/* --- Asset grid: real scanned cut-outs --- */
-(function () {
-  var cat = Array.isArray(window.PBRMAX_REAL_ASSETS) ? window.PBRMAX_REAL_ASSETS : [];
-  var by = {}; cat.forEach(function (a) { by[a.id] = a; });
-  var ids = ['MDCNTFXW2501', 'hm6tciffcyuy', 'MDCNRAOMLQ40', 'MDCNR47CN301', '01261bkvfqsG', 'MDCNT34UXX77', '8997f1e68530', '9s9f77r7w0kn', '7iHNOEf58Nj1', 'MDCNR83W7J01'];
-  var picks = ids.map(function (id) { return by[id]; }).filter(Boolean);
-  var used = {}; picks.forEach(function (a) { used[a.id] = 1; });
-  for (var i = 0; i < cat.length && picks.length < 12; i += 37) {
-    var a = cat[i];
-    if (a && !used[a.id] && a.alpha && a.typeZh === '3D模型') { picks.push(a); used[a.id] = 1; }
-  }
-  document.getElementById('grid').innerHTML = picks.slice(0, 12).map(function (a) {
-    var top = String(a.path || '').split('/')[0].trim();
-    return '<button type="button" class="cell" data-id="' + esc(a.id) + '">' +
-      '<img src="' + esc(a.image) + '" alt="' + esc(a.title) + '" loading="lazy" />' +
-      '<span class="cell-cap"><b>' + esc(a.title) + '</b><span>' + esc(top) + '</span></span></button>';
-  }).join('');
-  document.querySelectorAll('.cell').forEach(function (b) { b.addEventListener('click', function () { navTo('discover', { assetId: b.dataset.id }); }); });
-})();
-
-/* --- Peach turntable --- */
-(function () {
-  var tt = document.getElementById('tt'), img = document.getElementById('tt-img'), ang = document.getElementById('tt-ang');
-  var N = 36, cur = 0, drag = false, sx = 0, sf = 0, auto = true, urls = [], loaded = false, visible = false;
-  for (var i = 0; i < N; i++) urls.push('assets/peach/turntable/frame_' + String(i).padStart(2, '0') + '.jpg');
-  function preload() { if (loaded) return; loaded = true; urls.forEach(function (u) { new Image().src = u; }); }
-  function setF(f) { cur = ((Math.round(f) % N) + N) % N; img.src = urls[cur]; ang.textContent = (cur * 10) + '°'; }
-  tt.addEventListener('pointerdown', function (e) { preload(); drag = true; auto = false; sx = e.clientX; sf = cur; tt.setPointerCapture(e.pointerId); });
-  tt.addEventListener('pointermove', function (e) { if (drag) setF(sf + (e.clientX - sx) / 10); });
-  tt.addEventListener('pointerup', function () { drag = false; });
-  tt.addEventListener('pointercancel', function () { drag = false; });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) preload(); }).observe(tt);
-  setInterval(function () { if (auto && visible && !drag) setF(cur + 1); }, 140);
-})();
-
-/* --- Reveal --- */
+/* Reveal */
 (function () {
   var els = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-  }, { threshold: 0.08 });
+  var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: 0.08 });
   els.forEach(function (e) { io.observe(e); });
 })();
-
-/* === REAL PBRMAX SCANNED 3D ROCK & PEACH WEBGL STAGE === */
-(function() {
-  var canvas = document.getElementById('hero-gl');
-  var stage = document.getElementById('hero-stage');
-  var gl = canvas && canvas.getContext('webgl', { antialias: true, alpha: true });
-  if (!gl) return;
-
-  var ASSETS_ROOT = (function() {
-    try {
-      var h = window.parent && window.parent.location && window.parent.location.href;
-      if (h && h.indexOf('http') === 0) return new URL('assets/', h).href;
-    } catch (_) {}
-    return 'assets/';
-  })();
-
-  var VS = [
-    'attribute vec3 aPos; attribute vec3 aNorm; attribute vec2 aUv; attribute vec3 aTan;',
-    'uniform mat4 uProj, uView, uModel; uniform int uWireBias;',
-    'varying vec3 vWorldPos, vNormal, vTan; varying vec2 vUv; varying float vScreenX;',
-    'void main(){',
-    '  vec4 wp = uModel * vec4(aPos, 1.0); vWorldPos = wp.xyz;',
-    '  mat3 nm = mat3(uModel); vNormal = normalize(nm * aNorm); vTan = normalize(nm * aTan); vUv = aUv;',
-    '  vec4 clip = uProj * uView * wp;',
-    '  if(uWireBias==1) clip.z -= 0.0012 * clip.w;',
-    '  vScreenX = clip.x / clip.w * 0.5 + 0.5; gl_Position = clip;',
-    '}'
-  ].join('\n');
-
-  var FS = [
-    'precision highp float;',
-    'varying vec3 vWorldPos, vNormal, vTan; varying vec2 vUv; varying float vScreenX;',
-    'uniform vec3 uCamPos; uniform float uSplitX; uniform int uInspect, uWirePass;',
-    'uniform sampler2D uAlbedo, uNormal, uRough, uAo;',
-    'void main(){',
-    '  if(uWirePass==1){ gl_FragColor=vec4(0.95,0.95,0.95,0.34); return; }',
-    '  vec3 albSrgb = texture2D(uAlbedo, vUv).rgb;',
-    '  vec3 alb = pow(max(albSrgb, vec3(0.001)), vec3(2.2));',
-    '  vec3 mapN = texture2D(uNormal, vUv).rgb;',
-    '  float rough = clamp(texture2D(uRough, vUv).r, 0.08, 0.96);',
-    '  float ao = clamp(texture2D(uAo, vUv).r, 0.15, 1.0);',
-    '  vec3 N0 = normalize(vNormal); vec3 T = normalize(vTan - N0 * dot(vTan, N0)); vec3 B = cross(N0, T);',
-    '  vec3 tsN = mapN * 2.0 - 1.0; vec3 N = normalize(T * tsN.x + B * tsN.y + N0 * tsN.z);',
-    '  vec3 V = normalize(uCamPos - vWorldPos); vec3 R = reflect(-V, N); float NdotV = max(dot(N, V), 0.0);',
-    '  vec3 envSky = vec3(0.92,0.94,0.98), envHorizon = vec3(0.68,0.67,0.65), envGround = vec3(0.38,0.36,0.34);',
-    '  vec3 envDiff = mix(mix(envGround, envHorizon, smoothstep(-0.8, 0.1, N.y)), envSky, smoothstep(0.0, 0.85, N.y));',
-    '  vec3 L1 = normalize(vec3(1.8,2.6,2.6)), L2 = normalize(vec3(-2.4,1.3,1.8)), L3 = normalize(vec3(0.2,2.4,-2.5)), L4 = normalize(vec3(-0.3,-1.8,2.0));',
-    '  float d1 = max(dot(N,L1),0.0)*0.78+(dot(N,L1)*0.5+0.5)*0.22;',
-    '  float d2 = max(dot(N,L2),0.0)*0.75+(dot(N,L2)*0.5+0.5)*0.25;',
-    '  float d3 = max(dot(N,L3),0.0), d4 = max(dot(N,L4),0.0), softAo = mix(0.28,1.0,ao);',
-    '  vec3 diffLight = envDiff*0.52*softAo + vec3(0.84,0.80,0.75)*d1*softAo + vec3(0.36,0.40,0.48)*d2*softAo + vec3(0.34,0.32,0.29)*d3*softAo + vec3(0.16,0.15,0.14)*d4*softAo;',
-    '  float specPow = mix(96.0, 10.0, rough*rough);',
-    '  float s1 = pow(max(dot(N, normalize(L1+V)),0.0), specPow)*mix(0.60,0.06,rough);',
-    '  float s2 = pow(max(dot(N, normalize(L2+V)),0.0), specPow*0.55)*mix(0.30,0.04,rough);',
-    '  float rBox1 = pow(max(dot(R,L1),0.0), mix(18.0,2.5,rough)), rBox2 = pow(max(dot(R,L2),0.0), mix(14.0,2.0,rough));',
-    '  vec3 envRefl = mix(envGround, envSky, R.y*0.5+0.5)*0.36 + vec3(0.95,0.93,0.90)*rBox1*0.38 + vec3(0.72,0.78,0.88)*rBox2*0.22;',
-    '  float fres = 0.04 + 0.96 * pow(1.0 - NdotV, 4.5);',
-    '  vec3 specLight = (vec3(0.95,0.92,0.88)*s1 + vec3(0.60,0.66,0.76)*s2)*ao + envRefl*fres*mix(0.75,0.18,rough)*ao;',
-    '  vec3 lit = (alb * diffLight + specLight) * 0.92;',
-    '  vec3 pbr = pow(max((lit*(2.51*lit+0.03))/(lit*(2.43*lit+0.59)+0.14), 0.0), vec3(1.0/2.2));',
-    '  vec3 insp = (uInspect==1) ? albSrgb : (uInspect==2) ? vec3(rough) : (uInspect==3) ? mapN : vec3(ao);',
-    '  float distLine = abs(vScreenX - uSplitX);',
-    '  vec3 outCol = (vScreenX > uSplitX) ? insp : pbr;',
-    '  if(distLine < 0.0018 && uSplitX > 0.01 && uSplitX < 0.99) outCol = vec3(1.0, 1.0, 1.0);',
-    '  gl_FragColor = vec4(outCol, 1.0);',
-    '}'
-  ].join('\n');
-
-  function mkSh(t,s){ var sh=gl.createShader(t); gl.shaderSource(sh,s); gl.compileShader(sh); return sh; }
-  function mkPr(vs,fs){ var p=gl.createProgram(); gl.attachShader(p,mkSh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,mkSh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); return p; }
-  function persp(f,a,n,fa){ var t=1/Math.tan(f/2), nf=1/(n-fa); return new Float32Array([t/a,0,0,0, 0,t,0,0, 0,0,(fa+n)*nf,-1, 0,0,2*fa*n*nf,0]); }
-  function lookAt(e,c,u){
-    var zx=e[0]-c[0],zy=e[1]-c[1],zz=e[2]-c[2],l=Math.hypot(zx,zy,zz)||1; zx/=l;zy/=l;zz/=l;
-    var xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx; l=Math.hypot(xx,xy,xz)||1; xx/=l;xy/=l;xz/=l;
-    var yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
-    return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1]);
-  }
-  function loadTex(url, fallbackRgba){
-    var tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(fallbackRgba));
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    var img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function(){
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.generateMipmap(gl.TEXTURE_2D);
-    };
-    img.src = url;
-    return tex;
-  }
-
-  var prog = mkPr(VS, FS);
-  gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-  var ASSETS = [
-    { name:'实景扫描 · 岩石 Rock_LOD3 (13.8K 面)', dir:'rock/', mesh:'rock_mesh.json', albedo:'8bit_T_Rock_Albedo_1K.png', normal:'8bit_T_Rock_Normal_1K_LOD3.png', rough:'8bit_T_Rock_Roughness_1K.png', ao:'8bit_T_Rock_AO_1K.png', fallbackAlb:[130,126,120,255], defaultPitch:0.14, modelScale:1.12, wireStep:1 },
-    { name:'实景扫描 · 鲜切桃子 Peach (36.8K 面)', dir:'peach/', mesh:'peach_mesh.json', albedo:'peach_albedo_1k.png', normal:'peach_normal_1k.png', rough:'peach_roughness_1k.png', ao:'peach_ao_1k.png', fallbackAlb:[224,198,165,255], defaultPitch:-0.54, modelScale:0.86, wireStep:2 }
-  ];
-
-  var gpuAssets = ASSETS.map(function(cfg){
-    var dir = ASSETS_ROOT + cfg.dir;
-    var st = {
-      cfg: cfg, ready: false, idxCount: 0, wireCount: 0,
-      bPos: gl.createBuffer(), bNorm: gl.createBuffer(), bUv: gl.createBuffer(), bTan: gl.createBuffer(),
-      bIdx: gl.createBuffer(), bWire: gl.createBuffer(),
-      tAlb: loadTex(dir + cfg.albedo, cfg.fallbackAlb),
-      tNorm: loadTex(dir + cfg.normal, [128,128,255,255]),
-      tRough: loadTex(dir + cfg.rough, [180,180,180,255]),
-      tAo: loadTex(dir + cfg.ao, [255,255,255,255])
-    };
-    fetch(dir + cfg.mesh).then(function(r){ return r.json(); }).then(function(m){
-      gl.bindBuffer(gl.ARRAY_BUFFER, st.bPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.pos), gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, st.bNorm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.norm), gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, st.bUv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.uv), gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, st.bTan); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.tan), gl.STATIC_DRAW);
-      st.idxCount = m.idx.length;
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, st.bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.idx), gl.STATIC_DRAW);
-      var wi = [], step = cfg.wireStep || 1;
-      for(var i=0;i<m.idx.length;i+=3*step){ var a=m.idx[i], b=m.idx[i+1], c=m.idx[i+2]; wi.push(a,b, b,c, c,a); }
-      st.wireCount = wi.length;
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, st.bWire); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(wi), gl.STATIC_DRAW);
-      st.ready = true;
-    }).catch(function(){});
-    return st;
-  });
-
-  var activeIdx = 0, inspectMode = 3, splitX = 0.54, showWire = false;
-  var yaw = 0.55, pitch = ASSETS[0].defaultPitch, targetPitch = ASSETS[0].defaultPitch;
-  var autoRot = true, dragging = false, draggingWipe = false, lx = 0, ly = 0;
-  var resumeTimer = null, manualHoldUntil = 0, heroVisible = true;
-  var wipeEl = document.getElementById('wipe-line');
-
-  function updateHud(){
-    var names={1:'ALBEDO',2:'ROUGHNESS',3:'NORMAL',4:'AO'};
-    document.getElementById('hud-spec').textContent = ASSETS[activeIdx].name;
-    document.getElementById('hud-wipe').textContent = 'PBR / ' + names[inspectMode];
-  }
-  function selectAsset(idx, isManual){
-    activeIdx = idx % ASSETS.length;
-    targetPitch = ASSETS[activeIdx].defaultPitch;
-    if(isManual) manualHoldUntil = Date.now() + 18000;
-    document.querySelectorAll('[data-asset]').forEach(function(b){ b.classList.toggle('active', Number(b.dataset.asset) === activeIdx); });
-    updateHud();
-  }
-  document.querySelectorAll('[data-asset]').forEach(function(b){
-    b.addEventListener('click', function(){ selectAsset(Number(b.dataset.asset), true); });
-  });
-  function pauseBriefly(){ autoRot = false; if(resumeTimer) clearTimeout(resumeTimer); }
-  function scheduleResume(){ if(resumeTimer) clearTimeout(resumeTimer); resumeTimer = setTimeout(function(){ if(!dragging && !draggingWipe) autoRot = true; }, 700); }
-
-  canvas.addEventListener('pointerdown', function(e){ dragging=true; pauseBriefly(); lx=e.clientX; ly=e.clientY; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', function(e){
-    if(!dragging) return;
-    yaw += (e.clientX - lx) * 0.008;
-    pitch = Math.max(-0.9, Math.min(0.95, pitch + (e.clientY - ly) * 0.008));
-    targetPitch = pitch; lx = e.clientX; ly = e.clientY;
-  });
-  var endCanvasDrag = function(){ if(!dragging) return; dragging=false; scheduleResume(); };
-  canvas.addEventListener('pointerup', endCanvasDrag);
-  canvas.addEventListener('pointercancel', endCanvasDrag);
-
-  if(wipeEl){
-    wipeEl.addEventListener('pointerdown', function(e){ e.stopPropagation(); draggingWipe=true; wipeEl.classList.add('active'); pauseBriefly(); wipeEl.setPointerCapture(e.pointerId); });
-    wipeEl.addEventListener('pointermove', function(e){
-      if(!draggingWipe) return;
-      var rect = canvas.getBoundingClientRect();
-      splitX = Math.max(0.14, Math.min(0.86, (e.clientX - rect.left) / rect.width));
-      wipeEl.style.left = (splitX * 100).toFixed(2) + '%';
-    });
-    var endWipe = function(){ if(!draggingWipe) return; draggingWipe=false; wipeEl.classList.remove('active'); scheduleResume(); };
-    wipeEl.addEventListener('pointerup', endWipe);
-    wipeEl.addEventListener('pointercancel', endWipe);
-  }
-  document.querySelectorAll('[data-inspect]').forEach(function(b){
-    b.addEventListener('click', function(){
-      document.querySelectorAll('[data-inspect]').forEach(function(x){ x.classList.remove('active'); });
-      b.classList.add('active'); inspectMode = Number(b.dataset.inspect); updateHud();
-    });
-  });
-  document.getElementById('btn-hero-wire').addEventListener('click', function(e){ showWire = e.currentTarget.classList.toggle('active'); });
-
-  setInterval(function(){
-    if(dragging || draggingWipe || !heroVisible || Date.now() < manualHoldUntil) return;
-    var next = (activeIdx + 1) % ASSETS.length;
-    if(gpuAssets[next].ready) selectAsset(next, false);
-  }, 11000);
-
-  if ('IntersectionObserver' in window && stage) {
-    new IntersectionObserver(function(es){ heroVisible = es[0].isIntersecting; }, { threshold: 0.01 }).observe(stage);
-  }
-
-  function frame(){
-    if (heroVisible) {
-      var dpr=Math.min(window.devicePixelRatio||1,2), w=Math.max(1,Math.floor(canvas.clientWidth*dpr)), h=Math.max(1,Math.floor(canvas.clientHeight*dpr));
-      if(canvas.width!==w||canvas.height!==h){ canvas.width=w; canvas.height=h; }
-      if(autoRot) yaw += 0.0042;
-      if(!dragging) pitch += (targetPitch - pitch) * 0.06;
-      gl.viewport(0,0,w,h); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      var cur = gpuAssets[activeIdx];
-      if(cur && cur.ready){
-        var proj=persp(Math.PI/4.4, w/h, 0.1, 40);
-        var eye=[0, 0.35, 3.25];
-        var view=lookAt(eye, [0, -0.02, 0], [0,1,0]);
-        var sc = cur.cfg.modelScale || 1.0;
-        var cy=Math.cos(yaw), sy=Math.sin(yaw), cx=Math.cos(pitch), sx=Math.sin(pitch);
-        var model=new Float32Array([cy*sc,sx*sy*sc,cx*sy*sc,0, 0,cx*sc,-sx*sc,0, -sy*sc,sx*cy*sc,cx*cy*sc,0, 0,0,0,1]);
-        gl.useProgram(prog);
-        gl.uniformMatrix4fv(gl.getUniformLocation(prog,'uProj'),false,proj);
-        gl.uniformMatrix4fv(gl.getUniformLocation(prog,'uView'),false,view);
-        gl.uniformMatrix4fv(gl.getUniformLocation(prog,'uModel'),false,model);
-        gl.uniform3fv(gl.getUniformLocation(prog,'uCamPos'),eye);
-        gl.uniform1f(gl.getUniformLocation(prog,'uSplitX'),splitX);
-        gl.uniform1i(gl.getUniformLocation(prog,'uInspect'),inspectMode);
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.tAlb);
-        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.tNorm);
-        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cur.tRough);
-        gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, cur.tAo);
-        gl.uniform1i(gl.getUniformLocation(prog,'uAlbedo'),0);
-        gl.uniform1i(gl.getUniformLocation(prog,'uNormal'),1);
-        gl.uniform1i(gl.getUniformLocation(prog,'uRough'),2);
-        gl.uniform1i(gl.getUniformLocation(prog,'uAo'),3);
-        var ba=function(name,buf,sz){ var l=gl.getAttribLocation(prog,name); if(l>=0){ gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,sz,gl.FLOAT,false,0,0); } };
-        ba('aPos',cur.bPos,3); ba('aNorm',cur.bNorm,3); ba('aUv',cur.bUv,2); ba('aTan',cur.bTan,3);
-        gl.uniform1i(gl.getUniformLocation(prog,'uWireBias'),0);
-        gl.uniform1i(gl.getUniformLocation(prog,'uWirePass'),0);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,cur.bIdx); gl.drawElements(gl.TRIANGLES,cur.idxCount,gl.UNSIGNED_SHORT,0);
-        if(showWire){
-          gl.depthFunc(gl.LEQUAL);
-          gl.uniform1i(gl.getUniformLocation(prog,'uWireBias'),1);
-          gl.uniform1i(gl.getUniformLocation(prog,'uWirePass'),1);
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,cur.bWire); gl.drawElements(gl.LINES,cur.wireCount,gl.UNSIGNED_SHORT,0);
-          gl.depthFunc(gl.LESS);
-        }
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-  frame();
-})();
-
-
 </script>
 </body>
 </html>
