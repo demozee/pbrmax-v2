@@ -6863,7 +6863,7 @@ function navTo(page, params) {
             if (!activeProjObj) {
               return '<div class="dv-owned-bar">' +
                 '<div class="dv-owned-bar-hd">' +
-                  '<span class="dv-owned-bar-t">' + shieldSmSvg + '<span>标准商业授权</span></span>' +
+                  '<span class="dv-owned-bar-t">' + shieldSmSvg + '<span>商业授权</span></span>' +
                   '<span style="font-size:12px;color:#8D8D8D">已授权</span>' +
                 '</div>' +
                 '<div class="dv-owned-bar-s">已签发电子授权书</div>' +
@@ -6893,7 +6893,7 @@ function navTo(page, params) {
               '</button>';
             return '<div class="dv-owned-bar">' +
               '<div class="dv-owned-bar-hd">' +
-                '<span class="dv-owned-bar-t">' + shieldSmSvg + '<span>标准商业授权</span></span>' +
+                '<span class="dv-owned-bar-t">' + shieldSmSvg + '<span>商业授权</span></span>' +
                 '<div class="dv-proj-dd-wrap">' +
                   '<button type="button" class="dv-proj-dd-btn" id="dv-proj-dd-btn" aria-haspopup="listbox" aria-expanded="false" title="切换归属项目">' +
                     '<span class="dv-proj-dd-name">' + escP(activeProjObj.projectName) + '</span>' +
@@ -6909,7 +6909,7 @@ function navTo(page, params) {
           ? '<div class="dv-lic-sec" id="dv-lic-sec">' +
               '<div class="dv-lic-lbl">授权类型</div>' +
               '<div style="padding:12px 14px;border-radius:10px;background:#161616;display:flex;flex-direction:column;gap:4px">' +
-                '<span style="font-size:13.5px;font-weight:600;color:#FFFFFF">标准商业授权</span>' +
+                '<span style="font-size:13.5px;font-weight:600;color:#FFFFFF">商业授权</span>' +
                 '<span style="font-size:12px;color:#8E8E8E;line-height:1.5">支持具体商用项目交付，采购后签发正式电子授权书。</span>' +
               '</div>' +
             '</div>'
@@ -6934,7 +6934,7 @@ function navTo(page, params) {
                 '<button type="button" class="dv-lic-opt" data-lic="enterprise" role="option" aria-selected="false">' +
                   '<span class="dv-lic-radio" aria-hidden="true"></span>' +
                   '<span class="dv-lic-opt-b">' +
-                    '<span class="dv-lic-opt-t">标准企业商用授权</span>' +
+                    '<span class="dv-lic-opt-t">商业授权</span>' +
                     '<span class="dv-lic-opt-d">商用项目请切换至企业空间采购，全员共享并签发电子授权书。</span>' +
                     '<span class="dv-lic-opt-p">' + entPriceTxt + '</span>' +
                   '</span>' +
@@ -6969,7 +6969,7 @@ function navTo(page, params) {
       ? (it.originTier === 'human'
           ? (isEnt ? '创作者项目商用协议' : '创作者个人非商业协议')
           : '含 AI 资产使用说明')
-      : (dp.isIp ? 'IP 定制授权协议' : (isEnt ? '企业商用授权协议' : '标准个人非商业协议'));
+      : (dp.isIp ? 'IP 定制授权协议' : (isEnt ? '商业授权协议' : '标准个人非商业协议'));
     var existingMktRep = isMarket ? (loadMarketReports()[it.id] || null) : null;
     var aiHelpHtml = isMarket
       ? '<span class="dv-ai-val">' +
@@ -7104,7 +7104,7 @@ function navTo(page, params) {
           : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">不签发电子授权书</span>')
         : (dp.isFree && (isMarket || !isEnt)
           ? '<strong class="dv-price-num neutral">' + (isMarket ? '免费' : '限免') + '</strong><span class="dv-price-inline">' + (isMarket ? '创作者免费共享 · 市场作品' : '今日限免 · 个人非商业使用') + '</span>'
-          : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '企业商用授权 · 含电子授权书') : '个人非商业使用') + '</span>');
+          : '<strong class="dv-price-num">' + dp.amount + '<span class="unit">积分</span></strong><span class="dv-price-inline">' + (isEnt ? (isMarket ? '创作者项目商用授权' : '商业授权 · 含电子授权书') : '个人非商业使用') + '</span>');
     var expDockHtml =
       '<div class="dv-exp-dock" id="dv-exp-dock">' +
         '<div class="exp-drawer' + (expDrawerOpen ? ' open' : '') + '" id="exp-drawer">' +
@@ -7158,7 +7158,7 @@ function navTo(page, params) {
               assetId: it.id,
               reason: ownedInPersonal
                 ? '您已在个人空间拥有「' + it.title + '」（个人非商）。商业项目使用须在企业空间采购并签发《企业商用电子授权书》，完成营业执照核验后即可自动切换升级。'
-                : '「' + it.title + '」的企业商用授权须在企业空间采购并签发电子授权书。完成营业执照核验即可开通企业空间（随时可关闭继续在个人空间浏览）。'
+                : '「' + it.title + '」的商业授权须在企业空间采购并签发电子授权书。完成营业执照核验即可开通企业空间（随时可关闭继续在个人空间浏览）。'
             }, '*');
             return;
           }
@@ -7731,7 +7731,7 @@ function navTo(page, params) {
       : (isIp
         ? { title: 'IP 项目定制授权', sub: '文物 / 古建 IP 级重器 · 按具体项目单独签约并附带专属电子授权书' }
         : (isEnt
-          ? { title: '企业商用授权', sub: '按项目商用交付 · 跨引擎自由使用 · 下单后自动签发电子授权书' }
+          ? { title: '商业授权', sub: '按项目商用交付 · 跨引擎自由使用 · 下单后自动签发电子授权书' }
           : { title: '个人非商业授权', sub: '仅限个人学习、技术研究与非商业作品集展示' }));
 
     var allowList = isMarket
@@ -7779,7 +7779,7 @@ function navTo(page, params) {
             '<strong>禁止暴露原始文件</strong> — 成品发布时须封装保护，不可供终端用户直接提取原始 3D 资源'
           ]
         : [
-            '<strong>不可用于商业项目</strong> — 不可用于盈利发行、客户外包或企业内部生产（商用请切换「企业商用授权」）',
+            '<strong>不可用于商业项目</strong> — 不可用于盈利发行、客户外包或企业内部生产（商用请切换「商业授权」）',
             '<strong>不提供商用电子授权书</strong> — 个人非商业授权不含企业项目法务授权凭证',
             '<strong>禁止分发与 AI 训练（NoAI）</strong> — 不可二次分发原文件，亦不可用于生成式 AI 模型训练'
           ]);
@@ -7799,7 +7799,7 @@ function navTo(page, params) {
       '<div class="cert-hd">' +
         '<div>' +
           ((isEnt || isIp)
-            ? '<div class="cert-kicker"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-sample" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-sample)"/></svg><span>PBRMAX · 企业商用授权说明</span><span class="cert-sample-tag">法务预审样本</span></div>'
+            ? '<div class="cert-kicker"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-sample" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-sample)"/></svg><span>PBRMAX · 商业授权说明</span><span class="cert-sample-tag">法务预审样本</span></div>'
             : '') +
           '<h3 class="cert-title">' + heading.title + '</h3>' +
           '<div class="cert-sub">' + heading.sub + '</div>' +
@@ -7830,7 +7830,7 @@ function navTo(page, params) {
       '</div>' +
       metaHtml +
       '<div class="cert-ft">' +
-        '<span class="cert-hint">' + (isMarketAiCert ? '含 AI 资产仅保留订单购买记录，不签发企业商用电子授权书' : (showCertBlock ? '下单或签约后可在企业中心查看并下载正式电子授权书' : '如需商用与正式电子授权书，请在右侧切换「企业商用授权」')) + '</span>' +
+        '<span class="cert-hint">' + (isMarketAiCert ? '含 AI 资产仅保留订单购买记录，不签发企业商用电子授权书' : (showCertBlock ? '下单或签约后可在企业中心查看并下载正式电子授权书' : '如需商用与正式电子授权书，请在右侧切换「商业授权」')) + '</span>' +
         '<div class="cert-btns">' +
           (showCertBlock
             ? '<button type="button" class="cert-btn-sec" id="cert-close-btn">关闭</button>' +

@@ -956,7 +956,7 @@
             ? it.fixedPrice
             : (window.PBRMAX_CREDITS.getAssetPrice(it.priceTier, 'enterprise') || 0);
           entTotal += ep;
-          return (idx + 1) + '. ' + it.name + (it.noCertificate ? ' — 含 AI 统一单价（无电子授权书） ' : ' — 企业商用授权 ') + ep + ' 积分';
+          return (idx + 1) + '. ' + it.name + (it.noCertificate ? ' — 含 AI 统一单价（无电子授权书） ' : ' — 商业授权 ') + ep + ' 积分';
         });
         var content = 'PBRMAX 企业采购清单\n生成时间：' + nowStr() + (checkoutSelectedProj ? ('\n归属项目：' + checkoutSelectedProj) : '') + '\n----------------------------------------\n' +
           lines.join('\n') + '\n----------------------------------------\n' +
@@ -1214,7 +1214,7 @@
     ov.innerHTML = '<div class="pco-cert-dlg"' + (isBom ? ' style="max-width:680px"' : '') + '>' +
       '<div class="pco-dlg-hd" style="align-items:flex-start">' +
         '<div>' +
-          (isEnt ? ('<div class="pco-cert-kicker">' + shieldSvg + '<span>PBRMAX · 企业商用授权凭证</span><span class="pco-cert-badge">已存证生效</span></div>') : '') +
+          (isEnt ? ('<div class="pco-cert-kicker">' + shieldSvg + '<span>PBRMAX · 商业授权凭证</span><span class="pco-cert-badge">已存证生效</span></div>') : '') +
           '<h3 class="pco-dlg-title" style="font-size:20px">' + titleTxt + '</h3>' +
           '<div style="font-size:12.5px;color:#666666;margin-top:4px">' + subTxt + '</div>' +
         '</div>' +
@@ -1265,7 +1265,7 @@
       var htmlDoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + (isBom ? 'PBRMAX 场景级企业商用电子授权书' : 'PBRMAX 企业商用电子授权书') + ' - ' + escHtml(cert.id) + '<' + '/title>' +
         '<style>body{font-family:-apple-system,"PingFang SC",sans-serif;color:#111;max-width:740px;margin:48px auto;padding:0 24px;line-height:1.7}h1{font-size:22px;margin:0 0 6px}.sub{color:#666;font-size:13px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e5e5e5}.box{background:#f7f7f7;border-radius:10px;padding:16px 20px;margin:16px 0;font-size:13px}.kv{display:flex;justify-content:space-between;gap:16px;padding:4px 0}<' + '/style><' + '/head><body>' +
         '<h1>' + (isBom ? 'PBRMAX 场景级企业商用电子授权书' : 'PBRMAX 企业商用电子授权书') + '</h1><div class="sub">授权书编号：' + escHtml(cert.id) + ' · 签发时间：' + escHtml(cert.issuedAt) + '</div>' +
-        '<div class="box"><div class="kv"><span><strong>被授权主体</strong></span><span>' + escHtml(cert.holderName) + '</span></div><div class="kv"><span><strong>统一社会信用代码</strong></span><span style="font-family:monospace">' + escHtml(cert.contact || '—') + '</span></div><div class="kv"><span><strong>授权类型</strong></span><span>' + (isBom ? ('场景级企业项目商用授权（共 ' + totalCnt + ' 件）') : (isEnt ? '企业项目商用授权' : '个人非商业授权')) + '</span></div><div class="kv"><span><strong>绑定项目</strong></span><span>' + escHtml(cert.projectName) + '</span></div>' + (isBom ? bomTableHtml : ('<div class="kv"><span><strong>授权资产</strong></span><span>' + escHtml(assetNames) + '</span></div>')) + '</div>' +
+        '<div class="box"><div class="kv"><span><strong>被授权主体</strong></span><span>' + escHtml(cert.holderName) + '</span></div><div class="kv"><span><strong>统一社会信用代码</strong></span><span style="font-family:monospace">' + escHtml(cert.contact || '—') + '</span></div><div class="kv"><span><strong>授权类型</strong></span><span>' + (isBom ? ('场景级商业授权（共 ' + totalCnt + ' 件）') : (isEnt ? '商业授权' : '个人非商业授权')) + '</span></div><div class="kv"><span><strong>绑定项目</strong></span><span>' + escHtml(cert.projectName) + '</span></div>' + (isBom ? bomTableHtml : ('<div class="kv"><span><strong>授权资产</strong></span><span>' + escHtml(assetNames) + '</span></div>')) + '</div>' +
         '<div class="box"><div><strong>授权范围：</strong>允许在已绑定项目「' + escHtml(cert.projectName) + '」内的游戏、影视、广告、建筑及互动产品中商用交付与二次编辑。</div><div style="margin-top:6px"><strong>使用限制：</strong>禁止对原始资产及贴图进行二次转售、公开分发，或将本凭证用于未授权的其他商业项目。</div></div>' +
         '<div class="box" style="word-break:break-all"><strong>存证指纹：</strong><span style="font-family:monospace;font-size:12px">' + escHtml(cert.hash) + '</span></div><' + '/body><' + '/html>';
       try {
