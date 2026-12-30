@@ -510,8 +510,12 @@
       '.pco-proj-pill:disabled{background:#1A1A1A;color:#5E5E5E;cursor:not-allowed;}',
       '.pco-proj-pill.add{background:#222222;color:#2FB1FF;font-weight:500;}',
       '.pco-proj-pill.add:hover{background:#2E2E2E;color:#55C9FF;}',
-      '.pco-proj-new{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:#101010;border:1px solid rgba(255,255,255,0.07);}',
       '.pco-proj-new-row{display:flex;align-items:center;gap:8px;}',
+      '.pco-proj-in{flex:1;min-width:0;height:36px;padding:0 14px;border-radius:999px;border:none;background:#202020;color:#FFFFFF;font-size:12.5px;outline:none;box-shadow:inset 0 0 0 1px transparent;transition:background 130ms,box-shadow 130ms;}',
+      '.pco-proj-in::placeholder{color:#787878;}',
+      '.pco-proj-in:focus{background:#252525;box-shadow:inset 0 0 0 1px rgba(85,201,255,0.52);}',
+      '.pco-proj-ok{height:36px;padding:0 16px;border-radius:999px;border:none;background:#FFFFFF;color:#000000;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background 130ms;}',
+      '.pco-proj-ok:hover{background:#E5E5E5;}',
       '.pco-proj-err{font-size:11.5px;color:#FE6E6E;line-height:1.4;}',
       '.pco-list-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 2px;}',
       '.pco-list-hd-t{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#8E8E8E;min-width:0;}',
@@ -772,11 +776,9 @@
           '<button type="button" class="pco-proj-pill add" id="pco-toggle-new-proj">' + (checkoutNewProjOpen ? '收起新建' : '＋ 新建项目') + '</button>' +
         '</div>' +
         (checkoutNewProjOpen
-          ? '<div class="pco-proj-new">' +
-              '<div class="pco-proj-new-row">' +
-                '<input id="pco-new-proj-in" type="text" value="' + escHtml(checkoutNewProjName) + '" placeholder="输入新项目名称，如：赛博古城" style="flex:1;height:34px;padding:0 11px;border-radius:8px;border:1px solid #303030;background:#0C0C0C;color:#FFFFFF;font-size:12.5px;outline:none" />' +
-                '<button type="button" class="pco-dlp-addbtn" id="pco-create-proj-btn">确定</button>' +
-              '</div>' +
+          ? '<div class="pco-proj-new-row">' +
+              '<input id="pco-new-proj-in" class="pco-proj-in" type="text" value="' + escHtml(checkoutNewProjName) + '" placeholder="输入新项目名称，如：赛博古城" />' +
+              '<button type="button" class="pco-proj-ok" id="pco-create-proj-btn">确定</button>' +
             '</div>'
           : '') +
         (checkoutProjErr ? '<div class="pco-proj-err" id="pco-proj-err">' + escHtml(checkoutProjErr) + '</div>' : '<div class="pco-proj-err" id="pco-proj-err" hidden></div>') +
