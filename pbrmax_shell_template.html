@@ -902,13 +902,18 @@ body.topbar-light .ud-sec-label {
 /* === RIGHT-EDGE FLOATING UTILITY PILL DOCK === */
 .float-dock {
   position: absolute; right: 18px; top: 50%; bottom: auto; transform: translate3d(0, -50%, 0); z-index: 65;
-  width: 46px; padding: 10px 0; border-radius: 999px;
-  background: rgba(18,18,18,0.94);
-  border: 1px solid #2A2A2A;
-  box-shadow: 0 14px 36px rgba(0,0,0,0.72);
+  width: 48px; padding: 7px 0; border-radius: 999px;
+  background: var(--glass-pill-bg);
+  border: 2px solid var(--glass-pill-border);
+  backdrop-filter: blur(28px) saturate(160%) brightness(1.12);
+  -webkit-backdrop-filter: blur(28px) saturate(160%) brightness(1.12);
+  box-shadow: var(--glass-pill-shadow);
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   will-change: transform;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, background 180ms ease;
+}
+.float-dock:hover {
+  background: var(--glass-pill-bg-hover);
 }
 .float-dock.drawer-shifted { transform: translate3d(calc(-1 * min(100vw, 460px)), -50%, 0); }
 /* while a page shows its full-screen picture viewer (it reports 'pbrmax-lightbox-state'), the shell steps aside */
@@ -916,10 +921,10 @@ body.topbar-light .ud-sec-label {
 .fd-btn {
   position: relative; width: 34px; height: 34px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  color: #C6C6C6; transition: background 140ms, color 140ms;
+  color: var(--ui-text-3); transition: background 140ms, color 140ms;
 }
-.fd-btn:hover { background: #262626; color: #FFFFFF; }
-.fd-btn.active { background: #262626; color: #FFFFFF; }
+.fd-btn:hover { background: var(--ui-tint-15); color: var(--ui-text-1); }
+.fd-btn.active { background: var(--ui-tint-15); color: var(--ui-text-1); }
 .fd-badge {
   position: absolute; top: 2px; right: 1px; min-width: 15px; height: 15px; padding: 0 4px;
   border-radius: 999px; background: #FFFFFF; color: #000000;
@@ -959,8 +964,8 @@ body.topbar-light .ud-sec-label {
 .fd-drawer {
   width: 100%; max-width: 460px; height: 100%;
   background: var(--drawer-bg);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: none;
+  border-left: none;
+  box-shadow: -20px 0 48px rgba(0, 0, 0, 0.55);
   display: flex; flex-direction: column;
   transform: translate3d(100%, 0, 0);
   will-change: transform;
@@ -975,33 +980,33 @@ body.topbar-light .ud-sec-label {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 18px 20px 12px;
 }
-.fd-pop-hd-t { font-size: 16px; font-weight: 600; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px; }
-.fd-pop-hd-cnt { font-family: var(--mono); font-size: 13px; color: #7A7A7A; font-weight: 500; }
+.fd-pop-hd-t { font-size: 16px; font-weight: 600; color: var(--ui-text-1); display: inline-flex; align-items: center; gap: 8px; }
+.fd-pop-hd-cnt { font-family: var(--mono); font-size: 13px; color: var(--ui-text-muted); font-weight: 500; }
 .fd-pop-hd-btn {
   border: none; background: transparent; padding: 4px 6px;
-  color: #8A8A8A; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  color: var(--ui-text-muted); font-size: 12.5px; font-weight: 500; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   transition: color 120ms;
 }
-.fd-pop-hd-btn:hover { color: #FFFFFF; }
+.fd-pop-hd-btn:hover { color: var(--ui-text-1); }
 .fd-pop-hd-btn.icon {
   width: 34px; height: 34px; padding: 0; margin-right: -6px; border-radius: 999px;
-  border: none; background: transparent; color: #9A9A9A;
+  border: none; background: transparent; color: var(--ui-text-secondary);
   transition: background 130ms, color 130ms;
 }
-.fd-pop-hd-btn.icon:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.fd-pop-hd-btn.icon:hover { background: var(--ui-tint-10); color: var(--ui-text-1); }
 .fd-pop-body {
   flex: 1; overflow-y: auto; padding: 8px 20px 18px;
   display: flex; flex-direction: column; gap: 8px;
 }
 .fd-pop-item {
   width: 100%; padding: 8px 10px; border-radius: 12px; text-align: left;
-  background: var(--ui-surface); border: 0;
+  background: var(--ui-surface-hover); border: 0;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  font-size: 13px; color: #EFEFEF; cursor: pointer;
+  font-size: 13px; color: var(--ui-text-2); cursor: pointer;
   transition: background 120ms;
 }
-.fd-pop-item:hover { background: var(--ui-surface-hover); color: #FFFFFF; }
+.fd-pop-item:hover { background: var(--grey-4); color: var(--ui-text-1); }
 .fd-pop-item-main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 .fd-pop-thumb {
   width: 48px; height: 48px; border-radius: 8px; flex-shrink: 0;
@@ -1009,17 +1014,17 @@ body.topbar-light .ud-sec-label {
   display: flex; align-items: center; justify-content: center;
 }
 .fd-pop-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: block; }
-.fd-pop-thumb-fb { color: #666666; font-family: var(--mono); font-size: 11px; font-weight: 500; }
+.fd-pop-thumb-fb { color: var(--ui-text-muted); font-family: var(--mono); font-size: 11px; font-weight: 500; }
 .fd-pop-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.fd-pop-title { font-size: 13.5px; font-weight: 500; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fd-pop-sub { font-size: 11.5px; color: #8A8A8A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-pop-title { font-size: 13.5px; font-weight: 500; color: var(--ui-text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-pop-sub { font-size: 11.5px; color: var(--ui-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fd-pop-rm {
   width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
-  color: #7A7A7A; font-size: 15px; background: transparent; border: 0;
+  color: var(--ui-text-muted); font-size: 15px; background: transparent; border: 0;
   display: inline-flex; align-items: center; justify-content: center;
   transition: background 120ms, color 120ms;
 }
-.fd-pop-rm:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.fd-pop-rm:hover { background: var(--ui-tint-10); color: var(--ui-text-1); }
 
 @media(max-width:840px){
  body .topbar-left,body .topbar-right{gap:6px}
