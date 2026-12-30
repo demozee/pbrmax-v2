@@ -1233,6 +1233,8 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
   display: inline-flex; align-items: center; gap: 6px;
   overflow: visible;
 }
+.dv-media-dock.is-model-only { width: 44px; padding: 0; justify-content: center; }
+.dv-stage-nav[hidden], .dv-dock-3d[hidden], .dv-dock-div[hidden], .dv-dock-dots[hidden] { display: none !important; }
 .dv-dock-3d {
   position: relative; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
   padding: 0; border: none; background: transparent; overflow: visible; cursor: pointer;
@@ -1269,8 +1271,7 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
   opacity: 1; border-color: rgba(255, 255, 255, 0.45); transform: translateY(-5px) scale(1.08);
 }
 .dv-dock-dot.active .dv-dock-thumb { opacity: 1; border: 1.5px solid #FFFFFF; box-shadow: none; }
-.dv-dock-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 2px; display: block; }
-.dv-dock-thumb img.is-flat-map { object-fit: cover; padding: 0; }
+.dv-dock-thumb img { width: 100%; height: 100%; object-fit: cover; padding: 0; display: block; }
 .dv-dock-tip {
   position: absolute; left: 50%; bottom: calc(100% + 12px);
   transform: translateX(-50%) translateY(4px);
@@ -3000,7 +3001,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
               <span class="dv-dock-3d-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg></span>
               <span class="dv-dock-tip" id="dv-3d-tip" aria-hidden="true">开启 3D 预览</span>
             </button>
-            <span class="dv-dock-div" aria-hidden="true"></span>
+            <span class="dv-dock-div" id="dv-dock-div" aria-hidden="true"></span>
             <div class="dv-dock-dots" id="dv-dock-dots" role="tablist" aria-label="材质通道缩略图"></div>
           </div>
         </div>
@@ -8040,17 +8041,16 @@ function navTo(page, params) {
 
   function getAssetPreviewSources(it) {
     var m = it.mesh || null;
-    var cr = it.channelRenders || null;
     var mm = it.materialMaps || null;
+    var isTextureMode = isMaterialAsset(it) || Boolean(mm);
     var fallbackImg = (m && m.url && m.url.indexOf('peach') !== -1) ? 'assets/peach/Peach.jpg' : 'assets/rock/Rock.jpg';
     var render = it.image || fallbackImg;
     var renderHi = it.origOpaque ? render : getAssetHiResUrl(it, 1200);
     var renderLb = getAssetHiResUrl(it, 2000);
-    // Prefer model-mapped secondary renders; use flat maps only for tiling PBR materials (never raw UV sheets on 3D models)
-    var albedo = (cr && cr.albedo) || (!cr && mm && (mm.albedo || mm.baseColor)) || '';
-    var normal = (cr && cr.normal) || (!cr && mm && mm.normal) || '';
-    var rough = (cr && cr.roughness) || (!cr && mm && mm.roughness) || '';
-    var ao = (cr && cr.ao) || (!cr && mm && mm.ao) || '';
+    var albedo = (isTextureMode && mm && (mm.albedo || mm.baseColor)) || '';
+    var normal = (isTextureMode && mm && mm.normal) || '';
+    var rough = (isTextureMode && mm && mm.roughness) || '';
+    var ao = (isTextureMode && mm && mm.ao) || '';
     return {
       render: render,
       renderHi: renderHi || render,
@@ -8059,10 +8059,10 @@ function navTo(page, params) {
       normal: normal,
       rough: rough,
       ao: ao,
-      isModelPasses: Boolean(cr),
-      isFlatMaterial: Boolean(!cr && mm),
+      isTextureMode: isTextureMode,
+      isFlatMaterial: isTextureMode,
       hasRealMaps: Boolean(albedo || normal || rough || ao),
-      hasReal3d: Boolean(it.glbUrl || it.materialMaps || it.mesh || TURNTABLE_ASSETS[it.id])
+      hasReal3d: Boolean(!isTextureMode && (it.glbUrl || it.mesh || TURNTABLE_ASSETS[it.id]))
     };
   }
 
@@ -8078,7 +8078,10 @@ function navTo(page, params) {
   function renderDvDockDots(it, srcs) {
     var dots = document.getElementById('dv-dock-dots');
     if (!dots) return;
-    var imgCls = srcs.isFlatMaterial ? 'is-flat-map' : '';
+    if (!srcs.isTextureMode) {
+      dots.innerHTML = '';
+      return;
+    }
     var items = [
       { key: 'render', img: srcs.render, cls: '', title: DV_MAP_META.render.title },
       { key: 'albedo', img: srcs.albedo || srcs.render, cls: srcs.albedo ? '' : 'f-albedo', title: DV_MAP_META.albedo.title },
@@ -8089,7 +8092,7 @@ function navTo(page, params) {
     dots.innerHTML = items.map(function (g) {
       var act = dvMediaSt.mapKey === g.key;
       return '<button type="button" class="dv-dock-dot' + (g.cls ? (' ' + g.cls) : '') + (act ? ' active' : '') + '" data-map-key="' + g.key + '" role="tab" aria-selected="' + String(act) + '" aria-label="' + g.title + '">' +
-        '<span class="dv-dock-thumb"><img src="' + g.img + '"' + (imgCls ? (' class="' + imgCls + '"') : '') + ' alt="' + g.title + '" loading="lazy" /></span>' +
+        '<span class="dv-dock-thumb"><img src="' + g.img + '" alt="' + g.title + '" loading="lazy" /></span>' +
         '<span class="dv-dock-tip" aria-hidden="true">' + g.title + '</span>' +
       '</button>';
     }).join('');
@@ -8407,7 +8410,19 @@ function navTo(page, params) {
 
     var srcs = getAssetPreviewSources(it);
     var ttCfg = TURNTABLE_ASSETS[it.id] || null;
-    dvMediaSt = { mapKey: 'render', threeMode: false, threeState: 'idle', vmode: ttCfg ? 'turntable' : 'webgl', sources: srcs, asset: it };
+    dvMediaSt = { mapKey: 'render', threeMode: false, threeState: 'idle', vmode: ttCfg ? 'turntable' : 'webgl', sources: srcs, asset: it, isTextureMode: srcs.isTextureMode };
+    var prevBtn = document.getElementById('dv-slide-prev');
+    var nextBtn = document.getElementById('dv-slide-next');
+    var btn3d = document.getElementById('dv-3d-btn');
+    var dockDiv = document.getElementById('dv-dock-div');
+    var dockDots = document.getElementById('dv-dock-dots');
+    var mediaDock = document.getElementById('dv-media-dock');
+    if (prevBtn) prevBtn.hidden = !srcs.isTextureMode;
+    if (nextBtn) nextBtn.hidden = !srcs.isTextureMode;
+    if (btn3d) btn3d.hidden = srcs.isTextureMode;
+    if (dockDiv) dockDiv.hidden = true;
+    if (dockDots) dockDots.hidden = !srcs.isTextureMode;
+    if (mediaDock) mediaDock.classList.toggle('is-model-only', !srcs.isTextureMode);
     renderDvDockDots(it, srcs);
 
     var modeSeg = document.getElementById('dv-mode-seg');
@@ -8841,8 +8856,9 @@ function navTo(page, params) {
     });
     var dv3dBtn = document.getElementById('dv-3d-btn');
     if (dv3dBtn) dv3dBtn.onclick = function () {
+      if (dvMediaSt.isTextureMode) return;
       if (dvMediaSt.threeMode) {
-        render2DMapSlide(dvMediaSt.mapKey);
+        render2DMapSlide('render');
       } else {
         startLoad3DViewer();
       }
@@ -8850,11 +8866,13 @@ function navTo(page, params) {
     var dvPrevBtn = document.getElementById('dv-slide-prev');
     var dvNextBtn = document.getElementById('dv-slide-next');
     if (dvPrevBtn) dvPrevBtn.onclick = function () {
+      if (!dvMediaSt.isTextureMode) return;
       var idx = DV_MAP_ORDER.indexOf(dvMediaSt.mapKey);
       var prev = DV_MAP_ORDER[(idx - 1 + DV_MAP_ORDER.length) % DV_MAP_ORDER.length];
       selectDvMap(prev);
     };
     if (dvNextBtn) dvNextBtn.onclick = function () {
+      if (!dvMediaSt.isTextureMode) return;
       var idx = DV_MAP_ORDER.indexOf(dvMediaSt.mapKey);
       var next = DV_MAP_ORDER[(idx + 1) % DV_MAP_ORDER.length];
       selectDvMap(next);
