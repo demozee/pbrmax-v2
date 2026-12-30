@@ -2586,16 +2586,18 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:14px 18px;
 }
-.pmcp-hd strong{font-size:14px;font-weight:600;color:#FFFFFF}
+.pmcp-hd strong{font-size:14px;font-weight:600;color:#FFFFFF;display:inline-flex;align-items:center;gap:8px}
 .pmcp-x{
-  width:28px;height:28px;border-radius: 8px;border:1px solid rgba(255,255,255,0.10);background:#1C1C1C;
-  color:#9A9A9A;font-size:15px;display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:8px;border:none;background:transparent;
+  color:#8D8D8D;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background 130ms,color 130ms;
 }
-.pmcp-x:hover{color:#FFFFFF;border-color:rgba(255,255,255,0.22)}
+.pmcp-x:hover{background:#242424;color:#FFFFFF}
 .pmcp-bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:13px}
 .pmcp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px}
 .pmcp-k{color:#888888}
 .pmcp-v{color:#EFEFEF;font-weight:500;text-align:right}
+.pmcp-v.ok{color:#33CD96}
 .pmcp-seg{display:inline-flex;padding:2px;border-radius: 8px;background:#111111;border:1px solid rgba(255,255,255,0.06)}
 .pmcp-seg button{height:24px;padding:0 9px;border-radius: 8px;font-size:11.5px;color:#9A9A9A;transition:background 130ms,color 130ms}
 .pmcp-seg button.active{background:#2C2C2C;color:#FFFFFF;font-weight:500}
@@ -2610,6 +2612,8 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
   font-size:13px;font-weight:500;transition:background 130ms,color 130ms;
 }
 .pmcp-cta:hover{background:#363636;color:#FFFFFF}
+.pmcp-cta.copied{background:rgba(51,205,150,0.16);color:#33CD96}
+.pmcp-cta.copied:hover{background:rgba(51,205,150,0.22);color:#4EE0AB}
 .pmcp-foot{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#7C7C7C}
 .pmcp-link{color:#C6C6C6;font-size:11.5px}
 .pmcp-link:hover{color:#FFFFFF;text-decoration:underline}
@@ -3407,6 +3411,7 @@ function navTo(page, params) {
   var packAssetType = ''; // '' | '3d assets' | 'materials' | 'decals'
   var prevFilterOpenBeforePacks = true;
   var packMcpSt = { open: false, pack: null, engine: 'ue5', subset: 'all', copied: false };
+  var assetMcpSt = { open: false, item: null, ctx: null, copied: false };
 
   // https://www.pbrmax.cn/?activeIndex=1&lan=zh-CN (Official 15 Scene Packs)
   const alleyIds=new Set(["9cxy8lxzgxj3", "ga3vtyx43qg8", "604rpvc4vjag", "wgis26bflsrd", "h771ar0h8f18", "clufy5l46h5q", "bms7e80s8mqx", "jktjca3pmr07", "5nbvw6a2c24x", "61qmdudsqlqd1", "i984zy17i4su", "41po4fb4dnxh1", "43japaa3aqph", "j8nvlk2t84kb", "hzhybyp6uveh", "bsrgpzb79f9l", "2528dbfx9gwl", "zed22024erx1", "m07fb2n5mw3e", "gk7z32riibnz", "hny990z4jsy0", "aa1m41fakxw5", "p4mfh3u7jijp", "zox5wk77atay", "cp8hstp2cfzv", "fv63i3e53c9w", "9srsplyi8boe", "1le668kbvfg1", "1onqmbmy3qjt", "6rin4nebns3k", "u36nv5wenz06", "9orc3rv3wtux", "fn48enkkk7yb", "njc9abc3qmf6", "btmv8v6dv9o3", "d0yruljpxgm7", "p4j5pzcf9nlv", "jrejeidn4xjx", "r3cblt9i0a5j", "tefuo6xwjxld", "pfokqvkam72i", "tspr92cqnlai", "5exxosj8sbmn", "zd2jd30v0mfu", "2fufdii8fxhv", "tfg3898iszxw", "inc1vfytjxub", "snnz4i6ofxua", "3x1aif550h8f", "7szs4f6ixcnu", "way5dtkcv5l1", "uinuq7wpfhgm", "x91hb260rf57", "18cjg2rcx6og"]);
@@ -3592,13 +3597,66 @@ function navTo(page, params) {
   }
   function openPackMcpModal(pk){
     if(!pk) return;
+    assetMcpSt.open = false;
     packMcpSt = { open: true, pack: pk, engine: 'ue5', subset: 'all', copied: false };
+    var titleEl = document.getElementById('pmcp-title');
+    if (titleEl) titleEl.textContent = 'MCP · 同步整个场景包给 Agent';
     document.getElementById('pmcp-ov').classList.add('open');
     renderPackMcpModal();
   }
   function closePackMcpModal(){
     packMcpSt.open = false;
+    assetMcpSt.open = false;
     document.getElementById('pmcp-ov').classList.remove('open');
+  }
+  function openAssetMcpModal(it, ctx){
+    if(!it || !ctx) return;
+    packMcpSt.open = false;
+    assetMcpSt = { open: true, item: it, ctx: ctx, copied: window.__dvMcpCopiedId === it.id };
+    var escH = function(s){ return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    var titleEl = document.getElementById('pmcp-title');
+    if (titleEl) {
+      titleEl.innerHTML = 'MCP 导出 <span class="dv-mcp-tag' + (ctx.isOwned ? ' ok' : '') + '">' + escH(ctx.mcpTagTxt) + '</span>';
+    }
+    document.getElementById('pmcp-ov').classList.add('open');
+    renderAssetMcpModal();
+  }
+  function renderAssetMcpModal(){
+    var bd = document.getElementById('pmcp-bd');
+    if(!bd || !assetMcpSt.open || !assetMcpSt.item || !assetMcpSt.ctx) return;
+    var it = assetMcpSt.item;
+    var ctx = assetMcpSt.ctx;
+    var escH = function(s){ return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    var full = ctx.mcpLine + '\n@' + ctx.mcpUrl;
+    bd.innerHTML =
+      '<div class="pmcp-row"><span class="pmcp-k">资产</span><span class="pmcp-v">' + escH(it.title) + ' · ' + escH(it.id) + '</span></div>' +
+      '<div class="pmcp-row"><span class="pmcp-k">同步内容</span><span class="pmcp-v">' + escH(ctx.mcpContentTxt) + '</span></div>' +
+      (ctx.projectName ? '<div class="pmcp-row"><span class="pmcp-k">归属项目</span><span class="pmcp-v">' + escH(ctx.projectName) + '</span></div>' : '') +
+      '<div class="pmcp-row"><span class="pmcp-k">状态</span><span class="pmcp-v' + (assetMcpSt.copied ? ' ok' : '') + '">' + (assetMcpSt.copied ? '已复制 · 粘贴给 Agent 即可调用' : '就绪') + '</span></div>' +
+      '<div class="pmcp-prompt">' + escH(ctx.mcpLine) + '\n<span class="at">@' + escH(ctx.mcpUrl) + '</span></div>' +
+      '<button type="button" class="pmcp-cta' + (assetMcpSt.copied ? ' copied' : '') + '" id="pmcp-asset-copy-btn">' + (assetMcpSt.copied ? '已复制指令 ✓（粘贴给 Agent 即可调用）' : '复制给 Agent 的指令') + '</button>' +
+      '<div class="pmcp-foot"><span>仅同步当前选中资产</span><button type="button" class="pmcp-link" id="pmcp-asset-open-cfg">接入设置 →</button></div>';
+    document.getElementById('pmcp-asset-copy-btn').onclick = function(){
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).catch(function(){});
+      window.__dvMcpCopiedId = it.id;
+      assetMcpSt.copied = true;
+      try {
+        window.parent.postMessage({
+          type: 'pbrmax-mcp-share-log',
+          tool: ctx.isIp ? 'get_asset_spec' : (ctx.isOwned ? 'import_asset' : 'preview_in_scene'),
+          detail: '分享资产：' + it.title + (ctx.isIp ? '（项目定制规格）' : (ctx.isOwned ? '（完整 3D 直导）' : '（场景快速预览）')),
+          status: 'ok',
+          statusText: ctx.isIp ? '规格已就绪' : '已生成指令',
+          credits: '0'
+        }, '*');
+      } catch (_) {}
+      renderAssetMcpModal();
+      toast('已复制 MCP 指令，粘贴给你的 Agent 即可调用');
+    };
+    document.getElementById('pmcp-asset-open-cfg').onclick = function(){
+      closePackMcpModal();
+      try { window.parent.postMessage({ type: 'pbrmax-open-mcp-modal', tab: 'connect' }, '*'); } catch (_) {}
+    };
   }
   function renderPackMcpModal(){
     var bd = document.getElementById('pmcp-bd');
@@ -6898,24 +6956,16 @@ function navTo(page, params) {
     var mcpLine = dp.isIp
       ? ('Inspect specifications for this PBRMAX collection piece (' + it.title + ').')
       : (isOwned ? ('Import this PBRMAX 3D asset (' + it.title + ') into my scene.') : ('Preview this PBRMAX asset (' + it.title + ') at real-world scale in my scene.'));
-    var isCopied = window.__dvMcpCopiedId === it.id;
-
-    var mcpPanelHtml =
-      '<div class="dv-mcp' + (window.__dvMcpOpen ? ' open' : '') + '" id="dv-mcp-card">' +
-        '<button type="button" class="dv-mcp-hd" id="dv-mcp-tog">' +
-          '<span class="dv-mcp-hl"><span class="dv-mcp-title">MCP 导出</span><span class="dv-mcp-tag' + (isOwned ? ' ok' : '') + '">' + mcpTagTxt + '</span></span>' +
-          '<span class="dv-mcp-hr"><span>' + (window.__dvMcpOpen ? '收起' : '展开') + '</span><svg class="dv-mcp-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></span>' +
-        '</button>' +
-        '<div class="dv-mcp-bd">' +
-          '<div class="dv-mcp-kv">' +
-            '<div class="dv-mcp-r"><span class="dv-mcp-k">状态</span><span class="dv-mcp-v' + (isCopied ? ' ok' : '') + '">' + (isCopied ? '已复制 · 粘贴给 Agent 即可调用' : '就绪') + '</span></div>' +
-            '<div class="dv-mcp-r"><span class="dv-mcp-k">同步内容</span><span class="dv-mcp-v">' + mcpContentTxt + '</span></div>' +
-          '</div>' +
-          '<div class="dv-mcp-box">' + mcpLine.replace(/</g, '&lt;') + '\n<span class="at">@' + mcpUrl + '</span></div>' +
-          '<button type="button" class="dv-mcp-copy" id="dv-mcp-copy-btn">' + (isCopied ? '已复制指令 ✓（去 Agent 粘贴）' : '复制给 Agent 的指令') + '</button>' +
-          '<div class="dv-mcp-foot"><span>仅同步当前选中资产</span><button type="button" class="dv-mcp-cfg" id="dv-mcp-open-cfg">接入设置 →</button></div>' +
-        '</div>' +
-      '</div>';
+    var activeEntProjName = '';
+    if (isOwned && isEnt) {
+      try {
+        var coApiMcp = window.PBRMAX_CHECKOUT;
+        var lpsMcp = (coApiMcp && coApiMcp.getAssetLicensedProjects) ? coApiMcp.getAssetLicensedProjects(it.id) : [];
+        var savedMcp = window.__dvSelectedEntProj && window.__dvSelectedEntProj[it.id];
+        var hitMcp = (savedMcp && lpsMcp.find(function (lp) { return lp.projectName === savedMcp; })) || lpsMcp[0] || null;
+        activeEntProjName = hitMcp ? String(hitMcp.projectName || '') : '';
+      } catch (_) {}
+    }
 
     var scaleTxt = getAssetScale(it).dims.replace(/×/g, ' × ').replace(/m$/, ' m');
     var isCleanSource = it.stage === 'scan' || it.source === 'scan' || it.source === 'creator' || it.source === 'artist';
@@ -6959,10 +7009,9 @@ function navTo(page, params) {
       middleContentHtml =
         detailsSectionHtml +
         '<div class="dv-util-row">' +
-          '<button type="button" class="dv-util-btn' + (window.__dvMcpOpen ? ' active' : '') + '" id="dv-mcp-quick-tog">MCP 导出</button>' +
+          '<button type="button" class="dv-util-btn" id="dv-mcp-quick-tog">MCP 导出</button>' +
           '<button type="button" class="dv-util-btn" id="dv-ws-btn">在工坊中打开 →</button>' +
-        '</div>' +
-        (window.__dvMcpOpen ? mcpPanelHtml : '');
+        '</div>';
     } else {
       middleContentHtml = detailsSectionHtml;
     }
@@ -7328,44 +7377,19 @@ function navTo(page, params) {
     var termsBtn = document.getElementById('dv-terms-btn');
     if (termsBtn) termsBtn.onclick = function () { openCertModal(it); };
 
-    // Wire Figma-style MCP Handoff Card & Pre-claim Quick Toggle
+    // Wire centered MCP Export modal (reuses #pmcp-ov above #dv so it's always visible without scrolling)
     var mcpQuickTog = document.getElementById('dv-mcp-quick-tog');
     if (mcpQuickTog) mcpQuickTog.onclick = function () {
-      window.__dvMcpOpen = !window.__dvMcpOpen;
-      renderDetailRight(it);
-    };
-    var mcpTog = document.getElementById('dv-mcp-tog');
-    if (mcpTog) mcpTog.onclick = function () {
-      window.__dvMcpOpen = !window.__dvMcpOpen;
-      renderDetailRight(it);
-    };
-    var mcpCopyBtn = document.getElementById('dv-mcp-copy-btn');
-    if (mcpCopyBtn) mcpCopyBtn.onclick = function () {
-      var mcpMode = dp.isIp ? 'spec' : (isOwned ? 'owned' : 'preview');
-      var mcpUrl = 'https://pbrmax.cn/mcp/asset/' + it.id + '?mode=' + mcpMode;
-      var mcpLine = dp.isIp
-        ? ('Inspect specifications for this PBRMAX collection piece (' + it.title + ').')
-        : (isOwned ? ('Import this PBRMAX 3D asset (' + it.title + ') into my scene.') : ('Preview this PBRMAX asset (' + it.title + ') at real-world scale in my scene.'));
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(mcpLine + '\n@' + mcpUrl).catch(function () {});
-      }
-      window.__dvMcpCopiedId = it.id;
-      try {
-        window.parent.postMessage({
-          type: 'pbrmax-mcp-share-log',
-          tool: dp.isIp ? 'get_asset_spec' : (isOwned ? 'import_asset' : 'preview_in_scene'),
-          detail: '分享资产：' + it.title + (dp.isIp ? '（项目定制规格）' : (isOwned ? '（完整 3D 直导）' : '（场景快速预览）')),
-          status: 'ok',
-          statusText: dp.isIp ? '规格已就绪' : '已生成指令',
-          credits: '0'
-        }, '*');
-      } catch (_) {}
-      renderDetailRight(it);
-      toast('已复制 MCP 指令，粘贴给你的 Agent 即可调用');
-    };
-    var mcpCfgBtn = document.getElementById('dv-mcp-open-cfg');
-    if (mcpCfgBtn) mcpCfgBtn.onclick = function () {
-      try { window.parent.postMessage({ type: 'pbrmax-open-mcp-modal', tab: 'connect' }, '*'); } catch (_) {}
+      openAssetMcpModal(it, {
+        isOwned: isOwned,
+        isIp: dp.isIp,
+        mcpMode: mcpMode,
+        mcpTagTxt: mcpTagTxt,
+        mcpContentTxt: mcpContentTxt,
+        mcpUrl: mcpUrl,
+        mcpLine: mcpLine,
+        projectName: activeEntProjName
+      });
     };
 
     // Wire Layer 1/2/3 Export Preset Controls (docked above Download/Export when owned)
