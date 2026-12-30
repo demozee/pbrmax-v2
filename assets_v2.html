@@ -911,15 +911,16 @@ input, select { font: inherit; color: inherit; }
 }
 .grid-sentinel { grid-column: 1 / -1; height: 1px; }
 .dv-img-stage {
-  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px 48px 40px;
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px 32px 76px;
 }
 .dv-img-stage img {
-  max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 12px;
+  max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0;
   cursor: zoom-in; transition: opacity 160ms ease;
 }
+.dv-img-stage.is-map { padding: 0; }
 .dv-img-stage.is-map img {
-  max-height: min(440px, 82%); aspect-ratio: 1 / 1; object-fit: cover;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52); border: 1px solid rgba(255, 255, 255, 0.08);
+  width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover;
+  border-radius: 0; border: 0; box-shadow: none;
 }
 .c-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 220ms; }
 .card.rotating .c-3d { opacity: 1; }
@@ -1090,24 +1091,13 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 }
 .dv-left {
   position: relative; display: flex; flex-direction: column; min-height: 0;
-  background: #141414;
+  background: #0B0B0B;
 }
 .dv-stage-wrap {
-  flex: 1; min-height: 0; position: relative; overflow: hidden;
-  background: #141414;
+  flex: 1; height: 100%; min-height: 0; position: relative; overflow: hidden;
+  background: #0B0B0B;
 }
 .dv-top { position: absolute; top: 16px; left: 16px; z-index: 14; display: inline-flex; align-items: center; gap: 10px; }
-.dv-top-r { position: absolute; top: 16px; right: 16px; z-index: 14; display: inline-flex; align-items: center; gap: 8px; }
-.dv-3d-top-btn {
-  height: 34px; padding: 0 13px; border-radius: 999px;
-  background: rgba(20, 20, 20, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.12); color: #EAEAEA;
-  font-size: 12px; font-weight: 500; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  transition: background 140ms, border-color 140ms, color 140ms;
-}
-.dv-3d-top-btn:hover { background: rgba(38, 38, 38, 0.92); border-color: rgba(255, 255, 255, 0.26); color: #FFFFFF; }
-.dv-3d-top-btn.is-active { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.28); color: #FFFFFF; }
 .dv-stage-nav {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 12;
   width: 36px; height: 36px; border-radius: 50%; padding: 0;
@@ -1120,10 +1110,10 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-stage-nav.is-prev { left: 14px; }
 .dv-stage-nav.is-next { right: 14px; }
 .dv-stage-pill {
-  position: absolute; left: 16px; bottom: 14px; z-index: 12;
+  position: absolute; left: 16px; bottom: 26px; z-index: 12;
   height: 26px; padding: 0 11px; border-radius: 999px;
   background: rgba(16, 16, 16, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.80);
   font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px;
   pointer-events: none; white-space: nowrap;
 }
@@ -1186,37 +1176,14 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-stage { position: absolute; inset: 0; overflow: hidden; }
 .dv-gl { width: 100%; height: 100%; display: block; cursor: grab; }
 .dv-gl:active { cursor: grabbing; }
-/* Sketchfab-style Click-to-Load 3D Cover & Loading Bar */
-.dv-3d-cover {
-  position: absolute; inset: 0; z-index: 8; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  background: radial-gradient(circle at center, rgba(16, 16, 16, 0.36) 0%, rgba(12, 12, 12, 0.74) 100%);
-  border: 0; padding: 0; width: 100%; color: #FFFFFF;
-}
 .dv-3d-backdrop {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  padding: 24px 48px; pointer-events: none; overflow: hidden;
+  pointer-events: none; overflow: hidden;
 }
 .dv-3d-backdrop img {
-  max-width: 90%; max-height: 90%; width: auto; height: auto; object-fit: contain;
-  filter: brightness(0.46) blur(2px); transform: scale(1.01);
+  width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(0.42) blur(6px); transform: scale(1.04);
 }
-.dv-3d-cover-fg {
-  position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px;
-}
-.dv-3d-play-btn {
-  width: 68px; height: 68px; border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  background: rgba(20, 20, 20, 0.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58);
-  transition: transform 180ms cubic-bezier(.22,1,.36,1), border-color 150ms, background 150ms;
-}
-.dv-3d-cover:hover .dv-3d-play-btn {
-  transform: scale(1.06); border-color: #FFFFFF; background: rgba(36, 36, 36, 0.90);
-}
-.dv-3d-cover-t { font-size: 13.5px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.01em; }
-.dv-3d-cover-s { font-size: 11.5px; color: rgba(255, 255, 255, 0.62); }
 @keyframes dvCubePulse {
   0%, 100% { transform: scale(0.95); opacity: 0.72; }
   50% { transform: scale(1.06); opacity: 1; }
@@ -1224,7 +1191,7 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-3d-loading {
   position: absolute; inset: 0; z-index: 10;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  background: rgba(14, 14, 14, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: rgba(11, 11, 11, 0.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .dv-3d-load-ico { color: #FFFFFF; animation: dvCubePulse 1.1s ease-in-out infinite; }
 .dv-3d-load-track {
@@ -1240,7 +1207,7 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-3d-orbit {
   width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
   perspective: 960px; cursor: grab; user-select: none; touch-action: none;
-  background: radial-gradient(circle at center, #1C1C1C 0%, #121212 72%);
+  background: radial-gradient(circle at center, #181818 0%, #0B0B0B 72%);
 }
 .dv-3d-orbit:active { cursor: grabbing; }
 .dv-3d-orbit-card {
@@ -1250,11 +1217,11 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
   pointer-events: none;
 }
 .dv-3d-orbit-card img {
-  max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px;
+  max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0;
   filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.65));
 }
 .dv-3d-orbit-wire {
-  position: absolute; inset: 8%; border-radius: 12px; pointer-events: none; opacity: 0;
+  position: absolute; inset: 8%; border-radius: 8px; pointer-events: none; opacity: 0;
   background: repeating-linear-gradient(0deg, rgba(255,255,255,0.20) 0 1px, transparent 1px 18px),
               repeating-linear-gradient(90deg, rgba(255,255,255,0.20) 0 1px, transparent 1px 18px);
   transition: opacity 150ms;
@@ -1265,66 +1232,46 @@ html.detail-only-mode .dv { background: rgba(0, 0, 0, 0.68); }
 .dv-3d-orbit.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
 .dv-3d-orbit.f-ao img { filter: grayscale(1) contrast(2.1) brightness(1.05); }
 .dv-3d-orbit.f-wire img { filter: grayscale(1) contrast(2.4) brightness(0.72); }
-/* Sketchfab Model Inspector floating pill toolbar (shown ONLY in active 3D mode) */
-.dv-3d-inspector {
-  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 14;
-  max-width: calc(100% - 28px); padding: 4px; border-radius: 999px;
-  background: rgba(16, 16, 16, 0.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.10); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
-  display: none; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none;
+/* Single frosted-glass floating capsule dock (matches .lib-search-pill & .float-dock) */
+.dv-media-dock {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 16;
+  height: 48px; padding: 0 7px; border-radius: 999px;
+  background: var(--glass-pill-bg);
+  border: 2px solid var(--glass-pill-border);
+  backdrop-filter: blur(28px) saturate(160%) brightness(1.12);
+  -webkit-backdrop-filter: blur(28px) saturate(160%) brightness(1.12);
+  box-shadow: var(--glass-pill-shadow);
+  display: inline-flex; align-items: center; gap: 6px;
+  max-width: calc(100% - 32px); overflow-x: auto; scrollbar-width: none;
+  transition: background 180ms ease;
 }
-.dv-3d-inspector::-webkit-scrollbar { display: none; }
-.dv-3d-inspector.show { display: inline-flex; }
-.dv-ins-btn {
-  height: 26px; padding: 0 10px; border-radius: 999px; border: none;
-  background: transparent; color: rgba(255, 255, 255, 0.68);
-  font-size: 11.5px; font-weight: 500; white-space: nowrap; cursor: pointer;
-  transition: background 120ms, color 120ms;
+.dv-media-dock::-webkit-scrollbar { display: none; }
+.dv-media-dock:hover { background: var(--glass-pill-bg-hover); }
+.dv-dock-3d {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; padding: 0; border: none;
+  background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.88);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background 140ms, color 140ms, transform 140ms;
 }
-.dv-ins-btn:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
-.dv-ins-btn.active, .dv-ins-btn.active:hover { background: #FFFFFF; color: #000000; font-weight: 600; transition: none; }
-.dv-ins-div { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.12); margin: 0 3px; flex-shrink: 0; }
-.dv-ins-icon {
-  width: 26px; height: 26px; border-radius: 50%; border: none; padding: 0;
-  background: transparent; color: rgba(255, 255, 255, 0.72);
-  display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer; flex-shrink: 0; transition: background 120ms, color 120ms;
-}
-.dv-ins-icon:hover { background: rgba(255, 255, 255, 0.10); color: #FFFFFF; }
-/* Dedicated Fab.com-style bottom media filmstrip tray */
-.dv-gallery-bar {
-  flex-shrink: 0; padding: 11px 20px 13px; background: #101010;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  overflow-x: auto; scrollbar-width: none;
-}
-.dv-gallery-bar::-webkit-scrollbar { display: none; }
-.dv-gal-tile {
-  position: relative; width: 68px; height: 48px; padding: 0; border-radius: 8px;
+.dv-dock-3d:hover { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; transform: scale(1.05); }
+.dv-dock-3d.active, .dv-dock-3d.active:hover { background: #FFFFFF; color: #000000; transition: none; }
+.dv-dock-div { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.14); margin: 0 2px; flex-shrink: 0; }
+.dv-dock-dots { display: inline-flex; align-items: center; gap: 6px; }
+.dv-dock-dot {
+  position: relative; width: 34px; height: 34px; border-radius: 50%; padding: 0;
   overflow: hidden; flex-shrink: 0; background: #1B1B1B;
-  border: 1.5px solid rgba(255, 255, 255, 0.08); opacity: 0.62; cursor: pointer;
+  border: 1.5px solid rgba(255, 255, 255, 0.14); opacity: 0.72; cursor: pointer;
   transition: opacity 140ms, border-color 140ms, transform 140ms, box-shadow 140ms;
 }
-.dv-gal-tile:hover { opacity: 0.94; border-color: rgba(255, 255, 255, 0.34); transform: translateY(-1px); }
-.dv-gal-tile.active { opacity: 1; border-color: #FFFFFF; box-shadow: 0 0 0 1px #FFFFFF; }
-.dv-gal-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.dv-gal-tile.is-3d img { opacity: 0.52; }
-.dv-gal-3d-ico {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  color: #FFFFFF; pointer-events: none;
-}
-.dv-gal-3d-tag {
-  position: absolute; left: 4px; bottom: 4px; padding: 1px 4px; border-radius: 4px;
-  background: rgba(0, 0, 0, 0.78); color: #FFFFFF;
-  font-family: var(--mono); font-size: 9px; font-weight: 700; line-height: 1.2;
-  letter-spacing: 0.02em; pointer-events: none;
-}
-.dv-gal-tile.f-albedo img { filter: brightness(1.12) contrast(0.92) saturate(1.1); }
-.dv-gal-tile.f-normal img { filter: hue-rotate(210deg) saturate(2.6) contrast(1.15) brightness(0.95); }
-.dv-gal-tile.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
-.dv-gal-tile.f-ao img { filter: grayscale(1) contrast(2.1) brightness(1.05); }
-.dv-gal-tile.f-wire { background: repeating-linear-gradient(0deg, rgba(255,255,255,0.16) 0 1px, transparent 1px 8px), repeating-linear-gradient(90deg, rgba(255,255,255,0.16) 0 1px, transparent 1px 8px), #0A0A0A; }
-.dv-gal-tile.f-wire img { opacity: 0.35; filter: grayscale(1) contrast(1.8); }
+.dv-dock-dot:hover { opacity: 1; border-color: rgba(255, 255, 255, 0.48); transform: scale(1.06); }
+.dv-dock-dot.active { opacity: 1; border-color: #FFFFFF; box-shadow: 0 0 0 1.5px #FFFFFF; }
+.dv-dock-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dv-dock-dot.f-albedo img { filter: brightness(1.12) contrast(0.92) saturate(1.1); }
+.dv-dock-dot.f-normal img { filter: hue-rotate(210deg) saturate(2.6) contrast(1.15) brightness(0.95); }
+.dv-dock-dot.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
+.dv-dock-dot.f-ao img { filter: grayscale(1) contrast(2.1) brightness(1.05); }
+.dv-dock-dot.f-wire { background: repeating-linear-gradient(0deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 7px), repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 7px), #0A0A0A; }
+.dv-dock-dot.f-wire img { opacity: 0.35; filter: grayscale(1) contrast(1.8); }
 .dv-img-stage.f-albedo img { filter: brightness(1.1) contrast(0.92) saturate(1.08); }
 .dv-img-stage.f-normal img { filter: hue-rotate(210deg) saturate(2.5) contrast(1.15); }
 .dv-img-stage.f-rough img { filter: grayscale(1) contrast(1.45) brightness(0.92); }
@@ -2600,7 +2547,7 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
 .dv-mcp-cfg:hover{color:#FFFFFF;text-decoration:underline}
 .dv-left.static .dv-hdri-bar{display:none!important}
 .dv-left.static .dv-mode-seg{display:none}
-.dv-left.static{background:#141414}
+.dv-left.static{background:#0B0B0B}
 @media(max-width:1000px){.ch-split{grid-template-columns:1fr}.ch-body{padding:18px}.ch-daily{padding:22px}.ch-daily-body{width:100%;max-width:none;min-width:0}.ch-daily-wall{opacity:0.28;width:85%}.ch-daily-scrim{background:linear-gradient(90deg,var(--ui-surface) 0%,rgba(22,22,22,0.72) 100%)}}
 @media(max-width:960px){.dv{padding:12px}.dv-shell{height:min(94vh,880px);grid-template-columns:1fr;grid-template-rows:40dvh minmax(0,1fr)}.dv-top{top:10px;left:12px}.dv-rbody{padding:18px}.dv-img-stage{padding:46px 12px 20px}#dv-img-caption{bottom:8px}#dv-actions{padding:14px 18px}}
 @media(max-width:760px){
@@ -3020,28 +2967,18 @@ button.crumb-root:hover{text-decoration:underline;text-underline-offset:3px}
               <button type="button" data-vmode="webgl">WebGL 3D</button>
             </div>
           </div>
-          <div class="dv-top-r">
-            <button type="button" class="dv-3d-top-btn" id="dv-3d-toggle" aria-label="3D 预览">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg>
-              <span id="dv-3d-toggle-lbl">3D 预览</span>
-            </button>
-          </div>
           <button type="button" class="dv-stage-nav is-prev" id="dv-slide-prev" aria-label="上一张"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg></button>
           <button type="button" class="dv-stage-nav is-next" id="dv-slide-next" aria-label="下一张"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
           <div class="dv-stage" id="dv-stage"></div>
-          <div class="dv-stage-pill" id="dv-stage-pill" hidden>主视图</div>
-          <div class="dv-3d-inspector" id="dv-3d-inspector" role="toolbar" aria-label="3D 材质检视">
-            <button type="button" class="dv-ins-btn active" data-ch="0">PBR</button>
-            <button type="button" class="dv-ins-btn" data-ch="1">BaseColor</button>
-            <button type="button" class="dv-ins-btn" data-ch="3">Normal</button>
-            <button type="button" class="dv-ins-btn" data-ch="2">Roughness</button>
-            <button type="button" class="dv-ins-btn" data-ch="4">AO</button>
-            <button type="button" class="dv-ins-btn" id="dv-wire">线框</button>
-            <span class="dv-ins-div" aria-hidden="true"></span>
-            <button type="button" class="dv-ins-icon" id="dv-3d-reset" title="重置视角" aria-label="重置视角"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+          <div class="dv-stage-pill" id="dv-stage-pill">主视图</div>
+          <div class="dv-media-dock" id="dv-media-dock" role="toolbar" aria-label="预览与贴图切换">
+            <button type="button" class="dv-dock-3d" id="dv-3d-btn" title="开启 3D 预览" aria-label="开启 3D 预览" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg>
+            </button>
+            <span class="dv-dock-div" aria-hidden="true"></span>
+            <div class="dv-dock-dots" id="dv-dock-dots" role="tablist" aria-label="材质通道缩略图"></div>
           </div>
         </div>
-        <div class="dv-gallery-bar" id="dv-gallery-bar" role="tablist" aria-label="资产预览图集"></div>
       </div>
       <div class="dv-right">
         <div class="dv-rbody" id="dv-rbody"></div><footer id="dv-actions"></footer>
@@ -8054,19 +7991,17 @@ function navTo(page, params) {
     }
   }
 
-  var DV_SLIDES_ORDER = ['3d', 'render', 'albedo', 'normal', 'rough', 'ao', 'wire'];
-  var DV_SLIDE_META = {
-    '3d': { label: '3D 预览', isMap: false },
-    render: { label: '主视图', isMap: false },
-    albedo: { label: 'BaseColor · 固有色贴图', isMap: true, cls: 'f-albedo' },
-    normal: { label: 'Normal · 法线贴图', isMap: true, cls: 'f-normal' },
-    rough: { label: 'Roughness · 粗糙度贴图', isMap: true, cls: 'f-rough' },
-    ao: { label: 'AO · 环境光遮蔽', isMap: true, cls: 'f-ao' },
-    wire: { label: '线框 · 拓扑检视', isMap: false, cls: 'f-wire' }
+  var DV_MAP_ORDER = ['render', 'albedo', 'normal', 'rough', 'ao', 'wire'];
+  var DV_MAP_META = {
+    render: { ch: 0, wire: false, label2d: '主视图', label3d: '3D · 综合 PBR', title: '主视图 / PBR' },
+    albedo: { ch: 1, wire: false, label2d: 'BaseColor · 固有色贴图', label3d: '3D · BaseColor', title: 'BaseColor 贴图', cls: 'f-albedo' },
+    normal: { ch: 3, wire: false, label2d: 'Normal · 法线贴图', label3d: '3D · Normal', title: 'Normal 法线贴图', cls: 'f-normal' },
+    rough: { ch: 2, wire: false, label2d: 'Roughness · 粗糙度贴图', label3d: '3D · Roughness', title: 'Roughness 粗糙度贴图', cls: 'f-rough' },
+    ao: { ch: 4, wire: false, label2d: 'AO · 环境光遮蔽', label3d: '3D · AO', title: 'AO 环境光遮蔽', cls: 'f-ao' },
+    wire: { ch: 0, wire: true, label2d: '线框 · 拓扑检视', label3d: '3D · 线框拓扑', title: '线框拓扑', cls: 'f-wire' }
   };
-  var DV_CUBE_SVG_SM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg>';
   var DV_CUBE_SVG_LG = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8L4 7.4v9.2l8 4.6 8-4.6V7.4L12 2.8z"/><path d="M4 7.4L12 12l8-4.6"/><path d="M12 12v9.2"/></svg>';
-  var dvMediaSt = { slide: 'render', threeState: 'idle', vmode: 'webgl', sources: null, asset: null };
+  var dvMediaSt = { mapKey: 'render', threeMode: false, threeState: 'idle', vmode: 'webgl', sources: null, asset: null };
 
   function getAssetPreviewSources(it) {
     var m = it.mesh || null;
@@ -8092,16 +8027,6 @@ function navTo(page, params) {
     };
   }
 
-  function syncDvInspectorBtns() {
-    var insp = document.getElementById('dv-3d-inspector');
-    if (!insp) return;
-    insp.querySelectorAll('[data-ch]').forEach(function (b) {
-      b.classList.toggle('active', !st.wire && Number(b.getAttribute('data-ch')) === st.ch);
-    });
-    var wireBtn = document.getElementById('dv-wire');
-    if (wireBtn) wireBtn.classList.toggle('active', Boolean(st.wire));
-  }
-
   function syncDvOrbitFilter() {
     var orbit = document.querySelector('#dv-stage .dv-3d-orbit');
     if (!orbit) return;
@@ -8111,63 +8036,59 @@ function navTo(page, params) {
     if (mapCls[st.ch]) orbit.classList.add(mapCls[st.ch]);
   }
 
-  function renderDvGalleryBar(it, srcs) {
-    var bar = document.getElementById('dv-gallery-bar');
-    if (!bar) return;
+  function renderDvDockDots(it, srcs) {
+    var dots = document.getElementById('dv-dock-dots');
+    if (!dots) return;
     var items = [
-      { key: '3d', img: srcs.render, cls: 'is-3d', title: '3D 预览', is3d: true },
-      { key: 'render', img: srcs.render, cls: '', title: '主视图' },
-      { key: 'albedo', img: srcs.albedo || srcs.render, cls: srcs.albedo ? '' : 'f-albedo', title: 'BaseColor' },
-      { key: 'normal', img: srcs.normal || srcs.render, cls: srcs.normal ? '' : 'f-normal', title: 'Normal' },
-      { key: 'rough', img: srcs.rough || srcs.render, cls: srcs.rough ? '' : 'f-rough', title: 'Roughness' },
-      { key: 'ao', img: srcs.ao || srcs.render, cls: srcs.ao ? '' : 'f-ao', title: 'AO' },
-      { key: 'wire', img: srcs.render, cls: 'f-wire', title: '线框' }
+      { key: 'render', img: srcs.render, cls: '', title: DV_MAP_META.render.title },
+      { key: 'albedo', img: srcs.albedo || srcs.render, cls: srcs.albedo ? '' : 'f-albedo', title: DV_MAP_META.albedo.title },
+      { key: 'normal', img: srcs.normal || srcs.render, cls: srcs.normal ? '' : 'f-normal', title: DV_MAP_META.normal.title },
+      { key: 'rough', img: srcs.rough || srcs.render, cls: srcs.rough ? '' : 'f-rough', title: DV_MAP_META.rough.title },
+      { key: 'ao', img: srcs.ao || srcs.render, cls: srcs.ao ? '' : 'f-ao', title: DV_MAP_META.ao.title },
+      { key: 'wire', img: srcs.render, cls: 'f-wire', title: DV_MAP_META.wire.title }
     ];
-    bar.innerHTML = items.map(function (g) {
-      return '<button type="button" class="dv-gal-tile' + (g.cls ? (' ' + g.cls) : '') + (dvMediaSt.slide === g.key ? ' active' : '') + '" data-gal-slide="' + g.key + '" role="tab" aria-selected="' + String(dvMediaSt.slide === g.key) + '" title="' + g.title + '" aria-label="' + g.title + '">' +
+    dots.innerHTML = items.map(function (g) {
+      var act = dvMediaSt.mapKey === g.key;
+      return '<button type="button" class="dv-dock-dot' + (g.cls ? (' ' + g.cls) : '') + (act ? ' active' : '') + '" data-map-key="' + g.key + '" role="tab" aria-selected="' + String(act) + '" title="' + g.title + '" aria-label="' + g.title + '">' +
         '<img src="' + g.img + '" alt="' + g.title + '" loading="lazy" />' +
-        (g.is3d ? ('<span class="dv-gal-3d-ico">' + DV_CUBE_SVG_SM + '</span><span class="dv-gal-3d-tag">3D</span>') : '') +
       '</button>';
     }).join('');
-    bar.querySelectorAll('[data-gal-slide]').forEach(function (btn) {
+    dots.querySelectorAll('[data-map-key]').forEach(function (btn) {
       btn.onclick = function () {
-        selectDetailSlide(btn.getAttribute('data-gal-slide'), { autoLoad: false });
+        selectDvMap(btn.getAttribute('data-map-key'));
       };
     });
   }
 
-  function updateDvChrome(it) {
-    var in3d = dvMediaSt.slide === '3d';
-    var loaded3d = in3d && dvMediaSt.threeState === 'loaded';
-    var bar = document.getElementById('dv-gallery-bar');
-    if (bar) {
-      bar.querySelectorAll('[data-gal-slide]').forEach(function (btn) {
-        var act = btn.getAttribute('data-gal-slide') === dvMediaSt.slide;
+  function updateDvDockChrome(it) {
+    var dots = document.getElementById('dv-dock-dots');
+    if (dots) {
+      dots.querySelectorAll('[data-map-key]').forEach(function (btn) {
+        var act = btn.getAttribute('data-map-key') === dvMediaSt.mapKey;
         btn.classList.toggle('active', act);
         btn.setAttribute('aria-selected', String(act));
       });
     }
+    var btn3d = document.getElementById('dv-3d-btn');
+    if (btn3d) {
+      btn3d.classList.toggle('active', dvMediaSt.threeMode);
+      btn3d.setAttribute('aria-pressed', String(dvMediaSt.threeMode));
+      var tip = dvMediaSt.threeMode ? '退出 3D 预览' : '开启 3D 预览';
+      btn3d.setAttribute('title', tip);
+      btn3d.setAttribute('aria-label', tip);
+    }
     var pill = document.getElementById('dv-stage-pill');
     if (pill) {
-      if (in3d) {
+      var meta = DV_MAP_META[dvMediaSt.mapKey] || DV_MAP_META.render;
+      if (dvMediaSt.threeMode && dvMediaSt.threeState === 'loading') {
         pill.hidden = true;
       } else {
         pill.hidden = false;
-        pill.textContent = (DV_SLIDE_META[dvMediaSt.slide] && DV_SLIDE_META[dvMediaSt.slide].label) || '主视图';
+        pill.textContent = dvMediaSt.threeMode ? meta.label3d : meta.label2d;
       }
     }
-    var topBtn = document.getElementById('dv-3d-toggle');
-    var topLbl = document.getElementById('dv-3d-toggle-lbl');
-    if (topBtn) {
-      topBtn.classList.toggle('is-active', in3d);
-      topBtn.setAttribute('aria-label', in3d ? '退出 3D' : '3D 预览');
-    }
-    if (topLbl) topLbl.textContent = in3d ? '退出 3D' : '3D 预览';
-    var insp = document.getElementById('dv-3d-inspector');
-    var isTT = Boolean(loaded3d && TURNTABLE_ASSETS[it.id] && dvMediaSt.vmode === 'turntable');
-    if (insp) insp.classList.toggle('show', loaded3d && !isTT);
     var modeSeg = document.getElementById('dv-mode-seg');
-    if (modeSeg) modeSeg.classList.toggle('show', Boolean(loaded3d && TURNTABLE_ASSETS[it.id]));
+    if (modeSeg) modeSeg.classList.toggle('show', Boolean(dvMediaSt.threeMode && dvMediaSt.threeState === 'loaded' && TURNTABLE_ASSETS[it.id]));
   }
 
   function mountOrbitFallback(stage, srcs) {
@@ -8221,6 +8142,37 @@ function navTo(page, params) {
     };
   }
 
+  function render2DMapSlide(mapKey) {
+    var it = dvMediaSt.asset;
+    var srcs = dvMediaSt.sources;
+    var stage = document.getElementById('dv-stage');
+    if (!it || !srcs || !stage) return;
+    var key = DV_MAP_META[mapKey] ? mapKey : 'render';
+    window.__dvGlbToken = (window.__dvGlbToken || 0) + 1;
+    cleanupDvMedia();
+    dvMediaSt.threeMode = false;
+    dvMediaSt.threeState = 'idle';
+    dvMediaSt.mapKey = key;
+    st.ch = DV_MAP_META[key].ch;
+    st.wire = DV_MAP_META[key].wire;
+
+    var realMapUrl = (key === 'albedo' && srcs.albedo) || (key === 'normal' && srcs.normal) || (key === 'rough' && srcs.rough) || (key === 'ao' && srcs.ao) || '';
+    var imgSrc = realMapUrl || (key === 'render' ? srcs.renderHi : srcs.render);
+    var fallbackSrc = realMapUrl || srcs.render;
+    var lbSrc = realMapUrl || srcs.renderLb;
+    var cls = 'dv-img-stage' + (realMapUrl ? ' is-map' : (DV_MAP_META[key].cls ? (' ' + DV_MAP_META[key].cls) : ''));
+    stage.innerHTML = '<div class="' + cls + '"><img src="' + fallbackSrc + '" alt="' + it.title + '" tabindex="0" role="button"/></div>';
+    var img = stage.querySelector('img');
+    if (imgSrc && imgSrc !== fallbackSrc) {
+      var hiLoader = new Image();
+      hiLoader.onload = function () { if (img.isConnected) img.src = imgSrc; };
+      hiLoader.src = imgSrc;
+    }
+    img.onclick = function () { openSceneLightbox(lbSrc, it.title + ' · ' + DV_MAP_META[key].label2d, null, fallbackSrc); };
+    img.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSceneLightbox(lbSrc, it.title, null, fallbackSrc); } };
+    updateDvDockChrome(it);
+  }
+
   function startLoad3DViewer(modeOverride) {
     var it = dvMediaSt.asset;
     var srcs = dvMediaSt.sources;
@@ -8231,9 +8183,9 @@ function navTo(page, params) {
     var ttCfg = TURNTABLE_ASSETS[it.id] || null;
     var useMode = modeOverride || (ttCfg ? dvMediaSt.vmode : 'webgl');
     dvMediaSt.vmode = useMode;
-    dvMediaSt.slide = '3d';
+    dvMediaSt.threeMode = true;
     dvMediaSt.threeState = 'loading';
-    updateDvChrome(it);
+    updateDvDockChrome(it);
 
     stage.innerHTML =
       '<div class="dv-3d-backdrop"><img src="' + srcs.render + '" alt="" aria-hidden="true" /></div>' +
@@ -8245,10 +8197,10 @@ function navTo(page, params) {
     var fillEl = stage.querySelector('#dv-3d-load-fill');
     var txtEl = stage.querySelector('#dv-3d-load-txt');
     var t0 = performance.now();
-    var dur = 620;
+    var dur = 600;
 
     function finishMount() {
-      if (myToken !== window.__dvGlbToken || st.activeId !== it.id) return;
+      if (myToken !== window.__dvGlbToken || st.activeId !== it.id || !dvMediaSt.threeMode) return;
       dvMediaSt.threeState = 'loaded';
       if (useMode === 'turntable' && ttCfg) {
         mountTurntable(stage, ttCfg);
@@ -8291,12 +8243,11 @@ function navTo(page, params) {
       } else {
         mountOrbitFallback(stage, srcs);
       }
-      syncDvInspectorBtns();
-      updateDvChrome(it);
+      updateDvDockChrome(it);
     }
 
     function step(now) {
-      if (myToken !== window.__dvGlbToken || st.activeId !== it.id) return;
+      if (myToken !== window.__dvGlbToken || st.activeId !== it.id || !dvMediaSt.threeMode) return;
       var p = Math.min(1, (now - t0) / dur);
       var eased = 1 - Math.pow(1 - p, 2.2);
       var pct = Math.round(eased * 100);
@@ -8312,54 +8263,23 @@ function navTo(page, params) {
     window.__dvLoadRaf = requestAnimationFrame(step);
   }
 
-  function selectDetailSlide(slideKey, opts) {
-    opts = opts || {};
+  function selectDvMap(mapKey) {
     var it = dvMediaSt.asset;
-    var srcs = dvMediaSt.sources;
-    var stage = document.getElementById('dv-stage');
-    if (!it || !srcs || !stage) return;
-    var key = DV_SLIDE_META[slideKey] ? slideKey : 'render';
-    window.__dvGlbToken = (window.__dvGlbToken || 0) + 1;
-    cleanupDvMedia();
-    dvMediaSt.slide = key;
-
-    if (key === '3d') {
-      if (opts.autoLoad) {
-        startLoad3DViewer();
-        return;
+    if (!it) return;
+    var key = DV_MAP_META[mapKey] ? mapKey : 'render';
+    dvMediaSt.mapKey = key;
+    st.ch = DV_MAP_META[key].ch;
+    st.wire = DV_MAP_META[key].wire;
+    if (dvMediaSt.threeMode) {
+      if (st.viewer) {
+        st.viewer.setWire(st.wire);
+        if (!st.wire) st.viewer.setChannel(st.ch);
       }
-      dvMediaSt.threeState = 'cover';
-      stage.innerHTML =
-        '<button type="button" class="dv-3d-cover" id="dv-3d-cover-btn" aria-label="点击加载 3D 预览">' +
-          '<div class="dv-3d-backdrop"><img src="' + srcs.render + '" alt="" aria-hidden="true" /></div>' +
-          '<div class="dv-3d-cover-fg">' +
-            '<span class="dv-3d-play-btn">' + DV_CUBE_SVG_LG + '</span>' +
-            '<span class="dv-3d-cover-t">点击加载 3D 预览</span>' +
-            '<span class="dv-3d-cover-s">' + (srcs.hasReal3d ? '支持拖拽旋转、缩放与 PBR 通道检视' : '支持 3D 角度检视与通道切换') + '</span>' +
-          '</div>' +
-        '</button>';
-      var coverBtn = stage.querySelector('#dv-3d-cover-btn');
-      if (coverBtn) coverBtn.onclick = function () { startLoad3DViewer(); };
-      updateDvChrome(it);
-      return;
+      syncDvOrbitFilter();
+      updateDvDockChrome(it);
+    } else {
+      render2DMapSlide(key);
     }
-
-    dvMediaSt.threeState = 'idle';
-    var realMapUrl = (key === 'albedo' && srcs.albedo) || (key === 'normal' && srcs.normal) || (key === 'rough' && srcs.rough) || (key === 'ao' && srcs.ao) || '';
-    var imgSrc = realMapUrl || (key === 'render' ? srcs.renderHi : srcs.render);
-    var fallbackSrc = realMapUrl || srcs.render;
-    var lbSrc = realMapUrl || srcs.renderLb;
-    var cls = 'dv-img-stage' + (realMapUrl ? ' is-map' : ((DV_SLIDE_META[key] && DV_SLIDE_META[key].cls) ? (' ' + DV_SLIDE_META[key].cls) : ''));
-    stage.innerHTML = '<div class="' + cls + '"><img src="' + fallbackSrc + '" alt="' + it.title + '" tabindex="0" role="button"/></div>';
-    var img = stage.querySelector('img');
-    if (imgSrc && imgSrc !== fallbackSrc) {
-      var hiLoader = new Image();
-      hiLoader.onload = function () { if (img.isConnected) img.src = imgSrc; };
-      hiLoader.src = imgSrc;
-    }
-    img.onclick = function () { openSceneLightbox(lbSrc, it.title + ' · ' + DV_SLIDE_META[key].label, null, fallbackSrc); };
-    img.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSceneLightbox(lbSrc, it.title, null, fallbackSrc); } };
-    updateDvChrome(it);
   }
 
   function openDetail(id) {
@@ -8395,9 +8315,8 @@ function navTo(page, params) {
 
     var srcs = getAssetPreviewSources(it);
     var ttCfg = TURNTABLE_ASSETS[it.id] || null;
-    dvMediaSt = { slide: 'render', threeState: 'idle', vmode: ttCfg ? 'turntable' : 'webgl', sources: srcs, asset: it };
-    renderDvGalleryBar(it, srcs);
-    syncDvInspectorBtns();
+    dvMediaSt = { mapKey: 'render', threeMode: false, threeState: 'idle', vmode: ttCfg ? 'turntable' : 'webgl', sources: srcs, asset: it };
+    renderDvDockDots(it, srcs);
 
     var modeSeg = document.getElementById('dv-mode-seg');
     if (modeSeg) {
@@ -8410,7 +8329,7 @@ function navTo(page, params) {
         };
       });
     }
-    selectDetailSlide('render', { autoLoad: false });
+    render2DMapSlide('render');
     renderDetailRight(it);
   }
 
@@ -8828,43 +8747,25 @@ function navTo(page, params) {
     document.getElementById('dv').addEventListener('click', function (e) {
       if (e.target.id === 'dv') closeDetail();
     });
-    var dv3dToggle = document.getElementById('dv-3d-toggle');
-    if (dv3dToggle) dv3dToggle.onclick = function () {
-      if (dvMediaSt.slide === '3d') selectDetailSlide('render', { autoLoad: false });
-      else selectDetailSlide('3d', { autoLoad: true });
+    var dv3dBtn = document.getElementById('dv-3d-btn');
+    if (dv3dBtn) dv3dBtn.onclick = function () {
+      if (dvMediaSt.threeMode) {
+        render2DMapSlide(dvMediaSt.mapKey);
+      } else {
+        startLoad3DViewer();
+      }
     };
     var dvPrevBtn = document.getElementById('dv-slide-prev');
     var dvNextBtn = document.getElementById('dv-slide-next');
     if (dvPrevBtn) dvPrevBtn.onclick = function () {
-      var idx = DV_SLIDES_ORDER.indexOf(dvMediaSt.slide);
-      var prev = DV_SLIDES_ORDER[(idx - 1 + DV_SLIDES_ORDER.length) % DV_SLIDES_ORDER.length];
-      selectDetailSlide(prev, { autoLoad: false });
+      var idx = DV_MAP_ORDER.indexOf(dvMediaSt.mapKey);
+      var prev = DV_MAP_ORDER[(idx - 1 + DV_MAP_ORDER.length) % DV_MAP_ORDER.length];
+      selectDvMap(prev);
     };
     if (dvNextBtn) dvNextBtn.onclick = function () {
-      var idx = DV_SLIDES_ORDER.indexOf(dvMediaSt.slide);
-      var next = DV_SLIDES_ORDER[(idx + 1) % DV_SLIDES_ORDER.length];
-      selectDetailSlide(next, { autoLoad: false });
-    };
-    var dvResetBtn = document.getElementById('dv-3d-reset');
-    if (dvResetBtn) dvResetBtn.onclick = function () {
-      st.ch = 0; st.wire = false;
-      syncDvInspectorBtns();
-      if (dvMediaSt.slide === '3d' && dvMediaSt.threeState === 'loaded') startLoad3DViewer(dvMediaSt.vmode);
-    };
-    document.querySelectorAll('#dv-3d-inspector [data-ch]').forEach(function (b) {
-      b.onclick = function () {
-        st.ch = Number(b.getAttribute('data-ch'));
-        st.wire = false;
-        syncDvInspectorBtns();
-        if (st.viewer) { st.viewer.setWire(false); st.viewer.setChannel(st.ch); }
-        syncDvOrbitFilter();
-      };
-    });
-    document.getElementById('dv-wire').onclick = function () {
-      st.wire = !st.wire;
-      syncDvInspectorBtns();
-      if (st.viewer) st.viewer.setWire(st.wire);
-      syncDvOrbitFilter();
+      var idx = DV_MAP_ORDER.indexOf(dvMediaSt.mapKey);
+      var next = DV_MAP_ORDER[(idx + 1) % DV_MAP_ORDER.length];
+      selectDvMap(next);
     };
     document.querySelectorAll('[data-env]').forEach(function (b) {
       b.onclick = function () {
