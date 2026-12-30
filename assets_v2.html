@@ -107,6 +107,7 @@ input, select { font: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   font-size: 12.5px; color: var(--t2); text-align: left; transition: background 110ms, color 110ms;
 }
+.fg-row[hidden] { display: none !important; }
 .fg-row:hover { background: var(--surface); color: #FFFFFF; }
 .fg-row.active { color: #FFFFFF; }
 .fg-row-l { display: inline-flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -4362,6 +4363,7 @@ function navTo(page, params) {
     return Boolean(st.q.trim() || st.refFile || hasSidebarFilters());
   }
   function switchCollection(key){
+    if (key === 'daily' && getAccountType() === 'enterprise') return;
     collection=key;
     renderCategoryTree();renderTypeFilter();
     st.pageSize=48;
@@ -4893,6 +4895,7 @@ function navTo(page, params) {
   function renderDailyShelf(force){
     var shelf = document.getElementById('daily-shelf');
     if(!shelf) return;
+    if(getAccountType() === 'enterprise'){ shelf.hidden = true; return; }
     if(!shelf._dsDelegated){
       shelf._dsDelegated = true;
       shelf.addEventListener('click', function(e){
@@ -5203,8 +5206,10 @@ function navTo(page, params) {
       }
     }
     document.getElementById('features').hidden=hide;
+    var isEntAcct = getAccountType() === 'enterprise';
+    if (isEntAcct && collection === 'daily') collection = '';
     var dsEl = document.getElementById('daily-shelf');
-    if(dsEl){ dsEl.hidden = hide; if(!hide) renderDailyShelf(); }
+    if(dsEl){ dsEl.hidden = hide || isEntAcct; if(!hide && !isEntAcct) renderDailyShelf(); }
     document.getElementById('leave-feature').hidden=!hide;
     document.getElementById('lib-root').textContent='全部资产';
     document.getElementById('lib-root').disabled=!hide;
@@ -5609,7 +5614,7 @@ function navTo(page, params) {
           (bRec && bRec.search && bRec.search.toLowerCase().indexOf(kw) !== -1);
       });
     }
-    if (st.freeOnly) all = all.filter(curated.daily.test);
+    if (st.freeOnly && getAccountType() !== 'enterprise') all = all.filter(curated.daily.test);
     if (st.scanOnly) all = all.filter(function (x) { return x.stage === 'scan' && x.resolution?.startsWith('8K'); });
     if (st.presaleOnly) all = all.filter(function (x) { return Boolean(x.isPresale); });
     if(st.ownedOnly){
@@ -6014,7 +6019,13 @@ function navTo(page, params) {
     document.querySelectorAll('[data-sort]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-sort') === st.sort);
     });
-    document.getElementById('fr-free-only').classList.toggle('active', st.freeOnly);
+    var isEntUi = getAccountType() === 'enterprise';
+    if (isEntUi && st.freeOnly) st.freeOnly = false;
+    var freeBtn = document.getElementById('fr-free-only');
+    if (freeBtn) {
+      freeBtn.hidden = isEntUi;
+      freeBtn.classList.toggle('active', !isEntUi && st.freeOnly);
+    }
     document.getElementById('fr-presale-only').classList.toggle('active', st.presaleOnly);
     document.getElementById('fr-owned-only').classList.toggle('active', st.ownedOnly);
 
@@ -6024,7 +6035,7 @@ function navTo(page, params) {
 
     var activeCnt = libMode === 'market'
       ? ((mktSt.origin !== 'all' ? 1 : 0) + (mktSt.assetType ? 1 : 0) + (mktSt.category ? 1 : 0) + (mktSt.creatorId ? 1 : 0))
-      : ((st.catId ? 1 : 0) + (st.assetType ? 1 : 0) + (st.freeOnly ? 1 : 0) + (st.scanOnly ? 1 : 0) + (st.presaleOnly ? 1 : 0) + (st.ownedOnly ? 1 : 0));
+      : ((st.catId ? 1 : 0) + (st.assetType ? 1 : 0) + (!isEntUi && st.freeOnly ? 1 : 0) + (st.scanOnly ? 1 : 0) + (st.presaleOnly ? 1 : 0) + (st.ownedOnly ? 1 : 0));
     var badge = document.getElementById('filter-badge');
     badge.textContent = activeCnt;
     badge.classList.toggle('show', activeCnt > 0);
@@ -8619,6 +8630,7 @@ function navTo(page, params) {
     });
 
     document.getElementById('fr-free-only').onclick = function () {
+      if (getAccountType() === 'enterprise') return;
       st.freeOnly = !st.freeOnly;
       syncFilterUI(); renderGrid();
     };
@@ -8921,6 +8933,17 @@ function navTo(page, params) {
       resize();
     })();
 
+    if (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.subscribe) {
+      window.PBRMAX_CREDITS.subscribe(function () {
+        if (getAccountType() === 'enterprise') {
+          if (st.freeOnly) st.freeOnly = false;
+          if (collection === 'daily') collection = '';
+        }
+        syncFilterUI();
+        syncFeatures();
+        renderGrid();
+      });
+    }
     window.addEventListener('pbrmax:owned-changed', function () {
       renderGrid();
       renderCollectionHero();
