@@ -1388,7 +1388,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
     else if (preset === 'cn_wechat') { S.auth.region = 'cn'; S.auth.cnView = 'wechat'; S.auth.reason = ''; }
     else if (preset === 'cn_bind_phone') {
       S.auth.region = 'cn'; S.auth.cnView = 'bind_phone'; S.auth.dialCode = '+86'; S.auth.phone = ''; S.auth.code = '';
-      S.auth.reason = '为保障账号安全，请绑定手机号';
+      S.auth.reason = '用于账号登录与身份验证';
     } else if (preset === 'cn_bind_conflict' || preset === 'cn_bind_merge') {
       S.preset = 'cn_bind_conflict';
       S.auth.region = 'cn'; S.auth.cnView = 'bind_phone'; S.auth.dialCode = '+86'; S.auth.phone = '13800138821'; S.auth.code = '886620';
@@ -1658,7 +1658,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
     } else if (isCn && a.cnView === 'bind_phone') {
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title">绑定手机号</h2></div>' +
-        '<div class="auth-notice-slot">' + (!a.mergeConflict ? '<div class="auth-reason-light">' + esc(a.reason || '为保障账号安全，请绑定手机号') + '</div>' : '') + '</div>' +
+        '<div class="auth-notice-slot">' + (!a.mergeConflict ? '<div class="auth-reason-light">' + esc(a.reason || '用于账号登录与身份验证') + '</div>' : '') + '</div>' +
         '<div class="auth-body-slot">' +
         (a.mergeConflict
           ? '<div class="auth-merge-card">' +
@@ -2488,7 +2488,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       var qr = root.querySelector('#auth-qr-demo');
       if (qr) qr.onclick = function () {
         S.auth.cnView = 'bind_phone'; S.auth.mergeConflict = false;
-        S.auth.reason = '为保障账号安全，请绑定手机号';
+        S.auth.reason = '用于账号登录与身份验证';
         S.preset = 'cn_bind_phone'; renderAll();
         toast('微信授权成功，请绑定手机号完成登录', 'info');
       };
