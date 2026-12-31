@@ -127,14 +127,23 @@ body.workshop-studio .top-studio-center { display: flex; }
 }
 .top-mode-btn:hover { color: #EAEAEA; }
 .top-mode-btn.active { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+body.atlas-immersive .app-topbar {
+  background-color: rgba(255, 255, 255, var(--tb-light-p, 0));
+  border-bottom-color: rgba(20, 20, 20, calc(var(--tb-light-p, 0) * 0.06));
+  transition: color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 body.atlas-immersive.topbar-scrim .app-topbar {
   background-color: rgba(11,11,11, 0.82);
   border-bottom-color: rgba(255, 255, 255, 0.06);
 }
-body.topbar-light .app-topbar,
-body.atlas-immersive.topbar-light .app-topbar {
+body.topbar-light .app-topbar {
   background-color: white;
   border-bottom-color: rgba(20,20,20, 0.06);
+  color: rgba(20,20,20, 0.94);
+}
+body.atlas-immersive.topbar-light .app-topbar {
+  background-color: rgba(255, 255, 255, var(--tb-light-p, 1));
+  border-bottom-color: rgba(20, 20, 20, calc(var(--tb-light-p, 1) * 0.06));
   color: rgba(20,20,20, 0.94);
 }
 body.topbar-light .top-brand { color: rgba(12, 12, 12, 0.96); }
@@ -2405,6 +2414,11 @@ body.topbar-light .ud-sec-label {
   function closeAssetDetailOverlay() {
     var ov = document.getElementById('dv-host-ov');
     if (ov) ov.classList.remove('open');
+    try {
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'pbrmax-detail-overlay-closed' }, '*');
+      }
+    } catch (_) {}
   }
   function openAssetDetailOverlay(assetId) {
     if (!assetId) return;
@@ -2567,6 +2581,10 @@ body.topbar-light .ud-sec-label {
     }
     if(message.type === 'pbrmax-topbar-theme') {
       var mode = message.mode || (message.light ? 'light' : 'transparent');
+      var p = typeof message.progress === 'number'
+        ? Math.max(0, Math.min(1, message.progress))
+        : (mode === 'light' ? 1 : 0);
+      document.documentElement.style.setProperty('--tb-light-p', String(p));
       document.body.classList.toggle('topbar-light', mode === 'light');
       document.body.classList.toggle('topbar-scrim', mode === 'scrim');
       return;
