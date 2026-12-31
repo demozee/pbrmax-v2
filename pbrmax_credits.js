@@ -32,22 +32,41 @@
     return '今天 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
 
+  var ROLE_LABELS = { admin: '管理员', member: '成员' };
+
+  function defaultEnterpriseWorkspace() {
+    return {
+      seatLimit: 5,
+      currentMemberId: 'mem-adm0',
+      inviteLinkToken: 'ENT-DSK-9F4A2C',
+      inviteRequireApproval: false,
+      members: [
+        { id: 'mem-adm0', name: '林蔚', account: '138****8821', email: 'linwei@deepspace.studio', role: 'admin', joinedAt: '2026-10-12' },
+        { id: 'mem-adm1', name: '苏明轩', account: '139****4206', email: 'sumingxuan@deepspace.studio', role: 'admin', joinedAt: '2026-10-18' },
+        { id: 'mem-m1', name: '陈默', account: '137****9053', email: 'chenmo@deepspace.studio', role: 'member', joinedAt: '2026-11-04' }
+      ],
+      pendingRequests: [
+        { id: 'req-demo-1', name: '周予安', account: '136****7189', note: '场景美术组 · 负责唐代雨后废墟地编', submittedAt: '今天 10:42', source: 'credit_code_conflict' }
+      ]
+    };
+  }
+
   function defaultWallets() {
     return {
       personal: {
         purchasedCredits: 1000,
         bonusCredits: 90,
         ledger: [
-          { id: 'lg-p2', time: '昨天 18:05', title: '个人资产采购：鲜切水蜜桃（3D 小件）', delta: -10, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 1090 },
-          { id: 'lg-p1', time: '昨天 16:20', title: '购买积分充值包（常用包 ¥1,000 · 赠 +100 积分）', delta: 1100, cny: 1000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥1,000 · 含赠 100 · 永久有效 · 可开票', balance: 1100 }
+          { id: 'lg-p2', time: '昨天 18:05', title: '个人资产采购：鲜切水蜜桃（3D 小件）', delta: -10, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 1090, operator: '林蔚' },
+          { id: 'lg-p1', time: '昨天 16:20', title: '购买积分充值包（常用包 ¥1,000 · 赠 +100 积分）', delta: 1100, cny: 1000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥1,000 · 含赠 100 · 永久有效 · 可开票', balance: 1100, operator: '林蔚' }
         ]
       },
       enterprise: {
         purchasedCredits: 10000,
         bonusCredits: 1900,
         ledger: [
-          { id: 'lg-e2', time: '昨天 14:22', title: '企业采购：雕花石灯塔（唐代雨后废墟）', delta: -100, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 11900 },
-          { id: 'lg-e1', time: '前天 11:10', title: '企业积分充值包（项目包 ¥10,000 · 赠 +2,000 积分）', delta: 12000, cny: 10000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥10,000 · 含赠 2,000 · 永久有效 · 可开票', balance: 12000 }
+          { id: 'lg-e2', time: '昨天 14:22', title: '企业采购：雕花石灯塔（唐代雨后废墟）', delta: -100, bucket: 'bonus', expiry: '优先扣除活动赠送积分', balance: 11900, operator: '林蔚' },
+          { id: 'lg-e1', time: '前天 11:10', title: '企业积分充值包（项目包 ¥10,000 · 赠 +2,000 积分）', delta: 12000, cny: 10000, invoiced: false, bucket: 'purchased', expiry: '实付 ¥10,000 · 含赠 2,000 · 永久有效 · 可开票', balance: 12000, operator: '苏明轩' }
         ]
       }
     };
@@ -65,9 +84,19 @@
     w.purchasedCredits = Number(w.purchasedCredits) || 0;
     w.bonusCredits = Number(w.bonusCredits) || 0;
     if (!Array.isArray(w.ledger)) w.ledger = [];
+    var entOwner = (st.enterpriseWorkspace && Array.isArray(st.enterpriseWorkspace.members))
+      ? (st.enterpriseWorkspace.members.find(function (m) { return m && (m.role === 'admin' || m.role === 'owner'); }) || st.enterpriseWorkspace.members[0])
+      : null;
+    var defaultEntOp = (entOwner && entOwner.name) || '林蔚';
     w.ledger.forEach(function (entry) {
-      if (entry && entry.id === 'lg-e2' && String(entry.title || '').indexOf('风化砂岩巨石') !== -1) {
+      if (!entry) return;
+      if (entry.id === 'lg-e2' && String(entry.title || '').indexOf('风化砂岩巨石') !== -1) {
         entry.title = '企业采购：雕花石灯塔（唐代雨后废墟）';
+      }
+      if (!entry.operator) {
+        if (entry.id === 'lg-e1') entry.operator = '苏明轩';
+        else if (mode === 'enterprise') entry.operator = defaultEntOp;
+        else entry.operator = (st.personalProfile && st.personalProfile.name) || '林蔚';
       }
     });
     st.purchasedCredits = w.purchasedCredits;
@@ -102,6 +131,7 @@
         contractTier: 'none',
         contractDiscount: 1.0
       },
+      enterpriseWorkspace: defaultEnterpriseWorkspace(),
       dailyFreeDate: todayStr(),
       dailyFreeClaimed: [],
       freeRegenUsed: {},
@@ -123,6 +153,24 @@
       if (!p.region) p.region = 'cn';
       if (!p.personalProfile) p.personalProfile = defaultState().personalProfile;
       if (!p.enterpriseProfile) p.enterpriseProfile = defaultState().enterpriseProfile;
+      if (!p.enterpriseWorkspace || typeof p.enterpriseWorkspace !== 'object') {
+        p.enterpriseWorkspace = defaultEnterpriseWorkspace();
+      } else {
+        var dws = defaultEnterpriseWorkspace();
+        if (!Array.isArray(p.enterpriseWorkspace.members) || !p.enterpriseWorkspace.members.length) p.enterpriseWorkspace.members = dws.members;
+        p.enterpriseWorkspace.members.forEach(function (m) {
+          if (m && m.role === 'owner') m.role = 'admin';
+          if (m && m.role !== 'admin' && m.role !== 'member') m.role = 'member';
+        });
+        if (!Array.isArray(p.enterpriseWorkspace.pendingRequests)) p.enterpriseWorkspace.pendingRequests = dws.pendingRequests;
+        if (typeof p.enterpriseWorkspace.seatLimit !== 'number' || p.enterpriseWorkspace.seatLimit < 1) p.enterpriseWorkspace.seatLimit = 5;
+        if (!p.enterpriseWorkspace.inviteLinkToken) p.enterpriseWorkspace.inviteLinkToken = dws.inviteLinkToken;
+        if (typeof p.enterpriseWorkspace.inviteRequireApproval !== 'boolean') p.enterpriseWorkspace.inviteRequireApproval = false;
+        if (!p.enterpriseWorkspace.currentMemberId || !p.enterpriseWorkspace.members.some(function (m) { return m && m.id === p.enterpriseWorkspace.currentMemberId; })) {
+          var adm = p.enterpriseWorkspace.members.find(function (m) { return m && m.role === 'admin'; }) || p.enterpriseWorkspace.members[0];
+          p.enterpriseWorkspace.currentMemberId = adm ? adm.id : 'mem-adm0';
+        }
+      }
       if (!p.wallets || p.schemaVersion !== 3) {
         var dw = defaultWallets();
         p.wallets = dw;
@@ -163,9 +211,28 @@
     notifyAll();
   }
 
+  function getCurrentMemberFromState(st) {
+    var ws = (st && st.enterpriseWorkspace) || defaultEnterpriseWorkspace();
+    var list = Array.isArray(ws.members) ? ws.members : [];
+    var hit = list.find(function (m) { return m && m.id === ws.currentMemberId; }) ||
+      list.find(function (m) { return m && m.role === 'admin'; }) ||
+      list[0] || { id: 'mem-adm0', name: '林蔚', account: '138****8821', role: 'admin', joinedAt: '2026-10-12' };
+    if (hit.role === 'owner') hit.role = 'admin';
+    return hit;
+  }
+
+  function activeOperatorName(st) {
+    if (st && st.accountType === 'enterprise') {
+      return getCurrentMemberFromState(st).name || '林蔚';
+    }
+    return (st && st.personalProfile && st.personalProfile.name) || '林蔚';
+  }
+
   var listeners = [];
   function notifyAll() {
     var st = loadState();
+    var ws = st.enterpriseWorkspace || defaultEnterpriseWorkspace();
+    var curMem = getCurrentMemberFromState(st);
     document.querySelectorAll('[data-pbrmax-credit-val]').forEach(function (el) {
       el.textContent = st.balance.toLocaleString('en-US');
     });
@@ -176,7 +243,13 @@
           balance: st.balance,
           accountType: st.accountType,
           company: st.enterpriseProfile ? st.enterpriseProfile.company : '',
-          userName: st.personalProfile ? st.personalProfile.name : '林蔚'
+          userName: st.personalProfile ? st.personalProfile.name : '林蔚',
+          memberRole: curMem.role || 'admin',
+          memberName: curMem.name || '林蔚',
+          memberId: curMem.id || 'mem-adm0',
+          pendingJoinCount: Array.isArray(ws.pendingRequests) ? ws.pendingRequests.length : 0,
+          memberCount: Array.isArray(ws.members) ? ws.members.length : 1,
+          seatLimit: ws.seatLimit || 5
         }, '*');
       }
     } catch (_) {}
@@ -299,7 +372,8 @@
       delta: -amt,
       bucket: fromBonus > 0 && fromPurchased === 0 ? 'bonus' : 'purchased',
       expiry: bucketNote,
-      balance: st.balance
+      balance: st.balance,
+      operator: activeOperatorName(st)
     });
     st.ledger = st.ledger.slice(0, 40);
     saveState(st);
@@ -340,7 +414,8 @@
       invoiced: false,
       bucket: 'purchased',
       expiry: isRefund ? '任务取消/失败退回 · 永久有效' : note,
-      balance: st.balance
+      balance: st.balance,
+      operator: activeOperatorName(st)
     });
     st.ledger = st.ledger.slice(0, 40);
     saveState(st);
@@ -351,11 +426,244 @@
 
   function requestInvoice(ledgerId) {
     var st = loadState();
+    if (st.accountType === 'enterprise' && !canTopupOrInvoice()) return false;
     var row = st.ledger.find(function (r) { return r.id === ledgerId; });
     if (!row || !(row.cny || row.usd) || row.invoiced) return false;
     row.invoiced = true;
     saveState(st);
     return true;
+  }
+
+  function getWorkspace() {
+    return loadState().enterpriseWorkspace || defaultEnterpriseWorkspace();
+  }
+
+  function getCurrentMember() {
+    return getCurrentMemberFromState(loadState());
+  }
+
+  function getCurrentRole() {
+    var r = getCurrentMember().role || 'admin';
+    return r === 'owner' ? 'admin' : r;
+  }
+
+  function getRoleLabel(role) {
+    if (role === 'owner') return ROLE_LABELS.admin;
+    return ROLE_LABELS[role] || '成员';
+  }
+
+  function canManageMembers() {
+    return getCurrentRole() === 'admin';
+  }
+
+  function canManageProjects() {
+    return getCurrentRole() === 'admin';
+  }
+
+  function canTopupOrInvoice() {
+    return getCurrentRole() === 'admin';
+  }
+
+  function canPurchaseInEnterprise() {
+    // 2-layer model: all enterprise members (admin & member) can purchase & download
+    return true;
+  }
+
+  function setCurrentMember(memberId) {
+    var st = loadState();
+    var ws = st.enterpriseWorkspace;
+    var hit = ws.members.find(function (m) { return m && m.id === memberId; });
+    if (!hit) return null;
+    ws.currentMemberId = hit.id;
+    saveState(st);
+    return hit;
+  }
+
+  function countAdmins(ws) {
+    return (ws && Array.isArray(ws.members) ? ws.members : []).filter(function (m) { return m && (m.role === 'admin' || m.role === 'owner'); }).length;
+  }
+
+  function updateMemberAccess(memberId, patch) {
+    var st = loadState();
+    var actor = getCurrentMemberFromState(st);
+    if (actor.role !== 'admin') return { ok: false, reason: 'FORBIDDEN' };
+    var ws = st.enterpriseWorkspace;
+    var tgt = ws.members.find(function (m) { return m && m.id === memberId; });
+    if (!tgt) return { ok: false, reason: 'INVALID' };
+    var nextRole = (patch && (patch.role === 'admin' || patch.role === 'member')) ? patch.role : tgt.role;
+    if ((tgt.role === 'admin' || tgt.role === 'owner') && nextRole === 'member' && countAdmins(ws) <= 1) {
+      return { ok: false, reason: 'LAST_ADMIN' };
+    }
+    tgt.role = nextRole;
+    saveState(st);
+    return { ok: true, member: tgt };
+  }
+
+  function setInviteRequireApproval(enabled) {
+    var st = loadState();
+    var role = getCurrentMemberFromState(st).role;
+    if (role !== 'admin') return { ok: false, reason: 'FORBIDDEN' };
+    st.enterpriseWorkspace.inviteRequireApproval = Boolean(enabled);
+    saveState(st);
+    return { ok: true, inviteRequireApproval: st.enterpriseWorkspace.inviteRequireApproval };
+  }
+
+  function inviteMember(input) {
+    var st = loadState();
+    var role = getCurrentMemberFromState(st).role;
+    if (role !== 'admin') return { ok: false, reason: 'FORBIDDEN' };
+    var ws = st.enterpriseWorkspace;
+    if (ws.members.length >= (ws.seatLimit || 5)) return { ok: false, reason: 'SEAT_LIMIT', seatLimit: ws.seatLimit || 5 };
+    var name = String((input && input.name) || '').trim();
+    var account = String((input && input.account) || '').trim();
+    var newRole = (input && input.role === 'admin') ? 'admin' : 'member';
+    if (!name || !account) return { ok: false, reason: 'INVALID' };
+    var masked = /^1\d{10}$/.test(account) ? (account.slice(0, 3) + '****' + account.slice(7)) : account;
+    var dup = ws.members.some(function (m) {
+      return m && (String(m.account || '').toLowerCase() === masked.toLowerCase() || String(m.account || '').toLowerCase() === account.toLowerCase() || (m.email && m.email.toLowerCase() === account.toLowerCase()));
+    });
+    if (dup) return { ok: false, reason: 'DUPLICATE' };
+    var mem = {
+      id: 'mem-' + Date.now(),
+      name: name,
+      account: masked,
+      email: account.indexOf('@') !== -1 ? account : '',
+      role: newRole,
+      joinedAt: todayStr(),
+      invitedBy: getCurrentMemberFromState(st).name
+    };
+    ws.members.push(mem);
+    saveState(st);
+    return { ok: true, member: mem };
+  }
+
+  function updateMemberRole(memberId, newRole) {
+    return updateMemberAccess(memberId, { role: newRole });
+  }
+
+  function revokeEnterpriseMcpKeysForMember(member) {
+    var revoked = 0;
+    if (!member) return 0;
+    try {
+      var raw = localStorage.getItem('pbrmax.mcp.v2');
+      if (!raw) return 0;
+      var db = JSON.parse(raw);
+      if (db && db.enterprise && Array.isArray(db.enterprise.tokens)) {
+        db.enterprise.tokens.forEach(function (t) {
+          if (!t || t.status !== 'active') return;
+          if ((t.createdById && t.createdById === member.id) || (t.createdBy && t.createdBy === member.name)) {
+            t.status = 'paused';
+            t.revokedReason = '成员已移出自动停用';
+            revoked++;
+          }
+        });
+        if (revoked > 0) {
+          localStorage.setItem('pbrmax.mcp.v2', JSON.stringify(db));
+        }
+      }
+    } catch (_) {}
+    return revoked;
+  }
+
+  function removeMember(memberId) {
+    var st = loadState();
+    var ws = st.enterpriseWorkspace;
+    var actor = getCurrentMemberFromState(st);
+    if (actor.role !== 'admin') return { ok: false, reason: 'FORBIDDEN' };
+    var idx = ws.members.findIndex(function (m) { return m && m.id === memberId; });
+    if (idx === -1) return { ok: false, reason: 'NOT_FOUND' };
+    var tgt = ws.members[idx];
+    if (tgt.id === actor.id) return { ok: false, reason: 'USE_LEAVE' };
+    if ((tgt.role === 'admin' || tgt.role === 'owner') && countAdmins(ws) <= 1) {
+      return { ok: false, reason: 'LAST_ADMIN' };
+    }
+    ws.members.splice(idx, 1);
+    try { localStorage.removeItem('pbrmax.cart.enterprise.' + tgt.id + '.v1'); } catch (_) {}
+    var revokedKeys = revokeEnterpriseMcpKeysForMember(tgt);
+    saveState(st);
+    return { ok: true, member: tgt, revokedKeys: revokedKeys };
+  }
+
+  function leaveWorkspace() {
+    var st = loadState();
+    var ws = st.enterpriseWorkspace;
+    var actor = getCurrentMemberFromState(st);
+    if (!actor) return { ok: false, reason: 'NOT_FOUND' };
+    if ((actor.role === 'admin' || actor.role === 'owner') && countAdmins(ws) <= 1) {
+      return { ok: false, reason: 'LAST_ADMIN' };
+    }
+    ws.members = ws.members.filter(function (m) { return m && m.id !== actor.id; });
+    try { localStorage.removeItem('pbrmax.cart.enterprise.' + actor.id + '.v1'); } catch (_) {}
+    var revokedKeys = revokeEnterpriseMcpKeysForMember(actor);
+    var fallbackAdmin = ws.members.find(function (m) { return m && m.role === 'admin'; }) || ws.members[0];
+    if (fallbackAdmin) ws.currentMemberId = fallbackAdmin.id;
+    st.accountType = 'personal';
+    syncActiveWallet(st);
+    saveState(st);
+    return { ok: true, member: actor, revokedKeys: revokedKeys };
+  }
+
+  function addJoinRequest(input) {
+    var st = loadState();
+    var ws = st.enterpriseWorkspace;
+    var name = String((input && input.name) || '新申请成员').trim();
+    var account = String((input && input.account) || '135****0000').trim();
+    var note = String((input && input.note) || '申请加入企业空间').trim();
+    var source = String((input && input.source) || 'credit_code_conflict');
+    var exists = ws.pendingRequests.some(function (r) { return r && r.account === account && r.name === name; });
+    if (exists) return { ok: true, duplicate: true };
+    var req = {
+      id: 'req-' + Date.now(),
+      name: name,
+      account: account,
+      note: note,
+      submittedAt: nowLabel(),
+      source: source
+    };
+    ws.pendingRequests.unshift(req);
+    saveState(st);
+    return { ok: true, request: req };
+  }
+
+  function handleJoinRequest(reqId, approve) {
+    var st = loadState();
+    var ws = st.enterpriseWorkspace;
+    var actor = getCurrentMemberFromState(st);
+    if (actor.role !== 'admin') return { ok: false, reason: 'FORBIDDEN' };
+    var idx = ws.pendingRequests.findIndex(function (r) { return r && r.id === reqId; });
+    if (idx === -1) return { ok: false, reason: 'NOT_FOUND' };
+    var req = ws.pendingRequests[idx];
+    if (approve && ws.members.length >= (ws.seatLimit || 5)) {
+      return { ok: false, reason: 'SEAT_LIMIT', seatLimit: ws.seatLimit || 5 };
+    }
+    ws.pendingRequests.splice(idx, 1);
+    var added = null;
+    if (approve) {
+      added = {
+        id: 'mem-' + Date.now(),
+        name: req.name,
+        account: req.account,
+        email: req.account && req.account.indexOf('@') !== -1 ? req.account : '',
+        role: 'member',
+        joinedAt: todayStr(),
+        invitedBy: actor.name
+      };
+      ws.members.push(added);
+    }
+    saveState(st);
+    return { ok: true, approved: Boolean(approve), member: added, request: req };
+  }
+
+  function resetInviteLink() {
+    var st = loadState();
+    var actor = getCurrentMemberFromState(st);
+    if (actor.role !== 'admin') return null;
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var code = '';
+    for (var i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    st.enterpriseWorkspace.inviteLinkToken = 'ENT-DSK-' + code;
+    saveState(st);
+    return st.enterpriseWorkspace.inviteLinkToken;
   }
 
   function setAccountType(type) {
@@ -437,6 +745,24 @@
     spend: spend,
     requestInvoice: requestInvoice,
     topup: topup,
+    getWorkspace: getWorkspace,
+    getCurrentMember: getCurrentMember,
+    getCurrentRole: getCurrentRole,
+    getRoleLabel: getRoleLabel,
+    canManageMembers: canManageMembers,
+    canManageProjects: canManageProjects,
+    canTopupOrInvoice: canTopupOrInvoice,
+    canPurchaseInEnterprise: canPurchaseInEnterprise,
+    setCurrentMember: setCurrentMember,
+    setInviteRequireApproval: setInviteRequireApproval,
+    inviteMember: inviteMember,
+    updateMemberRole: updateMemberRole,
+    updateMemberAccess: updateMemberAccess,
+    removeMember: removeMember,
+    leaveWorkspace: leaveWorkspace,
+    addJoinRequest: addJoinRequest,
+    handleJoinRequest: handleJoinRequest,
+    resetInviteLink: resetInviteLink,
     openModal: openModal,
     showToast: showMiniToast,
     subscribe: function (fn) { listeners.push(fn); }

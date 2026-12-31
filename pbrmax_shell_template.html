@@ -2046,6 +2046,12 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
               </span>
               <span class="ud-pill" id="ud-acct-toggle-pill">企业</span>
             </button>
+            <button type="button" class="ud-item" id="ud-join-invite-btn" role="menuitem">
+              <span class="ud-item-l">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span>通过邀请链接加入</span>
+              </span>
+            </button>
           </div>
 
           <div class="ud-div"></div>
@@ -2174,6 +2180,47 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     </div>
   </div>
 
+  <!-- WHITE MODAL: JOIN ENTERPRISE WORKSPACE VIA INVITE LINK / CODE -->
+  <div class="ent-ov" id="ent-join-ov" role="dialog" aria-modal="true" aria-labelledby="ent-join-title">
+    <div class="cr-ob-dlg" style="max-width:480px;height:auto;max-height:86vh">
+      <div class="cr-ob-hd">
+        <div class="cr-ob-hd-top">
+          <div>
+            <div style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#0A6EB0;margin-bottom:5px">
+              <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-jn" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-jn)"/></svg>
+              <span>PBRMAX · 受邀加入企业空间</span>
+            </div>
+            <h2 id="ent-join-title">加入企业空间</h2>
+            <p>粘贴管理员发送的邀请链接或邀请码即可加入。</p>
+          </div>
+          <button type="button" class="cr-ob-close" id="ent-join-close" aria-label="关闭">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <form id="ent-join-form" style="display:flex;flex-direction:column;min-height:0">
+        <div class="cr-ob-bd" style="gap:14px;padding-bottom:18px">
+          <div class="cr-ob-field">
+            <label for="ent-join-in">邀请链接或邀请码 *</label>
+            <input id="ent-join-in" class="cr-ob-in ent-mono" type="text" placeholder="例如：https://pbrmax.cn/invite/ENT-DSK-9F4A2C" autocomplete="off" />
+          </div>
+          <div id="ent-join-err" style="font-size:12px;color:#C83232;font-weight:500" hidden></div>
+          <div id="ent-join-preview" class="cr-ob-ver-card verified" style="padding:14px 16px;display:none;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span style="font-size:14px;font-weight:600;color:var(--auth-light-ink,#18181B)" id="ent-join-co">深空互动娱乐有限公司</span>
+              <span style="font-size:11.5px;font-weight:600;color:var(--auth-light-blue-ink,#0A6EB0)" id="ent-join-role">成员</span>
+            </div>
+            <div style="font-size:12px;color:var(--auth-light-sub,#52525B)" id="ent-join-meta"></div>
+          </div>
+        </div>
+        <div class="cr-ob-ft">
+          <button type="button" class="cr-ob-btn-sec" id="ent-join-cancel">取消</button>
+          <button type="submit" class="cr-ob-btn-pri" id="ent-join-submit">接受邀请并加入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- FIXED-SIZE WHITE 2-STEP ENTERPRISE CERTIFICATION MODAL (ALWAYS CLOSABLE, CN + GLOBAL) -->
   <div class="ent-ov" id="ent-cert-ov" role="dialog" aria-modal="true" aria-labelledby="ent-cert-title">
     <div class="cr-ob-dlg">
@@ -2277,12 +2324,20 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     var swPill = document.getElementById('ud-acct-toggle-pill');
 
     var entCert = readEnterpriseCert();
+    var wsObj = (st && st.enterpriseWorkspace) || {};
+    var wsMembers = Array.isArray(wsObj.members) ? wsObj.members : [];
+    var wsCurMem = wsMembers.find(function (m) { return m && m.id === wsObj.currentMemberId; }) ||
+      wsMembers.find(function (m) { return m && (m.role === 'admin' || m.role === 'owner'); }) ||
+      { id: 'mem-adm0', name: '林蔚', role: 'admin' };
+    var wsRoleMap = { owner: '管理员', admin: '管理员', member: '成员' };
+    var wsRoleLbl = wsRoleMap[wsCurMem.role] || '管理员';
+    var wsPendingCnt = Array.isArray(wsObj.pendingRequests) ? wsObj.pendingRequests.length : 0;
     if (mode === 'enterprise') {
       var coFull = (entCert && entCert.entityName) || (st.enterpriseProfile && st.enterpriseProfile.company) || '企业账号';
       if (av) av.textContent = '企';
       if (avLg) avLg.textContent = '企';
       if (udNm) udNm.textContent = coFull;
-      if (bg) bg.textContent = '企业账号 · 商用项目授权';
+      if (bg) bg.textContent = '企业空间 · ' + wsCurMem.name + '（' + wsRoleLbl + '）';
       if (swLbl) swLbl.textContent = '切换至个人空间';
       if (swPill) swPill.textContent = '个人';
     } else {
@@ -2297,7 +2352,14 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
       if (swPill) swPill.textContent = entCert.status === 'verified' ? '企业' : '认证';
     }
     var udCenterLbl = document.getElementById('ud-center-label');
-    if (udCenterLbl) udCenterLbl.textContent = mode === 'enterprise' ? '企业中心' : '个人中心';
+    if (udCenterLbl) {
+      if (mode === 'enterprise') {
+        var canSeePending = wsCurMem.role === 'owner' || wsCurMem.role === 'admin';
+        udCenterLbl.textContent = (canSeePending && wsPendingCnt > 0) ? ('企业中心 · 待审批 ' + wsPendingCnt) : '企业中心';
+      } else {
+        udCenterLbl.textContent = '个人中心';
+      }
+    }
     var isEntMode = mode === 'enterprise';
     var railEntV = document.getElementById('rail-ent-v');
     if (railEntV) railEntV.hidden = !isEntMode;
@@ -2310,6 +2372,8 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     }
     var creatorSec = document.getElementById('ud-creator-section');
     if (creatorSec) creatorSec.style.display = (mode === 'enterprise') ? 'none' : '';
+    var joinInvBtn = document.getElementById('ud-join-invite-btn');
+    if (joinInvBtn) joinInvBtn.hidden = (mode === 'enterprise');
     updateRailCartCount(undefined, mode);
     if (typeof renderMcpModal === 'function') renderMcpModal();
     if (mode === 'enterprise' && (currentFrameName === 'creator_studio' || currentFrameName === 'creator_program')) {
@@ -2320,8 +2384,18 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     var c = cnt;
     if (c === undefined) {
       try {
-        var mode = acctType || (readCreditsState().accountType === 'enterprise' ? 'enterprise' : 'personal');
-        var arr = JSON.parse(localStorage.getItem('pbrmax.cart.' + mode + '.v1') || '[]');
+        var crSt = readCreditsState();
+        var mode = acctType || (crSt.accountType === 'enterprise' ? 'enterprise' : 'personal');
+        var raw = null;
+        if (mode === 'enterprise') {
+          var ws = crSt.enterpriseWorkspace || {};
+          var mid = ws.currentMemberId || 'mem-adm0';
+          raw = localStorage.getItem('pbrmax.cart.enterprise.' + mid + '.v1');
+          if (raw === null && mid === 'mem-adm0') raw = localStorage.getItem('pbrmax.cart.enterprise.v1');
+        } else {
+          raw = localStorage.getItem('pbrmax.cart.personal.v1');
+        }
+        var arr = JSON.parse(raw || '[]');
         c = Array.isArray(arr) ? arr.length : 0;
       } catch (_) { c = 0; }
     }
@@ -2335,7 +2409,7 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
   updateRailCartCount();
   window.addEventListener('storage', function (e) {
     if (e.key === 'pbrmax.credits.v2') { updateRailCredits(); updateRailCartCount(); }
-    if (e.key === 'pbrmax.cart.personal.v1' || e.key === 'pbrmax.cart.enterprise.v1') updateRailCartCount();
+    if (e.key && e.key.indexOf('pbrmax.cart.') === 0) updateRailCartCount();
   });
 
   function setUserMenuOpen(open) {
@@ -3028,6 +3102,16 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     } catch (_) {}
   }
   function openCreditsModal(tab) {
+    var stCheck = readCreditsState();
+    if (stCheck && stCheck.accountType === 'enterprise') {
+      var wsC = stCheck.enterpriseWorkspace || {};
+      var memsC = Array.isArray(wsC.members) ? wsC.members : [];
+      var curC = memsC.find(function (m) { return m && m.id === wsC.currentMemberId; });
+      if (curC && curC.role === 'member') {
+        showShellToast('企业积分充值与开票仅限管理员操作', 'warn');
+        return;
+      }
+    }
     setUserMenuOpen(false);
     if (!pqOv || !pqFrame) return;
     if (!pqLoaded) {
@@ -3625,6 +3709,32 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
       code: 'GB-948271604'
     };
   }
+  function persistDemoJoinRequest() {
+    try {
+      var raw = localStorage.getItem('pbrmax.credits.v2');
+      var st = raw ? JSON.parse(raw) : {};
+      if (!st.enterpriseWorkspace || typeof st.enterpriseWorkspace !== 'object') {
+        st.enterpriseWorkspace = { seatLimit: 5, currentMemberId: 'mem-adm0', members: [], pendingRequests: [] };
+      }
+      if (!Array.isArray(st.enterpriseWorkspace.pendingRequests)) st.enterpriseWorkspace.pendingRequests = [];
+      var pName = (st.personalProfile && st.personalProfile.name) || '陆景行';
+      var pAcc = (st.personalProfile && st.personalProfile.phone) ? (String(st.personalProfile.phone).slice(0, 3) + '****' + String(st.personalProfile.phone).slice(7)) : '135****6021';
+      var dup = st.enterpriseWorkspace.pendingRequests.some(function (r) { return r && r.account === pAcc && r.name === pName; });
+      if (!dup) {
+        var d = new Date();
+        st.enterpriseWorkspace.pendingRequests.unshift({
+          id: 'req-' + Date.now(),
+          name: pName,
+          account: pAcc,
+          note: '通过营业执照防重冲突发起加入申请',
+          submittedAt: '今天 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
+          source: 'credit_code_conflict'
+        });
+        localStorage.setItem('pbrmax.credits.v2', JSON.stringify(st));
+        updateRailCredits();
+      }
+    } catch (_) {}
+  }
   function renderEnterpriseCertModal() {
     var bd = document.getElementById('ent-cert-bd');
     var sub = document.getElementById('ent-cert-submit');
@@ -3933,6 +4043,7 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
                 '<input id="ent-code" class="cr-ob-in ent-mono" type="text" required value="' + escA(entModalSt.creditCode) + '" placeholder="' + (isCn ? '18 位统一社会信用代码' : 'Business registration or VAT ID') + '" />' +
               '</div>' +
               '<div class="ent-hint">' + (isCn ? '将作为《企业商用电子授权书》与增值税专票抬头；个人空间仅限非商，个体工商户凭营业执照即可开通商用' : 'Used on commercial license certificates and corporate invoices') + '</div>' +
+              '<button type="button" class="ent-inline-link" id="ent-go-join-invite" style="align-self:flex-start;margin-top:2px">' + (isCn ? '已收到团队邀请链接？通过邀请码加入 →' : 'Have a team invite link? Join with invite code →') + '</button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -3940,8 +4051,8 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
           ? '<div class="cr-ob-ver-card verified ent-conflict-card">' +
               '<div class="ent-conflict-title">' + (isCn ? '该统一社会信用代码已开通企业空间' : 'This organization already has a workspace') + '</div>' +
               '<div class="ent-conflict-desc">' + (isCn
-                ? '「' + escA(conflictOrg) + '」已由管理员 138****1234 完成认证。为避免资产库与电子授权书割裂，可直接申请加入组织，或提交公章函变更离职管理员。'
-                : '"' + escA(conflictOrg) + '" was already verified by admin 138****1234. Request to join to share assets and licenses, or submit an ownership transfer request.') + '</div>' +
+                ? '「' + escA(conflictOrg) + '」已由管理员 138****8821 完成认证。为避免资产库与电子授权书割裂，可直接申请加入组织，或提交公章函变更离职管理员。'
+                : '"' + escA(conflictOrg) + '" was already verified by admin 138****8821. Request to join to share assets and licenses, or submit an admin change request.') + '</div>' +
               '<div class="cr-ob-ver-row">' +
                 '<button type="button" class="cr-ob-ver-btn" id="ent-req-join">' + (isCn ? '申请加入该企业空间' : 'Request to Join') + '</button>' +
                 '<button type="button" class="cr-ob-ver-btn sec" id="ent-appeal-admin">' + (isCn ? '管理员离职申诉' : 'Admin Transfer Request') + '</button>' +
@@ -3988,13 +4099,21 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
           renderEnterpriseCertModal();
         };
       }
+      var goJoinInv = document.getElementById('ent-go-join-invite');
+      if (goJoinInv) {
+        goJoinInv.onclick = function () {
+          closeEnterpriseCertModal();
+          openJoinInviteModal('');
+        };
+      }
       var reqJoin = document.getElementById('ent-req-join');
       if (reqJoin) {
         reqJoin.onclick = function () {
+          persistDemoJoinRequest();
           closeEnterpriseCertModal();
           showShellToast(isCn
-            ? '已向管理员 138****1234 发送加入申请，通过后即可切换至「' + conflictOrg + '」共享企业资产库'
-            : 'Join request sent to admin 138****1234 for ' + conflictOrg, 'info');
+            ? '已向「' + conflictOrg + '」发送加入申请，管理员审批通过后即可共享企业资产库'
+            : 'Join request sent to ' + conflictOrg + ' for admin approval', 'info');
         };
       }
       var appealBtn = document.getElementById('ent-appeal-admin');
@@ -4245,8 +4364,9 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
       if (entModalSt.step === 1) {
         if (entModalSt.conflictDemo) {
           var conflictOrg = '深空互动娱乐有限公司';
+          if (typeof persistDemoJoinRequest === 'function') persistDemoJoinRequest();
           closeEnterpriseCertModal();
-          showShellToast('已向管理员 138****1234 发送加入申请，通过后即可切换至「' + conflictOrg + '」共享企业资产库', 'info');
+          showShellToast('已向「' + conflictOrg + '」发送加入申请，管理员审批通过后即可共享企业资产库', 'info');
           return;
         }
         var nameVal = (entModalSt.entityName || '').trim();
@@ -4308,6 +4428,26 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
         contactRole: (entModalSt.contactRole || '').trim(),
         certifiedAt: today
       });
+      // Ensure verifier is registered as the first admin in enterpriseWorkspace.members
+      try {
+        var crRaw = localStorage.getItem('pbrmax.credits.v2');
+        var crObj = crRaw ? JSON.parse(crRaw) : {};
+        if (!crObj.enterpriseWorkspace) crObj.enterpriseWorkspace = { seatLimit: 5, members: [], pendingRequests: [] };
+        if (!Array.isArray(crObj.enterpriseWorkspace.members)) crObj.enterpriseWorkspace.members = [];
+        var vName = (crObj.personalProfile && crObj.personalProfile.name) || cNameVal || '林蔚';
+        var vPhone = String(cPhoneVal || (crObj.personalProfile && crObj.personalProfile.phone) || '');
+        var vMask = /^1\d{10}$/.test(vPhone) ? (vPhone.slice(0, 3) + '****' + vPhone.slice(7)) : vPhone;
+        var hitAdm = crObj.enterpriseWorkspace.members.find(function (m) { return m && (m.name === vName || (vMask && m.account === vMask)); });
+        if (hitAdm) {
+          hitAdm.role = 'admin';
+          crObj.enterpriseWorkspace.currentMemberId = hitAdm.id;
+        } else {
+          var newAdm = { id: 'mem-adm-' + Date.now(), name: vName, account: vMask || cEmailVal, email: cEmailVal || '', role: 'admin', joinedAt: today };
+          crObj.enterpriseWorkspace.members.unshift(newAdm);
+          crObj.enterpriseWorkspace.currentMemberId = newAdm.id;
+        }
+        localStorage.setItem('pbrmax.credits.v2', JSON.stringify(crObj));
+      } catch (_) {}
       closeEnterpriseCertModal();
       try {
         iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'enterprise' }, '*');
@@ -4316,6 +4456,194 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
       showShellToast('企业主体工商核验通过！已切换至「' + entModalSt.entityName.trim() + '」企业空间');
     });
   }
+
+  // === JOIN ENTERPRISE WORKSPACE VIA INVITE LINK / CODE ===
+  function parseInviteToken(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    var mPath = s.match(/\/invite\/([A-Za-z0-9_-]+)/i);
+    if (mPath) return mPath[1].toUpperCase();
+    var mQ = s.match(/[?&]invite=([A-Za-z0-9_-]+)/i);
+    if (mQ) return mQ[1].toUpperCase();
+    return s.toUpperCase();
+  }
+  function syncJoinInvitePreview() {
+    var inp = document.getElementById('ent-join-in');
+    var errEl = document.getElementById('ent-join-err');
+    var prevEl = document.getElementById('ent-join-preview');
+    var coEl = document.getElementById('ent-join-co');
+    var metaEl = document.getElementById('ent-join-meta');
+    var subBtn = document.getElementById('ent-join-submit');
+    var token = parseInviteToken(inp ? inp.value : '');
+    var cr = readCreditsState();
+    var ws = (cr && cr.enterpriseWorkspace) || {};
+    var activeTok = String(ws.inviteLinkToken || 'ENT-DSK-9F4A2C').toUpperCase();
+    var coName = (cr && cr.enterpriseProfile && cr.enterpriseProfile.company) || '深空互动娱乐有限公司';
+    var mems = Array.isArray(ws.members) ? ws.members : [];
+    var seatLimit = ws.seatLimit || 5;
+    var needApp = Boolean(ws.inviteRequireApproval);
+
+    if (!token) {
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+      if (prevEl) prevEl.style.display = 'none';
+      if (subBtn) { subBtn.textContent = '接受邀请并加入'; subBtn.disabled = false; }
+      return { valid: false, empty: true };
+    }
+    var isOtherDemo = /^ENT-OTHER-/i.test(token);
+    var valid = (token === activeTok) || isOtherDemo;
+    if (!valid) {
+      if (errEl) { errEl.hidden = false; errEl.textContent = '邀请链接无效或已被管理员重置，请联系管理员重新获取。'; }
+      if (prevEl) prevEl.style.display = 'none';
+      if (subBtn) { subBtn.textContent = '接受邀请并加入'; subBtn.disabled = true; }
+      return { valid: false, invalid: true };
+    }
+    var pName = (cr && cr.personalProfile && cr.personalProfile.name) || '林蔚';
+    var pPhone = (cr && cr.personalProfile && cr.personalProfile.phone) ? String(cr.personalProfile.phone) : '';
+    var pMask = /^1\d{10}$/.test(pPhone) ? (pPhone.slice(0, 3) + '****' + pPhone.slice(7)) : pPhone;
+    var alreadyMember = mems.find(function (m) { return m && ((pMask && m.account === pMask) || m.name === pName); });
+
+    // Demo state 2: user already belongs to this enterprise workspace and tries to join a DIFFERENT workspace
+    if (isOtherDemo) {
+      if (coEl) coEl.textContent = '星辰游戏工作室（演示企业）';
+      if (metaEl) metaEl.textContent = '当前席位 2 / 5 · 邀请加入身份：成员';
+      if (prevEl) prevEl.style.display = 'flex';
+      if (alreadyMember || readEnterpriseCert().status === 'verified') {
+        if (errEl) { errEl.hidden = false; errEl.textContent = '当前账号已归属「' + coName + '」，一期每人仅可加入 1 个企业空间，请先退出原企业空间后再接受邀请。'; }
+        if (subBtn) { subBtn.textContent = '需先退出原企业空间'; subBtn.disabled = true; }
+        return { valid: false, conflictOther: true };
+      }
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+      if (subBtn) { subBtn.textContent = '接受邀请并加入'; subBtn.disabled = false; }
+      return { valid: true, token: token, coName: '星辰游戏工作室', needApp: false };
+    }
+
+    var isFull = mems.length >= seatLimit;
+    if (coEl) coEl.textContent = coName;
+    if (alreadyMember) {
+      if (metaEl) metaEl.textContent = '您已是该企业空间' + (alreadyMember.role === 'admin' ? '管理员' : '成员') + '（当前席位 ' + mems.length + ' / ' + seatLimit + '），无需重复加入';
+      if (prevEl) prevEl.style.display = 'flex';
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+      if (subBtn) { subBtn.textContent = '直接切换至该企业空间'; subBtn.disabled = false; }
+      return { valid: true, alreadyInSameWs: true, memberId: alreadyMember.id, coName: coName };
+    }
+    if (metaEl) metaEl.textContent = '当前席位 ' + mems.length + ' / ' + seatLimit + ' · ' + (needApp ? '需管理员审批后加入' : '确认后立即加入，共享资产、项目与积分');
+    if (prevEl) prevEl.style.display = 'flex';
+    if (isFull) {
+      if (errEl) { errEl.hidden = false; errEl.textContent = '当前企业空间已满 ' + mems.length + ' / ' + seatLimit + ' 名成员上限，请联系管理员扩容。'; }
+      if (subBtn) { subBtn.textContent = '席位已满'; subBtn.disabled = true; }
+      return { valid: false, full: true };
+    }
+    if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+    if (subBtn) { subBtn.textContent = needApp ? '提交加入申请' : '接受邀请并加入'; subBtn.disabled = false; }
+    return { valid: true, token: token, coName: coName, needApp: needApp };
+  }
+  function openJoinInviteModal(prefill) {
+    setUserMenuOpen(false);
+    var ov = document.getElementById('ent-join-ov');
+    var inp = document.getElementById('ent-join-in');
+    if (!ov || !inp) return;
+    inp.value = prefill ? String(prefill) : '';
+    syncJoinInvitePreview();
+    ov.classList.add('open');
+    setTimeout(function () { inp.focus(); }, 30);
+  }
+  function closeJoinInviteModal() {
+    var ov = document.getElementById('ent-join-ov');
+    if (ov) ov.classList.remove('open');
+  }
+  (function bindJoinInviteModal() {
+    var udJoinBtn = document.getElementById('ud-join-invite-btn');
+    if (udJoinBtn) udJoinBtn.addEventListener('click', function () { openJoinInviteModal(''); });
+    var ov = document.getElementById('ent-join-ov');
+    if (!ov) return;
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeJoinInviteModal(); });
+    var cBtn = document.getElementById('ent-join-close'); if (cBtn) cBtn.onclick = closeJoinInviteModal;
+    var xBtn = document.getElementById('ent-join-cancel'); if (xBtn) xBtn.onclick = closeJoinInviteModal;
+    var inp = document.getElementById('ent-join-in'); if (inp) inp.addEventListener('input', syncJoinInvitePreview);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && ov.classList.contains('open')) closeJoinInviteModal();
+    });
+    var form = document.getElementById('ent-join-form');
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var check = syncJoinInvitePreview();
+      if (!check.valid) {
+        if (check.empty) {
+          var errEl = document.getElementById('ent-join-err');
+          if (errEl) { errEl.hidden = false; errEl.textContent = '请先粘贴邀请链接或邀请码'; }
+        }
+        return;
+      }
+      try {
+        var raw = localStorage.getItem('pbrmax.credits.v2');
+        var st = raw ? JSON.parse(raw) : {};
+        if (!st.enterpriseWorkspace) st.enterpriseWorkspace = { seatLimit: 5, members: [], pendingRequests: [] };
+        var ws = st.enterpriseWorkspace;
+        if (!Array.isArray(ws.members)) ws.members = [];
+        if (!Array.isArray(ws.pendingRequests)) ws.pendingRequests = [];
+        if (check.alreadyInSameWs) {
+          ws.currentMemberId = check.memberId;
+          localStorage.setItem('pbrmax.credits.v2', JSON.stringify(st));
+          saveEnterpriseCert({ status: 'verified', entityName: check.coName });
+          closeJoinInviteModal();
+          try { iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'enterprise' }, '*'); } catch (_) {}
+          updateRailCredits(undefined, 'enterprise');
+          showShellToast('已切换至「' + check.coName + '」企业空间');
+          return;
+        }
+        var pName = (st.personalProfile && st.personalProfile.name) || '陆景行';
+        var pPhone = (st.personalProfile && st.personalProfile.phone) ? String(st.personalProfile.phone) : '13500136021';
+        var pMask = /^1\d{10}$/.test(pPhone) ? (pPhone.slice(0, 3) + '****' + pPhone.slice(7)) : pPhone;
+        var d = new Date();
+        if (check.needApp) {
+          var dupReq = ws.pendingRequests.some(function (r) { return r && r.account === pMask && r.name === pName; });
+          if (!dupReq) {
+            ws.pendingRequests.unshift({
+              id: 'req-' + Date.now(),
+              name: pName,
+              account: pMask,
+              note: '通过邀请链接申请加入',
+              submittedAt: '今天 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
+              source: 'invite_link'
+            });
+          }
+          localStorage.setItem('pbrmax.credits.v2', JSON.stringify(st));
+          closeJoinInviteModal();
+          updateRailCredits();
+          showShellToast('已提交加入申请，管理员审批通过后即可切换至「' + check.coName + '」', 'info');
+          return;
+        }
+        var existing = ws.members.find(function (m) { return m && (m.account === pMask || m.name === pName); });
+        if (!existing) {
+          var newMem = {
+            id: 'mem-' + Date.now(),
+            name: pName,
+            account: pMask,
+            email: (st.personalProfile && st.personalProfile.email) || '',
+            role: 'member',
+            joinedAt: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
+            invitedBy: '邀请链接'
+          };
+          ws.members.push(newMem);
+          ws.currentMemberId = newMem.id;
+        } else {
+          ws.currentMemberId = existing.id;
+        }
+        localStorage.setItem('pbrmax.credits.v2', JSON.stringify(st));
+        saveEnterpriseCert({ status: 'verified', entityName: check.coName });
+        closeJoinInviteModal();
+        try { iframe.contentWindow.postMessage({ type: 'pbrmax-set-account-type', accountType: 'enterprise' }, '*'); } catch (_) {}
+        updateRailCredits(undefined, 'enterprise');
+        showShellToast('已加入「' + check.coName + '」企业空间');
+      } catch (_) {
+        showShellToast('加入失败，请稍后重试', 'warn');
+      }
+    });
+    try {
+      var qInv = new URLSearchParams(window.location.search).get('invite');
+      if (qInv) setTimeout(function () { openJoinInviteModal(qInv); }, 250);
+    } catch (_) {}
+  })();
 
   // === FIXED-SIZE WHITE 3-STEP CREATOR CERTIFICATION MODAL (PRODUCTION GRADE, CN & GLOBAL) ===
   var CR_SPEC_CN = ['建筑与古建', '写实道具', '硬表面 3D', 'PBR 扫描材质', '自然与植被', '角色与生物', '室内软装', '科幻与载具'];
@@ -5167,31 +5495,29 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     } else if (isCn && authUi.cnView === 'bind_phone') {
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title">绑定手机号</h2></div>' +
-        '<div class="auth-notice-slot">' + (authUi.reason ? '<div class="auth-reason-light">' + authUi.reason + '</div>' : '') + '</div>' +
+        '<div class="auth-notice-slot">' + (!authUi.mergeConflict ? '<div class="auth-reason-light">' + (authUi.reason || '为保障账号安全，请绑定手机号') + '</div>' : '') + '</div>' +
         '<div class="auth-body-slot">' +
         (authUi.mergeConflict
           ? '<div class="auth-merge-card">' +
-              '<div class="auth-merge-t">检测到该手机号已存在 PBRMAX 账号</div>' +
-              '<div class="auth-merge-s">账号 <strong>138****8000</strong>（个人积分 938 · 已购资产 12 件）。将当前账号（微信 / 老邮箱）与已有手机号账号合并，可保留双方全部历史订单与权益。</div>' +
-              '<button type="button" class="auth-pri-pill" id="auth-merge-confirm" style="margin-top:6px">合并至已有账号</button>' +
-              '<button type="button" class="auth-sec-pill" id="auth-merge-change">更换其他手机号</button>' +
+              '<div class="auth-merge-t">该手机号已注册过 PBRMAX 账号</div>' +
+              '<div class="auth-merge-s">手机号 <strong>138****8821</strong> 已绑定其他账号，暂不支持多账号合并。请更换未注册的手机号，或改用该手机号直接登录。</div>' +
+              '<button type="button" class="auth-pri-pill" id="auth-merge-change" style="margin-top:6px">更换其他手机号</button>' +
+              '<button type="button" class="auth-sec-pill" id="auth-switch-phone-login">改用该手机号登录</button>' +
             '</div>'
           : '<form id="auth-bind-form" class="auth-field-group">' +
               '<div class="auth-pill-wrap' + (authUi.phoneError ? ' is-error' : '') + '">' +
                 '<span class="auth-pill-prefix">+86</span>' +
-                '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="输入本人常用手机号" />' +
+                '<input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + authUi.phone.replace(/"/g, '&quot;') + '" placeholder="请输入手机号" />' +
                 (authUi.phoneError ? '<span class="auth-err-notch">' + authUi.phoneError + '</span>' : '') +
               '</div>' +
               '<div class="auth-otp-row">' +
-                '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="短信验证码" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
+                '<div class="auth-pill-wrap' + (authUi.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + authUi.code.replace(/"/g, '&quot;') + '" placeholder="请输入验证码" />' + (authUi.codeError ? '<span class="auth-err-notch">' + authUi.codeError + '</span>' : '') + '</div>' +
                 '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : '发送验证码') + '</button>' +
               '</div>' +
-              '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">完成绑定并继续</button>' +
+              '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">确认绑定</button>' +
             '</form>') +
         '</div>' +
-        '<div class="auth-foot-slot">' +
-          '<button type="button" class="auth-back-link" id="auth-bind-skip">暂不绑定，继续浏览</button>' +
-        '</div>';
+        '<div class="auth-foot-slot"></div>';
     } else if (isCn && authUi.cnView === 'reset_pwd') {
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title">重置密码</h2></div>' +
@@ -5363,24 +5689,25 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     var qrDemo = document.getElementById('auth-qr-demo');
     if (qrDemo) {
       qrDemo.onclick = function () {
-        completeAuthSignIn({
-          region: 'cn',
-          phone: '138****8000',
-          toastMsg: '微信扫码登录成功！可自由浏览全站（首次购买前按需绑定手机号即可）'
-        });
+        authUi.cnView = 'bind_phone';
+        authUi.mergeConflict = false;
+        authUi.reason = '为保障账号安全，请绑定手机号';
+        renderAuthModal();
       };
     }
 
-    var bindSkip = document.getElementById('auth-bind-skip');
-    if (bindSkip) bindSkip.onclick = closeAuthModal;
     var mergeTog = document.getElementById('auth-merge-tog');
     if (mergeTog) mergeTog.onclick = function () { authUi.mergeConflict = !authUi.mergeConflict; renderAuthModal(); };
     var mergeChg = document.getElementById('auth-merge-change');
     if (mergeChg) mergeChg.onclick = function () { authUi.mergeConflict = false; authUi.phone = ''; renderAuthModal(); };
-    var mergeConf = document.getElementById('auth-merge-confirm');
-    if (mergeConf) {
-      mergeConf.onclick = function () {
-        completeAuthSignIn({ region: 'cn', phone: '138****8000', toastMsg: '已将当前微信合并至已有账号 138****8000，历史积分与资产已保留' });
+    var switchPhoneLogin = document.getElementById('auth-switch-phone-login');
+    if (switchPhoneLogin) {
+      switchPhoneLogin.onclick = function () {
+        authUi.cnView = 'phone';
+        authUi.mergeConflict = false;
+        authUi.phone = '13800138821';
+        authUi.code = '';
+        renderAuthModal();
       };
     }
     var bindForm = document.getElementById('auth-bind-form');
@@ -5394,7 +5721,7 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
           return;
         }
         authUi.phoneError = ''; authUi.codeError = '';
-        completeAuthSignIn({ region: 'cn', phone: maskPhone(d), toastMsg: '手机号绑定成功！已自动继续刚才的操作' });
+        completeAuthSignIn({ region: 'cn', phone: maskPhone(d), toastMsg: '手机号绑定成功' });
       };
     }
 
@@ -5638,14 +5965,16 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
             prefix: 'pmx_ent_live_9f3a', suffix: 'c81d',
             scopes: ['assets:read', 'assets:download_owned', 'assets:purchase'],
             perOrderCap: 100, dailyCap: 500, usedToday: 140,
-            watermark: true, status: 'active', createdAt: '2026-12-10'
+            watermark: true, status: 'active', createdAt: '2026-12-10',
+            createdBy: '林蔚', createdById: 'mem-adm0'
           },
           {
             id: 'tok-e2', name: 'Blender 美术协作（仅导入已购）',
             prefix: 'pmx_ent_read_4b2e', suffix: '77a0',
             scopes: ['assets:read', 'assets:download_owned'],
             perOrderCap: 0, dailyCap: 0, usedToday: 0,
-            watermark: true, status: 'active', createdAt: '2026-12-14'
+            watermark: true, status: 'active', createdAt: '2026-12-14',
+            createdBy: '陈默', createdById: 'mem-m1'
           }
         ],
         approvals: [
@@ -5677,6 +6006,10 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
           });
           (parsed.personal.logs || []).forEach(function (l) {
             if (l.tok === 'Blender MCP 本地创作助手') { l.tok = '个人默认密钥'; migrated = true; }
+          });
+          (parsed.enterprise && Array.isArray(parsed.enterprise.tokens) ? parsed.enterprise.tokens : []).forEach(function (t) {
+            if (t.id === 'tok-e1' && (!t.createdById || t.createdById === 'mem-owner')) { t.createdBy = '林蔚'; t.createdById = 'mem-adm0'; migrated = true; }
+            if (t.id === 'tok-e2' && !t.createdById) { t.createdBy = '陈默'; t.createdById = 'mem-m1'; migrated = true; }
           });
           if (migrated) { try { localStorage.setItem(MCP_STORAGE_KEY, JSON.stringify(parsed)); } catch (_) {} }
           return parsed;
@@ -5909,14 +6242,20 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
         var curScopes = curPreset === 'custom' ? mcpUi.formScopes : (MCP_PRESETS[curPreset] ? MCP_PRESETS[curPreset].scopes : MCP_PRESETS.readonly.scopes);
         var needsBudget = curScopes.indexOf('assets:purchase') !== -1;
 
+        var crMcp = readCreditsState();
+        var mcpWs = (crMcp && crMcp.enterpriseWorkspace) || {};
+        var mcpMems = Array.isArray(mcpWs.members) ? mcpWs.members : [];
+        var mcpCurMem = mcpMems.find(function (m) { return m && m.id === mcpWs.currentMemberId; }) || mcpMems.find(function (m) { return m && (m.role === 'admin' || m.role === 'owner'); }) || { id: 'mem-adm0', name: '林蔚', role: 'admin' };
+        var isEntMemberMcp = mode === 'enterprise' && mcpCurMem.role === 'member';
         var customScopesHtml = curPreset === 'custom'
           ? '<div class="mcp-custom-box">' +
               '<div class="mcp-scope-grid">' +
                 MCP_SCOPES.map(function (sc) {
-                  var chk = curScopes.indexOf(sc.id) !== -1;
-                  return '<label class="mcp-scope-opt' + (chk ? ' checked' : '') + '">' +
-                    '<input type="checkbox" name="mcp-sc" value="' + sc.id + '"' + (chk ? ' checked' : '') + ' />' +
-                    '<div><div class="mcp-scope-opt-t">' + sc.name + '</div>' +
+                  var lockBuy = isEntMemberMcp && sc.id === 'assets:purchase';
+                  var chk = !lockBuy && curScopes.indexOf(sc.id) !== -1;
+                  return '<label class="mcp-scope-opt' + (chk ? ' checked' : '') + (lockBuy ? ' disabled' : '') + '"' + (lockBuy ? ' style="opacity:0.55;cursor:not-allowed"' : '') + '>' +
+                    '<input type="checkbox" name="mcp-sc" value="' + sc.id + '"' + (chk ? ' checked' : '') + (lockBuy ? ' disabled' : '') + ' />' +
+                    '<div><div class="mcp-scope-opt-t">' + sc.name + (lockBuy ? '（仅管理员可开）' : '') + '</div>' +
                     '<div class="mcp-scope-opt-d">' + sc.desc + '</div></div></label>';
                 }).join('') +
               '</div>' +
@@ -5952,8 +6291,9 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
               '<div class="mcp-preset-grid">' +
                 ['readonly', 'full', 'custom'].map(function (key) {
                   var p = MCP_PRESETS[key];
-                  var act = curPreset === key;
-                  return '<button type="button" class="mcp-preset-opt' + (act ? ' active' : '') + '" data-mcp-preset="' + key + '">' +
+                  var lockFull = isEntMemberMcp && key === 'full';
+                  var act = !lockFull && curPreset === key;
+                  return '<button type="button" class="mcp-preset-opt' + (act ? ' active' : '') + '" data-mcp-preset="' + key + '"' + (lockFull ? ' disabled style="opacity:0.5;cursor:not-allowed" title="仅管理员可创建含扣分权限的密钥"' : '') + '>' +
                     '<div class="mcp-preset-top">' +
                       '<span class="mcp-preset-t">' + p.title + (p.tag ? '<span class="mcp-preset-tag">' + p.tag + '</span>' : '') + '</span>' +
                       '<span class="mcp-preset-radio" aria-hidden="true"></span>' +
@@ -6025,7 +6365,8 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
             space.tokens.unshift({
               id: newId, name: nm, prefix: prefix, suffix: randTail,
               scopes: scs, perOrderCap: per, dailyCap: day, usedToday: 0,
-              watermark: true, status: 'active', createdAt: new Date().toISOString().slice(0, 10)
+              watermark: true, status: 'active', createdAt: new Date().toISOString().slice(0, 10),
+              createdBy: mcpCurMem.name, createdById: mcpCurMem.id
             });
             mcpUi.creating = false;
             mcpUi.justCreatedSecret = fullSecret;
@@ -6054,9 +6395,18 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
           '<button type="button" class="mcp-btn-w" id="mcp-empty-create-btn">+ 创建第一个密钥</button>' +
         '</div>';
       } else {
+        var crListMcp = readCreditsState();
+        var wsListMcp = (crListMcp && crListMcp.enterpriseWorkspace) || {};
+        var memsListMcp = Array.isArray(wsListMcp.members) ? wsListMcp.members : [];
+        var curListMem = memsListMcp.find(function (m) { return m && m.id === wsListMcp.currentMemberId; }) || memsListMcp.find(function (m) { return m && (m.role === 'admin' || m.role === 'owner'); }) || { id: 'mem-adm0', name: '林蔚', role: 'admin' };
+        var isMemberListMcp = mode === 'enterprise' && curListMem.role === 'member';
         listHtml = '<div class="mcp-tok-list">' + space.tokens.map(function (t) {
           var isPaused = t.status !== 'active';
           var canBuy = t.scopes.indexOf('assets:purchase') !== -1;
+          var isMine = !t.createdById || t.createdById === curListMem.id;
+          var canMutate = mode !== 'enterprise' || !isMemberListMcp || isMine;
+          var chipTxt = isPaused ? (t.revokedReason ? '成员移出已停用' : '已停用') : '运行中';
+          var ownerTxt = (mode === 'enterprise' && t.createdBy) ? (' · 创建者 ' + mcpEsc(t.createdBy)) : '';
           var limitStr = canBuy
             ? ('今日已用 <b>' + t.usedToday + '</b> / ' + t.dailyCap + ' 积分 · 单次 ≤ ' + t.perOrderCap)
             : '无扣费权限';
@@ -6064,16 +6414,18 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
             '<div class="mcp-tok-top">' +
               '<div class="mcp-tok-info">' +
                 '<div class="mcp-tok-name"><span class="mcp-status-dot"></span><span>' + mcpEsc(t.name) + '</span>' +
-                  '<span class="mcp-sec-chip">' + (isPaused ? '已停用' : '运行中') + '</span></div>' +
+                  '<span class="mcp-sec-chip">' + chipTxt + '</span></div>' +
                 '<div class="mcp-tok-key"><span>' + mcpEsc(t.prefix) + '••••' + mcpEsc(t.suffix) + '</span>' +
-                  '<span>创建于 ' + mcpEsc(t.createdAt) + '</span>' +
+                  '<span>创建于 ' + mcpEsc(t.createdAt) + ownerTxt + '</span>' +
                 '</div>' +
               '</div>' +
               '<div class="mcp-tok-acts">' +
                 '<button type="button" class="mcp-btn-g" data-mcp-act="connect" data-id="' + t.id + '">去接入</button>' +
-                '<button type="button" class="mcp-btn-txt" data-mcp-act="edit" data-id="' + t.id + '">编辑</button>' +
-                '<button type="button" class="mcp-btn-txt" data-mcp-act="toggle" data-id="' + t.id + '">' + (isPaused ? '启用' : '停用') + '</button>' +
-                '<button type="button" class="mcp-btn-txt danger" data-mcp-act="revoke" data-id="' + t.id + '">吊销</button>' +
+                (canMutate
+                  ? '<button type="button" class="mcp-btn-txt" data-mcp-act="edit" data-id="' + t.id + '">编辑</button>' +
+                    '<button type="button" class="mcp-btn-txt" data-mcp-act="toggle" data-id="' + t.id + '">' + (isPaused ? '启用' : '停用') + '</button>' +
+                    '<button type="button" class="mcp-btn-txt danger" data-mcp-act="revoke" data-id="' + t.id + '">吊销</button>'
+                  : '') +
               '</div>' +
             '</div>' +
             '<div class="mcp-tok-meta">' +

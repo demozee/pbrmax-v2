@@ -1035,7 +1035,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         <div class="rv-prd-body">
           <h4>1.1 本期先行上线范围与 * 创作者认证衔接备注</h4>
           <ul class="rv-prd-ul">
-            <li><strong>一期先行上线（直接对接现有 pbrmax.cn）</strong>：① 全新 <code>3:4</code> 品牌渐变叠层登录/注册弹窗（国内手机号验证码 + 微信扫码与延迟补绑，海外 Google + Email OTP）；② 彻底取消注册后强制弹出且不可关闭的「商业授权信息」拦截窗；③ 个人空间默认非商免身份证；④ 全新 2 步企业空间认证（国内营业执照 OCR + 18 位统一社会信用代码去重，海外 US/EU/JP 动态税号 + 企业域名去重）与双空间严格隔离。</li>
+            <li><strong>一期先行上线（直接对接现有 pbrmax.cn）</strong>：① 全新 <code>3:4</code> 品牌渐变叠层登录/注册弹窗（国内手机号验证码 + 微信扫码与国内强制绑定手机号，海外 Google + Email OTP）；② 彻底取消注册后强制弹出且不可关闭的「商业授权信息」拦截窗；③ 个人空间默认非商免身份证；④ 全新 2 步企业空间认证（国内营业执照 OCR + 18 位统一社会信用代码去重，海外 US/EU/JP 动态税号 + 企业域名去重）与双空间严格隔离。</li>
             <li><strong>* 创作者认证（二期随市场模块启用）</strong>：当前线上 <code>pbrmax.cn</code> 尚未开放「创作者工作室」与「创作者市场」，无承接页面。本次评审同步敲定 3 步一次性认证交互、KYC 规范与后端表/接口契约；一期发版时通过开关 <code>ENABLE_CREATOR_ONBOARDING = false</code> 隐藏顶栏下拉中的「创作者工作室」入口，二期市场上线后直接打开开关即可无缝衔接，避免前端二次返工。</li>
           </ul>
           <h4>1.2 存量老用户无感迁移映射（上线零阻断）</h4>
@@ -1043,10 +1043,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
             <table class="rv-prd-tbl">
               <thead><tr><th>老线上账号状态</th><th>迁移后目标身份</th><th>积分与资产承接</th><th>用户侧感知与衔接动作</th></tr></thead>
               <tbody>
-                <tr><td><strong>老「邮箱注册·未绑手机」账号</strong>（未做过个人认证）</td><td>映射为<strong>个人用户（待补绑手机）</strong>，标记 <code>phone_bound = false</code></td><td>历史余额与已购资产 100% 保留</td><td>可正常通过「邮箱/密码」登录、逛站与下载已购资产；<strong>首次充值、购买、企业认证或上架前</strong>触发 1 步补绑手机号（若手机号已注册新号，支持资产合并）</td></tr>
+                <tr><td><strong>老「邮箱注册·未绑手机」账号</strong>（未做过个人认证）</td><td>映射为<strong>个人用户（待绑定手机）</strong>，标记 <code>phone_bound = false</code></td><td>历史余额与已购资产 100% 保留</td><td>登录时弹出通用独立「绑定手机号」弹窗强制完成绑定（仅针对国内站）；若手机号已注册，不支持多账号合并，引导换绑未注册手机号或改用该手机号直接登录</td></tr>
                 <tr><td><strong>老「邮箱注册·已认证/已绑手机」账号</strong></td><td>正常<strong>个人用户</strong>（自动标记 <code>phone_bound = true</code>）</td><td>无损失，全部保留在个人空间</td><td>支持继续用邮箱密码或直接用已绑手机号验证码登录，全程无感直接交易</td></tr>
                 <tr><td><strong>老已认证「艺术家」账号</strong></td><td>映射为<strong>个人用户（非商）</strong>；历史身份证字段加密归档至 <code>legacy_kyc_archive</code></td><td>个人积分与历史已购资产 100% 保留</td><td>历史订单授权权益不变；后续如需商用须凭营业执照（含个体工商户）开通企业空间；二期开通创作者时可一键复用归档实名免重填</td></tr>
-                <tr><td><strong>老已认证「企业 / 工作室」账号</strong></td><td>自动生成 <code>enterprise_workspace (status=verified)</code> 并将当前账号设为 <code>owner</code>；同时开通默认个人空间</td><td>原企业积分、已购资产与电子授权书全部保留在企业空间内</td><td>登录后默认停留在企业空间，顶栏头像显示「企」，下拉菜单「空间切换」可随时切回个人空间</td></tr>
+                <tr><td><strong>老已认证「企业 / 工作室」账号</strong></td><td>自动生成 <code>enterprise_workspace (status=verified)</code> 并将当前账号设为 <code>管理员 (admin)</code>；同时开通默认个人空间</td><td>原企业积分、已购资产与电子授权书全部保留在企业空间内</td><td>登录后默认停留在企业空间，顶栏头像显示「企」，下拉菜单「空间切换」可随时切回个人空间</td></tr>
                 <tr><td><strong>老过期积分公告（2026-06-04）</strong></td><td>全站下线阻断弹窗</td><td>仅对 <code>legacy_quota &gt; 0</code> 老账号在积分页顶部展示可关闭转换条</td><td>新用户不再看到过期公告干扰</td></tr>
               </tbody>
             </table>
@@ -1067,13 +1067,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           </ul>
           <div class="rv-prd-tbl-wrap">
             <table class="rv-prd-tbl">
-              <thead><tr><th>核心用户动作</th><th>游客</th><th>已登待补绑（微信 / 老邮箱）</th><th>个人用户（已绑手机）</th><th>创作者 *（已认证）</th><th>企业认证中 / 驳回</th><th>企业空间（已认证）</th></tr></thead>
+              <thead><tr><th>核心用户动作</th><th>游客</th><th>国内未绑手机（微信 / 老邮箱）</th><th>个人用户（已绑手机）</th><th>创作者 *（已认证）</th><th>企业认证中 / 驳回</th><th>企业空间（已认证）</th></tr></thead>
               <tbody>
-                <tr><td>浏览资产库 / 详情 / 3D 预览 / 下载历史已购资产</td><td>仅浏览</td><td>允许（含下载已购）</td><td>允许</td><td>允许</td><td>允许（个人态）</td><td>允许</td></tr>
-                <tr><td>收藏 / 关注 / 私信 / 工坊生成与保存</td><td>弹登录</td><td>允许</td><td>允许</td><td>允许</td><td>允许（个人态）</td><td>允许</td></tr>
-                <tr><td>领取每日限免 / 个人积分充值 / 个人非商购买</td><td>弹登录</td><td><strong>触发 1 步补绑手机</strong></td><td>允许（免身份证）</td><td>允许</td><td>允许（个人态）</td><td>引导切个人或企业采购</td></tr>
-                <tr><td>开通创作者工作室 / 上架作品 / 收益提现 *</td><td>弹登录</td><td>先补绑手机</td><td>触发 3 步认证 *</td><td>允许（T+7 提现）</td><td>需切回个人空间</td><td>需切回个人空间</td></tr>
-                <tr><td>购买商业授权 / 签发电子授权书</td><td>弹登录</td><td>先补绑手机 → 认证企业</td><td>引导认证企业</td><td>引导认证企业</td><td>展示进度 / 修改重提</td><td><strong>允许（非 AI 资产）</strong></td></tr>
+                <tr><td>浏览资产库 / 详情 / 3D 预览 / 下载历史已购资产</td><td>仅浏览</td><td>需先完成绑定</td><td>允许</td><td>允许</td><td>允许（个人态）</td><td>允许</td></tr>
+                <tr><td>收藏 / 关注 / 私信 / 工坊生成与保存</td><td>弹登录</td><td>需先完成绑定</td><td>允许</td><td>允许</td><td>允许（个人态）</td><td>允许</td></tr>
+                <tr><td>领取每日限免 / 个人积分充值 / 个人非商购买</td><td>弹登录</td><td><strong>触发独立「绑定手机号」弹窗</strong></td><td>允许（免身份证）</td><td>允许</td><td>允许（个人态）</td><td>引导切个人或企业采购</td></tr>
+                <tr><td>开通创作者工作室 / 上架作品 / 收益提现 *</td><td>弹登录</td><td>先绑定手机号</td><td>触发 3 步认证 *</td><td>允许（T+7 提现）</td><td>需切回个人空间</td><td>需切回个人空间</td></tr>
+                <tr><td>购买商业授权 / 签发电子授权书</td><td>弹登录</td><td>先绑定手机号 → 认证企业</td><td>引导认证企业</td><td>引导认证企业</td><td>展示进度 / 修改重提</td><td><strong>允许（非 AI 资产）</strong></td></tr>
                 <tr><td>对公转账 / 申请企业增值税专票 / 多成员共享库</td><td>弹登录</td><td>引导认证企业</td><td>引导认证企业</td><td>引导认证企业</td><td>暂不可用</td><td><strong>允许</strong></td></tr>
               </tbody>
             </table>
@@ -1091,8 +1091,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           <h4>3.1 登录注册、老邮箱兼容与按需补绑手机（双站隔离架构）</h4>
           <ul class="rv-prd-ul">
             <li><strong>中英文统一 3:4 卡片骨架 &amp; 按域名自动分站</strong>：双站共用同一套「<strong>主表单在上 → 分割线 → 下方 2 个线框按钮（上：渠道切换 / 下：第三方一键登录）</strong>」视觉模板（0 顶栏 Tab、0px 跳动）。国内站（<code>pbrmax.cn</code>）固定 <strong><code>+86</code> 大陆手机号验证码</strong>（仅走国内短信通道，零国际短信防刷负担）+ 下方「使用邮箱 / 密码登录」（仅限已注册老账号）与「使用微信登录」；海外站（<code>pbrmax.com</code>）默认<strong>邮箱验证码（输入框内支持 <code>Password</code> 轻切密码）</strong> + 下方「Continue with Phone（国际区号 <code>+1 ▾</code> 下拉）」与「Continue with Google」。双站账号与钱包物理隔离。</li>
-            <li><strong>统一的延迟补绑手机机制（微信新客 &amp; 老邮箱未绑手机共用）</strong>：国内站只要 <code>phone_bound = false</code>（无论来自微信扫码还是历史未做个人认证的老邮箱账号），均允许<strong>正常登录、自由浏览全站、查看并重新下载历史已购资产</strong>（绝不在登录环节卡死老用户）；在首次触发<strong>充值、购买、领取限免、企业认证或创作者上架</strong>前，统一弹出可关闭的 1 步「绑定手机号」弹窗，满足《网络安全法》实名制、交易风控与电子发票通知合规要求。海外站免绑手机。</li>
-            <li><strong>手机号冲突与老账号资产合并（防重复空号）</strong>：补绑手机号时，若后端检测到该手机号已注册过独立 PBRMAX 账号，返回 <code>code = PHONE_ALREADY_REGISTERED</code> 及脱敏资产摘要，前端展示「老账号合并确认卡」：用户确认后，后端在事务内合并双端积分、已购资产库、<code>wechat_unionid</code> 与 <code>email</code> 至主 <code>uid</code>。<strong>兜底红线</strong>：若冲突的两个账号分别担任不同企业空间的唯一 <code>owner</code>，禁止自动合并，返回 <code>MERGE_OWNER_CONFLICT</code> 并引导人工客服处理。</li>
+            <li><strong>国内强制绑定手机号（独立通用弹窗组件）</strong>：国内站（<code>pbrmax.cn</code>）微信扫码或 1.0 未绑手机的老邮箱登录后，必须通过独立通用的「绑定手机号」弹窗完成短信验证才可进入登录态（无跳过入口；海外站 <code>pbrmax.com</code> 不强制绑手机号）。该弹窗文案通用、独立封装，可在微信登录、老邮箱登录、个人中心绑定等场景复用。</li>
+            <li><strong>手机号冲突拦截（不支持多账号合并）</strong>：绑定手机号时若后端检测到该手机号已注册，返回 <code>code = PHONE_ALREADY_REGISTERED</code>，前端拦截并提示「暂不支持多账号合并，请更换未注册的手机号，或改用该手机号直接登录」，避免重复购入资产退款纠纷、未来会员权益冲突及跨企业空间归属混乱（极少数历史个案走人工客服处理）。</li>
             <li><strong>国内 &amp; 国际短信防刷风控（SMS Pumping 防护）</strong>：发送验证码前置无感滑动 / Cloudflare Turnstile 风控，单号 60s 冷却 + 单日上限 10 次 + 同 IP/设备频控；国际区号短信通道（单条 \$0.05–\$0.15）必须配置<strong>国家/地区白名单</strong>与异常高发号段熔断，拦截已知接码平台虚拟号段，严禁用身份证防刷。</li>
           </ul>
           <h4>3.2 企业认证四态流转与防冲突机制</h4>
@@ -1100,7 +1100,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
             <li><strong>四态完备</strong>：<code>unverified</code>（未认证）→ <code>pending</code>（人工审核中，承诺 1 个工作日内完成，支持撤回修改）→ <code>verified</code>（已认证，立即可切企业空间） / <code>rejected</code>（已驳回，展示明确驳回原因并完整保留原填写字段，一键返回修改重提）。</li>
             <li><strong>国内自动优先 + 人工兜底</strong>：上传营业执照调用 OCR 提取全称与 18 位统一社会信用代码 → 实时比对国家企业信用信息公示系统（名称 + 信用代码 + 存续状态），一致且 OCR 置信度达标则<strong>秒级自动通过</strong>；新设个体工商户未入库、照片反光或接口超时自动转人工审核。</li>
             <li><strong>海外免传执照动态税号</strong>：EU/UK 走 VIES/HMRC 实时查验 VAT ID（通过享 <code>0% Reverse Charge</code> 并自动回填公司名与地址）；日本走 NTA 法人番号/T番号查验（支持適格請求書）；美国 EIN 与其他地区 GST/ABN 选填，不阻断开通；Step 2 采集 Fab 风格年营收分档自声明（<code>≤ $100K</code> / <code>&gt; $100K</code>）。</li>
-            <li><strong>防同公司重复建空间</strong>：国内按 <code>credit_code</code> 全局唯一、海外按企业邮箱域名（剔除 gmail/outlook/qq/163 等公共邮箱）查重；命中已存在企业空间时展示淡蓝描边冲突卡，提供「申请加入该企业空间（通知管理员审批）」与「管理员离职申诉（生成公章函/域名权属验证）」。</li>
+            <li><strong>纯空间模型（无主/子账号）</strong>：所有用户账号彼此平等，注册即自带个人空间；同一企业按 <code>credit_code</code>（海外按税号/企业域名）仅认证一次并生成唯一企业空间。认证主体、积分池、已购商用资产、商用项目、电子授权书及订单全部绑定在 <code>workspace_id</code> 上，与个人空间完全隔离；员工入离职或管理员调整仅变更成员关系，数据零迁移。</li>
+            <li><strong>默认规则与边界（已拍板）</strong>：默认席位软上限 <code>5</code> 人（超额联系商务扩容）；全站收敛为<strong>两层极简角色（管理员 <code>admin</code> / 成员 <code>member</code>）</strong>：两者均可直接使用企业积分采购并下载已购资产，管理员额外负责成员管理、商用项目、积分充值与开票（每个企业空间至少保留 1 位管理员）；成员在「订单记录」可查看<strong>团队全部企业采购记录</strong>（含独立「采购人」列便于资产同步协作），隐藏财务充值与开票；购物车按 <code>(workspace_id, uid)</code> 按人隔离防互相覆盖；成员被移出时其创建的企业 MCP 密钥自动停用。</li>
+            <li><strong>1.0 存量多账号平滑归并</strong>：1.0 商务已分配给同一企业的多个独立老账号，2.0 上线时由商务与客户指定 1 位初始 <code>管理员</code>，后台仅迁移商务/对公充值积分与企业采购资产入企业空间，员工个人自费/限免资产保留在各自个人空间。</li>
+            <li><strong>防同公司重复建空间</strong>：国内按 <code>credit_code</code> 全局唯一、海外按企业邮箱域名（剔除 gmail/outlook/qq/163 等公共邮箱）查重；命中已存在企业空间时展示淡蓝描边冲突卡，提供「申请加入该企业空间（写入待审批列表通知管理员）」与「唯一管理员离职申诉（生成公章函/域名权属验证）」。</li>
           </ul>
           <h4>3.3 创作者认证 * 状态机（二期衔接）</h4>
           <ul class="rv-prd-ul">
@@ -1125,9 +1128,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
                 <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/sms/send</code></td><td><code>dial_code</code> (<code>+86</code>/<code>+1</code>...), <code>phone</code>, <code>captcha_token</code>, <code>scene</code> (login/bind)</td><td><code>cooldown_sec: 60</code>, <code>request_id</code></td><td><code>INVALID_PHONE</code> / <code>COUNTRY_NOT_ALLOWED</code> / <code>RATE_LIMITED</code></td></tr>
                 <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/sms/verify</code></td><td><code>dial_code</code>, <code>phone</code>, <code>code</code>, <code>scene</code></td><td><code>token</code>, <code>uid</code>, <code>is_new_user</code>, <code>phone_bound: true</code></td><td><code>OTP_INVALID</code> / <code>OTP_EXPIRED</code></td></tr>
                 <tr><td><span class="rv-method">GET</span><code>/api/v2/auth/wechat/qr</code></td><td><code>state</code></td><td><code>qr_url</code>, <code>ticket</code>, <code>expires_in</code></td><td><code>QR_EXPIRED</code>（刷新二维码）</td></tr>
-                <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/bind-phone</code></td><td><code>phone</code>, <code>code</code>, <code>source</code> (<code>wechat</code> | <code>legacy_email</code>)</td><td><code>phone_bound: true</code> 或 <code>conflict_account</code></td><td><code>PHONE_ALREADY_REGISTERED</code>（切老账号合并卡）</td></tr>
-                <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/merge-account</code></td><td><code>phone</code>, <code>code</code>, <code>confirm_merge: true</code></td><td><code>merged_uid</code>, <code>token</code>, <code>credit_balance</code>, <code>merged_assets_count</code></td><td><code>MERGE_CONFLICT</code> / <code>MERGE_OWNER_CONFLICT</code>（双企业唯一管理员转人工）</td></tr>
-                <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/password/login</code></td><td><code>account</code> (已注册邮箱或手机号), <code>password</code></td><td><code>token</code>, <code>uid</code>, <code>phone_bound</code>（仅登录老账号，不开放邮箱新注册；未绑手机者支付前触发补绑）</td><td><code>ACCOUNT_NOT_FOUND</code>（引导手机注册）/ <code>INVALID_CREDENTIALS</code></td></tr>
+                <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/bind-phone</code></td><td><code>phone</code>, <code>code</code>, <code>source</code> (<code>wechat</code> | <code>legacy_email</code> | <code>settings</code>)</td><td><code>phone_bound: true</code>, <code>token</code>, <code>uid</code></td><td><code>PHONE_ALREADY_REGISTERED</code>（不支持合并，前端提示换绑或切该手机号登录）</td></tr>
+                <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/password/login</code></td><td><code>account</code> (已注册邮箱或手机号), <code>password</code></td><td><code>token</code>, <code>uid</code>, <code>phone_bound</code>（仅登录老账号，不开放邮箱新注册；国内站未绑手机者返回 <code>need_bind_phone: true</code>，前端弹通用绑定手机号弹窗）</td><td><code>ACCOUNT_NOT_FOUND</code>（引导手机注册）/ <code>INVALID_CREDENTIALS</code></td></tr>
                 <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/password/reset</code></td><td><code>account</code> (邮箱或手机), <code>code</code>, <code>new_password</code></td><td><code>reset: true</code>, <code>token</code></td><td><code>OTP_INVALID</code> / <code>WEAK_PASSWORD</code></td></tr>
                 <tr><td><span class="rv-method">POST</span><code>/api/v2/auth/email/send-otp</code> &amp; <code>verify-otp</code></td><td><code>email</code>, <code>code</code></td><td><code>token</code>, <code>uid</code>（同 Verified Email 与 Google 自动归一）</td><td><code>INVALID_EMAIL</code> / <code>OTP_INVALID</code></td></tr>
               </tbody>
@@ -1161,6 +1163,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
               </tbody>
             </table>
           </div>
+          <h4>4.4 企业空间成员与权限管理 API 契约（纯空间模型 · 一期必做）</h4>
+          <div class="rv-prd-tbl-wrap">
+            <table class="rv-prd-tbl">
+              <thead><tr><th>接口</th><th>权限 / 请求参数</th><th>关键响应 / 规则</th></tr></thead>
+              <tbody>
+                <tr><td><span class="rv-method">GET</span><code>/api/v2/workspaces/:id/members</code></td><td>active 成员；支持 <code>?q=</code></td><td>返回 <code>members[]</code>（<code>role: admin|member</code>）、<code>pending_requests[]</code>（仅 admin）、<code>seat_limit</code>（默认 5）</td></tr>
+                <tr><td><span class="rv-method">POST</span><code>/api/v2/workspaces/:id/members/invite</code></td><td>仅 admin；<code>name</code>, <code>account</code>, <code>role</code></td><td>校验席位上限 <code>SEAT_LIMIT</code> 与重复加入；单账号一期最多关联 1 个企业空间</td></tr>
+                <tr><td><span class="rv-method">POST</span><code>/api/v2/workspaces/:id/invite-link/reset</code></td><td>仅 admin</td><td>重置 7 天有效邀请令牌，旧链接立即失效</td></tr>
+                <tr><td><span class="rv-method">POST</span><code>/api/v2/workspaces/:id/join-requests/:rid</code></td><td>仅 admin；<code>action: approve|reject</code></td><td>通过时校验 <code>seat_limit</code>，写入 <code>enterprise_member (role=member)</code></td></tr>
+                <tr><td><span class="rv-method">PATCH</span><code>/api/v2/workspaces/:id/members/:uid</code></td><td>仅 admin；<code>role: admin|member</code></td><td>切换管理员 / 成员；禁止降级最后 1 位管理员（<code>409 LAST_ADMIN</code>）</td></tr>
+                <tr><td><span class="rv-method">DELETE</span><code>/api/v2/workspaces/:id/members/:uid</code></td><td>仅 admin</td><td>置为 <code>removed</code>（禁止移除最后 1 位管理员），立即吊销其企业 MCP Key 并清空未结算企业购物车</td></tr>
+                <tr><td><span class="rv-method">POST</span><code>/api/v2/workspaces/:id/leave</code></td><td>active 成员</td><td>主动退出企业空间（唯一管理员须先指定另一位成员为管理员）</td></tr>
+                <tr><td><span class="rv-method">PATCH</span><code>/api/v2/workspaces/:id/settings</code></td><td>owner / admin；<code>allow_member_purchase</code>, <code>invite_require_approval</code></td><td>关闭直购后普通成员结算接口返回 <code>403 PURCHASE_DISABLED</code>，前端切为导出 Markdown 采购清单</td></tr>
+                <tr><td><span class="rv-method">GET</span><code>/api/v2/workspaces/:id/orders</code></td><td>active 成员；Header 强校验 <code>X-Workspace-Id</code></td><td><code>member</code> 仅返回企业采购记录（含 <code>operator_name</code>），服务端强制过滤充值与开票金额字段</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </details>
 
@@ -1177,8 +1196,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
               <thead><tr><th>数据表</th><th>核心字段与约束</th><th>备注</th></tr></thead>
               <tbody>
                 <tr><td><code>user_account</code></td><td><code>uid PK</code>, <code>region (cn|global)</code>, <code>phone_cn UK</code>, <code>phone_bound</code>, <code>wechat_unionid UK</code>, <code>email UK</code>, <code>personal_credit_balance</code>, <code>active_space_type</code>, <code>active_workspace_id</code></td><td>底层统一账号，国内/海外分库物理隔离</td></tr>
-                <tr><td><code>enterprise_workspace</code></td><td><code>workspace_id PK</code>, <code>entity_type (enterprise|studio|global)</code>, <code>entity_name</code>, <code>credit_code UK</code>, <code>tax_market</code>, <code>verified_domain</code>, <code>revenue_tier</code>, <code>status (pending|verified|rejected)</code>, <code>reject_reason</code>, <code>enterprise_credit_balance</code></td><td><code>credit_code</code> 全局唯一防重复创建；<code>entity_name</code> 锁定为证书与专票抬头</td></tr>
-                <tr><td><code>enterprise_member</code></td><td><code>workspace_id FK</code>, <code>uid FK</code>, <code>role (owner|admin|member)</code>, <code>status (active|pending_approval|removed)</code></td><td>支持单账号加入多个企业空间与管理员转让</td></tr>
+                <tr><td><code>enterprise_workspace</code></td><td><code>workspace_id PK</code>, <code>entity_type (enterprise|studio|global)</code>, <code>entity_name</code>, <code>credit_code UK</code>, <code>tax_market</code>, <code>verified_domain</code>, <code>revenue_tier</code>, <code>seat_limit (default 5)</code>, <code>allow_member_purchase (default true)</code>, <code>status (pending|verified|rejected)</code>, <code>reject_reason</code>, <code>enterprise_credit_balance</code></td><td><code>credit_code</code> 全局唯一防重复创建；<code>entity_name</code> 锁定为证书与专票抬头</td></tr>
+                <tr><td><code>enterprise_member</code></td><td><code>workspace_id FK</code>, <code>uid FK</code>, <code>role (admin|member)</code>, <code>status (active|pending_approval|removed)</code>, <code>joined_at</code>, <code>invited_by</code></td><td>两层极简角色（管理员与成员均可采购下载）；至少保留 1 位 active 管理员</td></tr>
                 <tr><td><code>creator_profile *</code></td><td><code>uid PK</code>, <code>seller_type (individual|enterprise)</code>, <code>handle UK</code>, <code>status (pending|verified|rejected)</code>, <code>wallet_pending_cents</code>, <code>wallet_available_cents</code></td><td>二期启用；<code>seller_type</code> 预留未来企业机构卖家扩展</td></tr>
                 <tr><td><code>creator_payout_kyc *</code></td><td><code>uid PK</code>, <code>real_name_enc</code>, <code>id_card_hash</code>, <code>tax_form (W-8BEN|W-9)</code>, <code>payout_method</code>, <code>payout_account_enc</code>, <code>verified_at</code></td><td>二期启用；敏感信息加密落库，提现强校验户名一致</td></tr>
               </tbody>
@@ -1187,11 +1206,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           <h4>5.2 个人空间 vs 企业空间 6 项强制物理隔离</h4>
           <ul class="rv-prd-ul">
             <li><strong>积分池隔离</strong>：个人积分与企业积分严禁互通或混抵，规避税务与财务报销风险。</li>
-            <li><strong>已购资产库与购物车隔离</strong>：两空间各自独立账本，防止非商素材误混入企业商用工程。</li>
+            <li><strong>已购资产库与购物车隔离</strong>：两空间各自独立账本，防止非商素材误混入企业商用工程；企业空间内购物车进一步按 <code>(workspace_id, uid)</code> 按人隔离，防止多成员选品互相覆盖。</li>
+            <li><strong>订单记录可见性隔离</strong>：企业订单强制记录 <code>operator_uid</code>；普通成员可查看团队全部采购记录（便于跨人协作），服务端屏蔽财务充值与开票记录。</li>
             <li><strong>授权凭证隔离</strong>：个人空间仅留存「个人非商溯源记录」；企业空间仅对「不含 AI」资产签发带企业抬头的《企业商用电子授权书》。</li>
             <li><strong>发票体系隔离</strong>：个人空间仅开个人电子普票；企业空间支持增值税专票与对公转账。</li>
             <li><strong>API / MCP Key 作用域隔离</strong>：鉴权层强制 <code>api_key</code> 绑定 <code>space_id</code>，个人密钥严禁拉取企业商用库资产，反之亦然。</li>
-            <li><strong>账号注销安全边界</strong>：个人注销前强制校验无未结算创作者收益、且非企业空间唯一 <code>owner</code>；个人注销不影响企业空间内已购商用资产的归属权。</li>
+            <li><strong>账号注销安全边界</strong>：个人注销前强制校验无未结算创作者收益、且非企业空间唯一 <code>管理员</code>；个人注销不影响企业空间内已购商用资产的归属权。</li>
           </ul>
         </div>
       </details>
@@ -1205,7 +1225,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         <div class="rv-prd-body">
           <ul class="rv-prd-ul">
             <li><strong>运营前置资质</strong>：提测前完成「微信开放平台 · 网站应用」企业资质认证（需 ICP 备案）；采购国内营业执照 OCR + 工商二/四要素核验通道（阿里云/腾讯云）；海外接入 EU VIES / 日本 NTA 免费公开查验接口并加超时降级策略。</li>
-            <li><strong>关键埋点事件</strong>：<code>auth_modal_open</code>（区分触发动作 reason）、<code>auth_login_success</code>（区分 phone/wechat/google/email）、<code>wechat_bind_phone_trigger / success / merge</code>、<code>ent_cert_ocr_success / fail</code>、<code>ent_cert_submit</code>（自动秒过 vs 转人工）、<code>ent_conflict_join_request</code>、<code>space_switch</code>。</li>
+            <li><strong>关键埋点事件</strong>：<code>auth_modal_open</code>（区分触发动作 reason）、<code>auth_login_success</code>（区分 phone/wechat/google/email）、<code>bind_phone_modal_open / success / conflict</code>、<code>ent_cert_ocr_success / fail</code>、<code>ent_cert_submit</code>（自动秒过 vs 转人工）、<code>ent_conflict_join_request</code>、<code>space_switch</code>。</li>
             <li><strong>评审验收红线</strong>：全部弹窗可随时通过 <code>×</code> / 遮罩 / <code>Esc</code> / 左侧纯文字取消关闭；所有状态切换（正常 / 报错 / Loading / 冲突 / 审核中 / 驳回）核心标题、输入框、按钮 <strong>0px 布局跳动</strong>；所有报错不清空用户已输入内容。</li>
           </ul>
         </div>
@@ -1368,9 +1388,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
     else if (preset === 'cn_wechat') { S.auth.region = 'cn'; S.auth.cnView = 'wechat'; S.auth.reason = ''; }
     else if (preset === 'cn_bind_phone') {
       S.auth.region = 'cn'; S.auth.cnView = 'bind_phone'; S.auth.dialCode = '+86'; S.auth.phone = ''; S.auth.code = '';
-      S.auth.reason = '首次充值、购买或上架前需绑定手机号';
-    } else if (preset === 'cn_bind_merge') {
-      S.auth.region = 'cn'; S.auth.cnView = 'bind_phone'; S.auth.dialCode = '+86'; S.auth.phone = '13800138000'; S.auth.code = '886620';
+      S.auth.reason = '为保障账号安全，请绑定手机号';
+    } else if (preset === 'cn_bind_conflict' || preset === 'cn_bind_merge') {
+      S.preset = 'cn_bind_conflict';
+      S.auth.region = 'cn'; S.auth.cnView = 'bind_phone'; S.auth.dialCode = '+86'; S.auth.phone = '13800138821'; S.auth.code = '886620';
       S.auth.mergeConflict = true; S.auth.reason = '';
     } else if (preset === 'cn_error') {
       S.auth.region = 'cn'; S.auth.cnView = 'phone'; S.auth.dialCode = '+86'; S.auth.phone = '1380013'; S.auth.code = '1100';
@@ -1637,27 +1658,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
     } else if (isCn && a.cnView === 'bind_phone') {
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title">绑定手机号</h2></div>' +
-        '<div class="auth-notice-slot">' + (a.reason ? '<div class="auth-reason-light">' + esc(a.reason) + '</div>' : '') + '</div>' +
+        '<div class="auth-notice-slot">' + (!a.mergeConflict ? '<div class="auth-reason-light">' + esc(a.reason || '为保障账号安全，请绑定手机号') + '</div>' : '') + '</div>' +
         '<div class="auth-body-slot">' +
         (a.mergeConflict
           ? '<div class="auth-merge-card">' +
-              '<div class="auth-merge-t">检测到该手机号已存在 PBRMAX 账号</div>' +
-              '<div class="auth-merge-s">账号 <strong>138****8000</strong>（个人积分 938 · 已购资产 12 件）。将当前账号（微信 / 老邮箱）与已有手机号账号合并，可保留双方全部历史订单与权益，避免产生重复空号。</div>' +
-              '<button type="button" class="auth-pri-pill" id="auth-merge-confirm" style="margin-top:6px">合并至已有账号</button>' +
-              '<button type="button" class="auth-sec-pill" id="auth-merge-change">更换其他手机号</button>' +
+              '<div class="auth-merge-t">该手机号已注册过 PBRMAX 账号</div>' +
+              '<div class="auth-merge-s">手机号 <strong>138****8821</strong> 已绑定其他账号，暂不支持多账号合并。请更换未注册的手机号，或改用该手机号直接登录。</div>' +
+              '<button type="button" class="auth-pri-pill" id="auth-merge-change" style="margin-top:6px">更换其他手机号</button>' +
+              '<button type="button" class="auth-sec-pill" id="auth-switch-phone-login">改用该手机号登录</button>' +
             '</div>'
           : '<form id="auth-bind-form" class="auth-field-group">' +
-              '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '"><span class="auth-pill-prefix">+86</span><input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + esc(a.phone) + '" placeholder="输入本人常用手机号" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>' +
+              '<div class="auth-pill-wrap' + (a.phoneError ? ' is-error' : '') + '"><span class="auth-pill-prefix">+86</span><input id="auth-phone" class="auth-pill-input" type="tel" maxlength="15" value="' + esc(a.phone) + '" placeholder="请输入手机号" />' + (a.phoneError ? '<span class="auth-err-notch">' + esc(a.phoneError) + '</span>' : '') + '</div>' +
               '<div class="auth-otp-row">' +
-                '<div class="auth-pill-wrap' + (a.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + esc(a.code) + '" placeholder="短信验证码" />' + (a.codeError ? '<span class="auth-err-notch">' + esc(a.codeError) + '</span>' : '') + '</div>' +
+                '<div class="auth-pill-wrap' + (a.codeError ? ' is-error' : '') + '"><input id="auth-code" class="auth-pill-input" type="text" maxlength="6" value="' + esc(a.code) + '" placeholder="请输入验证码" />' + (a.codeError ? '<span class="auth-err-notch">' + esc(a.codeError) + '</span>' : '') + '</div>' +
                 '<button type="button" class="auth-send-pill" id="auth-send-code"' + (a.cd > 0 ? ' disabled' : '') + '>' + (a.cd > 0 ? (a.cd + 's') : '发送验证码') + '</button>' +
               '</div>' +
-              '<button type="submit" class="auth-pri-pill"' + (a.loading ? ' disabled' : '') + '>' + (a.loading ? '<span class="auth-spinner" aria-hidden="true"></span><span>正在核验绑定...</span>' : '完成绑定并继续') + '</button>' +
+              '<button type="submit" class="auth-pri-pill"' + (a.loading ? ' disabled' : '') + '>' + (a.loading ? '<span class="auth-spinner" aria-hidden="true"></span><span>正在绑定...</span>' : '确认绑定') + '</button>' +
             '</form>') +
         '</div>' +
-        '<div class="auth-foot-slot">' +
-          '<button type="button" class="auth-back-link" id="auth-bind-skip">暂不绑定，继续浏览</button>' +
-        '</div>';
+        '<div class="auth-foot-slot"></div>';
     } else if (isCn && a.cnView === 'reset_pwd') {
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title">重置密码</h2></div>' +
@@ -2052,7 +2071,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         (e.conflictDemo
           ? '<div class="cr-ob-ver-card verified ent-conflict-card">' +
               '<div class="ent-conflict-title">该统一社会信用代码已开通企业空间</div>' +
-              '<div class="ent-conflict-desc">「深空互动娱乐有限公司」已由管理员 138****1234 完成认证。为避免资产库与电子授权书割裂，可直接申请加入组织，或提交公章函变更离职管理员。</div>' +
+              '<div class="ent-conflict-desc">「深空互动娱乐有限公司」已由管理员 138****8821 完成认证。为避免资产库与电子授权书割裂，可直接申请加入组织，或提交公章函变更离职管理员。</div>' +
               '<div class="cr-ob-ver-row"><button type="button" class="cr-ob-ver-btn" id="ent-req-join">申请加入该企业空间</button><button type="button" class="cr-ob-ver-btn sec" id="ent-appeal-admin">管理员离职申诉</button></div>' +
             '</div>'
           : '');
@@ -2140,7 +2159,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       : '<div class="acct-guest-box"><div style="font-size:13.5px;font-weight:600;color:#FFFFFF">游客浏览态</div><div style="font-size:12px;color:#8A8A8A;line-height:1.5">未登录用户可自由逛全站资产与预览详情；收藏、购买、工坊及个人中心触发登录弹窗。</div><button type="button" class="acct-login-btn" data-jump-tab="auth">打开登录弹窗 →</button></div>';
 
     var authPill = !d.loggedIn ? '<span class="acct-st-pill">未登录</span>'
-      : (!d.phoneBound ? '<span class="acct-st-pill warn">微信/老邮箱已登 · 待补绑手机</span>' : '<span class="acct-st-pill ok">已认证 · 免身份证</span>');
+      : (!d.phoneBound ? '<span class="acct-st-pill warn">国内待绑手机</span>' : '<span class="acct-st-pill ok">已认证 · 免身份证</span>');
     var crPill = d.creatorStatus === 'verified' ? '<span class="acct-st-pill ok">已实名 + 绑卡</span>'
       : (d.creatorStatus === 'pending' ? '<span class="acct-st-pill warn">审核中</span>'
       : (d.creatorStatus === 'rejected' ? '<span class="acct-st-pill err">已驳回</span>' : '<span class="acct-st-pill">未开通</span>'));
@@ -2149,7 +2168,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       : (d.enterpriseStatus === 'rejected' ? '<span class="acct-st-pill err">审核已驳回</span>' : '<span class="acct-st-pill">未认证</span>'));
 
     var capsHtml = '<div class="acct-caps">' +
-      '<div class="acct-cap-card' + (d.loggedIn && d.phoneBound ? ' ok' : '') + '"><div><div class="acct-cap-t">个人空间（非商业授权） ' + authPill + '</div><div class="acct-cap-s">' + (!d.phoneBound && d.loggedIn ? '微信扫码或未绑手机的老邮箱账号均可自由浏览与下载已购资产；首次充值、购买或认证前触发 1 步补绑手机号（支持老账号合并）。' : '国内手机号登录即完成个人认证（免身份证）；严格遵循个人非商授权。') + '</div></div><button type="button" class="acct-cap-btn" data-jump-auth="' + (!d.phoneBound && d.loggedIn ? 'cn_bind_phone' : '') + '">' + (!d.phoneBound && d.loggedIn ? '去补绑手机' : '查看登录态') + '</button></div>' +
+      '<div class="acct-cap-card' + (d.loggedIn && d.phoneBound ? ' ok' : '') + '"><div><div class="acct-cap-t">个人空间（非商业授权） ' + authPill + '</div><div class="acct-cap-s">' + (!d.phoneBound && d.loggedIn ? '国内站微信扫码或未绑手机的老邮箱账号须通过通用独立「绑定手机号」弹窗完成绑定（海外站免绑手机）；手机号已注册时不支持多账号合并。' : '国内手机号登录即完成个人认证（免身份证）；严格遵循个人非商授权。') + '</div></div><button type="button" class="acct-cap-btn" data-jump-auth="' + (!d.phoneBound && d.loggedIn ? 'cn_bind_phone' : '') + '">' + (!d.phoneBound && d.loggedIn ? '去绑定手机号' : '查看登录态') + '</button></div>' +
       '<div class="acct-cap-card' + (d.creatorStatus === 'verified' ? ' ok' : '') + '"><div><div class="acct-cap-t">创作者工作室与提现 <span class="rv-tab-star" title="二期随创作者市场启用">*</span> ' + crPill + '</div><div class="acct-cap-s">二期随创作者市场上线启用（一期可通过 Feature Flag 隐藏入口）；开通时一次性完成主页、证件 KYC 与收款核验。</div></div><button type="button" class="acct-cap-btn" data-jump-cr="' + (d.creatorStatus === 'pending' ? 'pending' : (d.creatorStatus === 'rejected' ? 'rejected' : '')) + '">' + (d.creatorStatus === 'rejected' ? '查看驳回原因' : (d.creatorStatus === 'pending' ? '查看审核进度' : (d.creatorStatus === 'verified' ? '查看认证流' : '去开通'))) + '</button></div>' +
       '<div class="acct-cap-card' + (d.enterpriseStatus === 'verified' ? ' ok' : '') + '"><div><div class="acct-cap-t">企业空间与商用授权 ' + entPill + '</div><div class="acct-cap-s">无营业执照不签发商用授权；企业与个体工商户均凭营业执照开通独立商用空间，支持多企业切换。</div></div><button type="button" class="acct-cap-btn" data-jump-ent="' + (d.enterpriseStatus === 'pending' ? 'cn_pending' : (d.enterpriseStatus === 'rejected' ? 'cn_rejected' : '')) + '">' + (d.enterpriseStatus === 'rejected' ? '修改重提' : (d.enterpriseStatus === 'pending' ? '查看进度' : (d.enterpriseStatus === 'verified' ? '查看认证流' : '去认证'))) + '</button></div>' +
     '</div>';
@@ -2176,8 +2195,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           pill('data-c-auth-pre', 'cn_phone', '手机号注册/登录', S.preset === 'cn_phone') +
           pill('data-c-auth-pre', 'cn_pwd', '邮箱/密码登录', S.preset === 'cn_pwd') +
           pill('data-c-auth-pre', 'cn_wechat', '微信扫码', S.preset === 'cn_wechat') +
-          pill('data-c-auth-pre', 'cn_bind_phone', '补绑手机(微信/老邮箱)', S.preset === 'cn_bind_phone') +
-          pill('data-c-auth-pre', 'cn_bind_merge', '老账号合并', S.preset === 'cn_bind_merge') +
+          pill('data-c-auth-pre', 'cn_bind_phone', '绑定手机号', S.preset === 'cn_bind_phone') +
+          pill('data-c-auth-pre', 'cn_bind_conflict', '手机号冲突(不合并)', S.preset === 'cn_bind_conflict') +
           pill('data-c-auth-pre', 'cn_error', '压线报错', S.preset === 'cn_error') +
           pill('data-c-auth-pre', 'cn_loading', 'Loading', S.preset === 'cn_loading') +
           pill('data-c-auth-pre', 'gated', '操作拦截提示', S.preset === 'gated')
@@ -2310,7 +2329,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       scope = S.auth.region === 'cn' ? '国内站 (pbrmax.cn)' : '海外站 (pbrmax.com)';
       bullets = S.auth.region === 'cn' ? [
         '<strong>注册免身份证（个人非商）</strong>：输入手机号并完成短信验证后即默认完成个人基础认证，可直接浏览与购买个人非商资产。',
-        '<strong>微信扫码与延迟补绑</strong>：扫码登录后直接放行浏览；首次支付/上架前弹 1 步补绑手机号（随时可关），检测到老账号时提供合并入口避免产生空号。',
+        '<strong>国内强制绑定手机号（独立通用弹窗）</strong>：国内站（pbrmax.cn）微信扫码或未绑手机的老邮箱登录后，须通过通用独立「绑定手机号」弹窗完成验证（无跳过入口；海外站免绑）。手机号已注册时不支持多账号合并，引导换绑或改用该手机号直接登录。',
         '<strong>就地校验与 Loading</strong>：手机号格式、验证码失效紧贴字段就地报错，不清空用户输入；提交期间按钮禁点并显示加载态。',
         '<strong>视觉规范</strong>：竖版 <code>3:4</code> 比例（<code>432×576px</code>），外层顶栏为品牌横向渐变（<code>#33CD96 → #2FB1FF</code>）配 <code>#000000</code> 标识，内层叠加纯白登录卡片，去掉冗余的弹窗内站点切换与左侧大图。'
       ] : [
@@ -2318,7 +2337,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         '<strong>Inline Validation &amp; Loading</strong>: Field-level errors appear directly beneath invalid inputs without clearing typed values; submit buttons show spinner state.',
         '<strong>Action-Gated UX</strong>: Guests can browse all assets freely; cart, favorites, workshop, and profile actions trigger the sign-in modal with context banner.'
       ];
-      apis = S.auth.region === 'cn' ? ['POST /auth/sms/send', 'POST /auth/sms/verify', 'GET /auth/wechat/qr', 'POST /auth/wechat/bind-phone', 'POST /auth/wechat/merge-account'] : ['GET /auth/google/oauth', 'POST /auth/email/send-otp', 'POST /auth/email/verify-otp'];
+      apis = S.auth.region === 'cn' ? ['POST /auth/sms/send', 'POST /auth/sms/verify', 'GET /auth/wechat/qr', 'POST /api/v2/auth/bind-phone'] : ['GET /auth/google/oauth', 'POST /auth/email/send-otp', 'POST /auth/email/verify-otp'];
       snap = { activeTab: 'auth', authUi: { region: S.auth.region, cnView: S.auth.cnView, globalView: S.auth.globalView, phone: S.auth.phone, email: S.auth.email, code: S.auth.code, mergeConflict: S.auth.mergeConflict, loading: S.auth.loading, freshAccount: S.auth.freshAccount }, storage: { 'pbrmax.auth.v1': { loggedIn: S.demoAccount.loggedIn, region: S.auth.region, phone: S.demoAccount.phone, phoneBound: S.demoAccount.phoneBound, email: S.demoAccount.email } } };
     } else if (S.tab === 'creator') {
       scope = S.creator.region === 'cn' ? '国内站 · 3 步一次性认证' : 'Global · 3-Step KYB/KYC';
@@ -2468,24 +2487,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       if (bg) bg.onclick = function () { S.auth.globalView = 'main'; S.preset = 'gl_main'; renderAll(); };
       var qr = root.querySelector('#auth-qr-demo');
       if (qr) qr.onclick = function () {
-        S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn'; S.demoAccount.phoneBound = false; S.demoAccount.phone = '';
-        toast('微信扫码登录成功！可自由浏览（首次支付前按需 1 步补绑手机号）'); renderSpecAndJson();
+        S.auth.cnView = 'bind_phone'; S.auth.mergeConflict = false;
+        S.auth.reason = '为保障账号安全，请绑定手机号';
+        S.preset = 'cn_bind_phone'; renderAll();
+        toast('微信授权成功，请绑定手机号完成登录', 'info');
       };
       var bmTog = root.querySelector('#auth-merge-tog');
       if (bmTog) bmTog.onclick = function () {
         S.auth.mergeConflict = !S.auth.mergeConflict;
-        S.preset = S.auth.mergeConflict ? 'cn_bind_merge' : 'cn_bind_phone';
+        S.preset = S.auth.mergeConflict ? 'cn_bind_conflict' : 'cn_bind_phone';
         renderAll();
-      };
-      var bmSkip = root.querySelector('#auth-bind-skip');
-      if (bmSkip) bmSkip.onclick = function () { toast('已暂不绑定，继续保持游客/微信浏览态（可随时在账号菜单补绑）', 'info'); };
-      var bmConf = root.querySelector('#auth-merge-confirm');
-      if (bmConf) bmConf.onclick = function () {
-        S.demoAccount.loggedIn = true; S.demoAccount.phoneBound = true; S.demoAccount.phone = '138****8000';
-        toast('已将当前微信合并至老账号 138****8000，历史积分与资产已保留'); renderSpecAndJson();
       };
       var bmChg = root.querySelector('#auth-merge-change');
       if (bmChg) bmChg.onclick = function () { S.auth.mergeConflict = false; S.auth.phone = ''; S.preset = 'cn_bind_phone'; renderAll(); };
+      var bmSwitchLogin = root.querySelector('#auth-switch-phone-login');
+      if (bmSwitchLogin) bmSwitchLogin.onclick = function () {
+        S.auth.cnView = 'phone'; S.auth.mergeConflict = false; S.auth.phone = '13800138821'; S.auth.code = '';
+        S.preset = 'cn_phone'; renderAll();
+        toast('已切换至手机号验证码登录', 'info');
+      };
       var bfm = root.querySelector('#auth-bind-form');
       if (bfm) bfm.onsubmit = function (ev) {
         ev.preventDefault();
@@ -2493,7 +2513,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         if (d.length !== 11) { S.auth.phoneError = '请输入有效的 11 位中国大陆手机号'; renderStage(); return; }
         S.auth.phoneError = ''; S.auth.codeError = '';
         S.demoAccount.loggedIn = true; S.demoAccount.phoneBound = true; S.demoAccount.phone = d.slice(0, 3) + '****' + d.slice(-4);
-        toast('手机号绑定成功！已自动继续刚才的操作'); renderSpecAndJson();
+        toast('手机号绑定成功'); renderSpecAndJson();
       };
       var gg = root.querySelector('#auth-google-btn');
       if (gg) gg.onclick = function () {
@@ -2644,7 +2664,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         }
         renderAll();
       };
-      var rj = root.querySelector('#ent-req-join'); if (rj) rj.onclick = function () { toast(e.region === 'cn' ? '已向管理员 138****1234 发送加入申请' : 'Join request sent to ' + 'admin' + entDomain(e.globalWorkEmail), 'info'); };
+      var rj = root.querySelector('#ent-req-join'); if (rj) rj.onclick = function () { toast(e.region === 'cn' ? '已向管理员 138****8821 发送加入申请' : 'Join request sent to ' + 'admin' + entDomain(e.globalWorkEmail), 'info'); };
       var ap = root.querySelector('#ent-appeal-admin'); if (ap) ap.onclick = function () { toast(e.region === 'cn' ? '已生成《企业管理员变更公章函》模板' : 'Workspace admin transfer request started', 'info'); };
       var cnm = root.querySelector('#ent-cname'); if (cnm) cnm.oninput = function () { if (e.region === 'cn') e.contactName = cnm.value; else e.globalContactName = cnm.value; renderSpecAndJson(); };
       var cph = root.querySelector('#ent-cphone'); if (cph) cph.oninput = function () { e.contactPhone = cph.value; renderSpecAndJson(); };

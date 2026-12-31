@@ -389,6 +389,20 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   gap: 16px;
   padding: 15px 18px;
 }
+.list-head.tbl-orders.is-ent, .list-row.tbl-orders.is-ent {
+  grid-template-columns: minmax(0, 1fr) 108px 100px 76px 128px 100px;
+}
+.tbl-op {
+  display: inline-flex; align-items: center; gap: 7px; min-width: 0;
+  font-size: 12.5px; font-weight: 500; color: #D4D4D4; white-space: nowrap;
+}
+.tbl-op-av {
+  width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0;
+  background: #242424; color: #E5E5E5; font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.tbl-op-av.owner { background: rgba(47,177,255,0.16); color: #55C9FF; }
+.tbl-op-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list-row.tbl-orders.is-topup {
   padding-top: 18px;
   padding-bottom: 18px;
@@ -574,6 +588,8 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
   transition: opacity 130ms;
 }
 .ent-l-btn-pri:hover { opacity: 0.86; }
+.ent-l-btn-pri:disabled { opacity: 0.36; cursor: not-allowed; }
+.ent-l-btn-pri:disabled:hover { opacity: 0.36; }
 .ent-l-link {
   font-size: 12px; font-weight: 500; color: var(--auth-light-blue-ink);
   background: none; border: none; padding: 0; cursor: pointer; white-space: nowrap;
@@ -644,6 +660,230 @@ button.ma-stat-row.active { background: rgba(255,255,255,0.06); color: #FFFFFF; 
 .ent-letter-seal {
   position: absolute; right: 10px; bottom: -2px; width: 68px; height: 68px;
   opacity: 0.82; transform: rotate(-12deg); pointer-events: none;
+}
+
+/* Enterprise Workspace Members & Role Management (U01-U24: neutral dark, 1px lines, tabular-nums, no transition:all) */
+.tb-tab-dot {
+  width: 6px; height: 6px; border-radius: 999px; background: #2FB1FF; flex-shrink: 0; margin-left: 2px;
+}
+.tb-tab-dot[hidden] { display: none; }
+.mem-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.mem-bar-l { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.mem-bar-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mem-seat-txt {
+  font-size: 13px; color: var(--t2); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px;
+}
+.mem-seat-txt strong { color: var(--t1); font-weight: 600; font-family: var(--mono); }
+.mem-seat-full {
+  font-size: 11.5px; color: #FBE94E; background: rgba(251,233,78,0.10);
+  padding: 2px 8px; border-radius: 999px; font-weight: 500;
+}
+.mem-demo-bar {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  border-radius: 999px; background: #141414; border: 1px solid rgba(255,255,255,0.08);
+}
+.mem-demo-lbl { font-size: 11.5px; color: #7C7C7C; padding: 0 8px 0 10px; white-space: nowrap; }
+.mem-demo-btn {
+  height: 26px; padding: 0 11px; border-radius: 999px; border: none; background: transparent;
+  color: #9A9A9A; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease;
+}
+.mem-demo-btn:hover { color: #FFFFFF; }
+.mem-demo-btn.active { background: #262626; color: #FFFFFF; font-weight: 600; }
+.mem-demo-btn:focus-visible { outline: 2px solid #2FB1FF; outline-offset: 1px; }
+.mem-setting-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 13px 16px; border-radius: 12px; background: #141414;
+  border: 1px solid rgba(255,255,255,0.08); margin-bottom: 14px;
+}
+.mem-setting-t { font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
+.mem-setting-d { font-size: 12px; color: #8A8A8A; margin-top: 2px; line-height: 1.45; }
+.mem-switch {
+  position: relative; width: 42px; height: 24px; border-radius: 999px; flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.16); background: #242424; padding: 0; cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.mem-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+  border-radius: 999px; background: #BDBDBD;
+  transition: transform 160ms cubic-bezier(0.22,1,0.36,1), background 160ms ease;
+}
+.mem-switch[aria-checked="true"] { background: #2FB1FF; border-color: #2FB1FF; }
+.mem-switch[aria-checked="true"]::after { transform: translateX(18px); background: #FFFFFF; }
+.mem-switch:disabled { opacity: 0.55; cursor: not-allowed; }
+.mem-switch:focus-visible { outline: 2px solid #2FB1FF; outline-offset: 2px; }
+.mem-pending-box {
+  margin-bottom: 14px; border-radius: 12px; background: #141414;
+  border: 1px solid rgba(47,177,255,0.28); overflow: hidden;
+}
+.mem-pending-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 12.5px; font-weight: 600; color: #55C9FF;
+}
+.mem-pending-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.045);
+}
+.mem-pending-row:first-of-type { border-top: none; }
+.mem-av {
+  width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+  background: #242424; color: #EAEAEA; font-size: 13.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.mem-av.owner { background: rgba(47,177,255,0.16); color: #55C9FF; }
+.mem-list {
+  border-radius: 12px; background: var(--ui-surface); border: 1px solid rgba(255,255,255,0.06);
+  overflow: hidden;
+}
+.mem-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.045);
+  transition: background 120ms ease;
+}
+.mem-row:first-child { border-top: none; }
+.mem-row:hover { background: rgba(255,255,255,0.02); }
+.mem-row-l { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.mem-row-info { min-width: 0; flex: 1; }
+.mem-row-name {
+  font-size: 14px; font-weight: 600; color: #FFFFFF; line-height: 1.35;
+  display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mem-row-you { font-size: 12.5px; font-weight: 400; color: #7C7C7C; }
+.mem-row-sub {
+  font-size: 12px; color: #8A8A8A; margin-top: 2px; font-family: var(--mono);
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mem-row-r { flex-shrink: 0; display: flex; align-items: center; }
+.mem-dd-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px;
+  border-radius: 8px; border: none; background: transparent; color: #D4D4D4;
+  font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease;
+}
+.mem-dd-btn:hover, .mem-dd-btn[aria-expanded="true"] { background: rgba(255,255,255,0.07); color: #FFFFFF; }
+.mem-dd-btn:focus-visible { outline: 2px solid #2FB1FF; outline-offset: 1px; }
+.mem-dd-chev { color: #8A8A8A; transition: transform 150ms ease; }
+.mem-dd-btn[aria-expanded="true"] .mem-dd-chev { transform: rotate(180deg); color: #FFFFFF; }
+.mem-role-static {
+  padding: 0 10px; font-size: 13px; font-weight: 500; color: #8A8A8A; white-space: nowrap;
+}
+.mem-role-static.owner { color: #55C9FF; font-weight: 600; }
+
+/* Shared Custom Dark Popover Menu (Figma-style, body-mounted to prevent clipping) */
+.mem-dd-pop {
+  position: fixed; z-index: 950; width: 256px; padding: 6px;
+  border-radius: 12px; background: #1A1A1A; border: 1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+  display: flex; flex-direction: column; gap: 2px;
+  opacity: 0; transform: translateY(-4px) scale(0.98); pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms cubic-bezier(0.22,1,0.36,1);
+}
+.mem-dd-pop.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.mem-dd-pop[hidden] { display: none; }
+.mem-dd-opt {
+  width: 100%; display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
+  border-radius: 8px; border: none; background: transparent; color: #EAEAEA;
+  text-align: left; cursor: pointer; transition: background 120ms ease, color 120ms ease;
+}
+.mem-dd-opt:hover { background: rgba(255,255,255,0.07); color: #FFFFFF; }
+.mem-dd-opt:focus-visible { outline: 2px solid #2FB1FF; outline-offset: -1px; }
+.mem-dd-opt.danger { color: #FE6E6E; }
+.mem-dd-opt.danger:hover { background: rgba(254,110,110,0.12); color: #FF8E8E; }
+.mem-dd-chk {
+  width: 14px; height: 14px; margin-top: 2px; flex-shrink: 0; color: #2FB1FF;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.mem-dd-opt-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.mem-dd-opt-t { font-size: 13px; font-weight: 500; line-height: 1.3; }
+.mem-dd-opt-d { font-size: 11.5px; color: #8A8A8A; line-height: 1.35; }
+.mem-dd-div { height: 1px; background: rgba(255,255,255,0.08); margin: 4px 6px; }
+
+/* Custom Radio Cards inside Light Invite Member Modal (strictly --auth-light-* tokens) */
+.ent-l-radios { display: flex; flex-direction: column; gap: 8px; }
+.ent-l-radio-card {
+  width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  border-radius: 10px; border: 1px solid var(--auth-light-line); background: var(--auth-light-bg);
+  text-align: left; cursor: pointer; transition: border-color 130ms ease, background 130ms ease;
+}
+.ent-l-radio-card:hover { border-color: var(--auth-light-muted); }
+.ent-l-radio-card.active {
+  border-color: var(--auth-light-ink); background: var(--auth-light-surface);
+}
+.ent-l-radio-dot {
+  width: 16px; height: 16px; margin-top: 2px; border-radius: 999px; flex-shrink: 0;
+  border: 1.5px solid var(--auth-light-muted); position: relative;
+}
+.ent-l-radio-card.active .ent-l-radio-dot {
+  border-color: var(--auth-light-ink); border-width: 5px;
+}
+.ent-l-radio-t { font-size: 13px; font-weight: 600; color: var(--auth-light-ink); line-height: 1.35; }
+.ent-l-radio-d { font-size: 11.5px; color: var(--auth-light-sub); margin-top: 2px; line-height: 1.4; }
+.mem-act-btn {
+  height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
+  background: transparent; color: #D4D4D4; font-size: 12px; font-weight: 500; cursor: pointer;
+  white-space: nowrap; transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.mem-act-btn:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+.mem-act-btn.danger { color: #FE6E6E; border-color: rgba(254,110,110,0.28); }
+.mem-act-btn.danger:hover { background: rgba(254,110,110,0.12); color: #FF8E8E; }
+.mem-act-btn.pri { background: #2FB1FF; border-color: #2FB1FF; color: #000000; font-weight: 600; }
+.mem-act-btn.pri:hover { background: #55C9FF; border-color: #55C9FF; }
+.mem-act-btn:focus-visible { outline: 2px solid #2FB1FF; outline-offset: 1px; }
+.ent-l-tabs {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px;
+  border-radius: 999px; background: var(--auth-light-field); align-self: flex-start;
+  border: 1px solid var(--auth-light-line);
+}
+.ent-l-tab {
+  height: 30px; padding: 0 14px; border-radius: 999px; border: none; background: transparent;
+  color: var(--auth-light-sub); font-size: 12.5px; font-weight: 500; cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.ent-l-tab:hover { color: var(--auth-light-ink); }
+.ent-l-tab.active { background: var(--auth-light-bg); color: var(--auth-light-ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.ent-l-chk-wrap {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--auth-light-ink); cursor: pointer; user-select: none;
+}
+.ent-l-chk-wrap input {
+  position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;
+}
+.ent-l-chk-box {
+  width: 16px; height: 16px; border-radius: 5px; flex-shrink: 0;
+  background: var(--auth-light-bg); border: 1.5px solid var(--auth-light-muted);
+  color: transparent; display: inline-flex; align-items: center; justify-content: center;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.ent-l-chk-wrap:hover .ent-l-chk-box { border-color: var(--auth-light-ink); }
+.ent-l-chk-wrap input:checked + .ent-l-chk-box {
+  background: var(--auth-light-link); border-color: var(--auth-light-link); color: #FFFFFF;
+}
+.ent-l-chk-wrap input:focus-visible + .ent-l-chk-box {
+  outline: 2px solid var(--auth-light-link); outline-offset: 2px;
+}
+.ent-l-err { font-size: 12px; color: #C83232; font-weight: 500; min-height: 16px; }
+.ent-l-warnbox {
+  padding: 10px 12px; border-radius: 10px; background: #FFF7E6; border: 1px solid #F3D9A4;
+  color: #8A5A00; font-size: 12px; line-height: 1.5;
+}
+.ent-l-safelist {
+  margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
+  font-size: 12.5px; color: var(--auth-light-sub); line-height: 1.55;
+}
+.ent-l-safelist strong { color: var(--auth-light-ink); font-weight: 600; }
+.ent-l-btn-danger {
+  height: 38px; padding: 0 18px; border-radius: 999px; border: none;
+  background: #C83232; color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background 140ms ease;
+}
+.ent-l-btn-danger:hover { background: #A92727; }
+@media (max-width: 900px) {
+  .list-head.tbl-orders.is-ent, .list-row.tbl-orders.is-ent { grid-template-columns: minmax(0, 1fr) 150px 96px; }
+  .list-head.tbl-orders.is-ent .col-op, .list-row.tbl-orders.is-ent .col-op { display: none; }
 }
 @media (max-width: 900px) {
   .list-head.tbl-orders, .list-row.tbl-orders { grid-template-columns: minmax(0, 1fr) 150px 96px; }
@@ -991,6 +1231,9 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
           <button type="button" class="ma-stat-row" data-kpi-tab="certs" id="stat-row-certs" hidden>
             <span>电子授权书</span><strong id="kpi-certs">0</strong>
           </button>
+          <button type="button" class="ma-stat-row" data-kpi-tab="members" id="stat-row-members" hidden>
+            <span>空间成员</span><strong id="kpi-members">0</strong>
+          </button>
           <button type="button" class="ma-stat-row" data-kpi-tab="orders" id="stat-row-orders">
             <span>订单记录</span><strong id="kpi-orders">0</strong>
           </button>
@@ -1010,6 +1253,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
             <button type="button" class="tb-tab" data-tab="concept">灵感 <span class="tb-tab-cnt" id="tab-cnt-2d">0</span></button>
             <button type="button" class="tb-tab" data-tab="certs" hidden>电子授权书 <span class="tb-tab-cnt" id="tab-cnt-certs">0</span></button>
             <button type="button" class="tb-tab" data-tab="orders" id="tab-orders">订单记录 <span class="tb-tab-cnt" id="tab-cnt-orders">0</span></button>
+            <button type="button" class="tb-tab" data-tab="members" id="tab-members" hidden>成员管理 <span class="tb-tab-cnt" id="tab-cnt-members">0</span><span class="tb-tab-dot" id="tab-dot-members" hidden aria-label="有待审批申请"></span></button>
           </div>
           <input id="ma-search" class="tb-search" type="text" placeholder="搜索作品、资产或工坊画布…" />
         </div>
@@ -1151,7 +1395,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
         </div>
         <div class="ent-l-ft">
           <button type="button" class="ent-l-btn-sec" id="ent-edit-cancel">取消</button>
-          <button type="submit" class="ent-l-btn-pri">保存展示信息</button>
+          <button type="submit" class="ent-l-btn-pri" id="ent-edit-save">保存展示信息</button>
         </div>
       </form>
     </div>
@@ -1229,6 +1473,91 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
       <div class="ent-l-ft">
         <button type="button" class="ent-l-btn-sec" id="ma-proj-cancel">取消</button>
         <button type="button" class="ent-l-btn-pri" id="ma-proj-save">提交变更申请</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invite Member Modal (formal white UI, matching enterprise governance modals) -->
+  <div class="prof-ov" id="mem-invite-ov" role="dialog" aria-modal="true" aria-labelledby="mem-inv-title">
+    <div class="ent-light-dlg">
+      <div class="ent-l-hd">
+        <div>
+          <div class="ent-l-kicker">
+            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-inv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-inv)"/></svg>
+            <span>PBRMAX · 企业空间成员</span>
+          </div>
+          <h2 class="ent-l-title" id="mem-inv-title">邀请成员加入空间</h2>
+          <p class="ent-l-sub">加入后共享企业资产、项目与积分。</p>
+        </div>
+        <button type="button" class="ent-l-x" id="mem-inv-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="ent-l-bd" id="mem-inv-bd">
+        <div class="ent-l-tabs" role="tablist">
+          <button type="button" class="ent-l-tab active" data-mem-inv-tab="direct" role="tab">账号邀请</button>
+          <button type="button" class="ent-l-tab" data-mem-inv-tab="link" role="tab">邀请链接</button>
+        </div>
+        <div id="mem-inv-cap-warn" class="ent-l-warnbox" hidden></div>
+        <div id="mem-inv-pane-direct" style="display:flex;flex-direction:column;gap:12px">
+          <div class="ent-l-fld"><label for="mi-name">姓名 *</label><input id="mi-name" class="ent-l-in" type="text" maxlength="20" placeholder="输入成员姓名" /></div>
+          <div class="ent-l-fld"><label for="mi-account">账号 *</label><input id="mi-account" class="ent-l-in" type="text" maxlength="64" placeholder="输入手机号或邮箱" /></div>
+          <div class="ent-l-fld">
+            <label>角色权限</label>
+            <div class="ent-l-radios" id="mi-access-radios" role="radiogroup" aria-label="角色权限">
+              <button type="button" class="ent-l-radio-card active" data-mi-access="member" role="radio" aria-checked="true">
+                <span class="ent-l-radio-dot" aria-hidden="true"></span>
+                <span><div class="ent-l-radio-t">成员</div><div class="ent-l-radio-d">采购、下载与共享企业已购资产</div></span>
+              </button>
+              <button type="button" class="ent-l-radio-card" data-mi-access="admin" role="radio" aria-checked="false">
+                <span class="ent-l-radio-dot" aria-hidden="true"></span>
+                <span><div class="ent-l-radio-t">管理员</div><div class="ent-l-radio-d">管理成员、项目、充值与开票</div></span>
+              </button>
+            </div>
+          </div>
+          <div class="ent-l-err" id="mi-err"></div>
+        </div>
+        <div id="mem-inv-pane-link" hidden style="display:flex;flex-direction:column;gap:12px">
+          <div class="ent-l-box">
+            <div style="font-size:12px;color:var(--auth-light-sub)">将链接发给同公司同事，登录或注册后将以「成员」身份加入当前企业空间。链接 7 天内有效。</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="mi-link-val" class="ent-l-in" type="text" readonly style="font-family:var(--mono);font-size:12px;flex:1" />
+              <button type="button" class="ent-l-btn-pri" id="mi-copy-link" style="height:36px;padding:0 16px;white-space:nowrap">复制链接</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px">
+              <label class="ent-l-chk-wrap">
+                <input id="mi-link-approval" type="checkbox" />
+                <span class="ent-l-chk-box" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                <span>通过链接加入需管理员二次审批</span>
+              </label>
+              <button type="button" class="ent-l-link" id="mi-reset-link">重置链接</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ent-l-ft" id="mem-inv-ft">
+        <button type="button" class="ent-l-btn-sec" id="mem-inv-cancel">取消</button>
+        <button type="button" class="ent-l-btn-pri" id="mem-inv-submit">发送邀请</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Confirm Modal (Remove / Transfer Ownership / Leave Workspace) -->
+  <div class="prof-ov" id="mem-confirm-ov" role="dialog" aria-modal="true" aria-labelledby="mem-cfm-title">
+    <div class="ent-light-dlg">
+      <div class="ent-l-hd">
+        <div>
+          <div class="ent-l-kicker">
+            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-cfm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-cfm)"/></svg>
+            <span>PBRMAX · 成员权限确认</span>
+          </div>
+          <h2 class="ent-l-title" id="mem-cfm-title">确认操作</h2>
+          <p class="ent-l-sub" id="mem-cfm-sub"></p>
+        </div>
+        <button type="button" class="ent-l-x" id="mem-cfm-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="ent-l-bd" id="mem-cfm-bd"></div>
+      <div class="ent-l-ft">
+        <button type="button" class="ent-l-btn-sec" id="mem-cfm-cancel">取消</button>
+        <button type="button" class="ent-l-btn-danger" id="mem-cfm-ok">确认</button>
       </div>
     </div>
   </div>
@@ -1410,11 +1739,16 @@ function openWorkshopWith(assetOrId) {
     try { return JSON.parse(localStorage.getItem(CERT_CHG_KEY) || '{}') || {}; } catch (_) { return {}; }
   }
   function openEntEditModal() {
+    var canEdit = canManageEnt();
     var ep = loadEntProfile();
     var ec = (window.PBRMAX_ENTERPRISE && window.PBRMAX_ENTERPRISE.getCert) ? window.PBRMAX_ENTERPRISE.getCert() : {};
     var crState = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
     var coName = ec.entityName || (crState && crState.enterpriseProfile && crState.enterpriseProfile.company) || '深空互动娱乐有限公司';
     var coCode = ec.creditCode || (crState && crState.enterpriseProfile && crState.enterpriseProfile.creditCode) || '91310104MA1FR8X29B';
+    var tEl = document.getElementById('ent-edit-title');
+    if (tEl) tEl.textContent = canEdit ? '企业资料与认证信息' : '企业主体信息';
+    var subEl = document.querySelector('#ent-edit-ov .ent-l-sub');
+    if (subEl) subEl.textContent = canEdit ? '认证主体与授权项目受锁定保护；如需更换主体，请走重新认证流程。' : '仅企业管理员可维护展示信息或发起主体变更。';
     document.getElementById('ent-ro-name').textContent = coName;
     document.getElementById('ent-ro-code').textContent = coCode;
     var certs = (window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.getCertificates) ? window.PBRMAX_CHECKOUT.getCertificates() : [];
@@ -1440,6 +1774,9 @@ function openWorkshopWith(assetOrId) {
     var pend = loadEntChangeReq();
     var pendEl = document.getElementById('ent-ro-pending');
     var openChgBtn = document.getElementById('ent-open-chg-btn');
+    var mgrProjsBtn = document.getElementById('ent-manage-projs-btn');
+    var saveBtn = document.getElementById('ent-edit-save');
+    var cancelBtn = document.getElementById('ent-edit-cancel');
     if (pendEl) {
       if (pend && pend.status === 'pending') {
         pendEl.hidden = false;
@@ -1448,7 +1785,17 @@ function openWorkshopWith(assetOrId) {
         pendEl.hidden = true;
       }
     }
-    if (openChgBtn) openChgBtn.textContent = (pend && pend.status === 'pending') ? '查看 / 重新提交认证 →' : '变更主体重新认证 →';
+    if (openChgBtn) {
+      openChgBtn.hidden = !canEdit;
+      openChgBtn.textContent = (pend && pend.status === 'pending') ? '查看 / 重新提交认证 →' : '变更主体重新认证 →';
+    }
+    if (mgrProjsBtn) mgrProjsBtn.hidden = !canEdit;
+    if (saveBtn) saveBtn.hidden = !canEdit;
+    if (cancelBtn) cancelBtn.textContent = canEdit ? '取消' : '关闭';
+    ['ee-intro', 'ee-city', 'ee-website', 'ee-email'].forEach(function (fid) {
+      var el = document.getElementById(fid);
+      if (el) el.readOnly = !canEdit;
+    });
     document.getElementById('ee-intro').value = ep.intro || '';
     document.getElementById('ee-city').value = ep.city || '';
     document.getElementById('ee-website').value = ep.website || '';
@@ -1458,6 +1805,12 @@ function openWorkshopWith(assetOrId) {
   function closeEntEditModal() {
     var ov = document.getElementById('ent-edit-ov');
     if (ov) ov.classList.remove('open');
+  }
+  function getEntRole() {
+    return (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getCurrentRole) ? window.PBRMAX_CREDITS.getCurrentRole() : 'admin';
+  }
+  function canManageEnt() {
+    return (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.canManageMembers) ? window.PBRMAX_CREDITS.canManageMembers() : true;
   }
   function openEditProfileModal() {
     if (getSpaceMode() === 'enterprise') {
@@ -1489,15 +1842,20 @@ function openWorkshopWith(assetOrId) {
     if (pTitle) pTitle.textContent = displayName;
     var isCreatorVerified = Boolean(!isEnt && window.PBRMAX_CREATOR && window.PBRMAX_CREATOR.isVerified());
     var editLbl = document.getElementById('ma-edit-prof-label');
-    if (editLbl) editLbl.textContent = isEnt ? '编辑企业资料' : '编辑个人资料';
+    var editBtnEl = document.getElementById('ma-edit-prof-btn');
+    var curEntRole = isEnt ? getEntRole() : 'admin';
+    var canEditEntProf = !isEnt || canManageEnt();
+    if (editLbl) editLbl.textContent = isEnt ? (canEditEntProf ? '编辑企业资料' : '查看企业主体') : '编辑个人资料';
+    if (editBtnEl) editBtnEl.style.display = '';
     document.title = isEnt ? '企业中心 · PBRMAX' : '个人中心 · PBRMAX';
     var badgeEl = document.getElementById('ma-space-badge');
     if (badgeEl) {
       badgeEl.style.color = '';
       badgeEl.style.borderColor = '';
       if (isEnt) {
+        var rLbl = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getRoleLabel) ? window.PBRMAX_CREDITS.getRoleLabel(curEntRole) : '管理员';
         badgeEl.className = 'ma-space-badge is-ent';
-        badgeEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="ent-shd-pill" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-pill)"/></svg><span>企业认证</span>';
+        badgeEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="ent-shd-pill" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L20 5.2V11.3C20 16.3 16.58 20.5 12 22C7.42 20.5 4 16.3 4 11.3V5.2L12 2Z" fill="url(#ent-shd-pill)"/></svg><span>企业认证 · ' + escHtml(rLbl) + '</span>';
       } else if (isCreatorVerified) {
         badgeEl.className = 'ma-space-badge is-creator';
         badgeEl.textContent = '认证创作者';
@@ -2109,7 +2467,9 @@ function openWorkshopWith(assetOrId) {
 
   function healSampleImg(src) {
     if (!src || typeof src !== 'string') return '';
-    return /^pbrmax_asset_samples\/images\/.+\.jpe?g$/i.test(src) ? src.replace(/\.jpe?g$/i, '.webp') : src;
+    if (/^pbrmax_asset_samples\/images\/.+\.jpe?g$/i.test(src)) return src.replace(/\.jpe?g$/i, '.webp');
+    if (/\/(MDCNT34QZK52|MDCNRD7NIP40)\.png$/i.test(src)) return src.replace(/\.png$/i, '.webp');
+    return src;
   }
   function thumbHtml(it, big) {
     var src = healSampleImg(it.image);
@@ -2129,16 +2489,27 @@ function openWorkshopWith(assetOrId) {
 
     var certTabBtn = document.querySelector('#ma-tabs [data-tab="certs"]');
     var certStatRow = document.getElementById('stat-row-certs');
+    var memTabBtn = document.getElementById('tab-members');
+    var memStatRow = document.getElementById('stat-row-members');
+    var memDotEl = document.getElementById('tab-dot-members');
     var mktTabBtn = document.getElementById('tab-mkt');
     var mktSep = document.getElementById('tab-sep-mkt');
     var mktStatRow = document.getElementById('stat-row-mkt');
     if (certTabBtn) certTabBtn.hidden = !isEnt;
     if (certStatRow) certStatRow.hidden = !isEnt;
+    if (memTabBtn) memTabBtn.hidden = !isEnt;
+    if (memStatRow) memStatRow.hidden = !isEnt;
     if (mktTabBtn) mktTabBtn.hidden = isEnt;
     if (mktSep) mktSep.hidden = isEnt;
     if (mktStatRow) mktStatRow.hidden = isEnt;
-    if (!isEnt && st.tab === 'certs') st.tab = 'market_works';
+    if (!isEnt && (st.tab === 'certs' || st.tab === 'members')) st.tab = 'market_works';
     if (isEnt && st.tab === 'market_works') st.tab = '3d';
+    var entWs = (isEnt && window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getWorkspace) ? window.PBRMAX_CREDITS.getWorkspace() : null;
+    var entRoleNow = isEnt ? getEntRole() : 'owner';
+    var isEntMemberRole = isEnt && entRoleNow === 'member';
+    if (memDotEl) {
+      memDotEl.hidden = !(isEnt && entWs && Array.isArray(entWs.pendingRequests) && entWs.pendingRequests.length > 0 && !isEntMemberRole);
+    }
 
     var ordersSec = document.getElementById('ma-orders-sec');
     var orders = [];
@@ -2164,15 +2535,16 @@ function openWorkshopWith(assetOrId) {
     var searchEl = document.getElementById('ma-search');
     if (searchEl) searchEl.hidden = (st.tab === 'market_works' && !myMarketWorks.length);
     var utilRow = document.getElementById('ma-util-row');
-    if (utilRow) utilRow.hidden = (st.tab === 'certs' || st.tab === 'orders' || st.tab === 'market_works');
+    if (utilRow) utilRow.hidden = (st.tab === 'certs' || st.tab === 'orders' || st.tab === 'members' || st.tab === 'market_works');
     var kindPillsEl = document.getElementById('ma-kind-pills');
     if (kindPillsEl && st.tab !== '3d') kindPillsEl.hidden = true;
     var viewSeg = document.getElementById('ma-view-seg');
-    if (viewSeg) viewSeg.style.display = (st.tab === 'projects' || st.tab === 'certs' || st.tab === 'orders' || st.tab === 'market_works') ? 'none' : '';
+    if (viewSeg) viewSeg.style.display = (st.tab === 'projects' || st.tab === 'certs' || st.tab === 'orders' || st.tab === 'members' || st.tab === 'market_works') ? 'none' : '';
     var newWsBtn = document.getElementById('ma-new-ws-btn');
     if (newWsBtn) newWsBtn.hidden = st.tab !== 'projects';
 
     var ledgerList = (crState && Array.isArray(crState.ledger)) ? crState.ledger : [];
+    var visibleLedgerList = isEntMemberRole ? ledgerList.filter(function (r) { return r && r.delta < 0; }) : ledgerList;
     var setText = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = String(val); };
     setText('kpi-mkt', myMarketWorks.length);
     setText('tab-cnt-mkt', myMarketWorks.length);
@@ -2184,8 +2556,10 @@ function openWorkshopWith(assetOrId) {
     setText('tab-cnt-2d', cnt2d);
     setText('kpi-certs', certs.length);
     setText('tab-cnt-certs', certs.length);
-    setText('kpi-orders', ledgerList.length);
-    setText('tab-cnt-orders', ledgerList.length);
+    setText('kpi-members', entWs && Array.isArray(entWs.members) ? entWs.members.length : 0);
+    setText('tab-cnt-members', entWs && Array.isArray(entWs.members) ? entWs.members.length : 0);
+    setText('kpi-orders', visibleLedgerList.length);
+    setText('tab-cnt-orders', visibleLedgerList.length);
 
     document.querySelectorAll('[data-kpi-tab]').forEach(function (c) {
       c.classList.toggle('active', c.getAttribute('data-kpi-tab') === st.tab);
@@ -2205,32 +2579,43 @@ function openWorkshopWith(assetOrId) {
       renderWorkshopProjectsTab(box);
       return;
     }
+    if (st.tab === 'members' && isEnt) {
+      syncBatchBar([]);
+      renderMembersTab(box, crState);
+      return;
+    }
     if (st.tab === 'orders') {
       syncBatchBar([]);
       var ordFilter = st.orderFilter || 'all';
+      if (isEntMemberRole) ordFilter = 'spend';
       var curLangOrd = '';
       try { curLangOrd = localStorage.getItem('pbrmax.lang.v1') || ''; } catch (_) {}
       var isIntlOrd = Boolean((crState && crState.region === 'intl') || curLangOrd === 'en' || curLangOrd === 'ja');
-      var ordItems = ledgerList.filter(function (row) {
-        if (ordFilter === 'topup' && !(row.delta > 0)) return false;
-        if (ordFilter === 'spend' && !(row.delta < 0)) return false;
+      var ordItems = visibleLedgerList.filter(function (row) {
+        if (!isEntMemberRole && ordFilter === 'topup' && !(row.delta > 0)) return false;
+        if (!isEntMemberRole && ordFilter === 'spend' && !(row.delta < 0)) return false;
         if (st.q) {
-          var h = (String(row.id || '') + ' ' + String(row.title || '') + ' ' + String(row.time || '')).toLowerCase();
+          var h = (String(row.id || '') + ' ' + String(row.title || '') + ' ' + String(row.time || '') + ' ' + String(row.operator || '')).toLowerCase();
           if (h.indexOf(st.q.toLowerCase()) === -1) return false;
         }
         return true;
       });
-      var ordPillHtml = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">' +
-        [['all', '全部订单 (' + ledgerList.length + ')'], ['topup', '积分充值 (' + ledgerList.filter(function (r) { return r.delta > 0; }).length + ')'], ['spend', '资产采购 (' + ledgerList.filter(function (r) { return r.delta < 0; }).length + ')']].map(function (p) {
-          var act = ordFilter === p[0];
-          return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + '" data-ord-filter="' + p[0] + '">' + p[1] + '</button>';
-        }).join('') +
-      '</div>';
+      var ordPillHtml = isEntMemberRole
+        ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap">' +
+            '<span class="ma-proj-pill active" style="cursor:default">企业采购记录 (' + visibleLedgerList.length + ')</span>' +
+            '<span style="font-size:12px;color:#7C7C7C">可查看团队全部已购记录便于同步协作；财务充值与开票仅管理员可见</span>' +
+          '</div>'
+        : '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">' +
+            [['all', '全部订单 (' + ledgerList.length + ')'], ['topup', '积分充值 (' + ledgerList.filter(function (r) { return r.delta > 0; }).length + ')'], ['spend', '资产采购 (' + ledgerList.filter(function (r) { return r.delta < 0; }).length + ')']].map(function (p) {
+              var act = ordFilter === p[0];
+              return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + '" data-ord-filter="' + p[0] + '">' + p[1] + '</button>';
+            }).join('') +
+          '</div>';
       if (!ordItems.length) {
         box.innerHTML = ordPillHtml + '<div style="padding:36px 20px;text-align:center;border:1px dashed var(--b-def);border-radius:12px;color:var(--t2);font-size:13px">暂无匹配的订单记录。</div>';
       } else {
         box.innerHTML = ordPillHtml + '<div class="list-wrap">' +
-          '<div class="list-head tbl-orders"><span>订单明细</span><span class="col-time">时间</span><span class="col-type">类型</span><span style="text-align:right">金额</span><span style="text-align:right">操作</span></div>' +
+          '<div class="list-head tbl-orders' + (isEnt ? ' is-ent' : '') + '"><span>订单明细</span>' + (isEnt ? '<span class="col-op">采购人</span>' : '') + '<span class="col-time">时间</span><span class="col-type">类型</span><span style="text-align:right">金额</span><span style="text-align:right">操作</span></div>' +
           ordItems.map(function (row) {
             var isTopup = row.delta > 0;
             var ordNo = 'ORD-' + String(row.id || '').replace(/^lg-/, '').toUpperCase();
@@ -2243,9 +2628,11 @@ function openWorkshopWith(assetOrId) {
             else if (row.cny) moneyTxt = isIntlOrd ? ('$' + (Math.round((Number(row.cny) / 7.2) * 100) / 100).toLocaleString('en-US') + ' USD') : ('¥' + Number(row.cny).toLocaleString('en-US'));
             var deltaTxt = (isTopup ? '+' : '') + Number(row.delta || 0).toLocaleString('en-US') + ' 积分';
             var actHtml = isTopup
-              ? (row.invoiced
-                  ? '<span class="tbl-status-ok">已申请开票</span>'
-                  : (moneyTxt ? '<button type="button" class="act-btn" data-ord-inv="' + String(row.id) + '">申请开票</button>' : '<span style="font-size:11.5px;color:var(--t3)">系统赠分</span>'))
+              ? (isEntMemberRole
+                  ? '<span style="font-size:11.5px;color:var(--t3)">—</span>'
+                  : (row.invoiced
+                      ? '<span class="tbl-status-ok">已申请开票</span>'
+                      : (moneyTxt ? '<button type="button" class="act-btn" data-ord-inv="' + String(row.id) + '">申请开票</button>' : '<span style="font-size:11.5px;color:var(--t3)">系统赠分</span>')))
               : (isEnt && certs.length ? '<button type="button" class="act-btn" data-ord-go-cert="1">查看授权书</button>' : '<span style="font-size:11.5px;color:var(--t3)">已完成</span>');
             var orderThumbHtml = '';
             if (isTopup) {
@@ -2264,11 +2651,19 @@ function openWorkshopWith(assetOrId) {
               var oThumbSrc = resolveAssetThumb(certFirst && certFirst.id, assetGuess, certFirst && certFirst.image);
               orderThumbHtml = buildTblThumbHtml(oThumbSrc, assetGuess, matchedCert && matchedCert.items && matchedCert.items.length > 1 ? matchedCert.items.length - 1 : 0);
             }
-            return '<div class="list-row tbl-orders' + (isTopup ? ' is-topup' : '') + '">' +
+            var entAdminMem = (entWs && Array.isArray(entWs.members)) ? entWs.members.find(function (mm) { return mm && mm.role === 'admin'; }) : null;
+            var opName = String(row.operator || (entAdminMem && entAdminMem.name) || '林蔚');
+            var opMemHit = (entWs && Array.isArray(entWs.members)) ? entWs.members.find(function (mm) { return mm && mm.name === opName; }) : null;
+            var opIsAdmin = Boolean(opMemHit && opMemHit.role === 'admin');
+            var opColHtml = isEnt
+              ? '<div class="col-op tbl-op" title="' + escHtml(opName) + '"><span class="tbl-op-av' + (opIsAdmin ? ' owner' : '') + '">' + escHtml(opName.slice(0, 1)) + '</span><span class="tbl-op-name">' + escHtml(opName) + '</span></div>'
+              : '';
+            return '<div class="list-row tbl-orders' + (isEnt ? ' is-ent' : '') + (isTopup ? ' is-topup' : '') + '">' +
               '<div class="row-main">' + orderThumbHtml + '<div style="min-width:0">' +
                 '<div class="row-title">' + String(row.title || '订单').replace(/</g,'&lt;') + '</div>' +
                 '<div class="row-meta" style="font-family:var(--mono);font-variant-numeric:tabular-nums">' + ordNo + (shortNote ? (' · ' + shortNote.replace(/</g,'&lt;')) : '') + '</div>' +
               '</div></div>' +
+              opColHtml +
               '<div class="col-time tbl-time">' + String(row.time || '').replace(/</g,'&lt;') + '</div>' +
               '<div class="col-type tbl-type">' + (isTopup ? '积分充值' : '资产采购') + '</div>' +
               '<div class="tbl-num">' +
@@ -2323,12 +2718,12 @@ function openWorkshopWith(assetOrId) {
             var safeP = escHtml(pn);
             return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + (isArch ? ' archived' : '') + '" data-cproj-f="' + safeP + '">' + safeP + (isArch ? ' · 已归档' : '') + ' (' + cntP + ')</button>';
           }).join('') +
-          '<button type="button" class="ma-proj-pill add" id="ma-add-proj-btn">＋ 新增项目</button>' +
+          (canManageEnt() ? '<button type="button" class="ma-proj-pill add" id="ma-add-proj-btn">＋ 新增项目</button>' : '') +
         '</div>' +
         (selProj
           ? '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
               '<button type="button" class="act-btn" id="ma-proj-export-btn">导出清单</button>' +
-              (selProjObj ? '<button type="button" class="act-btn" id="ma-proj-arch-btn">' + (selProjObj.status === 'archived' ? '恢复项目' : '归档项目') + '</button>' : '') +
+              (selProjObj && canManageEnt() ? '<button type="button" class="act-btn" id="ma-proj-arch-btn">' + (selProjObj.status === 'archived' ? '恢复项目' : '归档项目') + '</button>' : '') +
             '</div>'
           : '') +
       '</div>';
@@ -2378,6 +2773,7 @@ function openWorkshopWith(assetOrId) {
                   if (chgReq && chgReq.status === 'pending') {
                     return '<button type="button" class="act-btn" data-cert-chg-pending="' + c.id + '" style="color:#2FB1FF">变更审核中</button>';
                   }
+                  if (!canManageEnt()) return '';
                   return '<button type="button" class="act-btn" data-cert-proj="' + c.id + '">申请变更项目</button>';
                 })() +
                 '<button type="button" class="act-btn ws" data-cert-view="' + c.id + '">' + (isBom ? '查看场景授权书' : '查看授权书') + '</button>' +
@@ -2428,8 +2824,13 @@ function openWorkshopWith(assetOrId) {
       if (archBtn && selProjObj && window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.setEnterpriseProjectStatus) {
         archBtn.onclick = function () {
           var nextSt = selProjObj.status === 'archived' ? 'active' : 'archived';
+          var activeBefore = allProjs.filter(function (p) { return p.status !== 'archived'; }).length;
           window.PBRMAX_CHECKOUT.setEnterpriseProjectStatus(selProjObj.id || selProjObj.name, nextSt);
-          toast(nextSt === 'archived' ? ('已归档项目「' + selProjObj.name + '」（结账不再出现，历史电子授权书仍可查）') : ('已恢复项目「' + selProjObj.name + '」'));
+          if (nextSt === 'archived' && activeBefore <= 1) {
+            toast('已归档项目「' + selProjObj.name + '」——当前已无活跃商用项目，成员采购前请先新建或恢复项目');
+          } else {
+            toast(nextSt === 'archived' ? ('已归档项目「' + selProjObj.name + '」（结账不再出现，历史电子授权书仍可查）') : ('已恢复项目「' + selProjObj.name + '」'));
+          }
           render();
         };
       }
@@ -2461,7 +2862,7 @@ function openWorkshopWith(assetOrId) {
             var act = st.assetProjFilter === p.name;
             return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + '" data-aproj-f="' + escHtml(p.name) + '">' + escHtml(p.name) + '</button>';
           }).join('') +
-          '<button type="button" class="ma-proj-pill add" id="ma-asset-add-proj-btn">＋ 新增项目</button>' +
+          (canManageEnt() ? '<button type="button" class="ma-proj-pill add" id="ma-asset-add-proj-btn">＋ 新增项目</button>' : '') +
         '</div>' +
       '</div>';
     }
@@ -3008,14 +3409,438 @@ function openWorkshopWith(assetOrId) {
       });
     }
   }
+  var memInviteTab = 'direct';
+  var memInviteAccess = 'member';
+  var memConfirmState = null;
+  var memDdOpenId = null;
+  var memDdTriggerEl = null;
+
+  function memberAccessLabel(m) {
+    if (!m) return '成员';
+    return (m.role === 'admin' || m.role === 'owner') ? '管理员' : '成员';
+  }
+
+  function ensureMemDdPop() {
+    var pop = document.getElementById('mem-dd-pop');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'mem-dd-pop';
+      pop.className = 'mem-dd-pop';
+      pop.setAttribute('role', 'menu');
+      pop.hidden = true;
+      document.body.appendChild(pop);
+      pop.addEventListener('click', function (e) { e.stopPropagation(); });
+    }
+    return pop;
+  }
+
+  function closeMemDd() {
+    var pop = document.getElementById('mem-dd-pop');
+    if (pop) {
+      pop.classList.remove('open');
+      setTimeout(function () { if (!memDdOpenId) pop.hidden = true; }, 160);
+    }
+    if (memDdTriggerEl) {
+      memDdTriggerEl.setAttribute('aria-expanded', 'false');
+      memDdTriggerEl = null;
+    }
+    memDdOpenId = null;
+  }
+
+  function openMemDd(member, triggerEl) {
+    var api = window.PBRMAX_CREDITS;
+    if (!api || !member || !triggerEl) return;
+    if (memDdOpenId === member.id) { closeMemDd(); return; }
+    closeMemDd();
+    var ws = api.getWorkspace();
+    var members = Array.isArray(ws.members) ? ws.members : [];
+    var adminCount = members.filter(function (m) { return m && m.role === 'admin'; }).length;
+    var curMem = api.getCurrentMember();
+    var curRole = curMem.role === 'admin' ? 'admin' : 'member';
+    var isAdmin = curRole === 'admin';
+    var isSelf = member.id === curMem.id;
+    var isTargetAdmin = member.role === 'admin';
+    var isLastAdmin = isTargetAdmin && adminCount <= 1;
+    var checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+    var items = [];
+
+    if (isAdmin && !isSelf) {
+      items.push({ key: 'set_admin', title: '管理员', desc: '管理成员、项目、充值与开票', active: isTargetAdmin });
+      items.push({ key: 'set_member', title: '成员', desc: '采购、下载与共享企业已购资产', active: !isTargetAdmin });
+      items.push({ div: true });
+      items.push({ key: 'remove', title: '移除成员', danger: true });
+    } else if (isSelf && !isLastAdmin) {
+      if (isAdmin) {
+        items.push({ key: 'set_member', title: '降为成员', desc: '保留采购与下载，放弃管理权限' });
+        items.push({ div: true });
+      }
+      items.push({ key: 'leave', title: '退出企业空间', danger: true });
+    }
+    if (!items.length) return;
+
+    var pop = ensureMemDdPop();
+    pop.innerHTML = items.map(function (it) {
+      if (it.div) return '<div class="mem-dd-div"></div>';
+      return '<button type="button" class="mem-dd-opt' + (it.danger ? ' danger' : '') + '" role="menuitem" data-mdd-act="' + it.key + '">' +
+        '<span class="mem-dd-chk">' + (it.active ? checkSvg : '') + '</span>' +
+        '<span class="mem-dd-opt-b">' +
+          '<span class="mem-dd-opt-t">' + escHtml(it.title) + '</span>' +
+          (it.desc ? '<span class="mem-dd-opt-d">' + escHtml(it.desc) + '</span>' : '') +
+        '</span>' +
+      '</button>';
+    }).join('');
+
+    pop.hidden = false;
+    var rect = triggerEl.getBoundingClientRect();
+    var popW = 248;
+    var left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.right - popW));
+    pop.style.left = left + 'px';
+    var estH = pop.offsetHeight || 180;
+    var spaceBelow = window.innerHeight - rect.bottom - 12;
+    if (spaceBelow >= estH || spaceBelow >= rect.top - 12) {
+      pop.style.top = Math.max(12, Math.min(window.innerHeight - estH - 12, rect.bottom + 6)) + 'px';
+    } else {
+      pop.style.top = Math.max(12, rect.top - estH - 6) + 'px';
+    }
+    requestAnimationFrame(function () { pop.classList.add('open'); });
+    memDdOpenId = member.id;
+    memDdTriggerEl = triggerEl;
+    triggerEl.setAttribute('aria-expanded', 'true');
+
+    pop.querySelectorAll('[data-mdd-act]').forEach(function (btn) {
+      btn.onclick = function () {
+        var act = btn.getAttribute('data-mdd-act');
+        closeMemDd();
+        if (act === 'set_admin') {
+          var r1 = api.updateMemberAccess(member.id, { role: 'admin' });
+          if (r1 && r1.ok) { toast('已将「' + member.name + '」设为管理员'); render(); }
+        } else if (act === 'set_member') {
+          var r2 = api.updateMemberAccess(member.id, { role: 'member' });
+          if (r2 && r2.ok) { toast('已将「' + member.name + '」设为成员'); render(); }
+          else if (r2 && r2.reason === 'LAST_ADMIN') { toast('企业空间至少需保留 1 位管理员'); }
+        } else if (act === 'remove') {
+          openMemConfirmModal('remove', member);
+        } else if (act === 'leave') {
+          openMemConfirmModal('leave', member);
+        }
+      };
+    });
+  }
+
+  function renderMembersTab(box) {
+    closeMemDd();
+    var api = window.PBRMAX_CREDITS;
+    if (!api || !api.getWorkspace) {
+      box.innerHTML = '<div style="padding:36px;text-align:center;color:var(--t2);font-size:13px">暂未加载企业成员模块。</div>';
+      return;
+    }
+    var ws = api.getWorkspace();
+    var curMem = api.getCurrentMember();
+    var curRole = curMem.role === 'admin' ? 'admin' : 'member';
+    var canMgr = curRole === 'admin';
+    var members = Array.isArray(ws.members) ? ws.members : [];
+    var adminCount = members.filter(function (m) { return m && m.role === 'admin'; }).length;
+    var pending = Array.isArray(ws.pendingRequests) ? ws.pendingRequests : [];
+    var seatLimit = ws.seatLimit || 5;
+    var isFull = members.length >= seatLimit;
+    var q = String(st.q || '').trim().toLowerCase();
+    var filtered = members.filter(function (m) {
+      if (!q) return true;
+      return (String(m.name || '') + ' ' + String(m.account || '') + ' ' + String(m.email || '')).toLowerCase().indexOf(q) !== -1;
+    });
+
+    var repByRole = {
+      admin: members.find(function (m) { return m.role === 'admin'; }),
+      member: members.find(function (m) { return m.role === 'member'; })
+    };
+    var roleLblFn = api.getRoleLabel || function (r) { return r === 'admin' ? '管理员' : '成员'; };
+    var demoBarHtml = '<div class="mem-demo-bar" role="group" aria-label="演示角色视角">' +
+      '<span class="mem-demo-lbl">演示视角</span>' +
+      [['admin', '管理员'], ['member', '成员']].map(function (pair) {
+        var rKey = pair[0], rTxt = pair[1], rep = repByRole[rKey];
+        var act = curRole === rKey;
+        return '<button type="button" class="mem-demo-btn' + (act ? ' active' : '') + '" data-demo-role="' + rKey + '"' + (rep ? (' data-demo-mid="' + escHtml(rep.id) + '"') : ' disabled title="当前空间暂无该角色成员"') + '>' + rTxt + '</button>';
+      }).join('') +
+    '</div>';
+
+    var topBarHtml = '<div class="mem-bar">' +
+      '<div class="mem-bar-l">' +
+        '<span class="mem-seat-txt">席位 <strong>' + members.length + ' / ' + seatLimit + '</strong> 名成员</span>' +
+        (isFull ? '<span class="mem-seat-full">已达默认上限 · 如需扩容请联系商务</span>' : '') +
+        demoBarHtml +
+      '</div>' +
+      '<div class="mem-bar-r">' +
+        (canMgr ? '<button type="button" class="btn-p" id="mem-open-invite-btn" style="height:34px;padding:0 16px">＋ 邀请成员</button>' : '') +
+      '</div>' +
+    '</div>';
+
+    var pendingHtml = '';
+    if (canMgr && pending.length) {
+      pendingHtml = '<div class="mem-pending-box">' +
+        '<div class="mem-pending-hd"><span>待审批加入申请 · ' + pending.length + '</span><span style="font-weight:400;color:#8A8A8A">来自企业认证防重或邀请链接</span></div>' +
+        pending.map(function (req) {
+          return '<div class="mem-pending-row">' +
+            '<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">' +
+              '<span class="mem-av">' + escHtml(String(req.name || '?').slice(0, 1)) + '</span>' +
+              '<div style="min-width:0">' +
+                '<div style="font-size:13.5px;font-weight:600;color:#FFFFFF">' + escHtml(req.name) + ' <span style="font-family:var(--mono);font-size:11.5px;font-weight:400;color:#8A8A8A;margin-left:6px">' + escHtml(req.account) + '</span></div>' +
+                '<div style="font-size:12px;color:#9A9A9A;margin-top:2px">' + escHtml(req.note || '申请加入企业空间') + ' · ' + escHtml(req.submittedAt || '') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">' +
+              '<button type="button" class="mem-act-btn" data-req-reject="' + escHtml(req.id) + '">拒绝</button>' +
+              '<button type="button" class="mem-act-btn pri" data-req-approve="' + escHtml(req.id) + '">通过加入</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+    }
+
+    var chevSvg = '<svg class="mem-dd-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    var listHtml = '<div class="mem-list">' +
+      (filtered.length ? filtered.map(function (m) {
+        var isSelf = m.id === curMem.id;
+        var isAdm = m.role === 'admin';
+        var isSoleAdm = isAdm && adminCount <= 1;
+        var hasMenu = (canMgr && !isSelf) || (isSelf && !isSoleAdm);
+        var lbl = isSoleAdm ? '唯一管理员' : memberAccessLabel(m);
+        var rightHtml = hasMenu
+          ? '<button type="button" class="mem-dd-btn" data-mem-dd="' + escHtml(m.id) + '" aria-haspopup="menu" aria-expanded="false"><span>' + escHtml(lbl) + '</span>' + chevSvg + '</button>'
+          : '<span class="mem-role-static' + (isAdm ? ' owner' : '') + '">' + escHtml(lbl) + '</span>';
+        return '<div class="mem-row">' +
+          '<div class="mem-row-l">' +
+            '<span class="mem-av' + (isAdm ? ' owner' : '') + '">' + escHtml(String(m.name || '?').slice(0, 1)) + '</span>' +
+            '<div class="mem-row-info">' +
+              '<div class="mem-row-name"><span>' + escHtml(m.name) + '</span>' + (isSelf ? '<span class="mem-row-you">（当前）</span>' : '') + '</div>' +
+              '<div class="mem-row-sub">' + escHtml(m.account || m.email || '—') + (m.joinedAt ? (' · 加入于 ' + escHtml(m.joinedAt)) : '') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mem-row-r">' + rightHtml + '</div>' +
+        '</div>';
+      }).join('') : '<div style="padding:32px 16px;text-align:center;color:var(--t2);font-size:13px">未找到匹配的成员。</div>') +
+    '</div>';
+
+    var footNoteHtml = '<div style="margin-top:12px;font-size:12px;color:#7C7C7C;line-height:1.55">两层角色：管理员与成员均可直接使用企业积分采购并下载已购资产；管理员额外负责成员、商用项目、充值与开票。每个企业空间至少需保留 1 位管理员，所有资产与授权书均绑定在空间上。</div>';
+
+    box.innerHTML = topBarHtml + pendingHtml + listHtml + footNoteHtml;
+
+    box.querySelectorAll('[data-demo-mid]').forEach(function (b) {
+      b.onclick = function () {
+        var mid = b.getAttribute('data-demo-mid');
+        var picked = api.setCurrentMember(mid);
+        if (picked) {
+          toast('已切换演示视角：' + picked.name + '（' + roleLblFn(picked.role) + '）');
+          render();
+        }
+      };
+    });
+    var invBtn = document.getElementById('mem-open-invite-btn');
+    if (invBtn) invBtn.onclick = openMemInviteModal;
+    box.querySelectorAll('[data-req-approve]').forEach(function (b) {
+      b.onclick = function () {
+        var res = api.handleJoinRequest(b.getAttribute('data-req-approve'), true);
+        if (res && res.ok) {
+          toast('已同意「' + res.member.name + '」加入企业空间');
+          render();
+        } else if (res && res.reason === 'SEAT_LIMIT') {
+          toast('已达当前 ' + (res.seatLimit || 5) + ' 名成员上限，请先移除闲置成员或联系商务扩容');
+        }
+      };
+    });
+    box.querySelectorAll('[data-req-reject]').forEach(function (b) {
+      b.onclick = function () {
+        var res = api.handleJoinRequest(b.getAttribute('data-req-reject'), false);
+        if (res && res.ok) {
+          toast('已拒绝「' + res.request.name + '」的加入申请');
+          render();
+        }
+      };
+    });
+    box.querySelectorAll('[data-mem-dd]').forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        var mid = btn.getAttribute('data-mem-dd');
+        var m = members.find(function (x) { return x && x.id === mid; });
+        if (m) openMemDd(m, btn);
+      };
+    });
+  }
+
+  function syncMemInviteModal() {
+    var api = window.PBRMAX_CREDITS;
+    if (!api || !api.getWorkspace) return;
+    var ws = api.getWorkspace();
+    var isFull = ws.members.length >= (ws.seatLimit || 5);
+    var warn = document.getElementById('mem-inv-cap-warn');
+    if (warn) {
+      warn.hidden = !isFull;
+      warn.textContent = '当前企业空间已满 ' + ws.members.length + ' / ' + (ws.seatLimit || 5) + ' 名成员上限。如需继续添加，请先移除闲置成员或联系商务扩容席位。';
+    }
+    document.querySelectorAll('[data-mi-access]').forEach(function (card) {
+      var act = card.getAttribute('data-mi-access') === memInviteAccess;
+      card.classList.toggle('active', act);
+      card.setAttribute('aria-checked', String(act));
+    });
+    var linkInput = document.getElementById('mi-link-val');
+    if (linkInput) linkInput.value = 'https://pbrmax.cn/invite/' + (ws.inviteLinkToken || 'ENT-DSK-9F4A2C');
+    var appCb = document.getElementById('mi-link-approval');
+    if (appCb) appCb.checked = Boolean(ws.inviteRequireApproval);
+    document.querySelectorAll('[data-mem-inv-tab]').forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-mem-inv-tab') === memInviteTab);
+    });
+    var paneDirect = document.getElementById('mem-inv-pane-direct');
+    var paneLink = document.getElementById('mem-inv-pane-link');
+    var ft = document.getElementById('mem-inv-ft');
+    var subBtn = document.getElementById('mem-inv-submit');
+    if (paneDirect) paneDirect.hidden = memInviteTab !== 'direct';
+    if (paneLink) paneLink.hidden = memInviteTab !== 'link';
+    if (ft) ft.style.display = memInviteTab === 'direct' ? '' : 'none';
+    if (subBtn) subBtn.disabled = isFull;
+  }
+
+  function openMemInviteModal() {
+    memInviteTab = 'direct';
+    memInviteAccess = 'member';
+    var err = document.getElementById('mi-err'); if (err) err.textContent = '';
+    var nm = document.getElementById('mi-name'); if (nm) nm.value = '';
+    var ac = document.getElementById('mi-account'); if (ac) ac.value = '';
+    syncMemInviteModal();
+    var ov = document.getElementById('mem-invite-ov');
+    if (ov) ov.classList.add('open');
+    setTimeout(function () { if (nm) nm.focus(); }, 30);
+  }
+  function closeMemInviteModal() {
+    var ov = document.getElementById('mem-invite-ov');
+    if (ov) ov.classList.remove('open');
+  }
+
+  function openMemConfirmModal(action, member) {
+    memConfirmState = { action: action, member: member };
+    var tEl = document.getElementById('mem-cfm-title');
+    var sEl = document.getElementById('mem-cfm-sub');
+    var bEl = document.getElementById('mem-cfm-bd');
+    var okBtn = document.getElementById('mem-cfm-ok');
+    if (action === 'remove') {
+      if (tEl) tEl.textContent = '移除成员「' + member.name + '」';
+      if (sEl) sEl.textContent = '移除后立即生效，请确认以下影响范围：';
+      if (bEl) bEl.innerHTML = '<ul class="ent-l-safelist">' +
+        '<li>该成员将<strong>立即失去</strong>当前企业空间的资产下载、授权书查看与项目访问权限；</li>' +
+        '<li>该成员在企业空间内创建的 <strong>MCP 密钥将自动停用</strong>，防止离职后继续调用接口；</li>' +
+        '<li><strong>个人账号与个人空间资产不受影响</strong>，企业历史订单、项目与已购资产均保留在企业空间。</li>' +
+      '</ul>';
+      if (okBtn) { okBtn.textContent = '确认移除'; okBtn.className = 'ent-l-btn-danger'; }
+    } else {
+      if (tEl) tEl.textContent = '退出当前企业空间';
+      if (sEl) tEl.textContent = '退出后将自动切回你的个人空间。';
+      if (bEl) bEl.innerHTML = '<ul class="ent-l-safelist">' +
+        '<li>你将立即失去企业空间已购资产的下载与项目访问权；</li>' +
+        '<li>你在企业空间内创建的 <strong>MCP 密钥将自动停用</strong>；</li>' +
+        '<li>个人账号、个人积分与个人已购资产<strong>完全保留</strong>。</li>' +
+      '</ul>';
+      if (okBtn) { okBtn.textContent = '确认退出'; okBtn.className = 'ent-l-btn-danger'; }
+    }
+    var ov = document.getElementById('mem-confirm-ov');
+    if (ov) ov.classList.add('open');
+  }
+  function closeMemConfirmModal() {
+    memConfirmState = null;
+    var ov = document.getElementById('mem-confirm-ov');
+    if (ov) ov.classList.remove('open');
+  }
+
   var entMgrBtn = document.getElementById('ent-manage-projs-btn');
   if (entMgrBtn) entMgrBtn.onclick = function () {
     closeEntEditModal();
     st.tab = 'certs';
     render();
   };
+  var memInvOv = document.getElementById('mem-invite-ov');
+  if (memInvOv) {
+    memInvOv.onclick = function (e) { if (e.target === memInvOv) closeMemInviteModal(); };
+    document.getElementById('mem-inv-close').onclick = closeMemInviteModal;
+    document.getElementById('mem-inv-cancel').onclick = closeMemInviteModal;
+    memInvOv.querySelectorAll('[data-mem-inv-tab]').forEach(function (t) {
+      t.onclick = function () { memInviteTab = t.getAttribute('data-mem-inv-tab'); syncMemInviteModal(); };
+    });
+    memInvOv.querySelectorAll('[data-mi-access]').forEach(function (card) {
+      card.onclick = function () {
+        memInviteAccess = card.getAttribute('data-mi-access') || 'member';
+        syncMemInviteModal();
+      };
+    });
+    document.getElementById('mem-inv-submit').onclick = function () {
+      var api = window.PBRMAX_CREDITS;
+      var nm = String(document.getElementById('mi-name').value || '').trim();
+      var ac = String(document.getElementById('mi-account').value || '').trim();
+      var rl = memInviteAccess === 'admin' ? 'admin' : 'member';
+      var err = document.getElementById('mi-err');
+      if (!nm || !ac) { if (err) err.textContent = '请填写姓名与账号'; return; }
+      var res = api.inviteMember({ name: nm, account: ac, role: rl });
+      if (res && res.ok) {
+        closeMemInviteModal();
+        render();
+        toast('已邀请「' + res.member.name + '」加入企业空间');
+      } else if (res && res.reason === 'SEAT_LIMIT') {
+        if (err) err.textContent = '已达默认 ' + (res.seatLimit || 5) + ' 名成员上限，请联系商务扩容';
+      } else if (res && res.reason === 'DUPLICATE') {
+        if (err) err.textContent = '该账号已在企业空间中';
+      } else {
+        if (err) err.textContent = '邀请失败，请检查输入信息与当前角色权限';
+      }
+    };
+    document.getElementById('mi-copy-link').onclick = function () {
+      var val = document.getElementById('mi-link-val').value || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(function () { toast('已复制邀请链接（7 天有效）'); }).catch(function () { toast('请手动复制链接'); });
+      } else {
+        toast('已复制邀请链接（7 天有效）');
+      }
+    };
+    document.getElementById('mi-reset-link').onclick = function () {
+      var tok = window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.resetInviteLink();
+      if (tok) { syncMemInviteModal(); toast('已重置邀请链接，原链接已失效'); }
+    };
+    document.getElementById('mi-link-approval').onchange = function () {
+      if (window.PBRMAX_CREDITS) window.PBRMAX_CREDITS.setInviteRequireApproval(this.checked);
+      toast(this.checked ? '已开启：通过链接加入需管理员二次审批' : '已关闭：通过链接可直接加入企业空间');
+    };
+  }
+  var memCfmOv = document.getElementById('mem-confirm-ov');
+  if (memCfmOv) {
+    memCfmOv.onclick = function (e) { if (e.target === memCfmOv) closeMemConfirmModal(); };
+    document.getElementById('mem-cfm-close').onclick = closeMemConfirmModal;
+    document.getElementById('mem-cfm-cancel').onclick = closeMemConfirmModal;
+    document.getElementById('mem-cfm-ok').onclick = function () {
+      var api = window.PBRMAX_CREDITS;
+      if (!memConfirmState || !api) { closeMemConfirmModal(); return; }
+      var act = memConfirmState.action, tgt = memConfirmState.member;
+      closeMemConfirmModal();
+      if (act === 'remove') {
+        var r = api.removeMember(tgt.id);
+        if (r && r.ok) {
+          toast('已移除「' + tgt.name + '」' + (r.revokedKeys ? ('，并自动停用其 ' + r.revokedKeys + ' 个企业 MCP 密钥') : ''));
+          render();
+        } else if (r && r.reason === 'LAST_ADMIN') {
+          toast('企业空间至少需保留 1 位管理员');
+        }
+      } else if (act === 'leave') {
+        var lv = api.leaveWorkspace();
+        if (lv && lv.ok) {
+          toast('已退出企业空间并切回个人空间');
+          render();
+        } else if (lv && lv.reason === 'LAST_ADMIN') {
+          toast('你是当前唯一管理员，请先将其他成员设为管理员后再退出');
+        }
+      }
+    };
+  }
+  document.addEventListener('click', function () { if (memDdOpenId) closeMemDd(); });
+  window.addEventListener('scroll', function () { if (memDdOpenId) closeMemDd(); }, { passive: true });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && document.getElementById('ent-edit-ov') && document.getElementById('ent-edit-ov').classList.contains('open')) closeEntEditModal();
+    if (e.key === 'Escape' && memDdOpenId) closeMemDd();
+    else if (e.key === 'Escape' && document.getElementById('mem-confirm-ov') && document.getElementById('mem-confirm-ov').classList.contains('open')) closeMemConfirmModal();
+    else if (e.key === 'Escape' && document.getElementById('mem-invite-ov') && document.getElementById('mem-invite-ov').classList.contains('open')) closeMemInviteModal();
+    else if (e.key === 'Escape' && document.getElementById('ent-edit-ov') && document.getElementById('ent-edit-ov').classList.contains('open')) closeEntEditModal();
     else if (e.key === 'Escape' && document.getElementById('ma-proj-ov') && document.getElementById('ma-proj-ov').classList.contains('open')) closeProjectModal();
     else if (e.key === 'Escape' && document.getElementById('prof-edit-ov').classList.contains('open')) closeEditProfileModal();
     else if (e.key === 'Escape' && mcpShareState.open) closeMcpShare();
