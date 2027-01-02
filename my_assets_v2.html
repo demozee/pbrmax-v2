@@ -1540,7 +1540,7 @@ html, body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) t
     </div>
   </div>
 
-  <!-- Member Confirm Modal (Remove / Transfer Ownership / Leave Workspace) -->
+  <!-- Member Confirm Modal (Remove / Leave Workspace) -->
   <div class="prof-ov" id="mem-confirm-ov" role="dialog" aria-modal="true" aria-labelledby="mem-cfm-title">
     <div class="ent-light-dlg">
       <div class="ent-l-hd">
@@ -1832,7 +1832,7 @@ function openWorkshopWith(assetOrId) {
   function renderSelfSidebar(isEnt, crState) {
     var prof = loadSelfProfile();
     var displayName = isEnt
-      ? ((crState && crState.enterpriseProfile && crState.enterpriseProfile.company) || '青岚互娱工作室')
+      ? ((crState && crState.enterpriseProfile && crState.enterpriseProfile.company) || '深空互动娱乐有限公司')
       : (prof.name || ((crState && crState.personalProfile && crState.personalProfile.name) || '林蔚'));
     var avChar = document.getElementById('ma-av-char');
     if (avChar) avChar.textContent = displayName.slice(0, 1);
@@ -1871,6 +1871,8 @@ function openWorkshopWith(assetOrId) {
     if (socFollowers) socFollowers.hidden = Boolean(isEnt);
     if (socFollowing) socFollowing.hidden = Boolean(isEnt);
     var entProf = isEnt ? loadEntProfile() : null;
+    var covBtnEl = document.getElementById('ma-cover-btn');
+    if (covBtnEl) covBtnEl.hidden = Boolean(isEnt && !canManageEnt());
     var covImg = document.getElementById('ma-cover-img');
     if (covImg) {
       covImg.src = isEnt ? (entProf.cover || DEFAULT_SELF_PROF.cover) : (prof.cover || DEFAULT_SELF_PROF.cover);
@@ -2093,7 +2095,7 @@ function openWorkshopWith(assetOrId) {
           tool: mcpShareState.kind === 'project' ? 'sync_workshop_canvas' : 'sync_scene_pack',
           detail: (mcpShareState.kind === 'project' ? ('同步画布：' + mcpShareState.title) : ('同步 ' + cnt + ' 件 3D 资产')) + ' · ' + targetLabels[mcpShareState.target],
           status: 'ok',
-          statusText: '已同步',
+          statusText: '已复制指令',
           credits: '0'
         }, '*');
       } catch (_) {}
@@ -2849,15 +2851,14 @@ function openWorkshopWith(assetOrId) {
     var assetProjBarHtml = '';
     if (isEnt && st.tab === '3d' && window.PBRMAX_CHECKOUT && window.PBRMAX_CHECKOUT.getEnterpriseProjects) {
       var entActiveProjs = window.PBRMAX_CHECKOUT.getEnterpriseProjects({ includeArchived: false });
-      if (entActiveProjs.length) {
-        if (!st.assetProjFilter || !entActiveProjs.some(function (p) { return p.name === st.assetProjFilter; })) {
-          st.assetProjFilter = entActiveProjs[0].name;
-        }
-      } else {
+      var entAllProjs = window.PBRMAX_CHECKOUT.getEnterpriseProjects({ includeArchived: true });
+      if (st.assetProjFilter === undefined || st.assetProjFilter === null) st.assetProjFilter = '';
+      if (st.assetProjFilter && !entAllProjs.some(function (p) { return p.name === st.assetProjFilter; })) {
         st.assetProjFilter = '';
       }
       assetProjBarHtml = '<div class="ma-proj-bar" style="margin-bottom:14px">' +
         '<div class="ma-proj-pills">' +
+          '<button type="button" class="ma-proj-pill' + (!st.assetProjFilter ? ' active' : '') + '" data-aproj-f="">全部项目</button>' +
           entActiveProjs.map(function (p) {
             var act = st.assetProjFilter === p.name;
             return '<button type="button" class="ma-proj-pill' + (act ? ' active' : '') + '" data-aproj-f="' + escHtml(p.name) + '">' + escHtml(p.name) + '</button>';
@@ -3127,10 +3128,12 @@ function openWorkshopWith(assetOrId) {
     openCreatorEntry(true);
   };
   document.getElementById('ma-cover-btn').onclick = function () {
+    if (getSpaceMode() === 'enterprise' && !canManageEnt()) return;
     var fi = document.getElementById('ma-cover-file');
     if (fi) fi.click();
   };
   document.getElementById('ma-cover-file').onchange = function (e) {
+    if (getSpaceMode() === 'enterprise' && !canManageEnt()) return;
     var f = e.target.files && e.target.files[0];
     if (!f) return;
     var rd = new FileReader();
@@ -3182,7 +3185,7 @@ function openWorkshopWith(assetOrId) {
       return;
     }
     if (window.PBRMAX_EXPORT && window.PBRMAX_EXPORT.manifest) window.PBRMAX_EXPORT.manifest(chosen, cfg);
-    toast('已打包下载 ' + chosen.length + ' 件资产包（' + (cfg.name || '通用标准') + '）');
+    toast('已导出 ' + chosen.length + ' 件资产的下载配置清单（JSON · ' + (cfg.name || '通用标准') + '）');
   };
   var swWrapEl = document.getElementById('ma-sw-wrap');
   var swBtnEl = document.getElementById('ma-sel-sw');
@@ -3210,7 +3213,7 @@ function openWorkshopWith(assetOrId) {
             preset: cfg,
             onConfirm: function (sel) {
               if (window.PBRMAX_EXPORT && window.PBRMAX_EXPORT.manifest) window.PBRMAX_EXPORT.manifest(chosen, cfg, eng, sel);
-              toast('已将 ' + cnt + ' 件资产批量推送至 ' + eng + ' · 归属项目「' + sel.projectName + '」');
+              toast('已生成 ' + cnt + ' 件资产的 ' + eng + ' 桥接配置文件（JSON · 项目「' + sel.projectName + '」）');
             },
             onAddProject: function (projName, isNew) {
               var first = chosen[0];
@@ -3219,7 +3222,7 @@ function openWorkshopWith(assetOrId) {
           });
           return;
         }
-        toast('已将 ' + cnt + ' 件资产批量推送至 ' + eng);
+        toast('已生成 ' + cnt + ' 件资产的 ' + eng + ' 桥接配置文件（JSON），请在本地插件导入');
       };
     });
     document.addEventListener('click', function (e) {
@@ -3310,6 +3313,7 @@ function openWorkshopWith(assetOrId) {
     };
     document.getElementById('ent-edit-form').onsubmit = function (e) {
       e.preventDefault();
+      if (getSpaceMode() === 'enterprise' && !canManageEnt()) return;
       var ep = loadEntProfile();
       ep.intro = (document.getElementById('ee-intro').value || '').trim() || DEFAULT_ENT_PROF.intro;
       ep.city = (document.getElementById('ee-city').value || '').trim() || DEFAULT_ENT_PROF.city;
@@ -3374,10 +3378,23 @@ function openWorkshopWith(assetOrId) {
       if (txt) txt.textContent = '✓ 已上传：项目更名说明函_公章版.pdf';
       if (tag) tag.textContent = '已附带';
     };
+    document.getElementById('ma-proj-in').oninput = function () {
+      var errEl = document.getElementById('ma-proj-err');
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+    };
     document.getElementById('ma-proj-save').onclick = function () {
       var val = String(document.getElementById('ma-proj-in').value || '').trim();
-      if (!val) { toast('请输入变更后的商用项目名称'); return; }
-      if (!projModalDocAttached) { toast('请先上传项目更名说明函（点击虚线框可一键模拟附带）'); return; }
+      var errEl = document.getElementById('ma-proj-err');
+      if (!errEl) {
+        errEl = document.createElement('div');
+        errEl.id = 'ma-proj-err';
+        errEl.style.cssText = 'color:#FE6E6E;font-size:12px;margin-top:6px;font-weight:500';
+        var pi = document.getElementById('ma-proj-in');
+        if (pi && pi.parentNode) pi.parentNode.appendChild(errEl);
+      }
+      if (!val) { errEl.textContent = '请输入变更后的商用项目名称'; errEl.hidden = false; document.getElementById('ma-proj-in').focus(); return; }
+      if (!projModalDocAttached) { errEl.textContent = '请先上传项目更名说明函（点击虚线框可一键模拟附带）'; errEl.hidden = false; return; }
+      errEl.hidden = true;
       if (projModalCertId) {
         var map = loadCertChangeMap();
         map[projModalCertId] = {

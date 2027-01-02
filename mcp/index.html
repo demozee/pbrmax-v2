@@ -27,7 +27,7 @@
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 *, *::before, *::after { box-sizing: border-box; }
-:focus-visible { outline: 2px solid #2FB1FF; outline-offset: 2px; }
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 2px solid rgba(255,255,255,0.55); outline-offset: 2px; }
 html, body {
   margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: hidden;
   background: var(--bg); color: var(--t1);
@@ -1512,7 +1512,10 @@ a { color: inherit; }
   font-family: var(--mono);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 140ms;
 }
+.fuse-input:focus { border-color: rgba(255,255,255,0.34); }
 .fuse-presets { display: inline-flex; gap: 4px; }
 .fuse-preset {
   height: 28px;
@@ -2071,19 +2074,109 @@ a { color: inherit; }
     clearTimeout(el._tm);
     el._tm = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
+  function isEntMemberReadOnly() {
+    var sp = getSpace();
+    if (sp.mode !== 'enterprise') return false;
+    var cr = window.PBRMAX_CREDITS;
+    if (cr && cr.canManageMembers && !cr.canManageMembers()) return true;
+    return false;
+  }
   function getSpace() {
+    var cr = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
     if (state.spaceOverride === 'enterprise') {
-      return { mode: 'enterprise', label: '企业空间 · 幻境视觉', shortVal: 'enterprise · 幻境视觉' };
+      var coOv = (cr && cr.enterpriseProfile && cr.enterpriseProfile.company) || '深空互动娱乐有限公司';
+      return { mode: 'enterprise', label: '企业空间 · ' + coOv, shortVal: 'enterprise · ' + coOv };
     }
     if (state.spaceOverride === 'personal') {
-      return { mode: 'personal', label: '个人空间 · 林蔚', shortVal: 'personal · 林蔚' };
+      var pnOv = (cr && cr.personalProfile && cr.personalProfile.name) || '林蔚';
+      return { mode: 'personal', label: '个人空间 · ' + pnOv, shortVal: 'personal · ' + pnOv };
     }
-    var cr = (window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.getState) ? window.PBRMAX_CREDITS.getState() : null;
     if (cr && cr.accountType === 'enterprise') {
-      var co = (cr.enterpriseProfile && cr.enterpriseProfile.company) || '幻境视觉';
-      return { mode: 'enterprise', label: '企业空间 · ' + co, shortVal: 'enterprise · ' + co.slice(0, 8) };
+      var co = (cr.enterpriseProfile && cr.enterpriseProfile.company) || '深空互动娱乐有限公司';
+      return { mode: 'enterprise', label: '企业空间 · ' + co, shortVal: 'enterprise · ' + co };
     }
-    return { mode: 'enterprise', label: '企业空间 · 幻境视觉', shortVal: 'enterprise · 幻境视觉' };
+    var pn = (cr && cr.personalProfile && cr.personalProfile.name) || '林蔚';
+    return { mode: 'personal', label: '个人空间 · ' + pn, shortVal: 'personal · ' + pn };
+  }
+  function syncMcpDbFromStorage() {
+    try {
+      var raw = localStorage.getItem('pbrmax.mcp.v2');
+      if (!raw) return;
+      var db = JSON.parse(raw);
+      var sp = getSpace();
+      var bucket = db && db[sp.mode];
+      if (!bucket) return;
+      if (Array.isArray(bucket.tokens) && bucket.tokens.length) {
+        state.tokens = bucket.tokens.map(function (t) {
+          var maskedPfx = t.prefix && t.suffix && t.prefix.indexOf('••••') === -1
+            ? (t.prefix + '••••' + t.suffix)
+            : (t.prefix || (t.token ? (t.token.slice(0, 12) + '••••' + t.token.slice(-4)) : ''));
+          return {
+            id: t.id,
+            name: t.name || 'Agent 密钥',
+            prefix: maskedPfx,
+            raw: t.raw || t.token || (t.prefix && t.suffix ? (t.prefix + '••••' + t.suffix) : (t.prefix || '')),
+            scope: Array.isArray(t.scopes) ? t.scopes.join(' · ') : (t.scope || '检索 · 导入'),
+            lastUsed: t.status === 'paused' ? (t.revokedReason || '已停用') : (t.lastUsed || '近期'),
+            status: t.status || 'active',
+            _orig: Object.assign({}, t)
+          };
+        });
+      }
+      if (bucket.budget && typeof bucket.budget.singleLimit === 'number') state.singleLimit = bucket.budget.singleLimit;
+      if (bucket.budget && typeof bucket.budget.dailyLimit === 'number') state.dailyLimit = bucket.budget.dailyLimit;
+      if (bucket.budget && typeof bucket.budget.usedToday === 'number') state.dailyUsed = bucket.budget.usedToday;
+    } catch (_) {}
+  }
+  function persistMcpDbToStorage() {
+    try {
+      var sp = getSpace();
+      var raw = localStorage.getItem('pbrmax.mcp.v2');
+      var db = raw ? JSON.parse(raw) : {};
+      if (!db || typeof db !== 'object') db = {};
+      ['personal', 'enterprise'].forEach(function (k) {
+        if (!db[k] || typeof db[k] !== 'object') db[k] = { tokens: [], approvals: [], logs: [] };
+        if (!Array.isArray(db[k].tokens)) db[k].tokens = [];
+        if (!Array.isArray(db[k].approvals)) db[k].approvals = [];
+        if (!Array.isArray(db[k].logs)) db[k].logs = [];
+      });
+      var origById = {};
+      db[sp.mode].tokens.forEach(function (x) { if (x && x.id) origById[x.id] = x; });
+      db[sp.mode].tokens = state.tokens.map(function (t) {
+        var orig = (t && t.id && origById[t.id]) || (t && t._orig) || null;
+        var merged;
+        if (orig) {
+          merged = Object.assign({}, orig, {
+            id: t.id,
+            name: t.name || orig.name || 'Agent 密钥',
+            status: t.status || orig.status || 'active'
+          });
+        } else {
+          var keyStr = String(t.raw || t.prefix || '');
+          merged = {
+            id: t.id,
+            name: t.name || 'Agent 密钥',
+            prefix: keyStr.slice(0, 17),
+            suffix: keyStr.slice(-4),
+            scopes: ['assets:read', 'assets:download_owned', 'assets:purchase'],
+            perOrderCap: state.singleLimit,
+            dailyCap: state.dailyLimit,
+            usedToday: 0,
+            watermark: true,
+            status: t.status || 'active',
+            createdAt: new Date().toISOString().slice(0, 10)
+          };
+        }
+        delete merged._orig;
+        return merged;
+      });
+      db[sp.mode].budget = Object.assign({}, db[sp.mode].budget || {}, {
+        singleLimit: state.singleLimit,
+        dailyLimit: state.dailyLimit,
+        usedToday: state.dailyUsed
+      });
+      localStorage.setItem('pbrmax.mcp.v2', JSON.stringify(db));
+    } catch (_) {}
   }
 
   var state = {
@@ -3381,7 +3474,7 @@ a { color: inherit; }
     var tInfo = tgtMap[state.bomTarget] || tgtMap.ue5;
     var isEnt = sp.mode === 'enterprise';
     var licTitle = isEnt ? '单张场景级商业授权明细摘要' : '个人空间非商溯源明细摘要';
-    var licHolder = isEnt ? ('企业商业授权 · ' + (sp.label.split(' · ')[1] || '幻境视觉')) : (sp.label + '（非商业用途）');
+    var licHolder = isEnt ? ('企业商业授权 · ' + (sp.label.split(' · ')[1] || '深空互动娱乐有限公司')) : (sp.label + '（非商业用途）');
 
     document.querySelectorAll('#bom-target-seg [data-bom-target]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-bom-target') === state.bomTarget);
@@ -3492,9 +3585,12 @@ a { color: inherit; }
       else statusHtml = '<span class="audit-status-muted">免费调用</span>';
 
       var crHtml = r.credits > 0 ? ('<span class="num-y">' + r.credits + '</span> 积分') : '0 积分';
+      var readOnlyMem = isEntMemberReadOnly();
       var actsHtml = r.status === 'pending'
-        ? ('<button type="button" class="ttc-cta subtle" data-reject-id="' + r.id + '">拒绝</button>' +
-           '<button type="button" class="ttc-cta" data-approve-id="' + r.id + '">批准放行</button>')
+        ? (readOnlyMem
+          ? '<span class="audit-status-muted">等待企业管理员审批</span>'
+          : ('<button type="button" class="ttc-cta subtle" data-reject-id="' + r.id + '">拒绝</button>' +
+             '<button type="button" class="ttc-cta" data-approve-id="' + r.id + '">批准放行</button>'))
         : '';
 
       return '<div class="audit-item' + (isOpen ? ' open' : '') + '" data-audit-item="' + r.id + '">' +
@@ -3534,12 +3630,14 @@ a { color: inherit; }
     list.querySelectorAll('[data-approve-id]').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
+        if (isEntMemberReadOnly()) { toast('仅企业空间管理员可审批超限调用', false); return; }
         var id = b.getAttribute('data-approve-id');
         var item = state.auditLogs.find(function (x) { return x.id === id; });
         if (!item) return;
         item.status = 'approved';
         item.reason = '已人工审批放行';
         state.dailyUsed += item.credits;
+        persistMcpDbToStorage();
         renderConsoleTabs();
         renderTokensAndFuse();
         renderAuditLogs();
@@ -3549,11 +3647,13 @@ a { color: inherit; }
     list.querySelectorAll('[data-reject-id]').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
+        if (isEntMemberReadOnly()) { toast('仅企业空间管理员可拒绝超限调用', false); return; }
         var id = b.getAttribute('data-reject-id');
         var item = state.auditLogs.find(function (x) { return x.id === id; });
         if (!item) return;
         item.status = 'rejected';
         item.reason = '管理员已拒绝该次超限调用，未消耗空间积分';
+        persistMcpDbToStorage();
         renderConsoleTabs();
         renderAuditLogs();
         toast('已拒绝并拦截该次调用，未扣除积分', false);
@@ -3590,6 +3690,7 @@ a { color: inherit; }
     renderToolsVisibility();
   };
   document.getElementById('mcp-new-key-btn').onclick = function () {
+    if (isEntMemberReadOnly()) { toast('企业普通成员无权创建含扣分权限的密钥，请联系管理员', false); return; }
     var rand = Math.random().toString(16).slice(2, 6);
     var sp = getSpace();
     var pfx = 'pmx_' + (sp.mode === 'enterprise' ? 'ent' : 'per') + '_live_' + rand + '••••9e04';
@@ -3599,32 +3700,46 @@ a { color: inherit; }
       prefix: pfx,
       raw: 'pmx_' + (sp.mode === 'enterprise' ? 'ent' : 'per') + '_live_' + rand + '7f2a8c1b9e04',
       scope: '4 大标准工具 · 受当前预算安全阀约束',
-      lastUsed: '刚刚生成'
+      lastUsed: '刚刚生成',
+      status: 'active'
     });
+    persistMcpDbToStorage();
     renderTokensAndFuse();
     toast('已生成演示密钥（' + pfx + '）', true);
   };
   document.querySelectorAll('#fuse-single-presets [data-fs]').forEach(function (b) {
-    b.onclick = function () { state.singleLimit = Number(b.getAttribute('data-fs')); renderTokensAndFuse(); renderAuditLogs(); };
+    b.onclick = function () { if (isEntMemberReadOnly()) { toast('仅企业管理员可调整预算上限', false); return; } state.singleLimit = Number(b.getAttribute('data-fs')); renderTokensAndFuse(); renderAuditLogs(); };
   });
   document.querySelectorAll('#fuse-daily-presets [data-fd]').forEach(function (b) {
-    b.onclick = function () { state.dailyLimit = Number(b.getAttribute('data-fd')); renderTokensAndFuse(); renderAuditLogs(); };
+    b.onclick = function () { if (isEntMemberReadOnly()) { toast('仅企业管理员可调整预算上限', false); return; } state.dailyLimit = Number(b.getAttribute('data-fd')); renderTokensAndFuse(); renderAuditLogs(); };
   });
   document.getElementById('fuse-single-input').oninput = function (e) {
+    if (isEntMemberReadOnly()) { e.target.value = String(state.singleLimit); return; }
     var v = Math.max(0, Math.min(500, Number(e.target.value) || 0));
     state.singleLimit = v;
     renderTokensAndFuse();
     renderAuditLogs();
   };
   document.getElementById('fuse-daily-input').oninput = function (e) {
+    if (isEntMemberReadOnly()) { e.target.value = String(state.dailyLimit); return; }
     var v = Math.max(20, Math.min(5000, Number(e.target.value) || 20));
     state.dailyLimit = v;
     renderTokensAndFuse();
     renderAuditLogs();
   };
   document.getElementById('fuse-save-btn').onclick = function () {
+    if (isEntMemberReadOnly()) { toast('仅企业管理员可保存预算安全阀', false); return; }
+    persistMcpDbToStorage();
     toast('已保存安全阀：单次 ≤ ' + state.singleLimit + ' 积分静默放行，单日熔断 ' + state.dailyLimit + ' 积分', true);
   };
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'pbrmax.mcp.v2' || e.key === 'pbrmax.credits.v2') {
+      syncMcpDbFromStorage();
+      renderTokensAndFuse();
+      renderAuditLogs();
+    }
+  });
+  setTimeout(function () { syncMcpDbFromStorage(); renderTokensAndFuse(); renderAuditLogs(); }, 0);
   document.querySelectorAll('#audit-filter-seg [data-af]').forEach(function (b) {
     b.onclick = function () {
       state.auditFilter = b.getAttribute('data-af');

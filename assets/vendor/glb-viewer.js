@@ -221,14 +221,16 @@ export function mountGlbViewer(canvas, opts = {}) {
   );
 
   // Pointer & wheel interaction
+  let panX = 0, panY = 0, isPanning = false;
   function onDown(e) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 && e.button !== 2) return;
     dragging = true;
+    isPanning = e.button === 2 || e.shiftKey;
     userInteracted = true;
     lastX = e.clientX;
     lastY = e.clientY;
     canvas.setPointerCapture?.(e.pointerId);
-    canvas.style.cursor = 'grabbing';
+    canvas.style.cursor = isPanning ? 'move' : 'grabbing';
   }
   function onMove(e) {
     if (!dragging) return;
@@ -236,12 +238,18 @@ export function mountGlbViewer(canvas, opts = {}) {
     const dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
+    if (isPanning) {
+      panX = Math.max(-1.6, Math.min(1.6, panX - dx * 0.0028 * dist));
+      panY = Math.max(-1.6, Math.min(1.6, panY + dy * 0.0028 * dist));
+      return;
+    }
     targetYaw += dx * 0.009;
     targetPitch = Math.max(-1.15, Math.min(1.15, targetPitch + dy * 0.007));
   }
   function onUp(e) {
     if (!dragging) return;
     dragging = false;
+    isPanning = false;
     canvas.releasePointerCapture?.(e.pointerId);
     canvas.style.cursor = 'grab';
   }
@@ -254,9 +262,11 @@ export function mountGlbViewer(canvas, opts = {}) {
     targetYaw = typeof opts.initYaw === 'number' ? opts.initYaw : 0.45;
     targetPitch = typeof opts.initPitch === 'number' ? opts.initPitch : 0.16;
     targetDist = typeof opts.initDist === 'number' ? opts.initDist : 3.55;
+    panX = 0; panY = 0;
   }
 
   canvas.style.cursor = 'grab';
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
@@ -285,11 +295,11 @@ export function mountGlbViewer(canvas, opts = {}) {
 
     const cp = Math.cos(pitch);
     camera.position.set(
-      Math.sin(yaw) * cp * dist,
-      Math.sin(pitch) * dist + 0.05,
+      Math.sin(yaw) * cp * dist + panX,
+      Math.sin(pitch) * dist + 0.05 + panY,
       Math.cos(yaw) * cp * dist
     );
-    camera.lookAt(0, 0, 0);
+    camera.lookAt(panX, panY, 0);
 
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(tick);
@@ -397,7 +407,7 @@ export function mountMaterialSphere(canvas, opts = {}) {
   const normalTex = loadTex(opts.maps.normal, false);
   const roughTex = loadTex(opts.maps.roughness, false);
   const aoTex = loadTex(opts.maps.ao, false);
-  const dispTex = loadTex(opts.maps.disp, false);
+  const dispTex = loadTex(opts.maps.displacement || opts.maps.disp, false);
 
   const geom = new THREE.SphereGeometry(0.84, 128, 96);
   geom.setAttribute('uv2', new THREE.BufferAttribute(geom.attributes.uv.array, 2));

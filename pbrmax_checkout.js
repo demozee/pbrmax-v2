@@ -81,14 +81,6 @@
     }
   ];
 
-  function canEditCertificateProject(cert) {
-    if (!cert || cert.licenseType !== 'enterprise') return false;
-    if (cert.projectLocked) return false;
-    if ((cert.projectEditCount || 0) >= 1) return false;
-    if (cert.issuedTs && (Date.now() - cert.issuedTs) > 7 * 86400000) return false;
-    return true;
-  }
-
   function healSampleImg(src) {
     if (typeof src !== 'string') return '';
     if (/\/(MDCNT34QZK52|MDCNRD7NIP40)\.png$/i.test(src)) return src.replace(/\.png$/i, '.webp');
@@ -131,6 +123,7 @@
   function saveCart(arr, acct) {
     localStorage.setItem(cartKey(acct), JSON.stringify(arr));
     notifyCart(arr.length);
+    try { window.dispatchEvent(new CustomEvent('pbrmax:cart-changed', { detail: { count: arr.length, accountType: acct || activeAcct() } })); } catch (_) {}
   }
   function loadOwned(acct) {
     var mode = acct || activeAcct();
@@ -299,7 +292,7 @@
     return includeArchived ? list : list.filter(function (p) { return p.status !== 'archived'; });
   }
 
-  function addEnterpriseProject(input) {
+  function addEnterpriseProject(input, opts) {
     var name = String(typeof input === 'string' ? input : ((input && input.name) || '')).trim();
     var engine = String((input && typeof input === 'object' && input.engine) || '').trim();
     if (!name) return { ok: false, error: '请输入项目名称' };
@@ -307,6 +300,9 @@
     var existing = list.find(function (p) { return String(p.name).trim() === name; });
     if (existing) {
       if (existing.status === 'archived') {
+        if (!(opts && opts.internal) && activeAcct() === 'enterprise' && window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.canManageProjects && !window.PBRMAX_CREDITS.canManageProjects()) {
+          return { ok: false, error: '仅企业空间管理员可恢复已归档项目' };
+        }
         existing.status = 'active';
         if (engine) existing.engine = engine;
         localStorage.setItem(PROJ_KEY, JSON.stringify(list));
@@ -314,6 +310,9 @@
         return { ok: true, project: existing, reactivated: true };
       }
       return { ok: true, project: existing, existed: true };
+    }
+    if (!(opts && opts.internal) && activeAcct() === 'enterprise' && window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.canManageProjects && !window.PBRMAX_CREDITS.canManageProjects()) {
+      return { ok: false, error: '仅企业空间管理员可新建商用项目' };
     }
     var proj = {
       id: 'proj-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
@@ -452,10 +451,12 @@
     s.id = 'pbrmax-co-styles';
     s.textContent = [
       '.pco-ov{position:fixed;inset:0;z-index:99985;background:transparent;display:flex;justify-content:flex-end;font-family:"PingFang SC","Geist","Microsoft YaHei",system-ui,sans-serif;color:#FFFFFF;}',
+      '.pco-ov button:focus-visible,.pco-ov a:focus-visible,.pco-ov [role="button"]:focus-visible{outline:2px solid #2FB1FF;outline-offset:2px;}',
+      '.pco-ov.closing{pointer-events:none;}',
       '.pco-ov.center{z-index:99992;background:rgba(0,0,0,0.72);justify-content:center;align-items:center;padding:24px;}',
-      '@keyframes pcoSlideIn{from{transform:translate3d(100%,0,0);}to{transform:translate3d(0,0,0);}}',
-      '.pco-drawer{width:100%;max-width:460px;height:100%;background:var(--drawer-bg,#141414);border-left:none;display:flex;flex-direction:column;box-shadow:-20px 0 48px rgba(0,0,0,0.55);transform:translate3d(0,0,0);will-change:transform;contain:layout paint;animation:pcoSlideIn 220ms cubic-bezier(0.22,1,0.36,1);}',
-      '.pco-drawer.no-anim{animation:none !important;}',
+      '.pco-drawer{width:100%;max-width:460px;height:100%;background:var(--drawer-bg,#141414);border-left:none;display:flex;flex-direction:column;box-shadow:-20px 0 48px rgba(0,0,0,0.55);transform:translate3d(100%,0,0);will-change:transform;contain:layout paint;transition:transform 220ms cubic-bezier(0.22,1,0.36,1);}',
+      '.pco-ov.open .pco-drawer{transform:translate3d(0,0,0);}',
+      '.pco-drawer.no-anim{transition:none !important;}',
       '.pco-head{padding:18px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;}',
       '.pco-head-clear{border:none;background:transparent;padding:4px 6px;color:var(--ui-text-muted,rgba(255,255,255,0.50));font-size:12.5px;font-weight:500;cursor:pointer;transition:color 120ms;}',
       '.pco-head-clear:hover{color:var(--ui-text-1,#FFFFFF);}',
@@ -655,25 +656,67 @@
     checkoutProjErr = '';
   }
 
-  function closeDrawer(silent) {
+  var drawerCloseTimer = null;
+  function closeDrawer(silent, instant) {
+    var isSilent = silent === true;
     directBuyItem = null;
     resetCheckoutProjState();
+    if (!isSilent) notifyDrawer(false);
+    if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
     var el = document.getElementById('pbrmax-co-drawer-ov');
-    if (el) el.remove();
-    if (!silent) notifyDrawer(false);
+    if (!el) return;
+    if (instant) {
+      el.remove();
+      return;
+    }
+    var dr = el.querySelector('.pco-drawer');
+    if (dr) dr.classList.remove('no-anim');
+    el.classList.add('closing');
+    el.classList.remove('open');
+    var finishClose = function () {
+      if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
+      if (el.isConnected && el.classList.contains('closing')) el.remove();
+    };
+    if (dr) {
+      var onEnd = function (e) {
+        if (e.target !== dr || e.propertyName !== 'transform') return;
+        dr.removeEventListener('transitionend', onEnd);
+        finishClose();
+      };
+      dr.addEventListener('transitionend', onEnd);
+    }
+    drawerCloseTimer = setTimeout(finishClose, 260);
   }
 
   function closeModal() {
-    if (activeModalEscHandler) {
-      document.removeEventListener('keydown', activeModalEscHandler);
-      activeModalEscHandler = null;
-    }
     var el = document.getElementById('pbrmax-co-modal-ov');
     if (el) el.remove();
     notifyModal(false);
   }
 
+  function handleGlobalEsc(e) {
+    if (e.key !== 'Escape') return;
+    var modalOv = document.getElementById('pbrmax-co-modal-ov');
+    if (modalOv) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeModal();
+      return;
+    }
+    var drawerOv = document.getElementById('pbrmax-co-drawer-ov');
+    if (drawerOv && !drawerOv.classList.contains('closing')) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDrawer(false, false);
+    }
+  }
+  document.addEventListener('keydown', handleGlobalEsc, true);
+
   function openNewProjectModal(opts) {
+    if (activeAcct() === 'enterprise' && window.PBRMAX_CREDITS && window.PBRMAX_CREDITS.canManageProjects && !window.PBRMAX_CREDITS.canManageProjects()) {
+      toast('仅企业空间管理员可新建商用项目');
+      return;
+    }
     ensureStyles();
     closeModal();
     var shieldSvg = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="pco-np-shd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#pco-np-shd)"/></svg>';
@@ -707,13 +750,6 @@
     '</div>';
     document.body.appendChild(ov);
     notifyModal(true);
-    activeModalEscHandler = function (e) {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        closeModal();
-      }
-    };
-    document.addEventListener('keydown', activeModalEscHandler);
     var inp = ov.querySelector('#pco-np-name');
     var err = ov.querySelector('#pco-np-err');
     var form = ov.querySelector('#pco-np-form');
@@ -756,18 +792,29 @@
       directBuyItem = null;
       resetCheckoutProjState();
     }
+    if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
     var ov = document.getElementById('pbrmax-co-drawer-ov');
-    var alreadyOpen = Boolean(ov);
+    var alreadyOpen = Boolean(ov && ov.classList.contains('open'));
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'pbrmax-co-drawer-ov';
       ov.className = 'pco-ov';
-      ov.addEventListener('click', function (e) { if (e.target === ov) closeDrawer(); });
-      ov.innerHTML = '<div class="pco-drawer' + (instant ? ' no-anim' : '') + '" id="pbrmax-co-drawer"></div>';
+      ov.addEventListener('click', function (e) { if (e.target === ov) closeDrawer(false, false); });
+      ov.innerHTML = '<div class="pco-drawer' + (instant ? ' no-anim' : '') + '" id="pbrmax-co-drawer" role="dialog" aria-modal="true" aria-label="购物车与结算"></div>';
       document.body.appendChild(ov);
     } else {
-      var dr = ov.querySelector('.pco-drawer');
-      if (dr) dr.classList.toggle('no-anim', Boolean(instant || alreadyOpen));
+      ov.classList.remove('closing');
+    }
+    var dr = ov.querySelector('.pco-drawer');
+    if (instant) {
+      if (dr) dr.classList.add('no-anim');
+      ov.classList.add('open');
+      void ov.offsetWidth;
+      if (dr) dr.classList.remove('no-anim');
+    } else if (!alreadyOpen) {
+      if (dr) dr.classList.remove('no-anim');
+      void ov.offsetWidth;
+      ov.classList.add('open');
     }
     if (!silent) notifyDrawer(true);
     renderDrawer();
@@ -783,7 +830,7 @@
     var crStNow = crApi && crApi.getState ? crApi.getState() : null;
     var isEntNow = Boolean(crStNow && crStNow.accountType === 'enterprise');
     if (isEntNow && crApi && crApi.canPurchaseInEnterprise && !crApi.canPurchaseInEnterprise()) {
-      toast('当前账号未开启直接扣分采购权限，请加入选品车并导出清单发给管理员');
+      toast('当前账号未开启直接扣分采购权限，请加入购物车并导出清单发给管理员');
       return;
     }
     if (createNew) {
@@ -1041,7 +1088,7 @@
 
     box.innerHTML = headerHtml + tabsHtml + projFieldHtml + '<div class="pco-body">' + bodyHtml + '</div>' + footHtml;
 
-    box.querySelector('#pco-close').onclick = closeDrawer;
+    box.querySelector('#pco-close').onclick = function () { closeDrawer(false, false); };
     box.querySelectorAll('[data-pco-tab]').forEach(function (b) {
       b.onclick = function () {
         cartTab = b.getAttribute('data-pco-tab');
@@ -1122,7 +1169,7 @@
     var inqBtn = box.querySelector('#pco-inq-now');
     if (inqBtn) {
       inqBtn.onclick = function () {
-        closeDrawer();
+        closeDrawer(false, true);
         openIpInquiry(inqItems.slice(), true);
       };
     }
@@ -1210,7 +1257,7 @@
         if(!payBtn.isConnected)return;
         const latest=window.PBRMAX_CREDITS.getState();
         if(latest.accountType!==st.accountType){
-          closeDrawer();toast('空间已切换，请重新确认订单');return;
+          closeDrawer(false, true);toast('空间已切换，请重新确认订单');return;
         }
         if(isEnt && window.PBRMAX_CREDITS.canPurchaseInEnterprise && !window.PBRMAX_CREDITS.canPurchaseInEnterprise()){
           renderDrawer();toast('当前账号未开启直接扣分采购权限，请导出清单联系管理员结算');return;
@@ -1223,7 +1270,7 @@
         const owned=new Set(loadOwned().map(x=>x.id));
         if(!isAddProjDirect && current.some(x=>owned.has(x.id))){
           saveCart(cartNow.filter(x=>!owned.has(x.id)));
-          closeDrawer();toast('已拥有该资产，无需重复购买');return;
+          closeDrawer(false, true);toast('已拥有该资产，无需重复购买');return;
         }
         var certEligibleNow = calc.items.filter(function (x) { return !x.noCertificate; });
         var chosenProj = '';
@@ -1262,7 +1309,7 @@
           var noCertItems = calc.items.filter(function (x) { return Boolean(x.noCertificate); });
 
           if (isEnt && certEligible.length) {
-            addEnterpriseProject({ name: chosenProj, engine: checkoutNewProjEngine || 'UE5' });
+            addEnterpriseProject({ name: chosenProj, engine: '' }, { internal: true });
             var ep = latest.enterpriseProfile || {};
             var holderName = ep.company || '深空互动娱乐有限公司';
             var projectName = chosenProj;
@@ -1316,7 +1363,7 @@
           throw error;
         }
         var boundProjToast = chosenProj;
-        closeDrawer();
+        closeDrawer(false, true);
         var allNoCert = calc.items.every(function (x) { return Boolean(x.noCertificate); });
         toast(allNoCert
           ? ('已获取 ' + calc.items.length + ' 件含 AI 资产（按现状使用，不签发电子授权书），可在「我的资产」查看')
@@ -1519,45 +1566,54 @@
     var summaryLabel = list.length > 1
       ? (list.slice(0, 2).map(function (x) { return x.name; }).join('、') + ' 等 ' + list.length + ' 件')
       : (list[0] ? list[0].name : '大型实扫重器');
-    var st = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getState() : { enterpriseProfile: {}, personalProfile: {} };
+    var st = window.PBRMAX_CREDITS ? window.PBRMAX_CREDITS.getState() : { accountType: 'personal', enterpriseProfile: {}, personalProfile: {} };
+    var isEntSpace = st.accountType === 'enterprise';
     var firstItem = list[0] || {};
     var thumbSrc = healSampleImg(firstItem.image || '');
     var subMeta = list.length > 1
       ? ('共 ' + list.length + ' 件 IP 典藏 · ' + list.map(function (x) { return x.name; }).slice(0, 3).join('、'))
       : ([firstItem.id ? ('ID:' + firstItem.id) : '', firstItem.spec || '8K 16-bit 原始扫描 · 专属电子授权书'].filter(Boolean).join(' · '));
+    var prefillCo = isEntSpace ? ((st.enterpriseProfile && st.enterpriseProfile.company) || '') : '';
+    var prefillPhone = (st.personalProfile && st.personalProfile.phone) || '';
+    var prefillProj = isEntSpace ? ((st.enterpriseProfile && st.enterpriseProfile.activeProject) || '') : '';
     var ov = document.createElement('div');
     ov.id = 'pbrmax-co-modal-ov';
     ov.className = 'pco-ov center';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'pco-ip-title');
     ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
     ov.innerHTML = '<div class="pco-dlg">' +
       '<div class="pco-dlg-hd">' +
         '<div>' +
           '<div class="pco-cert-kicker"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ent-shd-ip" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#55C9FF"/><stop offset="100%" stop-color="#1594E8"/></linearGradient></defs><path d="M12 2L4.2 5.4v5.7c0 5.1 3.3 9.8 7.8 10.9 4.5-1.1 7.8-5.8 7.8-10.9V5.4L12 2z" fill="url(#ent-shd-ip)"/></svg><span>PBRMAX · IP 商用签约咨询</span></div>' +
-          '<h3 class="pco-dlg-title">IP 典藏 · 项目授权咨询</h3>' +
+          '<h3 class="pco-dlg-title" id="pco-ip-title">IP 典藏 · 项目授权咨询</h3>' +
         '</div>' +
         '<button type="button" class="pco-dlg-x" id="pco-ip-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
       '<div class="pco-dlg-asset">' +
-        '<div class="pco-dlg-thumb">' + (thumbSrc ? ('<img src="' + thumbSrc + '" alt="" onerror="this.style.display=\'none\'" />') : '<span style="color:#666;font-size:11px">IP</span>') + '</div>' +
+        '<div class="pco-dlg-thumb">' + (thumbSrc ? ('<img src="' + escHtml(thumbSrc) + '" alt="" onerror="this.style.display=\'none\'" />') : '<span style="color:#666;font-size:11px">IP</span>') + '</div>' +
         '<div class="pco-dlg-ameta">' +
-          '<div class="pco-dlg-aname">' + summaryLabel + '</div>' +
-          '<div class="pco-dlg-asub">' + subMeta + '</div>' +
+          '<div class="pco-dlg-aname">' + escHtml(summaryLabel) + '</div>' +
+          '<div class="pco-dlg-asub">' + escHtml(subMeta) + '</div>' +
         '</div>' +
       '</div>' +
       '<p class="pco-dlg-desc">彩塑、佛像与整栋古建等 IP 级资产采用按项目单独签约授权，交付全精度原始扫描数据与专属电子授权书。</p>' +
       '<div class="pco-dlg-grid2">' +
         '<div class="pco-dlg-fld">' +
-          '<div class="pco-dlg-lbl"><span>公司 / 工作室</span></div>' +
-          '<input class="pco-in" id="pco-ip-co" placeholder="例如：深空互动娱乐" value="' + ((st.enterpriseProfile && st.enterpriseProfile.company) || '') + '" />' +
+          '<div class="pco-dlg-lbl"><span>公司 / 工作室 *</span></div>' +
+          '<input class="pco-in" id="pco-ip-co" placeholder="例如：深空互动娱乐" value="' + escHtml(prefillCo) + '" />' +
+          '<div class="pco-np-err" id="pco-ip-co-err" hidden></div>' +
         '</div>' +
         '<div class="pco-dlg-fld">' +
-          '<div class="pco-dlg-lbl"><span>联系方式</span><span class="opt">手机 / 微信</span></div>' +
-          '<input class="pco-in" id="pco-ip-phone" placeholder="便于商务快速对接" value="' + ((st.personalProfile && st.personalProfile.phone) || '') + '" />' +
+          '<div class="pco-dlg-lbl"><span>联系方式 *</span><span class="opt">手机 / 微信</span></div>' +
+          '<input class="pco-in" id="pco-ip-phone" placeholder="便于商务快速对接" value="' + escHtml(prefillPhone) + '" />' +
+          '<div class="pco-np-err" id="pco-ip-phone-err" hidden></div>' +
         '</div>' +
       '</div>' +
       '<div class="pco-dlg-fld">' +
         '<div class="pco-dlg-lbl"><span>使用项目与周期</span><span class="opt">选填</span></div>' +
-        '<input class="pco-in" id="pco-ip-proj" placeholder="例如：唐代雨后废墟 / 预计 2027 Q2 上线" value="' + ((st.enterpriseProfile && st.enterpriseProfile.activeProject) || '') + '" />' +
+        '<input class="pco-in" id="pco-ip-proj" placeholder="例如：唐代雨后废墟 / 预计 2027 Q2 上线" value="' + escHtml(prefillProj) + '" />' +
       '</div>' +
       '<div class="pco-dlg-ft">' +
         '<span class="pco-dlg-hint">提交后 15 分钟内由专属商务对接报价</span>' +
@@ -1569,9 +1625,44 @@
     '</div>';
     document.body.appendChild(ov);
     notifyModal(true);
+    var coIn = ov.querySelector('#pco-ip-co');
+    var coErr = ov.querySelector('#pco-ip-co-err');
+    var phIn = ov.querySelector('#pco-ip-phone');
+    var phErr = ov.querySelector('#pco-ip-phone-err');
+    var projIn = ov.querySelector('#pco-ip-proj');
+    if (coIn) coIn.oninput = function () { if (coErr) { coErr.hidden = true; coErr.textContent = ''; } };
+    if (phIn) phIn.oninput = function () { if (phErr) { phErr.hidden = true; phErr.textContent = ''; } };
     ov.querySelector('#pco-ip-close').onclick = closeModal;
     ov.querySelector('#pco-ip-cancel').onclick = closeModal;
     ov.querySelector('#pco-ip-sub').onclick = function () {
+      var coVal = String((coIn && coIn.value) || '').trim();
+      var phVal = String((phIn && phIn.value) || '').trim();
+      var projVal = String((projIn && projIn.value) || '').trim();
+      var firstBad = null;
+      if (!coVal) {
+        if (coErr) { coErr.textContent = '请填写公司或工作室名称'; coErr.hidden = false; }
+        firstBad = firstBad || coIn;
+      }
+      if (!phVal) {
+        if (phErr) { phErr.textContent = '请填写手机或微信号'; phErr.hidden = false; }
+        firstBad = firstBad || phIn;
+      }
+      if (firstBad) { firstBad.focus(); return; }
+      try {
+        var inqRaw = localStorage.getItem('pbrmax.inquiries.v1');
+        var inqList = inqRaw ? JSON.parse(inqRaw) : [];
+        if (!Array.isArray(inqList)) inqList = [];
+        inqList.unshift({
+          id: 'inq-' + Date.now(),
+          createdAt: nowStr(),
+          accountType: st.accountType || 'personal',
+          company: coVal,
+          contact: phVal,
+          project: projVal,
+          items: list.map(function (x) { return { id: x.id, name: x.name }; })
+        });
+        localStorage.setItem('pbrmax.inquiries.v1', JSON.stringify(inqList.slice(0, 50)));
+      } catch (_) {}
       if (fromCart && list.length) {
         var ids = list.map(function (x) { return x.id; });
         saveCart(loadCart().filter(function (x) { return ids.indexOf(x.id) === -1; }));
@@ -1581,17 +1672,51 @@
     };
   }
 
+  function claimFreeAsset(asset, opts) {
+    if (!asset || !asset.id) return false;
+    var mode = activeAcct();
+    if (isOwned(asset.id, mode)) return true;
+    var isMarket = Boolean(opts && opts.isMarket);
+    var isAi = Boolean(opts && opts.isAi);
+    if (!isMarket && mode === 'personal') {
+      window.PBRMAX_CREDITS.claimDailyFree(asset.id);
+      recordOwnedItems([asset], { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
+      toast('已免费领取「' + asset.name + '」（个人非商业用途），可在「我的资产」查看');
+      return true;
+    }
+    var list = loadOwned(mode);
+    var entry = {
+      id: asset.id,
+      name: asset.name || asset.title || asset.id,
+      image: asset.image || '',
+      priceTier: asset.priceTier || 'l2',
+      tierLabel: isAi ? '社区市场 · 含 AI' : (asset.tierLabel || '社区原创'),
+      spec: asset.spec || '8K PBR',
+      typeZh: asset.typeZh || '3D 模型',
+      certId: '',
+      ownedAt: nowStr(),
+      licenseType: isAi ? 'ai_as_is' : mode,
+      projectName: mode === 'enterprise' ? (isAi ? '含 AI · 按现状使用' : '企业空间共享') : (isAi ? '含 AI · 按现状使用' : '个人非商业用途')
+    };
+    var idx = list.findIndex(function (x) { return x.id === asset.id; });
+    if (idx >= 0) list[idx] = Object.assign({}, list[idx], entry);
+    else list.unshift(entry);
+    saveOwned(list, mode);
+    toast(isAi
+      ? ('已免费领取「' + asset.name + '」（含 AI · 按现状使用，不签发电子授权书）')
+      : ('已免费领取「' + asset.name + '」，可在「我的资产」查看'));
+    return true;
+  }
+
   function claimDailyFreeAsset(asset) {
     if (!asset || activeAcct()!=='personal' || isOwned(asset.id)) return;
-    window.PBRMAX_CREDITS.claimDailyFree(asset.id);
-    recordOwnedItems([asset], { id: '', issuedAt: nowStr(), licenseType: 'personal', projectName: '个人非商业用途' });
-    toast('已免费领取「' + asset.name + '」（个人非商业用途），可在「我的资产」查看');
+    return claimFreeAsset(asset, { isMarket: false, isAi: false });
   }
 
   window.addEventListener('message', function (e) {
     var d = e.data || {};
     if (d.type === 'pbrmax-open-cart') openCart(false, Boolean(d.instant), Boolean(d.silent));
-    else if (d.type === 'pbrmax-close-cart') closeDrawer(Boolean(d.silent));
+    else if (d.type === 'pbrmax-close-cart') closeDrawer(Boolean(d.silent), Boolean(d.instant));
     else if (d.type === 'pbrmax-set-account-type') {
       directBuyItem = null;
       setTimeout(function () {
@@ -1652,38 +1777,28 @@
     return toClaim.length;
   }
 
-  function updateCertificateProject(certId, projectName) {
-    if (activeAcct() !== 'enterprise' || !certId || !projectName || !projectName.trim()) return null;
-    var certs = loadCerts(true);
-    var target = certs.find(function (c) { return c.id === certId; });
-    if (!target) return null;
-    if (!canEditCertificateProject(target)) {
-      toast('该授权书项目归属已锁定，如需立项更名请在企业中心提交变更申请审核');
-      return null;
-    }
-    target.projectName = projectName.trim();
-    target.projectEditCount = (target.projectEditCount || 0) + 1;
-    target.projectLocked = true;
-    target.projectEditedAt = nowStr();
-    saveCerts(certs);
-    const assets=loadOwned('enterprise');
-    for(const asset of assets)if(asset.certId===certId)asset.projectName=target.projectName;
-    saveOwned(assets,'enterprise');
-    toast('已锁定授权项目为「' + target.projectName + '」（后续更名请提工单留痕）');
-    return target;
-  }
-
   // Storage events only fire in other tabs. Invalidate stale checkout views there.
   window.addEventListener('storage',function(e){
     if(e.key===ownedKey()){
       window.dispatchEvent(new CustomEvent('pbrmax:owned-changed'));
-      if(directBuyItem && !directBuyItem._additionalProject && isOwned(directBuyItem.id))closeDrawer();
+      if(directBuyItem && !directBuyItem._additionalProject && isOwned(directBuyItem.id))closeDrawer(false, true);
     }
-    if(e.key===cartKey() || e.key===ownedKey())renderDrawer();
+    if(e.key===cartKey() || e.key===ownedKey()){
+      notifyCart(loadCart().length);
+      renderDrawer();
+    }
   });
+  var lastSubscribedAcct = activeAcct();
   window.PBRMAX_CREDITS.subscribe(function(st){
-    if(st.accountType!==window.PBRMAX_STORE.space){closeDrawer();closeModal();}
-    else renderDrawer();
+    notifyCart(loadCart().length);
+    try { window.dispatchEvent(new CustomEvent('pbrmax:cart-changed', { detail: { count: loadCart().length, accountType: st.accountType } })); } catch (_) {}
+    if(st.accountType !== lastSubscribedAcct){
+      lastSubscribedAcct = st.accountType;
+      closeDrawer(false, true);
+      closeModal();
+    } else {
+      renderDrawer();
+    }
   });
 
   function issueSceneBomCertificate(bomOrder) {
@@ -2013,8 +2128,6 @@
     getDownloadLogs: getDownloadLogs,
     recordDownloadLog: recordDownloadLog,
     openDownloadProjectPicker: openDownloadProjectPicker,
-    updateCertificateProject: updateCertificateProject,
-    canEditCertificateProject: canEditCertificateProject,
     issueSceneBomCertificate: issueSceneBomCertificate,
     isOwned: isOwned,
     addToCart: addToCart,
@@ -2026,6 +2139,7 @@
     openIpInquiry: openIpInquiry,
     getCertificates: loadCerts,
     openCertificateModal: openCertificateModal,
+    claimFreeAsset: claimFreeAsset,
     claimDailyFreeAsset: claimDailyFreeAsset,
     claimDailyFreeBatch: claimDailyFreeBatch
   };

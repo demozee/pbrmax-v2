@@ -295,7 +295,7 @@ body.topbar-light .ud-sec-label {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   height: 30px; padding: 0 11px 0 9px; border-radius: 999px;
   background-color: rgba(255, 255, 255, 0.10); border: none;
-  color: var(--yellow); font-family: var(--mono); font-size: 12px; font-weight: 600;
+  color: var(--yellow); font-family: var(--mono); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
   transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .top-cr-ico {
@@ -2072,11 +2072,11 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     <div class="app-stage-inner">
       <iframe id="irise-prototype-frame" title="PBRMAX Workspace" allow="microphone" sandbox="allow-downloads allow-forms allow-modals allow-popups allow-same-origin allow-scripts"></iframe>
       <div class="float-dock" id="float-dock" aria-label="快捷工具">
-        <button type="button" class="fd-btn" id="fd-cart-btn" title="购物车">
+        <button type="button" class="fd-btn" id="fd-cart-btn" aria-label="购物车" title="购物车">
           <svg width="17" height="17" aria-hidden="true" data-iconoir="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5H5L7.4 15.2C7.6 16.1 8.4 16.7 9.3 16.7H17.6C18.5 16.7 19.2 16.1 19.5 15.3L21.2 8.5H6.2"/><circle cx="9.5" cy="19.8" r="1.35" fill="currentColor" stroke="none"/><circle cx="16.8" cy="19.8" r="1.35" fill="currentColor" stroke="none"/></svg>
           <span class="fd-badge" id="fd-cart-badge">0</span>
         </button>
-        <button type="button" class="fd-btn" id="fd-history-btn" title="浏览记录">
+        <button type="button" class="fd-btn" id="fd-history-btn" aria-label="浏览记录" title="浏览记录">
           <svg width="17" height="17" aria-hidden="true" data-iconoir="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/> <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
@@ -2679,6 +2679,12 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     if(message.type === 'pbrmax-credits-updated') {
       const current=readCreditsState();
       updateRailCredits(current.balance,current.accountType);
+      if (current.accountType === 'enterprise' && current.enterpriseWorkspace) {
+        var curMem = (current.enterpriseWorkspace.members || []).find(function (m) { return m && m.id === current.enterpriseWorkspace.currentMemberId; });
+        if (curMem && curMem.role !== 'admin' && curMem.role !== 'owner' && pqOv && pqOv.classList.contains('open')) {
+          closeCreditsModal();
+        }
+      }
       if(activeSpace!==current.accountType){
         activeSpace=current.accountType;
         closeCreditsModal();
@@ -2756,6 +2762,11 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     }
     if(message.type === 'pbrmax-detail-overlay-close') {
       closeAssetDetailOverlay();
+      return;
+    }
+    if(message.type === 'pbrmax-open-profile' && message.creatorId) {
+      closeAssetDetailOverlay();
+      navigateTo('discover', { mode: 'profile', creatorId: message.creatorId });
       return;
     }
     if(message.type === 'pbrmax-open-mcp-modal') {
@@ -2960,7 +2971,7 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
           row.setAttribute('role', 'button');
           row.setAttribute('tabindex', '0');
           var safeImg = (it.image || '').replace(/\.(png|jpg|jpeg)(\?.*)?$/i, function (_, ext, q) {
-            return (/(9s9f77r7w0kn|MDCNT34UXX77|DCCNR628QZ02)/.test(it.image)) ? ('.webp' + (q || '')) : ('.' + ext + (q || ''));
+            return (/(9s9f77r7w0kn|MDCNT34UXX77|DCCNR628QZ02|MDCNT34QZK52|MDCNRD7NIP40)/.test(it.image)) ? ('.webp' + (q || '')) : ('.' + ext + (q || ''));
           });
           var thumb = safeImg
             ? '<img src="' + safeImg + '" alt="' + it.title + '" onerror="if(!this.dataset.wb&&/\\.png/i.test(this.src)){this.dataset.wb=1;this.src=this.src.replace(/\\.png(\\?.*)?$/i,\'.webp$1\');}else{this.outerHTML=\'<span class=&quot;fd-pop-thumb-fb&quot;>3D</span>\';}" />'
@@ -3068,16 +3079,49 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
   window.addEventListener('blur', function () {
     setUserMenuOpen(false);
   });
+  // Unified top-down Escape key dispatcher (replaces 6 uncoordinated listeners)
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setUserMenuOpen(false);
-  });
-  // While a page's full-screen viewer is open, keys pressed with focus outside the page are forwarded to it
-  // (with focus inside the page it receives its own keydown and this never fires).
-  document.addEventListener('keydown', function (e) {
-    if (!document.documentElement.classList.contains('is-lightbox')) return;
-    if (e.key !== 'Escape' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    try { iframe.contentWindow.postMessage({ type: 'pbrmax-lightbox-key', key: e.key }, '*'); } catch (_) {}
-    e.preventDefault();
+    var authOpen = document.getElementById('auth-modal-ov') && document.getElementById('auth-modal-ov').classList.contains('open');
+    var crOpen = document.getElementById('creator-onboard-ov') && document.getElementById('creator-onboard-ov').classList.contains('open');
+    var entOpen = document.getElementById('ent-cert-ov') && document.getElementById('ent-cert-ov').classList.contains('open');
+    var joinOpen = document.getElementById('ent-join-ov') && document.getElementById('ent-join-ov').classList.contains('open');
+    var inbOpen = document.getElementById('inbox-ov') && document.getElementById('inbox-ov').classList.contains('open');
+    var pqOpen = pqOv && pqOv.classList.contains('open');
+    var mcpOpen = document.getElementById('mcp-modal-ov') && document.getElementById('mcp-modal-ov').classList.contains('open');
+    var dvHostOpen = document.getElementById('dv-host-ov') && document.getElementById('dv-host-ov').classList.contains('open');
+    var histOpen = document.getElementById('fd-history-pop') && document.getElementById('fd-history-pop').classList.contains('open');
+    var udOpen = document.getElementById('user-dropdown') && document.getElementById('user-dropdown').classList.contains('open');
+    var anyModal = authOpen || crOpen || entOpen || joinOpen || inbOpen || pqOpen || mcpOpen || dvHostOpen;
+
+    if (e.key === 'Escape') {
+      if (authOpen) { e.preventDefault(); closeAuthModal(); }
+      else if (crOpen) { e.preventDefault(); closeCreatorOnboardModal(); }
+      else if (entOpen) { e.preventDefault(); closeEnterpriseCertModal(); }
+      else if (joinOpen) { e.preventDefault(); closeJoinInviteModal(); }
+      else if (inbOpen) { e.preventDefault(); closeInboxModal(); }
+      else if (pqOpen) { e.preventDefault(); closeCreditsModal(); }
+      else if (mcpOpen) { e.preventDefault(); closeMcpModal(); }
+      else if (dvHostOpen) { e.preventDefault(); closeAssetDetailOverlay(); }
+      else if (histOpen) { e.preventDefault(); setHistoryPopOpen(false, false); syncDockPosition(); }
+      else if (cartDrawerOpen) {
+        e.preventDefault();
+        cartDrawerOpen = false;
+        var coEsc = getFrameCheckout();
+        if (coEsc && coEsc.closeDrawer) coEsc.closeDrawer(true, false);
+        else try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart', silent: true, instant: false }, '*'); } catch (_) {}
+        syncDockPosition();
+      }
+      else if (udOpen) { e.preventDefault(); setUserMenuOpen(false); }
+      else if (document.documentElement.classList.contains('is-lightbox')) {
+        try { iframe.contentWindow.postMessage({ type: 'pbrmax-lightbox-key', key: 'Escape' }, '*'); } catch (_) {}
+        e.preventDefault();
+      }
+      return;
+    }
+    if (!anyModal && document.documentElement.classList.contains('is-lightbox') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      try { iframe.contentWindow.postMessage({ type: 'pbrmax-lightbox-key', key: e.key }, '*'); } catch (_) {}
+      e.preventDefault();
+    }
   });
 
   // Wire yellow credit pill -> open Points Quota V2 centered modal (pbrmax_points_quota_v2.html)
@@ -3140,11 +3184,6 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
   });
   var pqCloseBtn = document.getElementById('pq-close-btn');
   if (pqCloseBtn) pqCloseBtn.addEventListener('click', closeCreditsModal);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && pqOv && pqOv.classList.contains('open')) {
-      closeCreditsModal();
-    }
-  });
   document.getElementById('rail-cr-pill').addEventListener('click', function () {
     openCreditsModal('topup');
   });
@@ -3512,9 +3551,6 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
   if (inboxOv) inboxOv.addEventListener('click', function (e) { if (e.target === inboxOv) closeInboxModal(); });
   var inboxCloseBtn = document.getElementById('inbox-close-btn');
   if (inboxCloseBtn) inboxCloseBtn.addEventListener('click', closeInboxModal);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && inboxOv && inboxOv.classList.contains('open')) closeInboxModal();
-  });
 
   var udInboxBtn = document.getElementById('ud-inbox-btn');
   if (udInboxBtn) udInboxBtn.addEventListener('click', function () { openInboxModal(null); });
@@ -4537,12 +4573,18 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     if (subBtn) { subBtn.textContent = needApp ? '提交加入申请' : '接受邀请并加入'; subBtn.disabled = false; }
     return { valid: true, token: token, coName: coName, needApp: needApp };
   }
+  var pendingInviteToken = '';
   function openJoinInviteModal(prefill) {
     setUserMenuOpen(false);
+    if (!isLoggedIn()) {
+      pendingInviteToken = prefill ? String(prefill) : '__OPEN__';
+      openAuthModal({ reason: '请先登录或注册，完成后自动接受企业空间邀请' });
+      return;
+    }
     var ov = document.getElementById('ent-join-ov');
     var inp = document.getElementById('ent-join-in');
     if (!ov || !inp) return;
-    inp.value = prefill ? String(prefill) : '';
+    inp.value = prefill && prefill !== '__OPEN__' ? String(prefill) : '';
     syncJoinInvitePreview();
     ov.classList.add('open');
     setTimeout(function () { inp.focus(); }, 30);
@@ -4560,9 +4602,6 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     var cBtn = document.getElementById('ent-join-close'); if (cBtn) cBtn.onclick = closeJoinInviteModal;
     var xBtn = document.getElementById('ent-join-cancel'); if (xBtn) xBtn.onclick = closeJoinInviteModal;
     var inp = document.getElementById('ent-join-in'); if (inp) inp.addEventListener('input', syncJoinInvitePreview);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && ov.classList.contains('open')) closeJoinInviteModal();
-    });
     var form = document.getElementById('ent-join-form');
     if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -5340,7 +5379,7 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     mergeConflict: false,
     agreed: false,
     agreeError: false,
-    freshAccount: true,
+    freshAccount: false,
     reason: '',
     cd: 0,
     cdTm: null
@@ -5419,6 +5458,11 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     } catch (_) {}
     updateRailCredits(undefined, 'personal');
     showShellToast(o.toastMsg || '登录成功！可直接浏览与购买个人资产');
+    if (pendingInviteToken) {
+      var tok = pendingInviteToken;
+      pendingInviteToken = '';
+      setTimeout(function () { openJoinInviteModal(tok === '__OPEN__' ? '' : tok); }, 120);
+    }
   }
   function startAuthOtpTimer() {
     if (authUi.cd > 0) return;
@@ -5515,9 +5559,10 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
                 '<button type="button" class="auth-send-pill" id="auth-send-code"' + (authUi.cd > 0 ? ' disabled' : '') + '>' + (authUi.cd > 0 ? (authUi.cd + 's') : '发送验证码') + '</button>' +
               '</div>' +
               '<button type="submit" class="auth-pri-pill" id="auth-modal-submit">确认绑定</button>' +
-            '</form>') +
+            '</form>' +
+            '<p class="auth-terms" style="margin-top:12px">一个手机号仅支持绑定一个账号</p>') +
         '</div>' +
-        '<div class="auth-foot-slot"></div>';
+        '<div class="auth-foot-slot"><p class="auth-terms">遇到问题？<button type="button" class="lnk" id="auth-bind-support" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">联系客服</button></p></div>';
     } else if (isCn && authUi.cnView === 'reset_pwd') {
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title">重置密码</h2></div>' +
@@ -5710,6 +5755,13 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
         renderAuthModal();
       };
     }
+    var bindSupport = document.getElementById('auth-bind-support');
+    if (bindSupport) {
+      bindSupport.onclick = function (e) {
+        e.preventDefault();
+        showShellToast('正在接入在线客服…');
+      };
+    }
     var bindForm = document.getElementById('auth-bind-form');
     if (bindForm) {
       bindForm.onsubmit = function (e) {
@@ -5720,7 +5772,19 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
           renderAuthModal();
           return;
         }
-        authUi.phoneError = ''; authUi.codeError = '';
+        if (d === '13800138821') {
+          authUi.phoneError = '';
+          authUi.mergeConflict = true;
+          renderAuthModal();
+          return;
+        }
+        if (String(authUi.code || '').replace(/\D+/g, '').length < 4) {
+          authUi.phoneError = '';
+          authUi.codeError = '请输入收到的短信验证码';
+          renderAuthModal();
+          return;
+        }
+        authUi.phoneError = ''; authUi.codeError = ''; authUi.mergeConflict = false;
         completeAuthSignIn({ region: 'cn', phone: maskPhone(d), toastMsg: '手机号绑定成功' });
       };
     }
@@ -5735,11 +5799,20 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
           if (!acc) { authUi.phoneError = '请输入已注册的邮箱或手机号'; renderAuthModal(); return; }
           if (!String(authUi.password || '').trim()) { authUi.pwdError = '请输入登录密码'; renderAuthModal(); return; }
           authUi.phoneError = ''; authUi.pwdError = ''; authUi.agreeError = false;
+          if (acc.indexOf('@') !== -1) {
+            authUi.pendingEmail = acc;
+            authUi.cnView = 'bind_phone';
+            authUi.phone = '';
+            authUi.code = '';
+            authUi.codeError = '';
+            authUi.mergeConflict = false;
+            renderAuthModal();
+            return;
+          }
           completeAuthSignIn({
             region: 'cn',
-            email: acc.indexOf('@') !== -1 ? acc : '',
-            phone: acc.indexOf('@') === -1 ? maskPhone(acc) : '',
-            toastMsg: '老账号密码登录成功！（未绑手机账号将在首次支付前按需引导补绑）'
+            phone: maskPhone(acc),
+            toastMsg: '登录成功！'
           });
           return;
         }
@@ -5822,6 +5895,14 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
   if (udLogoutBtn) {
     udLogoutBtn.addEventListener('click', function () {
       setUserMenuOpen(false);
+      closeCreditsModal();
+      closeMcpModal();
+      closeAssetDetailOverlay();
+      closeInboxModal();
+      setHistoryPopOpen(false, true);
+      cartDrawerOpen = false;
+      var wasEnt = activeSpace === 'enterprise';
+      activeSpace = 'personal';
       saveAuthState({ loggedIn: false });
       try {
         var crR = localStorage.getItem('pbrmax.credits.v2');
@@ -5831,8 +5912,13 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
           localStorage.setItem('pbrmax.credits.v2', JSON.stringify(crO));
         }
       } catch (_) {}
+      updateRailCredits(undefined, 'personal');
+      updateRailCartCount(undefined, 'personal');
+      syncDockPosition();
       if (currentFrameName === 'dashboard' || currentFrameName === 'creator_studio' || currentFrameName === 'creator_program') {
         navigateTo('discover');
+      } else if (wasEnt) {
+        render(aliases[currentFrameName], {}, true);
       }
       showShellToast('已退出登录，当前为游客浏览模式（可自由逛全站，点击右上角可重新登录/注册）', 'info');
     });
@@ -5879,8 +5965,8 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     var co = getFrameCheckout();
     if (cartDrawerOpen) {
       cartDrawerOpen = false;
-      if (co && co.closeDrawer) co.closeDrawer(true);
-      else try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart', silent: true }, '*'); } catch (_) {}
+      if (co && co.closeDrawer) co.closeDrawer(true, false);
+      else try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart', silent: true, instant: false }, '*'); } catch (_) {}
       syncDockPosition();
     } else {
       cartDrawerOpen = true;
@@ -5907,8 +5993,8 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     var co = getFrameCheckout();
     if (wasCartOpen) {
       cartDrawerOpen = false;
-      if (co && co.closeDrawer) co.closeDrawer(true);
-      else try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart', silent: true }, '*'); } catch (_) {}
+      if (co && co.closeDrawer) co.closeDrawer(true, true);
+      else try { iframe.contentWindow.postMessage({ type: 'pbrmax-close-cart', silent: true, instant: true }, '*'); } catch (_) {}
     }
     if (open) renderRecent();
     setHistoryPopOpen(open, Boolean(open && wasCartOpen));
@@ -6665,6 +6751,13 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
 
     // Tab 3: Pending Approvals & Audit Log (2 clean floating cards)
     var apprHtml = '';
+    var isEntMemberRO = mode === 'enterprise' && (function () {
+      var stC = readCreditsState();
+      var wsC = stC && stC.enterpriseWorkspace;
+      if (!wsC || !Array.isArray(wsC.members)) return false;
+      var cm = wsC.members.find(function (m) { return m && m.id === wsC.currentMemberId; });
+      return Boolean(cm && cm.role !== 'admin' && cm.role !== 'owner');
+    })();
     if (space.approvals.length) {
       apprHtml =
         '<div class="mcp-card">' +
@@ -6676,8 +6769,10 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
               '<div><div class="mcp-appr-title">' + mcpEsc(a.title) + '</div>' +
               '<div class="mcp-appr-sub">' + mcpEsc(a.tokName) + ' · ' + mcpEsc(a.reason) + ' · 预计 <b>' + a.credits + ' 积分</b></div></div>' +
               '<div style="display:flex;align-items:center;gap:6px">' +
-                '<button type="button" class="mcp-btn-txt danger" data-mcp-appr="reject" data-id="' + a.id + '">拒绝</button>' +
-                '<button type="button" class="mcp-btn-w" data-mcp-appr="approve" data-id="' + a.id + '">确认并导入</button>' +
+                (isEntMemberRO
+                  ? '<span style="font-size:12px;color:#8E8E8E">等待企业管理员确认</span>'
+                  : ('<button type="button" class="mcp-btn-txt danger" data-mcp-appr="reject" data-id="' + a.id + '">拒绝</button>' +
+                     '<button type="button" class="mcp-btn-w" data-mcp-appr="approve" data-id="' + a.id + '">确认并导入</button>')) +
               '</div>' +
             '</div>';
           }).join('') + '</div>' +
@@ -6721,21 +6816,48 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
     });
     body.querySelectorAll('[data-mcp-appr]').forEach(function (b) {
       b.onclick = function () {
+        if (isEntMemberRO) { showMcpToast('仅企业空间管理员可审批超额导入'); return; }
         var act = b.getAttribute('data-mcp-appr');
         var id = b.getAttribute('data-id');
         var idx = space.approvals.findIndex(function (x) { return x.id === id; });
         if (idx < 0) return;
-        var item = space.approvals.splice(idx, 1)[0];
+        var item = space.approvals[idx];
         if (act === 'approve') {
+          var crStAp = readCreditsState();
+          var balAp = Number(crStAp && crStAp.balance || 0);
+          if (balAp < Number(item.credits || 0)) {
+            showMcpToast('当前空间积分余额不足（需 ' + item.credits + '，剩余 ' + balAp + '）');
+            return;
+          }
+          try {
+            var rawAp = localStorage.getItem('pbrmax.credits.v2');
+            if (rawAp) {
+              var objAp = JSON.parse(rawAp);
+              var cost = Math.max(0, Number(item.credits || 0));
+              var fromB = Math.min(objAp.bonusCredits || 0, cost);
+              var fromP = cost - fromB;
+              objAp.bonusCredits = Math.max(0, (objAp.bonusCredits || 0) - fromB);
+              objAp.purchasedCredits = Math.max(0, (objAp.purchasedCredits || 0) - fromP);
+              objAp.balance = objAp.bonusCredits + objAp.purchasedCredits;
+              if (objAp.wallets && objAp.wallets[mode]) {
+                objAp.wallets[mode].bonusCredits = objAp.bonusCredits;
+                objAp.wallets[mode].purchasedCredits = objAp.purchasedCredits;
+              }
+              localStorage.setItem('pbrmax.credits.v2', JSON.stringify(objAp));
+              updateRailCredits(objAp.balance, mode);
+            }
+          } catch (_) {}
+          space.approvals.splice(idx, 1);
           var tMatch = space.tokens.find(function (t) { return t.name === item.tokName; });
           if (tMatch) tMatch.usedToday = (tMatch.usedToday || 0) + item.credits;
           space.logs.unshift({
             time: nowHHMM(), tok: item.tokName, tool: 'import_asset',
-            detail: item.title + '（已确认并同步到引擎）',
+            detail: item.title + '（已确认并扣除 ' + item.credits + ' 积分）',
             status: 'ok', statusText: '已导入', credits: '-' + item.credits
           });
-          showMcpToast('已确认，资产正在同步至你的客户端');
+          showMcpToast('已确认并扣除 ' + item.credits + ' 积分，资产正在同步至客户端');
         } else {
+          space.approvals.splice(idx, 1);
           space.logs.unshift({
             time: nowHHMM(), tok: item.tokName, tool: 'create_order_quote',
             detail: item.title + '（已拒绝）',
@@ -6777,21 +6899,6 @@ body.co-modal-open .float-dock { opacity: 0; pointer-events: none; }
       mcpUi.justCreatedSecret = '';
       renderMcpModal();
     });
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      if (document.getElementById('auth-modal-ov') && document.getElementById('auth-modal-ov').classList.contains('open')) {
-        closeAuthModal();
-      } else if (document.getElementById('creator-onboard-ov') && document.getElementById('creator-onboard-ov').classList.contains('open')) {
-        closeCreatorOnboardModal();
-      } else if (document.getElementById('ent-cert-ov') && document.getElementById('ent-cert-ov').classList.contains('open')) {
-        closeEnterpriseCertModal();
-      } else if (document.getElementById('mcp-modal-ov').classList.contains('open')) {
-        closeMcpModal();
-      } else if (document.getElementById('dv-host-ov') && document.getElementById('dv-host-ov').classList.contains('open')) {
-        closeAssetDetailOverlay();
-      }
-    }
   });
 
   // Support one-click creator / enterprise / logged-out reset via URL params (?resetCreator=1, ?resetEnterprise=1, ?resetAll=1, ?loggedOut=1)

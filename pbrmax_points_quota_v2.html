@@ -92,23 +92,15 @@ html.is-embed .pms-embed-lang {display:inline-flex}
   isolation:isolate;position:relative;border-radius: 16px;overflow:hidden;
   display:flex;flex-direction:column;
   padding:26px clamp(18px,1.7vw,24px) 22px;
-  border:1px solid transparent;
-  background:
-    linear-gradient(195deg,var(--fill-a,rgba(255,255,255,.06)) 0%,var(--fill-b,rgba(255,255,255,.015)) 48%,transparent 74%) padding-box,
-    linear-gradient(205.75deg,#2B2B2B,#1A1A1A 68%,#181818) padding-box,
-    conic-gradient(from var(--rim-angle),var(--rim-base,rgba(255,255,255,.12)) 0deg,var(--rim-base,rgba(255,255,255,.12)) 280deg,var(--rim-beam,rgba(255,255,255,.45)) 328deg,var(--rim-base,rgba(255,255,255,.12)) 360deg) border-box;
-  box-shadow:0 10px 28px rgba(0,0,0,.32);
-  transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;
+  border:1px solid rgba(255,255,255,.10);
+  background:linear-gradient(205.75deg,#222222,#161616 70%,#141414);
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s ease,background .2s ease;
 }
-.pms-card.jade {animation:pmsRimOrbit 9.5s linear infinite}
-.pms-card.gold {
-  animation:pmsRimOrbit 6.5s linear infinite;
-  box-shadow:0 18px 44px -26px rgba(56,196,214,.30);
-}
-.pms-card.berry {
-  animation:pmsRimOrbit 4.8s linear infinite;
-  box-shadow:0 20px 50px -26px rgba(225,82,65,.38);
-}
+.pms-card:hover,.pms-ent-card:hover { border-color:rgba(255,255,255,.22); }
+.pms-card.jade { border-color:rgba(74,143,226,.28); }
+.pms-card.gold { border-color:rgba(74,218,196,.30); }
+.pms-card.berry { border-color:rgba(225,82,65,.30); }
 .pms-aurora {display:none}
 @media (prefers-reduced-motion:reduce) {
   .pms-card,.pms-ent-card {animation:none!important}
@@ -447,15 +439,16 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
     <div class="pms-lang-sw pms-embed-lang" role="group" aria-label="币种与语言切换">
       <button type="button" class="pms-lang-btn active" data-lang="zh">中 · ¥</button>
       <button type="button" class="pms-lang-btn" data-lang="en">EN · $</button>
+      <button type="button" class="pms-lang-btn" data-lang="ja">JA · $</button>
     </div>
     <div class="intro">
       <h1 class="pms-page-title" id="main-title">积分方案</h1>
       <p class="pms-page-sub" id="main-sub">1 积分 = ¥1<i></i>积分永久有效<i></i>固定充值包最高加赠 <b>20%</b></p>
     </div>
     <div class="pm-tabbar" role="tablist" aria-label="积分方案">
-      <button class="pm-tab active" role="tab" id="tab-topup" data-tab="topup" aria-controls="panel-topup" aria-selected="true">积分充值包</button>
-      <button class="pm-tab" role="tab" id="tab-enterprise" data-tab="enterprise" aria-controls="panel-enterprise" aria-selected="false" tabindex="-1">企业 / 工作室</button>
-      <button class="pm-tab" role="tab" id="tab-ledger" data-tab="ledger" aria-controls="panel-ledger" aria-selected="false" tabindex="-1">积分明细与开票</button>
+      <button type="button" class="pm-tab active" role="tab" id="tab-topup" data-tab="topup" aria-controls="panel-topup" aria-selected="true">积分充值包</button>
+      <button type="button" class="pm-tab" role="tab" id="tab-enterprise" data-tab="enterprise" aria-controls="panel-enterprise" aria-selected="false" tabindex="-1">企业 / 工作室</button>
+      <button type="button" class="pm-tab" role="tab" id="tab-ledger" data-tab="ledger" aria-controls="panel-ledger" aria-selected="false" tabindex="-1">积分明细与开票</button>
     </div>
     <section id="panel-topup" role="tabpanel" aria-labelledby="tab-topup">
       <div class="pms-cards-grid" id="packs-grid"></div>
@@ -779,12 +772,16 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
         var row = state.ledger.find(function (x) { return x.id === btn.getAttribute('data-inv'); });
         if (!row) return;
         const api=wallet();
+        if (state.accountType === 'enterprise' && api && api.canTopupOrInvoice && !api.canTopupOrInvoice()) {
+          toast(isEn ? 'Only enterprise admins can request invoices' : (state.lang === 'ja' ? '領収書の発行は法人管理者のみ可能です' : '企业开票仅限管理员操作'));
+          return;
+        }
         if(api && api.getState().accountType===state.accountType){
-          if(api.requestInvoice(row.id)) toast(isEn ? 'Order logged · Support will assist with invoicing for your paid amount' : '已登记人工开票 · 工作人员将按实付金额协助办理（赠分不重复开票）');
+          if(api.requestInvoice(row.id)) toast(isEn ? 'Order logged · Support will assist with invoicing for your paid amount' : (state.lang === 'ja' ? '申請を受け付けました。お支払額に応じた領収書発行をサポートがご案内します' : '已登记人工开票 · 工作人员将按实付金额协助办理（赠分不重复开票）'));
         } else {
           row.invoiced = true;
           renderLedger();
-          toast(isEn ? 'Order logged · Support will assist with invoicing for your paid amount' : '已登记人工开票 · 工作人员将按实付金额协助办理（赠分不重复开票）');
+          toast(isEn ? 'Order logged · Support will assist with invoicing for your paid amount' : (state.lang === 'ja' ? '申請を受け付けました。お支払額に応じた領収書発行をサポートがご案内します' : '已登记人工开票 · 工作人员将按实付金额协助办理（赠分不重复开票）'));
         }
       };
     });
@@ -1108,6 +1105,7 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
   var ceq = document.getElementById('custom-eq');
   cin.addEventListener('input', function () {
     const isEn = state.lang === 'en';
+    const isJa = state.lang === 'ja';
     const cur = state.usd ? 'USD' : 'CNY';
     const lim = CONFIG.custom[cur];
     const cleaned = cin.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
@@ -1118,21 +1116,22 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
     cin.setAttribute('aria-invalid', String(invalid && !!digits));
     ceq.classList.toggle('error', invalid && !!digits);
     if (invalid) {
-      ceq.textContent = digits ? ((isEn ? 'Integer · ' : '正整数 · ') + el('custom-curr').textContent + lim.min + ' – ' + fmt(lim.max)) : '';
+      ceq.textContent = digits ? ((isEn ? 'Integer · ' : (isJa ? '正の整数 · ' : '正整数 · ')) + el('custom-curr').textContent + lim.min + ' – ' + fmt(lim.max)) : '';
       return;
     }
     var calc = calcCustomOrder(v, cur);
     ceq.innerHTML = isEn
       ? ('Get ' + fmt(calc.total) + ' Credits')
-      : ('到账 ' + fmt(calc.total) + ' 积分');
+      : (isJa ? ('取得 ' + fmt(calc.total) + ' クレジット') : ('到账 ' + fmt(calc.total) + ' 积分'));
   });
   document.getElementById('custom-buy-btn').onclick = function () {
     var isEn = state.lang === 'en';
+    var isJa = state.lang === 'ja';
     var cur = state.usd ? 'USD' : 'CNY';
     var lim = CONFIG.custom[cur];
     var v = Number(cin.value);
     if (!/^[1-9][0-9]*$/.test(cin.value) || v < lim.min || v > lim.max) {
-      toast((isEn ? 'Positive integer only · ' : '请输入正整数 · ') + el('custom-curr').textContent + lim.min + ' – ' + fmt(lim.max));
+      toast((isEn ? 'Positive integer only · ' : (isJa ? '正の整数を入力してください · ' : '请输入正整数 · ')) + el('custom-curr').textContent + lim.min + ' – ' + fmt(lim.max));
       cin.focus();
       return;
     }
@@ -1143,14 +1142,14 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
   cin.addEventListener('beforeinput', e => {
     if (e.data && /[^0-9]/.test(e.data) && !e.isComposing) {
       e.preventDefault();
-      toast(state.lang === 'en' ? 'Positive integer only' : '请输入正整数金额');
+      toast(state.lang === 'en' ? 'Positive integer only' : (state.lang === 'ja' ? '正の整数を入力してください' : '请输入正整数金额'));
     }
   });
   cin.addEventListener('paste', e => {
     const pasted = e.clipboardData.getData('text').trim();
     if (!/^[1-9][0-9]*$/.test(pasted)) {
       e.preventDefault();
-      toast(state.lang === 'en' ? 'Positive integer only' : '请输入正整数金额');
+      toast(state.lang === 'en' ? 'Positive integer only' : (state.lang === 'ja' ? '正の整数を入力してください' : '请输入正整数金额'));
     }
   });
   // Wire enterprise inquiry buttons
@@ -1159,7 +1158,9 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
       var label = b.getAttribute('data-ent-ask');
       toast(state.lang === 'en'
         ? ('Demo: Sales inquiry for "' + label + '" (not submitted)')
-        : ('「' + label + '」咨询入口为原型演示，未发送信息'));
+        : (state.lang === 'ja'
+          ? ('デモ：「' + label + '」のお問い合わせ（未送信）')
+          : ('「' + label + '」咨询入口为原型演示，未发送信息')));
     };
   });
 
@@ -1175,8 +1176,8 @@ html, body {scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transpar
       state.bonus=d.bonus??0;
       state.ledger=d.ledger||[];
       renderBalances();
+      if (d.lang) applyLang(d.lang);
       if(!d.tab){renderLedger();return;}
-      applyLang(d.lang);
       if (d.tab === 'topup' || d.tab === 'enterprise' || d.tab === 'ledger') switchTab(d.tab);
       window.scrollTo(0, 0);
     }

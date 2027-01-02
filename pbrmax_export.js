@@ -73,7 +73,7 @@
 
   function formatSummary(cfg) {
     var c = cfg || getActive();
-    var mStr = (c.meshes || ['LOD0']).join('+');
+    var mStr = (c.meshes && c.meshes.length ? c.meshes.join('+') : '仅贴图');
     return mStr + ' · ' + c.res + ' ' + c.fmt + ' ' + c.depth + ' · ' + (c.maps ? c.maps.length : 4) + ' 通道';
   }
 

@@ -2,13 +2,13 @@
 (function () {
   if (window.PBRMAX_STORE) return;
 
-  // Bind writes to the space that opened this frame, including async work.
-  let space = 'personal';
-  try {
-    if (JSON.parse(localStorage.getItem('pbrmax.credits.v2'))?.accountType === 'enterprise') space='enterprise';
-  } catch (_) {}
-  const scopedKey = key => key + '.' + space;
-  const STORE_KEY = scopedKey('pbrmax.assets.v1');
+  function getSpace() {
+    try {
+      return JSON.parse(localStorage.getItem('pbrmax.credits.v2'))?.accountType === 'enterprise' ? 'enterprise' : 'personal';
+    } catch (_) { return 'personal'; }
+  }
+  const scopedKey = key => key + '.' + getSpace();
+  function storeKey() { return scopedKey('pbrmax.assets.v1'); }
 
   var ASSETS_ROOT = (function () {
     try {
@@ -817,7 +817,7 @@
 
   function loadUserMap() {
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var raw = localStorage.getItem(storeKey());
       var arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch (_) {
@@ -826,7 +826,7 @@
   }
 
   function saveUserList(arr) {
-    localStorage.setItem(STORE_KEY, JSON.stringify(arr));
+    localStorage.setItem(storeKey(), JSON.stringify(arr));
     notify();
   }
 
@@ -836,7 +836,7 @@
     var out = [];
     const existing=new Set(userArr.map(item=>item.id));
     // Unscoped legacy drafts stay intact. Only explicitly public copies are references.
-    for (const key of ['pbrmax.assets.v1','pbrmax.assets.v1.'+(space==='enterprise'?'personal':'enterprise')]) {
+    for (const key of ['pbrmax.assets.v1','pbrmax.assets.v1.'+(getSpace()==='enterprise'?'personal':'enterprise')]) {
       try {
         for(const item of JSON.parse(localStorage.getItem(key) || '[]')){
           if(item.isPublic===true && !existing.has(item.id)){
@@ -894,7 +894,7 @@
       if (userArr[i].id === asset.id) { idx = i; break; }
     }
     var copy = JSON.parse(JSON.stringify(asset));
-    copy.workspace = space;
+    copy.workspace = getSpace();
     if (!copy.createdAt) copy.createdAt = Date.now();
     if (idx >= 0) userArr[idx] = copy;
     else userArr.unshift(copy);
@@ -1085,11 +1085,12 @@
   }
 
   window.addEventListener('storage', function (e) {
-    if (e.key === STORE_KEY) notify();
+    if (e.key === storeKey()) notify();
   });
 
   window.PBRMAX_STORE = {
-    space, scopedKey,
+    get space() { return getSpace(); },
+    scopedKey,
     referenceCatalog: function(){return BUILTIN.filter(it=>it.referenceViews?.length===4);},
     worldOptions: WB_OPTIONS, worldColors: WB_COLORS, worldLabel: getWbLabel, worldLabels: worldLabels,
     ASSETS_ROOT: ASSETS_ROOT,

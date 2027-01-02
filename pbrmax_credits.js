@@ -127,7 +127,7 @@
         creditCode: '91310115MA1K48X92Q',
         verified: true,
         activeProject: '唐代雨后废墟',
-        projects: ['唐代雨后废墟', '赛博工业区'],
+        projects: ['唐代雨后废墟', '仙侠新项目'],
         contractTier: 'none',
         contractDiscount: 1.0
       },
@@ -392,6 +392,11 @@
     var bonus = Math.max(0, Math.round(Number(bonusAmt) || 0));
     var principal = Math.max(0, amt - bonus);
     var st = loadState();
+    var isRefund = !cnyPaid && !usdPaid && /退分|退款|返还/.test(String(title || ''));
+    if (!isRefund && st.accountType === 'enterprise' && !canTopupOrInvoice()) {
+      showMiniToast('企业积分充值与开票仅限管理员操作');
+      return false;
+    }
     st.purchasedCredits += principal;
     st.bonusCredits += bonus;
     st.balance = st.purchasedCredits + st.bonusCredits;
@@ -404,7 +409,6 @@
     var note = paidLabel
       ? (paidLabel + (bonus > 0 ? (' · 含赠 ' + bonus.toLocaleString('en-US') + ' 积分') : '') + ' · 永久有效 · 联系客服按实付开票')
       : '永久有效';
-    var isRefund = !cnyPaid && !usdPaid && /退分|退款|返还/.test(String(title || ''));
     st.ledger.unshift({
       id: 'lg-' + Date.now(),
       time: nowLabel(),
@@ -600,6 +604,11 @@
     st.accountType = 'personal';
     syncActiveWallet(st);
     saveState(st);
+    try {
+      var certRaw = localStorage.getItem('pbrmax.enterprise.cert.v1');
+      var certObj = certRaw ? JSON.parse(certRaw) : {};
+      localStorage.setItem('pbrmax.enterprise.cert.v1', JSON.stringify(Object.assign({}, certObj, { status: 'unverified', entityName: '' })));
+    } catch (_) {}
     return { ok: true, member: actor, revokedKeys: revokedKeys };
   }
 

@@ -2070,7 +2070,8 @@ a.iv-btn-sec { display: grid; place-items: center; text-decoration: none; }
 .lens-zone svg {width:32px;height:32px}
 .lens-zone button {color:white;text-decoration:underline;text-underline-offset:4px}
 .lens-link {gap:10px;margin-top:14px}
-.lens-link input {flex:1;min-width:0;background:#101010;border:1px solid #444;border-radius: 20px;height:36px;color:#fff;padding:0 14px}
+.lens-link input {flex:1;min-width:0;background:#101010;border:1px solid #444;border-radius: 20px;height:36px;color:#fff;padding:0 14px;outline:none;transition:border-color 140ms}
+.lens-link input:focus {border-color:rgba(255,255,255,0.34)}
 .lens-link button {height:36px;padding:0 20px;border-radius: 20px;background:white;color:black}
 #lens-status:not(:empty) {margin-top:12px;font-size:13px;color:#ccc}
 .lens-over {outline:2px dashed #ccc;outline-offset:2px}
@@ -11336,7 +11337,20 @@ function navTo(page, params) {
       return raw.accountType === 'enterprise' ? 'enterprise' : 'personal';
     } catch (_) { return 'personal'; }
   }
-  function getSbCartKey() { return 'pbrmax.cart.' + getSbAccountMode() + '.v1'; }
+  function getSbCartKey() {
+    var mode = getSbAccountMode();
+    if (mode === 'enterprise') {
+      var mid = 'mem-adm0';
+      try {
+        var raw = JSON.parse(localStorage.getItem('pbrmax.credits.v2') || '{}');
+        if (raw.enterpriseWorkspace && raw.enterpriseWorkspace.currentMemberId) {
+          mid = raw.enterpriseWorkspace.currentMemberId;
+        }
+      } catch (_) {}
+      return 'pbrmax.cart.enterprise.' + mid + '.v1';
+    }
+    return 'pbrmax.cart.' + mode + '.v1';
+  }
   function getSbOwnedKey() { return 'pbrmax.owned.' + getSbAccountMode() + '.v1'; }
   function isSbAssetOwned(it) {
     if (!it || it.matchTier !== 'pbrmax') return false;
@@ -11393,16 +11407,24 @@ function navTo(page, params) {
   function toggleSbCartItem(it) {
     if (!it || isSbAssetOwned(it)) return;
     var aid = it.assetId || it.itemId;
-    var cart = getSbCart().slice();
-    var idx = cart.findIndex(function (c) { return c && c.id === aid; });
-    if (idx !== -1) {
-      cart.splice(idx, 1);
-      saveSbCart(cart);
+    if (isSbInCart(it)) {
+      if (window.PBRMAX_CHECKOUT && typeof window.PBRMAX_CHECKOUT.removeFromCart === 'function') {
+        window.PBRMAX_CHECKOUT.removeFromCart(aid);
+      } else {
+        var cartRm = getSbCart().slice().filter(function (c) { return !(c && c.id === aid); });
+        saveSbCart(cartRm);
+      }
       toast('已将「' + it.title + '」移出购物车', 'info');
     } else {
-      cart.push(toSbCartPayload(it));
-      saveSbCart(cart);
-      toast('已将「' + it.title + '」加入购物车', 'success');
+      var payload = toSbCartPayload(it);
+      if (window.PBRMAX_CHECKOUT && typeof window.PBRMAX_CHECKOUT.addToCart === 'function') {
+        window.PBRMAX_CHECKOUT.addToCart(payload);
+      } else {
+        var cartAdd = getSbCart().slice();
+        cartAdd.push(payload);
+        saveSbCart(cartAdd);
+        toast('已将「' + it.title + '」加入购物车', 'success');
+      }
     }
     renderSceneBom(false);
   }

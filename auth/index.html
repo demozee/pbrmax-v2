@@ -1071,7 +1071,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
               <tbody>
                 <tr><td>浏览资产库 / 详情 / 3D 预览 / 下载历史已购资产</td><td>仅浏览</td><td>需先完成绑定</td><td>允许</td><td>允许</td><td>允许（个人态）</td><td>允许</td></tr>
                 <tr><td>收藏 / 关注 / 私信 / 工坊生成与保存</td><td>弹登录</td><td>需先完成绑定</td><td>允许</td><td>允许</td><td>允许（个人态）</td><td>允许</td></tr>
-                <tr><td>领取每日限免 / 个人积分充值 / 个人非商购买</td><td>弹登录</td><td><strong>触发独立「绑定手机号」弹窗</strong></td><td>允许（免身份证）</td><td>允许</td><td>允许（个人态）</td><td>引导切个人或企业采购</td></tr>
+                <tr><td>领取每日限免 / 个人积分充值 / 个人非商购买</td><td>弹登录</td><td><strong>需先完成绑定</strong></td><td>允许（免身份证）</td><td>允许</td><td>允许（个人态）</td><td>引导切个人或企业采购</td></tr>
                 <tr><td>开通创作者工作室 / 上架作品 / 收益提现 *</td><td>弹登录</td><td>先绑定手机号</td><td>触发 3 步认证 *</td><td>允许（T+7 提现）</td><td>需切回个人空间</td><td>需切回个人空间</td></tr>
                 <tr><td>购买商业授权 / 签发电子授权书</td><td>弹登录</td><td>先绑定手机号 → 认证企业</td><td>引导认证企业</td><td>引导认证企业</td><td>展示进度 / 修改重提</td><td><strong>允许（非 AI 资产）</strong></td></tr>
                 <tr><td>对公转账 / 申请企业增值税专票 / 多成员共享库</td><td>弹登录</td><td>引导认证企业</td><td>引导认证企业</td><td>引导认证企业</td><td>暂不可用</td><td><strong>允许</strong></td></tr>
@@ -1091,7 +1091,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           <h4>3.1 登录注册、老邮箱兼容与按需补绑手机（双站隔离架构）</h4>
           <ul class="rv-prd-ul">
             <li><strong>中英文统一 3:4 卡片骨架 &amp; 按域名自动分站</strong>：双站共用同一套「<strong>主表单在上 → 分割线 → 下方 2 个线框按钮（上：渠道切换 / 下：第三方一键登录）</strong>」视觉模板（0 顶栏 Tab、0px 跳动）。国内站（<code>pbrmax.cn</code>）固定 <strong><code>+86</code> 大陆手机号验证码</strong>（仅走国内短信通道，零国际短信防刷负担）+ 下方「使用邮箱 / 密码登录」（仅限已注册老账号）与「使用微信登录」；海外站（<code>pbrmax.com</code>）默认<strong>邮箱验证码（输入框内支持 <code>Password</code> 轻切密码）</strong> + 下方「Continue with Phone（国际区号 <code>+1 ▾</code> 下拉）」与「Continue with Google」。双站账号与钱包物理隔离。</li>
-            <li><strong>国内强制绑定手机号（独立通用弹窗组件）</strong>：国内站（<code>pbrmax.cn</code>）微信扫码或 1.0 未绑手机的老邮箱登录后，必须通过独立通用的「绑定手机号」弹窗完成短信验证才可进入登录态（无跳过入口；海外站 <code>pbrmax.com</code> 不强制绑手机号）。该弹窗文案通用、独立封装，可在微信登录、老邮箱登录、个人中心绑定等场景复用。</li>
+            <li><strong>国内强制绑定手机号（独立通用弹窗组件）</strong>：国内站（<code>pbrmax.cn</code>）微信扫码或 1.0 未绑手机的老邮箱登录后，必须通过独立通用的「绑定手机号」弹窗完成短信验证才可进入登录态（无跳过入口；海外站 <code>pbrmax.com</code> 不强制绑手机号）。该弹窗文案通用、独立封装，可在微信登录、老邮箱登录、个人中心绑定等场景复用；登录流内切入保持 <code>3:4</code> 卡片与按钮坐标 <code>0px</code> 偏移，非登录流独立调起（如账号安全设置）可传 <code>compact</code> 自适应高度，底部「遇到问题？联系客服」直连现有客服系统。</li>
             <li><strong>手机号冲突拦截（不支持多账号合并）</strong>：绑定手机号时若后端检测到该手机号已注册，返回 <code>code = PHONE_ALREADY_REGISTERED</code>，前端拦截并提示「暂不支持多账号合并，请更换未注册的手机号，或改用该手机号直接登录」，避免重复购入资产退款纠纷、未来会员权益冲突及跨企业空间归属混乱（极少数历史个案走人工客服处理）。</li>
             <li><strong>国内 &amp; 国际短信防刷风控（SMS Pumping 防护）</strong>：发送验证码前置无感滑动 / Cloudflare Turnstile 风控，单号 60s 冷却 + 单日上限 10 次 + 同 IP/设备频控；国际区号短信通道（单条 \$0.05–\$0.15）必须配置<strong>国家/地区白名单</strong>与异常高发号段熔断，拦截已知接码平台虚拟号段，严禁用身份证防刷。</li>
           </ul>
@@ -1674,9 +1674,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
                 '<button type="button" class="auth-send-pill" id="auth-send-code"' + (a.cd > 0 ? ' disabled' : '') + '>' + (a.cd > 0 ? (a.cd + 's') : '发送验证码') + '</button>' +
               '</div>' +
               '<button type="submit" class="auth-pri-pill"' + (a.loading ? ' disabled' : '') + '>' + (a.loading ? '<span class="auth-spinner" aria-hidden="true"></span><span>正在绑定...</span>' : '确认绑定') + '</button>' +
-            '</form>') +
+            '</form>' +
+            '<p class="auth-terms" style="margin-top:12px">一个手机号仅支持绑定一个账号</p>') +
         '</div>' +
-        '<div class="auth-foot-slot"></div>';
+        '<div class="auth-foot-slot"><p class="auth-terms">遇到问题？<button type="button" class="lnk" id="auth-bind-support" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">联系客服</button></p></div>';
     } else if (isCn && a.cnView === 'reset_pwd') {
       bodyHtml =
         '<div class="auth-head-slot"><h2 class="auth-title">重置密码</h2></div>' +
@@ -2329,7 +2330,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
       scope = S.auth.region === 'cn' ? '国内站 (pbrmax.cn)' : '海外站 (pbrmax.com)';
       bullets = S.auth.region === 'cn' ? [
         '<strong>注册免身份证（个人非商）</strong>：输入手机号并完成短信验证后即默认完成个人基础认证，可直接浏览与购买个人非商资产。',
-        '<strong>国内强制绑定手机号（独立通用弹窗）</strong>：国内站（pbrmax.cn）微信扫码或未绑手机的老邮箱登录后，须通过通用独立「绑定手机号」弹窗完成验证（无跳过入口；海外站免绑）。手机号已注册时不支持多账号合并，引导换绑或改用该手机号直接登录。',
+        '<strong>国内强制绑定手机号（独立通用弹窗）</strong>：国内站（pbrmax.cn）微信扫码或未绑手机的老邮箱登录后，须通过通用独立「绑定手机号」弹窗完成验证（无跳过入口；海外站免绑）。手机号已注册时不支持多账号合并，引导换绑或改用该手机号直接登录；登录流内保持 <code>3:4</code> 固定高度（按钮 <code>0px</code> 偏移），非登录流独立调起可传 <code>compact</code> 自适应高度，底部直连现有客服系统。',
         '<strong>就地校验与 Loading</strong>：手机号格式、验证码失效紧贴字段就地报错，不清空用户输入；提交期间按钮禁点并显示加载态。',
         '<strong>视觉规范</strong>：竖版 <code>3:4</code> 比例（<code>432×576px</code>），外层顶栏为品牌横向渐变（<code>#33CD96 → #2FB1FF</code>）配 <code>#000000</code> 标识，内层叠加纯白登录卡片，去掉冗余的弹窗内站点切换与左侧大图。'
       ] : [
@@ -2506,12 +2507,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
         S.preset = 'cn_phone'; renderAll();
         toast('已切换至手机号验证码登录', 'info');
       };
+      var bmSupport = root.querySelector('#auth-bind-support');
+      if (bmSupport) bmSupport.onclick = function (ev) {
+        ev.preventDefault();
+        toast('正在接入在线客服…', 'info');
+      };
       var bfm = root.querySelector('#auth-bind-form');
       if (bfm) bfm.onsubmit = function (ev) {
         ev.preventDefault();
         var d = String(S.auth.phone || '').replace(/\D+/g, '');
         if (d.length !== 11) { S.auth.phoneError = '请输入有效的 11 位中国大陆手机号'; renderStage(); return; }
-        S.auth.phoneError = ''; S.auth.codeError = '';
+        if (d === '13800138821') {
+          S.auth.phoneError = ''; S.auth.mergeConflict = true; renderStage(); return;
+        }
+        if (String(S.auth.code || '').replace(/\D+/g, '').length < 4) {
+          S.auth.phoneError = ''; S.auth.codeError = '请输入收到的短信验证码'; renderStage(); return;
+        }
+        S.auth.phoneError = ''; S.auth.codeError = ''; S.auth.mergeConflict = false;
         S.demoAccount.loggedIn = true; S.demoAccount.phoneBound = true; S.demoAccount.phone = d.slice(0, 3) + '****' + d.slice(-4);
         toast('手机号绑定成功'); renderSpecAndJson();
       };
@@ -2530,9 +2542,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--rv-blue); outli
           if (!acc) { S.auth.phoneError = '请输入已注册的邮箱或手机号'; renderStage(); return; }
           if (!String(S.auth.password || '').trim()) { S.auth.pwdError = '请输入登录密码'; renderStage(); return; }
           S.auth.phoneError = ''; S.auth.pwdError = ''; S.auth.agreeError = false;
+          if (acc.indexOf('@') !== -1) {
+            S.auth.pendingEmail = acc;
+            S.auth.cnView = 'bind_phone';
+            S.auth.phone = '';
+            S.auth.code = '';
+            S.auth.codeError = '';
+            S.auth.mergeConflict = false;
+            renderStage();
+            renderSpecAndJson();
+            return;
+          }
           S.demoAccount.loggedIn = true; S.demoAccount.region = 'cn';
-          if (acc.indexOf('@') !== -1) S.demoAccount.email = acc;
-          toast('老账号密码登录成功！（未绑手机账号将在首次支付前按需引导补绑）'); renderSpecAndJson();
+          S.demoAccount.phoneBound = true;
+          toast('登录成功'); renderSpecAndJson();
           return;
         }
         var d = String(S.auth.phone || '').replace(/\D+/g, '');
