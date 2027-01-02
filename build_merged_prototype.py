@@ -5064,6 +5064,7 @@ function inPort(n) {
     store_js = (ROOT / "pbrmax_store.js").read_text(encoding="utf-8")
     export_js = (ROOT / "pbrmax_export.js").read_text(encoding="utf-8")
     viewer_js = (ROOT / "pbrmax_viewer.js").read_text(encoding="utf-8")
+    gen_js = (ROOT / "pbrmax_gen.js").read_text(encoding="utf-8") if (ROOT / "pbrmax_gen.js").exists() else ""
     credits_js = (ROOT / "pbrmax_credits.js").read_text(encoding="utf-8")
     checkout_js = (ROOT / "pbrmax_checkout.js").read_text(encoding="utf-8")
     tokens_css = (ROOT / "pbrmax_ui_tokens.css").read_text(encoding="utf-8")
@@ -5123,6 +5124,8 @@ function inPort(n) {
             if f["name"] in ("home","discover","atlas","generate"):
                 f["content"] = re.sub(r'<script\s+src="pbrmax_viewer\.js[^"]*"></script>\s*', '', f["content"])
                 head_tags += f"\n<script>\n{viewer_js}\n</script>"
+            if gen_js and f["name"] in ("atlas","generate"):
+                head_tags += f"\n<script>\n{gen_js}\n</script>"
             # Shared UI tokens (dark greyscale). Inlined last so it follows each frame's own <style> and the :root
             # aliases in the token file win. Only inline pbrmax_ui_components.css on frames that actually use .ui-* classes.
             if not has_tokens:

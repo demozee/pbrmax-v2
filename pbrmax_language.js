@@ -46,8 +46,8 @@ const I18N = {"en":{"\" alt=\"360° 序列帧预览\" draggable=\"false\" />":"\
       for (const a of store.referenceCatalog()) {
         if (a.title && a.encyclopedia) {
           if (a.encyclopedia.nameEn) namesEn.set(a.title, a.encyclopedia.nameEn);
-          const pEn = I18N.profilesEn[a.id];
-          const pJa = I18N.profilesJa[a.id];
+          const pEn = I18N.profilesEn?.[a.id];
+          const pJa = I18N.profilesJa?.[a.id];
           const fields = ['type', 'materials', 'structure', 'use', 'summary'];
           fields.forEach((f, i) => {
             const orig = a.encyclopedia[f];
